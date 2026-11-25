@@ -33,3 +33,6 @@ from .contracts import is_strict_subset
 from .interval_expressions import DualInterval, IntervalExpression, IntervalVariable
 from .interval_expressions import interval_variables
 from .interval_expressions import natural_form, centered_form, slope_form, jacobian_enclosure
+from .bicentric_taylor import baumann_centers, bicentric_form
+from .bicentric_taylor import JetInterval, univariate_taylor_form
+from .bicentric_taylor import SecondOrderInterval, hessian_enclosure, taylor_form

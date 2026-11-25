@@ -376,6 +376,36 @@ previous state on exit:
 own scopes. Note that in this project ``∅`` and ``NaI`` are distinct states:
 only NaI means an invalid construction.
 
+Bicentric and Taylor forms
+--------------------------
+
+The ``bicentric_form`` evaluates Shary's bicentered mean-value form
+(§3.5, Baumann's theorem). It projects ``mid(f')/rad(f')`` onto ``[-1, 1]`` to
+obtain two optimal centers and intersects the resulting centered forms. For
+monotone functions whose derivative enclosure excludes zero this gives the
+exact range:
+
+    >>> import intvalpy as ip
+    >>> x_coordinate, y_coordinate = ip.interval_variables('x_coordinate', 'y_coordinate')
+    >>> expression = x_coordinate * y_coordinate - x_coordinate + 3
+    >>> box = (ip.Interval(0, 1), ip.Interval(1, 2))
+    >>> ip.natural_form(expression, box)
+    Interval(['[2, 5]'])
+    >>> ip.bicentric_form(expression, box)
+    Interval(['[3, 4]'])
+
+Passing ``use_slopes=True`` computes the sharper slope-based bicentric form.
+
+``univariate_taylor_form`` builds a truncated Taylor polynomial at a center and
+encloses the remainder with an interval evaluation of the highest derivative
+(Shary §1.2). ``taylor_form`` provides the second-order multivariate analogue
+with an interval Hessian; ``hessian_enclosure`` returns that Hessian directly:
+
+    >>> x_coordinate, = ip.interval_variables('x_coordinate')
+    >>> result = ip.univariate_taylor_form(x_coordinate.exp(), ip.Interval(0, 1), order=4)
+    >>> ip.subset(ip.exp(ip.Interval(0, 1)), result)
+    True
+
 Interval Scatterplot
 --------------------
 
