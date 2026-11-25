@@ -20,11 +20,11 @@
 #     Porotnikova // Russ. J. Non-Ferr. Met. – 2016. – Vol. 57 – P. 47–51.
 #     DOI: 10.3103/S1067821216010120.
 
-from intvalpy import Interval, zeros
+from intvalpy import Interval, asinterval, zeros
 from intvalpy.linear import Gauss, Gauss_Seidel, Rohn, PSS
 import numpy as np
 
-from intvalpy.linear.overdetermined import TolSolSetEstimation
+from intvalpy.linear import Neumaier
 
 # First, consider the Gauss and Gauss-Seidel methods for solving quadratic systems:
 A = Interval([[2, -2],[-1, 2]], [[4, 1],[2, 4]])
@@ -32,7 +32,7 @@ b = Interval([-2, -2], [2, 2])
 
 print('Gauss: ', Gauss(A, b))
 print('Gauss_Seidel: ', Gauss_Seidel(A, b))
-x = TolSolSetEstimation.Neumaier(A, b, np.array([0.0, 0.0]), np.array([1, 2]))
+x = Neumaier(A, b, np.array([0.0, 0.0]), np.array([1, 2]))
 
 # +-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+ #
 # Gauss(A, b)                                                         #
@@ -85,7 +85,7 @@ data = data + Interval(-0.0255, 0.0255)
 A = zeros((100, 2))
 A[:, 0] += Interval(1, 1)
 A[:, 1] -= data
-b = t * (data - 1)
+b = asinterval(t * (data - 1))
 
 print('Rohn: ', Rohn(A, b))
 # +-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+ #

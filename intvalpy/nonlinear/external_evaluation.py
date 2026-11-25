@@ -6,6 +6,14 @@ from ..kernel.utils import dist, infinity, isnan
 from ..kernel.real_intervals import ARITHMETICS
 
 
+def box_contains_zero(values):
+    """Check that zero belongs to every component of an interval vector."""
+    values = asinterval(values)
+    if isinstance(values, ARITHMETICS):
+        return 0 in values
+    return all(0 in component for component in values)
+
+
 def HansenSengupta(func, J, x0, maxiter=2000, tol=1e-12):
 
     def HS(X, c):
@@ -30,7 +38,7 @@ def HansenSengupta(func, J, x0, maxiter=2000, tol=1e-12):
             pss = Gauss_Seidel(A, b, tol=tol, x0=X-c)
             return c + pss
 
-    if not (0 in func(x0)):
+    if not box_contains_zero(func(x0)):
         raise Exception('Брус не содержит решений!')
 
     result = x0
@@ -66,10 +74,9 @@ def Krawczyk(func, J, x0, maxiter=2000, tol=1e-12):
             LAMBDA = np.linalg.inv(L.to_float().mid)
 
             B = np.eye(n) - LAMBDA @ L
-            w, _ = np.linalg.eigh(B.to_float().mag)
             return c - LAMBDA @ func(c) + B @ (X-c)
 
-    if not (0 in func(x0)):
+    if not box_contains_zero(func(x0)):
         raise Exception('Брус не содержит решений!')
 
     result = x0

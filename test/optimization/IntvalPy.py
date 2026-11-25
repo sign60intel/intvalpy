@@ -4,8 +4,7 @@ import numpy as np
 from time import perf_counter as pc
 
 import intvalpy as ip
-from intvalpy.RealInterval import Interval
-ip.precision.increasedPrecisionQ = False
+from intvalpy import Interval
 
 
 class KeyWrapper:
