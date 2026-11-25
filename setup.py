@@ -29,7 +29,8 @@ INSTALL_REQUIRES = [
     'numpy',
     'cvxopt',
     'pandas',
-    'cython'
+    'cython',
+    'mpmath'
 ]
 
 setup(

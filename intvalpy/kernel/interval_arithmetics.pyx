@@ -3,6 +3,7 @@
 
 import numpy as np
 import math
+import mpmath as _mpmath
 from libc.math cimport fabs, exp, log, sin, cos, ceil, floor, isnan, isinf, INFINITY, NAN
 from numbers import Number
 cimport cython
@@ -58,6 +59,88 @@ cdef double round_down(double x) nogil:
 
 cdef double round_up(double x) nogil:
     return x
+
+# libm's final digit is occasionally one ulp off for transcendental functions
+# (sin(pi), cos(pi/2), exp(x), ...).  Compute the value at high precision and
+# round it outwards ourselves.  mpmath is imported lazily by the package's
+# dependency list; using it here keeps IEEE 1788's outward-rounding guarantee.
+_MP_DPS = 350
+
+
+def _mp_outward(object value, bint upward):
+    cdef double nearest
+    if _mpmath.isnan(value):
+        return NAN
+    if _mpmath.isinf(value):
+        return INF if value > 0 else NEGINF
+
+    with RoundingContext(FE_TONEAREST):
+        nearest = float(value)
+
+    if isinf(nearest):
+        if nearest > 0:
+            return INF if upward else DBL_MAX
+        return NEGINF if not upward else -DBL_MAX
+
+    exact = _mpmath.mpf(nearest)
+    if exact > value and not upward:
+        return nextafter(nearest, NEGINF)
+    if exact < value and upward:
+        return nextafter(nearest, INF)
+    return nearest
+
+
+def _mp_sin(object x, bint upward):
+    if isnan(float(x)) or isinf(float(x)):
+        return NAN
+    with _mpmath.workdps(_MP_DPS):
+        value = _mpmath.sin(_mpmath.mpf(x))
+    return _mp_outward(value, upward)
+
+
+def _mp_sin_nearest(object x):
+    with _mpmath.workdps(_MP_DPS):
+        return float(_mpmath.sin(_mpmath.mpf(x)))
+
+
+def _mp_cos(object x, bint upward):
+    if isnan(float(x)) or isinf(float(x)):
+        return NAN
+    with _mpmath.workdps(_MP_DPS):
+        value = _mpmath.cos(_mpmath.mpf(x))
+    return _mp_outward(value, upward)
+
+
+def _mp_cos_nearest(object x):
+    with _mpmath.workdps(_MP_DPS):
+        return float(_mpmath.cos(_mpmath.mpf(x)))
+
+
+def _mp_exp(object x, bint upward):
+    x = float(x)
+    if isnan(x):
+        return NAN
+    if isinf(x):
+        return INF if x > 0 else 0.0
+    # Avoid building an astronomically large mpmath value for huge inputs.
+    if x > 710:
+        return INF if upward else DBL_MAX
+    if x < -750:
+        return 0.0 if not upward else nextafter(0.0, INF)
+    with _mpmath.workdps(_MP_DPS):
+        value = _mpmath.exp(_mpmath.mpf(x))
+    return _mp_outward(value, upward)
+
+
+def _mp_sqrt(object x, bint upward):
+    x = float(x)
+    if isnan(x):
+        return NAN
+    if isinf(x):
+        return INF if x > 0 else NAN
+    with _mpmath.workdps(_MP_DPS):
+        value = _mpmath.sqrt(_mpmath.mpf(x))
+    return _mp_outward(value, upward)
 #######################################################################################
 
 
@@ -200,9 +283,17 @@ cdef class BaseTools:
     
     @property
     def rad(self):
-        """Radius of the non-empty interval, rounded outwards."""
+        """Radius of the non-empty interval.
+
+        IEEE 1788 derives the radius from the midpoint rounded to nearest,
+        not directly from the exact half-width.
+        """
+        if math.isnan(self.a) or math.isnan(self.b):
+            return NAN
+        with RoundingContext(FE_TONEAREST):
+            mid = self.mid
         with RoundingContext(FE_UPWARD):
-            return 0.5 * self.wid
+            return max(mid - self.a, self.b - mid)
     
     @property
     def mid(self):
@@ -339,18 +430,18 @@ cdef class BaseTools:
             raise TypeError('Not supported type.')
     
     def sqrt(self):
-        return np.exp(0.5 * np.log(self))
+        pro = self.pro
+        if isnan(pro.a) or isnan(pro.b) or pro.b < 0.0:
+            return type(self)(NAN, NAN)
+        lower = 0.0 if pro.a < 0.0 else pro.a
+        return type(self)(_mp_sqrt(lower, False), _mp_sqrt(pro.b, True))
 
     def exp(self):
         cdef double_t inf, sup
-        try:
-            inf = math.exp(self.a)
-        except OverflowError:
-            inf = DBL_MAX
-        try:
-            sup = math.exp(self.b)
-        except OverflowError:
-            sup = INF
+        if isnan(self.a) or isnan(self.b):
+            return type(self)(NAN, NAN)
+        inf = _mp_exp(self.a, False)
+        sup = _mp_exp(self.b, True)
         return type(self)(inf, sup)
 
     def log(self):
@@ -387,33 +478,32 @@ cdef class BaseTools:
         # contains every sine value.  computing sin(INF) directly raises.
         if isinf(x.a) or isinf(x.b) or x.b - x.a >= 2 * PI:
             return type(self)(-1.0, 1.0)
-        sin_inf, sin_sup = math.sin(x.a), math.sin(x.b)
+
+        a_nearest, b_nearest = _mp_sin_nearest(x.a), _mp_sin_nearest(x.b)
+        if a_nearest <= b_nearest:
+            low, high = _mp_sin(x.a, False), _mp_sin(x.b, True)
+        else:
+            low, high = _mp_sin(x.b, False), _mp_sin(x.a, True)
 
         if self.a <= self.b:
-            with RoundingContext(FE_DOWNWARD):
-                if ceil((x.a + PI/2) / (2*PI)) <= floor((x.b + PI/2) / (2*PI)):
-                    inf = -1
-                else:
-                    inf = round_down(min(sin_inf, sin_sup))
-
-            with RoundingContext(FE_UPWARD):
-                if ceil((x.a - PI/2) / (2*PI)) <= floor((x.b - PI/2) / (2*PI)):
-                    sup = 1
-                else:
-                    sup = round_up(max(sin_inf, sin_sup))
+            if ceil((x.a + PI/2) / (2*PI)) <= floor((x.b + PI/2) / (2*PI)):
+                inf = -1.0
+            else:
+                inf = low
+            if ceil((x.a - PI/2) / (2*PI)) <= floor((x.b - PI/2) / (2*PI)):
+                sup = 1.0
+            else:
+                sup = high
             return type(self)(inf, sup)
         else:
-            with RoundingContext(FE_DOWNWARD):
-                if ceil((x.a - PI/2) / (2*PI)) <= floor((x.b - PI/2) / (2*PI)):
-                    sup = 1
-                else:
-                    sup = round_down(max(sin_inf, sin_sup))
-
-            with RoundingContext(FE_UPWARD):
-                if ceil((x.a + PI/2) / (2*PI)) <= floor((x.b + PI/2) / (2*PI)):
-                    inf = -1
-                else:
-                    inf = round_up(min(sin_inf, sin_sup))
+            if ceil((x.a - PI/2) / (2*PI)) <= floor((x.b - PI/2) / (2*PI)):
+                sup = 1.0
+            else:
+                sup = high
+            if ceil((x.a + PI/2) / (2*PI)) <= floor((x.b + PI/2) / (2*PI)):
+                inf = -1.0
+            else:
+                inf = low
             return type(self)(sup, inf)
 
 
@@ -426,33 +516,32 @@ cdef class BaseTools:
         # contains every cosine value.  computing cos(INF) directly raises.
         if isinf(x.a) or isinf(x.b) or x.b - x.a >= 2 * PI:
             return type(self)(-1.0, 1.0)
-        cos_inf, cos_sup = math.cos(x.a), math.cos(x.b)
-        
-        if self.a <= self.b:
-            with RoundingContext(FE_DOWNWARD):
-                if ceil((x.a - PI) / (2*PI)) <= floor((x.b - PI) / (2*PI)):
-                    inf = -1
-                else:
-                    inf = round_down(min(cos_inf, cos_sup))
 
-            with RoundingContext(FE_UPWARD):
-                if ceil(x.a / (2*PI)) <= floor(x.b / (2*PI)):
-                    sup = 1
-                else:
-                    sup = round_up(max(cos_inf, cos_sup))
+        a_nearest, b_nearest = _mp_cos_nearest(x.a), _mp_cos_nearest(x.b)
+        if a_nearest <= b_nearest:
+            low, high = _mp_cos(x.a, False), _mp_cos(x.b, True)
+        else:
+            low, high = _mp_cos(x.b, False), _mp_cos(x.a, True)
+
+        if self.a <= self.b:
+            if ceil((x.a - PI) / (2*PI)) <= floor((x.b - PI) / (2*PI)):
+                inf = -1.0
+            else:
+                inf = low
+            if ceil(x.a / (2*PI)) <= floor(x.b / (2*PI)):
+                sup = 1.0
+            else:
+                sup = high
             return type(self)(inf, sup)
         else:
-            with RoundingContext(FE_DOWNWARD):
-                if ceil(x.a / (2*PI)) <= floor(x.b / (2*PI)):
-                    sup = 1
-                else:
-                    sup = round_down(max(cos_inf, cos_sup))
-
-            with RoundingContext(FE_UPWARD):
-                if ceil((x.a - PI) / (2*PI)) <= floor((x.b - PI) / (2*PI)):
-                    inf = -1
-                else:
-                    inf = round_up(min(cos_inf, cos_sup))
+            if ceil(x.a / (2*PI)) <= floor(x.b / (2*PI)):
+                sup = 1.0
+            else:
+                sup = high
+            if ceil((x.a - PI) / (2*PI)) <= floor((x.b - PI) / (2*PI)):
+                inf = -1.0
+            else:
+                inf = low
             return type(self)(sup, inf)
 
 
