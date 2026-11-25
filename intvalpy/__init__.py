@@ -1,6 +1,7 @@
 import warnings
 
 from .kernel import *
+from .interval_estimation import *
 from .linear import *
 from .nonlinear import *
 from .models import *

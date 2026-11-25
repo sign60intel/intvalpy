@@ -379,6 +379,53 @@ helpers:
 A distribution whose existential quantifiers precede universal ones is not in
 AE form; ``is_ae_form`` records this distinction explicitly.
 
+Interval estimation problems (S, E, M, rho)
+-------------------------------------------
+
+Definition 4.3.1 combines a family of solution sets ``S``, a class of
+estimating sets ``E``, a relation ``M`` and an error functional ``rho`` into
+one problem. ``IntervalEstimationProblem`` makes this quadruple explicit and
+``evaluate`` returns a certificate with the checked relation and its error:
+
+    >>> problem = ip.IntervalEstimationProblem(
+    ...     'outer approximation', 'united solution set', 'boxes',
+    ...     ip.EXTERNAL_ESTIMATION, ip.EXCESS_WIDTH_METRIC)
+    >>> problem.description
+    'outer approximation: S=united solution set, E=boxes, M=external, rho=excess_width'
+
+    >>> solution = ip.asinterval([ip.Interval(0, 1), ip.Interval(-1, 2)])
+    >>> estimate = ip.asinterval([ip.Interval(-1, 2), ip.Interval(-3, 4)])
+    >>> certificate = problem.evaluate(solution, estimate)
+    >>> certificate.is_satisfied, certificate.error
+    (True, 6.0)
+
+The same pair of boxes can be checked against the other relations of §4.3б.
+``external`` requires the estimate to cover the solution set, ``internal``
+requires inclusion into it, ``weak_external`` requires each coordinate of the
+estimate to lie in the corresponding projection, and ``mixed`` chooses the
+inclusion direction coordinate-wise:
+
+    >>> ip.estimation_holds(solution, estimate, ip.WEAK_EXTERNAL_ESTIMATION)
+    False
+    >>> ip.estimation_error(solution, estimate, ip.HAUSDORFF_METRIC)
+    2.0
+
+    >>> inner = ip.asinterval([ip.Interval(0.2, 0.8), ip.Interval(-0.5, 1.5)])
+    >>> ip.is_not_worse(ip.EXTERNAL_ESTIMATION, inner, estimate)
+    True
+    >>> ip.external_optimality_certificate(solution, solution)
+    OptimalityCertificate(is_optimal=True, error=0.0, tolerance=1e-12)
+
+§4.3в distinguishes three paradigms: ``stepwise`` keeps the guarantee at every
+step and therefore needs directed rounding, ``a_posteriori`` adds the guarantee
+only at the end, and ``formal_algebraic`` replaces estimation by a formal
+solution in Kaucher arithmetic. §4.4 records why optimality is expensive:
+
+    >>> ip.interval_paradigm(ip.STEPWISE_PARADIGM).requires_directed_rounding
+    True
+    >>> ip.task_complexity(ip.UNITED_ESTIMATION_TASK)
+    'NP-hard'
+
 Solution-set characterization
 -----------------------------
 
