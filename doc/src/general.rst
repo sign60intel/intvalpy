@@ -111,6 +111,24 @@ The AD layer supports constant exponents and the functions ``exp``, ``log``,
 ``sin`` and ``cos``. Variable exponents are rejected explicitly, and the slope
 form requires finite bounds.
 
+Rounding contexts
+-----------------
+
+Directed interval operations use a `RoundingContext`. The context restores the
+previous rounding mode on exit, supports nesting and serializes mode changes
+between threads:
+
+    >>> with ip.RoundingContext(ip.ROUND_DOWNWARD):
+    ...     ip.current_rounding_mode() == ip.ROUND_DOWNWARD
+    True
+    >>> with ip.RoundingContext(ip.ROUND_UPWARD):
+    ...     ip.current_rounding_mode() == ip.ROUND_UPWARD
+    True
+
+The named constants are ``ROUND_DOWNWARD``, ``ROUND_UPWARD``,
+``ROUND_TO_NEAREST`` and ``ROUND_TOWARD_ZERO``. The active mode can be queried
+with ``current_rounding_mode()``.
+
 Interval Scatterplot
 --------------------
 

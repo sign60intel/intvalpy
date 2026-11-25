@@ -4,6 +4,7 @@
 import numpy as np
 import math
 import mpmath as _mpmath
+import threading
 from libc.math cimport fabs, exp, log, sin, cos, ceil, floor, isnan, isinf, INFINITY, NAN
 from numbers import Number
 cimport cython
@@ -36,29 +37,39 @@ cdef extern from "fenv.h":
     int FE_TONEAREST
     int FE_TOWARDZERO
 
+# A reentrant lock serializes changes of the floating-point rounding mode.
+# Nested contexts in one thread reuse the lock and restore the previous mode.
+_rounding_mode_lock = threading.RLock()
+
+ROUND_DOWNWARD = FE_DOWNWARD
+ROUND_UPWARD = FE_UPWARD
+ROUND_TO_NEAREST = FE_TONEAREST
+ROUND_TOWARD_ZERO = FE_TOWARDZERO
+
+
+def current_rounding_mode():
+    """Return the rounding mode currently active in the calling thread."""
+    return fegetround()
+
+
 cdef class RoundingContext:
-    cdef int old_mode
-    cdef int new_mode
-    
+    cdef int previous_mode
+    cdef int requested_mode
+
     def __init__(self, int mode):
-        self.new_mode = mode
-        
+        self.requested_mode = mode
+
     def __enter__(self):
-        self.old_mode = fegetround()
-        fesetround(self.new_mode)
-        
+        _rounding_mode_lock.acquire()
+        self.previous_mode = fegetround()
+        fesetround(self.requested_mode)
+        return self
+
     def __exit__(self, *args):
-        fesetround(self.old_mode)
-
-
-cdef double round_down(double x) nogil:
-    # libm and the FPU already round inside RoundingContext; an extra
-    # nextafter would push exact results (0, 1, ...) one ulp outwards.
-    return x
-
-
-cdef double round_up(double x) nogil:
-    return x
+        try:
+            fesetround(self.previous_mode)
+        finally:
+            _rounding_mode_lock.release()
 
 # libm's final digit is occasionally one ulp off for transcendental functions
 # (sin(pi), cos(pi/2), exp(x), ...).  Compute the value at high precision and
@@ -74,7 +85,7 @@ def _mp_outward(object value, bint upward):
     if _mpmath.isinf(value):
         return INF if value > 0 else NEGINF
 
-    with RoundingContext(FE_TONEAREST):
+    with RoundingContext(ROUND_TO_NEAREST):
         nearest = float(value)
 
     if isinf(nearest):
@@ -204,7 +215,7 @@ cdef tuple _divide_bounds(double_t a, double_t b, double_t c, double_t d):
     # Finite reciprocal bounds are used as divisors directly to avoid
     # double rounding; zero/infinite reciprocal bounds keep the 0*inf = 0
     # convention required by the interval division tables.
-    with RoundingContext(FE_DOWNWARD):
+    with RoundingContext(ROUND_DOWNWARD):
         if rinf != 0.0 and not isinf(rinf):
             p1, p3 = a / d, b / d
         else:
@@ -214,7 +225,7 @@ cdef tuple _divide_bounds(double_t a, double_t b, double_t c, double_t d):
         else:
             p2, p4 = _safe_mul(a, rsup), _safe_mul(b, rsup)
         inf_ = min(p1, p2, p3, p4)
-    with RoundingContext(FE_UPWARD):
+    with RoundingContext(ROUND_UPWARD):
         if rinf != 0.0 and not isinf(rinf):
             p1, p3 = a / d, b / d
         else:
@@ -334,9 +345,9 @@ cdef class BaseTools:
         """
         if math.isnan(self.a) or math.isnan(self.b):
             return NAN
-        with RoundingContext(FE_TONEAREST):
+        with RoundingContext(ROUND_TO_NEAREST):
             mid = self.mid
-        with RoundingContext(FE_UPWARD):
+        with RoundingContext(ROUND_UPWARD):
             return max(mid - self.a, self.b - mid)
     
     @property
@@ -396,9 +407,9 @@ cdef class BaseTools:
     @property
     def inv(self):
         cdef double_t inf, sup
-        with RoundingContext(FE_DOWNWARD):
+        with RoundingContext(ROUND_DOWNWARD):
             inf = 1.0/self.a
-        with RoundingContext(FE_UPWARD):
+        with RoundingContext(ROUND_UPWARD):
             sup = 1.0/self.b
         if self.b <= self.a:
             return ClassicalArithmetic(inf, sup)
@@ -597,9 +608,9 @@ cdef class BaseTools:
             return self.__rmul__(args[2])
 
         elif args[0].__name__ in ['true_divide', 'divide']:
-            with RoundingContext(FE_DOWNWARD):
+            with RoundingContext(ROUND_DOWNWARD):
                 inf = 1/self.b
-            with RoundingContext(FE_UPWARD):
+            with RoundingContext(ROUND_UPWARD):
                 sup = 1/self.a
             return type(self)(inf, sup).__rmul__(args[2])
 
@@ -626,9 +637,9 @@ cdef class ClassicalArithmetic(BaseTools):
     def __add__(self, other):
         cdef double_t inf, sup
         if isinstance(other, (ClassicalArithmetic, KaucherArithmetic)):
-            with RoundingContext(FE_DOWNWARD):
+            with RoundingContext(ROUND_DOWNWARD):
                 inf = self.a + other.a
-            with RoundingContext(FE_UPWARD):
+            with RoundingContext(ROUND_UPWARD):
                 sup = self.b + other.b
             return type(other)(inf, sup)
         else:
@@ -637,9 +648,9 @@ cdef class ClassicalArithmetic(BaseTools):
     def __sub__(self, other):
         cdef double_t inf, sup
         if isinstance(other, (ClassicalArithmetic, KaucherArithmetic)):
-            with RoundingContext(FE_DOWNWARD):
+            with RoundingContext(ROUND_DOWNWARD):
                 inf = self.a - other.b
-            with RoundingContext(FE_UPWARD):
+            with RoundingContext(ROUND_UPWARD):
                 sup = self.b - other.a
             return type(other)(inf, sup)
         else:
@@ -652,10 +663,10 @@ cdef class ClassicalArithmetic(BaseTools):
         
         if isinstance(other, ClassicalArithmetic):
             # IEEE 1788 defines 0 * INF as 0; plain C multiplication returns NaN.
-            with RoundingContext(FE_DOWNWARD):
+            with RoundingContext(ROUND_DOWNWARD):
                 inf = min(_safe_mul(self.a, other.a), _safe_mul(self.a, other.b),
                           _safe_mul(self.b, other.a), _safe_mul(self.b, other.b))
-            with RoundingContext(FE_UPWARD):
+            with RoundingContext(ROUND_UPWARD):
                 sup = max(_safe_mul(self.a, other.a), _safe_mul(self.a, other.b),
                           _safe_mul(self.b, other.a), _safe_mul(self.b, other.b))
             return ClassicalArithmetic(inf, sup)
@@ -671,9 +682,9 @@ cdef class ClassicalArithmetic(BaseTools):
             otherInfMinus = otherInfPlus - other.a
             otherSupMinus = otherSupPlus - other.b
             
-            with RoundingContext(FE_DOWNWARD):
+            with RoundingContext(ROUND_DOWNWARD):
                 inf = selfInfPlus * otherInfPlus + selfSupMinus * otherSupMinus - selfSupPlus * otherInfMinus - selfInfMinus * otherSupPlus
-            with RoundingContext(FE_UPWARD):
+            with RoundingContext(ROUND_UPWARD):
                 sup = selfSupPlus * otherSupPlus + selfInfMinus * otherInfMinus - selfInfPlus * otherSupMinus - selfSupMinus * otherInfPlus
             return KaucherArithmetic(inf, sup)
         
@@ -688,9 +699,9 @@ cdef class ClassicalArithmetic(BaseTools):
                     or isinf(other.a) or isinf(other.b)):
                 inf, sup = _divide_bounds(self.a, self.b, other.a, other.b)
                 return ClassicalArithmetic(inf, sup)
-            with RoundingContext(FE_DOWNWARD):
+            with RoundingContext(ROUND_DOWNWARD):
                 inf = min(self.a / other.a, self.a / other.b, self.b / other.a, self.b / other.b)
-            with RoundingContext(FE_UPWARD):
+            with RoundingContext(ROUND_UPWARD):
                 sup = max(self.a / other.a, self.a / other.b, self.b / other.a, self.b / other.b)
             return ClassicalArithmetic(inf, sup)
         
@@ -702,9 +713,9 @@ cdef class ClassicalArithmetic(BaseTools):
                 if isnan(rinf):
                     return ClassicalArithmetic(NAN, NAN)
                 return self.__mul__(KaucherArithmetic(rinf, rsup))
-            with RoundingContext(FE_DOWNWARD):
+            with RoundingContext(ROUND_DOWNWARD):
                 inf = 1.0/other.b
-            with RoundingContext(FE_UPWARD):
+            with RoundingContext(ROUND_UPWARD):
                 sup = 1.0/other.a
             return self.__mul__(KaucherArithmetic(inf, sup))
         
@@ -715,9 +726,9 @@ cdef class ClassicalArithmetic(BaseTools):
     
     def __pow__(self, other):
         if isinstance(other, (int, np.int_)) and other >= 0:
-            with RoundingContext(FE_DOWNWARD):
+            with RoundingContext(ROUND_DOWNWARD):
                 inf = min(self.a ** other, self.b ** other)
-            with RoundingContext(FE_UPWARD):
+            with RoundingContext(ROUND_UPWARD):
                 sup = max(self.a ** other, self.b ** other)
             if (other % 2 == 0) and (0 in self):
                 return ClassicalArithmetic(0.0, sup)
@@ -731,9 +742,9 @@ cdef class ClassicalArithmetic(BaseTools):
     def __radd__(self, other):
         cdef double_t inf, sup
         if isinstance(other, Number):
-            with RoundingContext(FE_DOWNWARD):
+            with RoundingContext(ROUND_DOWNWARD):
                 inf = self.a + other
-            with RoundingContext(FE_UPWARD):
+            with RoundingContext(ROUND_UPWARD):
                 sup = self.b + other
             return ClassicalArithmetic(inf, sup)
         else:
@@ -743,9 +754,9 @@ cdef class ClassicalArithmetic(BaseTools):
     def __rsub__(self, other):
         cdef double_t inf, sup
         if isinstance(other, Number):
-            with RoundingContext(FE_DOWNWARD):
+            with RoundingContext(ROUND_DOWNWARD):
                 inf = other - self.b
-            with RoundingContext(FE_UPWARD):
+            with RoundingContext(ROUND_UPWARD):
                 sup = other - self.a
             return ClassicalArithmetic(inf, sup)
         else:
@@ -754,9 +765,9 @@ cdef class ClassicalArithmetic(BaseTools):
     def __rmul__(self, other):
         cdef double_t inf, sup
         if isinstance(other, Number):
-            with RoundingContext(FE_DOWNWARD):
+            with RoundingContext(ROUND_DOWNWARD):
                 inf = min(other * self.a, other * self.b)
-            with RoundingContext(FE_UPWARD):
+            with RoundingContext(ROUND_UPWARD):
                 sup = max(other * self.a, other * self.b)
             return ClassicalArithmetic(inf, sup)
         else:
@@ -768,14 +779,14 @@ cdef class ClassicalArithmetic(BaseTools):
             rinf, rsup = _reciprocal_bounds(self.a, self.b)
             if isnan(rinf):
                 return ClassicalArithmetic(NAN, NAN)
-            with RoundingContext(FE_DOWNWARD):
+            with RoundingContext(ROUND_DOWNWARD):
                 inf = min(_safe_mul(other, rinf), _safe_mul(other, rsup))
-            with RoundingContext(FE_UPWARD):
+            with RoundingContext(ROUND_UPWARD):
                 sup = max(_safe_mul(other, rinf), _safe_mul(other, rsup))
             return ClassicalArithmetic(inf, sup)
-        with RoundingContext(FE_DOWNWARD):
+        with RoundingContext(ROUND_DOWNWARD):
             inf = 1.0/self.b
-        with RoundingContext(FE_UPWARD):
+        with RoundingContext(ROUND_UPWARD):
             sup = 1.0/self.a
         return other * ClassicalArithmetic(inf, sup)
 
@@ -784,9 +795,9 @@ cdef class KaucherArithmetic(BaseTools):
     def __add__(self, other):
         cdef double_t inf, sup
         if isinstance(other, (ClassicalArithmetic, KaucherArithmetic)):
-            with RoundingContext(FE_DOWNWARD):
+            with RoundingContext(ROUND_DOWNWARD):
                 inf = self.a + other.a
-            with RoundingContext(FE_UPWARD):
+            with RoundingContext(ROUND_UPWARD):
                 sup = self.b + other.b
             return KaucherArithmetic(inf, sup)
         else:
@@ -795,9 +806,9 @@ cdef class KaucherArithmetic(BaseTools):
     def __sub__(self, other):
         cdef double_t inf, sup
         if isinstance(other, (ClassicalArithmetic, KaucherArithmetic)):
-            with RoundingContext(FE_DOWNWARD):
+            with RoundingContext(ROUND_DOWNWARD):
                 inf = self.a - other.b
-            with RoundingContext(FE_UPWARD):
+            with RoundingContext(ROUND_UPWARD):
                 sup = self.b - other.a
             return KaucherArithmetic(inf, sup)
         else:
@@ -819,9 +830,9 @@ cdef class KaucherArithmetic(BaseTools):
             otherInfMinus = otherInfPlus - other.a
             otherSupMinus = otherSupPlus - other.b
             
-            with RoundingContext(FE_DOWNWARD):
+            with RoundingContext(ROUND_DOWNWARD):
                 inf = max(selfInfPlus * otherInfPlus, selfSupMinus * otherSupMinus) - max(selfSupPlus * otherInfMinus, selfInfMinus * otherSupPlus)
-            with RoundingContext(FE_UPWARD):
+            with RoundingContext(ROUND_UPWARD):
                 sup = max(selfSupPlus * otherSupPlus, selfInfMinus * otherInfMinus) - max(selfInfPlus * otherSupMinus, selfSupMinus * otherInfPlus)
             return KaucherArithmetic(inf, sup)
         
@@ -842,9 +853,9 @@ cdef class KaucherArithmetic(BaseTools):
                     return KaucherArithmetic(NAN, NAN)
                 return self.__mul__(KaucherArithmetic(rinf, rsup))
             
-            with RoundingContext(FE_DOWNWARD):
+            with RoundingContext(ROUND_DOWNWARD):
                 inf = 1.0/other.b
-            with RoundingContext(FE_UPWARD):
+            with RoundingContext(ROUND_UPWARD):
                 sup = 1.0/other.a
             other = ClassicalArithmetic(inf, sup)
             
@@ -858,9 +869,9 @@ cdef class KaucherArithmetic(BaseTools):
             otherInfMinus = otherInfPlus - other.a
             otherSupMinus = otherSupPlus - other.b
             
-            with RoundingContext(FE_DOWNWARD):
+            with RoundingContext(ROUND_DOWNWARD):
                 inf = selfInfPlus * otherInfPlus + selfSupMinus * otherSupMinus - selfSupPlus * otherInfMinus - selfInfMinus * otherSupPlus
-            with RoundingContext(FE_UPWARD):
+            with RoundingContext(ROUND_UPWARD):
                 sup = selfSupPlus * otherSupPlus + selfInfMinus * otherInfMinus - selfInfPlus * otherSupMinus - selfSupMinus * otherInfPlus
             return KaucherArithmetic(inf, sup)
         
@@ -872,9 +883,9 @@ cdef class KaucherArithmetic(BaseTools):
                 if isnan(rinf):
                     return KaucherArithmetic(NAN, NAN)
                 return self.__mul__(KaucherArithmetic(rinf, rsup))
-            with RoundingContext(FE_DOWNWARD):
+            with RoundingContext(ROUND_DOWNWARD):
                 inf = 1.0/other.b
-            with RoundingContext(FE_UPWARD):
+            with RoundingContext(ROUND_UPWARD):
                 sup = 1.0/other.a
             return self.__mul__(KaucherArithmetic(inf, sup))
         
@@ -886,9 +897,9 @@ cdef class KaucherArithmetic(BaseTools):
     def __pow__(self, other): #TODO, debug
         cdef double_t inf, sup
         if isinstance(other, (int, np.int_)) and other >= 0:
-            with RoundingContext(FE_DOWNWARD):
+            with RoundingContext(ROUND_DOWNWARD):
                 inf = self.a ** other
-            with RoundingContext(FE_UPWARD):
+            with RoundingContext(ROUND_UPWARD):
                 sup = self.b ** other
             if (other % 2 == 0) and (0 in self):
                 return ClassicalArithmetic(0.0, max(inf, sup))
@@ -907,9 +918,9 @@ cdef class KaucherArithmetic(BaseTools):
     def __radd__(self, other):
         cdef double_t inf, sup
         if isinstance(other, Number):
-            with RoundingContext(FE_DOWNWARD):
+            with RoundingContext(ROUND_DOWNWARD):
                 inf = self.a + other
-            with RoundingContext(FE_UPWARD):
+            with RoundingContext(ROUND_UPWARD):
                 sup = self.b + other
             return KaucherArithmetic(inf, sup)
         else:
@@ -918,9 +929,9 @@ cdef class KaucherArithmetic(BaseTools):
     def __rsub__(self, other):
         cdef double_t inf, sup
         if isinstance(other, Number):
-            with RoundingContext(FE_DOWNWARD):
+            with RoundingContext(ROUND_DOWNWARD):
                 inf = other - self.b
-            with RoundingContext(FE_UPWARD):
+            with RoundingContext(ROUND_UPWARD):
                 sup = other - self.a
             return KaucherArithmetic(inf, sup)
         else:
@@ -942,9 +953,9 @@ cdef class KaucherArithmetic(BaseTools):
             otherInfMinus = otherInfPlus - other
             otherSupMinus = otherSupPlus - other
             
-            with RoundingContext(FE_DOWNWARD):
+            with RoundingContext(ROUND_DOWNWARD):
                 inf = selfInfPlus * otherInfPlus + selfSupMinus * otherSupMinus - selfSupPlus * otherInfMinus - selfInfMinus * otherSupPlus
-            with RoundingContext(FE_UPWARD):
+            with RoundingContext(ROUND_UPWARD):
                 sup = selfSupPlus * otherSupPlus + selfInfMinus * otherInfMinus - selfInfPlus * otherSupMinus - selfSupMinus * otherInfPlus
             return KaucherArithmetic(inf, sup)
         else:
@@ -956,13 +967,13 @@ cdef class KaucherArithmetic(BaseTools):
             rinf, rsup = _reciprocal_bounds(self.a, self.b)
             if isnan(rinf):
                 return KaucherArithmetic(NAN, NAN)
-            with RoundingContext(FE_DOWNWARD):
+            with RoundingContext(ROUND_DOWNWARD):
                 inf = min(_safe_mul(other, rinf), _safe_mul(other, rsup))
-            with RoundingContext(FE_UPWARD):
+            with RoundingContext(ROUND_UPWARD):
                 sup = max(_safe_mul(other, rinf), _safe_mul(other, rsup))
             return KaucherArithmetic(inf, sup)
-        with RoundingContext(FE_DOWNWARD):
+        with RoundingContext(ROUND_DOWNWARD):
             inf = 1.0/self.b
-        with RoundingContext(FE_UPWARD):
+        with RoundingContext(ROUND_UPWARD):
             sup = 1.0/self.a
         return other * KaucherArithmetic(inf, sup)

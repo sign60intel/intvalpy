@@ -11,6 +11,9 @@ from .preprocessing import get_shape, asinterval, intersection
 from .ralgb5 import ralgb5
 ####################################################################################################
 from .interval_arithmetics import ARITHMETICS, ClassicalArithmetic, KaucherArithmetic
+from .interval_arithmetics import RoundingContext, current_rounding_mode
+from .interval_arithmetics import ROUND_DOWNWARD, ROUND_UPWARD
+from .interval_arithmetics import ROUND_TO_NEAREST, ROUND_TOWARD_ZERO
 from .real_intervals import Interval, SingleInterval, ArrayInterval, precision
 from .real_intervals import INTERVAL_CLASSES, single_type
 from .real_intervals import is_nai, is_empty, is_proper, is_improper
