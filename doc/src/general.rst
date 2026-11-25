@@ -355,6 +355,30 @@ the previous section:
 If the iteration matrix bound is not below one, no iterations are started and
 ``solution`` is ``None``.
 
+AE uncertainty distributions
+----------------------------
+
+Chapter 4 fixes the meaning of an interval system by attaching a quantifier to
+every interval parameter. ``AEUncertaintyDistribution`` stores Shary's vectors
+``alpha`` and ``beta``; the three equivalent descriptions -- quantifiers, index
+partitions and disjoint interval decompositions -- are connected by public
+helpers:
+
+    >>> distribution = ip.ae_distribution_from_kind(ip.TOLERANCE_SOLUTION_SET, 1, 1)
+    >>> str(distribution), distribution.is_ae_form, distribution.canonical_kind
+    ('∀ ∃', True, 'tolerance')
+
+    >>> matrix = [[ip.Interval(1, 2)]]
+    >>> right_hand_side = ip.Interval(1, 2)
+    >>> pieces = ip.split_ae_parameters(matrix, right_hand_side, distribution)
+    >>> float(pieces.a_forall[0, 0].a), float(pieces.a_exists[0, 0].b)
+    (1.0, 0.0)
+    >>> pieces.reconstructs(matrix, right_hand_side), pieces.is_disjoint
+    (True, True)
+
+A distribution whose existential quantifiers precede universal ones is not in
+AE form; ``is_ae_form`` records this distinction explicitly.
+
 Solution-set characterization
 -----------------------------
 

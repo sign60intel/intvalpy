@@ -49,6 +49,12 @@ from .solution_set_enumeration import is_tolerance_solution, is_controlled_solut
 from .solution_set_enumeration import OrthantCell, RohnEnumerationResult, JanssonGuarantee
 from .solution_set_enumeration import enumerate_solution_cells, jansson_guarantee
 ####################################################################################################
+from .ae_uncertainty import FOR_ALL, EXISTS, QUANTIFIERS, QUANTIFIER_SYMBOLS
+from .ae_uncertainty import quantifier_symbol
+from .ae_uncertainty import AEUncertaintyDistribution, AEDecomposition
+from .ae_uncertainty import ae_distribution_from_index_sets, ae_distribution_from_kind
+from .ae_uncertainty import split_ae_parameters
+####################################################################################################
 from .formal_kaucher import FormalSolutionResult, formal_gauss_seidel
 from .formal_kaucher import is_kaucher_interval, as_kaucher_interval
 from .formal_kaucher import proper_projection, inner_division, inner_subtraction
