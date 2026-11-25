@@ -43,7 +43,8 @@ class TestArithmeticsOperation(unittest.TestCase):
     def test_div(self):
         assert Interval(1, 2) / 2                                                == Interval(0.5, 1)
         assert -1 / Interval(-2, -1)                                             == Interval(0.5, 1)
-        assert Interval(1, 2) / Interval(2, 5)                                   == Interval(0.2, 1)
+        # 1/5 is inexact in binary64: the lower bound is rounded downward
+        assert Interval(1, 2) / Interval(2, 5)                                   == Interval(np.nextafter(0.2, -np.inf), 1)
         assert Interval(1, 2) / Interval(4, 2, sortQ=False)                      == Interval(0.5, 0.5, sortQ=False)
 
         assert Interval(2, 1, sortQ=False) / 2                                   == Interval(1, 0.5, sortQ=False)

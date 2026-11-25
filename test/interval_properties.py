@@ -30,7 +30,7 @@ class TestsOfIntervalClassMethods(unittest.TestCase):
     def test_copy(self):
         f = Interval([ [-1, 2], [0.5, 0] ], sortQ=False)
 
-        s = f.copy
+        s = f.copy()
         s[0] = Interval(0, 0)
         assert f[0]                                                              != s[0]
 

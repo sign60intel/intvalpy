@@ -5,3 +5,4 @@ __pycache__
 venv
 dist
 intvalpy.egg-info
+CURRENT_DESC.md
