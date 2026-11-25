@@ -24,8 +24,10 @@ def HBR(A, b):
     """
 
     n, m = A.shape
-    assert n == m, 'Matrix is not square'
-    assert n == len(b), 'Inconsistent dimensions of matrix and right-hand side vector'
+    if n != m:
+        raise ValueError('Matrix is not square')
+    if n != len(b):
+        raise ValueError('Inconsistent dimensions of matrix and right-hand side vector')
 
     # создадим глубокие копии и сделаем предобуславливание
     A, b = A.copy(), b.copy()
@@ -39,7 +41,8 @@ def HBR(A, b):
     B = np.linalg.inv(np.array(A, dtype=np.float64))
     v = abs(B @ np.ones(n))
     u = A @ v
-    assert (u > 0).all(), 'Matrix of the system not an H-matrix'
+    if not (u > 0).all():
+        raise ValueError('Matrix of the system not an H-matrix')
 
     # проводим процедуру Хансена-Блика-Рона
     dAc = np.diag(A)

@@ -22,11 +22,11 @@ class HMatrixPrecondition(unittest.TestCase):
         self.b = ip.Interval(np.ones(3), 2 * np.ones(3))
 
     def test_gauss_seidel_rejects_non_h_matrix(self):
-        with self.assertRaisesRegex(AssertionError, "not an H-matrix"):
+        with self.assertRaisesRegex(ValueError, "not an H-matrix"):
             ip.linear.Gauss_Seidel(self.non_h_matrix, self.b)
 
     def test_hbr_rejects_non_h_matrix(self):
-        with self.assertRaisesRegex(AssertionError, "not an H-matrix"):
+        with self.assertRaisesRegex(ValueError, "not an H-matrix"):
             ip.linear.HBR(self.non_h_matrix, self.b)
 
     def test_h_matrix_is_still_accepted(self):

@@ -291,6 +291,25 @@ The result carries ``enclosure``, ``certificate``, ``iterations`` and a
 ``miranda`` applies the Miranda cross-face test and returns a ``MirandaResult``
 with explicit ``has_zero`` and ``evidence`` fields.
 
+Linear solver contracts
+-----------------------
+
+Core interval linear solvers reject invalid input with explicit ``ValueError``
+rather than ``assert``, so the checks remain active under ``python -O``:
+
+    >>> import intvalpy as ip
+    >>> import numpy as np
+    >>> matrix = ip.Interval([[1.0, 2.0, 3.0]], [[1.0, 2.0, 3.0]])
+    >>> rhs = ip.Interval([1.0], [2.0])
+    >>> try:
+    ...     ip.linear.Gauss_Seidel(matrix, rhs)
+    ... except ValueError as error:
+    ...     print(error)
+    Matrix is not square
+
+``Rohn`` preconditioning uses an SVD-based pseudo-inverse instead of the normal
+equations, preserving accuracy on ill-conditioned systems.
+
 Interval Scatterplot
 --------------------
 

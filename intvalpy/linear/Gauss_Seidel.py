@@ -39,8 +39,10 @@ def Gauss_Seidel(A, b, x0=None, C=None, tol=1e-12, maxiter=2000):
     """
 
     n, m = A.shape
-    assert n == m, 'Matrix is not square'
-    assert n == len(b), 'Inconsistent dimensions of matrix and right-hand side vector'
+    if n != m:
+        raise ValueError('Matrix is not square')
+    if n != len(b):
+        raise ValueError('Inconsistent dimensions of matrix and right-hand side vector')
 
     A, b = A.copy(), b.copy()
     C = np.linalg.inv(A.mid) if C is None else C
@@ -51,7 +53,8 @@ def Gauss_Seidel(A, b, x0=None, C=None, tol=1e-12, maxiter=2000):
     B = np.linalg.inv(np.array(compmat(A), dtype=np.float64))
     v = abs(B @ np.ones(n))
     u = A @ v
-    assert (u > 0).all(), 'Matrix of the system not an H-matrix'
+    if not (u > 0).all():
+        raise ValueError('Matrix of the system not an H-matrix')
 
 
     distance = np.inf

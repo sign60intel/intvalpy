@@ -166,13 +166,16 @@ def _check_plain_system(A, b, ndim):
     n, m = A.shape
 
     if ndim == 2:
-        assert m <= 2, 'There should be two columns in matrix A.'
+        if m > 2:
+            raise ValueError('There should be two columns in matrix A')
     else:
-        assert m == 3, 'There should be three columns in matrix A.'
-    assert b.shape[0] == n, (
-        'The size of the matrix A must be consistent with the size of '
-        'the vector of the right part of b.'
-    )
+        if m != 3:
+            raise ValueError('There should be three columns in matrix A')
+    if b.shape[0] != n:
+        raise ValueError(
+            'The size of the matrix A must be consistent with the size of '
+            'the vector of the right part of b'
+        )
     return A, b
 
 
@@ -320,11 +323,13 @@ def _intlinincr2_algo(A, b, consistency, bounds, state):
     vertices = []
     n, m = A.shape
 
-    assert m <= 2, 'There should be two columns in matrix A.'
-    assert b.shape[0] == n, (
-        'The size of the matrix A must be consistent with the size of '
-        'the vector of the right part of b.'
-    )
+    if m > 2:
+        raise ValueError('There should be two columns in matrix A')
+    if b.shape[0] != n:
+        raise ValueError(
+            'The size of the matrix A must be consistent with the size of '
+            'the vector of the right part of b'
+        )
 
     for ort in range(4):
         tmp = A.copy()
@@ -376,11 +381,13 @@ def _intlinincr3_algo(A, b, consistency, bounds, state):
     vertices = []
     n, m = A.shape
 
-    assert m <= 3, 'There should be three columns in matrix A.'
-    assert b.shape[0] == n, (
-        'The size of the matrix A must be consistent with the size of '
-        'the vector of the right part of b.'
-    )
+    if m > 3:
+        raise ValueError('There should be three columns in matrix A')
+    if b.shape[0] != n:
+        raise ValueError(
+            'The size of the matrix A must be consistent with the size of '
+            'the vector of the right part of b'
+        )
 
     gxmin, gymin, gzmin = infinity, infinity, infinity
     gxmax, gymax, gzmax = -infinity, -infinity, -infinity

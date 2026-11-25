@@ -63,16 +63,17 @@ def _Rohn_Tol(A, b, nu=None):
 
 def _Rohn_Uni(A, b, tol=1e-12, maxiter=2000):
 
+    n, m = A.shape
+    if m > n:
+        raise ValueError('number of rows must be at least the number of columns')
+
     Amid = np.array(A.mid, dtype=np.float64)
-    Ac_plus = np.linalg.inv(Amid.T @ Amid) @ Amid.T
+    Ac_plus = np.linalg.pinv(Amid)
     A = Ac_plus @ A.copy()
     b = Ac_plus @ b.copy()
 
-    n, m = A.shape
-    assert m <= n, 'Количество строк должно быть не меньше, чем количество столбцов!'
-
     Amid = np.array(A.mid, dtype=np.float64)
-    R = np.linalg.inv(Amid.T @ Amid) @ Amid.T
+    R = np.linalg.pinv(Amid)
     x0 = R @ b.mid
 
     G = abs(np.eye(m) - R @ Amid) + abs(R) @ A.rad

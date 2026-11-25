@@ -124,8 +124,10 @@ def Subdiff(A, b, tol=1e-12, maxiter=500, tau=1, norm_min_val=1e-12):
 
     n, m = A.shape
 
-    assert n == m, "matrix is not square"
-    assert m == b.shape[0], "mismatch of matrix and vector dimensions"
+    if n != m:
+        raise ValueError('matrix is not square')
+    if m != b.shape[0]:
+        raise ValueError('mismatch of matrix and vector dimensions')
 
     F = superMatrix(A)
     xx = np.zeros(2*n)

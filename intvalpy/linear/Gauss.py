@@ -33,7 +33,8 @@ def Gauss(A, b):
         argmax = np.argmax(mig)
         max_mig = mig[argmax]
 
-        assert max_mig > 0, 'All subdiagonal elements of the column contain zeros.'
+        if max_mig <= 0:
+            raise ValueError('All subdiagonal elements of the column contain zeros')
 
         k = argmax + j
         # swap rows, if necessary

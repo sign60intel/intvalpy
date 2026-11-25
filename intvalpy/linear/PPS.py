@@ -363,11 +363,13 @@ def PPS(A, b, tol=1e-12, maxiter=2000, nu=None):
 
     n, m = A.shape
 
-    assert n == m, 'Matrix is not square'
-    assert n == len(b), 'Inconsistent dimensions of matrix and right-hand side vector'
+    if n != m:
+        raise ValueError('Matrix is not square')
+    if n != len(b):
+        raise ValueError('Inconsistent dimensions of matrix and right-hand side vector')
 
-    assert np.linalg.det(A.mid) != 0, 'Matrix is singular'
-    # assert max(abs(np.linalg.svd(abs(np.linalg.inv(A.mid)) @ A.rad, compute_uv=False))) < 1, 'Matrix is singular'
+    if np.linalg.matrix_rank(np.asarray(A.mid, dtype=np.float64)) < n:
+        raise ValueError('Matrix is singular')
 
     A, b = A.copy(), b.copy()
     A = asinterval(np.vectorize(lambda el: Interval(float(el.a), float(el.b), sortQ=False))(A._data))
