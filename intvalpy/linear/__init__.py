@@ -61,6 +61,18 @@ from .krawczyk_linear_certificates import KrawczykApplicability, KrawczykLinearR
 from .krawczyk_linear_certificates import HBRKravchikComparison
 from .krawczyk_linear_certificates import krawczyk_applicability, certified_linear_krawczyk
 from .krawczyk_linear_certificates import hbr_not_worse_than_krawczyk
+####################################################################################################
+from .subdiff_certificates import EXACT_CONVERGENCE, TOLERANCE_CONVERGENCE
+from .subdiff_certificates import OSCILLATING_ITERATION, SINGULAR_SUBGRADIENT, ITERATION_LIMIT
+from .subdiff_certificates import SUBDIFF_CONVERGENCE_STATUSES
+from .subdiff_certificates import RowHomogeneityCertificate, InducedNonsingularityCertificate
+from .subdiff_certificates import FormalExistenceCertificate, FormalResidualCertificate
+from .subdiff_certificates import SubdiffApplicability, SubdiffNewtonResult
+from .subdiff_certificates import row_homogeneity_certificate, induced_subdiff_matrix
+from .subdiff_certificates import induced_nonsingularity_certificate
+from .subdiff_certificates import formal_existence_certificate, subdiff_midpoint_initial
+from .subdiff_certificates import formal_residual_certificate, subdiff_applicability
+from .subdiff_certificates import certified_subdiff_newton
 from .inner_estimation import InnerEstimationResult, inner_estimation
 ####################################################################################################
 from .stationary_splittings import SplittingResult, stationary_splitting

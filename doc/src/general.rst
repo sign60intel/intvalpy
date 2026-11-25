@@ -579,6 +579,33 @@ certificate from the previous section:
 If ``η >= 1`` in the chosen norm, the iteration reports inapplicability with
 ``enclosure=None`` instead of silently falling back to the midpoint inverse.
 
+Certified subdifferential Newton
+--------------------------------
+
+Section 12.5 studies SubDiff2 for the formal equation ``Cx ⊖ d = 0``.
+The certificate layer adds the row-homogeneity condition (12.35), the
+induced 2n×2n matrix from theorem 12.5.2, the diagonal-dominance
+existence condition of theorem 12.4.1, the midpoint initial vector, and a
+Kaucher residual certificate:
+
+    >>> system = ip.asinterval([[ip.Interval(2, 4, sortQ=False), ip.Interval(-2, 1, sortQ=False)],
+    ...                         [ip.Interval(-1, 2, sortQ=False), ip.Interval(2, 4, sortQ=False)]])
+    >>> rhs = ip.Interval([-2, -2], [2, 2])
+    >>> ip.row_homogeneity_certificate(system).proper_rows
+    (0, 1)
+    >>> result = ip.certified_subdiff_newton(system, rhs)
+    >>> result.status, result.iterations, result.is_certified
+    ('exact convergence', 3, True)
+    >>> f'{result.residual.max_abs:.1e}', result.is_uniqueness_certified
+    ('4.4e-16', False)
+
+Finite convergence at ``τ = 1`` is recognised by a zero Kaucher residual;
+``τ < 1`` may instead stop on the step norm.  Divergence is not hidden:
+example 12.6.2 returns ``SINGULAR_SUBGRADIENT`` with no formal-solution
+certificate.  For point matrices the narrowness condition (12.59) and the
+vertex nonsingularity check are both available, so theorem-level
+convergence is certified explicitly.
+
 Local estimation of united solution sets
 ----------------------------------------
 
