@@ -6,6 +6,7 @@ refactoring plan in VISUALIZATION_PLAN.md.
 """
 
 import unittest
+from pathlib import Path
 
 import matplotlib
 
@@ -16,6 +17,7 @@ import numpy as np
 
 import intvalpy as ip
 from intvalpy.linear import boundary_intervals as bi
+from intvalpy.linear import geometry
 
 
 SQUARE_A = np.array([
@@ -205,6 +207,47 @@ class IntervalGeometryApiCharacterization(unittest.TestCase):
                 np.testing.assert_allclose(polygon[0], polygon[-1], atol=1e-12)
                 self.assertTrue(np.all(polygon >= -1.0 - 1e-12))
                 self.assertTrue(np.all(polygon <= 1.0 + 1e-12))
+
+
+class GeometryLayerCharacterization(unittest.TestCase):
+    def test_legacy_helpers_are_reexported_from_geometry(self):
+        self.assertIs(bi.BoundaryIntervals, geometry.BoundaryIntervals)
+        self.assertIs(bi.ParticularPoints, geometry.ParticularPoints)
+        self.assertIs(bi.Intervals2Path, geometry.Intervals2Path)
+        self.assertIs(bi.ChangeVariable, geometry.ChangeVariable)
+
+    def test_geometry_module_has_no_plotting_imports(self):
+        source = Path(geometry.__file__).read_text()
+
+        self.assertNotIn('matplotlib', source)
+        self.assertNotIn('Poly3DCollection', source)
+        self.assertNotIn('plt.', source)
+
+    def test_lineqs_geometry_matches_public_wrapper(self):
+        raw = geometry.lineqs_geometry(SQUARE_A, SQUARE_B)
+        public = ip.lineqs(SQUARE_A, SQUARE_B, show=False)
+
+        self.assertEqual(raw.shape, (5, 2))
+        np.testing.assert_allclose(raw[:-1], public, atol=1e-12)
+
+    def test_lineqs3d_geometry_matches_public_wrapper(self):
+        result = geometry.lineqs3d_geometry(CUBE_A, CUBE_B)
+        public = ip.lineqs3D(CUBE_A, CUBE_B, show=False)
+
+        self.assertEqual(result.n, len(CUBE_A))
+        self.assertEqual(len(result.vertices), len(public))
+        for actual, expected in zip(result.vertices, public):
+            np.testing.assert_allclose(actual, expected, atol=1e-12)
+
+    def test_interval_geometry_matches_public_wrapper(self):
+        a, b = ip.Shary_system(2)
+
+        built = geometry.intlinincr2_geometry(a, b, consistency='uni')
+        public = ip.IntLinIncR2(a, b, show=False, consistency='uni')
+
+        self.assertEqual(len(built), len(public))
+        for actual, expected in zip(built, public):
+            np.testing.assert_allclose(actual, expected, atol=1e-12)
 
 
 class IPlotCharacterization(unittest.TestCase):
