@@ -59,7 +59,7 @@ class TestsOfIntervalClassMethods(unittest.TestCase):
 
     def test_mig(self):
         assert Interval(2, 4).mig                                                == 2
-        assert Interval(1, -2, sortQ=False).mig                                  == 1
+        assert Interval(1, -2, sortQ=False).mig                                  == 0
         assert (Interval([ [-1, 2], [0.5, 0] ], sortQ=False).mig                 == np.array([0, 0])).all()
 
 
@@ -89,8 +89,15 @@ class TestsOfIntervalClassMethods(unittest.TestCase):
 
     def test_inv(self):
         assert Interval(1, 4).inv                                                == Interval(1, 0.25, sortQ=False)
-        assert Interval(4, -2, sortQ=False).inv                                  == Interval(0.25, -0.5, sortQ=False)
-        assert (Interval([[1, 4], [4, -2]], sortQ=False).inv                     == Interval([[1, 0.25], [0.25, -0.5]], sortQ=False)).all()
+        assert Interval(4, 2, sortQ=False).inv                                   == Interval(0.25, 0.5, sortQ=False)
+        assert (Interval([[1, 4], [4, 2]], sortQ=False).inv                      == Interval([[1, 0.25], [0.25, 0.5]], sortQ=False)).all()
+
+        try:
+            Interval(4, -2, sortQ=False).inv
+        except ValueError as error:
+            assert 'zero belongs to pro' in str(error)
+        else:
+            raise AssertionError('inverse of a zero-containing projection must be rejected')
 
 
 if __name__ == '__main__':

@@ -63,7 +63,7 @@ class TestArithmeticsOperation(unittest.TestCase):
 
         assert Interval(3, -2, sortQ=False) ** 2                                 == Interval(9, 0, sortQ=False)     # уточнить
         assert Interval(3, 2, sortQ=False) ** 2                                  == Interval(9, 4, sortQ=False)
-        assert Interval(-2, -3, sortQ=False) ** 2                                == Interval(4, 9, sortQ=False)
+        assert Interval(-2, -3, sortQ=False) ** 2                                == Interval(9, 4, sortQ=False)
 
         assert Interval(3, -2, sortQ=False) ** 3                                 == Interval(27, -8, sortQ=False)
         assert Interval(3, 2, sortQ=False) ** 3                                  == Interval(27, 8, sortQ=False)

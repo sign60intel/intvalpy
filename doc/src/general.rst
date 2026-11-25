@@ -310,6 +310,40 @@ rather than ``assert``, so the checks remain active under ``python -O``:
 ``Rohn`` preconditioning uses an SVD-based pseudo-inverse instead of the normal
 equations, preserving accuracy on ill-conditioned systems.
 
+Kaucher kernel contracts
+------------------------
+
+The Cython kernel now enforces the algebraic contracts of ``KR``:
+
+* ``ClassicalArithmetic`` rejects reversed endpoints; improper intervals must be
+  built as ``KaucherArithmetic`` (for example via ``sortQ=False``). NaI and the
+  empty interval remain allowed special states;
+* ``inv`` is the multiplicative inverse in ``KR``. It requires ``0`` outside
+  ``pro(self)``, chooses rounding directions from the resulting endpoints, and
+  reverses the proper/improper kind, so ``a * a.inv`` is ``[1, 1]``;
+* ``opp`` is the additive inverse and likewise flips the kind;
+* point membership uses the proper projection for improper intervals, and
+  interval membership follows Kaucher inclusion;
+* integer powers of improper intervals obey ``(dual a)**n == dual(a**n)``, and
+  negative integer powers go through ``inv``.
+
+    >>> import intvalpy as ip
+    >>> proper = ip.Interval(2, 3)
+    >>> improper = ip.Interval(3, 2, sortQ=False)
+    >>> print(proper * proper.inv)
+    '[1, 1]'
+    >>> print(improper.opp)
+    '[-3, -2]'
+    >>> print(improper ** 2)
+    '[9, 4]'
+    >>> print((improper ** 2).dual == improper.dual ** 2)
+    True
+    >>> try:
+    ...     ip.Interval(-1, 2).inv
+    ... except ValueError as error:
+    ...     print(error)
+    inverse is undefined when zero belongs to pro(self)
+
 Interval Scatterplot
 --------------------
 

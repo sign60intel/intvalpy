@@ -246,6 +246,9 @@ cdef class BaseTools:
    
     
     def __cinit__(self, left, right):
+        cdef double_t left_bound = float(left)
+        cdef double_t right_bound = float(right)
+
         if isinstance(left, int):
             self._a_int = left
             self._a_doubleQ = False
@@ -259,6 +262,18 @@ cdef class BaseTools:
         else:
             self._b_double = right
             self._b_doubleQ = True
+
+        # Classical intervals must not encode an improper pair.  NaI and the
+        # empty interval are the two IEEE 1788 states that keep reversed or
+        # unordered endpoints and are intentionally admitted here.
+        if (isinstance(self, ClassicalArithmetic)
+                and left_bound > right_bound
+                and not (isnan(left_bound) and isnan(right_bound))
+                and not (left_bound == INF and right_bound == NEGINF)):
+            raise ValueError(
+                'ClassicalArithmetic requires ordered endpoints; use '
+                'KaucherArithmetic for improper intervals'
+            )
     
     @property
     def a(self):
@@ -399,6 +414,11 @@ cdef class BaseTools:
     
     @property
     def opp(self):
+        """Additive inverse in ``KR``; flips the proper/improper kind."""
+        if isnan(self.a) or isnan(self.b):
+            return type(self)(NAN, NAN)
+        if self.is_empty:
+            return type(self)(INF, NEGINF)
         if self.b <= self.a:
             return ClassicalArithmetic(-self.a, -self.b)
         else:
@@ -406,15 +426,40 @@ cdef class BaseTools:
     
     @property
     def inv(self):
+        """Multiplicative inverse in ``KR``.
+
+        The algebraic inverse exists only when ``0`` is outside the projected
+        interval.  It reverses the proper/improper kind, so the rounding
+        direction for each endpoint is chosen from the *result* ordering.
+        """
         cdef double_t inf, sup
-        with RoundingContext(ROUND_DOWNWARD):
-            inf = 1.0/self.a
-        with RoundingContext(ROUND_UPWARD):
-            sup = 1.0/self.b
-        if self.b <= self.a:
+        if isnan(self.a) or isnan(self.b):
+            return type(self)(NAN, NAN)
+        if self.is_empty:
+            return type(self)(INF, NEGINF)
+        if 0.0 in self.pro:
+            raise ValueError('inverse is undefined when zero belongs to pro(self)')
+
+        if self.a == self.b:
+            with RoundingContext(ROUND_DOWNWARD):
+                inf = 1.0 / self.a
+            with RoundingContext(ROUND_UPWARD):
+                sup = 1.0 / self.b
             return ClassicalArithmetic(inf, sup)
-        else:
+        elif self.a < self.b:
+            # Proper input gives an improper inverse [1/a, 1/b]: its first
+            # endpoint must be rounded up and the second one rounded down.
+            with RoundingContext(ROUND_UPWARD):
+                inf = 1.0 / self.a
+            with RoundingContext(ROUND_DOWNWARD):
+                sup = 1.0 / self.b
             return KaucherArithmetic(inf, sup)
+        else:
+            with RoundingContext(ROUND_DOWNWARD):
+                inf = 1.0 / self.a
+            with RoundingContext(ROUND_UPWARD):
+                sup = 1.0 / self.b
+            return ClassicalArithmetic(inf, sup)
     
     @property
     def khi(self):
@@ -435,8 +480,17 @@ cdef class BaseTools:
     
     def __contains__(self, other):
         if isinstance(other, Number):
+            if isnan(self.a) or isnan(self.b) or self.is_empty:
+                return False
+            # Following Shary (1.67), a point belongs to an improper interval
+            # through its proper projection, not through the reversed bounds.
+            if self.a > self.b:
+                return (self.b <= other) and (other <= self.a)
             return (self.a <= other) and (other <= self.b)
         elif isinstance(other, ARITHMETICS):
+            # Kaucher inclusion: other <= self iff self.inf <= other.inf and
+            # other.sup <= self.sup.  This also gives empty <= X and NaI <= X
+            # the correct semantics without special cases.
             return (self.a <= other.a) and (other.b <= self.b)
         else:
             raise TypeError('Not supported type.')
@@ -894,26 +948,41 @@ cdef class KaucherArithmetic(BaseTools):
                 return KaucherArithmetic(NAN, NAN)
             return 1/other * self
     
-    def __pow__(self, other): #TODO, debug
-        cdef double_t inf, sup
-        if isinstance(other, (int, np.int_)) and other >= 0:
+    def __pow__(self, other):
+        """Power in ``KR`` with dual symmetry ``(dual a)**n == dual(a**n)``."""
+        cdef double_t lower, upper, left_power, right_power
+        if isnan(self.a) or isnan(self.b):
+            return KaucherArithmetic(NAN, NAN)
+        if self.is_empty:
+            return KaucherArithmetic(INF, NEGINF)
+
+        if isinstance(other, (int, np.int_)):
+            exponent = int(other)
+            if exponent < 0:
+                return self.inv ** (-exponent)
+
+            projection = self.pro
             with RoundingContext(ROUND_DOWNWARD):
-                inf = self.a ** other
+                left_power = projection.a ** exponent
+                right_power = projection.b ** exponent
+                lower = min(left_power, right_power)
             with RoundingContext(ROUND_UPWARD):
-                sup = self.b ** other
-            if (other % 2 == 0) and (0 in self):
-                return ClassicalArithmetic(0.0, max(inf, sup))
-            elif (other % 2 == 0) and (0 in self.pro):
-                return KaucherArithmetic(max(inf, sup), 0.0)
-            else:
-                if inf > sup:
-                    return KaucherArithmetic(inf, sup)
-                else:
-                    return ClassicalArithmetic(inf, sup)
-        elif self >= 0:
+                left_power = projection.a ** exponent
+                right_power = projection.b ** exponent
+                upper = max(left_power, right_power)
+            if exponent % 2 == 0 and 0.0 in projection:
+                lower = 0.0
+
+            if self.a > self.b:
+                return KaucherArithmetic(upper, lower)
+            return ClassicalArithmetic(lower, upper)
+
+        if self >= 0:
             return np.exp(other * np.log(self))
-        else:
-            raise ValueError('If the base contains negative numbers, then the degree can only be a natural number.')
+        raise ValueError(
+            'If the base contains negative numbers, then the degree can only '
+            'be an integer number.'
+        )
     
     def __radd__(self, other):
         cdef double_t inf, sup
