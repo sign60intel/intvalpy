@@ -150,6 +150,26 @@ while ``krawczyk_certificate`` uses the Jacobian midpoint over the whole box.
 For expressions built with ``interval_variables``, ``expression_residual`` and
 ``expression_jacobian`` construct the two callables automatically.
 
+Certified global optimization
+-----------------------------
+
+``globopt`` now returns an ``OptimizationResult`` instead of a bare pair. It
+maintains a priority queue of ``WorkingBox`` entries, evaluates an upper bound
+at each box center, and prunes boxes whose lower bound exceeds the incumbent.
+The stopping condition is certified when the best lower bound reaches the
+incumbent up to the requested tolerance:
+
+    >>> objective = lambda bounds: (bounds[0] - 1) ** 2
+    >>> result = ip.globopt(objective, ip.Interval(-2, 3))
+    >>> result.has_certified_optimum, abs(result.incumbent) < 1e-9
+    (True, True)
+    >>> abs(result.box[0].mid - 1) < 1e-9
+    True
+
+A lower bound derived from an interval expression can be supplied explicitly
+with ``centered_lower_bound(expression)``; it is usually tighter than the
+default natural extension for dependent variables.
+
 Interval Scatterplot
 --------------------
 

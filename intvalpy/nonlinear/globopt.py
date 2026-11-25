@@ -1,47 +1,141 @@
-from bisect import bisect_left
+"""Certified interval branch-and-bound minimization."""
+
+from dataclasses import dataclass
+from heapq import heappop, heappush
+from itertools import count
+from typing import Callable, Optional, Tuple
+
 import numpy as np
 
-from ..kernel.real_intervals import Interval
+from ..kernel.interval_expressions import centered_form
+from ..kernel.preprocessing import asinterval
+from ..kernel.real_intervals import ARITHMETICS, Interval
 
 
-class KeyWrapper:
-    def __init__(self, iterable, key):
-        self.it = iterable
-        self.key = key
+@dataclass(frozen=True)
+class WorkingBox:
+    """A box in the branch-and-bound queue with its lower bound."""
 
-    def __getitem__(self, i):
-        return self.key(self.it[i])
-
-    def __len__(self):
-        return len(self.it)
+    box: object
+    lower_bound: float
+    width: float
 
 
-def globopt(func, x0, tol=1e-12, maxiter=2000):
-    Y = x0.copy()
-    y = func(Y).a
-    L = [(Y, y)]
+@dataclass(frozen=True)
+class OptimizationResult:
+    """Certified or truncated result of interval global optimization."""
 
-    nit = 0
-    while func(Y).wid >= tol and nit <= maxiter:
-        l = np.argmax(Y.wid)
-        Y1 = L[0][0].copy()
-        Y2 = L[0][0].copy()
-        Y1[l], Y2[l] = Interval(Y[l].a, Y[l].mid, sortQ=False), Interval(Y[l].mid, Y[l].b, sortQ=False)
+    box: object
+    enclosure: object
+    incumbent: float
+    has_certified_optimum: bool
+    iterations: int
 
-        v1, v2 = func(Y1).a, func(Y2).a
-        del L[0]
 
-        newcol = (Y1, v1)
-        bslindex = bisect_left(KeyWrapper(L, key=lambda c: c[1]), newcol[1])
-        L.insert(bslindex, newcol)
+def as_interval_vector(values: object) -> object:
+    """Normalize a scalar interval or an interval array to a vector."""
+    interval_values = asinterval(values)
+    if isinstance(interval_values, ARITHMETICS):
+        return asinterval([interval_values])
+    return interval_values
 
-        newcol = (Y2, v2)
-        bslindex = bisect_left(KeyWrapper(L, key=lambda c: c[1]), newcol[1])
-        L.insert(bslindex, newcol)
-        Y = L[0][0]
-        nit += 1
 
-    return L[0][0], func(L[0][0])
+def natural_lower_bound(func: Callable[[object], object]) -> Callable[[object], float]:
+    """Build a lower-bound callable from a user objective function."""
+    def lower_bound(bounds):
+        return float(asinterval(func(bounds)).a)
+
+    return lower_bound
+
+
+def centered_lower_bound(expression: object) -> Callable[[object], float]:
+    """Build a tighter lower-bound callable from an interval expression."""
+    def lower_bound(bounds):
+        return float(centered_form(expression, tuple(bounds)).a)
+
+    return lower_bound
+
+
+def split_interval_box(box: object, coordinate: int) -> Tuple[object, object]:
+    """Split a box at the midpoint of one coordinate."""
+    lower_half = box.copy()
+    upper_half = box.copy()
+    split_bound = box[coordinate]
+    lower_half[coordinate] = Interval(split_bound.a, split_bound.mid, sortQ=False)
+    upper_half[coordinate] = Interval(split_bound.mid, split_bound.b, sortQ=False)
+    return lower_half, upper_half
+
+
+def globopt(
+    func: Callable[[object], object],
+    x0: object,
+    tol: float = 1e-12,
+    maxiter: int = 2000,
+    lower_bound: Optional[Callable[[object], float]] = None,
+) -> OptimizationResult:
+    """Minimize ``func`` over ``x0`` with pruning and certified stopping.
+
+    The lower bound defaults to the natural interval extension. Passing
+    ``centered_lower_bound(expression)`` usually prunes more boxes.
+    """
+    box = as_interval_vector(x0)
+    lower_bound_function = lower_bound or natural_lower_bound(func)
+    serial_numbers = count()
+
+    def make_working_box(candidate):
+        return WorkingBox(
+            candidate,
+            lower_bound_function(candidate),
+            float(np.max(candidate.wid)),
+        )
+
+    initial_box = make_working_box(box)
+    working_queue = [(initial_box.lower_bound, next(serial_numbers), initial_box)]
+    incumbent = float('inf')
+    best_box = box
+    iterations = 0
+    certified = False
+
+    while working_queue and iterations < maxiter:
+        smallest_lower_bound, _, current_box = heappop(working_queue)
+        iterations += 1
+
+        if smallest_lower_bound > incumbent + tol:
+            continue
+
+        center = as_interval_vector(current_box.box.mid)
+        center_upper_bound = float(asinterval(func(tuple(center))).b)
+        if center_upper_bound < incumbent:
+            incumbent = center_upper_bound
+            best_box = center
+
+        if smallest_lower_bound >= incumbent - tol:
+            certified = True
+            break
+
+        if current_box.width <= tol:
+            continue
+
+        coordinate = int(np.argmax(current_box.box.wid))
+        lower_half, upper_half = split_interval_box(current_box.box, coordinate)
+        for child_box in (lower_half, upper_half):
+            working_child = make_working_box(child_box)
+            if working_child.lower_bound <= incumbent + tol:
+                heappush(
+                    working_queue,
+                    (working_child.lower_bound, next(serial_numbers), working_child),
+                )
+
+    if not working_queue:
+        certified = True
+
+    return OptimizationResult(
+        box=best_box,
+        enclosure=asinterval(func(tuple(best_box))),
+        incumbent=incumbent,
+        has_certified_optimum=certified,
+        iterations=iterations,
+    )
 
 
 # def outliers(func, a, b, grad, functional='tol', weight=None, x0=None, tol=1e-12, maxiter=2000, method='standard deviations'):

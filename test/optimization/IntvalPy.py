@@ -20,31 +20,7 @@ class KeyWrapper:
 
 
 def intvalpy_globopt(func, x0, tol=1e-12, maxiter=2000):
-    Y = x0.copy
-    y = func(Y).a
-    L = [(Y, y)]
-
-    nit = 0
-    while func(Y).wid >= tol and nit <= maxiter:
-        l = np.argmax(Y.wid)
-        Y1 = L[0][0].copy
-        Y2 = L[0][0].copy
-        Y1[l], Y2[l] = Interval(Y[l].a, Y[l].mid, sortQ=False), Interval(Y[l].mid, Y[l].b, sortQ=False)
-
-        v1, v2 = func(Y1).a, func(Y2).a
-        del L[0]
-
-        newcol = (Y1, v1)
-        bslindex = bisect_left(KeyWrapper(L, key=lambda c: c[1]), newcol[1])
-        L.insert(bslindex, newcol)
-
-        newcol = (Y2, v2)
-        bslindex = bisect_left(KeyWrapper(L, key=lambda c: c[1]), newcol[1])
-        L.insert(bslindex, newcol)
-        Y = L[0][0]
-        nit += 1
-
-    return L[0][0], func(L[0][0])
+    return ip.globopt(func, x0, tol=tol, maxiter=maxiter)
 
 
 def mag(x):
@@ -176,8 +152,9 @@ for func, x0 in test_opt:
     for _ in range(n):
         globopt = intvalpy_globopt(func, x0, tol=1e-14, maxiter=10000)
     print('function: ', func.__name__)
-    print('x: ', globopt[0])
-    print('func(x): ', globopt[1])
-    print('tol: ', func(globopt[0]).wid)
+    print('x: ', globopt.box)
+    print('func(x): ', globopt.enclosure)
+    print('certified: ', globopt.has_certified_optimum)
+    print('tol: ', func(globopt.box).wid)
     print('mean time: ', (pc() - t0) / n)
     print('+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+\n\n')

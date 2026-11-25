@@ -19,7 +19,7 @@ def f(x):
 print(globopt(f, Interval([-5,0],[10,15]), tol=1e-14))
 # +-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+ #
 # globopt(f, ip.Interval([-5,0],[10,15]))                                                     #
-# (interval(['[9.424778, 9.424778]', '[2.475000, 2.475000]']), [0.397887, 0.397887])          #
+# OptimizationResult(box=Interval([...]), enclosure=[0.397887, 0.397887], ...)               #
 # +-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+ #
 
 # As an example of how to solve another problem, you can watch the video on the website below:
