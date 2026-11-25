@@ -51,11 +51,13 @@ cdef class RoundingContext:
 
 
 cdef double round_down(double x) nogil:
-    return nextafter(x, -DBL_MAX)
+    # libm and the FPU already round inside RoundingContext; an extra
+    # nextafter would push exact results (0, 1, ...) one ulp outwards.
+    return x
 
 
 cdef double round_up(double x) nogil:
-    return nextafter(x, DBL_MAX)    
+    return x
 #######################################################################################
 
 
@@ -69,6 +71,8 @@ cdef bint _bounds_equal(x, y) except *:
 # Division by an interval containing zero. IEEE 1788 requires an unbounded
 # result instead of an exception; 0/0 and NaI operands produce NaI.
 cdef inline double_t _safe_mul(double_t x, double_t y) nogil:
+    if isnan(x) or isnan(y):
+        return NAN
     if x == 0.0 or y == 0.0:
         return 0.0
     return x * y
@@ -340,11 +344,14 @@ cdef class BaseTools:
     def exp(self):
         cdef double_t inf, sup
         try:
-            inf = round_down(math.exp(self.a))
-            sup = round_up(math.exp(self.b))
-            return type(self)(inf, sup)
+            inf = math.exp(self.a)
         except OverflowError:
-            return type(self)(INF, INF)
+            inf = DBL_MAX
+        try:
+            sup = math.exp(self.b)
+        except OverflowError:
+            sup = INF
+        return type(self)(inf, sup)
 
     def log(self):
         cdef double_t inf, sup
