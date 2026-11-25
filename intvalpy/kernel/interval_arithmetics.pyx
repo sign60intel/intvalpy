@@ -354,6 +354,12 @@ cdef class BaseTools:
     def sin(self):
         cdef double_t inf, sup
         x = self.pro
+        if isnan(x.a) or isnan(x.b):
+            return type(self)(NAN, NAN)
+        # An unbounded interval (or one covering a whole period) always
+        # contains every sine value.  computing sin(INF) directly raises.
+        if isinf(x.a) or isinf(x.b) or x.b - x.a >= 2 * PI:
+            return type(self)(-1.0, 1.0)
         sin_inf, sin_sup = math.sin(x.a), math.sin(x.b)
 
         if self.a <= self.b:
@@ -387,6 +393,12 @@ cdef class BaseTools:
     def cos(self):
         cdef double_t inf, sup
         x = self.pro
+        if isnan(x.a) or isnan(x.b):
+            return type(self)(NAN, NAN)
+        # An unbounded interval (or one covering a whole period) always
+        # contains every cosine value.  computing cos(INF) directly raises.
+        if isinf(x.a) or isinf(x.b) or x.b - x.a >= 2 * PI:
+            return type(self)(-1.0, 1.0)
         cos_inf, cos_sup = math.cos(x.a), math.cos(x.b)
         
         if self.a <= self.b:
