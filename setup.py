@@ -25,13 +25,17 @@ __version__ = get_version()
 
 
 INSTALL_REQUIRES = [
-    'matplotlib',
     'numpy',
     'cvxopt',
     'pandas',
     'cython',
     'mpmath'
 ]
+
+EXTRAS_REQUIRE = {
+    'viz': ['matplotlib'],
+    'all': ['matplotlib', 'cvxopt', 'pandas'],
+}
 
 setup(
     name='intvalpy',
@@ -54,6 +58,7 @@ setup(
     url='https://github.com/AndrosovAS/intvalpy',
     packages=find_packages(),
     install_requires=INSTALL_REQUIRES,
+    extras_require=EXTRAS_REQUIRE,
     ext_modules=[
         Extension(
             "intvalpy.kernel.interval_arithmetics",

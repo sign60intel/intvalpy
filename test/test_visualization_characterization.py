@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from importlib.metadata import metadata
 from pathlib import Path
 
 import matplotlib
@@ -347,6 +348,32 @@ class VizLayerCharacterization(unittest.TestCase):
             "assert 'matplotlib' in sys.modules"
         )
         self._run_fresh(code)
+
+    def test_core_import_survives_missing_matplotlib(self):
+        code = (
+            "import sys\n"
+            "class BlockMatplotlib:\n"
+            "    def find_spec(self, fullname, path=None, target=None):\n"
+            "        if fullname == 'matplotlib' or "
+            "fullname.startswith('matplotlib.'):\n"
+            "            raise ImportError('matplotlib blocked')\n"
+            "sys.meta_path.insert(0, BlockMatplotlib())\n"
+            "import intvalpy\n"
+            "assert 'matplotlib' not in sys.modules"
+        )
+        self._run_fresh(code)
+
+    def test_matplotlib_is_optional_in_metadata(self):
+        requires = metadata("intvalpy").get_all("Requires-Dist") or []
+
+        self.assertFalse(any(
+            req.startswith("matplotlib") and "extra ==" not in req
+            for req in requires
+        ))
+        self.assertTrue(any(
+            req.startswith("matplotlib") and "extra ==" in req
+            for req in requires
+        ))
 
 
 class IPlotCharacterization(unittest.TestCase):
