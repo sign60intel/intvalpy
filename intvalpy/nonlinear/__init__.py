@@ -17,6 +17,11 @@ from .graph_subdivision import MuteGradientReduction, reduce_mute_directions
 from .graph_subdivision import multidimensional_level_witness
 from .graph_subdivision import graph_subdivision
 from .graph_subdivision import INCONSISTENT, CONSISTENT, POSSIBLE
+from .stochastic_interval_methods import continuous_interval_continuation
+from .stochastic_interval_methods import continuous_interval_globopt
+from .stochastic_interval_methods import ContinuousIntervalResult
+from .stochastic_interval_methods import interval_genetic_globopt
+from .stochastic_interval_methods import IntervalGeneticResult
 from .solution_existence import MirandaResult, miranda
 ####################################################################################################
 # from .recognizing_functional import Tol, Uni

@@ -274,6 +274,41 @@ minimizing endpoint (§3.7в):
 ``use_mute_gradient=False`` disables this face reduction while keeping the
 ordinary gradient certificates of the level equation.
 
+Continuous continuations and genetic search
+--------------------------------------------
+
+Section §3.8 also suggests trading the enclosure guarantee for cheaper,
+consistent estimators. ``continuous_interval_continuation`` scales the radius of
+an interval extension: ``scale=1`` keeps the enclosure, while ``scale=0``
+returns only the midpoint value. ``continuous_interval_globopt`` guides a
+covering partition with such an estimator but still reports a rigorous
+``lower_bound`` from the genuine extension:
+
+    >>> objective = lambda bounds: (bounds[0] - 1) ** 2
+    >>> continuation = ip.continuous_interval_continuation(objective, 0.5)
+    >>> scaled = continuation(ip.Interval(-2, 3))
+    >>> round(float(scaled.rad), 6)
+    2.25
+    >>> result = ip.continuous_interval_globopt(
+    ...     objective, ip.Interval(-2, 3), trials=8, seed=3
+    ... )
+    >>> result.lower_bound <= 0.0 <= result.incumbent
+    True
+    >>> result.estimate_is_rigorous
+    False
+
+``interval_genetic_globopt`` evolves a partition of the domain with tournament
+selection, crossover and mutation. Offspring replace their parents, so the
+population keeps covering the domain and both bounds stay certified:
+
+    >>> genetic = ip.interval_genetic_globopt(
+    ...     objective, ip.Interval(-2, 3), generations=2, seed=5
+    ... )
+    >>> genetic.lower_bound <= 0.0 <= genetic.incumbent
+    True
+    >>> genetic.population_size > 1
+    True
+
 Regularity and inner estimates
 ------------------------------
 
