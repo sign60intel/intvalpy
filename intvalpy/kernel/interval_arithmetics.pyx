@@ -3,7 +3,7 @@
 
 import numpy as np
 import math
-from libc.math cimport fabs, exp, log, sin, cos, ceil, floor, INFINITY, NAN
+from libc.math cimport fabs, exp, log, sin, cos, ceil, floor, isnan, isinf, INFINITY, NAN
 from numbers import Number
 cimport cython
 
@@ -57,6 +57,77 @@ cdef double round_down(double x) nogil:
 cdef double round_up(double x) nogil:
     return nextafter(x, DBL_MAX)    
 #######################################################################################
+
+
+# NaI is a single value: two NaN bounds denote the same interval.
+cdef bint _bounds_equal(x, y) except *:
+    if math.isnan(x) and math.isnan(y):
+        return True
+    return x == y
+
+
+# Division by an interval containing zero. IEEE 1788 requires an unbounded
+# result instead of an exception; 0/0 and NaI operands produce NaI.
+cdef inline double_t _safe_mul(double_t x, double_t y) nogil:
+    if x == 0.0 or y == 0.0:
+        return 0.0
+    return x * y
+
+
+cdef tuple _reciprocal_bounds(double_t c, double_t d):
+    cdef double_t rinf, rsup
+    if isnan(c) or isnan(d) or (c == 0.0 and d == 0.0):
+        return (NAN, NAN)
+    if c > 0.0:
+        rinf = 0.0 if d == INF else 1.0 / d
+        rsup = 1.0 / c
+    elif d < 0.0:
+        rinf = 1.0 / d
+        rsup = 0.0 if c == -INF else 1.0 / c
+    elif c == 0.0:
+        rinf = 0.0 if d == INF else 1.0 / d
+        rsup = INF
+    elif d == 0.0:
+        rinf = -INF
+        rsup = 0.0 if c == -INF else 1.0 / c
+    else:
+        rinf = -INF
+        rsup = INF
+    return (rinf, rsup)
+
+
+cdef tuple _divide_bounds(double_t a, double_t b, double_t c, double_t d):
+    cdef double_t rinf, rsup, p1, p2, p3, p4, inf_, sup_
+    if isnan(a) or isnan(b) or isnan(c) or isnan(d):
+        return (NAN, NAN)
+    rinf, rsup = _reciprocal_bounds(c, d)
+    if isnan(rinf) or isnan(rsup):
+        return (NAN, NAN)
+    # Finite reciprocal bounds are used as divisors directly to avoid
+    # double rounding; zero/infinite reciprocal bounds keep the 0*inf = 0
+    # convention required by the interval division tables.
+    with RoundingContext(FE_DOWNWARD):
+        if rinf != 0.0 and not isinf(rinf):
+            p1, p3 = a / d, b / d
+        else:
+            p1, p3 = _safe_mul(a, rinf), _safe_mul(b, rinf)
+        if rsup != 0.0 and not isinf(rsup):
+            p2, p4 = a / c, b / c
+        else:
+            p2, p4 = _safe_mul(a, rsup), _safe_mul(b, rsup)
+        inf_ = min(p1, p2, p3, p4)
+    with RoundingContext(FE_UPWARD):
+        if rinf != 0.0 and not isinf(rinf):
+            p1, p3 = a / d, b / d
+        else:
+            p1, p3 = _safe_mul(a, rinf), _safe_mul(b, rinf)
+        if rsup != 0.0 and not isinf(rsup):
+            p2, p4 = a / c, b / c
+        else:
+            p2, p4 = _safe_mul(a, rsup), _safe_mul(b, rsup)
+        sup_ = max(p1, p2, p3, p4)
+    return (inf_, sup_)
+
 
 
 cdef class BaseTools:
@@ -222,19 +293,14 @@ cdef class BaseTools:
     
     def __eq__(self, other):
         if isinstance(other, Number):
-            return (self.a == other) and (self.b == other)
+            return _bounds_equal(self.a, other) and _bounds_equal(self.b, other)
         elif isinstance(other, ARITHMETICS):
-            return (self.a == other.a) and (self.b == other.b)
+            return _bounds_equal(self.a, other.a) and _bounds_equal(self.b, other.b)
         else:
             raise TypeError('Not supported type.')
     
     def __ne__(self, other):
-        if isinstance(other, Number):
-            return (self.a != other) or (self.b != other)
-        elif isinstance(other, ARITHMETICS):
-            return (self.a != other.a) or (self.b != other.b)
-        else:
-            raise TypeError('Not supported type.')
+        return not self.__eq__(other)
     
     def __gt__(self, other):
         if isinstance(other, Number):
@@ -444,10 +510,13 @@ cdef class ClassicalArithmetic(BaseTools):
             return other * self
     
     def __truediv__(self, other):
-        cdef double_t inf, sup
+        cdef double_t inf, sup, rinf, rsup
         if isinstance(other, ClassicalArithmetic):
-            if 0.0 in other:
-                raise ValueError('It is impossible to divide by zero containing intervals.')
+            if (0.0 in other or isnan(self.a) or isnan(self.b)
+                    or isnan(other.a) or isnan(other.b)
+                    or isinf(other.a) or isinf(other.b)):
+                inf, sup = _divide_bounds(self.a, self.b, other.a, other.b)
+                return ClassicalArithmetic(inf, sup)
             with RoundingContext(FE_DOWNWARD):
                 inf = min(self.a / other.a, self.a / other.b, self.b / other.a, self.b / other.b)
             with RoundingContext(FE_UPWARD):
@@ -455,8 +524,13 @@ cdef class ClassicalArithmetic(BaseTools):
             return ClassicalArithmetic(inf, sup)
         
         if isinstance(other, KaucherArithmetic):
-            if 0.0 in other:
-                raise ValueError('It is impossible to divide by zero containing intervals.')
+            if (0.0 in other or isnan(self.a) or isnan(self.b)
+                    or isnan(other.a) or isnan(other.b)
+                    or isinf(other.a) or isinf(other.b)):
+                rinf, rsup = _reciprocal_bounds(other.a, other.b)
+                if isnan(rinf):
+                    return ClassicalArithmetic(NAN, NAN)
+                return self.__mul__(KaucherArithmetic(rinf, rsup))
             with RoundingContext(FE_DOWNWARD):
                 inf = 1.0/other.b
             with RoundingContext(FE_UPWARD):
@@ -464,6 +538,8 @@ cdef class ClassicalArithmetic(BaseTools):
             return self.__mul__(KaucherArithmetic(inf, sup))
         
         else:
+            if other == 0:
+                return ClassicalArithmetic(NAN, NAN)
             return 1.0/other * self
     
     def __pow__(self, other):
@@ -516,9 +592,16 @@ cdef class ClassicalArithmetic(BaseTools):
             return np.vectorize(lambda o: o * self)(other)
     
     def __rtruediv__(self, other):
-        cdef double_t inf, sup
-        if 0.0 in self:
-            raise ValueError('It is impossible to divide by zero containing intervals!')
+        cdef double_t inf, sup, rinf, rsup
+        if 0.0 in self or isnan(self.a) or isnan(self.b):
+            rinf, rsup = _reciprocal_bounds(self.a, self.b)
+            if isnan(rinf):
+                return ClassicalArithmetic(NAN, NAN)
+            with RoundingContext(FE_DOWNWARD):
+                inf = min(_safe_mul(other, rinf), _safe_mul(other, rsup))
+            with RoundingContext(FE_UPWARD):
+                sup = max(_safe_mul(other, rinf), _safe_mul(other, rsup))
+            return ClassicalArithmetic(inf, sup)
         with RoundingContext(FE_DOWNWARD):
             inf = 1.0/self.b
         with RoundingContext(FE_UPWARD):
@@ -575,13 +658,18 @@ cdef class KaucherArithmetic(BaseTools):
             return other * self
     
     def __truediv__(self, other):
-        cdef double_t inf, sup
+        cdef double_t inf, sup, rinf, rsup
         cdef double_t selfInfPlus, selfSupPlus, otherInfPlus, otherSupPlus
         cdef double_t selfInfMinus, selfSupMinus, otherInfMinus, otherSupMinus
         
         if isinstance(other, ClassicalArithmetic):
-            if 0.0 in other:
-                raise ValueError('It is impossible to divide by zero containing intervals!')
+            if (0.0 in other or isnan(self.a) or isnan(self.b)
+                    or isnan(other.a) or isnan(other.b)
+                    or isinf(other.a) or isinf(other.b)):
+                rinf, rsup = _reciprocal_bounds(other.a, other.b)
+                if isnan(rinf):
+                    return KaucherArithmetic(NAN, NAN)
+                return self.__mul__(KaucherArithmetic(rinf, rsup))
             
             with RoundingContext(FE_DOWNWARD):
                 inf = 1.0/other.b
@@ -606,8 +694,13 @@ cdef class KaucherArithmetic(BaseTools):
             return KaucherArithmetic(inf, sup)
         
         if isinstance(other, KaucherArithmetic):
-            if 0.0 in other:
-                raise ValueError('It is impossible to divide by zero containing intervals!')
+            if (0.0 in other or isnan(self.a) or isnan(self.b)
+                    or isnan(other.a) or isnan(other.b)
+                    or isinf(other.a) or isinf(other.b)):
+                rinf, rsup = _reciprocal_bounds(other.a, other.b)
+                if isnan(rinf):
+                    return KaucherArithmetic(NAN, NAN)
+                return self.__mul__(KaucherArithmetic(rinf, rsup))
             with RoundingContext(FE_DOWNWARD):
                 inf = 1.0/other.b
             with RoundingContext(FE_UPWARD):
@@ -615,6 +708,8 @@ cdef class KaucherArithmetic(BaseTools):
             return self.__mul__(KaucherArithmetic(inf, sup))
         
         else:
+            if other == 0:
+                return KaucherArithmetic(NAN, NAN)
             return 1/other * self
     
     def __pow__(self, other): #TODO, debug
@@ -685,9 +780,16 @@ cdef class KaucherArithmetic(BaseTools):
             return np.vectorize(lambda o: o * self)(other)
     
     def __rtruediv__(self, other):
-        cdef double_t inf, sup
-        if 0.0 in self:
-            raise ValueError('It is impossible to divide by zero containing intervals!')
+        cdef double_t inf, sup, rinf, rsup
+        if 0.0 in self or isnan(self.a) or isnan(self.b):
+            rinf, rsup = _reciprocal_bounds(self.a, self.b)
+            if isnan(rinf):
+                return KaucherArithmetic(NAN, NAN)
+            with RoundingContext(FE_DOWNWARD):
+                inf = min(_safe_mul(other, rinf), _safe_mul(other, rsup))
+            with RoundingContext(FE_UPWARD):
+                sup = max(_safe_mul(other, rinf), _safe_mul(other, rsup))
+            return KaucherArithmetic(inf, sup)
         with RoundingContext(FE_DOWNWARD):
             inf = 1.0/self.b
         with RoundingContext(FE_UPWARD):
