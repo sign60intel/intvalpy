@@ -216,6 +216,27 @@ the previous section:
 If the iteration matrix bound is not below one, no iterations are started and
 ``solution`` is ``None``.
 
+Solution-set characterization
+-----------------------------
+
+The Oettli predicate tests membership in the united solution set, while Rohn
+enumeration splits the set into sign-pattern cells:
+
+    >>> matrix = ip.asinterval([[ip.Interval(2, 3)]])
+    >>> right_hand_side = ip.asinterval([ip.Interval(1, 2)])
+    >>> ip.is_united_solution(matrix, right_hand_side, [0.5])
+    True
+    >>> enumeration = ip.enumerate_solution_cells(matrix, right_hand_side)
+    >>> positive_cell = next(
+    ...     cell for cell in enumeration.cells if cell.sign_pattern == (1,)
+    ... )
+    >>> positive_cell.enclosure
+    Interval(['[0.333333, 1]'])
+
+``jansson_guarantee`` distinguishes a safely interruptible computation from a
+completed one. With ``max_cells=1`` the sequential flag stays true, while the
+final flag becomes false.
+
 Interval Scatterplot
 --------------------
 

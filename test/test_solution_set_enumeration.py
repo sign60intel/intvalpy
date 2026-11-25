@@ -1,0 +1,122 @@
+"""Tests for Oettli predicates, Rohn cells and Jansson guarantees."""
+
+import unittest
+
+import numpy as np
+
+import intvalpy as ip
+
+
+class OettliSolutionPredicates(unittest.TestCase):
+    @staticmethod
+    def scalar_system():
+        return (
+            ip.asinterval([[ip.Interval(2, 3)]]),
+            ip.asinterval([ip.Interval(1, 2)]),
+        )
+
+    def test_residuals_follow_oettli_inequality(self):
+        matrix, rhs = self.scalar_system()
+        left_side, right_side = ip.oettli_residuals(matrix, rhs, [0.5])
+        self.assertAlmostEqual(float(left_side[0]), 0.25, places=12)
+        self.assertAlmostEqual(float(right_side[0]), 0.75, places=12)
+
+    def test_united_membership_matches_exact_scalar_range(self):
+        matrix, rhs = self.scalar_system()
+        self.assertTrue(ip.is_united_solution(matrix, rhs, [1 / 3]))
+        self.assertTrue(ip.is_united_solution(matrix, rhs, [1.0]))
+        self.assertFalse(ip.is_united_solution(matrix, rhs, [0.2]))
+        self.assertFalse(ip.is_united_solution(matrix, rhs, [1.2]))
+
+    def test_tolerance_and_controlled_sets_on_exact_system(self):
+        matrix = ip.asinterval([[ip.Interval(2, 2)]])
+        rhs = ip.asinterval([ip.Interval(2, 2)])
+        self.assertTrue(ip.is_tolerance_solution(matrix, rhs, [1.0]))
+        self.assertTrue(ip.is_controlled_solution(matrix, rhs, [1.0]))
+        self.assertFalse(ip.is_tolerance_solution(matrix, rhs, [2.0]))
+        self.assertFalse(ip.is_controlled_solution(matrix, rhs, [2.0]))
+
+    def test_point_dimension_is_checked(self):
+        matrix, rhs = self.scalar_system()
+        with self.assertRaisesRegex(ValueError, 'dimension'):
+            ip.oettli_residuals(matrix, rhs, [1.0, 2.0])
+
+
+class RohnOrthantEnumeration(unittest.TestCase):
+    @staticmethod
+    def diagonal_two_dimensional_system():
+        matrix = ip.asinterval([
+            [ip.Interval(2, 3), ip.Interval(0, 0)],
+            [ip.Interval(0, 0), ip.Interval(2, 3)],
+        ])
+        rhs = ip.asinterval([ip.Interval(1, 2), ip.Interval(1, 2)])
+        return matrix, rhs
+
+    def test_scalar_enumeration_returns_exact_positive_orthant(self):
+        matrix = ip.asinterval([[ip.Interval(2, 3)]])
+        rhs = ip.asinterval([ip.Interval(1, 2)])
+        result = ip.enumerate_solution_cells(matrix, rhs)
+
+        self.assertIsInstance(result, ip.RohnEnumerationResult)
+        self.assertEqual(result.total_orthants, 2)
+        self.assertTrue(result.is_exhaustive)
+        positive_cell = next(
+            cell for cell in result.cells if cell.sign_pattern == (1,)
+        )
+        self.assertTrue(positive_cell.is_feasible)
+        self.assertAlmostEqual(positive_cell.enclosure[0].a, 1 / 3, places=6)
+        self.assertAlmostEqual(positive_cell.enclosure[0].b, 1.0, places=6)
+
+    def test_two_dimensional_cells_cover_the_inner_square(self):
+        matrix, rhs = self.diagonal_two_dimensional_system()
+        result = ip.enumerate_solution_cells(matrix, rhs)
+        positive_cell = next(
+            cell for cell in result.cells if cell.sign_pattern == (1, 1)
+        )
+
+        self.assertEqual(result.dimension, 2)
+        self.assertEqual(len(result.cells), 4)
+        self.assertTrue(positive_cell.is_feasible)
+        self.assertAlmostEqual(positive_cell.enclosure[0].a, 1 / 3, places=6)
+        self.assertAlmostEqual(positive_cell.enclosure[1].b, 1.0, places=6)
+        self.assertTrue(ip.is_united_solution(matrix, rhs, [0.5, 0.5]))
+        self.assertFalse(ip.is_united_solution(matrix, rhs, [1.2, 0.5]))
+
+    def test_ae_enumeration_is_rejected_explicitly(self):
+        matrix, rhs = self.diagonal_two_dimensional_system()
+        with self.assertRaisesRegex(ValueError, 'unavailable'):
+            ip.enumerate_solution_cells(matrix, rhs, ip.AE_SOLUTION_SET)
+
+    def test_dimension_mismatch_is_rejected(self):
+        matrix, _ = self.diagonal_two_dimensional_system()
+        mismatched_rhs = ip.asinterval([ip.Interval(1, 2)])
+        with self.assertRaisesRegex(ValueError, 'dimension'):
+            ip.enumerate_solution_cells(matrix, mismatched_rhs)
+
+
+class JanssonStopGuarantees(unittest.TestCase):
+    def test_interrupted_enumeration_is_sequential_but_not_final(self):
+        matrix = ip.asinterval([[ip.Interval(2, 3)]])
+        rhs = ip.asinterval([ip.Interval(1, 2)])
+        interrupted_result = ip.enumerate_solution_cells(matrix, rhs, max_cells=1)
+        guarantee = ip.jansson_guarantee(interrupted_result)
+
+        self.assertIsInstance(guarantee, ip.JanssonGuarantee)
+        self.assertTrue(guarantee.is_sequentially_guaranteed)
+        self.assertFalse(guarantee.is_finally_guaranteed)
+        self.assertEqual(guarantee.processed_cells, 1)
+        self.assertEqual(guarantee.total_cells, 2)
+
+    def test_complete_enumeration_is_finally_guaranteed(self):
+        matrix = ip.asinterval([[ip.Interval(2, 3)]])
+        rhs = ip.asinterval([ip.Interval(1, 2)])
+        complete_result = ip.enumerate_solution_cells(matrix, rhs)
+        guarantee = ip.jansson_guarantee(complete_result)
+
+        self.assertTrue(guarantee.is_sequentially_guaranteed)
+        self.assertTrue(guarantee.is_finally_guaranteed)
+        self.assertEqual(guarantee.processed_cells, guarantee.total_cells)
+
+
+if __name__ == '__main__':
+    unittest.main()
