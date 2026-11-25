@@ -81,6 +81,11 @@ The main steps of the algorithm are:
 3. Construction of ordered vertices of the polyhedral solution set;
 4. Output of the constructed vertices and (if necessary) rendering of the polyhedron.
 
+Geometry builders live in ``intvalpy``; drawing helpers live in the optional
+``intvalpy.viz`` layer (``pip install "intvalpy[viz]"``). The examples below
+build the geometry first and then pass it to a plotter. The older
+``show=True`` calls still work but are deprecated.
+
 2D Visualization of a Linear Inequality System
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -137,9 +142,12 @@ Consider a system describing a dodecagon:
     ...               [-2, 2],
     ...               [-3, 1]])
     >>> b = -np.array([18,16,18,18,16,18,18,16,18,18,16,18])
-    >>> vertices = ip.lineqs(A, b, title='Duodecagon', color='peru', alpha=0.3, size=(8,8))
+    >>> import intvalpy.viz as viz
+    >>> vertices = ip.lineqs(A, b, show=False)
+    >>> vertices
     array([[-5., -3.], [-6., -0.], [-5.,  3.], [-3.,  5.], [-0.,  6.], [ 3.,  5.],
            [ 5.,  3.], [ 6.,  0.], [ 5., -3.], [ 3., -5.], [ 0., -6.], [-3., -5.]])
+    >>> viz.plot_lineqs(vertices, title='Duodecagon', color='peru', alpha=0.3, size=(8,8))
 
 .. image:: _static/Duodecagon.png
 
@@ -194,7 +202,8 @@ Consider a system describing a "spinning top" (Yula):
     >>> A = np.array(A)
     >>> b = -np.ones(A.shape[0])
     >>>
-    >>> vertices = ip.lineqs3D(A, b)
+    >>> result = ip.lineqs3d_geometry(A, b)
+    >>> viz.plot_lineqs3d(result.vertices, n=result.n)
 
 .. image:: _static/Yula.png
 
@@ -251,28 +260,19 @@ plot the united and tolerable sets on the same graph:
 
 .. code-block:: python
 
-    >>> import matplotlib.pyplot as plt
+    >>> import intvalpy.viz as viz
     >>>
     >>> A = ip.Interval([[2, -2],[-1, 2]], [[4,1],[2,4]])
     >>> b = ip.Interval([-2, -2], [2, 2])
     >>>
-    >>> fig = plt.figure(figsize=(12,12))
-    >>> ax = fig.add_subplot(111, title='Barth-Nuding')
+    >>> plot = viz.IPlot(figsize=(12,12))
+    >>> fig, ax = plot.subplots()
+    >>> ax.set_title('Barth-Nuding')
     >>>
     >>> vertices1 = ip.IntLinIncR2(A, b, show=False)
     >>> vertices2 = ip.IntLinIncR2(A, b, consistency='tol', show=False)
-    >>>
-    >>> for v in vertices1:
-    ...     if len(v) > 0:  # if intersection with the orthant is not empty
-    ...         x, y = v[:,0], v[:,1]
-    ...         ax.fill(x, y, linestyle='-', linewidth=1, color='gray', alpha=0.5)
-    ...         ax.scatter(x, y, s=0, color='black', alpha=1)
-    >>>
-    >>> for v in vertices2:
-    ...     if len(v) > 0:
-    ...         x, y = v[:,0], v[:,1]
-    ...         ax.fill(x, y, linestyle='-', linewidth=1, color='blue', alpha=0.3)
-    ...         ax.scatter(x, y, s=10, color='black', alpha=1)
+    >>> plot.IntLinIncR2(vertices1, color='gray', alpha=0.5, s=0)
+    >>> plot.IntLinIncR2(vertices2, color='blue', alpha=0.3, s=10)
 
 .. image:: _static/Barth-Nuding.png
 
@@ -330,7 +330,16 @@ Consider an interval system where the solution is the entire region except the i
     >>> b = ip.Interval([2,2,2], [2,2,2])
     >>>
     >>> bounds = [[-5, -5, -5], [5, 5, 5]]
-    >>> vertices = ip.IntLinIncR3(A, b, alpha=0.5, s=0, bounds=bounds, size=(11,11))
+    >>> result = ip.intlinincr3_geometry(A, b, bounds=bounds)
+    >>> viz.plot_intlinincr3(
+    ...     result.vertices,
+    ...     n=A.shape[0],
+    ...     extrema=result.extrema,
+    ...     alpha=0.5,
+    ...     s=0,
+    ...     bounds=bounds,
+    ...     size=(11,11),
+    ... )
 
 .. image:: _static/figR3.png
 

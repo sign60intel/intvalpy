@@ -5,6 +5,8 @@ is separated from the computational core. They are the baseline for the
 refactoring plan in VISUALIZATION_PLAN.md.
 """
 
+import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -396,6 +398,70 @@ class IPlotCharacterization(unittest.TestCase):
         self.assertIsInstance(figure, matplotlib.figure.Figure)
         self.assertEqual(len(axes), 2)
         np.testing.assert_allclose(figure.get_size_inches(), [4.0, 3.0])
+
+
+class DocumentationExamplesCharacterization(unittest.TestCase):
+    ROOT = Path(__file__).resolve().parents[1]
+    LEGACY_PLOT_CALL = re.compile(
+        r"ip\.(lineqs|lineqs3D|IntLinIncR2|IntLinIncR3)\(([^\n]*)\)")
+
+    def read(self, relative_path):
+        return (self.ROOT / relative_path).read_text(encoding="utf-8")
+
+    def notebook_code(self, relative_path):
+        notebook = json.loads(self.read(relative_path))
+        return "\n".join(
+            "".join(cell["source"])
+            for cell in notebook["cells"]
+            if cell["cell_type"] == "code"
+        )
+
+    def assert_no_legacy_plotting(self, text):
+        for match in self.LEGACY_PLOT_CALL.finditer(text):
+            self.assertIn("show=False", match.group(2), match.group(0))
+
+    def test_install_docs_describe_viz_extra(self):
+        readme = self.read("README.md")
+        install = self.read("doc/src/install.rst")
+
+        self.assertIn('pip install "intvalpy[viz]"', readme)
+        self.assertIn('pip install "intvalpy[viz]"', install)
+
+    def test_docs_use_viz_entry_points(self):
+        general = self.read("doc/src/general.rst")
+        linear = self.read("doc/src/linear.rst")
+
+        self.assertIn("import intvalpy.viz as viz", general)
+        self.assertIn("plot.scatter(x, y)", general)
+        self.assertNotIn("scatter_plot(", general)
+
+        self.assertIn("import intvalpy.viz as viz", linear)
+        for call in (
+            "viz.IPlot(",
+            "viz.plot_lineqs(",
+            "viz.plot_lineqs3d(",
+            "viz.plot_intlinincr3(",
+        ):
+            self.assertIn(call, linear)
+        self.assertNotIn("ip.IPlot(", linear)
+        self.assert_no_legacy_plotting(linear)
+
+    def test_readme_uses_viz_iplot(self):
+        readme = self.read("README.md")
+
+        self.assertIn("import intvalpy.viz as viz", readme)
+        self.assertIn("iplt = viz.IPlot(", readme)
+        self.assertNotIn("ip.IPlot(", readme)
+        self.assert_no_legacy_plotting(readme)
+
+    def test_notebooks_use_viz_plotters(self):
+        for name in ("example.ipynb", "visualization.ipynb"):
+            code = self.notebook_code(f"examples/{name}")
+
+            self.assertIn("import intvalpy.viz as viz", code, name)
+            self.assertIn("viz.plot_", code, name)
+            self.assertNotIn("ip.IPlot(", code, name)
+            self.assert_no_legacy_plotting(code)
 
 
 if __name__ == "__main__":

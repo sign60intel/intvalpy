@@ -31,6 +31,12 @@ Ensure you have all the system-wide dependencies installed, then install the mod
 pip install intvalpy
 ```
 
+Plotting lives in a separate optional layer. To use solution-set visualization,
+install the `viz` extra:
+```
+pip install "intvalpy[viz]"
+```
+
 ## Examples
 
 ### Data Fitting:
@@ -146,16 +152,17 @@ the solution sets are known to be polyhedral sets, which may be convex or non‑
 
 ```python
 import intvalpy as ip
+import intvalpy.viz as viz
 ip.precision.extendedPrecisionQ = False
 import numpy as np
 
 
-iplt = ip.IPlot(figsize=(15, 15))
+iplt = viz.IPlot(figsize=(15, 15))
 fig, ax = iplt.subplots(nrows=2, ncols=2)
 
 
 #########################################################################
-A, b = ip.Shary(2)
+A, b = ip.Shary_system(2)
 shary_uni = ip.IntLinIncR2(A, b, show=False)
 shary_tol = ip.IntLinIncR2(A, b, consistency='tol', show=False)
 

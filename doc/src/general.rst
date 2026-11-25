@@ -9,6 +9,10 @@ Run the following commands to connect the necessary modules
     >>> import intvalpy as ip
     >>> import numpy as np
 
+Plotting helpers are imported separately and require the ``viz`` extra:
+
+    >>> import intvalpy.viz as viz
+
 .. Contents::
 
 
@@ -44,8 +48,9 @@ Interval Scatterplot
 --------------------
 
 A mathematical diagram depicting the values of two variables as boxes (intervals) on a Cartesian plane.
+The plot is drawn by the ``scatter`` method of :class:`intvalpy.viz.IPlot`.
 
-**def scatter_plot(x, y, title='', color='gray', alpha=0.5, s=20, size=(10, 5), save=False)**
+**def IPlot.scatter(x, y, color='gray', alpha=0.5, s=10, axindex=None)**
 
 **Parameters**:
 
@@ -53,31 +58,31 @@ A mathematical diagram depicting the values of two variables as boxes (intervals
     The interval vector for data position on the OX axis.
 * **y** : Interval
     The interval vector for data position on the OY axis.
-* **title**: str, optional
-    The title of the plot.
 * **color**: str, optional
     The color for displaying the boxes.
 * **alpha**: float, optional
     The transparency of the boxes.
 * **s**: float, optional
     The size of the vertex points (if any).
-* **size**: tuple, optional
-    The size of the plotting window (width, height).
-* **save**: bool, optional
-    If `True`, the plot is saved.
+* **axindex**: int or tuple, optional
+    Index of the axis to draw on when the helper has several subplots.
 
 **Returns**:
 
 * **out**: None
-    Displays a scatterplot.
+    Draws a scatterplot on the selected axis.
 
 **Examples**:
 
->>> x = ip.Interval(np.array([1.06978355, 1.94152571, 1.70930717, 2.94775725, 4.55556349, 6, 6.34679035, 6.62305275]), \
->>>                 np.array([1.1746937 , 2.73256075, 1.95913956, 3.61482169, 5.40818299, 6, 7.06625362, 7.54738552]))
->>> y = ip.Interval(np.array([0.3715678 , 0.37954135, 0.38124681, 0.39739009, 0.42010472, 0.45, 0.44676075, 0.44823645]), \
->>>                 np.array([0.3756708 , 0.4099036 , 0.3909104 , 0.42261893, 0.45150898, 0.45, 0.47255936, 0.48118948]))
->>> ip.scatter_plot(x, y)
+.. code-block:: python
+
+    >>> x = ip.Interval(np.array([1.06978355, 1.94152571, 1.70930717, 2.94775725, 4.55556349, 6, 6.34679035, 6.62305275]), \
+    ...                 np.array([1.1746937 , 2.73256075, 1.95913956, 3.61482169, 5.40818299, 6, 7.06625362, 7.54738552]))
+    >>> y = ip.Interval(np.array([0.3715678 , 0.37954135, 0.38124681, 0.39739009, 0.42010472, 0.45, 0.44676075, 0.44823645]), \
+    ...                 np.array([0.3756708 , 0.4099036 , 0.3909104 , 0.42261893, 0.45150898, 0.45, 0.47255936, 0.48118948]))
+    >>> plot = viz.IPlot(figsize=(10, 5))
+    >>> fig, ax = plot.subplots()
+    >>> plot.scatter(x, y)
 
 
 Intersection of Intervals

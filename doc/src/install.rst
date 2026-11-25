@@ -8,6 +8,11 @@ The most convenient way to install this library is to use the pip command::
     pip install --upgrade pip
     pip install intvalpy
 
+Visualization is provided by a separate optional layer. The computational core
+does not require matplotlib; install the ``viz`` extra to use ``intvalpy.viz``::
+
+    pip install "intvalpy[viz]"
+
 
 Installation from Source
 ------------------------
