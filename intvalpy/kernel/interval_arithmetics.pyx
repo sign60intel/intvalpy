@@ -495,10 +495,13 @@ cdef class ClassicalArithmetic(BaseTools):
         cdef double_t selfInfMinus, selfSupMinus, otherInfMinus, otherSupMinus
         
         if isinstance(other, ClassicalArithmetic):
+            # IEEE 1788 defines 0 * INF as 0; plain C multiplication returns NaN.
             with RoundingContext(FE_DOWNWARD):
-                inf = min(self.a * other.a, self.a * other.b, self.b * other.a, self.b * other.b)
+                inf = min(_safe_mul(self.a, other.a), _safe_mul(self.a, other.b),
+                          _safe_mul(self.b, other.a), _safe_mul(self.b, other.b))
             with RoundingContext(FE_UPWARD):
-                sup = max(self.a * other.a, self.a * other.b, self.b * other.a, self.b * other.b)
+                sup = max(_safe_mul(self.a, other.a), _safe_mul(self.a, other.b),
+                          _safe_mul(self.b, other.a), _safe_mul(self.b, other.b))
             return ClassicalArithmetic(inf, sup)
         
         elif isinstance(other, KaucherArithmetic):
