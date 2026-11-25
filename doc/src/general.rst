@@ -271,6 +271,26 @@ inclusion:
 ``is_kaucher_zero_divisor`` detects products that collapse to the zero interval
 even though neither factor is zero, for example ``[0,1] * [1,0]``.
 
+Verified nonlinear solves
+-------------------------
+
+``verified_nonlinear_solve`` refines a box with a Krawczyk, Newton or
+Hansen-Sengupta iteration and then checks a strict-inclusion existence test:
+
+    >>> import intvalpy as ip
+    >>> def f(x): return x[0]**2 - 2
+    >>> def J(x): return 2*x[0]
+    >>> result = ip.verified_nonlinear_solve(f, J, ip.Interval(1, 2), method='krawczyk')
+    >>> result.is_verified, result.certificate.is_unique
+    (True, True)
+
+The result carries ``enclosure``, ``certificate``, ``iterations`` and a
+``residual_bound``. The direct certificate helpers ``krawczyk_certificate``,
+``newton_certificate`` and ``hansen_sengupta_certificate`` are also public.
+
+``miranda`` applies the Miranda cross-face test and returns a ``MirandaResult``
+with explicit ``has_zero`` and ``evidence`` fields.
+
 Interval Scatterplot
 --------------------
 

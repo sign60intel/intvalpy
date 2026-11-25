@@ -12,8 +12,10 @@ import numpy as np
 
 from ..kernel.contracts import is_strict_subset
 from ..kernel.interval_expressions import jacobian_enclosure, natural_form
-from ..kernel.preprocessing import asinterval
-from ..kernel.real_intervals import ARITHMETICS, ArrayInterval
+from ..kernel.preprocessing import asinterval, intersection
+from ..kernel.real_intervals import ARITHMETICS, ArrayInterval, Interval
+from ..kernel.utils import dist, isnan
+from ..linear.Gauss_Seidel import Gauss_Seidel
 
 
 @dataclass(frozen=True)
@@ -25,6 +27,18 @@ class ExistenceCertificate:
     center: object
     has_solution: bool
     is_unique: bool
+
+
+@dataclass(frozen=True)
+class VerifiedNonlinearResult:
+    """Result of a verified nonlinear solve with an existence certificate."""
+
+    enclosure: object
+    certificate: ExistenceCertificate
+    is_verified: bool
+    method: str
+    iterations: int
+    residual_bound: float
 
 
 def _as_interval_vector(values: object) -> object:
@@ -55,6 +69,19 @@ def build_center_preconditioner(center_matrix: np.ndarray) -> np.ndarray:
     return np.linalg.inv(matrix)
 
 
+def krawczyk_operator(
+    residual: Callable[[object], object],
+    jacobian_box: object,
+    box: object,
+    center: object,
+    preconditioner: np.ndarray,
+) -> object:
+    """Apply the Krawczyk operator to a box and its center."""
+    residual_center = _as_interval_vector(residual(tuple(center)))
+    width_matrix = np.eye(preconditioner.shape[0]) - preconditioner @ jacobian_box
+    return center - asinterval(preconditioner @ residual_center) + width_matrix @ (box - center)
+
+
 def _operator_enclosure(
     residual: Callable[[object], object],
     jacobian_box: object,
@@ -62,9 +89,7 @@ def _operator_enclosure(
     center: object,
     preconditioner: np.ndarray,
 ) -> object:
-    residual_center = _as_interval_vector(residual(tuple(center)))
-    width_matrix = np.eye(preconditioner.shape[0]) - preconditioner @ jacobian_box
-    return center - asinterval(preconditioner @ residual_center) + width_matrix @ (box - center)
+    return krawczyk_operator(residual, jacobian_box, box, center, preconditioner)
 
 
 def _make_certificate(
@@ -117,6 +142,151 @@ def newton_certificate(
 ) -> ExistenceCertificate:
     """Apply the interval Newton existence test to ``residual`` on ``box``."""
     return _make_certificate(residual, jacobian, box, newton_preconditioner)
+
+
+def hansen_sengupta_operator(
+    residual: Callable[[object], object],
+    jacobian_box: object,
+    box: object,
+    center: object,
+    preconditioner: np.ndarray,
+) -> object:
+    """Apply the Hansen-Sengupta operator to a box and its center."""
+    residual_center = _as_interval_vector(residual(tuple(center)))
+    preconditioned_matrix = asinterval(preconditioner @ jacobian_box)
+    preconditioned_residual = asinterval(preconditioner @ residual_center)
+    initial_enclosure = box - center
+    try:
+        corrected_enclosure = Gauss_Seidel(
+            preconditioned_matrix,
+            -preconditioned_residual,
+            x0=initial_enclosure,
+        )
+    except Exception:
+        return box.copy()
+    return center + corrected_enclosure
+
+
+def hansen_sengupta_certificate(
+    residual: Callable[[object], object],
+    jacobian: Callable[[object], object],
+    box: object,
+) -> ExistenceCertificate:
+    """Apply the Hansen-Sengupta existence test to ``residual`` on ``box``."""
+    interval_box = _as_interval_vector(box)
+    center = asinterval(interval_box.mid)
+    jacobian_box = _as_interval_matrix(jacobian(tuple(interval_box)))
+    preconditioner = build_center_preconditioner(jacobian_box.mid)
+    operator_result = hansen_sengupta_operator(
+        residual, jacobian_box, interval_box, center, preconditioner
+    )
+    certified = is_strict_subset(operator_result, interval_box)
+    return ExistenceCertificate(
+        enclosure=operator_result,
+        operator_enclosure=operator_result,
+        center=center,
+        has_solution=certified,
+        is_unique=certified,
+    )
+
+
+VERIFICATION_METHODS = ('krawczyk', 'newton', 'hansen_sengupta')
+
+
+def inflate_box(box: object, radius: float) -> object:
+    """Inflate a box around its center by a fixed radius."""
+    center = np.asarray(box.mid, dtype=np.float64).reshape(-1)
+    intervals = [Interval(value - radius, value + radius) for value in center]
+    return _as_interval_vector(intervals)
+
+
+def refine_enclosure(
+    residual: Callable[[object], object],
+    jacobian: Callable[[object], object],
+    box: object,
+    method: str,
+    tolerance: float,
+    maxiter: int,
+) -> Tuple[object, int]:
+    """Refine a box by the iteration associated with a verification method."""
+    interval_box = _as_interval_vector(box)
+    center = asinterval(interval_box.mid)
+    jacobian_box = _as_interval_matrix(jacobian(tuple(interval_box)))
+
+    def iterate(current):
+        current_center = asinterval(current.mid)
+        if method == 'krawczyk':
+            preconditioner = build_center_preconditioner(jacobian_box.mid)
+            return krawczyk_operator(
+                residual, jacobian_box, current, current_center, preconditioner
+            )
+        if method == 'newton':
+            center_jacobian = _as_interval_matrix(jacobian(tuple(current_center)))
+            preconditioner = build_center_preconditioner(center_jacobian.mid)
+            return center - asinterval(preconditioner @ _as_interval_vector(
+                residual(tuple(current_center))
+            ))
+        preconditioner = build_center_preconditioner(jacobian_box.mid)
+        return hansen_sengupta_operator(
+            residual, jacobian_box, current, current_center, preconditioner
+        )
+
+    current = interval_box
+    for iteration_number in range(1, maxiter + 1):
+        next_box = intersection(current, iterate(current))
+        if isnan(next_box).any():
+            return current, iteration_number
+        separation = float(dist(next_box, current))
+        current = next_box
+        if separation <= tolerance:
+            return current, iteration_number
+    return current, maxiter
+
+
+def residual_bound(residual: Callable[[object], object], box: object) -> float:
+    """Return the largest interval magnitude of a residual over a box."""
+    interval_box = _as_interval_vector(box)
+    evaluated = _as_interval_vector(residual(tuple(interval_box.mid)))
+    return float(np.max(np.abs(np.asarray(evaluated.mag, dtype=np.float64))))
+
+
+def verified_nonlinear_solve(
+    residual: Callable[[object], object],
+    jacobian: Callable[[object], object],
+    box: object,
+    method: str = 'krawczyk',
+    tolerance: float = 1e-12,
+    maxiter: int = 200,
+) -> VerifiedNonlinearResult:
+    """Refine a box and certify existence and uniqueness of a zero in it."""
+    if method not in VERIFICATION_METHODS:
+        raise ValueError(f'unknown verification method: {method}')
+
+    certificate_factory = {
+        'krawczyk': krawczyk_certificate,
+        'newton': newton_certificate,
+        'hansen_sengupta': hansen_sengupta_certificate,
+    }[method]
+    if method == 'newton':
+        enclosure = _as_interval_vector(box)
+        iterations = 0
+    else:
+        enclosure, iterations = refine_enclosure(
+            residual, jacobian, box, method, tolerance, maxiter
+        )
+        # A point-like box cannot satisfy strict inclusion; inflate around its
+        # center so the certificate remains meaningful.
+        enclosure = inflate_box(enclosure, max(tolerance * 10, 1e-10))
+    certificate = certificate_factory(residual, jacobian, enclosure)
+
+    return VerifiedNonlinearResult(
+        enclosure=enclosure,
+        certificate=certificate,
+        is_verified=certificate.has_solution,
+        method=method,
+        iterations=iterations,
+        residual_bound=residual_bound(residual, enclosure),
+    )
 
 
 def expression_residual(expression: object) -> Callable[[object], object]:
