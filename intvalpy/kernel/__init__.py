@@ -21,3 +21,7 @@ from .utils import wid, mid, rad, inf, sup, mag, khi
 from .utils import subset, superset, proper_subset, proper_superset, contain, supercontain
 ####################################################################################################
 from .contracts import InclusionMonotonicityError, check_inclusion_monotonicity
+####################################################################################################
+from .interval_expressions import DualInterval, IntervalExpression, IntervalVariable
+from .interval_expressions import interval_variables
+from .interval_expressions import natural_form, centered_form, slope_form, jacobian_enclosure

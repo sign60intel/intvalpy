@@ -77,6 +77,40 @@ supplied nested pairs:
 
 A violation raises ``InclusionMonotonicityError``.
 
+Interval expressions and evaluation forms
+-----------------------------------------
+
+A user function can be kept as an expression tree, so that the same formula is
+evaluated with several interval extensions. Variables are named explicitly and
+bounds are supplied only when a form is evaluated:
+
+    >>> x_coordinate, y_coordinate = ip.interval_variables('x_coordinate', 'y_coordinate')
+    >>> expression = x_coordinate * y_coordinate - x_coordinate + 3
+    >>> box = (ip.Interval(1, 2), ip.Interval(1, 2))
+    >>> ip.natural_form(expression, box)
+    [2, 6]
+
+The natural extension treats repeated occurrences of a variable independently.
+A centered form evaluates the function at the box midpoint and adds the product
+of the Jacobian enclosure with the deviation from that midpoint:
+
+    >>> ip.centered_form(expression, box)
+    [2.25, 5.25]
+
+A slope form uses endpoint differences at box vertices together with the
+Jacobian enclosure. It is inclusive-isotonic for this example and can be
+checked with ``check_inclusion_monotonicity``. The derivative enclosures
+themselves are available through ``jacobian_enclosure``:
+
+    >>> ip.slope_form(expression, box)
+    [2.25, 5.25]
+    >>> ip.jacobian_enclosure(expression, box)
+    Interval(['[-0, 1]', '[1, 2]'])
+
+The AD layer supports constant exponents and the functions ``exp``, ``log``,
+``sin`` and ``cos``. Variable exponents are rejected explicitly, and the slope
+form requires finite bounds.
+
 Interval Scatterplot
 --------------------
 
