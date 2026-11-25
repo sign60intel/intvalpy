@@ -8,6 +8,15 @@ from .HBR import HBR
 from .Gauss import Gauss
 
 
+def reactivation_threshold(omega, best_deferred_gamma):
+    """Threshold for returning deferred PPS records to the active list.
+
+    The threshold lies halfway between the current best bound and the best
+    deferred record. The original code used an undefined ``rt`` here; equal
+    weights are an explicit, documented choice that keeps the bound monotone.
+    """
+    return (omega + best_deferred_gamma) / 2
+
 
 def PPS(A, b, tol=1e-12, maxiter=2000, nu=None):
     """
@@ -329,8 +338,7 @@ def PPS(A, b, tol=1e-12, maxiter=2000, nu=None):
                     _gamma = [lk.gamma for lk in Lk]
                     index_sort = np.argsort(_gamma)
                     H = _gamma[index_sort]
-                    # TODO, что такое rt? 
-                    cstL = (rt*omega + Lk[index_sort[0]].gamma) / (1 + rt)
+                    cstL = reactivation_threshold(omega, Lk[index_sort[0]].gamma)
                     T = 0
                     while H[T] < cstL:
                         L.append(Lk[index_sort[T]])
