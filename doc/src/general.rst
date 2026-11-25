@@ -170,6 +170,30 @@ A lower bound derived from an interval expression can be supplied explicitly
 with ``centered_lower_bound(expression)``; it is usually tighter than the
 default natural extension for dependent variables.
 
+Regularity and inner estimates
+------------------------------
+
+Strong regularity is certified through the preconditioned residual radius
+``ρ(|I - C·mid(A)| + |C|·rad(A)) < 1``. The upper bound is computed with the
+Collatz--Wielandt inequality at high precision:
+
+    >>> matrix = ip.asinterval([[ip.Interval(2, 3)]])
+    >>> certificate = ip.regularity_certificate(matrix)
+    >>> certificate.is_regular, certificate.residual_radius_bound < 0.3
+    (True, True)
+
+For a regular interval system, ``inner_estimation`` solves the formal Kaucher
+equation ``dual(A) x = b`` and returns a box proved to lie inside the solution
+set:
+
+    >>> right_hand_side = ip.asinterval([ip.Interval(1, 2)])
+    >>> inner_result = ip.inner_estimation(matrix, right_hand_side)
+    >>> inner_result.is_proven_inner, inner_result.inner_box[0].a >= 1 / 3
+    (True, True)
+
+When the regularity condition fails, ``is_proven_inner`` is ``False`` even if
+the formal iteration still produces a finite interval vector.
+
 Interval Scatterplot
 --------------------
 

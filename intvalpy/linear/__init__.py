@@ -33,6 +33,10 @@ from .Subdiff import Subdiff
 ####################################################################################################
 from .system_properties import ive
 ####################################################################################################
+from .regularity import RegularityCertificate, regularity_certificate
+from .regularity import spectral_radius_upper_bound
+from .inner_estimation import InnerEstimationResult, inner_estimation
+####################################################################################################
 from .Tol import Tol
 ####################################################################################################
 from .Uni import Uni
