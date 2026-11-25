@@ -55,6 +55,14 @@ from .ae_uncertainty import AEUncertaintyDistribution, AEDecomposition
 from .ae_uncertainty import ae_distribution_from_index_sets, ae_distribution_from_kind
 from .ae_uncertainty import split_ae_parameters
 ####################################################################################################
+from .local_estimation import SIMPLE_LOCAL_ESTIMATION, PROPAGATED_LOCAL_ESTIMATION
+from .local_estimation import LOCAL_ESTIMATION_MODES
+from .local_estimation import LocEstResult, LocalEstimationCertificate
+from .local_estimation import LocalOptimalityCertificate
+from .local_estimation import local_estimation_simple, local_estimation_propagated
+from .local_estimation import local_estimation, verify_local_estimation
+from .local_estimation import diagonal_local_hull, local_optimality_certificate
+####################################################################################################
 from .formal_kaucher import FormalSolutionResult, formal_gauss_seidel
 from .formal_kaucher import is_kaucher_interval, as_kaucher_interval
 from .formal_kaucher import proper_projection, inner_division, inner_subtraction

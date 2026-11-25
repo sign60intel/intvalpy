@@ -426,6 +426,44 @@ solution in Kaucher arithmetic. §4.4 records why optimality is expensive:
     >>> ip.task_complexity(ip.UNITED_ESTIMATION_TASK)
     'NP-hard'
 
+Local estimation of united solution sets
+----------------------------------------
+
+Definition 7.8.1 asks a local estimating procedure to cover ``Xi(A, b) ∩ z``
+and to be monotone in the restricting box ``z``. Two constructions from §7.8
+are available: ``local_estimation_simple`` intersects a global enclosure with
+``z`` at the end, while ``local_estimation_propagated`` intersects every
+component of the Gauss back substitution before that component is reused:
+
+    >>> matrix = ip.asinterval([
+    ...     [ip.Interval(2, 3), ip.Interval(-1, 0)],
+    ...     [ip.Interval(0, 1), ip.Interval(3, 4)]])
+    >>> rhs = ip.asinterval([ip.Interval(1, 2), ip.Interval(2, 3)])
+    >>> box = ip.asinterval([ip.Interval(0.1, 2), ip.Interval(0.3, 0.5)])
+    >>> simple = ip.local_estimation_simple(matrix, rhs, box)
+    >>> propagated = ip.local_estimation_propagated(matrix, rhs, box)
+    >>> float(simple.enclosure[0].b), float(propagated.enclosure[0].b)
+    (1.5, 1.25)
+
+``verify_local_estimation`` checks both conditions of the definition: coverage
+of sampled solution points inside ``z`` and monotonicity on an enlarged box.
+An empty intersection is reported as an ``LocEstResult`` with ``is_empty``:
+
+    >>> certificate = ip.verify_local_estimation(matrix, rhs, box, propagated)
+    >>> certificate.is_inclusion_certified, certificate.is_monotone
+    (True, True)
+
+For a diagonal interval matrix the exact hull of ``Xi(A, b) ∩ z`` is known in
+closed form, so optimality can be certified directly:
+
+    >>> diagonal = ip.asinterval([
+    ...     [ip.Interval(2, 3), ip.Interval(0, 0)],
+    ...     [ip.Interval(0, 0), ip.Interval(3, 4)]])
+    >>> local = ip.local_estimation_propagated(diagonal, rhs, box)
+    >>> optimality = ip.local_optimality_certificate(diagonal, rhs, box, local)
+    >>> optimality.is_optimal, optimality.excess_width
+    (True, 0.0)
+
 Solution-set characterization
 -----------------------------
 

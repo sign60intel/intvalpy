@@ -274,8 +274,10 @@ def _as_interval_vector(values: object) -> object:
 def _box_bounds(box: object, tolerance: float) -> Tuple[np.ndarray, np.ndarray]:
     """Validate a proper interval box and return its endpoint arrays."""
     vector = _as_interval_vector(box)
-    lower = np.asarray(vector.a, dtype=np.float64)
-    upper = np.asarray(vector.b, dtype=np.float64)
+    # Per-component access preserves fractional endpoints even when
+    # ArrayInterval's aggregated endpoint arrays inherit an integer dtype.
+    lower = np.array([float(vector[index].a) for index in range(len(vector))])
+    upper = np.array([float(vector[index].b) for index in range(len(vector))])
     if lower.shape != upper.shape or lower.size == 0:
         raise ValueError('interval estimate must be a nonempty vector')
     if not np.all(np.isfinite(lower)) or not np.all(np.isfinite(upper)):
