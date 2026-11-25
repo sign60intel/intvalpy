@@ -194,6 +194,28 @@ set:
 When the regularity condition fails, ``is_proven_inner`` is ``False`` even if
 the formal iteration still produces a finite interval vector.
 
+Certified stationary splittings
+-------------------------------
+
+``diagonal_splitting`` and ``triangular_splitting`` return a ``SplittingResult``
+with the iteration matrix bound, a convergence flag, the iteration count and a
+residual bound. The convergence flag is based on the spectral-radius bound from
+the previous section:
+
+    >>> matrix = ip.asinterval([
+    ...     [ip.Interval(4, 4), ip.Interval(1, 1)],
+    ...     [ip.Interval(1, 1), ip.Interval(3, 3)],
+    ... ])
+    >>> right_hand_side = ip.asinterval([ip.Interval(1, 1), ip.Interval(2, 2)])
+    >>> result = ip.triangular_splitting(matrix, right_hand_side)
+    >>> result.is_convergence_certified, result.residual_bound < 1e-12
+    (True, True)
+    >>> result.solution[0].mid, result.solution[1].mid
+    (0.090909090909..., 0.636363636363...)
+
+If the iteration matrix bound is not below one, no iterations are started and
+``solution`` is ``None``.
+
 Interval Scatterplot
 --------------------
 

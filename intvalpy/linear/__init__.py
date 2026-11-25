@@ -37,6 +37,11 @@ from .regularity import RegularityCertificate, regularity_certificate
 from .regularity import spectral_radius_upper_bound
 from .inner_estimation import InnerEstimationResult, inner_estimation
 ####################################################################################################
+from .stationary_splittings import SplittingResult, stationary_splitting
+from .stationary_splittings import diagonal_splitting, triangular_splitting
+from .stationary_splittings import build_iteration_matrix_bound
+from .stationary_splittings import DIAGONAL_SPLITTING, TRIANGULAR_SPLITTING
+####################################################################################################
 from .Tol import Tol
 ####################################################################################################
 from .Uni import Uni
