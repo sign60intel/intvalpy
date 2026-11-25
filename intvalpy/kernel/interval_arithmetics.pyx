@@ -5,6 +5,7 @@ import numpy as np
 import math
 import mpmath as _mpmath
 import threading
+from enum import IntEnum
 from libc.math cimport fabs, exp, log, sin, cos, ceil, floor, isnan, isinf, INFINITY, NAN
 from numbers import Number
 cimport cython
@@ -25,6 +26,16 @@ cdef double PI = 3.14159265358979323846
 cdef double INF = float('inf')
 cdef double NEGINF = float('-inf')
 ARITHMETICS = (ClassicalArithmetic, KaucherArithmetic)
+
+
+# ``DEF`` is a Cython compile-time keyword, so the enum is built through the
+# functional API rather than a class body.
+Decoration = IntEnum(
+    'Decoration',
+    (('ILL', 0), ('TRV', 1), ('DEF', 2), ('DAC', 3), ('COM', 4)),
+    module=__name__,
+)
+Decoration.__doc__ = 'IEEE 1788 decorations, ordered from weakest to strongest.'
 
 
 #######################################################################################
@@ -330,6 +341,21 @@ cdef class BaseTools:
         if self.is_nai or self.is_empty:
             return False
         return self.a > self.b
+
+    @property
+    def decoration(self):
+        """Default IEEE 1788 decoration inferred from the bounds alone.
+
+        A decorated computation can only weaken this value; see
+        :class:`intvalpy.kernel.decorations.DecoratedInterval`.
+        """
+        if self.is_nai:
+            return Decoration.ILL
+        if self.is_empty or self.is_improper:
+            return Decoration.TRV
+        if isinf(self.a) or isinf(self.b):
+            return Decoration.DAC
+        return Decoration.COM
 
     def copy(self, deep=True):
         if deep:

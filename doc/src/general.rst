@@ -344,6 +344,38 @@ The Cython kernel now enforces the algebraic contracts of ``KR``:
     ...     print(error)
     inverse is undefined when zero belongs to pro(self)
 
+Decorations and exception flags
+-------------------------------
+
+Decorations are ordered ``com > dac > def > trv > ill`` and every bare interval
+exposes its default decoration through ``interval.decoration``. A decorated
+computation propagates the weakest input decoration (the IEEE 1788 min-rule),
+demotes unbounded results to ``dac``, treats the empty interval as absorbing
+with ``trv``, and propagates NaI as ``ill``:
+
+    >>> import intvalpy as ip
+    >>> weaker = ip.decorate(ip.Interval(1, 2), ip.Decoration.DAC)
+    >>> result = weaker + ip.decorate(ip.Interval(3, 4))
+    >>> result.decoration.name
+    'DAC'
+    >>> empty = ip.decorate(ip.Interval(float('inf'), float('-inf'), sortQ=False))
+    >>> (empty * ip.decorate(ip.Interval(1, 2))).decoration.name
+    'TRV'
+
+Exception flags are thread-local and accrue until cleared. The context manager
+``exception_flags`` records the flags raised by a computation and restores the
+previous state on exit:
+
+    >>> with ip.exception_flags() as scope:
+    ...     _ = ip.decorate(ip.Interval(1, 2)) / ip.decorate(ip.Interval(0, 0))
+    >>> scope.flags.division_by_zero
+    True
+
+``current_exception_flags``, ``clear_exception_flags`` and
+``raise_interval_exception`` provide direct access for code that manages its
+own scopes. Note that in this project ``∅`` and ``NaI`` are distinct states:
+only NaI means an invalid construction.
+
 Interval Scatterplot
 --------------------
 

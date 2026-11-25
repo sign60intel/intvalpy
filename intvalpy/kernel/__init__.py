@@ -14,6 +14,10 @@ from .interval_arithmetics import ARITHMETICS, ClassicalArithmetic, KaucherArith
 from .interval_arithmetics import RoundingContext, current_rounding_mode
 from .interval_arithmetics import ROUND_DOWNWARD, ROUND_UPWARD
 from .interval_arithmetics import ROUND_TO_NEAREST, ROUND_TOWARD_ZERO
+from .interval_arithmetics import Decoration
+from .decorations import DecoratedInterval, decorate, bare_decoration
+from .decorations import IntervalExceptionFlags, exception_flags
+from .decorations import current_exception_flags, clear_exception_flags, raise_interval_exception
 from .real_intervals import Interval, SingleInterval, ArrayInterval, precision
 from .real_intervals import INTERVAL_CLASSES, single_type
 from .real_intervals import is_nai, is_empty, is_proper, is_improper

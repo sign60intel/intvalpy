@@ -6,7 +6,7 @@ from numbers import Number
 
 import itertools
 
-from .interval_arithmetics import ARITHMETICS, ClassicalArithmetic, KaucherArithmetic
+from .interval_arithmetics import ARITHMETICS, ClassicalArithmetic, KaucherArithmetic, Decoration
 
 
 class ArrayInterval:
@@ -74,6 +74,11 @@ class ArrayInterval:
     @property
     def is_improper(self):
         return bool(np.vectorize(lambda el: el.is_improper)(self._data).all())
+
+    @property
+    def decoration(self):
+        """Weakest decoration among all components of the interval array."""
+        return min((el.decoration for el in self._data.flat), default=Decoration.COM)
 
     @property
     def rad(self):
