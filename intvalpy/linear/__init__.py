@@ -42,6 +42,12 @@ from .preconditioning import PRECONDITIONING_STRATEGIES
 from .preconditioning import PreconditioningCertificate, PreconditioningResult
 from .preconditioning import build_preconditioner, precondition_system
 from .preconditioning import condition_matrix_bound, solution_set_witnesses
+####################################################################################################
+from .hbr_certificates import HBRParameters, HBRResult
+from .hbr_certificates import HBROptimalityCertificate, HBRRefinementResult
+from .hbr_certificates import h_matrix_witness, hbr_parameters, certified_hbr
+from .hbr_certificates import hbr_optimality_certificate, refine_hbr_enclosure
+from .hbr_certificates import vertex_solution_hull
 from .inner_estimation import InnerEstimationResult, inner_estimation
 ####################################################################################################
 from .stationary_splittings import SplittingResult, stationary_splitting

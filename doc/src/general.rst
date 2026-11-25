@@ -460,6 +460,45 @@ solution set is preserved:
     >>> diagonal.certificate.is_applicable, diagonal.certificate.preserves_solution_set
     (False, True)
 
+Certified Hansen–Bliek–Rohn estimates
+-------------------------------------
+
+Theorem 7.7.1 gives an external enclosure when the interval matrix is an
+H-matrix; with a diagonal midpoint matrix the enclosure is optimal.
+``certified_hbr`` returns the enclosure together with the positive H-matrix
+witness, the corrections ``α`` and ``β`` from (7.50)–(7.51), and explicit
+applicability and inclusion flags:
+
+    >>> result = ip.certified_hbr(matrix, rhs)
+    >>> result.enclosure
+    Interval(['[-1.57143, 12.5714]', '[-4.57143, 12.4286]'])
+    >>> result.parameters.is_h_matrix_certified, result.is_midpoint_diagonal
+    (True, True)
+    >>> result.inclusion_witnesses, result.inclusion_failures
+    (64, 0)
+
+``hbr_optimality_certificate`` compares the enclosure with the interval hull of
+all vertex solutions. For an inverse-midpoint preconditioned system the
+midpoint is the identity, so optimality is certified:
+
+    >>> certificate = ip.hbr_optimality_certificate(matrix, rhs, result)
+    >>> certificate.is_optimal, round(certificate.excess_width, 12)
+    (True, 0.0)
+
+If the midpoint is not diagonal, §7.7 recommends a few interval
+Gauss–Seidel steps. ``refine_hbr_enclosure`` reports whether the result is a
+subset and still covers the vertex witnesses:
+
+    >>> offdiag = ip.asinterval([
+    ...     [ip.Interval(3.8, 4.2), ip.Interval(0.8, 1.2)],
+    ...     [ip.Interval(0.8, 1.2), ip.Interval(3.8, 4.2)]])
+    >>> raw = ip.certified_hbr(offdiag, rhs, preconditioner=np.eye(2))
+    >>> raw.is_midpoint_diagonal, ip.hbr_optimality_certificate(offdiag, rhs, raw).is_optimal
+    (False, False)
+    >>> refined = ip.refine_hbr_enclosure(raw, steps=2)
+    >>> refined.is_subset, refined.is_refinement_certified
+    (True, True)
+
 Local estimation of united solution sets
 ----------------------------------------
 
