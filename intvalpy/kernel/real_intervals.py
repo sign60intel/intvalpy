@@ -165,12 +165,6 @@ class ArrayInterval:
                     return contain
         return contain
 
-    def __it__(self, other):
-        if isinstance(other, ArrayInterval):
-            return self._data < other._data
-        else:
-            return self._data < other
-
     def __le__(self, other):
         if isinstance(other, ArrayInterval):
             return self._data <= other._data

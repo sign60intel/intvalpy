@@ -191,11 +191,11 @@ def khi(x):
         return _khi(x)
 
 
-subset = lambda a, b: np.array(((a.a >= b.a) & (a.b <= b.b)), dtype=np.bool).all()
+subset = lambda a, b: np.array(((a.a >= b.a) & (a.b <= b.b)), dtype=np.bool_).all()
 superset = lambda a, b: subset(b, a)
 
-proper_subset = lambda a, b: np.array(((a.a > b.a) & (a.b < b.b)), dtype=np.bool).all()
+proper_subset = lambda a, b: np.array(((a.a > b.a) & (a.b < b.b)), dtype=np.bool_).all()
 proper_superset = lambda a, b: proper_subset(b, a)
 
-contain = lambda a, b: np.array(((a.a >= b.a) & (a.b <= b.b)), dtype=np.bool)
-supercontain = lambda a, b: subset(b, a)
+contain = lambda a, b: np.array(((a.a >= b.a) & (a.b <= b.b)), dtype=np.bool_)
+supercontain = lambda a, b: contain(b, a)
