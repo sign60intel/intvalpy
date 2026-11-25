@@ -205,6 +205,45 @@ bounds and the best sampled midpoint value remain rigorous two-sided bounds:
     >>> annealed.lower_bound <= 0.0 <= annealed.incumbent
     True
 
+Graph subdivision of level sets
+-------------------------------
+
+Shary §3.7 replaces domain bisection by subdivision of *level bundles*. A
+bundle is the box ``(Z_1, ..., Z_{μ-1}, Z_{μ+1}, ..., Z_n, L)``: all domain
+coordinates except one mute coordinate, together with a range band ``L``.
+The bundle is discarded only when the interval equation
+``f(Z_1, ..., t, ..., Z_n) - L = 0`` is proved inconsistent in the mute
+coordinate; merely undecidable bands are always retained. Consistent bands
+provide a certified attainable level and hence a rigorous upper bound:
+
+    >>> x_coordinate, y_coordinate = ip.interval_variables('x_coordinate', 'y_coordinate')
+    >>> quadratic = x_coordinate * x_coordinate - 2 * x_coordinate + 1
+    >>> status = ip.level_equation_status(
+    ...     quadratic, ip.Interval(-2, 3), ip.Interval(0, 2), 0
+    ... )
+    >>> status.is_consistent, status.witness <= 2.0
+    (True, True)
+    >>> rejected = ip.level_equation_status(
+    ...     quadratic, ip.Interval(-2, 3), ip.Interval(-11, -4), 0
+    ... )
+    >>> rejected.reason
+    'range exclusion'
+
+``graph_subdivision`` always bisects the widest component of the leading band
+(the band with the smallest level left endpoint). A coarse certified
+``globopt`` run supplies the lower floor for the initial level band, so bands
+known to lie below the minimum are never explored:
+
+    >>> result = ip.graph_subdivision(quadratic, ip.Interval(-2, 3), eps=1e-2)
+    >>> result.lower_bound <= 0.0 <= result.upper_bound
+    True
+    >>> result.upper_bound - result.lower_bound <= 1e-2
+    True
+
+For several variables the mute coordinate is chosen as the widest domain
+coordinate unless ``mute_index`` is given; the returned ``mute_index`` and
+``retained_bands`` describe the final covering of the graph.
+
 Regularity and inner estimates
 ------------------------------
 

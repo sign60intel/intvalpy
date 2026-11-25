@@ -11,6 +11,10 @@ from .globopt import monotonicity_test, reduce_monotone_box
 from .globopt import derivative_weighted_split_coordinate
 from .globopt import RandomizedOptimizationResult, randomized_globopt
 from .globopt import interval_annealing_globopt
+from .graph_subdivision import LevelStatus, GraphSubdivisionResult
+from .graph_subdivision import level_equation_status, monotone_level_witness
+from .graph_subdivision import graph_subdivision
+from .graph_subdivision import INCONSISTENT, CONSISTENT, POSSIBLE
 from .solution_existence import MirandaResult, miranda
 ####################################################################################################
 # from .recognizing_functional import Tol, Uni

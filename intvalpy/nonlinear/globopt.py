@@ -263,6 +263,7 @@ def globopt(
     initial_box = make_working_box(box)
     working_queue = [(initial_box.lower_bound, next(serial_numbers), initial_box)]
     incumbent = float('inf')
+    observed_lower_bound = initial_box.lower_bound
     best_box = box
     iterations = 0
     certified = False
@@ -284,6 +285,8 @@ def globopt(
                 candidate_box = reduction.box
                 current_box = make_working_box(candidate_box)
                 smallest_lower_bound = current_box.lower_bound
+
+        observed_lower_bound = min(observed_lower_bound, smallest_lower_bound)
 
         if use_value_pruning and smallest_lower_bound > incumbent + tol:
             continue
@@ -317,8 +320,12 @@ def globopt(
     if not working_queue:
         certified = True
 
-    remaining_lower_bounds = [entry[0] for entry in working_queue]
-    final_lower_bound = min(remaining_lower_bounds + [incumbent])
+    # The incumbent is a rigorous *upper* bound. Lower bounds come from the
+    # boxes that were processed or are still queued; the processed ones must be
+    # kept because a certified stop removes the leading box from the queue.
+    final_lower_bound = min(
+        [observed_lower_bound] + [entry[0] for entry in working_queue]
+    )
     return OptimizationResult(
         box=best_box,
         enclosure=asinterval(func(tuple(best_box))),
