@@ -244,6 +244,36 @@ For several variables the mute coordinate is chosen as the widest domain
 coordinate unless ``mute_index`` is given; the returned ``mute_index`` and
 ``retained_bands`` describe the final covering of the graph.
 
+Several mute directions
+-----------------------
+
+Passing ``mute_indices=(...)`` switches to Shary's table 3.4: the algorithm
+subdivides bundles of planes parallel to all mute directions. The level
+equation is then checked on a small adaptive partition of the mute bundle, and
+a level is certified by the intermediate value theorem at attainable corner
+points:
+
+    >>> x_coordinate, y_coordinate = ip.interval_variables('x_coordinate', 'y_coordinate')
+    >>> plane_domain = (ip.Interval(-2, 3), ip.Interval(-2, 3))
+    >>> plane_result = ip.graph_subdivision(
+    ...     x_coordinate + y_coordinate, plane_domain, eps=0.5, mute_indices=(0, 1)
+    ... )
+    >>> plane_result.mute_indices, plane_result.has_certified_optimum
+    ((0, 1), True)
+
+Mute bundles always reach the domain boundary, so a sign-definite derivative
+does not prune them: it only fixes the corresponding direction at its
+minimizing endpoint (§3.7в):
+
+    >>> reduction = ip.reduce_mute_directions(
+    ...     2 * x_coordinate + 3 * y_coordinate, plane_domain, (0, 1)
+    ... )
+    >>> reduction.fixed_directions, float(reduction.box[0].a), float(reduction.box[1].a)
+    ((0, 1), -2.0, -2.0)
+
+``use_mute_gradient=False`` disables this face reduction while keeping the
+ordinary gradient certificates of the level equation.
+
 Regularity and inner estimates
 ------------------------------
 

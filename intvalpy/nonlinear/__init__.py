@@ -13,6 +13,8 @@ from .globopt import RandomizedOptimizationResult, randomized_globopt
 from .globopt import interval_annealing_globopt
 from .graph_subdivision import LevelStatus, GraphSubdivisionResult
 from .graph_subdivision import level_equation_status, monotone_level_witness
+from .graph_subdivision import MuteGradientReduction, reduce_mute_directions
+from .graph_subdivision import multidimensional_level_witness
 from .graph_subdivision import graph_subdivision
 from .graph_subdivision import INCONSISTENT, CONSISTENT, POSSIBLE
 from .solution_existence import MirandaResult, miranda

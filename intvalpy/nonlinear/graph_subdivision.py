@@ -1,15 +1,15 @@
 """Interval graph subdivision for global optimization (Shary §3.7).
 
-The algorithm subdivides bundles of lines that are parallel to one *mute*
-coordinate. A bundle is described by the box
+The algorithm subdivides bundles of lines (one mute coordinate) or bundles of
+planes (several mute coordinates). A bundle is described by the box
 
-    ``Z = (Z_1, ..., Z_{μ-1}, Z_{μ+1}, ..., Z_n, L)``,
+    ``Z = (Z_1, ..., Z_{n-s}, L)``,
 
 where ``Z_i`` are intervals of the non-mute coordinates and ``L`` is a level
-band in the range. The bundle intersects the graph of ``f`` when the interval
-level equation ``f(Z_1, ..., t, ..., Z_n) - L = 0`` has a solution in the mute
-coordinate. Shary's theorem (3.50) says that the global minimum is the smallest
-level of a bundle that meets the graph.
+band in the range. The bundle meets the graph of ``f`` when the interval level
+equation ``f(Z_1, ..., t, ..., Z_n) - L = 0`` has a solution in the mute
+coordinates ``t``. Shary's theorems (3.50) and (3.48) say that the global
+minimum is the smallest level of a bundle that meets the graph.
 
 A bundle is discarded only when the equation is *proved* inconsistent. Bands
 whose status is merely possible are retained, so the algorithm never loses the
@@ -20,8 +20,8 @@ rigorous lower bound.
 
 from dataclasses import dataclass
 from heapq import heappop, heappush
-from itertools import count
-from typing import Optional, Tuple
+from itertools import count, product
+from typing import Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -35,6 +35,7 @@ from ..kernel.preprocessing import asinterval
 from ..kernel.real_intervals import Interval
 from .existence_certificates import krawczyk_certificate
 from .globopt import (
+    MonotonicityCertificate,
     as_interval_vector,
     centered_lower_bound,
     monotonicity_test,
@@ -72,6 +73,26 @@ class LevelStatus:
 
 
 @dataclass(frozen=True)
+class MuteGradientReduction:
+    """Faces of a mute bundle that can still contain its minimum (§3.7в).
+
+    A mute coordinate with a sign-definite derivative enclosure is fixed at its
+    minimizing endpoint; coordinates with indefinite derivative stay intervals.
+    The original mute box always reaches the domain boundary, so this is a
+    dimension reduction rather than a pruning of the whole bundle.
+    """
+
+    box: Tuple[object, ...]
+    mute_indices: Tuple[int, ...]
+    fixed_directions: Tuple[int, ...]
+    certificates: Tuple[MonotonicityCertificate, ...]
+
+    @property
+    def is_reduced(self) -> bool:
+        return bool(self.fixed_directions)
+
+
+@dataclass(frozen=True)
 class GraphSubdivisionResult:
     """Two-sided enclosure produced by graph subdivision."""
 
@@ -81,24 +102,45 @@ class GraphSubdivisionResult:
     iterations: int
     retained_bands: int
     mute_index: int
+    mute_indices: Tuple[int, ...]
     has_certified_optimum: bool
 
 
-def _validate_mute_index(domain: object, mute_index: Optional[int]) -> int:
-    dimension = len(domain)
-    if mute_index is None:
-        return int(np.argmax(domain.wid))
-    if not isinstance(mute_index, (int, np.integer)):
+def _validate_mute_indices(
+    box: object,
+    mute_index: Optional[int] = None,
+    mute_indices: Optional[Sequence[int]] = None,
+) -> Tuple[int, ...]:
+    """Normalize one or several mute coordinates to a sorted unique tuple."""
+    dimension = len(box)
+    if mute_indices is not None:
+        if isinstance(mute_indices, (int, np.integer)):
+            raw_indices = (int(mute_indices),)
+        else:
+            try:
+                raw_indices = tuple(int(index) for index in mute_indices)
+            except (TypeError, ValueError) as exc:
+                raise TypeError('mute indices must be integers') from exc
+        if not raw_indices:
+            raise ValueError('at least one mute coordinate is required')
+        if len(set(raw_indices)) != len(raw_indices):
+            raise ValueError('mute indices must be distinct')
+    elif mute_index is None:
+        raw_indices = (int(np.argmax(asinterval(box).wid)),)
+    elif isinstance(mute_index, (int, np.integer)):
+        raw_indices = (int(mute_index),)
+    else:
         raise TypeError('the mute index must be an integer')
-    if mute_index < 0 or mute_index >= dimension:
-        raise ValueError('the mute index is outside the domain')
-    return int(mute_index)
+
+    for index in raw_indices:
+        if index < 0 or index >= dimension:
+            raise ValueError('a mute index is outside the domain')
+    return tuple(sorted(raw_indices))
 
 
-def _mute_box(box: Tuple[object, ...], mute_index: int) -> object:
-    """Build the one-dimensional box for the level equation in ``t``."""
-    bound = box[mute_index]
-    return asinterval([Interval(bound.a, bound.b)])
+def _mute_box(box: Tuple[object, ...], mute_indices: Tuple[int, ...]) -> object:
+    """Build the interval vector for the level equation in ``t``."""
+    return asinterval([Interval(box[index].a, box[index].b) for index in mute_indices])
 
 
 def _fixed_bindings(box: Tuple[object, ...]) -> list:
@@ -106,10 +148,36 @@ def _fixed_bindings(box: Tuple[object, ...]) -> list:
     return [Interval(bound.mid, bound.mid) for bound in box]
 
 
-def _bind_mute(bindings: list, mute_index: int, value: object) -> Tuple[object, ...]:
+def _bind_mute(bindings: list, index: int, value: object) -> Tuple[object, ...]:
     result = list(bindings)
-    result[mute_index] = asinterval(value)
+    result[index] = asinterval(value)
     return tuple(result)
+
+
+def _rounding_tolerance(*values: float) -> float:
+    """Scale for the tiny outward rounding introduced by interval endpoints."""
+    return 1e-12 * max(1.0, *(abs(float(value)) for value in values))
+
+
+def _levels_may_intersect(value_range: object, level_band: object) -> bool:
+    """Test overlap of a range enclosure and a level band up to rounding."""
+    difference = value_range - level_band
+    lower, upper = float(difference.a), float(difference.b)
+    tolerance = _rounding_tolerance(lower, upper)
+    return lower <= tolerance and upper >= -tolerance
+
+
+def _attainable_level(
+    level_band: object, attainable_lower: float, attainable_upper: float
+) -> Optional[float]:
+    """Pick an attainable level covered by the band, allowing for rounding."""
+    band_lower, band_upper = float(level_band.a), float(level_band.b)
+    lower, upper = float(attainable_lower), float(attainable_upper)
+    candidate = max(band_lower, lower)
+    limit = min(band_upper, upper)
+    if candidate > limit + _rounding_tolerance(candidate, limit):
+        return None
+    return min(max(candidate, lower), upper)
 
 
 def _line_endpoint_values(
@@ -117,7 +185,7 @@ def _line_endpoint_values(
     box: Tuple[object, ...],
     mute_index: int,
 ) -> Tuple[float, float]:
-    """Evaluate ``f`` at the two endpoints of the mute coordinate."""
+    """Evaluate ``f`` at the two endpoints of one mute coordinate."""
     box = tuple(as_interval_vector(box))
     bindings = _fixed_bindings(box)
     mute_bound = box[mute_index]
@@ -136,10 +204,10 @@ def monotone_level_witness(
     level_band: object,
     mute_index: int,
 ) -> Optional[float]:
-    """Certify a level by monotonicity along the mute coordinate (§3.7в).
+    """Certify a level by monotonicity along one mute coordinate (§3.7в).
 
     A sign-definite derivative enclosure on the whole box makes ``f`` monotone
-    in the mute direction for every fixed choice of the other coordinates. The
+    in that direction for every fixed choice of the other coordinates. The
     endpoint values then give an exact line range, and the intermediate value
     theorem certifies every level between its endpoints.
     """
@@ -148,24 +216,7 @@ def monotone_level_witness(
         return None
 
     line_lower, line_upper = _line_endpoint_values(expression, box, mute_index)
-    witness = max(float(level_band.a), line_lower)
-    if witness <= min(float(level_band.b), line_upper):
-        return witness
-    return None
-
-
-def _sign_change_witness(
-    expression: IntervalExpression,
-    box: Tuple[object, ...],
-    level_band: object,
-    mute_index: int,
-) -> Optional[float]:
-    """Certify a level by a sign change at the mute-coordinate endpoints."""
-    line_lower, line_upper = _line_endpoint_values(expression, box, mute_index)
-    witness = max(float(level_band.a), line_lower)
-    if witness <= min(float(level_band.b), line_upper):
-        return witness
-    return None
+    return _attainable_level(level_band, line_lower, line_upper)
 
 
 def _krawczyk_witness(
@@ -174,7 +225,7 @@ def _krawczyk_witness(
     level_band: object,
     mute_index: int,
 ) -> Optional[float]:
-    """Certify a simple root of the univariate level equation."""
+    """Certify a simple root of the level equation along one mute line."""
     box = tuple(as_interval_vector(box))
     bindings = _fixed_bindings(box)
     level_width = float(level_band.b) - float(level_band.a)
@@ -183,7 +234,7 @@ def _krawczyk_witness(
         float(level_band.a) + 0.25 * level_width,
         float(level_band.a),
     )
-    mute_box = _mute_box(box, mute_index)
+    mute_box = _mute_box(box, (mute_index,))
 
     for level in candidates:
         def residual(t):
@@ -203,6 +254,97 @@ def _krawczyk_witness(
     return None
 
 
+def _corner_bindings(
+    box: Tuple[object, ...],
+    mute_indices: Tuple[int, ...],
+    bindings: Tuple[object, ...],
+) -> list:
+    """Return point bindings at up to ``2**s`` corners of the mute bundle."""
+    choices = [(box[index].a, box[index].b) for index in mute_indices]
+    points = []
+    for combination in product(*choices):
+        point = list(bindings)
+        for index, value in zip(mute_indices, combination):
+            point[index] = Interval(value, value)
+        points.append(tuple(point))
+    return points
+
+
+def _mute_probe_points(
+    box: Tuple[object, ...], mute_indices: Tuple[int, ...]
+) -> list:
+    """Return point bindings inside the mute bundle for IVT certificates."""
+    bindings = tuple(_fixed_bindings(box))
+    if len(mute_indices) <= 4:
+        return _corner_bindings(box, mute_indices, bindings)
+    points = [bindings]
+    for index in mute_indices:
+        for endpoint in (box[index].a, box[index].b):
+            point = list(bindings)
+            point[index] = Interval(endpoint, endpoint)
+            points.append(tuple(point))
+    return points
+
+
+def multidimensional_level_witness(
+    expression: IntervalExpression,
+    box: Tuple[object, ...],
+    level_band: object,
+    mute_indices: Tuple[int, ...],
+) -> Optional[float]:
+    """Certify a level by the intermediate value theorem on a mute bundle.
+
+    The mute bundle is connected, so the set of its attainable values is an
+    interval. Evaluating ``f`` at several of its points gives a proved
+    subinterval of that value set; any level in the intersection with the level
+    band is therefore attainable. For one mute coordinate this reduces to the
+    usual endpoint sign test.
+    """
+    box = tuple(as_interval_vector(box))
+    indices = _validate_mute_indices(box, mute_indices=mute_indices)
+    values = [
+        float(natural_form(expression, point).a)
+        for point in _mute_probe_points(box, indices)
+    ]
+    if not values:
+        return None
+    line_lower, line_upper = min(values), max(values)
+    return _attainable_level(level_band, line_lower, line_upper)
+
+
+def reduce_mute_directions(
+    expression: IntervalExpression,
+    box: object,
+    mute_indices: Tuple[int, ...],
+    domain: Optional[object] = None,
+) -> MuteGradientReduction:
+    """Collapse mute directions whose gradient excludes a stationary point.
+
+    This is the graph-subdivision form of Shary's gradient test (§3.7в): mute
+    boxes always touch the domain boundary, so a sign-definite derivative fixes
+    the coordinate at its minimizing endpoint instead of pruning the bundle.
+    """
+    candidate = tuple(as_interval_vector(box))
+    indices = _validate_mute_indices(candidate, mute_indices=mute_indices)
+    reference = tuple(as_interval_vector(domain)) if domain is not None else candidate
+    reduced = [bound.copy() for bound in candidate]
+    fixed_directions = []
+    certificates = []
+
+    for index in indices:
+        certificate = monotonicity_test(expression, candidate, index, reference)
+        certificates.append(certificate)
+        endpoint = certificate.minimizing_endpoint
+        if endpoint is not None:
+            value = candidate[index].a if endpoint == 'a' else candidate[index].b
+            reduced[index] = Interval(value, value)
+            fixed_directions.append(index)
+
+    return MuteGradientReduction(
+        tuple(reduced), indices, tuple(fixed_directions), tuple(certificates)
+    )
+
+
 def _tight_range(expression: IntervalExpression, box: Tuple[object, ...]) -> object:
     """Enclose a function range with a second-order form (Shary §3.6г)."""
     if len(box) == 1:
@@ -210,69 +352,90 @@ def _tight_range(expression: IntervalExpression, box: Tuple[object, ...]) -> obj
     return taylor_form(expression, box)
 
 
-def _mute_subintervals(box: Tuple[object, ...], mute_index: int, splits: int) -> list:
-    """Partition the mute coordinate for a finer level-equation probe."""
-    bound = box[mute_index]
-    width = float(bound.b) - float(bound.a)
-    if width == 0.0 or splits <= 1:
-        return [bound]
-    step = width / splits
-    subintervals = []
-    for index in range(splits):
-        left = float(bound.a) + index * step
-        right = float(bound.a) + (index + 1) * step
-        subintervals.append(Interval(left, right, sortQ=False))
-    return subintervals
+def _mute_subboxes(
+    box: Tuple[object, ...], mute_indices: Tuple[int, ...], splits: int
+) -> list:
+    """Adaptively partition a mute bundle into at most ``splits`` subboxes."""
+    subboxes = [tuple(box)]
+    while len(subboxes) < splits:
+        target_index = None
+        target_subbox = None
+        target_width = 0.0
+        for candidate in subboxes:
+            for index in mute_indices:
+                width = float(candidate[index].b) - float(candidate[index].a)
+                if width > target_width:
+                    target_width = width
+                    target_index = index
+                    target_subbox = candidate
+        if target_subbox is None:
+            break
+        lower_half, upper_half = split_interval_box(
+            asinterval(target_subbox), target_index
+        )
+        subboxes.remove(target_subbox)
+        subboxes.extend((tuple(lower_half), tuple(upper_half)))
+    return subboxes
 
 
 def level_equation_status(
     expression: IntervalExpression,
     box: object,
     level_band: object,
-    mute_index: int,
+    mute_index: int = 0,
+    mute_indices: Optional[Sequence[int]] = None,
     use_gradient: bool = True,
-    mute_splits: int = 16,
+    mute_splits: int = 32,
+    domain: Optional[object] = None,
+    use_mute_gradient: bool = False,
     lower_floor: Optional[float] = None,
 ) -> LevelStatus:
     """Classify ``f(x) - l = 0`` for ``l`` in the level band.
 
     The three outcomes follow Shary §3.7: ``INCONSISTENT`` (proved by range
-    exclusion over every subinterval of the mute coordinate), ``CONSISTENT``
+    exclusion over every subbundle of the mute coordinates), ``CONSISTENT``
     (a level is certified attainable) and ``POSSIBLE`` (no definitive
-    conclusion, so the band must be retained).
+    conclusion, so the band must be retained). With several mute coordinates
+    the test probes bundles of planes (3.55) instead of single lines.
     """
     if mute_splits < 1:
         raise ValueError('mute_splits must be positive')
 
     normalized = tuple(as_interval_vector(box))
-    index = _validate_mute_index(normalized, mute_index)
+    indices = _validate_mute_indices(normalized, mute_index, mute_indices)
     level_interval = asinterval(level_band)
     normalized_level = Interval(level_interval.a, level_interval.b)
 
     if lower_floor is not None and float(normalized_level.b) <= lower_floor:
         return LevelStatus(INCONSISTENT, None, 'certified lower bound')
 
-    possibly_consistent = False
-    for subinterval in _mute_subintervals(normalized, index, mute_splits):
-        sub_box = list(normalized)
-        sub_box[index] = subinterval
-        sub_box = tuple(sub_box)
+    if use_gradient and use_mute_gradient:
+        reduction = reduce_mute_directions(
+            expression, normalized, indices, domain=domain
+        )
+        normalized = reduction.box
 
-        if 0.0 in _tight_range(expression, sub_box) - normalized_level:
+    possibly_consistent = False
+    for sub_box in _mute_subboxes(normalized, indices, mute_splits):
+        if _levels_may_intersect(_tight_range(expression, sub_box), normalized_level):
             possibly_consistent = True
 
         if use_gradient:
-            witness = monotone_level_witness(
-                expression, sub_box, normalized_level, index
-            )
-            if witness is not None:
-                return LevelStatus(CONSISTENT, witness, 'monotonicity')
+            for index in indices:
+                witness = monotone_level_witness(
+                    expression, sub_box, normalized_level, index
+                )
+                if witness is not None:
+                    return LevelStatus(CONSISTENT, witness, 'monotonicity')
+                witness = _krawczyk_witness(
+                    expression, sub_box, normalized_level, index
+                )
+                if witness is not None:
+                    return LevelStatus(CONSISTENT, witness, 'krawczyk')
 
-        witness = _krawczyk_witness(expression, sub_box, normalized_level, index)
-        if witness is not None:
-            return LevelStatus(CONSISTENT, witness, 'krawczyk')
-
-        witness = _sign_change_witness(expression, sub_box, normalized_level, index)
+        witness = multidimensional_level_witness(
+            expression, sub_box, normalized_level, indices
+        )
         if witness is not None:
             return LevelStatus(CONSISTENT, witness, 'intermediate value')
 
@@ -281,9 +444,13 @@ def level_equation_status(
     return LevelStatus(INCONSISTENT, None, 'range exclusion')
 
 
-def _evaluation_box(band: list, domain: object, mute_index: int) -> Tuple[object, ...]:
+def _evaluation_box(
+    band: list, domain: object, mute_indices: Tuple[int, ...]
+) -> Tuple[object, ...]:
     """Replace the non-mute bundle coordinates into the original domain box."""
-    other_indices = [index for index in range(len(domain)) if index != mute_index]
+    other_indices = [
+        index for index in range(len(domain)) if index not in mute_indices
+    ]
     box = [domain[index] for index in range(len(domain))]
     for component, coordinate in enumerate(other_indices):
         box[coordinate] = band[component]
@@ -298,14 +465,22 @@ def graph_subdivision(
     maxiter: int = 2000,
     use_gradient: bool = True,
     mute_splits: int = 32,
+    *,
+    mute_indices: Optional[Sequence[int]] = None,
+    use_mute_gradient: bool = True,
 ) -> GraphSubdivisionResult:
-    """Shary's graph subdivision algorithm (table 3.3).
+    """Shary's graph subdivision algorithm (tables 3.3 and 3.4).
 
     The leading band has the smallest level lower endpoint. At every step its
     widest component -- possibly the level band itself -- is bisected. Children
     are kept when the corresponding level equation is consistent or possibly
     consistent and can still improve the upper bound. A consistent child yields
     a certified attainable level and tightens the upper bound.
+
+    ``mute_index`` selects one mute direction; ``mute_indices`` selects several
+    and switches to bundles of parallel planes. Mute directions are never
+    bisected directly, but a sign-definite gradient may collapse them to a
+    minimizing face (§3.7в).
     """
     if eps <= 0.0:
         raise ValueError('epsilon must be positive')
@@ -313,7 +488,7 @@ def graph_subdivision(
         raise ValueError('maxiter must be non-negative')
 
     domain = as_interval_vector(x0)
-    mute = _validate_mute_index(domain, mute_index)
+    mute = _validate_mute_indices(domain, mute_index, mute_indices)
     initial_level = _tight_range(expression, tuple(domain))
 
     # A coarse certified minimization supplies a rigorous floor for the level
@@ -349,7 +524,11 @@ def graph_subdivision(
     upper_bound = float(initial_level.b)
 
     serial_numbers = count()
-    initial_band = [domain[index] for index in range(len(domain)) if index != mute]
+    initial_band = [
+        domain[index]
+        for index in range(len(domain))
+        if index not in mute
+    ]
     initial_band.append(Interval(lower_bound, upper_bound))
     working_list = [(lower_bound, next(serial_numbers), initial_band)]
     iterations = 0
@@ -373,9 +552,11 @@ def graph_subdivision(
                 expression,
                 _evaluation_box(child, domain, mute),
                 child_level,
-                mute,
+                mute_indices=mute,
                 use_gradient=use_gradient,
                 mute_splits=mute_splits,
+                domain=domain,
+                use_mute_gradient=use_mute_gradient,
                 lower_floor=lower_floor,
             )
             if status.is_inconsistent:
@@ -396,6 +577,7 @@ def graph_subdivision(
         upper_bound=upper_bound,
         iterations=iterations,
         retained_bands=len(working_list),
-        mute_index=mute,
+        mute_index=mute[0],
+        mute_indices=mute,
         has_certified_optimum=upper_bound - lower_bound <= eps,
     )
