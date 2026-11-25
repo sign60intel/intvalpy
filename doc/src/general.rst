@@ -426,6 +426,40 @@ solution in Kaucher arithmetic. §4.4 records why optimality is expensive:
     >>> ip.task_complexity(ip.UNITED_ESTIMATION_TASK)
     'NP-hard'
 
+Certified preconditioning of interval systems
+---------------------------------------------
+
+Section 7.5 transforms ``Ax = b`` into ``(ΛA)x = Λb``. ``precondition_system``
+builds ``Λ`` as the inverse midpoint, the inverse diagonal deviations, the
+identity, or an explicitly supplied point matrix, and returns the transformed
+system with a certificate. Condition (7.38) is checked with a rigorous upper
+bound of ``ρ(|I − ΛA|)``; witness points verify the inclusion of the original
+solution set in the transformed one:
+
+    >>> matrix = ip.asinterval([
+    ...     [ip.Interval(2, 4), ip.Interval(-2, 1)],
+    ...     [ip.Interval(-1, 2), ip.Interval(2, 4)]])
+    >>> rhs = ip.asinterval([ip.Interval(1, 2), ip.Interval(1, 2)])
+    >>> result = ip.precondition_system(matrix, rhs)
+    >>> round(result.certificate.spectral_radius_bound, 6)
+    0.945946
+    >>> result.certificate.is_applicable, result.certificate.is_diagonal
+    (True, False)
+    >>> round(float(result.matrix[0, 0].mid), 6), round(float(result.matrix[0, 0].rad), 6)
+    (1.0, 0.405405)
+
+A nonsingular diagonal ``Λ`` preserves the united solution set exactly (7.42),
+so the certificate also records the reverse witness check. Here diagonal
+deviations give ``ρ = 1``, hence condition (7.38) fails even though the
+solution set is preserved:
+
+    >>> diagonal = ip.precondition_system(
+    ...     matrix, rhs, ip.DIAGONAL_DEV_PRECONDITIONING)
+    >>> round(diagonal.certificate.spectral_radius_bound, 6)
+    1.0
+    >>> diagonal.certificate.is_applicable, diagonal.certificate.preserves_solution_set
+    (False, True)
+
 Local estimation of united solution sets
 ----------------------------------------
 

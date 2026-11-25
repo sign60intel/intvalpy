@@ -35,6 +35,13 @@ from .system_properties import ive
 ####################################################################################################
 from .regularity import RegularityCertificate, regularity_certificate
 from .regularity import spectral_radius_upper_bound
+####################################################################################################
+from .preconditioning import INVERSE_MIDPOINT_PRECONDITIONING, DIAGONAL_DEV_PRECONDITIONING
+from .preconditioning import IDENTITY_PRECONDITIONING, CUSTOM_PRECONDITIONING
+from .preconditioning import PRECONDITIONING_STRATEGIES
+from .preconditioning import PreconditioningCertificate, PreconditioningResult
+from .preconditioning import build_preconditioner, precondition_system
+from .preconditioning import condition_matrix_bound, solution_set_witnesses
 from .inner_estimation import InnerEstimationResult, inner_estimation
 ####################################################################################################
 from .stationary_splittings import SplittingResult, stationary_splitting
