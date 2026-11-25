@@ -170,6 +170,41 @@ A lower bound derived from an interval expression can be supplied explicitly
 with ``centered_lower_bound(expression)``; it is usually tighter than the
 default natural extension for dependent variables.
 
+Gradient tests and randomized variants
+--------------------------------------
+
+Passing the same ``expression`` to ``globopt`` activates Shary's §3.6
+modifications automatically: the centered lower bound is used, boxes that are
+monotone in the interior of the domain are discarded, monotone coordinates of
+boundary boxes are collapsed to their minimizing endpoint, and bisection
+prefers the coordinate maximizing ``|f'_i(X)|·wid X_i``. Each modification can
+be switched off independently:
+
+    >>> x_coordinate, y_coordinate = ip.interval_variables('x_coordinate', 'y_coordinate')
+    >>> domain = (ip.Interval(0, 2), ip.Interval(1, 3))
+    >>> expression = x_coordinate + 2 * y_coordinate
+    >>> certificate = ip.monotonicity_test(expression, domain, 0)
+    >>> certificate.direction, certificate.minimizing_endpoint
+    ('increasing', 'a')
+    >>> reduction = ip.reduce_monotone_box(expression, domain, domain)
+    >>> (float(reduction.box[0].a), float(reduction.box[1].a))
+    (0.0, 1.0)
+
+``randomized_globopt`` implements random interval bisection (Shary table 3.6)
+and ``interval_annealing_globopt`` its annealing counterpart (table 3.7). Both
+keep a partition that covers the initial box, so the minimum of the box lower
+bounds and the best sampled midpoint value remain rigorous two-sided bounds:
+
+    >>> objective = lambda bounds: (bounds[0] - 1) ** 2
+    >>> sampled = ip.randomized_globopt(objective, ip.Interval(-2, 3), trials=20, seed=7)
+    >>> sampled.lower_bound <= 0.0 <= sampled.incumbent
+    True
+    >>> annealed = ip.interval_annealing_globopt(
+    ...     objective, ip.Interval(-2, 3), trials_per_temperature=5, seed=3
+    ... )
+    >>> annealed.lower_bound <= 0.0 <= annealed.incumbent
+    True
+
 Regularity and inner estimates
 ------------------------------
 
