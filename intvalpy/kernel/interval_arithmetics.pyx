@@ -281,6 +281,30 @@ cdef class BaseTools:
         """
         return self.b
     
+    @property
+    def is_nai(self):
+        """Whether the interval is the IEEE 1788 not-an-interval value."""
+        return isnan(self.a) and isnan(self.b)
+
+    @property
+    def is_empty(self):
+        """Whether the interval is the empty Kaucher interval."""
+        return self.a == INF and self.b == NEGINF
+
+    @property
+    def is_proper(self):
+        """Whether both endpoints are ordered and finite or semi-finite."""
+        if self.is_nai or self.is_empty:
+            return False
+        return self.a <= self.b
+
+    @property
+    def is_improper(self):
+        """Whether the interval is a non-empty Kaucher improper interval."""
+        if self.is_nai or self.is_empty:
+            return False
+        return self.a > self.b
+
     def copy(self, deep=True):
         if deep:
             return type(self)(self.a, self.b)

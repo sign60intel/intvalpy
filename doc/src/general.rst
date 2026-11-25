@@ -44,6 +44,39 @@ To convert the input data to the interval type, use the `asinterval` function:
 Interval(['[0.5, 0.5]', '[-2, 5]', '[2, 2]'])
 
 
+Interval kinds
+--------------
+
+An interval is proper when its left bound does not exceed its right bound.
+A Kaucher interval with reversed bounds is improper. NaI and the empty
+interval are distinct states and are neither proper nor improper.
+
+    >>> ip.is_proper(ip.Interval(1, 2))
+    True
+    >>> ip.is_improper(ip.Interval(2, 1, sortQ=False))
+    True
+    >>> ip.is_nai(ip.log(ip.Interval(-1, 0)))
+    True
+    >>> ip.is_empty(ip.Interval(float('inf'), float('-inf'), sortQ=False))
+    True
+
+The predicates are also available as properties on interval objects; for an
+interval array they reduce all components with ``all``.
+
+Inclusion monotonicity contract
+-------------------------------
+
+Every interval extension ``F`` should preserve inclusion:
+``X ⊆ Y`` implies ``F(X) ⊆ F(Y)``. The public checker verifies this on
+supplied nested pairs:
+
+    >>> pairs = [(ip.Interval(1, 2), ip.Interval(0, 3)),
+    ...          (ip.Interval(2, 4), ip.Interval(1, 5))]
+    >>> ip.check_inclusion_monotonicity(ip.exp, pairs)
+    True
+
+A violation raises ``InclusionMonotonicityError``.
+
 Interval Scatterplot
 --------------------
 

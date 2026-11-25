@@ -60,6 +60,22 @@ class ArrayInterval:
         return ArrayInterval(np.vectorize(lambda el: el.to_float())(self._data))
 
     @property
+    def is_nai(self):
+        return bool(np.vectorize(lambda el: el.is_nai)(self._data).all())
+
+    @property
+    def is_empty(self):
+        return bool(np.vectorize(lambda el: el.is_empty)(self._data).all())
+
+    @property
+    def is_proper(self):
+        return bool(np.vectorize(lambda el: el.is_proper)(self._data).all())
+
+    @property
+    def is_improper(self):
+        return bool(np.vectorize(lambda el: el.is_improper)(self._data).all())
+
+    @property
     def rad(self):
         return np.vectorize(lambda el: el.rad)(self._data)
 
@@ -393,6 +409,32 @@ def SingleInterval(left, right, sortQ=True, midRadQ=False):
 single_type = (Number, mpf)
 ARITHMETICS = (ClassicalArithmetic, KaucherArithmetic)
 INTERVAL_CLASSES = (ClassicalArithmetic, KaucherArithmetic, ArrayInterval)
+
+
+def _require_interval(value):
+    if not isinstance(value, INTERVAL_CLASSES):
+        raise TypeError(f'expected an interval, got {type(value).__name__}')
+    return value
+
+
+def is_nai(value):
+    """Return whether an interval or interval array is NaI."""
+    return _require_interval(value).is_nai
+
+
+def is_empty(value):
+    """Return whether an interval or interval array is empty."""
+    return _require_interval(value).is_empty
+
+
+def is_proper(value):
+    """Return whether every component is a proper interval."""
+    return _require_interval(value).is_proper
+
+
+def is_improper(value):
+    """Return whether every component is an improper Kaucher interval."""
+    return _require_interval(value).is_improper
 
 
 def Interval(*args, sortQ=True, midRadQ=False):

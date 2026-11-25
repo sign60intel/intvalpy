@@ -13,8 +13,11 @@ from .ralgb5 import ralgb5
 from .interval_arithmetics import ARITHMETICS, ClassicalArithmetic, KaucherArithmetic
 from .real_intervals import Interval, SingleInterval, ArrayInterval, precision
 from .real_intervals import INTERVAL_CLASSES, single_type
+from .real_intervals import is_nai, is_empty, is_proper, is_improper
 ####################################################################################################
 from .utils import infinity, nan
 from .utils import dist, diag, compmat, isnan
 from .utils import wid, mid, rad, inf, sup, mag, khi
 from .utils import subset, superset, proper_subset, proper_superset, contain, supercontain
+####################################################################################################
+from .contracts import InclusionMonotonicityError, check_inclusion_monotonicity
