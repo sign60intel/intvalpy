@@ -77,7 +77,7 @@ suite.addTest(TestCase_minimal_inf_test())
 class TestCase_minimal_inf_dec_test(unittest.TestCase):
     """minimal_inf_dec_test"""
     def test_15(self):
-        self.assertEqual(None.a, nan)
+        self.assertTrue(math.isnan(Interval(nan, nan).a))
 suite.addTest(TestCase_minimal_inf_dec_test())
 
 class TestCase_minimal_sup_test(unittest.TestCase):
@@ -115,7 +115,7 @@ suite.addTest(TestCase_minimal_sup_test())
 class TestCase_minimal_sup_dec_test(unittest.TestCase):
     """minimal_sup_dec_test"""
     def test_44(self):
-        self.assertEqual(None.b, nan)
+        self.assertTrue(math.isnan(Interval(nan, nan).b))
 suite.addTest(TestCase_minimal_sup_dec_test())
 
 class TestCase_minimal_mid_test(unittest.TestCase):
@@ -149,7 +149,7 @@ suite.addTest(TestCase_minimal_mid_test())
 class TestCase_minimal_mid_dec_test(unittest.TestCase):
     """minimal_mid_dec_test"""
     def test_72(self):
-        self.assertEqual(None.mid, nan)
+        self.assertTrue(math.isnan(Interval(nan, nan).mid))
 suite.addTest(TestCase_minimal_mid_dec_test())
 
 class TestCase_minimal_rad_test(unittest.TestCase):
@@ -213,7 +213,7 @@ suite.addTest(TestCase_minimal_wid_test())
 class TestCase_minimal_wid_dec_test(unittest.TestCase):
     """minimal_wid_dec_test"""
     def test_142(self):
-        self.assertEqual(None.wid, nan)
+        self.assertTrue(math.isnan(Interval(nan, nan).wid))
 suite.addTest(TestCase_minimal_wid_dec_test())
 
 class TestCase_minimal_mag_test(unittest.TestCase):

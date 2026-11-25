@@ -81,7 +81,7 @@ suite.addTest(TestCase_minimal_neg_test())
 class TestCase_minimal_neg_dec_test(unittest.TestCase):
     """minimal_neg_dec_test"""
     def test_27(self):
-        self.assertEqual(-(None), None)
+        self.assertEqual(-(Interval(nan, nan)), Interval(nan, nan))
 suite.addTest(TestCase_minimal_neg_dec_test())
 
 class TestCase_minimal_add_test(unittest.TestCase):
