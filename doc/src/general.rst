@@ -681,6 +681,32 @@ enumeration splits the set into sign-pattern cells:
 completed one. With ``max_cells=1`` the sequential flag stays true, while the
 final flag becomes false.
 
+Certified subdivision interruption
+----------------------------------
+
+Shary §9.8 calls PSS and PPS *sequentially guaranteeing*: an external estimate
+remains valid when the subdivision is interrupted at any iteration. The
+``certified_pss`` and ``certified_pps`` wrappers make that interruption
+inspectable instead of returning only an interval vector:
+
+    >>> matrix, rhs = ip.Shary_system(2)
+    >>> certificate = ip.certified_pss(matrix, rhs, maxiter=2)
+    >>> certificate.method, certificate.iteration_budget
+    ('PSS: solution subdivision', 2)
+    >>> tuple(step.iteration_budget for step in certificate.history)
+    (1, 2)
+    >>> certificate.is_sequentially_guaranteed, certificate.is_finally_guaranteed
+    (True, True)
+    >>> certificate.enumeration_guarantee.is_finally_guaranteed
+    True
+
+Every recorded step is an enclosure that contains the hull of the nonsingular
+vertex solutions, and each later step is a subset of the previous one. Final
+guarantee additionally requires an exhaustive Rohn/Jansson enumeration whose
+optimal hull matches the interrupt within ``optimality_tolerance``; on systems
+where PSS has not yet converged the sequential flag stays true while the final
+flag is false. Set ``verify_final=False`` to skip enumeration entirely.
+
 Formal Kaucher solves
 ---------------------
 

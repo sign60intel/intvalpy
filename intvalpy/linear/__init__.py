@@ -90,6 +90,12 @@ from .solution_set_enumeration import is_tolerance_solution, is_controlled_solut
 from .solution_set_enumeration import OrthantCell, RohnEnumerationResult, JanssonGuarantee
 from .solution_set_enumeration import enumerate_solution_cells, jansson_guarantee
 ####################################################################################################
+from .subdivision_certificates import PSS_SUBDIVISION, PPS_SUBDIVISION, SUBDIVISION_METHODS
+from .subdivision_certificates import SubdivisionStep, SubdivisionGuarantee
+from .subdivision_certificates import enclosure_bounds, is_enclosure_subset
+from .subdivision_certificates import certified_subdivision_enclosure
+from .subdivision_certificates import certified_pss, certified_pps
+####################################################################################################
 from .ae_uncertainty import FOR_ALL, EXISTS, QUANTIFIERS, QUANTIFIER_SYMBOLS
 from .ae_uncertainty import quantifier_symbol
 from .ae_uncertainty import AEUncertaintyDistribution, AEDecomposition
