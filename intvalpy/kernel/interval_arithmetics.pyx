@@ -349,6 +349,10 @@ cdef class BaseTools:
     def log(self):
         cdef double_t inf, sup
         pro = self.pro
+        # The real logarithm is undefined for non-positive intervals:
+        # IEEE 1788 maps those inputs to NaI.
+        if isnan(pro.a) or isnan(pro.b) or pro.b <= 0.0:
+            return type(self)(NAN, NAN)
         _max, _min = max(pro.a, 0.0), pro.b
         if _max <= _min:
             if self.a <= self.b:

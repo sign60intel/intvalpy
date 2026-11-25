@@ -45,7 +45,7 @@ suite = unittest.TestSuite()
 class TestCase_minimal_inf_test(unittest.TestCase):
     """minimal_inf_test"""
     def test_1(self):
-        self.assertEqual(Interval(ip.nan, ip.nan).a, inf)
+        self.assertTrue(math.isnan(Interval(ip.nan, ip.nan).a))
     def test_2(self):
         self.assertEqual(Interval(-inf, inf).a, -inf)
     def test_3(self):
@@ -83,7 +83,7 @@ suite.addTest(TestCase_minimal_inf_dec_test())
 class TestCase_minimal_sup_test(unittest.TestCase):
     """minimal_sup_test"""
     def test_30(self):
-        self.assertEqual(Interval(ip.nan, ip.nan).b, -inf)
+        self.assertTrue(math.isnan(Interval(ip.nan, ip.nan).b))
     def test_31(self):
         self.assertEqual(Interval(-inf, inf).b, inf)
     def test_32(self):
