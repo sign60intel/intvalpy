@@ -542,6 +542,43 @@ The underlying relation is available separately as ``not_worse_certificate``
 returns a never-worse box together with the certificate and a flag showing
 whether clipping was needed.
 
+Certified linear Krawczyk iterations
+------------------------------------
+
+Section 7.6 defines the Krawczyk iteration for the united solution set,
+
+``x^{k+1} ← (Λb + (I − ΛA) x^k) ∩ x^k``.
+
+With the infinity-norm bound ``η = ‖|I − ΛA|‖∞ < 1``, proposition 5.8.1 gives
+the initial box ``[-θ, θ]``, ``θ = ‖Λb‖∞ / (1 − η)``, and theorem 7.6.2 bounds
+the limit radius by ``(1 + η)/(1 − η)`` times the radius of the exact hull:
+
+    >>> applicability = ip.krawczyk_applicability(matrix, rhs)
+    >>> round(applicability.eta, 6), round(applicability.theta, 6)
+    (0.945946, 14.0)
+    >>> iterated = ip.certified_linear_krawczyk(matrix, rhs)
+    >>> iterated.iterations, iterated.is_converged
+    (454, True)
+    >>> round(iterated.quality_bound, 6), round(iterated.hull_radius, 6)
+    (36.0, 8.5)
+    >>> round(iterated.limit_radius, 6), iterated.is_certified
+    (12.023166, True)
+
+``KrawczykLinearResult`` also reports vertex-witness failures for both the
+initial and final boxes, so an interrupted iteration is still recognisable as
+an external enclosure.  The end of §7.7 states that HBR is never worse than
+the Krawczyk method; the claim is now checked explicitly with the not-worse
+certificate from the previous section:
+
+    >>> comparison = ip.hbr_not_worse_than_krawczyk(matrix, rhs)
+    >>> comparison.is_not_worse, comparison.is_certified
+    (True, True)
+    >>> round(comparison.hbr_width, 6), round(comparison.krawczyk_width, 6)
+    (31.142857, 48.054054)
+
+If ``η >= 1`` in the chosen norm, the iteration reports inapplicability with
+``enclosure=None`` instead of silently falling back to the midpoint inverse.
+
 Local estimation of united solution sets
 ----------------------------------------
 
