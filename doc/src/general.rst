@@ -237,6 +237,23 @@ enumeration splits the set into sign-pattern cells:
 completed one. With ``max_cells=1`` the sequential flag stays true, while the
 final flag becomes false.
 
+Formal Kaucher solves
+---------------------
+
+Kaucher intervals may be improper, and ``formal_gauss_seidel`` uses the inner
+operations ``opp`` and ``⊘`` to solve a formal equation and return both the
+formal and the projected proper solution:
+
+    >>> matrix = ip.asinterval([[ip.Interval(2, 3)]])
+    >>> right_hand_side = ip.asinterval([ip.Interval(1, 2)])
+    >>> result = ip.formal_gauss_seidel(matrix, right_hand_side)
+    >>> result.is_ae_certified, result.proper_solution
+    (True, Interval(['[0.5, 0.75]']))
+
+If the regularity certificate fails, ``is_ae_certified`` is ``False`` and both
+solutions are ``None``. ``inner_division`` additionally rejects divisors whose
+projection contains zero.
+
 Interval Scatterplot
 --------------------
 

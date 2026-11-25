@@ -49,6 +49,11 @@ from .solution_set_enumeration import is_tolerance_solution, is_controlled_solut
 from .solution_set_enumeration import OrthantCell, RohnEnumerationResult, JanssonGuarantee
 from .solution_set_enumeration import enumerate_solution_cells, jansson_guarantee
 ####################################################################################################
+from .formal_kaucher import FormalSolutionResult, formal_gauss_seidel
+from .formal_kaucher import is_kaucher_interval, as_kaucher_interval
+from .formal_kaucher import proper_projection, inner_division, inner_subtraction
+from .formal_kaucher import zero_outside_projection
+####################################################################################################
 from .Tol import Tol
 ####################################################################################################
 from .Uni import Uni
