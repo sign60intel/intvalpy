@@ -1,0 +1,232 @@
+"""Characterization tests for current solution-set geometry and plotting.
+
+These tests intentionally describe the *current* behaviour before visualization
+is separated from the computational core. They are the baseline for the
+refactoring plan in VISUALIZATION_PLAN.md.
+"""
+
+import unittest
+
+import matplotlib
+
+matplotlib.use("Agg", force=True)
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+import intvalpy as ip
+from intvalpy.linear import boundary_intervals as bi
+
+
+SQUARE_A = np.array([
+    [1.0, 0.0],
+    [0.0, 1.0],
+    [-1.0, 0.0],
+    [0.0, -1.0],
+])
+SQUARE_B = np.array([0.0, 0.0, -1.0, -1.0])
+
+CUBE_A = np.array([
+    [1.0, 0.0, 0.0],
+    [0.0, 1.0, 0.0],
+    [0.0, 0.0, 1.0],
+    [-1.0, 0.0, 0.0],
+    [0.0, -1.0, 0.0],
+    [0.0, 0.0, -1.0],
+])
+CUBE_B = np.array([0.0, 0.0, 0.0, -1.0, -1.0, -1.0])
+
+SQUARE_VERTICES = np.array([
+    [0.0, 0.0],
+    [0.0, 1.0],
+    [1.0, 1.0],
+    [1.0, 0.0],
+])
+
+SHARY_UNI_VERTICES = [
+    np.array([[1.0, 1.0], [1.0, 0.0], [0.0, 0.0], [0.0, 1.0]]),
+    np.array([[-1.0, 1.0], [0.0, 1.0], [0.0, 0.0], [-1.0, 0.0]]),
+    np.array([[-1.0, -1.0], [-1.0, 0.0], [0.0, 0.0], [0.0, -1.0]]),
+    np.array([[1.0, 0.0], [1.0, -1.0], [0.0, -1.0], [0.0, 0.0]]),
+]
+
+SHARY_TOL_VERTICES = [
+    np.array([[0.5, 0.5], [0.5, 0.0], [0.0, 0.0], [0.0, 0.5]]),
+    np.array([[-0.5, 0.0], [-0.5, 0.5], [0.0, 0.5], [0.0, 0.0]]),
+    np.array([[-0.5, -0.5], [-0.5, 0.0], [0.0, 0.0], [0.0, -0.5]]),
+    np.array([[0.5, -0.5], [0.0, -0.5], [0.0, 0.0], [0.5, 0.0]]),
+]
+
+
+class GeometryHelpersCharacterization(unittest.TestCase):
+    def setUp(self):
+        plt.close("all")
+        self.addCleanup(plt.close, "all")
+
+    def test_boundary_intervals_square(self):
+        s = bi.BoundaryIntervals(SQUARE_A, SQUARE_B)
+
+        self.assertEqual(s.shape, (4, 5))
+        np.testing.assert_allclose(s[:, 4], [0.0, 1.0, 2.0, 3.0])
+        np.testing.assert_allclose(
+            s[:, :4],
+            np.array([
+                [0.0, 0.0, 1e-301, 1.0],
+                [1.0, -1e-301, 0.0, 0.0],
+                [1.0, 1.0, 1.0, 0.0],
+                [0.0, 1.0, 1.0, 1.0],
+            ]),
+            atol=1e-12,
+        )
+
+    def test_intervals2path_closes_loop(self):
+        s = bi.BoundaryIntervals(SQUARE_A, SQUARE_B)
+        path = bi.Intervals2Path(s)
+
+        self.assertEqual(path.shape, (5, 2))
+        np.testing.assert_allclose(path[0], path[-1], atol=1e-12)
+        np.testing.assert_allclose(path[:-1], SQUARE_VERTICES, atol=1e-12)
+
+    def test_change_variable_cube(self):
+        xi, at, bt, y1, y2 = bi.ChangeVariable(CUBE_A, CUBE_B, 0)
+
+        np.testing.assert_allclose(xi, [0.0, 0.0, 0.0], atol=1e-12)
+        np.testing.assert_allclose(
+            at,
+            np.array([
+                [0.0, -1.0],
+                [1.0, 0.0],
+                [0.0, 0.0],
+                [0.0, 1.0],
+                [-1.0, 0.0],
+            ]),
+            atol=1e-12,
+        )
+        np.testing.assert_allclose(bt, [0.0, 0.0, -1.0, -1.0, -1.0], atol=1e-12)
+        np.testing.assert_allclose(y1, [-0.0, 0.0, 1.0], atol=1e-12)
+        np.testing.assert_allclose(y2, [0.0, -1.0, 0.0], atol=1e-12)
+
+
+class GeometryApiCharacterization(unittest.TestCase):
+    def setUp(self):
+        plt.close("all")
+        self.addCleanup(plt.close, "all")
+
+    def test_lineqs_square_without_plotting(self):
+        figure_numbers_before = set(plt.get_fignums())
+
+        vertices = ip.lineqs(SQUARE_A, SQUARE_B, show=False)
+
+        np.testing.assert_allclose(vertices, SQUARE_VERTICES, atol=1e-12)
+        self.assertEqual(set(plt.get_fignums()), figure_numbers_before)
+
+    def test_lineqs_square_with_plotting(self):
+        figure_numbers_before = set(plt.get_fignums())
+
+        vertices = ip.lineqs(
+            SQUARE_A,
+            SQUARE_B,
+            show=True,
+            title="Characterization square",
+            save=False,
+        )
+
+        np.testing.assert_allclose(vertices, SQUARE_VERTICES, atol=1e-12)
+        self.assertEqual(len(set(plt.get_fignums()) - figure_numbers_before), 1)
+
+    def test_lineqs3d_cube_without_plotting(self):
+        figure_numbers_before = set(plt.get_fignums())
+
+        polygons = ip.lineqs3D(CUBE_A, CUBE_B, show=False)
+
+        self.assertIsInstance(polygons, list)
+        self.assertEqual(len(polygons), 6)
+        for polygon in polygons:
+            self.assertEqual(polygon.shape, (5, 3))
+            np.testing.assert_allclose(polygon[0], polygon[-1], atol=1e-12)
+            self.assertTrue(np.all(polygon >= -1e-12))
+            self.assertTrue(np.all(polygon <= 1.0 + 1e-12))
+        self.assertEqual(set(plt.get_fignums()), figure_numbers_before)
+
+    def test_lineqs3d_cube_with_plotting(self):
+        figure_numbers_before = set(plt.get_fignums())
+
+        polygons = ip.lineqs3D(CUBE_A, CUBE_B, show=True)
+
+        self.assertEqual(len(polygons), 6)
+        self.assertEqual(len(set(plt.get_fignums()) - figure_numbers_before), 1)
+
+    def test_intlinincr2_matches_lineqs_for_plain_input(self):
+        np.testing.assert_allclose(
+            ip.IntLinIncR2(SQUARE_A, SQUARE_B, show=False),
+            ip.lineqs(SQUARE_A, SQUARE_B, show=False),
+            atol=1e-12,
+        )
+
+    def test_intlinincr3_matches_lineqs3d_for_plain_input(self):
+        plain_lineqs_result = ip.lineqs3D(CUBE_A, CUBE_B, show=False)
+        delegated_result = ip.IntLinIncR3(CUBE_A, CUBE_B, show=False)
+
+        self.assertEqual(len(delegated_result), len(plain_lineqs_result))
+        for actual, expected in zip(delegated_result, plain_lineqs_result):
+            np.testing.assert_allclose(actual, expected, atol=1e-12)
+
+
+class IntervalGeometryApiCharacterization(unittest.TestCase):
+    def setUp(self):
+        plt.close("all")
+        self.addCleanup(plt.close, "all")
+
+    def test_intlinincr2_shary_united(self):
+        a, b = ip.Shary_system(2)
+        vertices = ip.IntLinIncR2(a, b, show=False, consistency="uni")
+
+        self.assertEqual(len(vertices), 4)
+        for actual, expected in zip(vertices, SHARY_UNI_VERTICES):
+            np.testing.assert_allclose(actual, expected, atol=1e-12)
+
+    def test_intlinincr2_shary_tolerable(self):
+        a, b = ip.Shary_system(2)
+        vertices = ip.IntLinIncR2(a, b, show=False, consistency="tol")
+
+        self.assertEqual(len(vertices), 4)
+        for actual, expected in zip(vertices, SHARY_TOL_VERTICES):
+            np.testing.assert_allclose(actual, expected, atol=1e-12)
+
+    def test_intlinincr3_shary_structure(self):
+        a, b = ip.Shary_system(3)
+        vertices = ip.IntLinIncR3(a, b, show=False, consistency="uni")
+
+        self.assertEqual(len(vertices), 8)
+        for orthant in vertices:
+            self.assertEqual(len(orthant), 6)
+            for polygon in orthant:
+                self.assertEqual(polygon.shape, (5, 3))
+                np.testing.assert_allclose(polygon[0], polygon[-1], atol=1e-12)
+                self.assertTrue(np.all(polygon >= -1.0 - 1e-12))
+                self.assertTrue(np.all(polygon <= 1.0 + 1e-12))
+
+
+class IPlotCharacterization(unittest.TestCase):
+    def setUp(self):
+        plt.close("all")
+        self.addCleanup(plt.close, "all")
+
+    def test_iplot_is_currently_exported_from_kernel_and_top_level(self):
+        self.assertIs(ip.IPlot, ip.kernel.IPlot)
+
+    def test_iplot_default_figsize(self):
+        plot = ip.IPlot()
+
+        self.assertEqual(plot.figsize, (8, 8))
+
+    def test_iplot_subplots(self):
+        figure, axes = ip.IPlot(figsize=(4, 3)).subplots(nrows=2, ncols=1)
+
+        self.assertIsInstance(figure, matplotlib.figure.Figure)
+        self.assertEqual(len(axes), 2)
+        np.testing.assert_allclose(figure.get_size_inches(), [4.0, 3.0])
+
+
+if __name__ == "__main__":
+    unittest.main()
