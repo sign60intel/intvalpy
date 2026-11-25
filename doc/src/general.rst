@@ -129,6 +129,27 @@ The named constants are ``ROUND_DOWNWARD``, ``ROUND_UPWARD``,
 ``ROUND_TO_NEAREST`` and ``ROUND_TOWARD_ZERO``. The active mode can be queried
 with ``current_rounding_mode()``.
 
+Verified existence certificates
+-------------------------------
+
+An interval operator whose enclosure lies strictly inside its initial box
+certifies a unique zero of the residual function. The public tests return an
+``ExistenceCertificate``:
+
+    >>> residual = lambda bounds: bounds[0] ** 2 - 2
+    >>> jacobian = lambda bounds: 2 * bounds[0]
+    >>> certificate = ip.krawczyk_certificate(residual, jacobian,
+    ...                                      (ip.Interval(1, 2),))
+    >>> certificate.has_solution, certificate.is_unique
+    (True, True)
+    >>> certificate.enclosure
+    Interval(['[1.25, 1.58333]'])
+
+``newton_certificate`` uses the Jacobian at the box center as preconditioner,
+while ``krawczyk_certificate`` uses the Jacobian midpoint over the whole box.
+For expressions built with ``interval_variables``, ``expression_residual`` and
+``expression_jacobian`` construct the two callables automatically.
+
 Interval Scatterplot
 --------------------
 

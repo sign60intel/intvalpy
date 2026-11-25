@@ -24,6 +24,7 @@ from .utils import wid, mid, rad, inf, sup, mag, khi
 from .utils import subset, superset, proper_subset, proper_superset, contain, supercontain
 ####################################################################################################
 from .contracts import InclusionMonotonicityError, check_inclusion_monotonicity
+from .contracts import is_strict_subset
 ####################################################################################################
 from .interval_expressions import DualInterval, IntervalExpression, IntervalVariable
 from .interval_expressions import interval_variables
