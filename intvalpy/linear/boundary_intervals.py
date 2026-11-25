@@ -1,9 +1,11 @@
-import numpy as np
-import matplotlib.pyplot as plt
-from mpl_toolkits.mplot3d.art3d import Poly3DCollection
-
 from ..kernel.preprocessing import unique
 from ..kernel.real_intervals import INTERVAL_CLASSES
+from ..viz import (
+    plot_intlinincr2,
+    plot_intlinincr3,
+    plot_lineqs,
+    plot_lineqs3d,
+)
 from .geometry import (
     BoundaryIntervals,
     BoundState,
@@ -92,15 +94,15 @@ def lineqs(
         return vertices
 
     if show:
-        fig = plt.figure(figsize=size)
-        ax = fig.add_subplot(111, title=title)
-
-        x, y = vertices[:, 0], vertices[:, 1]
-        ax.fill(x, y, linestyle='-', linewidth=1, color=color, alpha=alpha)
-        ax.scatter(x, y, s=s, color='black', alpha=1)
-
-        if save:
-            fig.savefig(title + ".png")
+        plot_lineqs(
+            vertices,
+            title=title,
+            color=color,
+            alpha=alpha,
+            s=s,
+            size=size,
+            save=save,
+        )
 
     return unique(vertices)
 
@@ -183,16 +185,15 @@ def IntLinIncR2(
         A, b, consistency=consistency, bounds=bounds, state=__center_rm)
 
     if show:
-        fig = plt.figure(figsize=size)
-        ax = fig.add_subplot(111, title=title)
-
-        for k in range(4):
-            if len(vertices[k]) > 0:
-                x, y = vertices[k][:, 0], vertices[k][:, 1]
-                ax.fill(x, y, linestyle='-', linewidth=1, color=color, alpha=alpha)
-                ax.scatter(x, y, s=s, color='black', alpha=1)
-        if save:
-            fig.savefig(title + ".png")
+        plot_intlinincr2(
+            vertices,
+            title=title,
+            color=color,
+            alpha=alpha,
+            s=s,
+            size=size,
+            save=save,
+        )
 
     return vertices
 
@@ -256,30 +257,15 @@ def lineqs3D(
     vertices = result.vertices
 
     if show:
-        fig = plt.figure(figsize=size)
-        ax = fig.add_subplot(111, projection='3d')
-
-        if not (bounds is None):
-            ax.set_xlim((bounds[0][0], bounds[1][0]))
-            ax.set_ylim((bounds[0][1], bounds[1][1]))
-            ax.set_zlim((bounds[0][2], bounds[1][2]))
-
-        l = 0
-        for v in vertices:
-            if l >= result.n:
-                color = 'red'
-
-            x, y, z = v[:, 0], v[:, 1], v[:, 2]
-
-            poly3d = [list(zip(x, y, z))]
-            PC = Poly3DCollection(poly3d, linewidths=1)
-            PC.set_alpha(alpha)
-            PC.set_facecolor(color)
-            ax.add_collection3d(PC)
-
-            ax.plot(x, y, z, color='black', alpha=1)
-            ax.scatter(x, y, z, s=s, color='black')
-            l += 1
+        plot_lineqs3d(
+            vertices,
+            n=result.n,
+            color=color,
+            alpha=alpha,
+            s=s,
+            size=size,
+            bounds=bounds,
+        )
 
     return vertices
 
@@ -353,50 +339,18 @@ def IntLinIncR3(
     n, _ = A.shape
     result: IntLinIncR3Geometry = intlinincr3_geometry(
         A, b, consistency=consistency, bounds=bounds, state=__center_rm)
-    vertices = result.vertices
-    gxmin, gymin, gzmin, gxmax, gymax, gzmax = result.extrema
 
     if show:
-        fig = plt.figure(figsize=size)
-        ax = fig.add_subplot(111, projection='3d')
+        plot_intlinincr3(
+            result.vertices,
+            n=n,
+            extrema=result.extrema,
+            color=color,
+            alpha=alpha,
+            s=s,
+            size=size,
+            bounds=bounds,
+            zero_lvl=zero_lvl,
+        )
 
-        if not bounds is None:
-            ax.set_xlim((bounds[0][0], bounds[1][0]))
-            ax.set_ylim((bounds[0][1], bounds[1][1]))
-            ax.set_zlim((bounds[0][2], bounds[1][2]))
-
-        color1 = color
-        for el in vertices:
-            color = color1
-            l = 0
-            for v in el:
-                x, y, z = v[:, 0], v[:, 1], v[:, 2]
-                xmin, ymin, zmin = np.min(abs(x)), np.min(abs(y)), np.min(abs(z))
-                xmax, ymax, zmax = np.max(abs(x)), np.max(abs(y)), np.max(abs(z))
-
-                if n <= l and l < n + 3 and (xmin * ymin * zmin == 0):
-                    l += 1
-                    continue
-
-                elif zero_lvl and ((xmax == xmin and xmax == 0 and
-                                    abs(gxmin * gxmax) > 1e-14) or
-                                   (ymax == ymin and ymax == 0 and
-                                    abs(gymin * gymax) > 1e-14) or
-                                   (zmax == zmin and zmax == 0 and
-                                    abs(gzmin * gzmax) > 1e-14)):
-                    continue
-
-                elif l >= n:
-                    color = 'red'
-
-                poly3d = [list(zip(x, y, z))]
-                PC = Poly3DCollection(poly3d, linewidths=1)
-                PC.set_alpha(alpha)
-                PC.set_facecolor(color)
-                ax.add_collection3d(PC)
-
-                ax.plot(x, y, z, color='black', alpha=1)
-                ax.scatter(x, y, z, s=s, color='black')
-                l += 1
-
-    return vertices
+    return result.vertices

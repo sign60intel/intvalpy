@@ -16,6 +16,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 import intvalpy as ip
+from intvalpy import viz
 from intvalpy.linear import boundary_intervals as bi
 from intvalpy.linear import geometry
 
@@ -248,6 +249,65 @@ class GeometryLayerCharacterization(unittest.TestCase):
         self.assertEqual(len(built), len(public))
         for actual, expected in zip(built, public):
             np.testing.assert_allclose(actual, expected, atol=1e-12)
+
+
+class VizLayerCharacterization(unittest.TestCase):
+    def setUp(self):
+        plt.close("all")
+        self.addCleanup(plt.close, "all")
+
+    def test_iplot_implementation_lives_in_viz(self):
+        self.assertIs(viz.IPlot, ip.IPlot)
+        self.assertIs(viz.IPlot, ip.kernel.IPlot)
+
+    def test_viz_exposes_public_plotters(self):
+        for name in (
+            "plot_lineqs",
+            "plot_intlinincr2",
+            "plot_lineqs3d",
+            "plot_intlinincr3",
+        ):
+            self.assertTrue(callable(getattr(viz, name)))
+
+    def test_boundary_intervals_has_no_plotting_code(self):
+        source = Path(bi.__file__).read_text()
+
+        self.assertNotIn('matplotlib', source)
+        self.assertNotIn('plt.', source)
+        self.assertNotIn('Poly3DCollection', source)
+        self.assertIn('plot_lineqs(', source)
+        self.assertIn('plot_intlinincr2(', source)
+        self.assertIn('plot_lineqs3d(', source)
+        self.assertIn('plot_intlinincr3(', source)
+
+    def test_plot_lineqs_creates_one_figure(self):
+        raw = geometry.lineqs_geometry(SQUARE_A, SQUARE_B)
+        before = set(plt.get_fignums())
+
+        figure = viz.plot_lineqs(raw)
+
+        self.assertIsInstance(figure, matplotlib.figure.Figure)
+        self.assertEqual(len(set(plt.get_fignums()) - before), 1)
+
+    def test_plot_lineqs3d_creates_one_figure(self):
+        result = geometry.lineqs3d_geometry(CUBE_A, CUBE_B)
+        before = set(plt.get_fignums())
+
+        figure = viz.plot_lineqs3d(result.vertices, n=result.n)
+
+        self.assertIsInstance(figure, matplotlib.figure.Figure)
+        self.assertEqual(len(set(plt.get_fignums()) - before), 1)
+
+    def test_plot_intlinincr3_creates_one_figure(self):
+        a, b = ip.Shary_system(3)
+        result = geometry.intlinincr3_geometry(a, b)
+        before = set(plt.get_fignums())
+
+        figure = viz.plot_intlinincr3(
+            result.vertices, n=a.shape[0], extrema=result.extrema)
+
+        self.assertIsInstance(figure, matplotlib.figure.Figure)
+        self.assertEqual(len(set(plt.get_fignums()) - before), 1)
 
 
 class IPlotCharacterization(unittest.TestCase):
