@@ -286,7 +286,16 @@ cdef class BaseTools:
             return type(self)(self.a, self.b)
         else:
             return self
-    
+
+    def to_float(self):
+        """Return the interval with plain ``float`` endpoints.
+
+        Kept for compatibility with the pre-Cython API, where endpoints
+        could be mpmath values. Cython stores C doubles, so the conversion
+        is explicit but cheap.
+        """
+        return type(self)(float(self.a), float(self.b))
+
     @property
     def wid(self):
         """Width of the non-empty interval."""
@@ -395,7 +404,7 @@ cdef class BaseTools:
         elif isinstance(other, ARITHMETICS):
             return (self.a <= other.a) and (other.b <= self.b)
         else:
-            TypeError('Not supported type.')
+            raise TypeError('Not supported type.')
                         
     def __lt__(self, other):
         if isinstance(other, Number):
