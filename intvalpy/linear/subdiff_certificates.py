@@ -1,7 +1,8 @@
 """Certificates for the subdifferential Newton method (Shary §12).
 
-The module certifies SubDiff2, i.e. the formal equation ``Cx = d`` written as
-``Cx ⊖ d = 0``.  It uses the package's embedding of an interval vector
+The module certifies both formal equations of §12.5: SubDiff2 for
+``Cx = d`` (``Cx ⊖ d = 0``) and SubDiff1 for ``x = Cx + d``
+(``Cx ⊖ x + d = 0``).  It uses the package's embedding of an interval vector
 ``[x^-, x^+]`` as the coordinate vector ``(x^-, x^+)``; the Kaucher residual
 and the supergradient matrices are then built directly in those coordinates.
 The certificate layer adds what the legacy :func:`intvalpy.linear.Subdiff`
@@ -16,11 +17,12 @@ does not expose:
 * the stopping status: exact finite convergence, tolerance convergence,
   a period-two oscillation, a singular subgradient, or an iteration cap.
 
-For ``τ = 1`` the piecewise-affine structure of ``G`` gives finite
-convergence once the iterate reaches an affine piece containing the root.
-For point matrices the narrowness condition (12.59) of theorem 12.5.2 is
-certified explicitly; for wider matrices the solver still returns the
-residual certificate, but does not claim theorem-level convergence.
+For ``τ = 1`` the piecewise-affine structure of ``G`` (or ``F``) gives
+finite convergence once the iterate reaches an affine piece containing the
+root.  For point matrices the narrowness condition (12.59) of theorems
+12.5.1-12.5.2 is certified explicitly; for wider matrices the solver still
+returns the residual certificate, but does not claim theorem-level
+convergence.
 """
 
 from dataclasses import dataclass
@@ -36,6 +38,9 @@ from .regularity import as_interval_matrix, regularity_certificate
 
 
 __all__ = [
+    'SUBDIFF1_EXTERNAL',
+    'SUBDIFF2_INTERNAL',
+    'SUBDIFF_EQUATIONS',
     'EXACT_CONVERGENCE',
     'TOLERANCE_CONVERGENCE',
     'OSCILLATING_ITERATION',
@@ -50,14 +55,20 @@ __all__ = [
     'SubdiffNewtonResult',
     'row_homogeneity_certificate',
     'induced_subdiff_matrix',
+    'induced_external_matrix',
     'induced_nonsingularity_certificate',
     'formal_existence_certificate',
     'subdiff_midpoint_initial',
+    'subdiff1_midpoint_initial',
     'formal_residual_certificate',
     'subdiff_applicability',
     'certified_subdiff_newton',
 ]
 
+
+SUBDIFF1_EXTERNAL = 'x = Cx + d'
+SUBDIFF2_INTERNAL = 'Cx = d'
+SUBDIFF_EQUATIONS = (SUBDIFF1_EXTERNAL, SUBDIFF2_INTERNAL)
 
 EXACT_CONVERGENCE = 'exact convergence'
 TOLERANCE_CONVERGENCE = 'tolerance convergence'
@@ -71,6 +82,13 @@ SUBDIFF_CONVERGENCE_STATUSES = (
     SINGULAR_SUBGRADIENT,
     ITERATION_LIMIT,
 )
+
+
+def _validate_equation(equation: str) -> str:
+    """Normalise and check the §12 formal equation selector."""
+    if equation not in SUBDIFF_EQUATIONS:
+        raise ValueError(f'unknown SubDiff equation: {equation}')
+    return equation
 
 
 @dataclass(frozen=True)
@@ -144,7 +162,7 @@ class FormalResidualCertificate:
 
 @dataclass(frozen=True)
 class SubdiffApplicability:
-    """Theorem-level and structural data prepared for SubDiff2."""
+    """Theorem-level and structural data prepared for SubDiff1/SubDiff2."""
 
     matrix_order: int
     row_homogeneity: RowHomogeneityCertificate
@@ -154,12 +172,23 @@ class SubdiffApplicability:
     existence: FormalExistenceCertificate
     midpoint_initial: np.ndarray
     narrowness_cone_certified: bool
+    equation: str = SUBDIFF2_INTERNAL
+    induced_external_matrix: Optional[object] = None
+    induced_external_nonsingularity: Optional[InducedNonsingularityCertificate] = None
+
+    @property
+    def equation_nonsingularity(self) -> InducedNonsingularityCertificate:
+        """Nonsingularity certificate for the selected equation's theorem."""
+        if self.equation == SUBDIFF1_EXTERNAL:
+            return self.induced_external_nonsingularity
+        return self.induced_nonsingularity
 
     @property
     def is_convergence_certified(self) -> bool:
         return bool(
             self.row_homogeneity.is_row_homogeneous
-            and self.induced_nonsingularity.is_certified
+            and self.equation_nonsingularity is not None
+            and self.equation_nonsingularity.is_certified
             and self.narrowness_cone_certified
         )
 
@@ -177,8 +206,10 @@ class SubdiffNewtonResult:
     is_formal_solution: bool
     is_uniqueness_certified: bool
     is_certified: bool
+    equation: str = SUBDIFF2_INTERNAL
 
     def __post_init__(self):
+        _validate_equation(self.equation)
         if self.status not in SUBDIFF_CONVERGENCE_STATUSES:
             raise ValueError(f'unknown SubDiff status: {self.status}')
         if self.iterations < 0:
@@ -261,6 +292,17 @@ def induced_subdiff_matrix(matrix: object) -> object:
     return _interval_array(lower, upper)
 
 
+def induced_external_matrix(matrix: object) -> object:
+    """Build the theorem 12.5.1 matrix ``[[pro(C)^+, pro(C)^-], ...] - I``."""
+    bounds = interval_bounds(induced_subdiff_matrix(matrix))
+    lower = bounds[..., 0].copy()
+    upper = bounds[..., 1].copy()
+    diagonal = np.arange(bounds.shape[0])
+    lower[diagonal, diagonal] -= 1.0
+    upper[diagonal, diagonal] -= 1.0
+    return _interval_array(lower, upper)
+
+
 def induced_nonsingularity_certificate(
     matrix: object,
     tolerance: float = 1e-12,
@@ -328,17 +370,40 @@ def _kaucher_super_matrix(midpoint: np.ndarray) -> np.ndarray:
     return np.block([[positive, negative], [negative, positive]])
 
 
-def subdiff_midpoint_initial(matrix: object, right_hand_side: object) -> np.ndarray:
+def subdiff_midpoint_initial(
+    matrix: object,
+    right_hand_side: object,
+    equation: str = SUBDIFF2_INTERNAL,
+) -> np.ndarray:
     """Solve the special midpoint system chosen at the start of §12.5b."""
+    equation = _validate_equation(equation)
     bounds = interval_bounds(as_interval_matrix(matrix))
     midpoint = 0.5 * (bounds[..., 0] + bounds[..., 1])
     rhs_bounds = interval_bounds(as_interval_vector(right_hand_side))
     if rhs_bounds.shape[0] != midpoint.shape[0]:
         raise ValueError('mismatch of matrix and vector dimensions')
-    initial = np.linalg.solve(_kaucher_super_matrix(midpoint), rhs_bounds.reshape(-1))
+    if equation == SUBDIFF1_EXTERNAL:
+        positive = np.maximum(midpoint, 0.0)
+        negative = np.maximum(-midpoint, 0.0)
+        midpoint_map = np.block([
+            [positive, -negative],
+            [-negative, positive],
+        ])
+        system = np.eye(2 * bounds.shape[0]) - midpoint_map
+    else:
+        system = _kaucher_super_matrix(midpoint)
+    try:
+        initial = np.linalg.solve(system, rhs_bounds.reshape(-1))
+    except np.linalg.LinAlgError as error:
+        raise ValueError('the midpoint initial system is singular') from error
     if not np.isfinite(initial).all():
         raise ValueError('the midpoint initial system has no finite solution')
     return initial
+
+
+def subdiff1_midpoint_initial(matrix: object, right_hand_side: object) -> np.ndarray:
+    """Solve ``(I - (mid C)^e) x = sti(d)`` in the package's endpoint coordinates."""
+    return subdiff_midpoint_initial(matrix, right_hand_side, SUBDIFF1_EXTERNAL)
 
 
 def formal_residual_certificate(
@@ -346,14 +411,18 @@ def formal_residual_certificate(
     right_hand_side: object,
     candidate: object,
     tolerance: float = 1e-12,
+    equation: str = SUBDIFF2_INTERNAL,
 ) -> FormalResidualCertificate:
-    """Certify ``A*x ⊖ d = 0`` in Kaucher arithmetic for ``x``."""
+    """Certify ``Cx ⊖ d = 0`` or ``Cx ⊖ x + d = 0`` in Kaucher arithmetic."""
+    equation = _validate_equation(equation)
     if not np.isfinite(tolerance) or tolerance < 0.0:
         raise ValueError('tolerance must be finite and nonnegative')
-    residual = inner_subtraction(
-        as_kaucher_interval(matrix) @ as_kaucher_interval(candidate),
-        as_kaucher_interval(right_hand_side),
-    )
+    kaucher_rhs = as_kaucher_interval(right_hand_side)
+    product = as_kaucher_interval(matrix) @ as_kaucher_interval(candidate)
+    if equation == SUBDIFF1_EXTERNAL:
+        residual = inner_subtraction(product, as_kaucher_interval(candidate)) + kaucher_rhs
+    else:
+        residual = inner_subtraction(product, kaucher_rhs)
     bounds = interval_bounds(residual)
     max_abs = float(np.max(np.abs(bounds)))
     return FormalResidualCertificate(residual, max_abs, tolerance)
@@ -363,8 +432,10 @@ def subdiff_applicability(
     matrix: object,
     right_hand_side: object,
     tolerance: float = 1e-12,
+    equation: str = SUBDIFF2_INTERNAL,
 ) -> SubdiffApplicability:
-    """Collect the structural and theorem-level data for SubDiff2."""
+    """Collect the structural and theorem-level data for SubDiff1/SubDiff2."""
+    equation = _validate_equation(equation)
     interval_matrix = as_interval_matrix(matrix)
     rhs = as_interval_vector(right_hand_side)
     if interval_matrix.shape[0] != interval_matrix.shape[1]:
@@ -374,13 +445,14 @@ def subdiff_applicability(
 
     homogeneity = row_homogeneity_certificate(interval_matrix)
     induced = induced_subdiff_matrix(interval_matrix)
+    external = induced_external_matrix(interval_matrix)
     regularity = regularity_certificate(induced, tolerance=tolerance)
     nonsingularity = induced_nonsingularity_certificate(induced, tolerance=tolerance)
+    external_nonsingularity = induced_nonsingularity_certificate(
+        external, tolerance=tolerance
+    )
     existence = formal_existence_certificate(interval_matrix, tolerance=tolerance)
-    try:
-        initial = subdiff_midpoint_initial(interval_matrix, rhs)
-    except np.linalg.LinAlgError as error:
-        raise ValueError('the midpoint initial system is singular') from error
+    initial = subdiff_midpoint_initial(interval_matrix, rhs, equation)
 
     return SubdiffApplicability(
         matrix_order=interval_matrix.shape[0],
@@ -391,6 +463,9 @@ def subdiff_applicability(
         existence=existence,
         midpoint_initial=initial,
         narrowness_cone_certified=homogeneity.is_point_matrix,
+        equation=equation,
+        induced_external_matrix=external,
+        induced_external_nonsingularity=external_nonsingularity,
     )
 
 
@@ -458,7 +533,7 @@ def _assign_product_subgradient(
         derivative[row + order, column] = coefficient_lower
     elif cause == 12:
         derivative[row, column + order] = coefficient_upper
-        derivative[row + order, column + order] = coefficient_upper
+        derivative[row + order, column] = coefficient_upper
     elif cause == 13:
         derivative[row, column] = coefficient_lower
         derivative[row + order, column + order] = coefficient_upper
@@ -495,6 +570,18 @@ def _subgradient_matrix(matrix_bounds: np.ndarray, coordinates: np.ndarray) -> n
     return derivative
 
 
+def _subgradient_matrix_for_equation(
+    matrix_bounds: np.ndarray,
+    coordinates: np.ndarray,
+    equation: str,
+) -> np.ndarray:
+    """Return a subgradient of the induced map for the selected equation."""
+    derivative = _subgradient_matrix(matrix_bounds, coordinates)
+    if equation == SUBDIFF1_EXTERNAL:
+        derivative -= np.eye(derivative.shape[0])
+    return derivative
+
+
 def certified_subdiff_newton(
     matrix: object,
     right_hand_side: object,
@@ -502,8 +589,10 @@ def certified_subdiff_newton(
     tolerance: float = 1e-12,
     maxiter: int = 500,
     initial: Optional[object] = None,
+    equation: str = SUBDIFF2_INTERNAL,
 ) -> SubdiffNewtonResult:
-    """Run SubDiff2 and certify its residual and stopping status."""
+    """Run SubDiff1 or SubDiff2 and certify its residual and stopping status."""
+    equation = _validate_equation(equation)
     if not 0.0 < tau <= 1.0:
         raise ValueError('tau must lie in (0, 1]')
     if not np.isfinite(tolerance) or tolerance < 0.0:
@@ -513,11 +602,9 @@ def certified_subdiff_newton(
 
     interval_matrix = as_interval_matrix(matrix)
     rhs = as_interval_vector(right_hand_side)
-    applicability = subdiff_applicability(interval_matrix, rhs, tolerance)
+    applicability = subdiff_applicability(interval_matrix, rhs, tolerance, equation)
     order = applicability.matrix_order
     matrix_bounds = interval_bounds(interval_matrix)
-    kaucher_matrix = as_kaucher_interval(interval_matrix)
-    kaucher_rhs = as_kaucher_interval(rhs)
 
     if initial is None:
         coordinates = applicability.midpoint_initial.copy()
@@ -533,7 +620,7 @@ def certified_subdiff_newton(
             for row in range(order)
         ])
         certificate = formal_residual_certificate(
-            kaucher_matrix, kaucher_rhs, candidate, tolerance
+            interval_matrix, rhs, candidate, tolerance, equation
         )
         residual_bounds = interval_bounds(certificate.residual)
         residual_vector = np.concatenate([
@@ -551,7 +638,9 @@ def certified_subdiff_newton(
             status = EXACT_CONVERGENCE
             break
 
-        derivative = _subgradient_matrix(matrix_bounds, coordinates)
+        derivative = _subgradient_matrix_for_equation(
+            matrix_bounds, coordinates, equation
+        )
         try:
             step = np.linalg.solve(derivative, residual_vector)
         except np.linalg.LinAlgError:
@@ -595,4 +684,5 @@ def certified_subdiff_newton(
             residual.is_zero
             and status in (EXACT_CONVERGENCE, TOLERANCE_CONVERGENCE)
         ),
+        equation=equation,
     )

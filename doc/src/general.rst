@@ -599,6 +599,22 @@ Kaucher residual certificate:
     >>> f'{result.residual.max_abs:.1e}', result.is_uniqueness_certified
     ('4.4e-16', False)
 
+The same API solves SubDiff1 for the external equation ``x = Cx + d`` by
+passing ``equation=ip.SUBDIFF1_EXTERNAL``.  Then the residual is
+``Cx ⊖ x + d``, the theorem 12.5.1 matrix is ``[[pro(C)^+, pro(C)^-],
+[pro(C)^-, pro(C)^+]] - I``, and the special initial vector solves
+``(I - (mid C)^e) x = d`` in endpoint coordinates:
+
+    >>> external = ip.asinterval([[ip.Interval(0.1, 0.1), ip.Interval(0.02, 0.02)],
+    ...                           [ip.Interval(0.03, 0.03), ip.Interval(0.2, 0.2)]])
+    >>> external_rhs = ip.asinterval([ip.Interval(1, 1), ip.Interval(2, 2)])
+    >>> external_result = ip.certified_subdiff_newton(
+    ...     external, external_rhs, equation=ip.SUBDIFF1_EXTERNAL)
+    >>> external_result.status, external_result.equation, external_result.is_certified
+    ('exact convergence', 'x = Cx + d', True)
+    >>> round(float(external_result.solution[0].a), 3), round(float(external_result.solution[1].a), 3)
+    (1.168, 2.544)
+
 Finite convergence at ``τ = 1`` is recognised by a zero Kaucher residual;
 ``τ < 1`` may instead stop on the step norm.  Divergence is not hidden:
 example 12.6.2 returns ``SINGULAR_SUBGRADIENT`` with no formal-solution
