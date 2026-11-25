@@ -196,13 +196,29 @@ cdef class BaseTools:
     
     @property
     def rad(self):
-        """Radius of the non-empty interval."""
-        return 0.5 * self.wid
+        """Radius of the non-empty interval, rounded outwards."""
+        with RoundingContext(FE_UPWARD):
+            return 0.5 * self.wid
     
     @property
     def mid(self):
         """Midpoint of the non-empty interval."""
-        return 0.5 * (self.b + self.a)
+        a, b = self.a, self.b
+        if isnan(a) or isnan(b):
+            return NAN
+        if isinf(a) and isinf(b) and (a < 0.0) and (b > 0.0):
+            return 0.0
+        # IEEE 1788 maps a half-infinite interval to the largest finite
+        # value in that direction; summing the bounds first would overflow.
+        if isinf(a):
+            return -DBL_MAX if a < 0.0 else DBL_MAX
+        if isinf(b):
+            return DBL_MAX if b > 0.0 else -DBL_MAX
+        total = a + b
+        # Keep the usual formula for subnormal sums; split only when it overflows.
+        if isinf(total):
+            return 0.5 * a + 0.5 * b
+        return 0.5 * total
     
     @property
     def mig(self):
