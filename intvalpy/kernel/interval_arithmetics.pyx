@@ -141,6 +141,17 @@ def _mp_sqrt(object x, bint upward):
     with _mpmath.workdps(_MP_DPS):
         value = _mpmath.sqrt(_mpmath.mpf(x))
     return _mp_outward(value, upward)
+
+
+def _mp_log(object x, bint upward):
+    x = float(x)
+    if isnan(x) or x <= 0.0:
+        return NAN if isnan(x) or x < 0.0 else NEGINF
+    if isinf(x):
+        return INF
+    with _mpmath.workdps(_MP_DPS):
+        value = _mpmath.log(_mpmath.mpf(x))
+    return _mp_outward(value, upward)
 #######################################################################################
 
 
@@ -454,16 +465,12 @@ cdef class BaseTools:
         _max, _min = max(pro.a, 0.0), pro.b
         if _max <= _min:
             if self.a <= self.b:
-                with RoundingContext(FE_DOWNWARD):
-                    inf = NEGINF if _max == 0.0 else math.log(_max)
-                with RoundingContext(FE_UPWARD):
-                    sup = NEGINF if _min == 0.0 else math.log(_min)
+                inf = NEGINF if _max == 0.0 else _mp_log(_max, False)
+                sup = NEGINF if _min == 0.0 else _mp_log(_min, True)
                 return type(self)(inf, sup)
             else:
-                with RoundingContext(FE_DOWNWARD):
-                    sup = NEGINF if _min == 0.0 else math.log(_min)
-                with RoundingContext(FE_UPWARD):
-                    inf = NEGINF if _max == 0.0 else math.log(_max)                    
+                sup = NEGINF if _min == 0.0 else _mp_log(_min, False)
+                inf = NEGINF if _max == 0.0 else _mp_log(_max, True)
                 return type(self)(sup, inf)
         else:
             return type(self)(NAN, NAN)
