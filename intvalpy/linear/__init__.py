@@ -54,6 +54,10 @@ from .formal_kaucher import is_kaucher_interval, as_kaucher_interval
 from .formal_kaucher import proper_projection, inner_division, inner_subtraction
 from .formal_kaucher import zero_outside_projection
 ####################################################################################################
+from .kaucher_lattice import KaucherLatticeResult, kaucher_lattice
+from .kaucher_lattice import kaucher_meet, kaucher_join
+from .kaucher_lattice import kaucher_inclusion, is_kaucher_zero_divisor
+####################################################################################################
 from .Tol import Tol
 ####################################################################################################
 from .Uni import Uni

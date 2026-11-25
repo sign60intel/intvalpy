@@ -254,6 +254,23 @@ If the regularity certificate fails, ``is_ae_certified`` is ``False`` and both
 solutions are ``None``. ``inner_division`` additionally rejects divisors whose
 projection contains zero.
 
+Kaucher lattice operations
+--------------------------
+
+``meet`` and ``join`` compute the infimum and supremum in the Kaucher lattice,
+and ``kaucher_inclusion`` uses the lattice order rather than naive set
+inclusion:
+
+    >>> proper = ip.Interval(1, 2)
+    >>> wider = ip.Interval(0, 3)
+    >>> ip.kaucher_meet(proper, wider)[0]
+    Interval(['[1, 2]'])
+    >>> ip.kaucher_join(proper, wider)[0]
+    Interval(['[0, 3]'])
+
+``is_kaucher_zero_divisor`` detects products that collapse to the zero interval
+even though neither factor is zero, for example ``[0,1] * [1,0]``.
+
 Interval Scatterplot
 --------------------
 
