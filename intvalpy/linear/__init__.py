@@ -48,6 +48,13 @@ from .hbr_certificates import HBROptimalityCertificate, HBRRefinementResult
 from .hbr_certificates import h_matrix_witness, hbr_parameters, certified_hbr
 from .hbr_certificates import hbr_optimality_certificate, refine_hbr_enclosure
 from .hbr_certificates import vertex_solution_hull
+####################################################################################################
+from .multimethod import HBR_METHOD, GAUSS_SEIDEL_METHOD, GAUSS_METHOD, MULTIMETHOD_STEPS
+from .multimethod import NotWorseCertificate, MultiMethodStep, MultiMethodResult
+from .multimethod import box_endpoints, total_width, points_in_box
+from .multimethod import not_worse_certificate, enclosure_is_not_worse
+from .multimethod import intersect_boxes, project_not_worse, gauss_enclosure
+from .multimethod import certified_multimethod, multimethod_optimality_certificate
 from .inner_estimation import InnerEstimationResult, inner_estimation
 ####################################################################################################
 from .stationary_splittings import SplittingResult, stationary_splitting

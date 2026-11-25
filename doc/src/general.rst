@@ -499,6 +499,49 @@ subset and still covers the vertex witnesses:
     >>> refined.is_subset, refined.is_refinement_certified
     (True, True)
 
+Certified multi-method enclosure scheme
+---------------------------------------
+
+At the end of §7.7 the HBR procedure is recommended as the first stage of a
+multi-method algorithm: when the midpoint matrix is not diagonal, a few
+interval Gauss–Seidel steps improve the enclosure at cost ``O(n**2)``, and
+interval Gaussian elimination is a complementary direct stage.  Since neither
+refinement is monotone in general, ``certified_multimethod`` accepts a stage
+only when it is a subset of the previous box and still covers the vertex
+witnesses; otherwise the scheme clips the raw output to the previous box and
+checks again.  Every transition carries a ``NotWorseCertificate``:
+
+    >>> result = ip.certified_multimethod(matrix, rhs)
+    >>> tuple(step.method for step in result.steps)
+    ('hbr', 'gauss_seidel', 'gauss')
+    >>> all(step.certificate.is_not_worse for step in result.steps)
+    True
+    >>> result.is_certified, result.witness_failures
+    (True, 0)
+
+For the optimal HBR enclosure from example 7.5.1 the two refinements are
+wider than the theorem's answer, so both raw boxes are clipped back and the
+final enclosure coincides with the optimal one:
+
+    >>> result.steps[1].used_intersection, result.steps[2].used_intersection
+    (True, True)
+    >>> ip.multimethod_optimality_certificate(matrix, rhs, result).is_optimal
+    True
+
+For a nondiagonal midpoint matrix the Gauss–Seidel stage genuinely tightens
+the HBR enclosure while the certificate still says that no stage worsens it:
+
+    >>> chained = ip.certified_multimethod(offdiag, rhs, preconditioner=np.eye(2))
+    >>> round(chained.steps[0].width_after, 6), round(chained.steps[1].width_after, 6)
+    (1.377542, 0.832339)
+    >>> chained.is_certified, round(chained.total_width_reduction, 6)
+    (True, 0.545203)
+
+The underlying relation is available separately as ``not_worse_certificate``
+(and the Boolean shortcut ``enclosure_is_not_worse``); ``project_not_worse``
+returns a never-worse box together with the certificate and a flag showing
+whether clipping was needed.
+
 Local estimation of united solution sets
 ----------------------------------------
 
