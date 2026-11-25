@@ -1,11 +1,7 @@
+import warnings
+
 from ..kernel.preprocessing import unique
 from ..kernel.real_intervals import INTERVAL_CLASSES
-from ..viz import (
-    plot_intlinincr2,
-    plot_intlinincr3,
-    plot_lineqs,
-    plot_lineqs3d,
-)
 from .geometry import (
     BoundaryIntervals,
     BoundState,
@@ -23,6 +19,27 @@ from .geometry import (
 # Legacy clipping accumulator. Geometry builders receive it explicitly so that
 # the old cross-call behaviour is preserved without hidden state in geometry.py.
 __center_rm = BoundState()
+
+
+def _viz_plotter(name):
+    """Import a plotting function only when it is actually needed."""
+    try:
+        from .. import viz
+    except ImportError as exc:
+        raise ImportError(
+            "Plotting requires the 'viz' extra: pip install intvalpy[viz]"
+        ) from exc
+    return getattr(viz, name)
+
+
+def _legacy_plotter(name, old_name):
+    """Return a plotter and warn about the deprecated plotting entry point."""
+    warnings.warn(
+        f"{old_name}(show=True) is deprecated; use intvalpy.viz.{name}.",
+        DeprecationWarning,
+        stacklevel=3,
+    )
+    return _viz_plotter(name)
 
 
 def lineqs(
@@ -94,7 +111,7 @@ def lineqs(
         return vertices
 
     if show:
-        plot_lineqs(
+        _legacy_plotter("plot_lineqs", "lineqs")(
             vertices,
             title=title,
             color=color,
@@ -185,7 +202,7 @@ def IntLinIncR2(
         A, b, consistency=consistency, bounds=bounds, state=__center_rm)
 
     if show:
-        plot_intlinincr2(
+        _legacy_plotter("plot_intlinincr2", "IntLinIncR2")(
             vertices,
             title=title,
             color=color,
@@ -257,7 +274,7 @@ def lineqs3D(
     vertices = result.vertices
 
     if show:
-        plot_lineqs3d(
+        _legacy_plotter("plot_lineqs3d", "lineqs3D")(
             vertices,
             n=result.n,
             color=color,
@@ -341,7 +358,7 @@ def IntLinIncR3(
         A, b, consistency=consistency, bounds=bounds, state=__center_rm)
 
     if show:
-        plot_intlinincr3(
+        _legacy_plotter("plot_intlinincr3", "IntLinIncR3")(
             result.vertices,
             n=n,
             extrema=result.extrema,

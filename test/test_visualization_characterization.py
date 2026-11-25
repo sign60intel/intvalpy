@@ -5,6 +5,9 @@ is separated from the computational core. They are the baseline for the
 refactoring plan in VISUALIZATION_PLAN.md.
 """
 
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -17,6 +20,7 @@ import numpy as np
 
 import intvalpy as ip
 from intvalpy import viz
+from intvalpy.kernel import visualization as kernel_visualization
 from intvalpy.linear import boundary_intervals as bi
 from intvalpy.linear import geometry
 
@@ -256,9 +260,19 @@ class VizLayerCharacterization(unittest.TestCase):
         plt.close("all")
         self.addCleanup(plt.close, "all")
 
+    def _run_fresh(self, code):
+        with tempfile.TemporaryDirectory() as cwd:
+            result = subprocess.run(
+                [sys.executable, "-c", code],
+                cwd=cwd,
+                capture_output=True,
+                text=True,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_iplot_implementation_lives_in_viz(self):
         self.assertIs(viz.IPlot, ip.IPlot)
-        self.assertIs(viz.IPlot, ip.kernel.IPlot)
+        self.assertIs(viz.IPlot, kernel_visualization.IPlot)
 
     def test_viz_exposes_public_plotters(self):
         for name in (
@@ -275,10 +289,10 @@ class VizLayerCharacterization(unittest.TestCase):
         self.assertNotIn('matplotlib', source)
         self.assertNotIn('plt.', source)
         self.assertNotIn('Poly3DCollection', source)
-        self.assertIn('plot_lineqs(', source)
-        self.assertIn('plot_intlinincr2(', source)
-        self.assertIn('plot_lineqs3d(', source)
-        self.assertIn('plot_intlinincr3(', source)
+        self.assertIn('_legacy_plotter("plot_lineqs"', source)
+        self.assertIn('_legacy_plotter("plot_intlinincr2"', source)
+        self.assertIn('_legacy_plotter("plot_lineqs3d"', source)
+        self.assertIn('_legacy_plotter("plot_intlinincr3"', source)
 
     def test_plot_lineqs_creates_one_figure(self):
         raw = geometry.lineqs_geometry(SQUARE_A, SQUARE_B)
@@ -309,14 +323,40 @@ class VizLayerCharacterization(unittest.TestCase):
         self.assertIsInstance(figure, matplotlib.figure.Figure)
         self.assertEqual(len(set(plt.get_fignums()) - before), 1)
 
+    def test_import_intvalpy_does_not_import_matplotlib(self):
+        self._run_fresh(
+            "import sys, intvalpy; assert 'matplotlib' not in sys.modules")
+
+    def test_geometry_only_call_does_not_import_matplotlib(self):
+        code = (
+            "import sys, intvalpy as ip\n"
+            "ip.lineqs([[1.0, 0.0], [0.0, 1.0]], [0.0, 0.0], show=False)\n"
+            "assert 'matplotlib' not in sys.modules"
+        )
+        self._run_fresh(code)
+
+    def test_explicit_viz_import_loads_matplotlib(self):
+        self._run_fresh(
+            "import sys, intvalpy.viz; assert 'matplotlib' in sys.modules")
+
+    def test_top_level_iplot_loads_matplotlib_lazily(self):
+        code = (
+            "import sys, intvalpy as ip\n"
+            "assert 'matplotlib' not in sys.modules\n"
+            "_ = ip.IPlot\n"
+            "assert 'matplotlib' in sys.modules"
+        )
+        self._run_fresh(code)
+
 
 class IPlotCharacterization(unittest.TestCase):
     def setUp(self):
         plt.close("all")
         self.addCleanup(plt.close, "all")
 
-    def test_iplot_is_currently_exported_from_kernel_and_top_level(self):
-        self.assertIs(ip.IPlot, ip.kernel.IPlot)
+    def test_iplot_is_lazy_top_level_alias(self):
+        self.assertIs(ip.IPlot, viz.IPlot)
+        self.assertFalse(hasattr(ip.kernel, "IPlot"))
 
     def test_iplot_default_figsize(self):
         plot = ip.IPlot()
