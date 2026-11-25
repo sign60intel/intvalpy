@@ -121,7 +121,7 @@ suite.addTest(TestCase_minimal_sup_dec_test())
 class TestCase_minimal_mid_test(unittest.TestCase):
     """minimal_mid_test"""
     def test_59(self):
-        self.assertEqual(Interval(ip.nan, ip.nan).mid, nan)
+        self.assertTrue(math.isnan(Interval(ip.nan, ip.nan).mid))
     def test_60(self):
         self.assertEqual(Interval(-inf, inf).mid, 0.0)
     def test_61(self):
@@ -159,7 +159,7 @@ class TestCase_minimal_rad_test(unittest.TestCase):
     def test_0192_minimal_rad_test(self):
         self.assertEqual(Interval(2.0, 2.0).rad, 0.0)
     def test_0193_minimal_rad_test(self):
-        self.assertEqual(Interval(math.nan, math.nan).rad, math.nan)
+        self.assertTrue(math.isnan(Interval(math.nan, math.nan).rad))
     def test_0194_minimal_rad_test(self):
         self.assertEqual(Interval(-math.inf, math.inf).rad, math.inf)
     def test_0195_minimal_rad_test(self):
@@ -203,7 +203,7 @@ class TestCase_minimal_wid_test(unittest.TestCase):
     def test_132(self):
         self.assertEqual(Interval(-inf, inf).wid, inf)
     def test_133(self):
-        self.assertEqual(Interval(ip.nan, ip.nan).wid, nan)
+        self.assertTrue(math.isnan(Interval(ip.nan, ip.nan).wid))
     def test_134(self):
         self.assertEqual(Interval(float.fromhex('0X1P+0'), float.fromhex('0X1.0000000000001P+0')).wid, float.fromhex('0X1P-52'))
     def test_135(self):
@@ -229,7 +229,7 @@ class TestCase_minimal_mag_test(unittest.TestCase):
     def test_0176_minimal_mag_test(self):
         self.assertEqual(Interval(-math.inf, math.inf).mag, math.inf)
     def test_0177_minimal_mag_test(self):
-        self.assertEqual(Interval(math.nan, math.nan).mag, math.nan)
+        self.assertTrue(math.isnan(Interval(math.nan, math.nan).mag))
     def test_0178_minimal_mag_test(self):
         self.assertEqual(Interval(-0.0, 0.0).mag, 0.0)
     def test_0179_minimal_mag_test(self):
@@ -261,7 +261,7 @@ class TestCase_minimal_mig_test(unittest.TestCase):
     def test_0187_minimal_mig_test(self):
         self.assertEqual(Interval(-math.inf, math.inf).mig, 0.0)
     def test_0188_minimal_mig_test(self):
-        self.assertEqual(Interval(math.nan, math.nan).mig, math.nan)
+        self.assertTrue(math.isnan(Interval(math.nan, math.nan).mig))
     def test_0189_minimal_mig_test(self):
         self.assertEqual(Interval(-0.0, 0.0).mig, 0.0)
     def test_0190_minimal_mig_test(self):
