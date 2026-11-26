@@ -143,6 +143,21 @@ from .kaucher_lattice import KaucherLatticeResult, kaucher_lattice
 from .kaucher_lattice import kaucher_meet, kaucher_join
 from .kaucher_lattice import kaucher_inclusion, is_kaucher_zero_divisor
 ####################################################################################################
+from .inverse_interval_matrices import InverseMatrixEnclosureResult, InverseMatrixCertificate
+from .inverse_interval_matrices import SchultzIterationResult
+from .inverse_interval_matrices import inverse_interval_matrix_2x2
+from .inverse_interval_matrices import inverse_matrix_enclosure
+from .inverse_interval_matrices import inverse_interval_matrix_certificate
+from .inverse_interval_matrices import schultz_interval_iteration
+from .inverse_interval_matrices import schultz_contraction_certificate
+####################################################################################################
+from .matrix_type_certificates import MMatrixWitnessResult, IntervalMMatrixResult
+from .matrix_type_certificates import ComparisonMatrixPropertyResult, HMatrixCertificateResult
+from .matrix_type_certificates import z_matrix_certificate, m_matrix_witness
+from .matrix_type_certificates import interval_m_matrix_certificate
+from .matrix_type_certificates import comparison_matrix_property_certificate
+from .matrix_type_certificates import h_matrix_certificate, h_matrix_radius_certificate
+####################################################################################################
 from .Tol import Tol
 ####################################################################################################
 from .Uni import Uni

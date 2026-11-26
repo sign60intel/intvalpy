@@ -1459,6 +1459,61 @@ machine interval operations with exact rational arithmetic.
 ``rounding_context_restoration_certificate`` verifies that nested rounding
 contexts restore the caller's mode.
 
+Chapter 2 certificates: norms, metrics and special matrices
+-----------------------------------------------------------
+
+The chapter-2 contracts follow the same convention as chapter 1: every result
+is a finite verification on supplied samples, not a proof of the corresponding
+general theorem.
+
+Norms of interval vectors and matrices, §2.3
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``interval_vector_norm`` evaluates the standard construction ``N(|a|)`` for
+1-, 2-, infinity-, general p- and weighted infinity-norms (2.14)--(2.16).
+``interval_matrix_norm`` implements the subordinate column-sum and row-sum
+norms of proposition 2.3.1 and the spectral-norm construction of proposition
+2.3.2.  ``interval_vector_norm_certificate`` and
+``interval_matrix_norm_certificate`` check axioms BN1--BN4 / MN1--MN5 on a
+grid.  Supplying a candidate ``norm_function`` exposes the counterexample of
+example 2.3.1, where the unweighted endpoint sum is not inclusion-monotone.
+
+Metric and topology, §2.4
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``interval_multimetric`` computes the componentwise endpoint distances
+(2.19) and (2.21).  ``interval_algebraic_metric`` forms ``a ⊖ b`` for the
+algebraic metric (2.18); for proper intervals its modulus coincides with the
+Hausdorff distance.  ``interval_multimetric_convergence_certificate`` checks
+proposition 2.4.1 on a finite initial segment of a nested sequence.
+``multimetric_lipschitz_certificate`` and
+``multimetric_right_lipschitz_certificate`` verify (2.22)--(2.24) on sampled
+products, and ``p_contraction_certificate`` checks the P-contraction bound with
+a caller-supplied spectral-radius bound.
+
+Inverse interval matrices, §2.7
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``inverse_interval_matrix_2x2`` computes the exact hull of example 2.7.1 by
+rational vertex enumeration.  For larger matrices, ``inverse_matrix_enclosure``
+uses the Neumann bound ``||I - C A|| < 1`` and returns an outward-rounded
+enclosure; ``inverse_interval_matrix_certificate`` tests it against sampled
+point inverses.  ``schultz_interval_iteration`` implements (2.44) and
+``schultz_contraction_certificate`` reports residual contraction and sampled
+enclosure.
+
+Interval M- and H-matrices, §§2.8--2.9
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``m_matrix_witness`` verifies the Fan criterion for point M-matrices.
+``interval_m_matrix_certificate`` checks theorem 2.8.2 on endpoint matrices
+and sampled inverses.  ``comparison_matrix_property_certificate`` checks the
+comparison-matrix inequalities (2.50)--(2.54) on samples.
+``h_matrix_certificate`` verifies proposition 2.9.1 and the inverse bound
+(2.55), while ``h_matrix_radius_certificate`` checks the midpoint/radius
+condition of theorem 2.9.2.  Sampled enclosures are reported as such; the
+book's NP-hardness remark for exact inverse hulls is not overridden.
+
 Test interval systems
 ---------------------
 To check the performance of each implemented algorithm, it is tested on well-studied test systems.
