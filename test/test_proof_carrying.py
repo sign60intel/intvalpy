@@ -1,6 +1,8 @@
 """Tests for the minimal, solver-independent proof checker envelope."""
 
+import copy
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 import intvalpy as ip
@@ -106,6 +108,157 @@ class CheckerIndependenceTests(unittest.TestCase):
         forbidden = ('import numpy', 'from ..linear', 'from ..nonlinear', 'import intvalpy')
         for fragment in forbidden:
             self.assertNotIn(fragment, source)
+
+
+class KernelArithmeticProofTests(unittest.TestCase):
+    def test_public_kernel_symbols_are_exported(self):
+        for exported in (
+            ip.KERNEL_ARITHMETIC_CLAIM,
+            ip.KERNEL_INCLUSION_CLAIM,
+            ip.KERNEL_ARITHMETIC_CLAIMS,
+            ip.ProofCarryingKernelArithmeticCertificate,
+            ip.proof_carrying_kernel_operation_certificate,
+            ip.proof_carrying_kernel_inclusion_certificate,
+            ip.check_kernel_arithmetic_proof,
+        ):
+            self.assertIsNotNone(exported)
+
+    def test_ir_operation_endpoints_are_certified(self):
+        certificate = ip.proof_carrying_kernel_operation_certificate(
+            'IR', 'mul', ['-2', '3'], ['4', '5']
+        )
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertEqual(certificate.claim, ip.KERNEL_ARITHMETIC_CLAIM)
+        self.assertEqual(certificate.result_endpoints, ('-10', '15'))
+        self.assertTrue(certificate.is_result_proper)
+        self.assertTrue(report.claim_holds)
+        self.assertTrue(certificate.is_certified)
+
+    def test_kr_operation_endpoints_are_certified(self):
+        certificate = ip.proof_carrying_kernel_operation_certificate(
+            'KR', 'div', ['1', '2'], ['3', '4']
+        )
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertEqual(certificate.result_endpoints, ('1/4', '2/3'))
+        self.assertTrue(certificate.is_certified)
+
+    def test_ir_inclusion_is_certified(self):
+        certificate = ip.proof_carrying_kernel_inclusion_certificate(
+            'IR', 'mul', ['1', '2'], ['0', '3'], ['4', '5'], ['3', '6']
+        )
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertEqual(certificate.claim, ip.KERNEL_INCLUSION_CLAIM)
+        self.assertEqual(certificate.result_inner_endpoints, ('4', '10'))
+        self.assertEqual(certificate.result_outer_endpoints, ('0', '18'))
+        self.assertTrue(certificate.is_certified)
+
+    def test_kr_inclusion_is_certified(self):
+        certificate = ip.proof_carrying_kernel_inclusion_certificate(
+            'KR', 'mul', ['-1', '2'], ['-2', '3'], ['4', '5'], ['3', '6']
+        )
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertEqual(certificate.result_inner_endpoints, ('-5', '10'))
+        self.assertEqual(certificate.result_outer_endpoints, ('-12', '18'))
+        self.assertTrue(certificate.is_certified)
+
+    def test_tampered_result_with_stale_hash_is_rejected(self):
+        certificate = ip.proof_carrying_kernel_operation_certificate(
+            'IR', 'add', ['1', '2'], ['3', '4']
+        )
+        proof = copy.deepcopy(certificate.proof)
+        proof['inputs']['result_endpoints'] = ['4', '7']
+        certificate = replace(certificate, proof=proof)
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('inputs hash', ' '.join(report.errors))
+
+    def test_tampered_result_with_recomputed_hash_is_rejected(self):
+        certificate = ip.proof_carrying_kernel_operation_certificate(
+            'IR', 'add', ['1', '2'], ['3', '4']
+        )
+        proof = copy.deepcopy(certificate.proof)
+        proof['inputs']['result_endpoints'] = ['4', '7']
+        certificate = replace(
+            certificate,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        errors = ' '.join(report.errors)
+        self.assertIn('exact kernel semantics', errors)
+        self.assertIn('certificate result endpoints', errors)
+
+    def test_tampered_inclusion_witness_is_rejected(self):
+        certificate = ip.proof_carrying_kernel_inclusion_certificate(
+            'IR', 'mul', ['1', '2'], ['0', '3'], ['4', '5'], ['3', '6']
+        )
+        certificate = replace(certificate, right_outer_endpoints=('3', '5'))
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('certificate right_outer_endpoints', ' '.join(report.errors))
+
+    def test_non_inclusive_operands_are_rejected(self):
+        certificate = ip.proof_carrying_kernel_inclusion_certificate(
+            'IR', 'add', ['2', '3'], ['0', '1'], ['4', '5'], ['3', '6']
+        )
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('left operand inclusion', ' '.join(report.errors))
+        self.assertFalse(certificate.is_certified)
+
+    def test_divisor_spanning_zero_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'undefined'):
+            ip.proof_carrying_kernel_operation_certificate(
+                'IR', 'div', ['1', '2'], ['-1', '1']
+            )
+
+    def test_nonproper_ir_operand_is_rejected(self):
+        certificate = ip.proof_carrying_kernel_operation_certificate(
+            'IR', 'add', ['1', '2'], ['3', '4']
+        )
+        proof = copy.deepcopy(certificate.proof)
+        proof['inputs']['left_endpoints'] = ['2', '1']
+        certificate = replace(
+            certificate,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('IR operands must be proper', ' '.join(report.errors))
+
+    def test_unknown_claim_is_rejected(self):
+        certificate = ip.proof_carrying_kernel_operation_certificate(
+            'IR', 'add', ['1', '2'], ['3', '4']
+        )
+        certificate = replace(certificate, claim='unknown.claim.v1')
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('unknown kernel arithmetic claim', ' '.join(report.errors))
+
+    def test_incompatible_checker_version_is_rejected(self):
+        certificate = ip.proof_carrying_kernel_operation_certificate(
+            'IR', 'add', ['1', '2'], ['3', '4']
+        )
+        certificate = replace(certificate, checker_version='0.0.0')
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('checker version', ' '.join(report.errors))
+
+    def test_expected_inputs_hash_is_enforced(self):
+        certificate = ip.proof_carrying_kernel_operation_certificate(
+            'IR', 'add', ['1', '2'], ['3', '4']
+        )
+        report = ip.check_kernel_arithmetic_proof(
+            certificate, expected_inputs_hash='0' * 64
+        )
+        self.assertFalse(report.is_valid)
+        self.assertIn('expected inputs', ' '.join(report.errors))
 
 
 if __name__ == '__main__':

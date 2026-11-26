@@ -9,7 +9,7 @@ contexts restore the caller's mode.
 
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import Sequence, Tuple
+from typing import List, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -23,6 +23,11 @@ from .interval_arithmetics import (
 )
 from .real_intervals import Interval, is_empty, is_nai
 from .utils import dist
+from .proof_carrying import CERTIFICATE_CHECKER_VERSION
+from .proof_carrying import Certificate, CertificateCheck
+from .proof_carrying import KERNEL_ARITHMETIC_CLAIMS, KERNEL_ARITHMETIC_CLAIM
+from .proof_carrying import KERNEL_INCLUSION_CLAIM, canonical_digest
+from .proof_carrying import check_kernel_arithmetic_proof
 
 
 @dataclass(frozen=True)
@@ -202,4 +207,208 @@ def rounding_context_restoration_certificate() -> RoundingRestorationResult:
         is_restored=bool(
             inner_mode == ROUND_DOWNWARD and final_mode == initial_mode
         ),
+    )
+
+
+@dataclass(frozen=True)
+class ProofCarryingKernelArithmeticCertificate(Certificate):
+    """Exact rational witness for one IR/KR operation or inclusion step."""
+
+    claim: str = KERNEL_ARITHMETIC_CLAIM
+    proof: object = None
+    checker_version: str = CERTIFICATE_CHECKER_VERSION
+    inputs_hash: str = ''
+    arithmetic_kind: str = 'IR'
+    operation: str = 'add'
+    result_endpoints: Tuple[str, str] = ('0', '0')
+    is_result_proper: bool = True
+    left_inner_endpoints: Optional[Tuple[str, str]] = None
+    left_outer_endpoints: Optional[Tuple[str, str]] = None
+    right_inner_endpoints: Optional[Tuple[str, str]] = None
+    right_outer_endpoints: Optional[Tuple[str, str]] = None
+    result_inner_endpoints: Optional[Tuple[str, str]] = None
+    result_outer_endpoints: Optional[Tuple[str, str]] = None
+
+    @property
+    def is_certified(self) -> bool:
+        """True only when the independent checker accepts the claimed fact."""
+        report = self.check()
+        return report.is_valid and report.claim_holds
+
+    def check(self) -> CertificateCheck:
+        """Return the report of the independent kernel arithmetic checker."""
+        return check_kernel_arithmetic_proof(self)
+
+
+def _kernel_fraction_text(value: object) -> str:
+    if isinstance(value, bool):
+        raise ValueError('boolean endpoints are not interval bounds')
+    if isinstance(value, (str, Fraction, int)):
+        return str(Fraction(value))
+    return str(Fraction(float(value)))
+
+
+def _kernel_pair_text(value: object) -> Tuple[str, str]:
+    if not isinstance(value, (list, tuple)) or len(value) != 2:
+        raise ValueError('kernel interval endpoints must be pairs')
+    return _kernel_fraction_text(value[0]), _kernel_fraction_text(value[1])
+
+
+def _kernel_pair_document(value: object) -> List[str]:
+    pair = _kernel_pair_text(value)
+    return [pair[0], pair[1]]
+
+
+def _validate_kernel_claim(claim: str) -> None:
+    if claim not in KERNEL_ARITHMETIC_CLAIMS:
+        raise ValueError(f'unknown kernel arithmetic claim: {claim}')
+
+
+def _build_kernel_arithmetic_certificate(
+    arithmetic_kind: str,
+    operation: str,
+    left: object,
+    right: object,
+    claim: str = KERNEL_ARITHMETIC_CLAIM,
+    left_inner: object = None,
+    left_outer: object = None,
+    right_inner: object = None,
+    right_outer: object = None,
+) -> ProofCarryingKernelArithmeticCertificate:
+    _validate_kernel_claim(claim)
+    if arithmetic_kind not in ('IR', 'KR'):
+        raise ValueError(f'unknown arithmetic kind: {arithmetic_kind}')
+    if operation not in ('add', 'sub', 'mul', 'div'):
+        raise ValueError(f'unknown binary operation: {operation}')
+
+    left_document = _kernel_pair_document(left)
+    right_document = _kernel_pair_document(right)
+    inputs: dict = {
+        'arithmetic_kind': arithmetic_kind,
+        'operation': operation,
+        'left_endpoints': left_document,
+        'right_endpoints': right_document,
+        'result_endpoints': ['0', '0'],
+    }
+
+    inclusion_fields = {}
+    if claim == KERNEL_INCLUSION_CLAIM:
+        inclusion_pairs = {
+            'left_inner_endpoints': left_inner,
+            'left_outer_endpoints': left_outer,
+            'right_inner_endpoints': right_inner,
+            'right_outer_endpoints': right_outer,
+        }
+        for name, value in inclusion_pairs.items():
+            if value is None:
+                raise ValueError(f'{name} is required for inclusion certificates')
+            inputs[name] = _kernel_pair_document(value)
+            inclusion_fields[name] = tuple(inputs[name])
+        actual_left = left_outer
+        actual_right = right_outer
+    else:
+        actual_left = left
+        actual_right = right
+
+    actual_pair = _kernel_pair_text(actual_left), _kernel_pair_text(actual_right)
+    left_pair = (Fraction(actual_pair[0][0]), Fraction(actual_pair[0][1]))
+    right_pair = (Fraction(actual_pair[1][0]), Fraction(actual_pair[1][1]))
+    result_pair = _kernel_binary_result_for_api(
+        arithmetic_kind, operation, left_pair, right_pair
+    )
+
+    certificate_fields = {}
+    if claim == KERNEL_INCLUSION_CLAIM:
+        inner_result = _kernel_binary_result_for_api(
+            arithmetic_kind,
+            operation,
+            (
+                Fraction(inclusion_fields['left_inner_endpoints'][0]),
+                Fraction(inclusion_fields['left_inner_endpoints'][1]),
+            ),
+            (
+                Fraction(inclusion_fields['right_inner_endpoints'][0]),
+                Fraction(inclusion_fields['right_inner_endpoints'][1]),
+            ),
+        )
+        outer_result = _kernel_binary_result_for_api(
+            arithmetic_kind,
+            operation,
+            (
+                Fraction(inclusion_fields['left_outer_endpoints'][0]),
+                Fraction(inclusion_fields['left_outer_endpoints'][1]),
+            ),
+            (
+                Fraction(inclusion_fields['right_outer_endpoints'][0]),
+                Fraction(inclusion_fields['right_outer_endpoints'][1]),
+            ),
+        )
+        inner_document = _kernel_pair_document(inner_result)
+        outer_document = _kernel_pair_document(outer_result)
+        inputs['result_inner_endpoints'] = inner_document
+        inputs['result_outer_endpoints'] = outer_document
+        certificate_fields = {
+            'left_inner_endpoints': inclusion_fields['left_inner_endpoints'],
+            'left_outer_endpoints': inclusion_fields['left_outer_endpoints'],
+            'right_inner_endpoints': inclusion_fields['right_inner_endpoints'],
+            'right_outer_endpoints': inclusion_fields['right_outer_endpoints'],
+            'result_inner_endpoints': tuple(inner_document),
+            'result_outer_endpoints': tuple(outer_document),
+        }
+
+    inputs['result_endpoints'] = _kernel_pair_document(result_pair)
+    return ProofCarryingKernelArithmeticCertificate(
+        claim=claim,
+        proof={'inputs': inputs},
+        checker_version=CERTIFICATE_CHECKER_VERSION,
+        inputs_hash=canonical_digest(inputs),
+        arithmetic_kind=arithmetic_kind,
+        operation=operation,
+        result_endpoints=tuple(_kernel_pair_document(result_pair)),
+        is_result_proper=result_pair[0] <= result_pair[1],
+        **certificate_fields,
+    )
+
+
+def _kernel_binary_result_for_api(arithmetic_kind, operation, left, right):
+    """Mirror the checker's exact operation on rational endpoint pairs."""
+    from .proof_carrying import _kernel_binary_result
+
+    result = _kernel_binary_result(arithmetic_kind, operation, left, right)
+    if result is None:
+        raise ValueError('operation is undefined for the supplied operands')
+    return result
+
+
+def proof_carrying_kernel_operation_certificate(
+    arithmetic_kind: str,
+    operation: str,
+    left: object,
+    right: object,
+) -> ProofCarryingKernelArithmeticCertificate:
+    """Certify one finite IR/KR operation with exact endpoint semantics."""
+    return _build_kernel_arithmetic_certificate(
+        arithmetic_kind, operation, left, right
+    )
+
+
+def proof_carrying_kernel_inclusion_certificate(
+    arithmetic_kind: str,
+    operation: str,
+    left_inner: object,
+    left_outer: object,
+    right_inner: object,
+    right_outer: object,
+) -> ProofCarryingKernelArithmeticCertificate:
+    """Certify inclusion isotonicity for one finite IR/KR operation."""
+    return _build_kernel_arithmetic_certificate(
+        arithmetic_kind,
+        operation,
+        left_outer,
+        right_outer,
+        claim=KERNEL_INCLUSION_CLAIM,
+        left_inner=left_inner,
+        left_outer=left_outer,
+        right_inner=right_inner,
+        right_outer=right_outer,
     )

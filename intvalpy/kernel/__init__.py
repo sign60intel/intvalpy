@@ -35,6 +35,8 @@ from .proof_carrying import EXISTENCE_UNIQUENESS_CLAIM, OETTLI_MEMBERSHIP_CLAIM
 from .proof_carrying import ROHN_CELL_CLAIM, JANSSON_GUARANTEE_CLAIM
 from .proof_carrying import SUBDIVISION_GUARANTEE_CLAIM
 from .proof_carrying import FORMAL_AE_INNER_CLAIM, FORMAL_AE_MAXIMALITY_CLAIM, FORMAL_AE_CLAIMS
+from .proof_carrying import KERNEL_ARITHMETIC_CLAIM, KERNEL_INCLUSION_CLAIM
+from .proof_carrying import KERNEL_ARITHMETIC_CLAIMS
 from .proof_carrying import CERTIFICATE_CHECK_TOLERANCE
 from .proof_carrying import Certificate, CertificateCheck, canonical_digest
 from .proof_carrying import check_certificate, check_preconditioning_proof
@@ -42,6 +44,7 @@ from .proof_carrying import check_existence_proof, check_oettli_proof
 from .proof_carrying import check_rohn_cell_proof, check_jansson_guarantee_proof
 from .proof_carrying import check_subdivision_proof
 from .proof_carrying import formal_ae_proof_facts, check_formal_ae_proof
+from .proof_carrying import check_kernel_arithmetic_proof
 ####################################################################################################
 from .interval_expressions import DualInterval, IntervalExpression, IntervalVariable
 from .interval_expressions import interval_variables
@@ -107,6 +110,9 @@ from .computer_arithmetic_certificates import outward_rounding_certificate
 from .computer_arithmetic_certificates import decoration_min_rule_certificate
 from .computer_arithmetic_certificates import non_interval_state_certificate
 from .computer_arithmetic_certificates import rounding_context_restoration_certificate
+from .computer_arithmetic_certificates import ProofCarryingKernelArithmeticCertificate
+from .computer_arithmetic_certificates import proof_carrying_kernel_operation_certificate
+from .computer_arithmetic_certificates import proof_carrying_kernel_inclusion_certificate
 ####################################################################################################
 from .interval_norms import VectorNormAxiomResult, MatrixNormAxiomResult
 from .interval_norms import interval_vector_norm, interval_matrix_norm

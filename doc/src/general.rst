@@ -77,6 +77,31 @@ supplied nested pairs:
 
 A violation raises ``InclusionMonotonicityError``.
 
+Phase 2 begins with a proof-carrying bridge for finite scalar IR/KR operations.
+It does not call the kernel verified: the Cython implementation is still covered
+by ITF1788 and regression testing. Instead, each certificate records exact
+rational endpoint inputs, and ``check_kernel_arithmetic_proof`` independently
+recomputes the operation from its own IR/KR endpoint rules::
+
+    >>> operation = ip.proof_carrying_kernel_operation_certificate(
+    ...     'IR', 'mul', ['-2', '3'], ['4', '5'])
+    >>> operation.result_endpoints, operation.is_certified
+    (('-10', '15'), True)
+
+Inclusion isotonicity is handled as a separate claim. The checker verifies both
+operand inclusions and recomputes the operation on the inner and outer operands
+without trusting floating-point results::
+
+    >>> inclusion = ip.proof_carrying_kernel_inclusion_certificate(
+    ...     'IR', 'mul', ['1', '2'], ['0', '3'], ['4', '5'], ['3', '6'])
+    >>> inclusion.result_inner_endpoints, inclusion.result_outer_endpoints
+    (('4', '10'), ('0', '18'))
+    >>> inclusion.is_certified
+    True
+
+Improper IR operands and zero-spanning divisors are rejected rather than
+silently assigned a result. The checker remains standard-library only.
+
 The regression suite generates seeded nested scalar and vector boxes,
 including degenerate and touching endpoints, and checks elementary operations,
 affine maps, binary arithmetic and expression forms on those samples. The CI

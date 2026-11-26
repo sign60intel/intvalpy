@@ -32,6 +32,9 @@ __all__ = [
     'FORMAL_AE_INNER_CLAIM',
     'FORMAL_AE_MAXIMALITY_CLAIM',
     'FORMAL_AE_CLAIMS',
+    'KERNEL_ARITHMETIC_CLAIM',
+    'KERNEL_INCLUSION_CLAIM',
+    'KERNEL_ARITHMETIC_CLAIMS',
     'CERTIFICATE_CHECK_TOLERANCE',
     'Certificate',
     'CertificateCheck',
@@ -45,6 +48,7 @@ __all__ = [
     'check_subdivision_proof',
     'formal_ae_proof_facts',
     'check_formal_ae_proof',
+    'check_kernel_arithmetic_proof',
 ]
 
 
@@ -58,6 +62,9 @@ SUBDIVISION_GUARANTEE_CLAIM = 'subdivision.pss_pps_guarantee.v1'
 FORMAL_AE_INNER_CLAIM = 'formal_ae.inner_estimate.v1'
 FORMAL_AE_MAXIMALITY_CLAIM = 'formal_ae.inner_maximality.v1'
 FORMAL_AE_CLAIMS = (FORMAL_AE_INNER_CLAIM, FORMAL_AE_MAXIMALITY_CLAIM)
+KERNEL_ARITHMETIC_CLAIM = 'kernel.operation_endpoint.v1'
+KERNEL_INCLUSION_CLAIM = 'kernel.inclusion_isotone.v1'
+KERNEL_ARITHMETIC_CLAIMS = (KERNEL_ARITHMETIC_CLAIM, KERNEL_INCLUSION_CLAIM)
 CERTIFICATE_CHECK_TOLERANCE = 1e-12
 
 _PRECONDITIONING_STRATEGIES = frozenset(
@@ -1943,4 +1950,226 @@ def check_formal_ae_proof(
         claim_holds = bool(facts['is_inner_estimate'])
     else:
         claim_holds = bool(facts['is_inner_estimate'] and facts['is_maximal'])
+    return CertificateCheck(not errors, tuple(errors), claim_holds)
+
+
+_KERNEL_ARITHMETIC_KINDS = ('IR', 'KR')
+_KERNEL_BINARY_OPERATIONS = ('add', 'sub', 'mul', 'div')
+
+
+def _single_kernel_interval(value: Any) -> Optional[Tuple[Fraction, Fraction]]:
+    if not isinstance(value, (list, tuple)):
+        return None
+    parsed = _rational_vector(value, 2)
+    if parsed is None:
+        return None
+    return parsed[0], parsed[1]
+
+
+def _ir_binary_result(
+    operation: str,
+    left: Tuple[Fraction, Fraction],
+    right: Tuple[Fraction, Fraction],
+) -> Optional[Tuple[Fraction, Fraction]]:
+    if left[0] > left[1] or right[0] > right[1]:
+        return None
+    if operation == 'add':
+        return left[0] + right[0], left[1] + right[1]
+    if operation == 'sub':
+        return left[0] - right[1], left[1] - right[0]
+    if operation == 'mul':
+        products = [
+            left[0] * right[0],
+            left[0] * right[1],
+            left[1] * right[0],
+            left[1] * right[1],
+        ]
+        return min(products), max(products)
+    if operation == 'div':
+        if right[0] <= 0 <= right[1]:
+            return None
+        quotients = [
+            left[0] / right[0],
+            left[0] / right[1],
+            left[1] / right[0],
+            left[1] / right[1],
+        ]
+        return min(quotients), max(quotients)
+    return None
+
+
+def _kr_binary_result(
+    operation: str,
+    left: Tuple[Fraction, Fraction],
+    right: Tuple[Fraction, Fraction],
+) -> Optional[Tuple[Fraction, Fraction]]:
+    if operation == 'add':
+        return left[0] + right[0], left[1] + right[1]
+    if operation == 'sub':
+        return left[0] - right[1], left[1] - right[0]
+    if operation == 'mul':
+        return _kaucher_mul(left, right)
+    if operation == 'div':
+        if min(right) <= 0 <= max(right):
+            return None
+        reciprocal = (Fraction(1) / right[1], Fraction(1) / right[0])
+        return _kaucher_mul(left, reciprocal)
+    return None
+
+
+def _kernel_binary_result(
+    arithmetic_kind: str,
+    operation: str,
+    left: Tuple[Fraction, Fraction],
+    right: Tuple[Fraction, Fraction],
+) -> Optional[Tuple[Fraction, Fraction]]:
+    if arithmetic_kind == 'IR':
+        return _ir_binary_result(operation, left, right)
+    if arithmetic_kind == 'KR':
+        return _kr_binary_result(operation, left, right)
+    return None
+
+
+def _kaucher_subset(
+    inner: Tuple[Fraction, Fraction],
+    outer: Tuple[Fraction, Fraction],
+) -> bool:
+    return outer[0] <= inner[0] and inner[1] <= outer[1]
+
+
+def check_kernel_arithmetic_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute finite IR/KR operation and inclusion witnesses exactly."""
+    claim = getattr(certificate, 'claim', None)
+    if claim not in KERNEL_ARITHMETIC_CLAIMS:
+        envelope = check_certificate(certificate, claim, expected_inputs_hash)
+        errors = list(envelope.errors)
+        if 'claim does not match the expected claim' not in errors:
+            errors.append('unknown kernel arithmetic claim')
+        return CertificateCheck(False, tuple(errors), False)
+    envelope = check_certificate(certificate, claim, expected_inputs_hash)
+    errors: List[str] = list(envelope.errors)
+    if not envelope.is_valid:
+        return CertificateCheck(False, tuple(errors), False)
+
+    proof = certificate.proof
+    if not isinstance(proof, dict) or 'inputs' not in proof:
+        errors.append('proof has no inputs')
+        return CertificateCheck(False, tuple(errors), False)
+    inputs = proof['inputs']
+    if not isinstance(inputs, dict):
+        errors.append('proof inputs must be a dictionary')
+        return CertificateCheck(False, tuple(errors), False)
+
+    arithmetic_kind = inputs.get('arithmetic_kind')
+    operation = inputs.get('operation')
+    left = _single_kernel_interval(inputs.get('left_endpoints'))
+    right = _single_kernel_interval(inputs.get('right_endpoints'))
+    result = _single_kernel_interval(inputs.get('result_endpoints'))
+    if arithmetic_kind not in _KERNEL_ARITHMETIC_KINDS:
+        errors.append('unknown arithmetic kind')
+    if operation not in _KERNEL_BINARY_OPERATIONS:
+        errors.append('unknown binary operation')
+    if left is None:
+        errors.append('left endpoints have the wrong shape')
+    if right is None:
+        errors.append('right endpoints have the wrong shape')
+    if result is None:
+        errors.append('result endpoints have the wrong shape')
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    assert left is not None and right is not None and result is not None
+
+    ir_operands_are_nonproper = arithmetic_kind == 'IR' and (
+        left[0] > left[1] or right[0] > right[1]
+    )
+    if ir_operands_are_nonproper:
+        errors.append('IR operands must be proper intervals')
+
+    recomputed = _kernel_binary_result(arithmetic_kind, operation, left, right)
+    if recomputed is None:
+        if not ir_operands_are_nonproper:
+            errors.append('operation is undefined for the supplied divisor')
+        return CertificateCheck(False, tuple(errors), False)
+    if recomputed != result:
+        errors.append('result endpoints do not match exact kernel semantics')
+
+    certificate_result = _single_kernel_interval(
+        getattr(certificate, 'result_endpoints', None)
+    )
+    if certificate_result != result:
+        errors.append('certificate result endpoints do not match the proof')
+    if bool(getattr(certificate, 'is_result_proper', None)) != (
+        recomputed[0] <= recomputed[1]
+    ):
+        errors.append('result properness flag does not match the exact result')
+
+    if claim == KERNEL_ARITHMETIC_CLAIM:
+        claim_holds = not errors
+        return CertificateCheck(not errors, tuple(errors), claim_holds)
+
+    inclusion_fields = {
+        'left_inner_endpoints': 'left inner endpoints',
+        'left_outer_endpoints': 'left outer endpoints',
+        'right_inner_endpoints': 'right inner endpoints',
+        'right_outer_endpoints': 'right outer endpoints',
+        'result_inner_endpoints': 'result inner endpoints',
+        'result_outer_endpoints': 'result outer endpoints',
+    }
+    parsed_fields = {
+        name: _single_kernel_interval(inputs.get(name))
+        for name in inclusion_fields
+    }
+    for name, description in inclusion_fields.items():
+        if parsed_fields[name] is None:
+            errors.append(f'{description} have the wrong shape')
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+
+    left_inner = parsed_fields['left_inner_endpoints']
+    left_outer = parsed_fields['left_outer_endpoints']
+    right_inner = parsed_fields['right_inner_endpoints']
+    right_outer = parsed_fields['right_outer_endpoints']
+    result_inner = parsed_fields['result_inner_endpoints']
+    result_outer = parsed_fields['result_outer_endpoints']
+    assert left_inner is not None and left_outer is not None
+    assert right_inner is not None and right_outer is not None
+    assert result_inner is not None and result_outer is not None
+
+    if not _kaucher_subset(left_inner, left_outer):
+        errors.append('left operand inclusion does not hold')
+    if not _kaucher_subset(right_inner, right_outer):
+        errors.append('right operand inclusion does not hold')
+    ir_operands_are_nonproper = arithmetic_kind == 'IR' and any(
+        interval[0] > interval[1]
+        for interval in (left_inner, left_outer, right_inner, right_outer)
+    )
+    if ir_operands_are_nonproper:
+        errors.append('IR inclusion operands must be proper intervals')
+
+    recomputed_inner = _kernel_binary_result(
+        arithmetic_kind, operation, left_inner, right_inner
+    )
+    recomputed_outer = _kernel_binary_result(
+        arithmetic_kind, operation, left_outer, right_outer
+    )
+    if recomputed_inner is None or recomputed_outer is None:
+        if not ir_operands_are_nonproper:
+            errors.append('operation is undefined for an inclusion divisor')
+        return CertificateCheck(False, tuple(errors), False)
+    if recomputed_inner != result_inner:
+        errors.append('inner result does not match exact kernel semantics')
+    if recomputed_outer != result_outer:
+        errors.append('outer result does not match exact kernel semantics')
+    if not _kaucher_subset(result_inner, result_outer):
+        errors.append('inclusion monotonicity fails for the supplied operands')
+
+    for name, expected in parsed_fields.items():
+        certificate_value = _single_kernel_interval(getattr(certificate, name, None))
+        if certificate_value != expected:
+            errors.append(f'certificate {name} do not match the proof')
+
+    claim_holds = not errors
     return CertificateCheck(not errors, tuple(errors), claim_holds)
