@@ -29,6 +29,9 @@ __all__ = [
     'ROHN_CELL_CLAIM',
     'JANSSON_GUARANTEE_CLAIM',
     'SUBDIVISION_GUARANTEE_CLAIM',
+    'FORMAL_AE_INNER_CLAIM',
+    'FORMAL_AE_MAXIMALITY_CLAIM',
+    'FORMAL_AE_CLAIMS',
     'CERTIFICATE_CHECK_TOLERANCE',
     'Certificate',
     'CertificateCheck',
@@ -40,6 +43,8 @@ __all__ = [
     'check_rohn_cell_proof',
     'check_jansson_guarantee_proof',
     'check_subdivision_proof',
+    'formal_ae_proof_facts',
+    'check_formal_ae_proof',
 ]
 
 
@@ -50,6 +55,9 @@ OETTLI_MEMBERSHIP_CLAIM = 'oettli.membership.v1'
 ROHN_CELL_CLAIM = 'rohn.cell_feasibility.v1'
 JANSSON_GUARANTEE_CLAIM = 'jansson.guarantee.v1'
 SUBDIVISION_GUARANTEE_CLAIM = 'subdivision.pss_pps_guarantee.v1'
+FORMAL_AE_INNER_CLAIM = 'formal_ae.inner_estimate.v1'
+FORMAL_AE_MAXIMALITY_CLAIM = 'formal_ae.inner_maximality.v1'
+FORMAL_AE_CLAIMS = (FORMAL_AE_INNER_CLAIM, FORMAL_AE_MAXIMALITY_CLAIM)
 CERTIFICATE_CHECK_TOLERANCE = 1e-12
 
 _PRECONDITIONING_STRATEGIES = frozenset(
@@ -1594,4 +1602,345 @@ def check_subdivision_proof(
         errors.append('max_width does not match the recomputed bounds')
 
     claim_holds = not errors
+    return CertificateCheck(not errors, tuple(errors), claim_holds)
+
+
+def _rational_kaucher_pair(value: Any) -> Optional[Tuple[Fraction, Fraction]]:
+    if not isinstance(value, (list, tuple)):
+        return None
+    parsed = _rational_vector(value, 2)
+    if parsed is None:
+        return None
+    return parsed[0], parsed[1]
+
+
+def _rational_kaucher_matrix(
+    value: Any,
+    rows: Optional[int] = None,
+    columns: Optional[int] = None,
+) -> Optional[List[List[Tuple[Fraction, Fraction]]]]:
+    if not isinstance(value, (list, tuple)) or not value:
+        return None
+    result = []
+    for row in value:
+        parsed = _rational_bounds(row)
+        if parsed is None:
+            return None
+        result.append(parsed)
+    if rows is not None and len(result) != rows:
+        return None
+    if columns is not None and any(len(row) != columns for row in result):
+        return None
+    return result
+
+
+def _quantifier_vector(value: Any) -> Optional[Tuple[str, ...]]:
+    if not isinstance(value, (list, tuple)) or not value:
+        return None
+    parsed = tuple(value)
+    if any(item not in ('forall', 'exists') for item in parsed):
+        return None
+    return parsed
+
+
+def _kaucher_dual(value: Tuple[Fraction, Fraction]) -> Tuple[Fraction, Fraction]:
+    return value[1], value[0]
+
+
+def _kaucher_add(
+    left: Tuple[Fraction, Fraction],
+    right: Tuple[Fraction, Fraction],
+) -> Tuple[Fraction, Fraction]:
+    return left[0] + right[0], left[1] + right[1]
+
+
+def _kaucher_mul(
+    left: Tuple[Fraction, Fraction],
+    right: Tuple[Fraction, Fraction],
+) -> Tuple[Fraction, Fraction]:
+    """Exact rational Kaucher product, matching the Cython endpoint formula."""
+    left_lower_positive = max(left[0], Fraction(0))
+    left_upper_positive = max(left[1], Fraction(0))
+    left_lower_negative = left_lower_positive - left[0]
+    left_upper_negative = left_upper_positive - left[1]
+    right_lower_positive = max(right[0], Fraction(0))
+    right_upper_positive = max(right[1], Fraction(0))
+    right_lower_negative = right_lower_positive - right[0]
+    right_upper_negative = right_upper_positive - right[1]
+    lower = max(
+        left_lower_positive * right_lower_positive,
+        left_upper_negative * right_upper_negative,
+    ) - max(
+        left_upper_positive * right_lower_negative,
+        left_lower_negative * right_upper_positive,
+    )
+    upper = max(
+        left_upper_positive * right_upper_positive,
+        left_lower_negative * right_upper_negative,
+    ) - max(
+        left_lower_positive * right_upper_negative,
+        left_upper_negative * right_lower_positive,
+    )
+    return lower, upper
+
+
+def _kaucher_contains_zero(value: Tuple[Fraction, Fraction]) -> bool:
+    return min(value) <= 0 <= max(value)
+
+
+def _kaucher_zero_is_interior(value: Tuple[Fraction, Fraction]) -> bool:
+    return min(value) < 0 < max(value)
+
+
+def _kaucher_improper_zero_crossing(value: Tuple[Fraction, Fraction]) -> bool:
+    return value[1] < 0 < value[0]
+
+
+def _kaucher_chi(value: Tuple[Fraction, Fraction]) -> Fraction:
+    if abs(value[0]) <= abs(value[1]):
+        return value[0] / value[1]
+    return value[1] / value[0]
+
+
+def formal_ae_proof_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the exact facts behind a formal AE inner-estimate proof."""
+    if not isinstance(inputs, dict):
+        return {'errors': ['proof inputs must be a dictionary']}
+    errors: List[str] = []
+    matrix = _rational_kaucher_matrix(inputs.get('matrix_endpoints'))
+    rhs = _rational_bounds(inputs.get('rhs_endpoints'))
+    solution = _rational_bounds(inputs.get('formal_solution_endpoints'))
+    a_quantifiers = _quantifier_vector(inputs.get('a_quantifiers'))
+    b_quantifiers = _quantifier_vector(inputs.get('b_quantifiers'))
+    tolerance = _fraction(inputs.get('tolerance'))
+
+    if matrix is None:
+        errors.append('matrix endpoints have the wrong shape')
+    if rhs is None:
+        errors.append('right-hand-side endpoints have the wrong shape')
+    if solution is None:
+        errors.append('formal solution endpoints have the wrong shape')
+    if a_quantifiers is None or b_quantifiers is None:
+        errors.append('quantifier vectors have the wrong shape')
+    if tolerance is None or tolerance < 0:
+        errors.append('tolerance must be finite and nonnegative')
+    elif tolerance != 0:
+        errors.append('formal AE inner estimate requires zero residual tolerance')
+    if errors:
+        return {'errors': tuple(errors)}
+
+    assert matrix is not None and rhs is not None and solution is not None
+    assert a_quantifiers is not None and b_quantifiers is not None and tolerance is not None
+    rows = len(matrix)
+    columns = len(matrix[0])
+    if any(len(row) != columns for row in matrix):
+        errors.append('matrix rows have inconsistent widths')
+    if len(rhs) != rows:
+        errors.append('right-hand-side dimension does not match the matrix')
+    if len(b_quantifiers) != rows:
+        errors.append('right-hand-side quantifier count does not match the matrix')
+    if len(a_quantifiers) != columns:
+        errors.append('coefficient quantifier count does not match the matrix columns')
+    if len(solution) != columns:
+        errors.append('formal solution dimension does not match the matrix columns')
+    if errors:
+        return {'errors': tuple(errors)}
+
+    characteristic_matrix = [
+        [
+            _kaucher_dual(pair)
+            if a_quantifiers[column] == 'exists'
+            else pair
+            for column, pair in enumerate(row)
+        ]
+        for row in matrix
+    ]
+    characteristic_rhs = [
+        _kaucher_dual(pair) if quantifier == 'forall' else pair
+        for pair, quantifier in zip(rhs, b_quantifiers)
+    ]
+    products = []
+    for row in range(rows):
+        product = (Fraction(0), Fraction(0))
+        for column in range(columns):
+            product = _kaucher_add(
+                product,
+                _kaucher_mul(characteristic_matrix[row][column], solution[column]),
+            )
+        products.append(product)
+    residual = max(
+        max(
+            abs(product[0] - characteristic_rhs[row][0]),
+            abs(product[1] - characteristic_rhs[row][1]),
+        )
+        for row, product in enumerate(products)
+    )
+    solution_is_proper = all(lower <= upper for lower, upper in solution)
+    is_formal_solution = bool(residual == 0)
+    is_inner_estimate = bool(is_formal_solution and solution_is_proper)
+
+    column_conditions: List[Optional[str]] = []
+    zero_free_original = []
+    for column in range(columns):
+        characteristic_column = [
+            characteristic_matrix[row][column] for row in range(rows)
+        ]
+        zero_free = any(
+            not _kaucher_contains_zero(entry) for entry in characteristic_column
+        )
+        interior_zero = any(_kaucher_zero_is_interior(entry) for entry in characteristic_column)
+        improper_crossing = any(
+            _kaucher_improper_zero_crossing(entry) for entry in characteristic_column
+        )
+        chi_values = [
+            _kaucher_chi(entry)
+            for entry in characteristic_column
+            if _kaucher_zero_is_interior(entry)
+        ]
+        solution_pair = solution[column]
+        solution_chi = None
+        if solution_is_proper and _kaucher_zero_is_interior(solution_pair):
+            solution_chi = _kaucher_chi(solution_pair)
+
+        condition = None
+        if zero_free:
+            condition = '(i)'
+        elif (
+            solution_is_proper
+            and not _kaucher_contains_zero(solution_pair)
+            and interior_zero
+            and improper_crossing
+        ):
+            condition = '(ii)'
+        elif (
+            solution_is_proper
+            and solution_pair[0] == 0
+            and solution_pair[1] == 0
+            and interior_zero
+        ):
+            condition = '(iii)'
+        elif (
+            solution_is_proper
+            and solution_chi is not None
+            and interior_zero
+            and any(value >= solution_chi for value in chi_values)
+        ):
+            condition = '(iv)'
+        column_conditions.append(condition)
+        zero_free_original.append(
+            any(
+                not _kaucher_contains_zero(matrix[row][column])
+                for row in range(rows)
+            )
+        )
+
+    is_maximal = bool(
+        is_inner_estimate and all(condition is not None for condition in column_conditions)
+    )
+    is_maximal_for_all_distributions = bool(
+        is_inner_estimate and all(zero_free_original)
+    )
+    return {
+        'errors': (),
+        'matrix': matrix,
+        'rhs': rhs,
+        'solution': solution,
+        'a_quantifiers': a_quantifiers,
+        'b_quantifiers': b_quantifiers,
+        'tolerance': tolerance,
+        'characteristic_matrix': characteristic_matrix,
+        'characteristic_rhs': characteristic_rhs,
+        'products': products,
+        'max_abs_residual': residual,
+        'is_formal_solution': is_formal_solution,
+        'is_proper': solution_is_proper,
+        'is_inner_estimate': is_inner_estimate,
+        'inner_box': list(solution) if solution_is_proper else None,
+        'column_conditions': tuple(column_conditions),
+        'original_columns_zero_free': tuple(zero_free_original),
+        'is_maximal': is_maximal,
+        'is_maximal_for_all_distributions': is_maximal_for_all_distributions,
+    }
+
+
+def check_formal_ae_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute theorem 11.2.2/11.4.2 facts without trusting the solver."""
+    claim = getattr(certificate, 'claim', None)
+    if claim not in FORMAL_AE_CLAIMS:
+        envelope = check_certificate(certificate, claim, expected_inputs_hash)
+        errors = list(envelope.errors)
+        if 'claim does not match the expected claim' not in errors:
+            errors.append('unknown formal AE claim')
+        return CertificateCheck(False, tuple(errors), False)
+    envelope = check_certificate(certificate, claim, expected_inputs_hash)
+    errors: List[str] = list(envelope.errors)
+    if not envelope.is_valid:
+        return CertificateCheck(False, tuple(errors), False)
+
+    proof = certificate.proof
+    if not isinstance(proof, dict) or 'inputs' not in proof:
+        errors.append('proof has no inputs')
+        return CertificateCheck(False, tuple(errors), False)
+    facts = formal_ae_proof_facts(proof['inputs'])
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+
+    if _rational_kaucher_matrix(
+        getattr(certificate, 'characteristic_matrix', None)
+    ) != facts['characteristic_matrix']:
+        errors.append('characteristic matrix does not match the recomputed system')
+    if _rational_bounds(
+        getattr(certificate, 'characteristic_rhs', None)
+    ) != facts['characteristic_rhs']:
+        errors.append('characteristic right-hand side does not match the recomputed system')
+    if _rational_bounds(
+        getattr(certificate, 'formal_solution', None)
+    ) != facts['solution']:
+        errors.append('formal solution does not match the proof inputs')
+    if tuple(getattr(certificate, 'a_quantifiers', ())) != facts['a_quantifiers']:
+        errors.append('coefficient quantifiers do not match the proof inputs')
+    if tuple(getattr(certificate, 'b_quantifiers', ())) != facts['b_quantifiers']:
+        errors.append('right-hand-side quantifiers do not match the proof inputs')
+
+    certificate_residual = _fraction(getattr(certificate, 'max_abs_residual', None))
+    if certificate_residual is None or certificate_residual != facts['max_abs_residual']:
+        errors.append('max_abs_residual does not match the exact residual')
+    certificate_tolerance = _fraction(getattr(certificate, 'tolerance', None))
+    if certificate_tolerance is None or certificate_tolerance != facts['tolerance']:
+        errors.append('tolerance does not match the proof inputs')
+
+    certificate_inner_box = _rational_bounds(getattr(certificate, 'inner_box', None))
+    if facts['inner_box'] is None:
+        if getattr(certificate, 'inner_box', None) is not None:
+            errors.append('inner box must be absent for an improper formal solution')
+    elif certificate_inner_box != facts['inner_box']:
+        errors.append('inner box does not match the proper formal solution')
+
+    certificate_conditions = getattr(certificate, 'column_conditions', None)
+    if not isinstance(certificate_conditions, (list, tuple)) or tuple(
+        certificate_conditions
+    ) != facts['column_conditions']:
+        errors.append('column conditions do not match the recomputed maximality test')
+
+    expected_flags = {
+        'is_formal_solution': facts['is_formal_solution'],
+        'is_proper': facts['is_proper'],
+        'is_inner_estimate': facts['is_inner_estimate'],
+        'is_maximal': facts['is_maximal'],
+        'is_maximal_for_all_distributions': facts[
+            'is_maximal_for_all_distributions'
+        ],
+    }
+    for flag, expected in expected_flags.items():
+        if bool(getattr(certificate, flag, None)) is not expected:
+            errors.append(f'{flag} does not match the recomputed proof')
+
+    if claim == FORMAL_AE_INNER_CLAIM:
+        claim_holds = bool(facts['is_inner_estimate'])
+    else:
+        claim_holds = bool(facts['is_inner_estimate'] and facts['is_maximal'])
     return CertificateCheck(not errors, tuple(errors), claim_holds)

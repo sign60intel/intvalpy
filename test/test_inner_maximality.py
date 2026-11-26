@@ -1,5 +1,6 @@
 """Certificates for maximality of formal inner estimates (Shary §11.4)."""
 
+import copy
 import unittest
 from dataclasses import replace
 
@@ -48,6 +49,17 @@ class PublicApiTests(unittest.TestCase):
         self.assertIsNotNone(ip.inner_maximality_certificate)
         self.assertIsNotNone(ip.characteristic_inner_maximality_certificate)
         self.assertIsNotNone(ip.characteristic_system)
+
+    def test_proof_carrying_formal_ae_symbols_are_exported(self):
+        for exported in (
+            ip.FORMAL_AE_INNER_CLAIM,
+            ip.FORMAL_AE_MAXIMALITY_CLAIM,
+            ip.ProofCarryingFormalAECertificate,
+            ip.proof_carrying_formal_ae_inner_certificate,
+            ip.proof_carrying_formal_ae_maximality_certificate,
+            ip.check_formal_ae_proof,
+        ):
+            self.assertIsNotNone(exported)
 
     def test_unknown_tolerance_is_rejected(self):
         matrix = matrix_from_endpoints([[2]], [[4]])
@@ -447,6 +459,212 @@ class InnerEstimationIntegrationTests(unittest.TestCase):
         self.assertFalse(result.is_proven_inner)
         self.assertIsInstance(result.maximality, ip.InnerMaximalityCertificate)
         self.assertGreaterEqual(result.maximality.max_abs_residual, 0.0)
+
+
+class ProofCarryingFormalAECertificateTests(unittest.TestCase):
+    @staticmethod
+    def scalar_system():
+        matrix = ip.asinterval([[ip.Interval(2, 3)]])
+        rhs = ip.asinterval([ip.Interval(1, 2)])
+        return matrix, rhs
+
+    @staticmethod
+    def diagonal_system():
+        matrix = ip.asinterval([
+            [ip.Interval(2, 3), ip.Interval(0, 0)],
+            [ip.Interval(0, 0), ip.Interval(2, 3)],
+        ])
+        rhs = ip.asinterval([ip.Interval(1, 2), ip.Interval(3, 4)])
+        return matrix, rhs
+
+    def test_inner_certificate_is_a_generic_certificate(self):
+        matrix, rhs = self.scalar_system()
+        certificate = ip.proof_carrying_formal_ae_inner_certificate(
+            matrix, rhs, [['1/3', '1']]
+        )
+        self.assertIsInstance(certificate, ip.Certificate)
+        self.assertEqual(certificate.claim, ip.FORMAL_AE_INNER_CLAIM)
+        self.assertEqual(
+            certificate.checker_version, ip.CERTIFICATE_CHECKER_VERSION
+        )
+        self.assertEqual(
+            certificate.inputs_hash,
+            ip.canonical_digest(certificate.proof['inputs']),
+        )
+
+    def test_exact_scalar_solution_is_certified_as_inner_estimate(self):
+        matrix, rhs = self.scalar_system()
+        certificate = ip.proof_carrying_formal_ae_inner_certificate(
+            matrix, rhs, [['1/3', '1']]
+        )
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertTrue(certificate.is_formal_solution)
+        self.assertTrue(certificate.is_proper)
+        self.assertTrue(certificate.is_inner_estimate)
+        self.assertEqual(certificate.max_abs_residual, '0')
+        self.assertTrue(certificate.is_certified)
+
+    def test_maximality_claim_is_certified_for_zero_free_column(self):
+        matrix, rhs = self.scalar_system()
+        certificate = ip.proof_carrying_formal_ae_maximality_certificate(
+            matrix, rhs, [['1/3', '1']]
+        )
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertEqual(certificate.claim, ip.FORMAL_AE_MAXIMALITY_CLAIM)
+        self.assertEqual(certificate.column_conditions, ('(i)',))
+        self.assertTrue(certificate.is_maximal)
+        self.assertTrue(certificate.is_maximal_for_all_distributions)
+        self.assertTrue(report.claim_holds)
+        self.assertTrue(certificate.is_certified)
+
+    def test_tolerance_distribution_is_certified_with_its_own_solution(self):
+        matrix, rhs = self.scalar_system()
+        distribution = ip.ae_distribution_from_kind(
+            ip.TOLERANCE_SOLUTION_SET, 1, 1
+        )
+        certificate = ip.proof_carrying_formal_ae_maximality_certificate(
+            matrix, rhs, [['1/2', '2/3']], distribution=distribution
+        )
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertEqual(certificate.a_quantifiers, ('forall',))
+        self.assertEqual(certificate.b_quantifiers, ('exists',))
+        self.assertTrue(certificate.is_inner_estimate)
+        self.assertTrue(certificate.is_maximal)
+        self.assertTrue(certificate.is_certified)
+
+    def test_two_dimensional_diagonal_system_is_certified(self):
+        matrix, rhs = self.diagonal_system()
+        certificate = ip.proof_carrying_formal_ae_maximality_certificate(
+            matrix, rhs, [['1/3', '1'], ['1', '2']]
+        )
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertEqual(certificate.column_conditions, ('(i)', '(i)'))
+        self.assertTrue(certificate.is_formal_solution)
+        self.assertTrue(certificate.is_maximal)
+        self.assertTrue(certificate.is_certified)
+
+    def test_inner_estimate_without_maximality_is_not_certified_as_maximal(self):
+        matrix = ip.asinterval([[ip.Interval(0, 1)]])
+        rhs = ip.asinterval([ip.Interval(0, 1)])
+        distribution = ip.ae_distribution_from_kind(
+            ip.TOLERANCE_SOLUTION_SET, 1, 1
+        )
+        inner = ip.proof_carrying_formal_ae_inner_certificate(
+            matrix, rhs, [['1', '1']], distribution=distribution
+        )
+        maximal = ip.proof_carrying_formal_ae_maximality_certificate(
+            matrix, rhs, [['1', '1']], distribution=distribution
+        )
+        self.assertTrue(inner.is_certified, inner.check().errors)
+        self.assertEqual(inner.column_conditions, (None,))
+        self.assertTrue(maximal.is_inner_estimate)
+        self.assertFalse(maximal.is_maximal)
+        self.assertFalse(maximal.is_certified)
+
+    def test_tampered_solution_with_stale_hash_is_rejected(self):
+        matrix, rhs = self.scalar_system()
+        certificate = ip.proof_carrying_formal_ae_inner_certificate(
+            matrix, rhs, [['1/3', '1']]
+        )
+        proof = copy.deepcopy(certificate.proof)
+        proof['inputs']['formal_solution_endpoints'][0][0] = '1'
+        certificate = replace(certificate, proof=proof)
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('inputs hash', ' '.join(report.errors))
+
+    def test_tampered_solution_with_recomputed_hash_is_rejected(self):
+        matrix, rhs = self.scalar_system()
+        certificate = ip.proof_carrying_formal_ae_inner_certificate(
+            matrix, rhs, [['1/3', '1']]
+        )
+        proof = copy.deepcopy(certificate.proof)
+        proof['inputs']['formal_solution_endpoints'][0][0] = '1'
+        certificate = replace(
+            certificate,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        errors = ' '.join(report.errors)
+        self.assertIn('formal solution', errors)
+        self.assertIn('is_formal_solution', errors)
+
+    def test_tampered_quantifier_with_recomputed_hash_is_rejected(self):
+        matrix, rhs = self.scalar_system()
+        certificate = ip.proof_carrying_formal_ae_inner_certificate(
+            matrix, rhs, [['1/3', '1']]
+        )
+        proof = copy.deepcopy(certificate.proof)
+        proof['inputs']['a_quantifiers'] = ['forall']
+        certificate = replace(
+            certificate,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('coefficient quantifiers', ' '.join(report.errors))
+
+    def test_nonzero_residual_tolerance_is_rejected(self):
+        matrix, rhs = self.scalar_system()
+        with self.assertRaisesRegex(ValueError, 'zero residual tolerance'):
+            ip.proof_carrying_formal_ae_inner_certificate(
+                matrix, rhs, [['1/3', '1']], tolerance='1/1000'
+            )
+
+    def test_incompatible_checker_version_is_rejected(self):
+        matrix, rhs = self.scalar_system()
+        certificate = replace(
+            ip.proof_carrying_formal_ae_inner_certificate(
+                matrix, rhs, [['1/3', '1']]
+            ),
+            checker_version='0.0.0',
+        )
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('checker version', ' '.join(report.errors))
+
+    def test_expected_inputs_hash_is_enforced(self):
+        matrix, rhs = self.scalar_system()
+        certificate = ip.proof_carrying_formal_ae_inner_certificate(
+            matrix, rhs, [['1/3', '1']]
+        )
+        report = ip.check_formal_ae_proof(
+            certificate, expected_inputs_hash='0' * 64
+        )
+        self.assertFalse(report.is_valid)
+        self.assertIn('expected inputs', ' '.join(report.errors))
+
+    def test_tampered_column_condition_is_rejected(self):
+        matrix, rhs = self.scalar_system()
+        certificate = replace(
+            ip.proof_carrying_formal_ae_maximality_certificate(
+                matrix, rhs, [['1/3', '1']]
+            ),
+            column_conditions=('(iv)',),
+        )
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('column conditions', ' '.join(report.errors))
+
+    def test_tampered_properness_flag_is_rejected(self):
+        matrix, rhs = self.scalar_system()
+        certificate = replace(
+            ip.proof_carrying_formal_ae_inner_certificate(
+                matrix, rhs, [['1/3', '1']]
+            ),
+            is_proper=False,
+        )
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('is_proper', ' '.join(report.errors))
 
 
 if __name__ == '__main__':

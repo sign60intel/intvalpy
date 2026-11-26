@@ -181,6 +181,9 @@ from .inner_maximality import ColumnMaximalityCertificate, InnerMaximalityCertif
 from .inner_maximality import characteristic_system
 from .inner_maximality import characteristic_inner_maximality_certificate
 from .inner_maximality import inner_maximality_certificate
+from .inner_maximality import ProofCarryingFormalAECertificate
+from .inner_maximality import proof_carrying_formal_ae_inner_certificate
+from .inner_maximality import proof_carrying_formal_ae_maximality_certificate
 from .inner_parameter_correction import ParameterCorrectionCertificate
 from .inner_parameter_correction import parameter_correction_certificate
 ####################################################################################################

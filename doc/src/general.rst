@@ -561,6 +561,27 @@ zero are handled by conditions (ii)--(iv):
 the resulting certificate as ``result.maximality``. It only claims maximality
 when the returned box really is a proper formal solution.
 
+The same theorems also have a proof-carrying form. Endpoints are serialized as
+exact rationals, and ``check_formal_ae_proof`` rebuilds the characteristic system
+and the Kaucher product with ``Fraction`` arithmetic. The residual tolerance must
+be zero; otherwise no inner-estimate theorem is claimed::
+
+    >>> proof_solution = [['1/3', '1']]
+    >>> inner_proof = ip.proof_carrying_formal_ae_inner_certificate(
+    ...     matrix, rhs, proof_solution)
+    >>> inner_proof.is_formal_solution, inner_proof.is_inner_estimate
+    (True, True)
+    >>> inner_proof.is_certified
+    True
+    >>> maximal_proof = ip.proof_carrying_formal_ae_maximality_certificate(
+    ...     matrix, rhs, proof_solution)
+    >>> maximal_proof.column_conditions, maximal_proof.is_certified
+    (('(i)',), True)
+
+The checker recomputes all four maximality alternatives exactly, so a formal
+solution can be certified as an inner estimate while still failing the
+maximality claim.
+
 Theorem 11.5.2 is exposed by ``parameter_correction_certificate``. Universal
 parameters may be shrunk and existential parameters expanded; in the
 characteristic system this becomes ``Ãᶜ ⊆ Aᶜ`` and ``bᶜ ⊆ b̃ᶜ`` in Kaucher
