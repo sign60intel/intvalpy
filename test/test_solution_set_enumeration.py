@@ -1,5 +1,7 @@
 """Tests for Oettli predicates, Rohn cells and Jansson guarantees."""
 
+import copy
+from dataclasses import replace
 import unittest
 
 import numpy as np
@@ -116,6 +118,92 @@ class JanssonStopGuarantees(unittest.TestCase):
         self.assertTrue(guarantee.is_sequentially_guaranteed)
         self.assertTrue(guarantee.is_finally_guaranteed)
         self.assertEqual(guarantee.processed_cells, guarantee.total_cells)
+
+
+class ProofCarryingOettliMembership(unittest.TestCase):
+    def setUp(self):
+        self.matrix = ip.asinterval([[ip.Interval(2, 3)]])
+        self.rhs = ip.asinterval([ip.Interval(1, 2)])
+        self.certificate = ip.oettli_membership_certificate(
+            self.matrix, self.rhs, [0.5]
+        )
+
+    def test_certificate_is_a_generic_certificate(self):
+        self.assertIsInstance(self.certificate, ip.Certificate)
+        self.assertEqual(self.certificate.claim, ip.OETTLI_MEMBERSHIP_CLAIM)
+        self.assertEqual(
+            self.certificate.checker_version, ip.CERTIFICATE_CHECKER_VERSION
+        )
+
+    def test_exact_checker_accepts_united_membership(self):
+        report = self.certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertTrue(self.certificate.is_member)
+        self.assertTrue(self.certificate.is_certified)
+
+    def test_united_nonmembership_is_a_valid_negative_claim(self):
+        certificate = ip.oettli_membership_certificate(
+            self.matrix, self.rhs, [1.2]
+        )
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertFalse(report.claim_holds)
+        self.assertFalse(certificate.is_member)
+        self.assertFalse(certificate.is_certified)
+
+    def test_tolerance_and_controlled_kinds_are_checked_exactly(self):
+        exact = ip.asinterval([[ip.Interval(2, 2)]])
+        rhs = ip.asinterval([ip.Interval(2, 2)])
+        tolerance = ip.oettli_membership_certificate(
+            exact, rhs, [1.0], ip.TOLERANCE_SOLUTION_SET
+        )
+        controlled = ip.oettli_membership_certificate(
+            exact, rhs, [1.0], ip.CONTROLLED_SOLUTION_SET
+        )
+        self.assertTrue(tolerance.is_certified)
+        self.assertTrue(controlled.is_certified)
+
+        outside = ip.oettli_membership_certificate(
+            exact, rhs, [2.0], ip.TOLERANCE_SOLUTION_SET
+        )
+        self.assertFalse(outside.is_member)
+        self.assertFalse(outside.is_certified)
+
+    def test_tampered_residual_is_rejected(self):
+        proof = copy.deepcopy(self.certificate.proof)
+        proof['left_side'][0] += 0.1
+        certificate = replace(self.certificate, proof=proof)
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('left side', ' '.join(report.errors))
+
+    def test_changed_point_with_stale_hash_is_rejected(self):
+        proof = copy.deepcopy(self.certificate.proof)
+        proof['inputs']['point'][0] = 0.7
+        certificate = replace(self.certificate, proof=proof)
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('inputs hash', ' '.join(report.errors))
+
+    def test_incompatible_checker_version_is_rejected(self):
+        certificate = replace(self.certificate, checker_version='0.0.0')
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('checker version', ' '.join(report.errors))
+
+    def test_expected_inputs_hash_is_enforced(self):
+        report = ip.check_oettli_proof(
+            self.certificate, expected_inputs_hash='0' * 64
+        )
+        self.assertFalse(report.is_valid)
+        self.assertIn('expected inputs', ' '.join(report.errors))
+
+    def test_unsupported_solution_set_kind_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'unavailable'):
+            ip.oettli_membership_certificate(
+                self.matrix, self.rhs, [0.5], ip.AE_SOLUTION_SET
+            )
 
 
 if __name__ == '__main__':

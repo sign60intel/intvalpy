@@ -1,6 +1,6 @@
 """Oettli predicates, Rohn orthant enumeration and Jansson stop guarantees."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import product
 from typing import List, Optional, Tuple
 
@@ -8,6 +8,10 @@ import cvxopt
 import numpy as np
 
 from ..kernel.preprocessing import asinterval
+from ..kernel.proof_carrying import CERTIFICATE_CHECKER_VERSION
+from ..kernel.proof_carrying import OETTLI_MEMBERSHIP_CLAIM
+from ..kernel.proof_carrying import Certificate, canonical_digest
+from ..kernel.proof_carrying import check_oettli_proof
 from ..kernel.real_intervals import ARITHMETICS, Interval
 from .regularity import as_interval_matrix
 
@@ -60,6 +64,31 @@ class JanssonGuarantee:
     is_finally_guaranteed: bool
     processed_cells: int
     total_cells: int
+
+
+@dataclass(frozen=True)
+class OettliMembershipCertificate(Certificate):
+    """Proof-carrying Oettli membership result for one point."""
+
+    claim: str = OETTLI_MEMBERSHIP_CLAIM
+    proof: object = None
+    checker_version: str = CERTIFICATE_CHECKER_VERSION
+    inputs_hash: str = ''
+    solution_set_kind: str = UNITED_SOLUTION_SET
+    point: object = None
+    left_side: object = None
+    right_side: object = None
+    is_member: bool = False
+
+    @property
+    def is_certified(self) -> bool:
+        """True only when the independent checker accepts the membership proof."""
+        report = self.check()
+        return report.is_valid and report.claim_holds
+
+    def check(self) -> object:
+        """Return the full report of the independent proof checker."""
+        return check_oettli_proof(self)
 
 
 def as_interval_vector(values: object) -> object:
@@ -151,6 +180,63 @@ def is_controlled_solution(
         matrix, right_hand_side, point, CONTROLLED_SOLUTION_SET
     )
     return bool(np.all(right_side >= -tolerance) and np.all(left_side <= right_side + tolerance))
+
+
+def oettli_membership_certificate(
+    matrix: object,
+    right_hand_side: object,
+    point: object,
+    solution_set_kind: str = UNITED_SOLUTION_SET,
+    tolerance: float = 1e-12,
+) -> OettliMembershipCertificate:
+    """Build a proof-carrying Oettli membership result for ``point``."""
+    if solution_set_kind not in OETTLI_SOLUTION_SET_KINDS:
+        raise ValueError(f'Oettli characterization is unavailable for {solution_set_kind}')
+    if not np.isfinite(tolerance) or tolerance < 0:
+        raise ValueError('tolerance must be a nonnegative finite number')
+
+    center_matrix, radius_matrix, center_rhs, radius_rhs = numerical_system(
+        matrix, right_hand_side
+    )
+    coordinates = np.asarray(point, dtype=np.float64).reshape(-1)
+    left_side, right_side = oettli_residuals(
+        matrix, right_hand_side, coordinates, solution_set_kind
+    )
+    inputs = {
+        'center_matrix': center_matrix.tolist(),
+        'radius_matrix': radius_matrix.tolist(),
+        'rhs_center': center_rhs.tolist(),
+        'rhs_radius': radius_rhs.tolist(),
+        'point': coordinates.tolist(),
+        'solution_set_kind': solution_set_kind,
+        'tolerance': float(tolerance),
+    }
+    proof = {
+        'inputs': inputs,
+        'left_side': left_side.tolist(),
+        'right_side': right_side.tolist(),
+    }
+    if solution_set_kind == UNITED_SOLUTION_SET:
+        membership = bool(np.all(left_side <= right_side + tolerance))
+    else:
+        membership = bool(
+            np.all(right_side >= -tolerance)
+            and np.all(left_side <= right_side + tolerance)
+        )
+    certificate = OettliMembershipCertificate(
+        claim=OETTLI_MEMBERSHIP_CLAIM,
+        proof=proof,
+        checker_version=CERTIFICATE_CHECKER_VERSION,
+        inputs_hash=canonical_digest(inputs),
+        solution_set_kind=solution_set_kind,
+        point=coordinates.copy(),
+        left_side=left_side.copy(),
+        right_side=right_side.copy(),
+        is_member=membership,
+    )
+    report = check_oettli_proof(certificate)
+    verified = report.is_valid and report.claim_holds
+    return replace(certificate, is_member=verified)
 
 
 def orthant_constraints(

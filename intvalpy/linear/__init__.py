@@ -91,6 +91,9 @@ from .solution_set_enumeration import UNITED_SOLUTION_SET, TOLERANCE_SOLUTION_SE
 from .solution_set_enumeration import CONTROLLED_SOLUTION_SET, AE_SOLUTION_SET
 from .solution_set_enumeration import oettli_residuals, is_united_solution
 from .solution_set_enumeration import is_tolerance_solution, is_controlled_solution
+from .solution_set_enumeration import OettliMembershipCertificate
+from .solution_set_enumeration import oettli_membership_certificate
+from .solution_set_enumeration import OETTLI_MEMBERSHIP_CLAIM, check_oettli_proof
 from .solution_set_enumeration import OrthantCell, RohnEnumerationResult, JanssonGuarantee
 from .solution_set_enumeration import enumerate_solution_cells, jansson_guarantee
 ####################################################################################################

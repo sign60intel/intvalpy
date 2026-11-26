@@ -24,6 +24,7 @@ __all__ = [
     'CERTIFICATE_CHECKER_VERSION',
     'PRECONDITIONING_CLAIM',
     'EXISTENCE_UNIQUENESS_CLAIM',
+    'OETTLI_MEMBERSHIP_CLAIM',
     'CERTIFICATE_CHECK_TOLERANCE',
     'Certificate',
     'CertificateCheck',
@@ -31,12 +32,14 @@ __all__ = [
     'check_certificate',
     'check_preconditioning_proof',
     'check_existence_proof',
+    'check_oettli_proof',
 ]
 
 
 CERTIFICATE_CHECKER_VERSION = '1.0.0'
 PRECONDITIONING_CLAIM = 'preconditioning.solution_set_inclusion.v1'
 EXISTENCE_UNIQUENESS_CLAIM = 'existence.krawczyk_uniqueness.v1'
+OETTLI_MEMBERSHIP_CLAIM = 'oettli.membership.v1'
 CERTIFICATE_CHECK_TOLERANCE = 1e-12
 
 _PRECONDITIONING_STRATEGIES = frozenset(
@@ -734,5 +737,137 @@ def check_existence_proof(
         errors.append('has_solution flag does not match the checked claim')
     if bool(getattr(certificate, 'is_unique', None)) != claim_holds:
         errors.append('is_unique flag does not match the checked claim')
+
+    return CertificateCheck(not errors, tuple(errors), claim_holds)
+
+
+def _fraction_point(value: Any) -> Optional[List[Fraction]]:
+    parsed = _vector(value)
+    if parsed is None:
+        return None
+    result = [_fraction(item) for item in parsed]
+    if any(item is None for item in result):
+        return None
+    return [item for item in result if item is not None]
+
+
+def check_oettli_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute Oettli residuals exactly from the proof inputs."""
+    envelope = check_certificate(
+        certificate, OETTLI_MEMBERSHIP_CLAIM, expected_inputs_hash
+    )
+    errors: List[str] = list(envelope.errors)
+    if not envelope.is_valid:
+        return CertificateCheck(False, tuple(errors), False)
+
+    proof = certificate.proof
+    if 'inputs' not in proof:
+        return CertificateCheck(False, ('proof has no inputs',), False)
+    inputs = proof['inputs']
+    center = _matrix(inputs.get('center_matrix'))
+    radius = _matrix(inputs.get('radius_matrix'))
+    rhs_center = _vector(inputs.get('rhs_center'))
+    rhs_radius = _vector(inputs.get('rhs_radius'))
+    point = _vector(inputs.get('point'))
+    kind = inputs.get('solution_set_kind')
+    tolerance = _finite_number(inputs.get('tolerance'))
+
+    valid_kinds = ('united', 'tolerance', 'controlled')
+    if kind not in valid_kinds:
+        errors.append('unknown solution set kind')
+    if tolerance is None or tolerance < 0.0:
+        errors.append('tolerance must be finite and nonnegative')
+    if center is None or not center or len(center) != len(center[0]):
+        errors.append('center matrix must be square and nonempty')
+    dimension = len(center) if center is not None else 0
+    if radius is None or center is not None and _matrix(radius, dimension, dimension) is None:
+        errors.append('radius matrix must match the center matrix')
+    if rhs_center is None or center is not None and len(rhs_center) != dimension:
+        errors.append('right-hand side center has the wrong dimension')
+    if rhs_radius is None or center is not None and len(rhs_radius) != dimension:
+        errors.append('right-hand side radius has the wrong dimension')
+    if point is None or center is not None and len(point) != dimension:
+        errors.append('point has the wrong dimension')
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    assert center is not None and radius is not None
+    assert rhs_center is not None and rhs_radius is not None and point is not None
+    assert tolerance is not None and kind in valid_kinds
+
+    if any(value < 0.0 for row in radius for value in row):
+        errors.append('matrix radii must be nonnegative')
+    if any(value < 0.0 for value in rhs_radius):
+        errors.append('right-hand side radii must be nonnegative')
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+
+    center_fraction = [[Fraction(value) for value in row] for row in center]
+    radius_fraction = [[Fraction(value) for value in row] for row in radius]
+    rhs_center_fraction = [Fraction(value) for value in rhs_center]
+    rhs_radius_fraction = [Fraction(value) for value in rhs_radius]
+    point_fraction = [Fraction(value) for value in point]
+    absolute_point = [abs(value) for value in point_fraction]
+    tolerance_fraction = Fraction(tolerance)
+
+    left_side = []
+    right_side = []
+    for row in range(dimension):
+        residual = abs(
+            sum(
+                center_fraction[row][column] * point_fraction[column]
+                for column in range(dimension)
+            )
+            - rhs_center_fraction[row]
+        )
+        weighted_radius = sum(
+            radius_fraction[row][column] * absolute_point[column]
+            for column in range(dimension)
+        )
+        left_side.append(residual)
+        if kind == 'united':
+            right_side.append(weighted_radius + rhs_radius_fraction[row])
+        elif kind == 'tolerance':
+            right_side.append(rhs_radius_fraction[row] - weighted_radius)
+        else:
+            right_side.append(weighted_radius - rhs_radius_fraction[row])
+
+    if 'left_side' in proof:
+        claimed_left = _fraction_point(proof['left_side'])
+        if claimed_left is None or len(claimed_left) != dimension:
+            errors.append('proof left side has the wrong shape')
+        else:
+            comparison_slack = Fraction(1, 10 ** 9)
+            for row in range(dimension):
+                if abs(claimed_left[row] - left_side[row]) > comparison_slack * (
+                    1 + abs(left_side[row])
+                ):
+                    errors.append('proof left side does not match recomputation')
+                    break
+    if 'right_side' in proof:
+        claimed_right = _fraction_point(proof['right_side'])
+        if claimed_right is None or len(claimed_right) != dimension:
+            errors.append('proof right side has the wrong shape')
+        else:
+            comparison_slack = Fraction(1, 10 ** 9)
+            for row in range(dimension):
+                if abs(claimed_right[row] - right_side[row]) > comparison_slack * (
+                    1 + abs(right_side[row])
+                ):
+                    errors.append('proof right side does not match recomputation')
+                    break
+
+    claim_holds = all(
+        left_side[row] <= right_side[row] + tolerance_fraction
+        for row in range(dimension)
+    )
+    if kind in ('tolerance', 'controlled'):
+        claim_holds = claim_holds and all(
+            right_side[row] >= -tolerance_fraction for row in range(dimension)
+        )
+    if bool(getattr(certificate, 'is_member', None)) != claim_holds:
+        errors.append('membership flag does not match recomputation')
 
     return CertificateCheck(not errors, tuple(errors), claim_holds)

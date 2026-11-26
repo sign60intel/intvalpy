@@ -1095,6 +1095,20 @@ enumeration splits the set into sign-pattern cells:
 completed one. With ``max_cells=1`` the sequential flag stays true, while the
 final flag becomes false.
 
+Point membership is proof-carrying. ``oettli_membership_certificate`` returns an
+``OettliMembershipCertificate`` with the generic certificate envelope; the
+independent ``check_oettli_proof`` checker recomputes the Oettli residuals with
+exact rational arithmetic and decides the claim from the exact inequalities::
+
+    >>> membership = ip.oettli_membership_certificate(
+    ...     matrix, right_hand_side, [0.5])
+    >>> membership.is_member, membership.is_certified
+    (True, True)
+
+The checker supports ``united``, ``tolerance`` and ``controlled`` sets. Rohn
+cell enumeration and Jansson stop flags remain witness-based at this stage;
+they will be linked to exact cell witnesses in the next slice.
+
 Certified subdivision interruption
 ----------------------------------
 
