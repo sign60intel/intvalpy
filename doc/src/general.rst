@@ -1377,6 +1377,88 @@ Interval(['[-0.989992, 0.540302]', '[-0.989992, 1]', '[-1, 1]'])
 
 
 
+Chapter 1 certificates: full, complex and extended arithmetics
+--------------------------------------------------------------
+
+This section records the checkable contracts added for the remaining topics of
+chapter 1 of Shary's book.  They are deliberately scoped: a grid or sampled
+certificate is reported as such and never presented as a proof of the general
+theorem.
+
+Full (Kaucher) interval arithmetic, §1.7
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``kaucher_endpoint_distance`` computes the endpoint metric (1.86).
+``kaucher_zero_divisor_certificate`` verifies the zero-divisor identity for a
+given pair.  ``kaucher_lattice_laws`` checks the meet and join identities
+(1.72)–(1.73), including the reversal for improper left operands.
+``kaucher_distributivity_certificate`` reports subdistributivity,
+superdistributivity, point and same-sign distributivity separately.
+``kaucher_absolute_value_certificate`` checks the modulus inequalities (1.80),
+and ``kaucher_minimax_grid_certificate`` checks the minimax representation
+(1.68) on a finite grid.  ``kaucher_minimax_structure_certificate`` checks the
+single-first-power hypotheses of (1.81)–(1.83).
+
+Complex interval arithmetics, §1.8
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``RectangularComplexInterval`` implements the Cartesian-product model and
+``CircularComplexInterval`` implements the disc model.  Both report inclusion
+monotonicity certificates.  ``complex_enclosure_certificate`` verifies sampled
+point values against an interval extension, while
+``complex_associativity_certificate`` reproduces the rectangular
+non-associativity and circular associativity facts.
+``complex_subdistributivity_certificate`` checks ``u*(v+w) ⊆ u*v + u*w``.
+
+Metric and topological contracts, §1.9
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``interval_metric_properties`` checks the identities (1.95)–(1.100).
+``hausdorff_enclosure_certificate`` verifies that the endpoint distance is the
+minimal symmetric enclosure radius (1.88).  ``nested_interval_certificate``
+checks the nested-interval principle on a finite initial segment, and
+``interval_continuity_certificate`` checks sequential continuity on supplied
+samples.
+
+Twins, §1.10
+~~~~~~~~~~~~
+
+``InclusionTwin`` and ``EndpointOrderTwin`` model the ``⊆``- and ``≤``-twins.
+The membership and operation certificates check sampled representatives rather
+than claiming that the sample exhausts the twin.
+
+Other arithmetics, §1.11
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+``KahanInterval`` models unbounded and open pieces and
+``kahan_division_certificate`` checks Kahan's extended division (1.101) on
+samples.  ``MultiInterval`` models finite unions; the cancellation
+certificate reproduces the loss of disconnectedness under addition.
+``Segment`` models open and half-open segments, and
+``nested_segment_emptiness_certificate`` demonstrates the metric collision for
+nested open segments.  Since the available text names distributive arithmetics
+without supplying formulas, ``distributivity_certificate`` checks a caller's
+own operations instead of inventing an algebra.
+
+Fuzzy and probabilistic comparisons, §1.12
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``interval_membership`` and ``fuzzy_membership_consistency`` contrast crisp and
+fuzzy descriptions, while ``uncertainty_description_cost`` reports the data
+volume of interval, fuzzy and probabilistic models.  The Kreinovich-style
+certificates check the one-dimensional diameter bound and the sampled convexity
+criterion.
+
+Computer implementations, §1.13
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``directed_rounding_certificate`` and ``outward_rounding_certificate`` compare
+machine interval operations with exact rational arithmetic.
+``decoration_min_rule_certificate`` checks IEEE 1788 decoration propagation,
+``non_interval_state_certificate`` separates the empty interval from NaI, and
+``rounding_context_restoration_certificate`` verifies that nested rounding
+contexts restore the caller's mode.
+
 Test interval systems
 ---------------------
 To check the performance of each implemented algorithm, it is tested on well-studied test systems.
