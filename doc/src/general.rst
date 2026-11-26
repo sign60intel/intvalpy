@@ -938,6 +938,61 @@ When the interval is too wide the Neumann factor reaches one or the margin
 becomes nonpositive, and theorem-level convergence is honestly withheld even
 if the Newton iteration still produces a residual certificate.
 
+Constructive formal solvers from chapter 12
+--------------------------------------------
+
+The remaining constructive parts of chapter 12 are exposed as finite
+contracts.  The scalar equation from §12.1 uses Kaucher inner division when
+the divisor projection excludes zero; the book's zero-divisor counterexample
+is reported as inconclusive instead of being assigned a formal solution:
+
+    >>> scalar = ip.scalar_formal_solution(ip.Interval(2, 3), ip.Interval(4, 5))
+    >>> scalar.is_solved, scalar.is_unique_certified
+    (True, True)
+    >>> counterexample = ip.scalar_formal_solution(ip.Interval(-1, 1), ip.Interval(-1, 2))
+    >>> counterexample.is_solved, counterexample.reason
+    (False, 'inconclusive zero divisor case')
+
+For a point matrix the standard embedding of (12.16) and the sign-block
+matrix ``Q^e`` of (12.18) give the exact formal solution of example 12.2.2;
+Markov's midpoint/radius equations (12.28)-(12.29) are checked independently:
+
+    >>> matrix = ip.Interval(np.array([[1., 2.], [-3., 4.]]), np.array([[1., 2.], [-3., 4.]]))
+    >>> rhs = ip.Interval(np.array([[0., 10.], [10., 20.]]))
+    >>> exact = ip.point_matrix_formal_solution(matrix, rhs)
+    >>> exact.is_solved, exact.markov_verified
+    (True, True)
+    >>> [float(v) for v in exact.candidate.a], [float(v) for v in exact.candidate.b]
+    ([4.0, -2.0], [-6.0, 8.0])
+
+The point splittings of §12.7 check the distributive decomposition on Kaucher
+witnesses and the theorem 12.7.2 condition
+``rho(|V| |H|^e) < 1``.  Here ``H = C - G`` is used for the ceil splitting;
+the printed (12.90) contains an obvious typo ``H = ⌈C⌉ - G``.  The book's
+Bart-Nudinga matrix is honestly refused, while a diagonally dominant system
+solves and carries a convergence certificate:
+
+    >>> wide, wide_rhs = (ip.asinterval([
+    ...     [ip.Interval(2, 4, sortQ=False), ip.Interval(-2, 1, sortQ=False)],
+    ...     [ip.Interval(-1, 2, sortQ=False), ip.Interval(2, 4, sortQ=False)]]),
+    ...     ip.Interval([-2, -2], [2, 2]))
+    >>> ip.point_splitting_certificate(wide, ip.CEIL_SPLITTING).is_convergence_certified
+    False
+    >>> system = ip.asinterval([
+    ...     [ip.Interval(3, 4, sortQ=False), ip.Interval(0.1, 0.2, sortQ=False)],
+    ...     [ip.Interval(-0.2, 0.1, sortQ=False), ip.Interval(3, 4, sortQ=False)]])
+    >>> system_rhs = ip.asinterval([ip.Interval(1, 2), ip.Interval(-1, 1)])
+    >>> split = ip.point_splitting_iteration(system, system_rhs, ip.CEIL_SPLITTING)
+    >>> split.converged, split.is_certified
+    (True, True)
+
+The mignitude permutation preprocessing of §12.7в is also exposed:
+
+    >>> swapped = ip.diagonal_permutation_certificate(
+    ...     ip.Interval(np.array([[0.5, 4.], [3., 0.2]]), np.array([[0.5, 4.], [3., 0.2]])))
+    >>> swapped.permutation, swapped.is_preprocessing_certified
+    ((1, 0), True)
+
 Local estimation of united solution sets
 ----------------------------------------
 

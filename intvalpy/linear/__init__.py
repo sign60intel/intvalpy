@@ -141,6 +141,22 @@ from .chapter10_certificates import naive_preconditioning_counterexample_certifi
 from .chapter10_certificates import nonlinear_external_certificate
 from .chapter10_certificates import ae_optimal_bound_certificate
 ####################################################################################################
+from .chapter12_certificates import FLOOR_SPLITTING, CEIL_SPLITTING, POINT_SPLITTING_STRATEGIES
+from .chapter12_certificates import SCALAR_DIVISOR_EXCLUDES_ZERO, SCALAR_ZERO_RHS_WITNESS
+from .chapter12_certificates import SCALAR_NECESSARY_CONDITION_FAILED, SCALAR_INCONCLUSIVE
+from .chapter12_certificates import ScalarFormalSolution, TriangularSubstitutionCertificate
+from .chapter12_certificates import AbsoluteRegularityCertificate, PointMatrixFormalSolution
+from .chapter12_certificates import PointSplittingCertificate, PointSplittingResult
+from .chapter12_certificates import DiagonalPermutationCertificate
+from .chapter12_certificates import standard_embedding, inverse_standard_embedding
+from .chapter12_certificates import sign_block_matrix, absolute_regularity_certificate
+from .chapter12_certificates import scalar_formal_solution, triangular_formal_solution
+from .chapter12_certificates import point_matrix_formal_solution
+from .chapter12_certificates import nearest_zero_endpoint, farthest_zero_endpoint
+from .chapter12_certificates import point_splitting_matrices, point_splitting_certificate
+from .chapter12_certificates import point_splitting_iteration
+from .chapter12_certificates import diagonal_permutation_certificate, preprocess_diagonal_system
+####################################################################################################
 from .ae_uncertainty import FOR_ALL, EXISTS, QUANTIFIERS, QUANTIFIER_SYMBOLS
 from .ae_uncertainty import quantifier_symbol
 from .ae_uncertainty import AEUncertaintyDistribution, AEDecomposition

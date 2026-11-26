@@ -524,7 +524,9 @@ def formal_existence_certificate(
         lower, upper = bounds[row, row]
         diagonal_excludes_zero &= bool(lower > 0.0 or upper < 0.0)
         margins[row] = min(abs(lower), abs(upper)) if lower * upper > 0.0 else 0.0
-        off_diagonals[row] = float(np.max(np.abs(np.delete(bounds[row], row, axis=0))))
+        off_diagonals[row] = float(
+            np.sum(np.max(np.abs(np.delete(bounds[row], row, axis=0)), axis=1))
+        )
     return FormalExistenceCertificate(
         diagonal_margins=margins,
         off_diagonal_sums=off_diagonals,
