@@ -618,9 +618,25 @@ passing ``equation=ip.SUBDIFF1_EXTERNAL``.  Then the residual is
 Finite convergence at ``τ = 1`` is recognised by a zero Kaucher residual;
 ``τ < 1`` may instead stop on the step norm.  Divergence is not hidden:
 example 12.6.2 returns ``SINGULAR_SUBGRADIENT`` with no formal-solution
-certificate.  For point matrices the narrowness condition (12.59) and the
-vertex nonsingularity check are both available, so theorem-level
-convergence is certified explicitly.
+certificate.
+
+The narrowness condition (12.59) is checked for the whole interval of
+induced matrices, not just for zero-width matrices.  ``narrowness_cone_certificate``
+takes the orthant ``K≪`` of (12.38), uses ``c = S0ᵀ s`` as a dual witness and a
+Neumann bound around ``S0⁻¹`` to prove that every cone ``S⁻¹K≪`` is strictly
+pointed.  The same witness is reported for both equations:
+
+    >>> narrow = ip.narrowness_cone_certificate(external, ip.SUBDIFF1_EXTERNAL)
+    >>> narrow.is_cone_certified, narrow.margin > 0
+    (True, True)
+    >>> applicability = ip.subdiff_applicability(
+    ...     external, external_rhs, equation=ip.SUBDIFF1_EXTERNAL)
+    >>> applicability.equation_narrowness is applicability.induced_external_narrowness
+    True
+
+When the interval is too wide the Neumann factor reaches one or the margin
+becomes nonpositive, and theorem-level convergence is honestly withheld even
+if the Newton iteration still produces a residual certificate.
 
 Local estimation of united solution sets
 ----------------------------------------

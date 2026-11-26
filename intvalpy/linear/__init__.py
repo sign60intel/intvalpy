@@ -66,12 +66,14 @@ from .subdiff_certificates import SUBDIFF1_EXTERNAL, SUBDIFF2_INTERNAL, SUBDIFF_
 from .subdiff_certificates import EXACT_CONVERGENCE, TOLERANCE_CONVERGENCE
 from .subdiff_certificates import OSCILLATING_ITERATION, SINGULAR_SUBGRADIENT, ITERATION_LIMIT
 from .subdiff_certificates import SUBDIFF_CONVERGENCE_STATUSES
-from .subdiff_certificates import RowHomogeneityCertificate, InducedNonsingularityCertificate
+from .subdiff_certificates import RowHomogeneityCertificate, NarrownessConeCertificate
+from .subdiff_certificates import InducedNonsingularityCertificate
 from .subdiff_certificates import FormalExistenceCertificate, FormalResidualCertificate
 from .subdiff_certificates import SubdiffApplicability, SubdiffNewtonResult
 from .subdiff_certificates import row_homogeneity_certificate, induced_subdiff_matrix
 from .subdiff_certificates import induced_external_matrix
 from .subdiff_certificates import induced_nonsingularity_certificate
+from .subdiff_certificates import narrowness_cone_certificate
 from .subdiff_certificates import formal_existence_certificate, subdiff_midpoint_initial
 from .subdiff_certificates import subdiff1_midpoint_initial
 from .subdiff_certificates import formal_residual_certificate, subdiff_applicability
