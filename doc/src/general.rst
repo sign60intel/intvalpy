@@ -150,6 +150,81 @@ while ``krawczyk_certificate`` uses the Jacobian midpoint over the whole box.
 For expressions built with ``interval_variables``, ``expression_residual`` and
 ``expression_jacobian`` construct the two callables automatically.
 
+Chapter 8 operator certificates
+-------------------------------
+
+Shary §§8.1–8.7 are exposed through finite, inspectable certificates. Each
+result records explicit witnesses (operator pieces, sampled roots, radius
+bounds, branch coverage, component narrowing) and a conservative ``is_certified``
+flag. The flag reports only the checks that were actually performed; it does
+not assert global convergence or a theorem-level uniqueness claim unless the
+corresponding inclusion and regularity conditions were checked.
+
+The one-dimensional Newton step accepts either a scalar residual or a
+one-component vector residual. A derivative enclosure that excludes zero
+gives an exclusion witness on an empty intersection, and ``N(X, x̃) ⊆ X`` is
+reported as ``unique_existence``:
+
+    >>> import math
+    >>> certificate = ip.newton_univariate_certificate(
+    ...     lambda point: point[0] ** 2 - 2,
+    ...     lambda box: 2 * box,
+    ...     ip.Interval(1, 2),
+    ...     sample_roots=[math.sqrt(2.0)],
+    ... )
+    >>> certificate.status, certificate.is_certified
+    ('unique_existence', True)
+    >>> certificate.samples_contained, certificate.sample_residuals_containing_zero
+    (1, 1)
+
+A derivative containing zero is processed with Kahan arithmetic and may split
+into several pieces, but finite samples never upgrade it to a certificate.
+The slope variant ``slope_univariate_newton_certificate`` builds the slope
+hull from the Jacobian enclosure and the exact endpoint divided difference.
+
+The multidimensional operators report the outer estimate, the intersection
+with the original box and sampled-root witnesses:
+
+    >>> krawczyk = ip.krawczyk_operator_certificate(
+    ...     lambda point: point[0] - 1,
+    ...     lambda box: ip.Interval(1, 1),
+    ...     ip.Interval(0, 2),
+    ... )
+    >>> krawczyk.status, krawczyk.spectral_radius_bound
+    ('unique_existence', 0.0)
+
+``newton_multivariate_certificate`` uses interval Gauss-Seidel as ``Encl`` and
+accepts a custom ``enclosure`` callable. ``hansen_sengupta_operator_certificate``
+adds componentwise narrowing counts, and ``parametric_krawczyk_certificate``
+encloses parameter-dependent roots while checking explicit ``(a, x)`` witnesses.
+
+For the global search of §8.6, a box status callable returns ``'empty'``,
+``'sure'`` or ``'unknown'``. ``natural_range_zero_status`` and
+``verified_zero_status`` build such callables; the branch-and-prune result
+reports coverage of all sampled roots and of every split:
+
+    >>> zero_status = ip.verified_zero_status(
+    ...     lambda point: point[0] - 1,
+    ...     lambda box: ip.Interval(1, 1),
+    ... )
+    >>> branches = ip.global_zero_branch_certificate(
+    ...     ip.Interval(0, 2), zero_status, 0.5, known_solutions=[(1.0,)]
+    ... )
+    >>> branches.coverage_verified, branches.is_certified
+    (True, True)
+
+``constraint_propagation_certificate`` applies componentwise Newton corrections
+to a system of interval expressions. It certifies a proven inconsistency or a
+monotone fixed box, and reports budget exhaustion explicitly:
+
+    >>> x_coordinate, y_coordinate = ip.interval_variables('x_coordinate', 'y_coordinate')
+    >>> propagated = ip.constraint_propagation_certificate(
+    ...     [x_coordinate + y_coordinate - 3, x_coordinate - y_coordinate - 1],
+    ...     ip.Interval([[0, 4], [0, 4]]),
+    ... )
+    >>> propagated.converged, propagated.inconsistent
+    (True, False)
+
 Certified global optimization
 -----------------------------
 
