@@ -108,6 +108,10 @@ from .subdivision_certificates import SubdivisionStep, SubdivisionGuarantee
 from .subdivision_certificates import enclosure_bounds, is_enclosure_subset
 from .subdivision_certificates import certified_subdivision_enclosure
 from .subdivision_certificates import certified_pss, certified_pps
+from .subdivision_certificates import ProofCarryingSubdivisionGuarantee
+from .subdivision_certificates import proof_carrying_subdivision_enclosure
+from .subdivision_certificates import proof_carrying_pss, proof_carrying_pps
+from .subdivision_certificates import SUBDIVISION_GUARANTEE_CLAIM, check_subdivision_proof
 ####################################################################################################
 from .external_estimation_certificates import MATRIX_ENDPOINT_SPLIT, RIGHT_HAND_SIDE_ENDPOINT_SPLIT
 from .external_estimation_certificates import ENDPOINT_SPLIT_KINDS

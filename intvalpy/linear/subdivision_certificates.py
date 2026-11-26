@@ -20,11 +20,16 @@ the enclosure coincides with the enumerated optimal hull within tolerance.
 """
 
 from dataclasses import dataclass
+from fractions import Fraction
 from typing import Optional, Tuple
 
 import numpy as np
 
 from ..kernel.preprocessing import asinterval
+from ..kernel.proof_carrying import CERTIFICATE_CHECKER_VERSION
+from ..kernel.proof_carrying import SUBDIVISION_GUARANTEE_CLAIM
+from ..kernel.proof_carrying import Certificate, canonical_digest
+from ..kernel.proof_carrying import check_subdivision_proof
 from ..kernel.real_intervals import ARITHMETICS, Interval
 from .Gauss import Gauss
 from .HBR import HBR
@@ -33,8 +38,10 @@ from .PPS import PPS
 from .PSS import PSS
 from .solution_set_enumeration import (
     JanssonGuarantee,
+    UNITED_SOLUTION_SET,
     enumerate_solution_cells,
     jansson_guarantee,
+    proof_carrying_enumeration,
 )
 
 
@@ -49,6 +56,12 @@ __all__ = [
     'certified_subdivision_enclosure',
     'certified_pss',
     'certified_pps',
+    'ProofCarryingSubdivisionGuarantee',
+    'proof_carrying_subdivision_enclosure',
+    'proof_carrying_pss',
+    'proof_carrying_pps',
+    'SUBDIVISION_GUARANTEE_CLAIM',
+    'check_subdivision_proof',
 ]
 
 
@@ -117,6 +130,44 @@ class SubdivisionGuarantee:
             and self.enumeration_guarantee.is_finally_guaranteed
         ):
             raise ValueError('final guarantee requires exhaustive verification')
+
+
+@dataclass(frozen=True)
+class ProofCarryingSubdivisionGuarantee(Certificate):
+    """Proof-carrying variant of the inspectable §9.8 interruption guarantee."""
+
+    claim: str = SUBDIVISION_GUARANTEE_CLAIM
+    proof: object = None
+    checker_version: str = CERTIFICATE_CHECKER_VERSION
+    inputs_hash: str = ''
+    method: str = PSS_SUBDIVISION
+    component: Optional[int] = None
+    enclosure: object = None
+    iteration_budget: int = 0
+    max_width: float = 0.0
+    history: Tuple[SubdivisionStep, ...] = ()
+    initial_enclosure: object = None
+    is_finite: bool = False
+    is_monotone: bool = False
+    is_subset_of_initial: bool = False
+    contains_witness_hull: bool = False
+    is_sequentially_guaranteed: bool = False
+    reference_hull: object = None
+    contains_reference_hull: bool = False
+    enumeration_certificate: object = None
+    is_finally_guaranteed: bool = False
+    tolerance: float = 1e-12
+    optimality_tolerance: float = 1e-6
+
+    @property
+    def is_certified(self) -> bool:
+        """True only when the independent checker accepts every guarantee flag."""
+        report = self.check()
+        return report.is_valid and report.claim_holds
+
+    def check(self) -> object:
+        """Return the report of the independent subdivision checker."""
+        return check_subdivision_proof(self)
 
 
 def enclosure_bounds(value: object) -> np.ndarray:
@@ -355,5 +406,129 @@ def certified_pps(
 ) -> SubdivisionGuarantee:
     """Certified PPS interruption with the parameter-subdivision method."""
     return certified_subdivision_enclosure(
+        matrix, right_hand_side, method=PPS_SUBDIVISION, **kwargs
+    )
+
+
+def _rational_endpoint_bounds(value: object) -> list:
+    """Serialize endpoint pairs as exact rational strings for the checker."""
+    pairs = np.asarray(_as_bounds(value), dtype=np.float64).reshape(-1, 2)
+    return [
+        [str(Fraction(float(pair[0]))), str(Fraction(float(pair[1])))]
+        for pair in pairs
+    ]
+
+
+def _jansson_certificate_document(guarantee: object) -> dict:
+    """Expose a proof-carrying Jansson guarantee as a checkable document."""
+    return {
+        'claim': guarantee.claim,
+        'proof': guarantee.proof,
+        'checker_version': guarantee.checker_version,
+        'inputs_hash': guarantee.inputs_hash,
+        'is_sequentially_guaranteed': guarantee.is_sequentially_guaranteed,
+        'is_finally_guaranteed': guarantee.is_finally_guaranteed,
+        'processed_cells': guarantee.processed_cells,
+        'total_cells': guarantee.total_cells,
+    }
+
+
+def proof_carrying_subdivision_enclosure(
+    matrix: object,
+    right_hand_side: object,
+    method: str = PSS_SUBDIVISION,
+    maxiter: int = 16,
+    tolerance: float = 1e-12,
+    nu: Optional[int] = None,
+    trace_limit: int = 24,
+    verify_final: bool = True,
+    final_dimension_limit: int = 6,
+    optimality_tolerance: float = 1e-6,
+) -> ProofCarryingSubdivisionGuarantee:
+    """Run PSS/PPS and emit a proof-carrying §9.8 interruption guarantee."""
+    method = _validate_method(method)
+    result = certified_subdivision_enclosure(
+        matrix,
+        right_hand_side,
+        method=method,
+        maxiter=maxiter,
+        tolerance=tolerance,
+        nu=nu,
+        trace_limit=trace_limit,
+        verify_final=verify_final,
+        final_dimension_limit=final_dimension_limit,
+        optimality_tolerance=optimality_tolerance,
+    )
+
+    enumeration_document = None
+    if verify_final and matrix.shape[0] <= final_dimension_limit:
+        enumeration = proof_carrying_enumeration(
+            matrix, right_hand_side, UNITED_SOLUTION_SET
+        )
+        enumeration_document = _jansson_certificate_document(enumeration.guarantee)
+
+    initial_bounds = _component_bounds(
+        enclosure_bounds(result.initial_enclosure), nu
+    )
+    inputs = {
+        'method': method,
+        'component': nu,
+        'tolerance': float(tolerance),
+        'optimality_tolerance': float(optimality_tolerance),
+        'iteration_budget': result.iteration_budget,
+        'iteration_budgets': [
+            step.iteration_budget for step in result.history
+        ],
+        'history_bounds': [
+            _rational_endpoint_bounds(step.enclosure) for step in result.history
+        ],
+        'initial_bounds': _rational_endpoint_bounds(initial_bounds),
+        'enumeration_certificate': enumeration_document,
+    }
+    certificate = ProofCarryingSubdivisionGuarantee(
+        claim=SUBDIVISION_GUARANTEE_CLAIM,
+        proof={'inputs': inputs},
+        checker_version=CERTIFICATE_CHECKER_VERSION,
+        inputs_hash=canonical_digest(inputs),
+        method=result.method,
+        component=result.component,
+        enclosure=result.enclosure,
+        iteration_budget=result.iteration_budget,
+        max_width=result.max_width,
+        history=result.history,
+        initial_enclosure=result.initial_enclosure,
+        is_finite=result.is_finite,
+        is_monotone=result.is_monotone,
+        is_subset_of_initial=result.is_subset_of_initial,
+        contains_witness_hull=result.contains_witness_hull,
+        is_sequentially_guaranteed=result.is_sequentially_guaranteed,
+        reference_hull=result.reference_hull,
+        contains_reference_hull=result.contains_reference_hull,
+        enumeration_certificate=enumeration_document,
+        is_finally_guaranteed=result.is_finally_guaranteed,
+        tolerance=float(tolerance),
+        optimality_tolerance=result.optimality_tolerance,
+    )
+    return certificate
+
+
+def proof_carrying_pss(
+    matrix: object,
+    right_hand_side: object,
+    **kwargs,
+) -> ProofCarryingSubdivisionGuarantee:
+    """Proof-carrying PSS interruption with the solution-subdivision method."""
+    return proof_carrying_subdivision_enclosure(
+        matrix, right_hand_side, method=PSS_SUBDIVISION, **kwargs
+    )
+
+
+def proof_carrying_pps(
+    matrix: object,
+    right_hand_side: object,
+    **kwargs,
+) -> ProofCarryingSubdivisionGuarantee:
+    """Proof-carrying PPS interruption with the parameter-subdivision method."""
+    return proof_carrying_subdivision_enclosure(
         matrix, right_hand_side, method=PPS_SUBDIVISION, **kwargs
     )

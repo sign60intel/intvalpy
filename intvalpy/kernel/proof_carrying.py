@@ -28,6 +28,7 @@ __all__ = [
     'OETTLI_MEMBERSHIP_CLAIM',
     'ROHN_CELL_CLAIM',
     'JANSSON_GUARANTEE_CLAIM',
+    'SUBDIVISION_GUARANTEE_CLAIM',
     'CERTIFICATE_CHECK_TOLERANCE',
     'Certificate',
     'CertificateCheck',
@@ -38,6 +39,7 @@ __all__ = [
     'check_oettli_proof',
     'check_rohn_cell_proof',
     'check_jansson_guarantee_proof',
+    'check_subdivision_proof',
 ]
 
 
@@ -47,6 +49,7 @@ EXISTENCE_UNIQUENESS_CLAIM = 'existence.krawczyk_uniqueness.v1'
 OETTLI_MEMBERSHIP_CLAIM = 'oettli.membership.v1'
 ROHN_CELL_CLAIM = 'rohn.cell_feasibility.v1'
 JANSSON_GUARANTEE_CLAIM = 'jansson.guarantee.v1'
+SUBDIVISION_GUARANTEE_CLAIM = 'subdivision.pss_pps_guarantee.v1'
 CERTIFICATE_CHECK_TOLERANCE = 1e-12
 
 _PRECONDITIONING_STRATEGIES = frozenset(
@@ -1251,4 +1254,344 @@ def check_jansson_guarantee_proof(
     )
     if not claim_holds and not errors:
         errors.append('Jansson flags do not match the checked witnesses')
+    return CertificateCheck(not errors, tuple(errors), claim_holds)
+
+
+def _rational_bounds(value: Any) -> Optional[List[Tuple[Fraction, Fraction]]]:
+    if not isinstance(value, (list, tuple)) or not value:
+        return None
+    bounds = []
+    for pair in value:
+        parsed = _rational_vector(pair, 2)
+        if parsed is None:
+            return None
+        bounds.append((parsed[0], parsed[1]))
+    return bounds
+
+
+def _rational_subset(
+    inner: Sequence[Tuple[Fraction, Fraction]],
+    outer: Sequence[Tuple[Fraction, Fraction]],
+    tolerance: Fraction,
+) -> bool:
+    if len(inner) != len(outer):
+        return False
+    return all(
+        outer[index][0] - tolerance <= inner[index][0]
+        and inner[index][1] <= outer[index][1] + tolerance
+        for index in range(len(inner))
+    )
+
+
+def _rational_equal(
+    left: Sequence[Tuple[Fraction, Fraction]],
+    right: Sequence[Tuple[Fraction, Fraction]],
+    tolerance: Fraction,
+) -> bool:
+    return _rational_subset(left, right, tolerance) and _rational_subset(
+        right, left, tolerance
+    )
+
+
+def _project_bounds(
+    constraints: Sequence[Tuple[List[Fraction], Fraction]],
+    dimension: int,
+    keep: int,
+) -> Optional[Tuple[Optional[Fraction], Optional[Fraction]]]:
+    """Project exact polyhedral constraints onto one coordinate."""
+    current = [(list(row), bound) for row, bound in constraints]
+    for variable in range(dimension):
+        if variable == keep:
+            continue
+        carried = []
+        uppers = []
+        lowers = []
+        for index, (row, _) in enumerate(current):
+            coefficient = row[variable]
+            if coefficient == 0:
+                carried.append(index)
+            elif coefficient > 0:
+                uppers.append(index)
+            else:
+                lowers.append(index)
+        following = [(list(current[index][0]), current[index][1]) for index in carried]
+        for upper_index in uppers:
+            for lower_index in lowers:
+                combined = _eliminated_row(
+                    current[upper_index], current[lower_index], variable
+                )
+                if combined is not None:
+                    following.append(combined)
+        current = following
+
+    lower = None
+    upper = None
+    for row, bound in current:
+        coefficient = row[keep]
+        if coefficient > 0:
+            candidate = bound / coefficient
+            upper = candidate if upper is None else min(upper, candidate)
+        elif coefficient < 0:
+            candidate = bound / coefficient
+            lower = candidate if lower is None else max(lower, candidate)
+        elif bound < 0:
+            return None
+    return lower, upper
+
+
+def _certified_cell_hull(
+    enumeration_document: Any,
+    dimension: int,
+    component: Optional[int],
+) -> Optional[List[Tuple[Fraction, Fraction]]]:
+    """Recompute the solution hull from checked Rohn cell witnesses."""
+    if not isinstance(enumeration_document, dict):
+        return None
+    proof = enumeration_document.get('proof')
+    if not isinstance(proof, dict) or not isinstance(proof.get('inputs'), dict):
+        return None
+    inputs = proof['inputs']
+    cell_documents = inputs.get('cell_certificates')
+    if not isinstance(cell_documents, (list, tuple)):
+        return None
+
+    hull: List[Tuple[Fraction, Fraction]] = []
+    for document in cell_documents:
+        if not isinstance(document, dict) or document.get('is_feasible') is not True:
+            continue
+        cell_proof = document.get('proof')
+        if not isinstance(cell_proof, dict):
+            return None
+        cell_inputs = cell_proof.get('inputs')
+        if not isinstance(cell_inputs, dict):
+            return None
+        center = _rational_matrix(cell_inputs.get('center_matrix'))
+        radius = _rational_matrix(cell_inputs.get('radius_matrix'))
+        rhs_center = _rational_vector(cell_inputs.get('rhs_center'))
+        rhs_radius = _rational_vector(cell_inputs.get('rhs_radius'))
+        pattern = _rational_vector(cell_inputs.get('sign_pattern'))
+        kind = cell_inputs.get('solution_set_kind')
+        if (
+            center is None
+            or radius is None
+            or rhs_center is None
+            or rhs_radius is None
+            or pattern is None
+            or len(center) != dimension
+            or len(radius) != dimension
+            or len(rhs_center) != dimension
+            or len(rhs_radius) != dimension
+            or len(pattern) != dimension
+            or any(value not in (-1, 1) for value in pattern)
+            or kind not in ('united', 'tolerance', 'controlled')
+        ):
+            return None
+        constraints = _exact_orthant_constraints(
+            center,
+            radius,
+            rhs_center,
+            rhs_radius,
+            [int(value) for value in pattern],
+            kind,
+        )
+        bounds = []
+        for coordinate in range(dimension):
+            projected = _project_bounds(constraints, dimension, coordinate)
+            if projected is None or projected[0] is None or projected[1] is None:
+                return None
+            bounds.append((projected[0], projected[1]))
+        if component is not None:
+            bounds = [bounds[component]]
+        hull.append(bounds)
+
+    if not hull:
+        return None
+    coordinates = len(hull[0])
+    if any(len(bounds) != coordinates for bounds in hull):
+        return None
+    return [
+        (
+            min(bounds[index][0] for bounds in hull),
+            max(bounds[index][1] for bounds in hull),
+        )
+        for index in range(coordinates)
+    ]
+
+
+def check_subdivision_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute PSS/PPS sequential and final claims from exact bounds."""
+    envelope = check_certificate(
+        certificate, SUBDIVISION_GUARANTEE_CLAIM, expected_inputs_hash
+    )
+    errors: List[str] = list(envelope.errors)
+    if not envelope.is_valid:
+        return CertificateCheck(False, tuple(errors), False)
+
+    proof = certificate.proof
+    if 'inputs' not in proof:
+        errors.append('proof has no inputs')
+        return CertificateCheck(False, tuple(errors), False)
+    inputs = proof['inputs']
+    method = inputs.get('method')
+    component = inputs.get('component')
+    tolerance = _finite_number(inputs.get('tolerance'))
+    optimality_tolerance = _finite_number(inputs.get('optimality_tolerance'))
+    iteration_budget = inputs.get('iteration_budget')
+    budgets = inputs.get('iteration_budgets')
+    history = inputs.get('history_bounds')
+    initial_bounds = _rational_bounds(inputs.get('initial_bounds'))
+    enumeration_document = inputs.get('enumeration_certificate')
+
+    if method not in ('PSS: solution subdivision', 'PPS: parameter subdivision'):
+        errors.append('unknown subdivision method')
+    if component is not None and (
+        not isinstance(component, int) or isinstance(component, bool) or component < 0
+    ):
+        errors.append('component index must be null or a nonnegative integer')
+    if tolerance is None or tolerance < 0.0:
+        errors.append('tolerance must be finite and nonnegative')
+    if optimality_tolerance is None or optimality_tolerance < 0.0:
+        errors.append('optimality tolerance must be finite and nonnegative')
+    if not isinstance(iteration_budget, int) or isinstance(iteration_budget, bool) or iteration_budget < 1:
+        errors.append('iteration budget must be a positive integer')
+    if not isinstance(budgets, (list, tuple)) or not budgets or any(
+        not isinstance(value, int) or isinstance(value, bool) or value < 1
+        for value in budgets
+    ):
+        errors.append('iteration budgets must be positive integers')
+    if not isinstance(history, (list, tuple)) or not history:
+        errors.append('history bounds must be nonempty')
+    if initial_bounds is None:
+        errors.append('initial bounds have the wrong shape')
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    assert tolerance is not None and optimality_tolerance is not None
+
+    history_bounds = [_rational_bounds(item) for item in history]
+    if any(item is None for item in history_bounds):
+        errors.append('history bounds have the wrong shape')
+        return CertificateCheck(False, tuple(errors), False)
+    assert all(item is not None for item in history_bounds)
+    history_bounds = [item for item in history_bounds if item is not None]
+    dimension = len(history_bounds[0])
+    if dimension == 0 or any(len(item) != dimension for item in history_bounds):
+        errors.append('history dimensions are inconsistent')
+    if initial_bounds is not None and len(initial_bounds) != dimension:
+        errors.append('initial bounds have the wrong dimension')
+    if list(budgets) != sorted(set(budgets)) or budgets[-1] != iteration_budget:
+        errors.append('iteration budgets are not a canonical increasing trace')
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    assert initial_bounds is not None
+
+    tolerance_fraction = Fraction(tolerance)
+    optimality_fraction = Fraction(optimality_tolerance)
+    is_finite = all(
+        lower <= upper for bounds in history_bounds for lower, upper in bounds
+    )
+    is_monotone = all(
+        _rational_subset(history_bounds[index], history_bounds[index - 1], tolerance_fraction)
+        for index in range(1, len(history_bounds))
+    )
+    is_subset_of_initial = _rational_subset(
+        history_bounds[-1], initial_bounds, tolerance_fraction
+    )
+
+    enumeration_view = SimpleNamespace(
+        claim=(enumeration_document or {}).get('claim', '')
+        if isinstance(enumeration_document, dict)
+        else '',
+        proof=(enumeration_document or {}).get('proof')
+        if isinstance(enumeration_document, dict)
+        else None,
+        checker_version=(enumeration_document or {}).get('checker_version', '')
+        if isinstance(enumeration_document, dict)
+        else '',
+        inputs_hash=(enumeration_document or {}).get('inputs_hash', '')
+        if isinstance(enumeration_document, dict)
+        else '',
+        is_sequentially_guaranteed=(enumeration_document or {}).get(
+            'is_sequentially_guaranteed'
+        )
+        if isinstance(enumeration_document, dict)
+        else None,
+        is_finally_guaranteed=(enumeration_document or {}).get('is_finally_guaranteed')
+        if isinstance(enumeration_document, dict)
+        else None,
+        processed_cells=(enumeration_document or {}).get('processed_cells', -1)
+        if isinstance(enumeration_document, dict)
+        else -1,
+        total_cells=(enumeration_document or {}).get('total_cells', -1)
+        if isinstance(enumeration_document, dict)
+        else -1,
+    )
+    enumeration_report = check_jansson_guarantee_proof(enumeration_view)
+    enum_inputs = (
+        enumeration_document.get('proof', {}).get('inputs')
+        if isinstance(enumeration_document, dict)
+        and isinstance(enumeration_document.get('proof'), dict)
+        else None
+    )
+    enum_dimension = enum_inputs.get('dimension') if isinstance(enum_inputs, dict) else None
+    if not isinstance(enum_dimension, int) or isinstance(enum_dimension, bool) or enum_dimension < 1:
+        enum_dimension = None
+    exact_hull = None
+    if enumeration_report.is_valid and enumeration_report.claim_holds and enum_dimension:
+        if component is not None and component >= enum_dimension:
+            errors.append('component index is outside the certified solution hull')
+        else:
+            exact_hull = _certified_cell_hull(
+                enumeration_document, enum_dimension, component
+            )
+    if exact_hull is not None and len(exact_hull) != dimension:
+        errors.append('certified hull dimension does not match the subdivision output')
+    if exact_hull is None:
+        errors.append('no machine-checked solution hull is available')
+        return CertificateCheck(False, tuple(errors), False)
+
+    contains_witness = _rational_subset(
+        exact_hull, history_bounds[-1], tolerance_fraction
+    )
+    sequential = bool(
+        is_finite and is_monotone and is_subset_of_initial and contains_witness
+    )
+    hull_matches = _rational_equal(
+        history_bounds[-1], exact_hull, optimality_fraction
+    )
+    final = bool(
+        sequential
+        and enumeration_report.is_valid
+        and enumeration_report.claim_holds
+        and hull_matches
+    )
+
+    max_width = max(
+        upper - lower for lower, upper in history_bounds[-1]
+    )
+    expected_flags = {
+        'is_finite': is_finite,
+        'is_monotone': is_monotone,
+        'is_subset_of_initial': is_subset_of_initial,
+        'contains_witness_hull': contains_witness,
+        'contains_reference_hull': hull_matches,
+        'is_sequentially_guaranteed': sequential,
+        'is_finally_guaranteed': final,
+    }
+    for flag, expected in expected_flags.items():
+        if bool(getattr(certificate, flag, None)) is not expected:
+            errors.append(f'{flag} does not match the recomputed guarantee')
+    if getattr(certificate, 'method', None) != method:
+        errors.append('method does not match the proof inputs')
+    if getattr(certificate, 'component', None) != component:
+        errors.append('component does not match the proof inputs')
+    if int(getattr(certificate, 'iteration_budget', -1)) != iteration_budget:
+        errors.append('iteration budget does not match the proof inputs')
+    claimed_width = _finite_number(getattr(certificate, 'max_width', None))
+    if claimed_width is None or abs(claimed_width - float(max_width)) > CERTIFICATE_CHECK_TOLERANCE:
+        errors.append('max_width does not match the recomputed bounds')
+
+    claim_holds = not errors
     return CertificateCheck(not errors, tuple(errors), claim_holds)

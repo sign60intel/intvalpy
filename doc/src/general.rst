@@ -1157,6 +1157,27 @@ optimal hull matches the interrupt within ``optimality_tolerance``; on systems
 where PSS has not yet converged the sequential flag stays true while the final
 flag is false. Set ``verify_final=False`` to skip enumeration entirely.
 
+The wrappers also have a proof-carrying form. ``proof_carrying_pss`` and
+``proof_carrying_pps`` return a ``ProofCarryingSubdivisionGuarantee`` whose
+``is_certified`` flag is produced by the independent ``check_subdivision_proof``
+checker. The checker serializes every interrupt, recomputes finiteness,
+monotonicity, containment in the initial estimator, and containment of a
+machine-checked solution hull. That hull is reconstructed by exact Fourier--
+Motzkin projection of the constraints of every feasible Rohn cell from the
+embedded, separately checked Jansson certificate; the floating-point LP hull is
+not trusted::
+
+    >>> proof_carrying = ip.proof_carrying_pss(matrix, rhs, maxiter=2)
+    >>> proof_carrying.is_certified
+    True
+    >>> report = proof_carrying.check()
+    >>> report.is_valid, report.claim_holds
+    (True, True)
+
+Without final enumeration there is no certified hull, so the proof-carrying
+wrapper reports ``is_certified == False`` instead of asserting a guarantee that
+it cannot check.
+
 Formal Kaucher solves
 ---------------------
 

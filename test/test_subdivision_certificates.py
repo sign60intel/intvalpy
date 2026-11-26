@@ -1,5 +1,6 @@
 """Characterization tests for certified PSS/PPS interruption (Shary §9.8)."""
 
+import copy
 import unittest
 from dataclasses import replace
 
@@ -285,6 +286,128 @@ class SubdivisionPublicApiTests(unittest.TestCase):
             ip.certified_pps,
         ):
             self.assertIsNotNone(exported)
+
+
+class ProofCarryingSubdivisionGuaranteeTests(unittest.TestCase):
+    def setUp(self):
+        self.matrix, self.rhs = shary_two_dimensional_system()
+        self.certificate = ip.proof_carrying_pss(self.matrix, self.rhs, maxiter=2)
+
+    def test_pss_guarantee_is_a_generic_certificate(self):
+        self.assertIsInstance(self.certificate, ip.Certificate)
+        self.assertEqual(
+            self.certificate.claim, ip.SUBDIVISION_GUARANTEE_CLAIM
+        )
+        self.assertEqual(
+            self.certificate.checker_version, ip.CERTIFICATE_CHECKER_VERSION
+        )
+
+    def test_exact_checker_accepts_sequential_and_final_flags(self):
+        report = self.certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertTrue(self.certificate.is_sequentially_guaranteed)
+        self.assertTrue(self.certificate.is_finally_guaranteed)
+        self.assertTrue(self.certificate.is_certified)
+
+    def test_pps_guarantee_is_proof_carrying_too(self):
+        certificate = ip.proof_carrying_pps(self.matrix, self.rhs, maxiter=2)
+        self.assertTrue(certificate.is_certified, certificate.check().errors)
+
+    def test_single_component_guarantee_is_certified(self):
+        certificate = ip.proof_carrying_pss(
+            self.matrix, self.rhs, maxiter=2, nu=0
+        )
+        self.assertTrue(certificate.is_certified, certificate.check().errors)
+
+    def test_early_three_dimensional_interrupt_is_sequentially_certified(self):
+        matrix, rhs = refining_three_dimensional_system()
+        certificate = ip.proof_carrying_pss(
+            matrix, rhs, maxiter=1, trace_limit=1
+        )
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(certificate.is_sequentially_guaranteed)
+        self.assertFalse(certificate.is_finally_guaranteed)
+        self.assertTrue(certificate.is_certified)
+
+    def test_tampered_history_bound_is_rejected(self):
+        proof = copy.deepcopy(self.certificate.proof)
+        proof['inputs']['history_bounds'][-1][0][0] = '100'
+        certificate = replace(
+            self.certificate,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('does not match', ' '.join(report.errors))
+        self.assertFalse(certificate.is_certified)
+
+    def test_tampered_enumeration_witness_is_rejected(self):
+        proof = copy.deepcopy(self.certificate.proof)
+        cells = proof['inputs']['enumeration_certificate']['proof']['inputs'][
+            'cell_certificates'
+        ]
+        cells[3]['proof']['witness']['point'][0] = '10'
+        certificate = replace(
+            self.certificate,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('solution hull', ' '.join(report.errors))
+
+    def test_changed_initial_bounds_with_stale_hash_is_rejected(self):
+        proof = copy.deepcopy(self.certificate.proof)
+        proof['inputs']['initial_bounds'][0][0] = '0'
+        certificate = replace(self.certificate, proof=proof)
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('inputs hash', ' '.join(report.errors))
+
+    def test_incompatible_checker_version_is_rejected(self):
+        certificate = replace(self.certificate, checker_version='0.0.0')
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('checker version', ' '.join(report.errors))
+
+    def test_expected_inputs_hash_is_enforced(self):
+        report = ip.check_subdivision_proof(
+            self.certificate, expected_inputs_hash='0' * 64
+        )
+        self.assertFalse(report.is_valid)
+        self.assertIn('expected inputs', ' '.join(report.errors))
+
+    def test_disabled_final_verification_is_not_certified(self):
+        certificate = ip.proof_carrying_pss(
+            self.matrix, self.rhs, maxiter=2, verify_final=False
+        )
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('solution hull', ' '.join(report.errors))
+        self.assertFalse(certificate.is_certified)
+
+    def test_noncanonical_budget_trace_is_rejected(self):
+        proof = copy.deepcopy(self.certificate.proof)
+        proof['inputs']['iteration_budgets'] = [2, 1]
+        certificate = replace(
+            self.certificate,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('canonical increasing trace', ' '.join(report.errors))
+
+    def test_method_mismatch_is_rejected(self):
+        certificate = replace(
+            self.certificate, method=ip.PPS_SUBDIVISION
+        )
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('method', ' '.join(report.errors))
 
 
 if __name__ == '__main__':
