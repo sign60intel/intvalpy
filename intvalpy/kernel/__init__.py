@@ -32,10 +32,12 @@ from .contracts import is_strict_subset
 ####################################################################################################
 from .proof_carrying import CERTIFICATE_CHECKER_VERSION, PRECONDITIONING_CLAIM
 from .proof_carrying import EXISTENCE_UNIQUENESS_CLAIM, OETTLI_MEMBERSHIP_CLAIM
+from .proof_carrying import ROHN_CELL_CLAIM, JANSSON_GUARANTEE_CLAIM
 from .proof_carrying import CERTIFICATE_CHECK_TOLERANCE
 from .proof_carrying import Certificate, CertificateCheck, canonical_digest
 from .proof_carrying import check_certificate, check_preconditioning_proof
 from .proof_carrying import check_existence_proof, check_oettli_proof
+from .proof_carrying import check_rohn_cell_proof, check_jansson_guarantee_proof
 ####################################################################################################
 from .interval_expressions import DualInterval, IntervalExpression, IntervalVariable
 from .interval_expressions import interval_variables

@@ -206,5 +206,120 @@ class ProofCarryingOettliMembership(unittest.TestCase):
             )
 
 
+class ProofCarryingRohnAndJansson(unittest.TestCase):
+    def setUp(self):
+        self.matrix = ip.asinterval([[ip.Interval(2, 3)]])
+        self.rhs = ip.asinterval([ip.Interval(1, 2)])
+        self.infeasible = ip.rohn_cell_certificate(self.matrix, self.rhs, (-1,))
+        self.feasible = ip.rohn_cell_certificate(self.matrix, self.rhs, (1,))
+
+    def test_rational_point_witness_is_certified(self):
+        self.assertTrue(self.feasible.is_feasible)
+        self.assertTrue(self.feasible.is_decided)
+        report = self.feasible.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertTrue(self.feasible.is_certified)
+
+    def test_elimination_trace_certifies_empty_cell(self):
+        self.assertFalse(self.infeasible.is_feasible)
+        self.assertTrue(self.infeasible.is_decided)
+        self.assertEqual(self.infeasible.proof['witness']['kind'], 'infeasible')
+        self.assertTrue(self.infeasible.is_certified)
+
+    def test_tampered_point_witness_is_rejected(self):
+        proof = copy.deepcopy(self.feasible.proof)
+        proof['witness']['point'][0] = '10'
+        certificate = replace(self.feasible, proof=proof)
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('point witness', ' '.join(report.errors))
+        self.assertFalse(certificate.is_certified)
+
+    def test_tampered_elimination_trace_is_rejected(self):
+        proof = copy.deepcopy(self.infeasible.proof)
+        proof['witness']['trace'][0]['operations'] = []
+        certificate = replace(self.infeasible, proof=proof)
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('contradiction', ' '.join(report.errors))
+
+    def test_changed_system_with_stale_hash_is_rejected(self):
+        proof = copy.deepcopy(self.feasible.proof)
+        proof['inputs']['radius_matrix'][0][0] = '0'
+        certificate = replace(self.feasible, proof=proof)
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('inputs hash', ' '.join(report.errors))
+
+    def test_incompatible_cell_checker_version_is_rejected(self):
+        certificate = replace(self.feasible, checker_version='0.0.0')
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('checker version', ' '.join(report.errors))
+
+    def test_expected_cell_hash_is_enforced(self):
+        report = ip.check_rohn_cell_proof(
+            self.feasible, expected_inputs_hash='0' * 64
+        )
+        self.assertFalse(report.is_valid)
+        self.assertIn('expected inputs', ' '.join(report.errors))
+
+    def test_complete_enumeration_has_finally_guaranteed_certificate(self):
+        enumeration = ip.proof_carrying_enumeration(self.matrix, self.rhs)
+        guarantee = enumeration.guarantee
+        self.assertIsInstance(guarantee, ip.Certificate)
+        self.assertEqual(guarantee.claim, ip.JANSSON_GUARANTEE_CLAIM)
+        self.assertTrue(guarantee.is_sequentially_guaranteed)
+        self.assertTrue(guarantee.is_finally_guaranteed)
+        report = guarantee.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertTrue(guarantee.is_certified)
+
+    def test_interrupted_enumeration_is_sequentially_guaranteed_only(self):
+        enumeration = ip.proof_carrying_enumeration(
+            self.matrix, self.rhs, max_cells=1
+        )
+        guarantee = enumeration.guarantee
+        self.assertTrue(guarantee.is_sequentially_guaranteed)
+        self.assertFalse(guarantee.is_finally_guaranteed)
+        self.assertTrue(guarantee.is_certified)
+
+    def test_tampered_cell_in_guarantee_is_rejected(self):
+        enumeration = ip.proof_carrying_enumeration(self.matrix, self.rhs)
+        proof = copy.deepcopy(enumeration.guarantee.proof)
+        cell = proof['inputs']['cell_certificates'][1]
+        cell['proof']['witness']['point'][0] = '10'
+        certificate = replace(
+            enumeration.guarantee,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('cell 1 has no valid witness', ' '.join(report.errors))
+        self.assertFalse(certificate.is_certified)
+
+    def test_noncanonical_sign_pattern_order_is_rejected(self):
+        enumeration = ip.proof_carrying_enumeration(self.matrix, self.rhs)
+        proof = copy.deepcopy(enumeration.guarantee.proof)
+        proof['inputs']['sign_patterns'] = [[1], [-1]]
+        certificate = replace(
+            enumeration.guarantee,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('canonical prefix', ' '.join(report.errors))
+
+    def test_ae_enumeration_is_rejected_for_cell_certificates(self):
+        with self.assertRaisesRegex(ValueError, 'unavailable'):
+            ip.rohn_cell_certificate(
+                self.matrix, self.rhs, (1,), ip.AE_SOLUTION_SET
+            )
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -17,6 +17,7 @@ from hashlib import sha256
 from itertools import product
 import json
 from math import isfinite
+from types import SimpleNamespace
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 
@@ -25,6 +26,8 @@ __all__ = [
     'PRECONDITIONING_CLAIM',
     'EXISTENCE_UNIQUENESS_CLAIM',
     'OETTLI_MEMBERSHIP_CLAIM',
+    'ROHN_CELL_CLAIM',
+    'JANSSON_GUARANTEE_CLAIM',
     'CERTIFICATE_CHECK_TOLERANCE',
     'Certificate',
     'CertificateCheck',
@@ -33,6 +36,8 @@ __all__ = [
     'check_preconditioning_proof',
     'check_existence_proof',
     'check_oettli_proof',
+    'check_rohn_cell_proof',
+    'check_jansson_guarantee_proof',
 ]
 
 
@@ -40,6 +45,8 @@ CERTIFICATE_CHECKER_VERSION = '1.0.0'
 PRECONDITIONING_CLAIM = 'preconditioning.solution_set_inclusion.v1'
 EXISTENCE_UNIQUENESS_CLAIM = 'existence.krawczyk_uniqueness.v1'
 OETTLI_MEMBERSHIP_CLAIM = 'oettli.membership.v1'
+ROHN_CELL_CLAIM = 'rohn.cell_feasibility.v1'
+JANSSON_GUARANTEE_CLAIM = 'jansson.guarantee.v1'
 CERTIFICATE_CHECK_TOLERANCE = 1e-12
 
 _PRECONDITIONING_STRATEGIES = frozenset(
@@ -491,6 +498,13 @@ def check_preconditioning_proof(
 
 
 def _fraction(value: Any) -> Optional[Fraction]:
+    if isinstance(value, Fraction):
+        return value
+    if isinstance(value, str):
+        try:
+            return Fraction(value)
+        except (ValueError, ZeroDivisionError):
+            return None
     number = _finite_number(value)
     return None if number is None else Fraction(number)
 
@@ -870,4 +884,371 @@ def check_oettli_proof(
     if bool(getattr(certificate, 'is_member', None)) != claim_holds:
         errors.append('membership flag does not match recomputation')
 
+    return CertificateCheck(not errors, tuple(errors), claim_holds)
+
+
+def _rational_vector(value: Any, length: Optional[int] = None) -> Optional[List[Fraction]]:
+    if not isinstance(value, (list, tuple)) or not value:
+        return None
+    parsed = [_fraction(item) for item in value]
+    if any(item is None for item in parsed):
+        return None
+    result = [item for item in parsed if item is not None]
+    if length is not None and len(result) != length:
+        return None
+    return result
+
+
+def _rational_matrix(
+    value: Any,
+    rows: Optional[int] = None,
+    columns: Optional[int] = None,
+) -> Optional[List[List[Fraction]]]:
+    if not isinstance(value, (list, tuple)) or not value:
+        return None
+    result = []
+    for row in value:
+        parsed = _rational_vector(row)
+        if parsed is None or len(parsed) != len(value[0]):
+            return None
+        result.append(parsed)
+    if rows is not None and len(result) != rows:
+        return None
+    if columns is not None and len(result[0]) != columns:
+        return None
+    return result
+
+
+def _exact_orthant_constraints(
+    center: Sequence[Sequence[Fraction]],
+    radius: Sequence[Sequence[Fraction]],
+    rhs_center: Sequence[Fraction],
+    rhs_radius: Sequence[Fraction],
+    sign_pattern: Sequence[int],
+    solution_set_kind: str,
+) -> List[Tuple[List[Fraction], Fraction]]:
+    """Build Rohn orthant inequalities with exact rational coefficients."""
+    dimension = len(center)
+    constraints: List[Tuple[List[Fraction], Fraction]] = []
+    for row in range(dimension):
+        if solution_set_kind == 'united':
+            upper = [
+                center[row][column] - radius[row][column] * sign_pattern[column]
+                for column in range(dimension)
+            ]
+            upper_rhs = rhs_center[row] + rhs_radius[row]
+            lower = [
+                -center[row][column] - radius[row][column] * sign_pattern[column]
+                for column in range(dimension)
+            ]
+            lower_rhs = -rhs_center[row] + rhs_radius[row]
+        elif solution_set_kind == 'tolerance':
+            upper = [
+                center[row][column] + radius[row][column] * sign_pattern[column]
+                for column in range(dimension)
+            ]
+            upper_rhs = rhs_center[row] + rhs_radius[row]
+            lower = [
+                -center[row][column] + radius[row][column] * sign_pattern[column]
+                for column in range(dimension)
+            ]
+            lower_rhs = -rhs_center[row] + rhs_radius[row]
+        else:
+            upper = [
+                center[row][column] - radius[row][column] * sign_pattern[column]
+                for column in range(dimension)
+            ]
+            upper_rhs = rhs_center[row] - rhs_radius[row]
+            lower = [
+                -center[row][column] - radius[row][column] * sign_pattern[column]
+                for column in range(dimension)
+            ]
+            lower_rhs = -rhs_center[row] - rhs_radius[row]
+        constraints.append((upper, upper_rhs))
+        constraints.append((lower, lower_rhs))
+
+    for column in range(dimension):
+        sign_row = [Fraction(0) for _ in range(dimension)]
+        sign_row[column] = -Fraction(sign_pattern[column])
+        constraints.append((sign_row, Fraction(0)))
+    return constraints
+
+
+def _eliminated_row(
+    upper: Tuple[List[Fraction], Fraction],
+    lower: Tuple[List[Fraction], Fraction],
+    variable: int,
+) -> Optional[Tuple[List[Fraction], Fraction]]:
+    upper_coefficient = upper[0][variable]
+    lower_coefficient = lower[0][variable]
+    if upper_coefficient <= 0 or lower_coefficient >= 0:
+        return None
+    coefficients = [
+        upper[0][column] / upper_coefficient
+        + lower[0][column] / (-lower_coefficient)
+        for column in range(len(upper[0]))
+    ]
+    bound = upper[1] / upper_coefficient + lower[1] / (-lower_coefficient)
+    return coefficients, bound
+
+
+def _replay_elimination_trace(
+    constraints: Sequence[Tuple[List[Fraction], Fraction]],
+    trace: Any,
+    dimension: int,
+) -> List[Tuple[List[Fraction], Fraction]]:
+    """Replay a Fourier--Motzkin trace and return the remaining inequalities."""
+    if not isinstance(trace, (list, tuple)) or len(trace) > dimension:
+        raise ValueError('elimination trace has the wrong length')
+    current = [(list(row), bound) for row, bound in constraints]
+    for step in trace:
+        if not isinstance(step, dict):
+            raise ValueError('elimination step is not a mapping')
+        variable = step.get('variable')
+        operations = step.get('operations')
+        if not isinstance(variable, int) or isinstance(variable, bool):
+            raise ValueError('elimination variable must be an integer')
+        if variable < 0 or variable >= dimension:
+            raise ValueError('elimination variable is out of range')
+        if not isinstance(operations, (list, tuple)):
+            raise ValueError('elimination operations must be a list')
+        following: List[Tuple[List[Fraction], Fraction]] = []
+        for operation in operations:
+            if not isinstance(operation, dict):
+                raise ValueError('elimination operation is not a mapping')
+            carried = operation.get('carry')
+            if carried is not None:
+                if not isinstance(carried, int) or carried < 0 or carried >= len(current):
+                    raise ValueError('carried constraint index is invalid')
+                row = current[carried]
+                if row[0][variable] != 0:
+                    raise ValueError('carried constraint does not eliminate the variable')
+                following.append((list(row[0]), row[1]))
+                continue
+            upper_index = operation.get('upper')
+            lower_index = operation.get('lower')
+            if not all(
+                isinstance(index, int) and 0 <= index < len(current)
+                for index in (upper_index, lower_index)
+            ):
+                raise ValueError('combined constraint index is invalid')
+            combined = _eliminated_row(
+                current[upper_index], current[lower_index], variable
+            )
+            if combined is None:
+                raise ValueError('combined constraints have the wrong signs')
+            following.append(combined)
+        current = following
+    return current
+
+
+def _is_contradiction(row: Tuple[List[Fraction], Fraction]) -> bool:
+    return all(coefficient == 0 for coefficient in row[0]) and row[1] < 0
+
+
+def check_rohn_cell_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Check a rational feasibility witness for one Rohn orthant cell."""
+    envelope = check_certificate(
+        certificate, ROHN_CELL_CLAIM, expected_inputs_hash
+    )
+    errors: List[str] = list(envelope.errors)
+    if not envelope.is_valid:
+        return CertificateCheck(False, tuple(errors), False)
+
+    proof = certificate.proof
+    if 'inputs' not in proof or 'witness' not in proof:
+        errors.append('proof must contain inputs and a witness')
+        return CertificateCheck(False, tuple(errors), False)
+    inputs = proof['inputs']
+    center = _rational_matrix(inputs.get('center_matrix'))
+    radius = _rational_matrix(inputs.get('radius_matrix'))
+    rhs_center = _rational_vector(inputs.get('rhs_center'))
+    rhs_radius = _rational_vector(inputs.get('rhs_radius'))
+    raw_pattern = _rational_vector(inputs.get('sign_pattern'))
+    kind = inputs.get('solution_set_kind')
+
+    if kind not in ('united', 'tolerance', 'controlled'):
+        errors.append('unknown solution set kind')
+    if center is None or not center or len(center) != len(center[0]):
+        errors.append('center matrix must be square and nonempty')
+    dimension = len(center) if center is not None else 0
+    if radius is None or center is not None and _rational_matrix(radius, dimension, dimension) is None:
+        errors.append('radius matrix must match the center matrix')
+    if rhs_center is None or center is not None and len(rhs_center) != dimension:
+        errors.append('right-hand side center has the wrong dimension')
+    if rhs_radius is None or center is not None and len(rhs_radius) != dimension:
+        errors.append('right-hand side radius has the wrong dimension')
+    if raw_pattern is None or len(raw_pattern) != dimension or any(
+        value not in (-1, 1) for value in raw_pattern
+    ):
+        errors.append('sign pattern must contain only -1 and 1')
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    assert center is not None and radius is not None
+    assert rhs_center is not None and rhs_radius is not None and raw_pattern is not None
+    assert kind in ('united', 'tolerance', 'controlled')
+
+    if any(value < 0 for row in radius for value in row):
+        errors.append('matrix radii must be nonnegative')
+    if any(value < 0 for value in rhs_radius):
+        errors.append('right-hand side radii must be nonnegative')
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+
+    sign_pattern = [int(value) for value in raw_pattern]
+    constraints = _exact_orthant_constraints(
+        center, radius, rhs_center, rhs_radius, sign_pattern, kind
+    )
+    witness = proof['witness']
+    if not isinstance(witness, dict):
+        errors.append('witness must be a mapping')
+        return CertificateCheck(False, tuple(errors), False)
+    witness_kind = witness.get('kind')
+
+    is_feasible = False
+    is_decided = False
+    if witness_kind == 'point':
+        point = _rational_vector(witness.get('point'), dimension)
+        if point is None:
+            errors.append('point witness has the wrong shape')
+        elif any(
+            sum(row[column] * point[column] for column in range(dimension)) > bound
+            for row, bound in constraints
+        ):
+            errors.append('point witness violates the orthant constraints')
+        else:
+            is_feasible = True
+            is_decided = True
+    elif witness_kind == 'infeasible':
+        try:
+            remaining = _replay_elimination_trace(
+                constraints, witness.get('trace'), dimension
+            )
+        except ValueError as error:
+            errors.append(str(error))
+        else:
+            if not any(_is_contradiction(row) for row in remaining):
+                errors.append('elimination trace has no contradiction')
+            else:
+                is_feasible = False
+                is_decided = True
+    else:
+        errors.append('unknown witness kind')
+
+    claim_holds = is_decided and bool(getattr(certificate, 'is_feasible', None)) is is_feasible
+    claim_holds = claim_holds and bool(getattr(certificate, 'is_decided', None)) is True
+    if not claim_holds and not errors:
+        errors.append('cell decision flags do not match the witness')
+    return CertificateCheck(not errors, tuple(errors), claim_holds)
+
+
+def check_jansson_guarantee_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Check that all processed Rohn cells carry machine-checkable witnesses."""
+    envelope = check_certificate(
+        certificate, JANSSON_GUARANTEE_CLAIM, expected_inputs_hash
+    )
+    errors: List[str] = list(envelope.errors)
+    if not envelope.is_valid:
+        return CertificateCheck(False, tuple(errors), False)
+
+    proof = certificate.proof
+    if 'inputs' not in proof:
+        errors.append('proof has no inputs')
+        return CertificateCheck(False, tuple(errors), False)
+    inputs = proof['inputs']
+    system_hash = inputs.get('system_hash')
+    system_inputs = inputs.get('system_inputs')
+    dimension = inputs.get('dimension')
+    total_cells = inputs.get('total_cells')
+    processed_cells = inputs.get('processed_cells')
+    is_exhaustive = inputs.get('is_exhaustive')
+    patterns = inputs.get('sign_patterns')
+    cell_documents = inputs.get('cell_certificates')
+
+    if not isinstance(system_hash, str) or len(system_hash) != 64:
+        errors.append('system hash must be a SHA-256 digest')
+    if not isinstance(system_inputs, dict):
+        errors.append('system inputs must be a mapping')
+    elif canonical_digest(system_inputs) != system_hash:
+        errors.append('system hash does not match the serialized system')
+    if not isinstance(dimension, int) or isinstance(dimension, bool) or dimension < 1:
+        errors.append('dimension must be a positive integer')
+    if not isinstance(total_cells, int) or isinstance(total_cells, bool) or total_cells < 1:
+        errors.append('total cell count must be a positive integer')
+    if not isinstance(processed_cells, int) or isinstance(processed_cells, bool) or processed_cells < 0:
+        errors.append('processed cell count must be a nonnegative integer')
+    if not isinstance(is_exhaustive, bool):
+        errors.append('exhaustiveness flag must be boolean')
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    assert isinstance(dimension, int) and isinstance(total_cells, int)
+    assert isinstance(processed_cells, int) and isinstance(is_exhaustive, bool)
+
+    if total_cells != 2 ** dimension:
+        errors.append('total cell count does not equal 2^dimension')
+    if processed_cells > total_cells:
+        errors.append('processed cell count exceeds the total')
+    if not isinstance(patterns, (list, tuple)) or len(patterns) != processed_cells:
+        errors.append('sign pattern list has the wrong length')
+        return CertificateCheck(False, tuple(errors), False)
+    canonical_patterns = list(product((-1, 1), repeat=dimension))[:processed_cells]
+    if [tuple(pattern) for pattern in patterns] != canonical_patterns:
+        errors.append('processed sign patterns are not the canonical prefix')
+    if not isinstance(cell_documents, (list, tuple)) or len(cell_documents) != processed_cells:
+        errors.append('cell certificate list has the wrong length')
+        return CertificateCheck(False, tuple(errors), False)
+
+    sequential_guarantee = True
+    for index, document in enumerate(cell_documents):
+        if not isinstance(document, dict):
+            errors.append('cell certificate is not a mapping')
+            continue
+        pattern = patterns[index]
+        claimed_pattern = document.get('sign_pattern')
+        if list(claimed_pattern or ()) != list(pattern):
+            errors.append('cell sign pattern does not match the enumeration order')
+        cell_proof = document.get('proof')
+        cell_inputs = (
+            cell_proof.get('inputs') if isinstance(cell_proof, dict) else None
+        )
+        if not isinstance(cell_inputs, dict):
+            errors.append('cell proof has no inputs')
+        else:
+            cell_system_inputs = {
+                key: value
+                for key, value in cell_inputs.items()
+                if key != 'sign_pattern'
+            }
+            if canonical_digest(cell_system_inputs) != system_hash:
+                errors.append('cell belongs to a different interval system')
+        view = SimpleNamespace(
+            claim=document.get('claim', ''),
+            proof=cell_proof,
+            checker_version=document.get('checker_version', ''),
+            inputs_hash=document.get('inputs_hash', ''),
+            is_feasible=document.get('is_feasible'),
+            is_decided=document.get('is_decided'),
+        )
+        report = check_rohn_cell_proof(view)
+        if not report.is_valid or not report.claim_holds:
+            sequential_guarantee = False
+            errors.append(f'cell {index} has no valid witness')
+
+    final_guarantee = (
+        is_exhaustive and sequential_guarantee and processed_cells == total_cells
+    )
+    claim_holds = (
+        bool(getattr(certificate, 'is_sequentially_guaranteed', None)) is sequential_guarantee
+        and bool(getattr(certificate, 'is_finally_guaranteed', None)) is final_guarantee
+        and int(getattr(certificate, 'processed_cells', -1)) == processed_cells
+        and int(getattr(certificate, 'total_cells', -1)) == total_cells
+    )
+    if not claim_holds and not errors:
+        errors.append('Jansson flags do not match the checked witnesses')
     return CertificateCheck(not errors, tuple(errors), claim_holds)

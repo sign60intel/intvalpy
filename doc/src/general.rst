@@ -1106,8 +1106,30 @@ exact rational arithmetic and decides the claim from the exact inequalities::
     (True, True)
 
 The checker supports ``united``, ``tolerance`` and ``controlled`` sets. Rohn
-cell enumeration and Jansson stop flags remain witness-based at this stage;
-they will be linked to exact cell witnesses in the next slice.
+cells are proof-carrying too. ``rohn_cell_certificate`` emits either an exact
+rational point satisfying the orthant inequalities or a Fourier--Motzkin
+elimination trace ending in a contradiction. ``check_rohn_cell_proof`` replays
+the trace with ``Fraction`` arithmetic, so neither the floating-point LP solver
+nor the enclosure it computes is trusted for the feasibility decision.
+
+``proof_carrying_enumeration`` bundles checked cell certificates with a
+``JanssonGuaranteeCertificate``. Its checker verifies that the processed sign
+patterns form the canonical prefix, that every cell belongs to the same system,
+and that the sequential and final flags follow from the checked witnesses::
+
+    >>> enumeration = ip.proof_carrying_enumeration(matrix, right_hand_side)
+    >>> guarantee = enumeration.guarantee
+    >>> guarantee.is_sequentially_guaranteed, guarantee.is_finally_guaranteed
+    (True, True)
+    >>> guarantee.is_certified
+    True
+    >>> interrupted = ip.proof_carrying_enumeration(
+    ...     matrix, right_hand_side, max_cells=1)
+    >>> interrupted.guarantee.is_finally_guaranteed
+    False
+
+The interval ``enclosure`` returned by the LP routine is kept for callers, but
+it is not part of the machine-checked proof.
 
 Certified subdivision interruption
 ----------------------------------

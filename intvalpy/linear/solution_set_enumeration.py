@@ -1,6 +1,7 @@
 """Oettli predicates, Rohn orthant enumeration and Jansson stop guarantees."""
 
 from dataclasses import dataclass, replace
+from fractions import Fraction
 from itertools import product
 from typing import List, Optional, Tuple
 
@@ -10,8 +11,11 @@ import numpy as np
 from ..kernel.preprocessing import asinterval
 from ..kernel.proof_carrying import CERTIFICATE_CHECKER_VERSION
 from ..kernel.proof_carrying import OETTLI_MEMBERSHIP_CLAIM
+from ..kernel.proof_carrying import ROHN_CELL_CLAIM, JANSSON_GUARANTEE_CLAIM
 from ..kernel.proof_carrying import Certificate, canonical_digest
 from ..kernel.proof_carrying import check_oettli_proof
+from ..kernel.proof_carrying import check_rohn_cell_proof
+from ..kernel.proof_carrying import check_jansson_guarantee_proof
 from ..kernel.real_intervals import ARITHMETICS, Interval
 from .regularity import as_interval_matrix
 
@@ -64,6 +68,72 @@ class JanssonGuarantee:
     is_finally_guaranteed: bool
     processed_cells: int
     total_cells: int
+
+
+@dataclass(frozen=True)
+class RohnCellCertificate(Certificate):
+    """Proof-carrying feasibility decision for one Rohn orthant cell.
+
+    The checker validates a rational point witness or a Fourier--Motzkin trace
+    that derives a contradiction. The interval ``enclosure`` is produced by the
+    floating-point LP routine and is carried for compatibility; it is not part
+    of the machine-checked proof.
+    """
+
+    claim: str = ROHN_CELL_CLAIM
+    proof: object = None
+    checker_version: str = CERTIFICATE_CHECKER_VERSION
+    inputs_hash: str = ''
+    sign_pattern: Tuple[int, ...] = ()
+    enclosure: object = None
+    is_feasible: bool = False
+    is_decided: bool = False
+
+    @property
+    def is_certified(self) -> bool:
+        """True only when the checker accepts the cell witness."""
+        report = self.check()
+        return report.is_valid and report.claim_holds
+
+    def check(self) -> object:
+        """Return the report of the independent cell checker."""
+        return check_rohn_cell_proof(self)
+
+
+@dataclass(frozen=True)
+class JanssonGuaranteeCertificate(Certificate):
+    """Proof-carrying distinction between safe interruption and completion."""
+
+    claim: str = JANSSON_GUARANTEE_CLAIM
+    proof: object = None
+    checker_version: str = CERTIFICATE_CHECKER_VERSION
+    inputs_hash: str = ''
+    is_sequentially_guaranteed: bool = False
+    is_finally_guaranteed: bool = False
+    processed_cells: int = 0
+    total_cells: int = 0
+    cells: Tuple[RohnCellCertificate, ...] = ()
+
+    @property
+    def is_certified(self) -> bool:
+        """True only when every processed cell has a checked witness."""
+        report = self.check()
+        return report.is_valid and report.claim_holds
+
+    def check(self) -> object:
+        """Return the report of the independent guarantee checker."""
+        return check_jansson_guarantee_proof(self)
+
+
+@dataclass(frozen=True)
+class ProofCarryingRohnEnumeration:
+    """Rohn cells with witnesses and a checked Jansson guarantee."""
+
+    cells: List[RohnCellCertificate]
+    solution_set_kind: str
+    dimension: int
+    total_orthants: int
+    guarantee: JanssonGuaranteeCertificate
 
 
 @dataclass(frozen=True)
@@ -405,4 +475,360 @@ def jansson_guarantee(enumeration_result: RohnEnumerationResult) -> JanssonGuara
         is_finally_guaranteed=final_guarantee,
         processed_cells=len(enumeration_result.cells),
         total_cells=enumeration_result.total_orthants,
+    )
+
+
+def _exact_system_data(matrix: object, right_hand_side: object):
+    """Return midpoint/radius data as exact rational numbers."""
+    center_matrix, radius_matrix, center_rhs, radius_rhs = numerical_system(
+        matrix, right_hand_side
+    )
+    center = [
+        [Fraction(float(value)) for value in row] for row in center_matrix
+    ]
+    radius = [
+        [Fraction(float(value)) for value in row] for row in radius_matrix
+    ]
+    rhs_center = [Fraction(float(value)) for value in center_rhs]
+    rhs_radius = [Fraction(float(value)) for value in radius_rhs]
+    return center, radius, rhs_center, rhs_radius
+
+
+def _enumeration_inputs(
+    matrix: object,
+    right_hand_side: object,
+    solution_set_kind: str,
+) -> dict:
+    """Serialize the exact system shared by all cell certificates."""
+    center, radius, rhs_center, rhs_radius = _exact_system_data(
+        matrix, right_hand_side
+    )
+    return {
+        'center_matrix': [[str(value) for value in row] for row in center],
+        'radius_matrix': [[str(value) for value in row] for row in radius],
+        'rhs_center': [str(value) for value in rhs_center],
+        'rhs_radius': [str(value) for value in rhs_radius],
+        'solution_set_kind': solution_set_kind,
+    }
+
+
+def _exact_orthant_constraints(
+    center: List[List[Fraction]],
+    radius: List[List[Fraction]],
+    rhs_center: List[Fraction],
+    rhs_radius: List[Fraction],
+    sign_pattern: Tuple[int, ...],
+    solution_set_kind: str,
+) -> List[Tuple[List[Fraction], Fraction]]:
+    """Build Rohn orthant inequalities over the rationals."""
+    dimension = len(center)
+    constraints: List[Tuple[List[Fraction], Fraction]] = []
+    for row in range(dimension):
+        if solution_set_kind == UNITED_SOLUTION_SET:
+            upper = [
+                center[row][column] - radius[row][column] * sign_pattern[column]
+                for column in range(dimension)
+            ]
+            upper_rhs = rhs_center[row] + rhs_radius[row]
+            lower = [
+                -center[row][column] - radius[row][column] * sign_pattern[column]
+                for column in range(dimension)
+            ]
+            lower_rhs = -rhs_center[row] + rhs_radius[row]
+        elif solution_set_kind == TOLERANCE_SOLUTION_SET:
+            upper = [
+                center[row][column] + radius[row][column] * sign_pattern[column]
+                for column in range(dimension)
+            ]
+            upper_rhs = rhs_center[row] + rhs_radius[row]
+            lower = [
+                -center[row][column] + radius[row][column] * sign_pattern[column]
+                for column in range(dimension)
+            ]
+            lower_rhs = -rhs_center[row] + rhs_radius[row]
+        else:
+            upper = [
+                center[row][column] - radius[row][column] * sign_pattern[column]
+                for column in range(dimension)
+            ]
+            upper_rhs = rhs_center[row] - rhs_radius[row]
+            lower = [
+                -center[row][column] - radius[row][column] * sign_pattern[column]
+                for column in range(dimension)
+            ]
+            lower_rhs = -rhs_center[row] - rhs_radius[row]
+        constraints.append((upper, upper_rhs))
+        constraints.append((lower, lower_rhs))
+
+    for column in range(dimension):
+        sign_row = [Fraction(0) for _ in range(dimension)]
+        sign_row[column] = -Fraction(sign_pattern[column])
+        constraints.append((sign_row, Fraction(0)))
+    return constraints
+
+
+def _combined_row(
+    upper: Tuple[List[Fraction], Fraction],
+    lower: Tuple[List[Fraction], Fraction],
+    variable: int,
+) -> Tuple[List[Fraction], Fraction]:
+    upper_coefficient = upper[0][variable]
+    lower_coefficient = lower[0][variable]
+    coefficients = [
+        upper[0][column] / upper_coefficient
+        + lower[0][column] / (-lower_coefficient)
+        for column in range(len(upper[0]))
+    ]
+    bound = upper[1] / upper_coefficient + lower[1] / (-lower_coefficient)
+    return coefficients, bound
+
+
+def _infeasibility_trace(
+    constraints: List[Tuple[List[Fraction], Fraction]],
+    dimension: int,
+) -> Optional[List[dict]]:
+    """Build a Fourier--Motzkin trace ending in a rational contradiction."""
+    current = [(list(row), bound) for row, bound in constraints]
+    trace: List[dict] = []
+    for variable in range(dimension):
+        carried = []
+        uppers = []
+        lowers = []
+        for index, (row, _) in enumerate(current):
+            coefficient = row[variable]
+            if coefficient == 0:
+                carried.append(index)
+            elif coefficient > 0:
+                uppers.append(index)
+            else:
+                lowers.append(index)
+
+        operations = [{'carry': index} for index in carried]
+        following = [(list(current[index][0]), current[index][1]) for index in carried]
+        for upper_index in uppers:
+            for lower_index in lowers:
+                operations.append(
+                    {'upper': upper_index, 'lower': lower_index}
+                )
+                following.append(
+                    _combined_row(current[upper_index], current[lower_index], variable)
+                )
+        trace.append({'variable': variable, 'operations': operations})
+        current = following
+        if any(
+            all(coefficient == 0 for coefficient in row) and bound < 0
+            for row, bound in current
+        ):
+            return trace
+    return None
+
+
+def _satisfies_constraints(
+    point: List[Fraction],
+    constraints: List[Tuple[List[Fraction], Fraction]],
+) -> bool:
+    return all(
+        sum(row[column] * point[column] for column in range(len(point))) <= bound
+        for row, bound in constraints
+    )
+
+
+def _point_witness(
+    constraints: List[Tuple[List[Fraction], Fraction]],
+    dimension: int,
+    enclosure: object,
+) -> Optional[List[Fraction]]:
+    """Find an exact rational point in a feasible orthant cell."""
+    candidates: List[List[Fraction]] = []
+    if enclosure is not None:
+        candidates.append(
+            [
+                Fraction(float((enclosure[index].a + enclosure[index].b) / 2.0))
+                for index in range(dimension)
+            ]
+        )
+
+    matrix = np.asarray(
+        [[float(value) for value in row] for row, _ in constraints], dtype=np.float64
+    )
+    right_hand_side = np.asarray(
+        [float(bound) for _, bound in constraints], dtype=np.float64
+    )
+    status, minimizer = solve_linear_objective(
+        matrix, right_hand_side, np.zeros(dimension, dtype=np.float64)
+    )
+    if status == 'optimal' and minimizer is not None:
+        candidates.append(
+            [
+                Fraction(float(value)).limit_denominator(10 ** 6)
+                for value in minimizer
+            ]
+        )
+
+    for candidate in candidates:
+        if _satisfies_constraints(candidate, constraints):
+            return candidate
+    return None
+
+
+def rohn_cell_certificate(
+    matrix: object,
+    right_hand_side: object,
+    sign_pattern: Tuple[int, ...],
+    solution_set_kind: str = UNITED_SOLUTION_SET,
+) -> RohnCellCertificate:
+    """Build a proof-carrying feasibility decision for one Rohn cell."""
+    if solution_set_kind not in OETTLI_SOLUTION_SET_KINDS:
+        raise ValueError(f'enumeration is unavailable for {solution_set_kind}')
+
+    system_inputs = _enumeration_inputs(matrix, right_hand_side, solution_set_kind)
+    center, radius, rhs_center, rhs_radius = _exact_system_data(
+        matrix, right_hand_side
+    )
+    dimension = len(center)
+    pattern = tuple(int(value) for value in sign_pattern)
+    if len(pattern) != dimension or any(value not in (-1, 1) for value in pattern):
+        raise ValueError('sign pattern must have one entry of -1 or 1 per dimension')
+
+    constraints = _exact_orthant_constraints(
+        center, radius, rhs_center, rhs_radius, pattern, solution_set_kind
+    )
+    trace = _infeasibility_trace(constraints, dimension)
+    enclosure = None
+    if trace is not None:
+        witness = {'kind': 'infeasible', 'trace': trace}
+        feasible = False
+        decided = True
+    else:
+        float_matrix = np.asarray(
+            [[float(value) for value in row] for row, _ in constraints],
+            dtype=np.float64,
+        )
+        float_rhs = np.asarray(
+            [float(bound) for _, bound in constraints], dtype=np.float64
+        )
+        enclosure, _, _ = orthant_enclosure(float_matrix, float_rhs, dimension)
+        point = _point_witness(constraints, dimension, enclosure)
+        if point is None:
+            witness = {'kind': 'unknown'}
+            feasible = False
+            decided = False
+        else:
+            witness = {'kind': 'point', 'point': [str(value) for value in point]}
+            feasible = True
+            decided = True
+
+    inputs = dict(system_inputs)
+    inputs['sign_pattern'] = list(pattern)
+    proof = {'inputs': inputs, 'witness': witness}
+    certificate = RohnCellCertificate(
+        claim=ROHN_CELL_CLAIM,
+        proof=proof,
+        checker_version=CERTIFICATE_CHECKER_VERSION,
+        inputs_hash=canonical_digest(inputs),
+        sign_pattern=pattern,
+        enclosure=enclosure,
+        is_feasible=feasible,
+        is_decided=decided,
+    )
+    report = check_rohn_cell_proof(certificate)
+    verified = report.is_valid and report.claim_holds
+    return replace(
+        certificate,
+        is_feasible=verified and feasible,
+        is_decided=verified and decided,
+    )
+
+
+def jansson_guarantee_certificate(
+    matrix: object,
+    right_hand_side: object,
+    cells: List[RohnCellCertificate],
+    solution_set_kind: str = UNITED_SOLUTION_SET,
+    is_exhaustive: Optional[bool] = None,
+) -> JanssonGuaranteeCertificate:
+    """Build a proof-carrying Jansson guarantee from checked Rohn cells."""
+    system_inputs = _enumeration_inputs(matrix, right_hand_side, solution_set_kind)
+    system_hash = canonical_digest(system_inputs)
+    dimension = len(system_inputs['center_matrix'])
+    total_cells = 2 ** dimension
+    processed_cells = len(cells)
+    exhaustive = processed_cells == total_cells if is_exhaustive is None else bool(is_exhaustive)
+    sequential = all(cell.is_decided for cell in cells)
+    final = exhaustive and sequential and processed_cells == total_cells
+
+    inputs = {
+        'system_hash': system_hash,
+        'system_inputs': system_inputs,
+        'solution_set_kind': solution_set_kind,
+        'dimension': dimension,
+        'total_cells': total_cells,
+        'processed_cells': processed_cells,
+        'is_exhaustive': exhaustive,
+        'sign_patterns': [list(cell.sign_pattern) for cell in cells],
+        'cell_certificates': [
+            {
+                'claim': cell.claim,
+                'proof': cell.proof,
+                'checker_version': cell.checker_version,
+                'inputs_hash': cell.inputs_hash,
+                'sign_pattern': list(cell.sign_pattern),
+                'is_feasible': cell.is_feasible,
+                'is_decided': cell.is_decided,
+            }
+            for cell in cells
+        ],
+    }
+    certificate = JanssonGuaranteeCertificate(
+        claim=JANSSON_GUARANTEE_CLAIM,
+        proof={'inputs': inputs},
+        checker_version=CERTIFICATE_CHECKER_VERSION,
+        inputs_hash=canonical_digest(inputs),
+        is_sequentially_guaranteed=sequential,
+        is_finally_guaranteed=final,
+        processed_cells=processed_cells,
+        total_cells=total_cells,
+        cells=tuple(cells),
+    )
+    return certificate
+
+
+def proof_carrying_enumeration(
+    matrix: object,
+    right_hand_side: object,
+    solution_set_kind: str = UNITED_SOLUTION_SET,
+    max_cells: Optional[int] = None,
+) -> ProofCarryingRohnEnumeration:
+    """Enumerate Rohn cells with rational witnesses and a checked guarantee."""
+    if solution_set_kind not in OETTLI_SOLUTION_SET_KINDS:
+        raise ValueError(f'enumeration is unavailable for {solution_set_kind}')
+
+    center, _, _, _ = _exact_system_data(matrix, right_hand_side)
+    dimension = len(center)
+    if dimension > 8:
+        raise ValueError('orthant enumeration is limited to dimension eight')
+
+    all_patterns = list(product((-1, 1), repeat=dimension))
+    processed_limit = (
+        len(all_patterns) if max_cells is None else max(0, int(max_cells))
+    )
+    cells = [
+        rohn_cell_certificate(
+            matrix, right_hand_side, pattern, solution_set_kind
+        )
+        for pattern in all_patterns[:processed_limit]
+    ]
+    guarantee = jansson_guarantee_certificate(
+        matrix,
+        right_hand_side,
+        cells,
+        solution_set_kind,
+        is_exhaustive=processed_limit == len(all_patterns),
+    )
+    return ProofCarryingRohnEnumeration(
+        cells=cells,
+        solution_set_kind=solution_set_kind,
+        dimension=dimension,
+        total_orthants=len(all_patterns),
+        guarantee=guarantee,
     )
