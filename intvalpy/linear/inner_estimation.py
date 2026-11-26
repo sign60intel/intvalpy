@@ -8,6 +8,12 @@ import numpy as np
 from ..kernel.preprocessing import asinterval
 from ..kernel.real_intervals import ARITHMETICS
 from ..kernel.utils import dist
+from .ae_uncertainty import AEUncertaintyDistribution
+from .inner_maximality import (
+    InnerMaximalityCertificate,
+    characteristic_system,
+    inner_maximality_certificate,
+)
 from .regularity import RegularityCertificate, as_interval_matrix, regularity_certificate
 
 
@@ -19,6 +25,7 @@ class InnerEstimationResult:
     regularity_certificate: RegularityCertificate
     is_proven_inner: bool
     iterations: int
+    maximality: Optional[InnerMaximalityCertificate] = None
 
 
 def as_interval_vector(values: object) -> object:
@@ -70,8 +77,9 @@ def inner_estimation(
     preconditioner: Optional[object] = None,
     tolerance: float = 1e-12,
     maxiter: int = 500,
+    distribution: Optional[AEUncertaintyDistribution] = None,
 ) -> InnerEstimationResult:
-    """Estimate an interval vector lying inside the solution set of ``A x = b``."""
+    """Estimate an interval vector inside an AE solution set of ``A x = b``."""
     interval_matrix = as_interval_matrix(matrix)
     interval_rhs = as_interval_vector(right_hand_side)
     if interval_matrix.shape[0] != interval_matrix.shape[1]:
@@ -84,14 +92,19 @@ def inner_estimation(
     )
     condition_matrix = certificate.preconditioner
 
+    characteristic, characteristic_rhs, _ = characteristic_system(
+        interval_matrix, interval_rhs, distribution
+    )
     dual_data = np.array(
-        [[component.dual for component in row] for row in interval_matrix.data],
+        [[component for component in row] for row in characteristic.data],
         dtype=object,
     )
     preconditioned_dual = asinterval(
         np.array(condition_matrix @ dual_data, dtype=object)
     )
-    preconditioned_rhs = asinterval(condition_matrix @ np.asarray(interval_rhs.mid))
+    preconditioned_rhs = asinterval(
+        condition_matrix @ np.asarray(characteristic_rhs.mid, dtype=np.float64)
+    )
     midpoint_solution = asinterval(
         np.linalg.solve(
             np.asarray(interval_matrix.mid, dtype=np.float64),
@@ -114,9 +127,18 @@ def inner_estimation(
         and np.isfinite(np.asarray(inner_box.b, dtype=np.float64)).all()
     )
 
+    maximality = inner_maximality_certificate(
+        interval_matrix,
+        interval_rhs,
+        inner_box,
+        distribution=distribution,
+        tolerance=tolerance,
+    )
+
     return InnerEstimationResult(
         inner_box=inner_box,
         regularity_certificate=certificate,
         is_proven_inner=is_proven_inner,
         iterations=iterations,
+        maximality=maximality,
     )

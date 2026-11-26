@@ -103,6 +103,12 @@ from .ae_uncertainty import quantifier_symbol
 from .ae_uncertainty import AEUncertaintyDistribution, AEDecomposition
 from .ae_uncertainty import ae_distribution_from_index_sets, ae_distribution_from_kind
 from .ae_uncertainty import split_ae_parameters
+from .inner_maximality import ColumnMaximalityCertificate, InnerMaximalityCertificate
+from .inner_maximality import characteristic_system
+from .inner_maximality import characteristic_inner_maximality_certificate
+from .inner_maximality import inner_maximality_certificate
+from .inner_parameter_correction import ParameterCorrectionCertificate
+from .inner_parameter_correction import parameter_correction_certificate
 ####################################################################################################
 from .local_estimation import SIMPLE_LOCAL_ESTIMATION, PROPAGATED_LOCAL_ESTIMATION
 from .local_estimation import LOCAL_ESTIMATION_MODES

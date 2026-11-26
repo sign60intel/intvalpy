@@ -333,6 +333,50 @@ set:
 When the regularity condition fails, ``is_proven_inner`` is ``False`` even if
 the formal iteration still produces a finite interval vector.
 
+Maximality and correction of inner estimates
+--------------------------------------------
+
+``inner_maximality_certificate`` checks the column-wise criterion of theorem
+11.4.2 for a *formal* solution of the characteristic equation ``Aᶜx = bᶜ``.
+The characteristic system is built from the AE quantifier distribution; a
+zero-free column satisfies condition (i) immediately, while columns crossing
+zero are handled by conditions (ii)--(iv):
+
+    >>> matrix = ip.asinterval([[ip.Interval(2, 3)]])
+    >>> rhs = ip.asinterval([ip.Interval(1, 2)])
+    >>> tolerance_ae = ip.ae_distribution_from_kind(
+    ...     ip.TOLERANCE_SOLUTION_SET, 1, 1)
+    >>> formal = ip.asinterval([ip.Interval(0.5, 2 / 3)])
+    >>> maximality = ip.inner_maximality_certificate(
+    ...     matrix, rhs, formal, tolerance_ae)
+    >>> maximality.is_formal_solution, maximality.is_maximal
+    (True, True)
+    >>> maximality.columns[0].satisfied_condition
+    '(i)'
+    >>> maximality.is_maximal_for_all_distributions
+    True
+
+``inner_estimation`` now accepts the same ``distribution`` argument and attaches
+the resulting certificate as ``result.maximality``. It only claims maximality
+when the returned box really is a proper formal solution.
+
+Theorem 11.5.2 is exposed by ``parameter_correction_certificate``. Universal
+parameters may be shrunk and existential parameters expanded; in the
+characteristic system this becomes ``Ãᶜ ⊆ Aᶜ`` and ``bᶜ ⊆ b̃ᶜ`` in Kaucher
+order. Assuming the original box is already a proven inner estimate, the
+certificate transfers that proof to the corrected system:
+
+    >>> original = ip.asinterval([[ip.Interval(-1, 1)]])
+    >>> original_rhs = ip.asinterval([ip.Interval(-1, 2)])
+    >>> corrected_rhs = ip.asinterval([ip.Interval(-1, 1)])
+    >>> controlled = ip.ae_distribution_from_kind(
+    ...     ip.CONTROLLED_SOLUTION_SET, 1, 1)
+    >>> correction = ip.parameter_correction_certificate(
+    ...     original, original_rhs, original, corrected_rhs,
+    ...     controlled, original_inner_is_proven=True)
+    >>> correction.parameters_correction_certified, correction.is_correction_certified
+    (True, True)
+
 Certified stationary splittings
 -------------------------------
 
