@@ -30,6 +30,11 @@ from .utils import subset, superset, proper_subset, proper_superset, contain, su
 from .contracts import InclusionMonotonicityError, check_inclusion_monotonicity
 from .contracts import is_strict_subset
 ####################################################################################################
+from .proof_carrying import CERTIFICATE_CHECKER_VERSION, PRECONDITIONING_CLAIM
+from .proof_carrying import CERTIFICATE_CHECK_TOLERANCE
+from .proof_carrying import Certificate, CertificateCheck, canonical_digest
+from .proof_carrying import check_certificate, check_preconditioning_proof
+####################################################################################################
 from .interval_expressions import DualInterval, IntervalExpression, IntervalVariable
 from .interval_expressions import interval_variables
 from .interval_expressions import natural_form, centered_form, slope_form, jacobian_enclosure

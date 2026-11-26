@@ -26,6 +26,10 @@ from typing import Optional, Tuple
 import numpy as np
 
 from ..kernel.preprocessing import asinterval
+from ..kernel.proof_carrying import CERTIFICATE_CHECKER_VERSION
+from ..kernel.proof_carrying import PRECONDITIONING_CLAIM
+from ..kernel.proof_carrying import Certificate, canonical_digest
+from ..kernel.proof_carrying import check_preconditioning_proof
 from ..kernel.real_intervals import ARITHMETICS, Interval
 from .regularity import as_interval_matrix, spectral_radius_upper_bound
 from .solution_set_enumeration import is_united_solution
@@ -37,6 +41,11 @@ __all__ = [
     'IDENTITY_PRECONDITIONING',
     'CUSTOM_PRECONDITIONING',
     'PRECONDITIONING_STRATEGIES',
+    'Certificate',
+    'PRECONDITIONING_CLAIM',
+    'CERTIFICATE_CHECKER_VERSION',
+    'canonical_digest',
+    'check_preconditioning_proof',
     'PreconditioningCertificate',
     'PreconditioningResult',
     'build_preconditioner',
@@ -61,8 +70,8 @@ MAX_WITNESS_VERTEX_SYSTEMS = 4096
 
 
 @dataclass(frozen=True)
-class PreconditioningCertificate:
-    """Declarative certificate for a preconditioned interval linear system."""
+class PreconditioningCertificate(Certificate):
+    """Proof-carrying certificate for a preconditioned interval linear system."""
 
     strategy: str
     preconditioner: np.ndarray
@@ -100,8 +109,13 @@ class PreconditioningCertificate:
 
     @property
     def is_certified(self) -> bool:
-        """Both condition (7.38) and the witness inclusion check hold."""
-        return self.is_applicable and self.is_inclusion_verified
+        """True only when the independent checker accepts a proof of the claim."""
+        report = check_preconditioning_proof(self)
+        return report.is_valid and report.claim_holds
+
+    def check(self) -> object:
+        """Return the full report of the independent proof checker."""
+        return check_preconditioning_proof(self)
 
 
 @dataclass(frozen=True)
@@ -292,6 +306,42 @@ def solution_set_witnesses(
     return len(solutions), int(failures)
 
 
+def _collatz_witness(
+    condition: np.ndarray,
+    radius_bound: float,
+) -> Tuple[np.ndarray, float]:
+    """Build a positive vector witnessing ``condition @ v <= bound * v``."""
+    dimension = condition.shape[0]
+    try:
+        eigenvalues, eigenvectors = np.linalg.eig(condition)
+        dominant = int(np.argmax(np.abs(eigenvalues)))
+        candidate = np.abs(np.real(eigenvectors[:, dominant]))
+    except np.linalg.LinAlgError:
+        candidate = np.ones(dimension)
+    vector = np.maximum(candidate, np.finfo(np.float64).tiny)
+    if not np.isfinite(vector).all() or (vector <= 0.0).any():
+        vector = np.ones(dimension)
+    ratios = (condition @ vector) / vector
+    margin = 1e-12 * max(1.0, float(radius_bound)) + 1e-15
+    proof_bound = max(float(radius_bound), float(np.max(ratios)) + margin)
+    return vector, proof_bound
+
+
+def _preconditioning_proof_inputs(
+    center: np.ndarray,
+    radius: np.ndarray,
+    rhs_center: np.ndarray,
+    rhs_radius: np.ndarray,
+) -> dict:
+    """Serialize the exact midpoint/radius data used by the checker."""
+    return {
+        'center': center.tolist(),
+        'radius': radius.tolist(),
+        'rhs_center': rhs_center.tolist(),
+        'rhs_radius': rhs_radius.tolist(),
+    }
+
+
 def precondition_system(
     matrix: object,
     right_hand_side: object,
@@ -332,9 +382,10 @@ def precondition_system(
         preconditioned_rhs_center, preconditioned_rhs_radius
     )
 
-    condition, radius_bound = condition_matrix_bound(
+    condition, spectral_bound = condition_matrix_bound(
         interval_matrix, point_preconditioner, tolerance
     )
+    collatz_vector, radius_bound = _collatz_witness(condition, spectral_bound)
     is_diagonal = bool(
         np.array_equal(point_preconditioner, np.diag(np.diag(point_preconditioner)))
     )
@@ -358,7 +409,27 @@ def precondition_system(
                 tolerance,
             )
 
+    proof_inputs = _preconditioning_proof_inputs(
+        center, radius, rhs_center, rhs_radius
+    )
+    proof = {
+        'inputs': proof_inputs,
+        'preconditioner': point_preconditioner.tolist(),
+        'condition_matrix': condition.tolist(),
+        'spectral_radius_bound': radius_bound,
+        'collatz_vector': collatz_vector.tolist(),
+        'is_diagonal': is_diagonal,
+        'witness_checks_enabled': check_witnesses,
+        'inclusion_witnesses': inclusion_witnesses,
+        'inclusion_failures': inclusion_failures,
+        'reverse_witnesses': reverse_witnesses,
+        'reverse_failures': reverse_failures,
+    }
     certificate = PreconditioningCertificate(
+        claim=PRECONDITIONING_CLAIM,
+        proof=proof,
+        checker_version=CERTIFICATE_CHECKER_VERSION,
+        inputs_hash=canonical_digest(proof_inputs),
         strategy=effective_strategy,
         preconditioner=point_preconditioner,
         condition_matrix=condition,

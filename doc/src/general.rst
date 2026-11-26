@@ -766,6 +766,25 @@ solution set is preserved:
     >>> diagonal.certificate.is_applicable, diagonal.certificate.preserves_solution_set
     (False, True)
 
+The returned certificate is proof-carrying. It is an instance of the generic
+``Certificate`` envelope with ``claim``, ``proof``, ``checker_version`` and
+``inputs_hash`` fields. ``is_certified`` is not a flag written by the solver:
+it calls the standard-library-only ``check_preconditioning_proof`` checker,
+which recomputes the transformed midpoint/radius data, checks a positive
+Collatz--Wielandt witness for the spectral bound and re-enumerates the vertex
+witnesses. A changed proof, a stale input hash, an incompatible checker version
+or a tampered witness count makes the report invalid::
+
+    >>> report = result.certificate.check()
+    >>> report.is_valid, report.claim_holds
+    (True, True)
+    >>> result.certificate.is_certified
+    True
+
+The checker reports proof validity and claim satisfaction separately: a proof
+can be valid while condition (7.38) fails, and in that case the certificate is
+not certified.
+
 Certified Hansen–Bliek–Rohn estimates
 -------------------------------------
 

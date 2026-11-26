@@ -1,5 +1,7 @@
 """Characterization tests for the certified preconditioning contracts of §7.5."""
 
+import copy
+from dataclasses import replace
 import unittest
 
 import numpy as np
@@ -339,15 +341,39 @@ class SolutionSetWitnessTests(unittest.TestCase):
 class PreconditioningCertificateTests(unittest.TestCase):
     @staticmethod
     def make_certificate(**overrides):
+        inputs = {
+            'center': [[1.0, -1.0], [0.0, 1.0]],
+            'radius': [[0.0, 0.0], [0.0, 0.0]],
+            'rhs_center': [0.0, 0.0],
+            'rhs_radius': [0.0, 0.0],
+        }
+        preconditioner = [[1.0, 1.0], [0.0, 1.0]]
+        proof = {
+            'inputs': inputs,
+            'preconditioner': preconditioner,
+            'condition_matrix': [[0.0, 0.0], [0.0, 0.0]],
+            'spectral_radius_bound': 0.5,
+            'collatz_vector': [1.0, 1.0],
+            'is_diagonal': False,
+            'witness_checks_enabled': False,
+            'inclusion_witnesses': 0,
+            'inclusion_failures': 0,
+            'reverse_witnesses': 0,
+            'reverse_failures': 0,
+        }
         fields = dict(
+            claim=ip.PRECONDITIONING_CLAIM,
+            proof=proof,
+            checker_version=ip.CERTIFICATE_CHECKER_VERSION,
+            inputs_hash=ip.canonical_digest(inputs),
             strategy=ip.INVERSE_MIDPOINT_PRECONDITIONING,
-            preconditioner=np.eye(2),
+            preconditioner=np.array(preconditioner),
             condition_matrix=np.zeros((2, 2)),
             spectral_radius_bound=0.5,
             is_applicable=True,
             is_diagonal=False,
-            witness_checks_enabled=True,
-            inclusion_witnesses=4,
+            witness_checks_enabled=False,
+            inclusion_witnesses=0,
             inclusion_failures=0,
             is_inclusion_verified=True,
             reverse_witnesses=0,
@@ -389,7 +415,7 @@ class PreconditioningCertificateTests(unittest.TestCase):
 
     def test_verified_inclusion_cannot_have_failures(self):
         with self.assertRaisesRegex(ValueError, 'cannot be verified'):
-            self.make_certificate(inclusion_failures=1)
+            self.make_certificate(inclusion_witnesses=1, inclusion_failures=1)
 
     def test_solution_set_preservation_requires_a_diagonal_map(self):
         with self.assertRaisesRegex(ValueError, 'diagonal map'):
@@ -403,6 +429,70 @@ class PreconditioningCertificateTests(unittest.TestCase):
             )
 
 
+class ProofCarryingPreconditioningTests(unittest.TestCase):
+    def setUp(self):
+        self.matrix, self.rhs = example_7_5_1()
+        self.result = ip.precondition_system(self.matrix, self.rhs)
+        self.certificate = self.result.certificate
+
+    def test_solver_result_carries_a_generic_certificate(self):
+        self.assertIsInstance(self.certificate, ip.Certificate)
+        self.assertEqual(self.certificate.claim, ip.PRECONDITIONING_CLAIM)
+        self.assertEqual(
+            self.certificate.checker_version, ip.CERTIFICATE_CHECKER_VERSION
+        )
+
+    def test_independent_checker_accepts_a_real_proof(self):
+        report = self.certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertTrue(self.certificate.is_certified)
+
+    def test_valid_proof_of_a_nonapplicable_system_is_not_certified(self):
+        certificate = ip.precondition_system(
+            self.matrix, self.rhs, ip.IDENTITY_PRECONDITIONING
+        ).certificate
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertFalse(report.claim_holds)
+        self.assertFalse(certificate.is_certified)
+
+    def test_tampered_condition_matrix_is_rejected(self):
+        proof = copy.deepcopy(self.certificate.proof)
+        proof['condition_matrix'][0][0] += 1.0
+        certificate = replace(self.certificate, proof=proof)
+        self.assertFalse(certificate.is_certified)
+        self.assertIn('condition matrix', certificate.check().errors[0])
+
+    def test_changed_inputs_with_stale_hash_are_rejected(self):
+        proof = copy.deepcopy(self.certificate.proof)
+        proof['inputs']['center'][0][0] += 1.0
+        certificate = replace(self.certificate, proof=proof)
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('inputs hash', ' '.join(report.errors))
+
+    def test_incompatible_checker_version_is_rejected(self):
+        certificate = replace(self.certificate, checker_version='0.0.0')
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('checker version', ' '.join(report.errors))
+
+    def test_tampered_witness_counts_are_rejected(self):
+        proof = copy.deepcopy(self.certificate.proof)
+        proof['inclusion_failures'] = 1
+        certificate = replace(self.certificate, proof=proof)
+        self.assertFalse(certificate.is_certified)
+        self.assertIn('inclusion_failures', ' '.join(certificate.check().errors))
+
+    def test_expected_inputs_hash_is_enforced_by_the_checker(self):
+        report = ip.check_preconditioning_proof(
+            self.certificate, expected_inputs_hash='0' * 64
+        )
+        self.assertFalse(report.is_valid)
+        self.assertIn('expected inputs', ' '.join(report.errors))
+
+
 class PublicApiTests(unittest.TestCase):
     def test_new_api_is_exported(self):
         for exported in (
@@ -411,6 +501,11 @@ class PublicApiTests(unittest.TestCase):
             ip.IDENTITY_PRECONDITIONING,
             ip.CUSTOM_PRECONDITIONING,
             ip.PRECONDITIONING_STRATEGIES,
+            ip.Certificate,
+            ip.PRECONDITIONING_CLAIM,
+            ip.CERTIFICATE_CHECKER_VERSION,
+            ip.canonical_digest,
+            ip.check_preconditioning_proof,
             ip.PreconditioningCertificate,
             ip.PreconditioningResult,
             ip.build_preconditioner,

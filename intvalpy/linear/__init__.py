@@ -42,6 +42,8 @@ from .preconditioning import PRECONDITIONING_STRATEGIES
 from .preconditioning import PreconditioningCertificate, PreconditioningResult
 from .preconditioning import build_preconditioner, precondition_system
 from .preconditioning import condition_matrix_bound, solution_set_witnesses
+from .preconditioning import Certificate, PRECONDITIONING_CLAIM, CERTIFICATE_CHECKER_VERSION
+from .preconditioning import canonical_digest, check_preconditioning_proof
 ####################################################################################################
 from .hbr_certificates import HBRParameters, HBRResult
 from .hbr_certificates import HBROptimalityCertificate, HBRRefinementResult
