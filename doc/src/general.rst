@@ -1514,6 +1514,89 @@ comparison-matrix inequalities (2.50)--(2.54) on samples.
 condition of theorem 2.9.2.  Sampled enclosures are reported as such; the
 book's NP-hardness remark for exact inverse hulls is not overridden.
 
+Chapter 5 certificates: interval linear solution sets
+-----------------------------------------------------
+
+The chapter-5 API follows the convention of chapters 1 and 2: a grid, a
+finite sample or an explicit witness is reported as such.  No sampled check is
+presented as a proof of the corresponding general theorem, and the one-sided
+implications of the source are kept explicitly one-sided.
+
+AE characterizations, §5.1
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``rachek_chi`` evaluates Rachek's relative narrowness (1.38) with range
+``[-1, 1]``; the zero interval has no narrowness and is reported as ``-inf``.
+``quantifier_membership_certificate`` checks the quantifier predicate on
+sampled adversarial systems using the interval form of theorem 5.2.2.
+``extremal_inequality_certificate`` evaluates the inequalities (5.1) and
+records whether the existential parameters are separable: only then does the
+book's inclusion become equality.
+
+Properties of solution sets, §5.3
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``beck_nickel_vertex_certificate`` enumerates all vertex systems up to order
+three and samples vertices beyond that size, reporting the flag
+``exhaustive``.  ``jansson_alternative_certificate`` witnesses one branch of
+the alternative, and ``unbounded_direction_certificate`` supplies an explicit
+null-space witness with sampled scales.  ``connected_solution_samples_certificate``
+verifies paths between supplied united-solution points, while
+``full_rank_rectangular_bound_certificate`` checks the least-squares bound for
+sampled full-rank rectangular systems.
+
+Controlled solution set, §5.4
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``is_controlled_solution`` checks ``A · x ⊇ b`` directly from endpoints.
+``lakeev_noskov_decomposition_certificate`` verifies the complementarity
+decomposition (5.31).  ``controlled_midpoint_certificate`` implements the
+O(mn) sufficient criterion of theorem 5.4.2 with Rachek narrowness: the
+condition ``-1 < max chi(a_ij) <= chi(b_i)`` is checked row by row, and the
+theorem remains only sufficient.  ``controlled_orthant_emptiness_certificate``
+implements theorem 5.4.3 and samples the excluded orthants.
+``formal_intersection_certificate`` finds points of the identity (5.36)
+through the midpoint system and endpoint equality ``A · x = b``.
+
+Recognizing functionals, §5.5
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``united_recognition_functional`` implements theorem 5.5.1 as the Oettli
+margin; ``tolerance_recognition_functional`` and
+``controlled_recognition_functional`` give the related margins, and
+``ae_recognition_functional`` evaluates (5.18) for a general AE distribution.
+``recognition_functional_certificate`` compares signs with sampled membership.
+``recognizing_functional_interior_certificate`` uses a positive margin to
+certify sampled interior points, and ``grid_inflation_certificate`` inflates
+the right-hand side by the largest grid deficit.
+
+Linked parameters, §5.6
+~~~~~~~~~~~~~~~~~~~~~~~
+
+``sample_linked_system`` samples symmetric, skew-symmetric, persymmetric and
+Toeplitz point systems; ``linked_system_certificate`` checks their solutions
+against the unrestricted united set.  ``symmetric_endpoint_rhs_certificate``
+witnesses theorem 5.6.3, and ``affine_link_certificate`` verifies an explicit
+affine parameterization on sampled parameter vectors.
+
+Axial sections, §5.7
+~~~~~~~~~~~~~~~~~~~~
+
+``solve_scalar_interval_inclusion`` solves ``p t ⊆ q`` with the inverse formula
+when zero lies outside the projection of ``p`` and with the sign-split endpoint
+inequalities otherwise.  ``coordinate_section_certificate`` substitutes a
+coordinate line into ``A · x ⊆ b``, intersects the scalar sections and verifies
+sampled points of the result in the united solution set.
+
+Preliminary external estimates, §5.8
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``neumann_solution_box_certificate`` builds the infinity-norm box of
+proposition 5.8.2, ``h_matrix_solution_box_certificate`` uses the comparison-
+matrix inverse bound (2.55), and ``beck_solution_box_certificate`` implements
+the centered estimate (5.46).  Each result reports sampled enclosure checks
+instead of claiming a general inclusion theorem.
+
 Test interval systems
 ---------------------
 To check the performance of each implemented algorithm, it is tested on well-studied test systems.
