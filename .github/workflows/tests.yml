@@ -44,4 +44,5 @@ jobs:
         run: |
           python -m unittest discover \
             -s "$GITHUB_WORKSPACE/test/unittests_ITF1788" \
+            -t "$GITHUB_WORKSPACE/test/unittests_ITF1788" \
             -p "*.py"

@@ -83,8 +83,14 @@ def baumann_centers(
             projection = 1.0 if derivative_mid >= 0.0 else -1.0
         else:
             projection = _cut_to_unit(derivative_mid / derivative_rad)
-        lower_center.append(bound_mid - projection * bound_rad)
-        upper_center.append(bound_mid + projection * bound_rad)
+        # The projected endpoints can miss the box by a rounding-sized amount;
+        # clamp them so centered_form always accepts the Baumann centers.
+        lower_center.append(
+            min(max(bound_mid - projection * bound_rad, float(bound.a)), float(bound.b))
+        )
+        upper_center.append(
+            min(max(bound_mid + projection * bound_rad, float(bound.a)), float(bound.b))
+        )
     return tuple(lower_center), tuple(upper_center)
 
 

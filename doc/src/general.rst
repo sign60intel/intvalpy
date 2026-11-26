@@ -77,6 +77,12 @@ supplied nested pairs:
 
 A violation raises ``InclusionMonotonicityError``.
 
+The regression suite generates seeded nested scalar and vector boxes,
+including degenerate and touching endpoints, and checks elementary operations,
+affine maps, binary arithmetic and expression forms on those samples. The CI
+workflow runs both the core suite and the ITF1788 conformance suite on every
+push and pull request; a contract test guards that configuration.
+
 Interval expressions and evaluation forms
 -----------------------------------------
 
@@ -1236,6 +1242,8 @@ exact range:
     Interval(['[3, 4]'])
 
 Passing ``use_slopes=True`` computes the sharper slope-based bicentric form.
+Both projected centers are clamped to the box endpoints, so a rounding-sized
+overshoot cannot make ``centered_form`` reject a Baumann center.
 
 ``univariate_taylor_form`` builds a truncated Taylor polynomial at a center and
 encloses the remainder with an interval evaluation of the highest derivative
