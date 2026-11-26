@@ -289,3 +289,10 @@ from .tolerance_box_certificates import tolerance_box_radius_certificate
 from .tolerance_box_certificates import gray_code_phi_enumeration, branch_and_bound_phi
 from .tolerance_box_certificates import phi_derivative_sign_certificate
 ####################################################################################################
+from .table6_7_certificates import INCREASING, DECREASING, UNKNOWN_MONOTONICITY
+from .table6_7_certificates import MonotonicityContractionCertificate, Table6_7StepRecord
+from .table6_7_certificates import Table6_7RefinementResult
+from .table6_7_certificates import derivative_extension_bounds
+from .table6_7_certificates import monotonicity_contraction_certificate
+from .table6_7_certificates import table6_7_refinement
+####################################################################################################

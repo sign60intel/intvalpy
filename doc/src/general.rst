@@ -1875,6 +1875,38 @@ the interval sign of the derivative test (6.45)–(6.46) against sampled finite
 differences.  Branch-and-bound is certified only when the lower and upper
 envelopes meet.
 
+Modified refinement, table 6.7
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``table6_7_refinement`` adds the four table-6.7 modifications to the table-6.6
+scheme: monotonicity contraction from (6.46), an incumbent ``phi`` from box
+midpoints, pruning of records with ``Phi(P) > phi``, and an ``epsilon`` stopping
+rule.  The result reports both a lower bound (the leading record) and an upper
+bound (the incumbent), and the sequential guarantee of §6.9 is explicit:
+
+    >>> result = ip.table6_7_refinement(
+    ...     [-1.0, -2.0], [2.0, 3.0], [0.5, -0.25], 1.0, 4.0)
+    >>> result.is_sequentially_guaranteed, result.is_certified
+    (True, True)
+    >>> round(result.lower_bound, 6), round(result.enumerated_minimum, 6)
+    (0.4375, 0.4375)
+    >>> result.stopped_by_exact_vertex
+    True
+
+A resource-limited run is still sequentially guaranteeing although it is not a
+final certificate:
+
+    >>> interrupted = ip.table6_7_refinement(
+    ...     [-1.0, -2.0], [2.0, 3.0], [0.5, -0.25], 1.0, 4.0, max_steps=0)
+    >>> interrupted.is_sequentially_guaranteed, interrupted.is_certified
+    (True, False)
+    >>> interrupted.lower_bound <= result.enumerated_minimum + 1e-10
+    True
+
+``monotonicity_contraction_certificate`` exposes the individual coordinate test:
+a nonnegative derivative interval contracts to the left endpoint, a nonpositive
+one to the right endpoint, and an undetermined sign leaves the box unchanged.
+
 Test interval systems
 ---------------------
 To check the performance of each implemented algorithm, it is tested on well-studied test systems.
