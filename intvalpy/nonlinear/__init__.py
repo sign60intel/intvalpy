@@ -23,17 +23,17 @@ from .stochastic_interval_methods import ContinuousIntervalResult
 from .stochastic_interval_methods import interval_genetic_globopt
 from .stochastic_interval_methods import IntervalGeneticResult
 from .solution_existence import MirandaResult, miranda
-from .chapter8_certificates import UnivariateNewtonCertificate, MultivariateNewtonCertificate
-from .chapter8_certificates import KrawczykOperatorCertificate, HansenSenguptaCertificate
-from .chapter8_certificates import ParametricKrawczykCertificate, BranchBox
-from .chapter8_certificates import GlobalZeroBranchResult, ConstraintPropagationResult
-from .chapter8_certificates import newton_univariate_certificate, slope_univariate_newton_certificate
-from .chapter8_certificates import newton_multivariate_certificate
-from .chapter8_certificates import krawczyk_operator_certificate
-from .chapter8_certificates import hansen_sengupta_operator_certificate
-from .chapter8_certificates import parametric_krawczyk_certificate
-from .chapter8_certificates import natural_range_zero_status, verified_zero_status
-from .chapter8_certificates import global_zero_branch_certificate
-from .chapter8_certificates import constraint_propagation_certificate
+from .nonlinear_operator_certificates import UnivariateNewtonCertificate, MultivariateNewtonCertificate
+from .nonlinear_operator_certificates import KrawczykOperatorCertificate, HansenSenguptaCertificate
+from .nonlinear_operator_certificates import ParametricKrawczykCertificate, BranchBox
+from .nonlinear_operator_certificates import GlobalZeroBranchResult, ConstraintPropagationResult
+from .nonlinear_operator_certificates import newton_univariate_certificate, slope_univariate_newton_certificate
+from .nonlinear_operator_certificates import newton_multivariate_certificate
+from .nonlinear_operator_certificates import krawczyk_operator_certificate
+from .nonlinear_operator_certificates import hansen_sengupta_operator_certificate
+from .nonlinear_operator_certificates import parametric_krawczyk_certificate
+from .nonlinear_operator_certificates import natural_range_zero_status, verified_zero_status
+from .nonlinear_operator_certificates import global_zero_branch_certificate
+from .nonlinear_operator_certificates import constraint_propagation_certificate
 ####################################################################################################
 # from .recognizing_functional import Tol, Uni

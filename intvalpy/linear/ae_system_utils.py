@@ -1,4 +1,4 @@
-"""Shared numeric helpers for the chapter-5 solution-set certificates."""
+"""Shared numeric helpers for the Shary §5 solution-set certificates."""
 
 from typing import Tuple
 
@@ -30,7 +30,7 @@ def system_endpoints(
     lower_a, upper_a = interval_endpoints(interval_matrix)
     lower_b, upper_b = interval_endpoints(interval_rhs)
     if lower_a.ndim != 2 or lower_a.shape[0] != lower_a.shape[1]:
-        raise ValueError('chapter-5 certificates require square interval matrices')
+        raise ValueError('Shary §5 certificates require square interval matrices')
     lower_b = lower_b.reshape(-1)
     upper_b = upper_b.reshape(-1)
     if lower_b.shape[0] != lower_a.shape[0]:

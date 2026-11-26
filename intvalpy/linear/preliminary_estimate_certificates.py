@@ -7,7 +7,7 @@ import numpy as np
 
 from ..kernel.preprocessing import asinterval
 from ..kernel.utils import compmat
-from .chapter5_utils import (
+from .ae_system_utils import (
     center_radius_system,
     sample_uniform_matrix,
     sample_uniform_vector,

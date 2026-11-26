@@ -12,7 +12,7 @@ from typing import Tuple
 import numpy as np
 
 from .ae_uncertainty import AEDecomposition, AEUncertaintyDistribution, split_ae_parameters
-from .chapter5_utils import (
+from .ae_system_utils import (
     center_radius_system,
     interval_endpoints,
     point_array,

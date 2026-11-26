@@ -1,4 +1,4 @@
-"""Contracts for the chapter-5 solution-set certificates of Shary.
+"""Contracts for the Shary §5 solution-set certificates of Shary.
 
 Every claim below is a finite-sample or explicit-witness certificate; the
 suite deliberately avoids asserting general theorems from sampled evidence.
@@ -9,7 +9,7 @@ import unittest
 import numpy as np
 
 import intvalpy as ip
-from intvalpy.linear.chapter5_utils import rachek_chi
+from intvalpy.linear.ae_system_utils import rachek_chi
 
 
 def book_symmetric_system():
@@ -39,7 +39,7 @@ class RachekNarrownessContracts(unittest.TestCase):
         self.assertEqual(rachek_chi(0.0, 0.0), -np.inf)
 
 
-class Chapter5AECertificates(unittest.TestCase):
+class AECertificates(unittest.TestCase):
     def test_quantifier_and_extremal_certificates_on_united_distribution(self):
         matrix, rhs = regular_two_dimensional_system()
         distribution = ip.ae_distribution_from_kind('united', 2, 2)
@@ -65,7 +65,7 @@ class Chapter5AECertificates(unittest.TestCase):
         self.assertFalse(result.is_certified)
 
 
-class Chapter5PropertyCertificates(unittest.TestCase):
+class SolutionPropertyCertificates(unittest.TestCase):
     def test_vertex_and_jansson_certificates(self):
         matrix, rhs = regular_two_dimensional_system()
         vertex = ip.beck_nickel_vertex_certificate(matrix, rhs, sample_count=4)
@@ -101,7 +101,7 @@ class Chapter5PropertyCertificates(unittest.TestCase):
         self.assertLessEqual(bound.maximum_sampled_norm, bound.solution_bound + 1e-10)
 
 
-class Chapter5ControlledCertificates(unittest.TestCase):
+class ControlledSetCertificates(unittest.TestCase):
     def test_controlled_membrane_excludes_point_outside_right_hand_side(self):
         matrix = ip.asinterval([[ip.Interval(2, 3)]])
         rhs = ip.asinterval([ip.Interval(1, 2)])
@@ -147,7 +147,7 @@ class Chapter5ControlledCertificates(unittest.TestCase):
         np.testing.assert_allclose(formal.formal_solutions[0], [1.0, 2.0])
 
 
-class Chapter5RecognitionFunctionalCertificates(unittest.TestCase):
+class RecognitionFunctionalCertificates(unittest.TestCase):
     def test_functional_signs_agree_with_membership(self):
         matrix, rhs = regular_two_dimensional_system()
         points = [[0.0, 0.0], [0.5, 0.0], [8.0, 8.0]]
@@ -184,7 +184,7 @@ class Chapter5RecognitionFunctionalCertificates(unittest.TestCase):
         self.assertGreater(inflation.inflation, 0.0)
 
 
-class Chapter5LinkedParameterCertificates(unittest.TestCase):
+class LinkedParameterCertificates(unittest.TestCase):
     def test_linked_systems_are_contained_in_unrestricted_set(self):
         matrix = ip.Interval([[[-1, 1], [-1, 1]], [[-1, 1], [-1, 1]]])
         rhs = ip.Interval([[[0, 2]], [[0, 2]]])
@@ -224,7 +224,7 @@ class Chapter5LinkedParameterCertificates(unittest.TestCase):
         self.assertLessEqual(result.maximum_system_violation, 1e-10)
 
 
-class Chapter5AxialSectionCertificates(unittest.TestCase):
+class AxialSectionCertificates(unittest.TestCase):
     def test_inverse_branch_solves_scalar_inclusion_exactly(self):
         result = ip.solve_scalar_interval_inclusion(
             ip.Interval(2, 3), ip.Interval(4, 6), sample_count=4
@@ -263,7 +263,7 @@ class Chapter5AxialSectionCertificates(unittest.TestCase):
         self.assertEqual(result.sampled_points_checked, 0)
 
 
-class Chapter5PreliminaryEstimateCertificates(unittest.TestCase):
+class PreliminaryEstimateCertificates(unittest.TestCase):
     def test_neumann_h_matrix_and_beck_boxes_enclose_samples(self):
         matrix, rhs = regular_two_dimensional_system()
         neumann = ip.neumann_solution_box_certificate(matrix, rhs, sample_count=4)
@@ -283,7 +283,7 @@ class Chapter5PreliminaryEstimateCertificates(unittest.TestCase):
         self.assertTrue(np.all(beck.delta >= 0.0))
 
 
-class Chapter5PublicExports(unittest.TestCase):
+class AESolutionPublicExports(unittest.TestCase):
     def test_all_new_certificates_are_exported(self):
         exported = (
             'quantifier_membership_certificate',

@@ -13,7 +13,7 @@ from typing import List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from .chapter5_utils import point_array
+from .ae_system_utils import point_array
 from .tolerance_set_certificates import rectangular_endpoints, row_vertices
 
 

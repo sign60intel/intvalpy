@@ -1,4 +1,4 @@
-"""Tests for finite chapter-6 tolerance-set certificates."""
+"""Tests for finite Shary §6 tolerance-set certificates."""
 
 import unittest
 

@@ -1,4 +1,4 @@
-"""Characterization tests for the chapter-8 operator certificates."""
+"""Characterization tests for the Shary §8 operator certificates."""
 
 import math
 import unittest
@@ -18,7 +18,7 @@ def scalar_derivative(value):
     return ip.Interval(1, 1)
 
 
-class Chapter8UnivariateTests(unittest.TestCase):
+class UnivariateNewtonTests(unittest.TestCase):
     def test_univariate_newton_certifies_unique_root_and_sample_witness(self):
         result = ip.newton_univariate_certificate(
             lambda point: point[0] ** 2 - 2,
@@ -80,7 +80,7 @@ class Chapter8UnivariateTests(unittest.TestCase):
             )
 
 
-class Chapter8MultivariateOperatorTests(unittest.TestCase):
+class MultivariateOperatorTests(unittest.TestCase):
     def test_newton_operator_uses_outer_estimate_and_sample_witness(self):
         residual = lambda point: asinterval([point[0], point[1]]) - asinterval([2, 3])
         jacobian = lambda point: ip.Interval(IDENTITY_MATRIX)
@@ -329,7 +329,7 @@ class ConstraintPropagationTests(unittest.TestCase):
             )
 
 
-class Chapter8ApiTests(unittest.TestCase):
+class NonlinearOperatorApiTests(unittest.TestCase):
     def test_public_dataclasses_and_functions_are_exported(self):
         for name in (
             'UnivariateNewtonCertificate',

@@ -28,7 +28,7 @@ import numpy as np
 
 from ..kernel.preprocessing import asinterval
 from ..kernel.real_intervals import ARITHMETICS, Interval
-from .chapter5_utils import system_endpoints
+from .ae_system_utils import system_endpoints
 from .Gauss import Gauss
 from .hbr_certificates import vertex_solution_hull
 from .inverse_interval_matrices import (

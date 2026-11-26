@@ -6,7 +6,7 @@ from typing import Sequence, Tuple
 
 import numpy as np
 
-from .chapter5_utils import (
+from .ae_system_utils import (
     interval_endpoints,
     point_array,
     sample_uniform_matrix,

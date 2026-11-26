@@ -272,7 +272,7 @@ class DiagonalPermutationTests(unittest.TestCase):
         self.assertEqual(certificate.min_diagonal_mignitude, 0.0)
 
 
-class Chapter12ContractTests(unittest.TestCase):
+class FormalSolverContractTests(unittest.TestCase):
     def test_public_exports_are_available(self):
         for name in (
             'standard_embedding', 'inverse_standard_embedding', 'sign_block_matrix',

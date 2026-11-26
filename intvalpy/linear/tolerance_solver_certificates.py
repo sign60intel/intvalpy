@@ -14,7 +14,7 @@ from typing import List, Optional, Sequence, Tuple
 import numpy as np
 
 from ..kernel.ralgb5 import ralgb5
-from .chapter5_utils import point_array, rachek_chi
+from .ae_system_utils import point_array, rachek_chi
 from .regularity import as_interval_matrix
 from .solution_set_enumeration import as_interval_vector
 from .tolerance_set_certificates import (

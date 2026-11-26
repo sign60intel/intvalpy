@@ -39,7 +39,7 @@ def symmetric_system():
     return matrix, rhs
 
 
-class Chapter9PublicApiTests(unittest.TestCase):
+class ExternalEstimationApiTests(unittest.TestCase):
     def test_new_symbols_are_exported(self):
         for exported in (
             ip.MATRIX_ENDPOINT_SPLIT,

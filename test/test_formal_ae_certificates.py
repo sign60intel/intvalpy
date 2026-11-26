@@ -31,7 +31,7 @@ def noncontractive_system():
     return matrix, rhs
 
 
-class Chapter10PublicApiTests(unittest.TestCase):
+class FormalAEApiTests(unittest.TestCase):
     def test_new_symbols_are_exported(self):
         for exported in (
             ip.KaucherMembershipCertificate,

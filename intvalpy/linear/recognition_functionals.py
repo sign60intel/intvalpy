@@ -6,7 +6,7 @@ from typing import Optional, Sequence, Tuple
 import numpy as np
 
 from .ae_uncertainty import AEUncertaintyDistribution, split_ae_parameters
-from .chapter5_utils import (
+from .ae_system_utils import (
     center_radius_system,
     point_array,
     system_endpoints,

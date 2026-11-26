@@ -12,7 +12,7 @@ from typing import List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from .chapter5_utils import interval_endpoints, point_array
+from .ae_system_utils import interval_endpoints, point_array
 from .regularity import as_interval_matrix
 from .solution_set_enumeration import as_interval_vector
 

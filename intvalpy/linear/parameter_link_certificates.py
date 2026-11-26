@@ -6,7 +6,7 @@ from typing import List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from .chapter5_utils import interval_endpoints, system_endpoints
+from .ae_system_utils import interval_endpoints, system_endpoints
 from .controlled_set_certificates import is_controlled_solution
 from .regularity import as_interval_matrix
 from .solution_set_enumeration import as_interval_vector, is_united_solution

@@ -98,64 +98,64 @@ from .subdivision_certificates import enclosure_bounds, is_enclosure_subset
 from .subdivision_certificates import certified_subdivision_enclosure
 from .subdivision_certificates import certified_pss, certified_pps
 ####################################################################################################
-from .chapter9_certificates import MATRIX_ENDPOINT_SPLIT, RIGHT_HAND_SIDE_ENDPOINT_SPLIT
-from .chapter9_certificates import ENDPOINT_SPLIT_KINDS
-from .chapter9_certificates import PassiveEnumerationCertificate, JanssonGraphCertificate
-from .chapter9_certificates import RohnExtremalCertificate, PssBranchCertificate
-from .chapter9_certificates import OmegaLowerBoundCertificate, SignDefiniteBoxCertificate
-from .chapter9_certificates import LocalEstimatorMonotonicityCertificate
-from .chapter9_certificates import BaseEstimatorCertificate
-from .chapter9_certificates import ParameterEndpointSplitCertificate
-from .chapter9_certificates import DerivativeSignCertificate
-from .chapter9_certificates import DerivativeWeightedSplitCertificate
-from .chapter9_certificates import RohnControlCertificate, DiscardRecordCertificate
-from .chapter9_certificates import LinkedSymmetricSplitCertificate
-from .chapter9_certificates import passive_enumeration_certificate
-from .chapter9_certificates import jansson_graph_certificate
-from .chapter9_certificates import rohn_extremal_solution_certificate
-from .chapter9_certificates import pss_branch_certificate
-from .chapter9_certificates import omega_lower_bound_certificate
-from .chapter9_certificates import sign_definite_box_certificate
-from .chapter9_certificates import local_estimator_monotonicity_certificate
-from .chapter9_certificates import base_estimator_certificate
-from .chapter9_certificates import parameter_endpoint_split_certificate
-from .chapter9_certificates import derivative_sign_certificate
-from .chapter9_certificates import derivative_weighted_split_certificate
-from .chapter9_certificates import rohn_control_certificate
-from .chapter9_certificates import discard_record_certificate
-from .chapter9_certificates import symmetric_link_split_certificate
+from .external_estimation_certificates import MATRIX_ENDPOINT_SPLIT, RIGHT_HAND_SIDE_ENDPOINT_SPLIT
+from .external_estimation_certificates import ENDPOINT_SPLIT_KINDS
+from .external_estimation_certificates import PassiveEnumerationCertificate, JanssonGraphCertificate
+from .external_estimation_certificates import RohnExtremalCertificate, PssBranchCertificate
+from .external_estimation_certificates import OmegaLowerBoundCertificate, SignDefiniteBoxCertificate
+from .external_estimation_certificates import LocalEstimatorMonotonicityCertificate
+from .external_estimation_certificates import BaseEstimatorCertificate
+from .external_estimation_certificates import ParameterEndpointSplitCertificate
+from .external_estimation_certificates import DerivativeSignCertificate
+from .external_estimation_certificates import DerivativeWeightedSplitCertificate
+from .external_estimation_certificates import RohnControlCertificate, DiscardRecordCertificate
+from .external_estimation_certificates import LinkedSymmetricSplitCertificate
+from .external_estimation_certificates import passive_enumeration_certificate
+from .external_estimation_certificates import jansson_graph_certificate
+from .external_estimation_certificates import rohn_extremal_solution_certificate
+from .external_estimation_certificates import pss_branch_certificate
+from .external_estimation_certificates import omega_lower_bound_certificate
+from .external_estimation_certificates import sign_definite_box_certificate
+from .external_estimation_certificates import local_estimator_monotonicity_certificate
+from .external_estimation_certificates import base_estimator_certificate
+from .external_estimation_certificates import parameter_endpoint_split_certificate
+from .external_estimation_certificates import derivative_sign_certificate
+from .external_estimation_certificates import derivative_weighted_split_certificate
+from .external_estimation_certificates import rohn_control_certificate
+from .external_estimation_certificates import discard_record_certificate
+from .external_estimation_certificates import symmetric_link_split_certificate
 ####################################################################################################
-from .chapter10_certificates import KaucherMembershipCertificate, FormalEnclosureCertificate
-from .chapter10_certificates import FormalHullCertificate, GeneralizedGaussSeidelCertificate
-from .chapter10_certificates import GaussSeidelBoundCertificate
-from .chapter10_certificates import PreconditioningExtensionCertificate
-from .chapter10_certificates import NaivePreconditioningCertificate
-from .chapter10_certificates import NonlinearExternalCertificate, AeOptimalBoundCertificate
-from .chapter10_certificates import kaucher_membership_certificate
-from .chapter10_certificates import formal_ae_enclosure_certificate
-from .chapter10_certificates import formal_hull_optimality_certificate
-from .chapter10_certificates import generalized_gauss_seidel_certificate
-from .chapter10_certificates import gauss_seidel_bound_certificate
-from .chapter10_certificates import preconditioning_extension_certificate
-from .chapter10_certificates import naive_preconditioning_counterexample_certificate
-from .chapter10_certificates import nonlinear_external_certificate
-from .chapter10_certificates import ae_optimal_bound_certificate
+from .formal_ae_certificates import KaucherMembershipCertificate, FormalEnclosureCertificate
+from .formal_ae_certificates import FormalHullCertificate, GeneralizedGaussSeidelCertificate
+from .formal_ae_certificates import GaussSeidelBoundCertificate
+from .formal_ae_certificates import PreconditioningExtensionCertificate
+from .formal_ae_certificates import NaivePreconditioningCertificate
+from .formal_ae_certificates import NonlinearExternalCertificate, AeOptimalBoundCertificate
+from .formal_ae_certificates import kaucher_membership_certificate
+from .formal_ae_certificates import formal_ae_enclosure_certificate
+from .formal_ae_certificates import formal_hull_optimality_certificate
+from .formal_ae_certificates import generalized_gauss_seidel_certificate
+from .formal_ae_certificates import gauss_seidel_bound_certificate
+from .formal_ae_certificates import preconditioning_extension_certificate
+from .formal_ae_certificates import naive_preconditioning_counterexample_certificate
+from .formal_ae_certificates import nonlinear_external_certificate
+from .formal_ae_certificates import ae_optimal_bound_certificate
 ####################################################################################################
-from .chapter12_certificates import FLOOR_SPLITTING, CEIL_SPLITTING, POINT_SPLITTING_STRATEGIES
-from .chapter12_certificates import SCALAR_DIVISOR_EXCLUDES_ZERO, SCALAR_ZERO_RHS_WITNESS
-from .chapter12_certificates import SCALAR_NECESSARY_CONDITION_FAILED, SCALAR_INCONCLUSIVE
-from .chapter12_certificates import ScalarFormalSolution, TriangularSubstitutionCertificate
-from .chapter12_certificates import AbsoluteRegularityCertificate, PointMatrixFormalSolution
-from .chapter12_certificates import PointSplittingCertificate, PointSplittingResult
-from .chapter12_certificates import DiagonalPermutationCertificate
-from .chapter12_certificates import standard_embedding, inverse_standard_embedding
-from .chapter12_certificates import sign_block_matrix, absolute_regularity_certificate
-from .chapter12_certificates import scalar_formal_solution, triangular_formal_solution
-from .chapter12_certificates import point_matrix_formal_solution
-from .chapter12_certificates import nearest_zero_endpoint, farthest_zero_endpoint
-from .chapter12_certificates import point_splitting_matrices, point_splitting_certificate
-from .chapter12_certificates import point_splitting_iteration
-from .chapter12_certificates import diagonal_permutation_certificate, preprocess_diagonal_system
+from .formal_solver_certificates import FLOOR_SPLITTING, CEIL_SPLITTING, POINT_SPLITTING_STRATEGIES
+from .formal_solver_certificates import SCALAR_DIVISOR_EXCLUDES_ZERO, SCALAR_ZERO_RHS_WITNESS
+from .formal_solver_certificates import SCALAR_NECESSARY_CONDITION_FAILED, SCALAR_INCONCLUSIVE
+from .formal_solver_certificates import ScalarFormalSolution, TriangularSubstitutionCertificate
+from .formal_solver_certificates import AbsoluteRegularityCertificate, PointMatrixFormalSolution
+from .formal_solver_certificates import PointSplittingCertificate, PointSplittingResult
+from .formal_solver_certificates import DiagonalPermutationCertificate
+from .formal_solver_certificates import standard_embedding, inverse_standard_embedding
+from .formal_solver_certificates import sign_block_matrix, absolute_regularity_certificate
+from .formal_solver_certificates import scalar_formal_solution, triangular_formal_solution
+from .formal_solver_certificates import point_matrix_formal_solution
+from .formal_solver_certificates import nearest_zero_endpoint, farthest_zero_endpoint
+from .formal_solver_certificates import point_splitting_matrices, point_splitting_certificate
+from .formal_solver_certificates import point_splitting_iteration
+from .formal_solver_certificates import diagonal_permutation_certificate, preprocess_diagonal_system
 ####################################################################################################
 from .ae_uncertainty import FOR_ALL, EXISTS, QUANTIFIERS, QUANTIFIER_SYMBOLS
 from .ae_uncertainty import quantifier_symbol

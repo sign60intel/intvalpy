@@ -15,7 +15,7 @@ import numpy as np
 
 from ..kernel.preprocessing import asinterval
 from ..kernel.real_intervals import Interval
-from .chapter5_utils import system_endpoints
+from .ae_system_utils import system_endpoints
 from .solution_set_enumeration import is_united_solution
 
 INFINITY = np.inf

@@ -22,7 +22,7 @@ from ..kernel.interval_arithmetics import KaucherArithmetic
 from ..kernel.preprocessing import asinterval
 from ..kernel.real_intervals import ARITHMETICS, Interval, is_proper
 from .ae_uncertainty import split_ae_parameters
-from .chapter5_utils import center_radius_system, system_endpoints
+from .ae_system_utils import center_radius_system, system_endpoints
 from .formal_kaucher import (
     as_kaucher_interval,
     inner_division,
