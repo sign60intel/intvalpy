@@ -156,6 +156,24 @@ while ``krawczyk_certificate`` uses the Jacobian midpoint over the whole box.
 For expressions built with ``interval_variables``, ``expression_residual`` and
 ``expression_jacobian`` construct the two callables automatically.
 
+Both ``krawczyk_certificate`` and ``newton_certificate`` are proof-carrying.
+Their ``ExistenceCertificate`` is a ``Certificate`` with ``claim``, ``proof``,
+``checker_version`` and ``inputs_hash``. The independent
+``check_existence_proof`` checker uses exact rational interval arithmetic to
+recompute the Krawczyk image, proves nonsingularity of the preconditioner over
+the rationals, and verifies strict inclusion in the original box. It reports
+proof validity and claim satisfaction separately::
+
+    >>> report = certificate.check()
+    >>> report.is_valid, report.claim_holds
+    (True, True)
+    >>> certificate.is_certified
+    True
+
+``hansen_sengupta_certificate`` remains witness-only: it still reports
+``has_solution`` from strict inclusion, but carries no proof term and is not
+proof-carrying yet.
+
 Chapter 8 operator certificates
 -------------------------------
 

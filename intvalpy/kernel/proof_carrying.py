@@ -12,27 +12,31 @@ re-enumerate vertex solutions. For ``v > 0`` and ``C v <= r v`` the bound
 """
 
 from dataclasses import dataclass
+from fractions import Fraction
 from hashlib import sha256
 from itertools import product
 import json
 from math import isfinite
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 
 __all__ = [
     'CERTIFICATE_CHECKER_VERSION',
     'PRECONDITIONING_CLAIM',
+    'EXISTENCE_UNIQUENESS_CLAIM',
     'CERTIFICATE_CHECK_TOLERANCE',
     'Certificate',
     'CertificateCheck',
     'canonical_digest',
     'check_certificate',
     'check_preconditioning_proof',
+    'check_existence_proof',
 ]
 
 
 CERTIFICATE_CHECKER_VERSION = '1.0.0'
 PRECONDITIONING_CLAIM = 'preconditioning.solution_set_inclusion.v1'
+EXISTENCE_UNIQUENESS_CLAIM = 'existence.krawczyk_uniqueness.v1'
 CERTIFICATE_CHECK_TOLERANCE = 1e-12
 
 _PRECONDITIONING_STRATEGIES = frozenset(
@@ -480,4 +484,255 @@ def check_preconditioning_proof(
         errors.append('solution-set preservation flag does not match witnesses')
 
     claim_holds = recomputed_applicable and recomputed_inclusion
+    return CertificateCheck(not errors, tuple(errors), claim_holds)
+
+
+def _fraction(value: Any) -> Optional[Fraction]:
+    number = _finite_number(value)
+    return None if number is None else Fraction(number)
+
+
+def _fraction_interval(value: Any) -> Optional[Tuple[Fraction, Fraction]]:
+    if not isinstance(value, (list, tuple)) or len(value) != 2:
+        return None
+    lower = _fraction(value[0])
+    upper = _fraction(value[1])
+    if lower is None or upper is None or lower > upper:
+        return None
+    return lower, upper
+
+
+def _fraction_interval_vector(value: Any) -> Optional[List[Tuple[Fraction, Fraction]]]:
+    if not isinstance(value, (list, tuple)) or not value:
+        return None
+    result = [_fraction_interval(item) for item in value]
+    if any(item is None for item in result):
+        return None
+    return list(result)
+
+
+def _fraction_interval_matrix(value: Any) -> Optional[List[List[Tuple[Fraction, Fraction]]]]:
+    if not isinstance(value, (list, tuple)) or not value:
+        return None
+    width = len(value[0]) if isinstance(value[0], (list, tuple)) else 0
+    if width == 0:
+        return None
+    result = []
+    for row in value:
+        if not isinstance(row, (list, tuple)) or len(row) != width:
+            return None
+        parsed_row = [_fraction_interval(item) for item in row]
+        if any(item is None for item in parsed_row):
+            return None
+        result.append(list(parsed_row))
+    return result
+
+
+def _fraction_point_matrix(value: Any) -> Optional[List[List[Fraction]]]:
+    parsed = _matrix(value)
+    if parsed is None:
+        return None
+    return [[Fraction(item) for item in row] for row in parsed]
+
+
+def _nonsingular(matrix: Sequence[Sequence[Fraction]]) -> bool:
+    """Decide nonsingularity exactly over the rationals."""
+    dimension = len(matrix)
+    rows = [list(row) for row in matrix]
+    for column in range(dimension):
+        pivot_row = next(
+            (row for row in range(column, dimension) if rows[row][column] != 0),
+            None,
+        )
+        if pivot_row is None:
+            return False
+        rows[column], rows[pivot_row] = rows[pivot_row], rows[column]
+        pivot = rows[column][column]
+        for row in range(column + 1, dimension):
+            factor = rows[row][column] / pivot
+            if factor == 0:
+                continue
+            for index in range(column, dimension):
+                rows[row][index] -= factor * rows[column][index]
+    return True
+
+
+def _interval_add(
+    left: Tuple[Fraction, Fraction],
+    right: Tuple[Fraction, Fraction],
+) -> Tuple[Fraction, Fraction]:
+    return left[0] + right[0], left[1] + right[1]
+
+
+def _interval_sub(
+    left: Tuple[Fraction, Fraction],
+    right: Tuple[Fraction, Fraction],
+) -> Tuple[Fraction, Fraction]:
+    return left[0] - right[1], left[1] - right[0]
+
+
+def _interval_mul(
+    left: Tuple[Fraction, Fraction],
+    right: Tuple[Fraction, Fraction],
+) -> Tuple[Fraction, Fraction]:
+    products = (
+        left[0] * right[0],
+        left[0] * right[1],
+        left[1] * right[0],
+        left[1] * right[1],
+    )
+    return min(products), max(products)
+
+
+def _interval_scale(
+    scalar: Fraction,
+    interval: Tuple[Fraction, Fraction],
+) -> Tuple[Fraction, Fraction]:
+    if scalar >= 0:
+        return scalar * interval[0], scalar * interval[1]
+    return scalar * interval[1], scalar * interval[0]
+
+
+def _interval_sum(
+    intervals: Sequence[Tuple[Fraction, Fraction]],
+) -> Tuple[Fraction, Fraction]:
+    result = (Fraction(0), Fraction(0))
+    for interval in intervals:
+        result = _interval_add(result, interval)
+    return result
+
+
+def _interval_contains(
+    outer: Tuple[Fraction, Fraction],
+    inner: Tuple[Fraction, Fraction],
+) -> bool:
+    return outer[0] <= inner[0] and inner[1] <= outer[1]
+
+
+def _interval_strictly_inside(
+    inner: Tuple[Fraction, Fraction],
+    outer: Tuple[Fraction, Fraction],
+) -> bool:
+    return outer[0] < inner[0] and inner[1] < outer[1]
+
+
+def check_existence_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Krawczyk image with exact rational interval arithmetic."""
+    envelope = check_certificate(
+        certificate, EXISTENCE_UNIQUENESS_CLAIM, expected_inputs_hash
+    )
+    errors: List[str] = list(envelope.errors)
+    if not envelope.is_valid:
+        return CertificateCheck(False, tuple(errors), False)
+
+    proof = certificate.proof
+    required = ('inputs', 'operator_enclosure')
+    for key in required:
+        if key not in proof:
+            errors.append(f'proof is missing {key}')
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+
+    inputs = proof['inputs']
+    box = _fraction_interval_vector(inputs.get('box'))
+    jacobian_box = _fraction_interval_matrix(inputs.get('jacobian_box'))
+    residual_center = _fraction_interval_vector(inputs.get('residual_center'))
+    center_values = _vector(inputs.get('center'))
+    preconditioner = _fraction_point_matrix(inputs.get('preconditioner'))
+    operator = _fraction_interval_vector(proof['operator_enclosure'])
+
+    if box is None or not box:
+        errors.append('proof box must be a nonempty interval vector')
+    if center_values is None or box is not None and len(center_values) != len(box):
+        errors.append('proof center has the wrong dimension')
+    if residual_center is None or box is not None and len(residual_center) != len(box):
+        errors.append('residual center has the wrong dimension')
+    if operator is None or box is not None and len(operator) != len(box):
+        errors.append('operator enclosure has the wrong dimension')
+    if preconditioner is None or box is not None and (
+        len(preconditioner) != len(box)
+        or any(len(row) != len(box) for row in preconditioner)
+    ):
+        errors.append('preconditioner has the wrong shape')
+    if jacobian_box is None or box is not None and (
+        len(jacobian_box) != len(box)
+        or any(len(row) != len(box) for row in jacobian_box)
+    ):
+        errors.append('Jacobian enclosure has the wrong shape')
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    assert box is not None and center_values is not None
+    assert residual_center is not None and operator is not None
+    assert preconditioner is not None and jacobian_box is not None
+
+    centers = [_fraction(value) for value in center_values]
+    if any(value is None for value in centers):
+        errors.append('proof center must contain finite numbers')
+        return CertificateCheck(False, tuple(errors), False)
+    assert all(value is not None for value in centers)
+    center_points = [Fraction(value) for value in centers if value is not None]
+
+    for index, point in enumerate(center_points):
+        if not _interval_contains(box[index], (point, point)):
+            errors.append('proof center lies outside the box')
+            break
+    if not _nonsingular(preconditioner):
+        errors.append('preconditioner is singular')
+
+    dimension = len(box)
+    width_matrix = []
+    for row in range(dimension):
+        width_row = []
+        for column in range(dimension):
+            products = []
+            for index in range(dimension):
+                scalar = -preconditioner[row][index]
+                products.append(_interval_scale(scalar, jacobian_box[index][column]))
+            identity = (Fraction(1), Fraction(1)) if row == column else (Fraction(0), Fraction(0))
+            width_row.append(_interval_add(identity, _interval_sum(products)))
+        width_matrix.append(width_row)
+
+    box_offsets = [
+        _interval_sub(box[index], (center_points[index], center_points[index]))
+        for index in range(dimension)
+    ]
+    preconditioned_residual = []
+    for row in range(dimension):
+        terms = [
+            _interval_scale(preconditioner[row][column], residual_center[column])
+            for column in range(dimension)
+        ]
+        preconditioned_residual.append(_interval_sum(terms))
+
+    recomputed_operator = []
+    for row in range(dimension):
+        correction_terms = [
+            _interval_mul(width_matrix[row][column], box_offsets[column])
+            for column in range(dimension)
+        ]
+        value = _interval_add(
+            (center_points[row], center_points[row]),
+            _interval_sub(
+                (Fraction(0), Fraction(0)), preconditioned_residual[row]
+            ),
+        )
+        recomputed_operator.append(_interval_add(value, _interval_sum(correction_terms)))
+
+    for index in range(dimension):
+        if not _interval_contains(operator[index], recomputed_operator[index]):
+            errors.append('operator enclosure does not contain the recomputed Krawczyk image')
+            break
+
+    claim_holds = all(
+        _interval_strictly_inside(operator[index], box[index])
+        for index in range(dimension)
+    ) and _nonsingular(preconditioner)
+    if bool(getattr(certificate, 'has_solution', None)) != claim_holds:
+        errors.append('has_solution flag does not match the checked claim')
+    if bool(getattr(certificate, 'is_unique', None)) != claim_holds:
+        errors.append('is_unique flag does not match the checked claim')
+
     return CertificateCheck(not errors, tuple(errors), claim_holds)

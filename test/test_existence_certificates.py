@@ -1,5 +1,7 @@
 """Tests for strict inclusion and verified existence certificates."""
 
+import copy
+from dataclasses import replace
 import unittest
 
 import intvalpy as ip
@@ -87,6 +89,93 @@ class VerifiedExistenceCertificates(unittest.TestCase):
             ip.krawczyk_certificate(
                 self.scalar_residual, singular_jacobian, (ip.Interval(1, 2),)
             )
+
+
+class ProofCarryingExistenceTests(unittest.TestCase):
+    @staticmethod
+    def residual(bounds):
+        return bounds[0] ** 2 - 2
+
+    @staticmethod
+    def jacobian(bounds):
+        return 2 * bounds[0]
+
+    def setUp(self):
+        self.box = (ip.Interval(1, 2),)
+        self.certificate = ip.krawczyk_certificate(
+            self.residual, self.jacobian, self.box
+        )
+
+    def test_krawczyk_certificate_is_a_generic_certificate(self):
+        self.assertIsInstance(self.certificate, ip.Certificate)
+        self.assertEqual(self.certificate.claim, ip.EXISTENCE_UNIQUENESS_CLAIM)
+        self.assertEqual(
+            self.certificate.checker_version, ip.CERTIFICATE_CHECKER_VERSION
+        )
+
+    def test_exact_checker_accepts_the_krawczyk_proof(self):
+        report = self.certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertTrue(self.certificate.is_certified)
+
+    def test_newton_certificate_is_proof_carrying_too(self):
+        certificate = ip.newton_certificate(
+            self.residual, self.jacobian, self.box
+        )
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertTrue(certificate.is_certified)
+
+    def test_valid_proof_for_a_far_box_does_not_claim_existence(self):
+        certificate = ip.krawczyk_certificate(
+            self.residual, self.jacobian, (ip.Interval(10, 11),)
+        )
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertFalse(report.claim_holds)
+        self.assertFalse(certificate.has_solution)
+        self.assertFalse(certificate.is_unique)
+        self.assertFalse(certificate.is_certified)
+
+    def test_tampered_operator_enclosure_is_rejected(self):
+        proof = copy.deepcopy(self.certificate.proof)
+        proof['operator_enclosure'][0][0] += 0.1
+        certificate = replace(self.certificate, proof=proof)
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('operator enclosure', ' '.join(report.errors))
+        self.assertFalse(certificate.is_certified)
+
+    def test_changed_jacobian_with_stale_hash_is_rejected(self):
+        proof = copy.deepcopy(self.certificate.proof)
+        proof['inputs']['jacobian_box'][0][0][0] += 1.0
+        certificate = replace(self.certificate, proof=proof)
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('inputs hash', ' '.join(report.errors))
+
+    def test_incompatible_checker_version_is_rejected(self):
+        certificate = replace(self.certificate, checker_version='0.0.0')
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('checker version', ' '.join(report.errors))
+
+    def test_expected_inputs_hash_is_enforced(self):
+        report = ip.check_existence_proof(
+            self.certificate, expected_inputs_hash='0' * 64
+        )
+        self.assertFalse(report.is_valid)
+        self.assertIn('expected inputs', ' '.join(report.errors))
+
+    def test_hansen_sengupta_is_witness_only_not_proof_carrying(self):
+        certificate = ip.hansen_sengupta_certificate(
+            self.residual, self.jacobian, self.box
+        )
+        self.assertTrue(certificate.has_solution)
+        self.assertFalse(certificate.is_certified)
+        self.assertFalse(certificate.check().is_valid)
 
 
 if __name__ == '__main__':

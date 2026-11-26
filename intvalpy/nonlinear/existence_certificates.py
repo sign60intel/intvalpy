@@ -5,12 +5,16 @@ operator enclosure lies strictly inside the initial box and the preconditioner
 is nonsingular, the box contains exactly one zero of the residual function.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Callable, Optional, Tuple
 
 import numpy as np
 
 from ..kernel.contracts import is_strict_subset
+from ..kernel.proof_carrying import CERTIFICATE_CHECKER_VERSION
+from ..kernel.proof_carrying import EXISTENCE_UNIQUENESS_CLAIM
+from ..kernel.proof_carrying import Certificate, canonical_digest
+from ..kernel.proof_carrying import check_existence_proof
 from ..kernel.interval_expressions import jacobian_enclosure, natural_form
 from ..kernel.preprocessing import asinterval, intersection
 from ..kernel.real_intervals import ARITHMETICS, ArrayInterval, Interval
@@ -19,14 +23,34 @@ from ..linear.Gauss_Seidel import Gauss_Seidel
 
 
 @dataclass(frozen=True)
-class ExistenceCertificate:
-    """Result of applying a verified existence and uniqueness test."""
+class ExistenceCertificate(Certificate):
+    """Result of applying a verified existence and uniqueness test.
 
-    enclosure: object
-    operator_enclosure: object
-    center: object
-    has_solution: bool
-    is_unique: bool
+    ``krawczyk_certificate`` and ``newton_certificate`` emit a proof term; the
+    independent checker recomputes the Krawczyk image with exact rational
+    interval arithmetic. ``hansen_sengupta_certificate`` remains a witness-only
+    certificate and carries no proof term yet.
+    """
+
+    claim: str = ''
+    proof: object = None
+    checker_version: str = ''
+    inputs_hash: str = ''
+    enclosure: object = None
+    operator_enclosure: object = None
+    center: object = None
+    has_solution: bool = False
+    is_unique: bool = False
+
+    @property
+    def is_certified(self) -> bool:
+        """True only when the checker accepts a proof of existence/uniqueness."""
+        report = self.check()
+        return report.is_valid and report.claim_holds
+
+    def check(self) -> object:
+        """Return the full report of the independent proof checker."""
+        return check_existence_proof(self)
 
 
 @dataclass(frozen=True)
@@ -59,6 +83,30 @@ def _as_interval_matrix(values: object) -> object:
     return interval_values
 
 
+def _interval_vector_bounds(values: object) -> list:
+    """Serialize an interval vector as explicit ``[lower, upper]`` pairs."""
+    return [
+        [float(values[index].a), float(values[index].b)]
+        for index in range(len(values))
+    ]
+
+
+def _interval_matrix_bounds(values: object) -> list:
+    """Serialize an interval matrix as explicit endpoint pairs."""
+    return [
+        [
+            [float(values[row, column].a), float(values[row, column].b)]
+            for column in range(values.shape[1])
+        ]
+        for row in range(values.shape[0])
+    ]
+
+
+def _point_vector(values: object) -> list:
+    """Serialize the midpoint of an interval vector as plain floats."""
+    return np.asarray(values.mid, dtype=np.float64).reshape(-1).tolist()
+
+
 def build_center_preconditioner(center_matrix: np.ndarray) -> np.ndarray:
     """Invert a nonsingular center matrix or reject it explicitly."""
     matrix = np.asarray(center_matrix, dtype=np.float64)
@@ -67,6 +115,18 @@ def build_center_preconditioner(center_matrix: np.ndarray) -> np.ndarray:
     if np.linalg.matrix_rank(matrix) < matrix.shape[0]:
         raise ValueError('the Jacobian center is singular')
     return np.linalg.inv(matrix)
+
+
+def _krawczyk_operator_from_center(
+    residual_center: object,
+    jacobian_box: object,
+    box: object,
+    center: object,
+    preconditioner: np.ndarray,
+) -> object:
+    """Evaluate the Krawczyk operator from an already enclosed residual."""
+    width_matrix = np.eye(preconditioner.shape[0]) - preconditioner @ jacobian_box
+    return center - asinterval(preconditioner @ residual_center) + width_matrix @ (box - center)
 
 
 def krawczyk_operator(
@@ -78,8 +138,9 @@ def krawczyk_operator(
 ) -> object:
     """Apply the Krawczyk operator to a box and its center."""
     residual_center = _as_interval_vector(residual(tuple(center)))
-    width_matrix = np.eye(preconditioner.shape[0]) - preconditioner @ jacobian_box
-    return center - asinterval(preconditioner @ residual_center) + width_matrix @ (box - center)
+    return _krawczyk_operator_from_center(
+        residual_center, jacobian_box, box, center, preconditioner
+    )
 
 
 def _operator_enclosure(
@@ -103,17 +164,36 @@ def _make_certificate(
     jacobian_box = _as_interval_matrix(jacobian(tuple(interval_box)))
     center_jacobian = _as_interval_matrix(jacobian(tuple(center)))
     preconditioner = preconditioner_factory(jacobian_box, center_jacobian)
-    operator_result = _operator_enclosure(
-        residual, jacobian_box, interval_box, center, preconditioner
+    residual_center = _as_interval_vector(residual(tuple(center)))
+    operator_result = _krawczyk_operator_from_center(
+        residual_center, jacobian_box, interval_box, center, preconditioner
     )
     certified = is_strict_subset(operator_result, interval_box)
-    return ExistenceCertificate(
+    inputs = {
+        'box': _interval_vector_bounds(interval_box),
+        'center': _point_vector(center),
+        'jacobian_box': _interval_matrix_bounds(jacobian_box),
+        'residual_center': _interval_vector_bounds(residual_center),
+        'preconditioner': preconditioner.tolist(),
+    }
+    proof = {
+        'inputs': inputs,
+        'operator_enclosure': _interval_vector_bounds(operator_result),
+    }
+    certificate = ExistenceCertificate(
+        claim=EXISTENCE_UNIQUENESS_CLAIM,
+        proof=proof,
+        checker_version=CERTIFICATE_CHECKER_VERSION,
+        inputs_hash=canonical_digest(inputs),
         enclosure=operator_result,
         operator_enclosure=operator_result,
         center=center,
         has_solution=certified,
         is_unique=certified,
     )
+    report = check_existence_proof(certificate)
+    verified = report.is_valid and report.claim_holds
+    return replace(certificate, has_solution=verified, is_unique=verified)
 
 
 def krawczyk_preconditioner(jacobian_box: object, center_jacobian: object) -> np.ndarray:
