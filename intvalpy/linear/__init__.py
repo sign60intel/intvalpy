@@ -125,6 +125,22 @@ from .chapter9_certificates import rohn_control_certificate
 from .chapter9_certificates import discard_record_certificate
 from .chapter9_certificates import symmetric_link_split_certificate
 ####################################################################################################
+from .chapter10_certificates import KaucherMembershipCertificate, FormalEnclosureCertificate
+from .chapter10_certificates import FormalHullCertificate, GeneralizedGaussSeidelCertificate
+from .chapter10_certificates import GaussSeidelBoundCertificate
+from .chapter10_certificates import PreconditioningExtensionCertificate
+from .chapter10_certificates import NaivePreconditioningCertificate
+from .chapter10_certificates import NonlinearExternalCertificate, AeOptimalBoundCertificate
+from .chapter10_certificates import kaucher_membership_certificate
+from .chapter10_certificates import formal_ae_enclosure_certificate
+from .chapter10_certificates import formal_hull_optimality_certificate
+from .chapter10_certificates import generalized_gauss_seidel_certificate
+from .chapter10_certificates import gauss_seidel_bound_certificate
+from .chapter10_certificates import preconditioning_extension_certificate
+from .chapter10_certificates import naive_preconditioning_counterexample_certificate
+from .chapter10_certificates import nonlinear_external_certificate
+from .chapter10_certificates import ae_optimal_bound_certificate
+####################################################################################################
 from .ae_uncertainty import FOR_ALL, EXISTS, QUANTIFIERS, QUANTIFIER_SYMBOLS
 from .ae_uncertainty import quantifier_symbol
 from .ae_uncertainty import AEUncertaintyDistribution, AEDecomposition

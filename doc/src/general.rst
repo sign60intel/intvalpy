@@ -282,6 +282,51 @@ and checks witness coverage.
     >>> control.is_certified
     True
 
+Chapter 10 external AE estimation certificates
+-----------------------------------------------
+
+The chapter-10 contracts describe the constructive part of Shary's formal
+approach to outer estimation of AE solution sets. They expose the Kaucher
+membership test, the contractive formal enclosure, the formal hull optimality
+conditions, the generalized Gauss-Seidel refinement, characteristic-pair
+preconditioning, nonlinear formal equations and orthant LPs. Every result has
+an explicit ``is_certified`` flag; finality is reported only by the exhaustive
+finite procedures.
+
+    >>> scalar_matrix = ip.asinterval([[ip.Interval(0.5, 0.6)]])
+    >>> scalar_rhs = ip.asinterval([ip.Interval(1, 2)])
+    >>> membership = ip.kaucher_membership_certificate(
+    ...     scalar_matrix, scalar_rhs, [1.8]
+    ... )
+    >>> membership.is_kaucher_included, membership.is_certified
+    (True, True)
+    >>> enclosure = ip.formal_ae_enclosure_certificate(scalar_matrix, scalar_rhs)
+    >>> enclosure.is_contraction_certified, enclosure.is_certified
+    (True, True)
+    >>> hull = ip.formal_hull_optimality_certificate(scalar_matrix, scalar_rhs)
+    >>> hull.is_finally_guaranteed
+    True
+    >>> refinement = ip.generalized_gauss_seidel_certificate(
+    ...     scalar_matrix, scalar_rhs
+    ... )
+    >>> refinement.is_certified, refinement.witness_failures == 0
+    (True, True)
+
+``preconditioning_extension_certificate`` transforms the characteristic pair,
+not the original system. ``nonlinear_external_certificate`` checks the
+single-occurrence parameter condition and the formal nonlinear equation. The
+orthant LP contract is exhaustive in small dimensions and keeps a separate
+finality flag:
+
+    >>> preconditioned = ip.preconditioning_extension_certificate(
+    ...     scalar_matrix, scalar_rhs, np.array([[2.0]])
+    ... )
+    >>> preconditioned.is_inclusion_certified
+    True
+    >>> bound = ip.ae_optimal_bound_certificate(scalar_matrix, scalar_rhs, 0)
+    >>> bound.orthants_enumerated, bound.is_finally_guaranteed
+    (2, True)
+
 Certified global optimization
 -----------------------------
 
