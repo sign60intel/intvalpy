@@ -225,6 +225,63 @@ monotone fixed box, and reports budget exhaustion explicitly:
     >>> propagated.converged, propagated.inconsistent
     (True, False)
 
+Chapter 9 optimal external estimation certificates
+---------------------------------------------------
+
+The chapter-9 contracts expose the finite checks behind optimal outer
+estimation without claiming that a sample proves a general theorem. Each result
+carries an explicit ``is_certified`` flag, and the stronger
+``is_finally_guaranteed`` flag is set only after exhaustive enumeration.
+
+``passive_enumeration_certificate`` collects Oettli/Rohn orthant cells, their
+hull and vertex/sampled witnesses. ``jansson_graph_certificate`` builds the
+orthant adjacency graph and reports its components, while
+``rohn_extremal_solution_certificate`` checks the solutions of every Rohn sign
+pair against the Oettli inequality:
+
+    >>> interval_matrix = ip.asinterval([
+    ...     [ip.Interval(2, 3), ip.Interval(-2, -1)],
+    ...     [ip.Interval(1, 2), ip.Interval(3, 4)],
+    ... ])
+    >>> interval_rhs = ip.asinterval([ip.Interval(1, 2), ip.Interval(3, 4)])
+    >>> passive = ip.passive_enumeration_certificate(interval_matrix, interval_rhs)
+    >>> passive.is_exhaustive, passive.witness_failures == 0
+    (True, True)
+    >>> graph = ip.jansson_graph_certificate(interval_matrix, interval_rhs)
+    >>> graph.components, graph.is_finally_guaranteed
+    (1, True)
+    >>> rohn = ip.rohn_extremal_solution_certificate(interval_matrix, interval_rhs)
+    >>> rohn.is_finally_guaranteed
+    True
+
+``pss_branch_certificate`` verifies the PSS binary split of a parameter box and
+its width contraction. ``omega_lower_bound_certificate`` computes the interval
+Omega minorant on a box and tests point witnesses; ``sign_definite_box_certificate``
+solves the two orthant LP problems for a sign-definite box; and
+``local_estimator_monotonicity_certificate`` checks condition (9.30) on a nested
+pair of boxes. ``base_estimator_certificate`` samples conditions (9.38) and
+(9.40), while ``parameter_endpoint_split_certificate`` records an endpoint
+split in the style of table 9.5.
+
+For the PPS modifications, ``derivative_sign_certificate`` freezes parameters
+with definite interval derivative signs and checks that sampled solutions stay
+above the frozen-system bound. ``derivative_weighted_split_certificate``
+compares ``|derivative| · width`` products, ``rohn_control_certificate`` checks
+a ``W = s tᵀ`` control record, and ``discard_record_certificate`` verifies that
+discarded records lie above a reference lower bound. Finally,
+``symmetric_link_split_certificate`` splits a linked symmetric parameter pair
+and checks witness coverage.
+
+    >>> parameter_box = ip.asinterval([ip.Interval(0, 4), ip.Interval(-2, 2)])
+    >>> split = ip.pss_branch_certificate(parameter_box)
+    >>> split.split_component, split.children_inside_parent
+    (0, True)
+    >>> control = ip.rohn_control_certificate(
+    ...     interval_matrix, interval_rhs, (1, 1), (1, -1)
+    ... )
+    >>> control.is_certified
+    True
+
 Certified global optimization
 -----------------------------
 

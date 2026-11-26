@@ -98,6 +98,33 @@ from .subdivision_certificates import enclosure_bounds, is_enclosure_subset
 from .subdivision_certificates import certified_subdivision_enclosure
 from .subdivision_certificates import certified_pss, certified_pps
 ####################################################################################################
+from .chapter9_certificates import MATRIX_ENDPOINT_SPLIT, RIGHT_HAND_SIDE_ENDPOINT_SPLIT
+from .chapter9_certificates import ENDPOINT_SPLIT_KINDS
+from .chapter9_certificates import PassiveEnumerationCertificate, JanssonGraphCertificate
+from .chapter9_certificates import RohnExtremalCertificate, PssBranchCertificate
+from .chapter9_certificates import OmegaLowerBoundCertificate, SignDefiniteBoxCertificate
+from .chapter9_certificates import LocalEstimatorMonotonicityCertificate
+from .chapter9_certificates import BaseEstimatorCertificate
+from .chapter9_certificates import ParameterEndpointSplitCertificate
+from .chapter9_certificates import DerivativeSignCertificate
+from .chapter9_certificates import DerivativeWeightedSplitCertificate
+from .chapter9_certificates import RohnControlCertificate, DiscardRecordCertificate
+from .chapter9_certificates import LinkedSymmetricSplitCertificate
+from .chapter9_certificates import passive_enumeration_certificate
+from .chapter9_certificates import jansson_graph_certificate
+from .chapter9_certificates import rohn_extremal_solution_certificate
+from .chapter9_certificates import pss_branch_certificate
+from .chapter9_certificates import omega_lower_bound_certificate
+from .chapter9_certificates import sign_definite_box_certificate
+from .chapter9_certificates import local_estimator_monotonicity_certificate
+from .chapter9_certificates import base_estimator_certificate
+from .chapter9_certificates import parameter_endpoint_split_certificate
+from .chapter9_certificates import derivative_sign_certificate
+from .chapter9_certificates import derivative_weighted_split_certificate
+from .chapter9_certificates import rohn_control_certificate
+from .chapter9_certificates import discard_record_certificate
+from .chapter9_certificates import symmetric_link_split_certificate
+####################################################################################################
 from .ae_uncertainty import FOR_ALL, EXISTS, QUANTIFIERS, QUANTIFIER_SYMBOLS
 from .ae_uncertainty import quantifier_symbol
 from .ae_uncertainty import AEUncertaintyDistribution, AEDecomposition
