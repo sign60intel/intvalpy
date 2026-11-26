@@ -110,6 +110,22 @@ from .inner_maximality import inner_maximality_certificate
 from .inner_parameter_correction import ParameterCorrectionCertificate
 from .inner_parameter_correction import parameter_correction_certificate
 ####################################################################################################
+from .nonlinear_inner import FORMAL_INNER_SOLUTION_SET_KINDS
+from .nonlinear_inner import NonlinearFormalCertificate, formal_inner_certificate
+####################################################################################################
+from .nonnegative_systems import NonnegativeMatrixCertificate, PointMembershipCertificate
+from .nonnegative_systems import UniMembershipCertificate
+from .nonnegative_systems import CoordinateSection, MonotoneConfigurationCertificate
+from .nonnegative_systems import NonNegInnerResult, nonnegative_matrix_certificate
+from .nonnegative_systems import united_point_certificate, uni_point_certificate
+from .nonnegative_systems import monotone_configuration_certificate, coordinate_section
+from .nonnegative_systems import nonneg_inner_estimate
+####################################################################################################
+from .centered_inner import WeightedScalingCertificate, QuasiconcavityCertificate
+from .centered_inner import CenteredRadiusCertificate, CenteredEstimationResult
+from .centered_inner import weighted_scaling_certificate, quasiconcavity_certificate
+from .centered_inner import centered_radius_certificate, centered_inner_estimate
+####################################################################################################
 from .local_estimation import SIMPLE_LOCAL_ESTIMATION, PROPAGATED_LOCAL_ESTIMATION
 from .local_estimation import LOCAL_ESTIMATION_MODES
 from .local_estimation import LocEstResult, LocalEstimationCertificate

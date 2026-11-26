@@ -377,6 +377,85 @@ certificate transfers that proof to the corrected system:
     >>> correction.parameters_correction_certified, correction.is_correction_certified
     (True, True)
 
+Nonlinear formal estimates
+--------------------------
+
+``formal_inner_certificate`` implements §11.3.  It works with expression trees
+from ``intvalpy.kernel.interval_expressions`` and checks that every interval
+parameter occurs at most once and only to the first power.  A proper formal
+solution of ``F(dual a, x) = b`` certifies an inner estimate of the united
+solution set:
+
+    >>> from intvalpy.kernel.interval_expressions import interval_variables
+    >>> a, x1, x2 = interval_variables('a', 'x1', 'x2')
+    >>> expression = a * x1**2 + x2**2
+    >>> nonlinear_box = ip.asinterval([ip.Interval(0, 1), ip.Interval(2, 3)])
+    >>> nonlinear = ip.formal_inner_certificate(
+    ...     [expression], ip.Interval(1, 2), nonlinear_box,
+    ...     ip.asinterval([ip.Interval(4, 10)]), tolerance=1e-9)
+    >>> nonlinear.is_formal_solution, nonlinear.is_inner_certified
+    (True, True)
+    >>> nonlinear.parameter_occurrences
+    (1,)
+
+Passing ``ip.CONTROLLED_SOLUTION_SET`` dualizes the right-hand side as well,
+while ``ip.TOLERANCE_SOLUTION_SET`` uses ``F(a, x) = b`` and does not require
+the single-occurrence condition.
+
+Nonnegative systems and the NonNeg algorithm
+--------------------------------------------
+
+For a nonnegative interval matrix the boundary functions of §11.6a are
+monotonically nonincreasing, so two solution points ``y <= z`` imply that the
+whole box ``[y, z]`` is an inner estimate.  ``nonneg_inner_estimate`` implements
+table 11.1 and checks both the Oettli residual and the recognizing functional
+``Uni`` at the initial point and at both endpoints:
+
+    >>> hansen_matrix = ip.asinterval([
+    ...     [ip.Interval(2, 3), ip.Interval(0, 1)],
+    ...     [ip.Interval(1, 2), ip.Interval(2, 3)],
+    ... ])
+    >>> hansen_rhs = ip.asinterval([
+    ...     ip.Interval(0, 120), ip.Interval(60, 240)])
+    >>> start = np.linalg.solve(
+    ...     np.asarray(hansen_matrix.mid, dtype=float),
+    ...     np.asarray(hansen_rhs.mid, dtype=float))
+    >>> nonneg = ip.nonneg_inner_estimate(
+    ...     hansen_matrix, hansen_rhs, start, 1.0, 1.0)
+    >>> round(float(nonneg.lower[0]), 3), round(float(nonneg.upper[1]), 3)
+    (-25.909, 90.0)
+    >>> nonneg.is_inner_certified
+    True
+
+``coordinate_section`` exposes the exact one-dimensional section (11.28), and
+``monotone_configuration_certificate`` records the nonnegative-matrix premise
+of proposition 11.6.1.
+
+Centered estimates
+------------------
+
+``centered_inner_estimate`` implements theorem 11.7.1.  It starts from a known
+point of the united solution set and evaluates the fractional objective (11.44)
+at the center of the coefficient box, at a point minimizing its denominator,
+and at a point maximizing its numerator.  The largest of these feasible values
+is a certified lower bound for the maximum in (11.39):
+
+    >>> centered_matrix = ip.asinterval([
+    ...     [ip.Interval(1, 1), ip.Interval(1, 1)],
+    ...     [ip.Interval(1, 1), ip.Interval(-1, -1)],
+    ... ])
+    >>> centered_rhs = ip.asinterval([
+    ...     ip.Interval(-1, 1), ip.Interval(-1, 1)])
+    >>> centered = ip.centered_inner_estimate(
+    ...     centered_matrix, centered_rhs, np.zeros(2))
+    >>> centered.radius
+    0.5
+    >>> centered.is_inner_certified
+    True
+
+A positive ``weights`` vector rescales the variables by ``diag(w)`` as in
+proposition 11.7.1; the resulting box has widths proportional to ``w``.
+
 Certified stationary splittings
 -------------------------------
 
