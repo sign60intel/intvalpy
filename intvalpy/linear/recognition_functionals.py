@@ -81,8 +81,8 @@ def tolerance_recognition_functional(
     )
     candidate = point_array(point, center_a.shape[0])
     margin = (
-        radius_a @ np.abs(candidate)
-        - radius_b
+        radius_b
+        - radius_a @ np.abs(candidate)
         - np.abs(center_a @ candidate - center_b)
     )
     return float(np.min(margin))

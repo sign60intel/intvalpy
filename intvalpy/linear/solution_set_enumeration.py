@@ -108,9 +108,9 @@ def oettli_residuals(
     if solution_set_kind == UNITED_SOLUTION_SET:
         right_side = radius_matrix @ absolute_point + radius_rhs
     elif solution_set_kind == TOLERANCE_SOLUTION_SET:
-        right_side = radius_matrix @ absolute_point - radius_rhs
-    else:
         right_side = radius_rhs - radius_matrix @ absolute_point
+    else:
+        right_side = radius_matrix @ absolute_point - radius_rhs
     return left_side, right_side
 
 
@@ -170,15 +170,15 @@ def orthant_constraints(
         lower_matrix = -center_matrix - radius_matrix @ sign_diagonal
         lower_rhs = -center_rhs + radius_rhs
     elif solution_set_kind == TOLERANCE_SOLUTION_SET:
-        upper_matrix = center_matrix - radius_matrix @ sign_diagonal
-        upper_rhs = center_rhs - radius_rhs
-        lower_matrix = -center_matrix - radius_matrix @ sign_diagonal
-        lower_rhs = -center_rhs - radius_rhs
-    elif solution_set_kind == CONTROLLED_SOLUTION_SET:
         upper_matrix = center_matrix + radius_matrix @ sign_diagonal
         upper_rhs = center_rhs + radius_rhs
         lower_matrix = -center_matrix + radius_matrix @ sign_diagonal
         lower_rhs = -center_rhs + radius_rhs
+    elif solution_set_kind == CONTROLLED_SOLUTION_SET:
+        upper_matrix = center_matrix - radius_matrix @ sign_diagonal
+        upper_rhs = center_rhs - radius_rhs
+        lower_matrix = -center_matrix - radius_matrix @ sign_diagonal
+        lower_rhs = -center_rhs - radius_rhs
     else:
         raise ValueError(f'unsupported solution set kind: {solution_set_kind}')
 

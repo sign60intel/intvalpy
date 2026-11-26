@@ -1597,6 +1597,52 @@ matrix inverse bound (2.55), and ``beck_solution_box_certificate`` implements
 the centered estimate (5.46).  Each result reports sampled enclosure checks
 instead of claiming a general inclusion theorem.
 
+Chapter 6 certificates: tolerance linear systems
+-------------------------------------------------
+
+The chapter-6 contracts extend the tolerance-set predicates with explicit,
+inspectable witnesses.  All of them use rectangular interval systems and report
+the finite checks actually performed; none is presented as a proof of a general
+theorem.
+
+Structure and boundedness, §§6.1–6.3
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``is_tolerance_point`` and ``tolerance_membership_certificate`` test the defining
+condition ``A · x ⊆ b`` on row vertices and sampled point matrices.
+``tolerance_row_vertex_certificate`` checks Shary's row-vertex description (6.12)
+against sampled points and counts the inequalities against the ``m·2^n`` bound.
+``rohn_tolerance_certificate`` compares the modulus inequality with Rohn's system
+(6.13).  ``tolerance_unboundedness_certificate`` requires a verified center; for
+linearly dependent point columns it returns a null-vector direction and checks
+that scaled centers stay in the tolerance set.
+
+Solvability and correction, §§6.4–6.6
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``coarse_emptiness_certificate`` evaluates theorem 6.4.1's row-wise narrowness
+condition via Rachek's ``χ`` and checks sampled points for contradictory
+membership.  ``tolerance_functional`` and ``scaled_tolerance_functional`` compute
+``Tol`` and its weighted form (6.27).  ``tolerance_functional_certificate``
+combines ``ralgb5`` with exhaustive enumeration of the affine pieces for small
+dimensions: only an exhaustive negative maximum is reported as empty evidence.
+``right_hand_side_correction_certificate`` verifies the shift identity for
+``b_i + K v_i [-1, 1]`` or a uniform expansion; ``matrix_correction_certificate``
+checks the narrowing (6.29)–(6.30) and the resulting ``Tol`` gain.
+
+Box sizes and enumeration, §§6.7–6.9
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``tolerance_box_radius_certificate`` builds the centered box from (6.31),
+compares the Shaidurov/Neumaier ratio (6.35) and checks sampled products of the
+box with the interval matrix.  ``gray_code_phi_enumeration`` visits all box
+vertices in Gray-code order and verifies the recurrence (6.38)–(6.39).
+``branch_and_bound_phi`` implements the incident-component splitting of table
+6.6 and reports monotone lower bounds; ``phi_derivative_sign_certificate`` checks
+the interval sign of the derivative test (6.45)–(6.46) against sampled finite
+differences.  Branch-and-bound is certified only when the lower and upper
+envelopes meet.
+
 Test interval systems
 ---------------------
 To check the performance of each implemented algorithm, it is tested on well-studied test systems.
