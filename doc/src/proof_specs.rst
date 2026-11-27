@@ -248,6 +248,7 @@ solver.theorem.formal_ae_inner.v1
      "base_claim": "formal_ae.inner_estimate.v1",
      "checked_facts": [
        "characteristic_system_recomputed",
+       "per_coefficient_quantifiers_recomputed",
        "max_abs_residual_recomputed",
        "inner_estimate_flag_recomputed"
      ],
@@ -275,6 +276,7 @@ solver.theorem.formal_ae_maximality.v1
      "base_claim": "formal_ae.inner_maximality.v1",
      "checked_facts": [
        "characteristic_system_recomputed",
+       "per_coefficient_quantifiers_recomputed",
        "max_abs_residual_recomputed",
        "column_conditions_recomputed",
        "maximality_flags_recomputed"

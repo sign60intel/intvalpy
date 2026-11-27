@@ -242,6 +242,53 @@ class AEDecompositionTests(unittest.TestCase):
         )
 
 
+class MatrixQuantifierContractTests(unittest.TestCase):
+    """Definition 5.2.1 attaches quantifiers to individual coefficients."""
+
+    def setUp(self):
+        self.matrix = ip.asinterval(
+            [[ip.Interval(2, 2), ip.Interval(1, 2)],
+             [ip.Interval(0, 0), ip.Interval(2, 4)]]
+        )
+        self.rhs = ip.asinterval([ip.Interval(3, 4), ip.Interval(2, 4)])
+
+    def test_mixed_column_quantifiers_are_representable(self):
+        distribution = ip.ae_distribution_from_matrix_quantifiers(
+            ((ip.FOR_ALL, ip.EXISTS), (ip.FOR_ALL, ip.FOR_ALL)),
+            (ip.FOR_ALL, ip.EXISTS),
+        )
+        self.assertEqual(distribution.shape, (2, 2))
+        self.assertFalse(distribution.is_column_uniform)
+        with self.assertRaisesRegex(ValueError, 'not constant by column'):
+            distribution.column_quantifiers()
+
+    def test_uniform_matrix_exposes_its_column_vector(self):
+        distribution = ip.ae_distribution_from_matrix_quantifiers(
+            ((ip.EXISTS, ip.EXISTS), (ip.EXISTS, ip.EXISTS)),
+            (ip.EXISTS, ip.EXISTS),
+        )
+        self.assertTrue(distribution.is_column_uniform)
+        self.assertEqual(distribution.column_quantifiers(), (ip.EXISTS, ip.EXISTS))
+
+    def test_ragged_quantifier_matrix_is_rejected(self):
+        with self.assertRaises(ValueError):
+            ip.AEMatrixQuantifierDistribution(
+                ((ip.FOR_ALL, ip.EXISTS), (ip.FOR_ALL,)), (ip.EXISTS, ip.EXISTS)
+            )
+
+    def test_split_uses_per_element_quantifiers(self):
+        distribution = ip.ae_distribution_from_matrix_quantifiers(
+            ((ip.FOR_ALL, ip.EXISTS), (ip.FOR_ALL, ip.FOR_ALL)),
+            (ip.FOR_ALL, ip.EXISTS),
+        )
+        decomposition = ip.split_ae_parameters(self.matrix, self.rhs, distribution)
+        self.assertEqual(decomposition.a_forall[0, 1], ip.Interval(0, 0))
+        self.assertEqual(decomposition.a_exists[0, 1], ip.Interval(1, 2))
+        self.assertEqual(decomposition.a_forall[1, 1], ip.Interval(2, 4))
+        self.assertEqual(decomposition.a_exists[1, 1], ip.Interval(0, 0))
+        self.assertTrue(decomposition.reconstructs(self.matrix, self.rhs))
+
+
 class PublicApiTests(unittest.TestCase):
     def test_new_api_is_exported(self):
         for exported in (
@@ -249,9 +296,12 @@ class PublicApiTests(unittest.TestCase):
             ip.EXISTS,
             ip.quantifier_symbol,
             ip.AEUncertaintyDistribution,
+            ip.AEMatrixQuantifierDistribution,
+            ip.AEQuantifierDistribution,
             ip.AEDecomposition,
             ip.ae_distribution_from_index_sets,
             ip.ae_distribution_from_kind,
+            ip.ae_distribution_from_matrix_quantifiers,
             ip.split_ae_parameters,
         ):
             self.assertIsNotNone(exported)

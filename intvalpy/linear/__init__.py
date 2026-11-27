@@ -175,7 +175,9 @@ from .formal_solver_certificates import diagonal_permutation_certificate, prepro
 from .ae_uncertainty import FOR_ALL, EXISTS, QUANTIFIERS, QUANTIFIER_SYMBOLS
 from .ae_uncertainty import quantifier_symbol
 from .ae_uncertainty import AEUncertaintyDistribution, AEDecomposition
+from .ae_uncertainty import AEMatrixQuantifierDistribution, AEQuantifierDistribution
 from .ae_uncertainty import ae_distribution_from_index_sets, ae_distribution_from_kind
+from .ae_uncertainty import ae_distribution_from_matrix_quantifiers
 from .ae_uncertainty import split_ae_parameters
 from .inner_maximality import ColumnMaximalityCertificate, InnerMaximalityCertificate
 from .inner_maximality import characteristic_system

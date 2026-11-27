@@ -9,7 +9,7 @@ This module implements those contracts and the conversions between them.
 """
 
 from dataclasses import dataclass
-from typing import Optional, Sequence, Tuple
+from typing import Optional, Sequence, Tuple, Union
 
 import numpy as np
 
@@ -127,6 +127,71 @@ class AEUncertaintyDistribution:
 
 
 @dataclass(frozen=True)
+class AEMatrixQuantifierDistribution:
+    """Quantifier matrix and right-hand-side vector of definition 5.2.1.
+
+    For an interval linear system ``A x = b`` the uncertainty types are
+    attached to the individual coefficients ``a_ij``, so the book specifies
+    an ``m x n`` quantifier matrix ``(alpha_ij)`` together with an ``m``-vector
+    ``beta``.  The column-vector distribution above is only the special case
+    in which every column of that matrix is constant.
+    """
+
+    a_quantifier_matrix: Tuple[Tuple[str, ...], ...]
+    b_quantifiers: Tuple[str, ...]
+
+    def __post_init__(self):
+        if not isinstance(self.a_quantifier_matrix, (list, tuple)) or not self.a_quantifier_matrix:
+            raise ValueError('coefficient quantifier matrix must be nonempty')
+        rows: list = []
+        width = None
+        for row in self.a_quantifier_matrix:
+            parsed = _validate_quantifiers(row, 'alpha matrix row')
+            if not parsed:
+                raise ValueError('coefficient quantifier matrix rows must be nonempty')
+            if width is None:
+                width = len(parsed)
+            elif len(parsed) != width:
+                raise ValueError('coefficient quantifier matrix rows must have equal width')
+            rows.append(parsed)
+        object.__setattr__(self, 'a_quantifier_matrix', tuple(rows))
+        object.__setattr__(
+            self, 'b_quantifiers', _validate_quantifiers(self.b_quantifiers, 'beta')
+        )
+
+    @property
+    def shape(self) -> Tuple[int, int]:
+        """Shape ``(m, n)`` of the coefficient quantifier matrix."""
+        return len(self.a_quantifier_matrix), len(self.a_quantifier_matrix[0])
+
+    @property
+    def is_column_uniform(self) -> bool:
+        """Whether the matrix collapses to a column quantifier vector."""
+        columns = self.shape[1]
+        return all(
+            all(row[column] == self.a_quantifier_matrix[0][column] for row in self.a_quantifier_matrix)
+            for column in range(columns)
+        )
+
+    def column_quantifiers(self) -> Tuple[str, ...]:
+        """Column vector, valid only when :attr:`is_column_uniform` holds."""
+        if not self.is_column_uniform:
+            raise ValueError('quantifier matrix is not constant by column')
+        return self.a_quantifier_matrix[0]
+
+    def __str__(self) -> str:
+        matrix = '; '.join(
+            ' '.join(quantifier_symbol(value) for value in row)
+            for row in self.a_quantifier_matrix
+        )
+        rhs = ' '.join(quantifier_symbol(value) for value in self.b_quantifiers)
+        return f'[{matrix}] / {rhs}'
+
+
+AEQuantifierDistribution = Union['AEUncertaintyDistribution', 'AEMatrixQuantifierDistribution']
+
+
+@dataclass(frozen=True)
 class AEDecomposition:
     """Disjoint interval decomposition (4.15)--(4.16) of a linear system."""
 
@@ -213,24 +278,45 @@ def ae_distribution_from_kind(
     return ae_distribution_from_index_sets(a_forall, b_forall, a_dimension, b_dimension)
 
 
+def ae_distribution_from_matrix_quantifiers(
+    a_quantifier_matrix: Sequence[Sequence[str]],
+    b_quantifiers: Sequence[str],
+) -> AEMatrixQuantifierDistribution:
+    """Build definition 5.2.1 data from a quantifier matrix and rhs vector."""
+    return AEMatrixQuantifierDistribution(
+        tuple(tuple(row) for row in a_quantifier_matrix), tuple(b_quantifiers)
+    )
+
+
 def split_ae_parameters(
     matrix: object,
     right_hand_side: object,
-    distribution: AEUncertaintyDistribution,
+    distribution: AEQuantifierDistribution,
 ) -> AEDecomposition:
     """Split ``A`` and ``b`` into their universal and existential parts."""
     interval_matrix = as_interval_matrix(matrix)
     rhs_values = as_interval_vector(right_hand_side)
-    if interval_matrix.shape[1] != len(distribution.a_quantifiers):
-        raise ValueError('coefficient quantifiers do not match the matrix columns')
+    rows, columns = interval_matrix.shape
+
+    matrix_quantifiers = getattr(distribution, 'a_quantifier_matrix', None)
+    if matrix_quantifiers is None:
+        if columns != len(distribution.a_quantifiers):
+            raise ValueError('coefficient quantifiers do not match the matrix columns')
+        quantifier_rows = tuple(distribution.a_quantifiers for _ in range(rows))
+    else:
+        if len(matrix_quantifiers) != rows or any(
+            len(row) != columns for row in matrix_quantifiers
+        ):
+            raise ValueError('coefficient quantifier matrix does not match the matrix shape')
+        quantifier_rows = tuple(tuple(row) for row in matrix_quantifiers)
     if rhs_values.shape[0] != len(distribution.b_quantifiers):
         raise ValueError('right-hand-side quantifiers do not match the vector')
 
-    rows, columns = interval_matrix.shape
     a_forall_values = np.empty((rows, columns), dtype=object)
     a_exists_values = np.empty((rows, columns), dtype=object)
-    for column, quantifier in enumerate(distribution.a_quantifiers):
-        for row in range(rows):
+    for row in range(rows):
+        for column in range(columns):
+            quantifier = quantifier_rows[row][column]
             value = interval_matrix[row, column]
             zero = Interval(0, 0)
             a_forall_values[row, column] = value if quantifier == FOR_ALL else zero

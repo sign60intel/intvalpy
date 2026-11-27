@@ -1854,6 +1854,24 @@ def _quantifier_vector(value: Any) -> Optional[Tuple[str, ...]]:
     return parsed
 
 
+def _quantifier_matrix(value: Any) -> Optional[Tuple[Tuple[str, ...], ...]]:
+    """Parse the definition 5.2.1 coefficient quantifier matrix."""
+    if not isinstance(value, (list, tuple)) or not value:
+        return None
+    rows: List[Tuple[str, ...]] = []
+    width = None
+    for row in value:
+        parsed = _quantifier_vector(row)
+        if parsed is None:
+            return None
+        if width is None:
+            width = len(parsed)
+        elif len(parsed) != width:
+            return None
+        rows.append(parsed)
+    return tuple(rows)
+
+
 def _kaucher_dual(value: Tuple[Fraction, Fraction]) -> Tuple[Fraction, Fraction]:
     return value[1], value[0]
 
@@ -1922,6 +1940,7 @@ def formal_ae_proof_facts(inputs: Any) -> Dict[str, Any]:
     rhs = _rational_bounds(inputs.get('rhs_endpoints'))
     solution = _rational_bounds(inputs.get('formal_solution_endpoints'))
     a_quantifiers = _quantifier_vector(inputs.get('a_quantifiers'))
+    declared_matrix = _quantifier_matrix(inputs.get('a_quantifier_matrix'))
     b_quantifiers = _quantifier_vector(inputs.get('b_quantifiers'))
     tolerance = _fraction(inputs.get('tolerance'))
 
@@ -1931,8 +1950,8 @@ def formal_ae_proof_facts(inputs: Any) -> Dict[str, Any]:
         errors.append('right-hand-side endpoints have the wrong shape')
     if solution is None:
         errors.append('formal solution endpoints have the wrong shape')
-    if a_quantifiers is None or b_quantifiers is None:
-        errors.append('quantifier vectors have the wrong shape')
+    if (a_quantifiers is None and declared_matrix is None) or b_quantifiers is None:
+        errors.append('quantifier data have the wrong shape')
     if tolerance is None or tolerance < 0:
         errors.append('tolerance must be finite and nonnegative')
     elif tolerance != 0:
@@ -1941,7 +1960,7 @@ def formal_ae_proof_facts(inputs: Any) -> Dict[str, Any]:
         return {'errors': tuple(errors)}
 
     assert matrix is not None and rhs is not None and solution is not None
-    assert a_quantifiers is not None and b_quantifiers is not None and tolerance is not None
+    assert b_quantifiers is not None and tolerance is not None
     rows = len(matrix)
     columns = len(matrix[0])
     if any(len(row) != columns for row in matrix):
@@ -1950,21 +1969,36 @@ def formal_ae_proof_facts(inputs: Any) -> Dict[str, Any]:
         errors.append('right-hand-side dimension does not match the matrix')
     if len(b_quantifiers) != rows:
         errors.append('right-hand-side quantifier count does not match the matrix')
-    if len(a_quantifiers) != columns:
+    if declared_matrix is not None:
+        if len(declared_matrix) != rows or any(
+            len(row) != columns for row in declared_matrix
+        ):
+            errors.append('coefficient quantifier matrix does not match the matrix shape')
+    elif len(a_quantifiers) != columns:
         errors.append('coefficient quantifier count does not match the matrix columns')
     if len(solution) != columns:
         errors.append('formal solution dimension does not match the matrix columns')
     if errors:
         return {'errors': tuple(errors)}
 
+    if declared_matrix is not None:
+        effective_matrix = declared_matrix
+        coefficient_quantifier_form = 'matrix'
+        dispersed_quantifiers: Tuple[str, ...] = ()
+    else:
+        assert a_quantifiers is not None
+        effective_matrix = tuple(tuple(a_quantifiers) for _ in range(rows))
+        coefficient_quantifier_form = 'column_vector'
+        dispersed_quantifiers = a_quantifiers
+
     characteristic_matrix = [
         [
             _kaucher_dual(pair)
-            if a_quantifiers[column] == 'exists'
+            if effective_matrix[row_index][column] == 'exists'
             else pair
             for column, pair in enumerate(row)
         ]
-        for row in matrix
+        for row_index, row in enumerate(matrix)
     ]
     characteristic_rhs = [
         _kaucher_dual(pair) if quantifier == 'forall' else pair
@@ -2056,7 +2090,9 @@ def formal_ae_proof_facts(inputs: Any) -> Dict[str, Any]:
         'matrix': matrix,
         'rhs': rhs,
         'solution': solution,
-        'a_quantifiers': a_quantifiers,
+        'a_quantifiers': dispersed_quantifiers,
+        'a_quantifier_matrix': effective_matrix,
+        'coefficient_quantifier_form': coefficient_quantifier_form,
         'b_quantifiers': b_quantifiers,
         'tolerance': tolerance,
         'characteristic_matrix': characteristic_matrix,
@@ -2114,6 +2150,10 @@ def check_formal_ae_proof(
         errors.append('formal solution does not match the proof inputs')
     if tuple(getattr(certificate, 'a_quantifiers', ())) != facts['a_quantifiers']:
         errors.append('coefficient quantifiers do not match the proof inputs')
+    if facts['coefficient_quantifier_form'] == 'matrix' and _quantifier_matrix(
+        getattr(certificate, 'a_quantifier_matrix', None)
+    ) != facts['a_quantifier_matrix']:
+        errors.append('coefficient quantifier matrix does not match the proof inputs')
     if tuple(getattr(certificate, 'b_quantifiers', ())) != facts['b_quantifiers']:
         errors.append('right-hand-side quantifiers do not match the proof inputs')
 
@@ -2288,6 +2328,7 @@ _SOLVER_THEOREM_SPECS = {
         ),
         'checked_facts': (
             'characteristic_system_recomputed',
+            'per_coefficient_quantifiers_recomputed',
             'max_abs_residual_recomputed',
             'inner_estimate_flag_recomputed',
         ),
@@ -2308,6 +2349,7 @@ _SOLVER_THEOREM_SPECS = {
         ),
         'checked_facts': (
             'characteristic_system_recomputed',
+            'per_coefficient_quantifiers_recomputed',
             'max_abs_residual_recomputed',
             'column_conditions_recomputed',
             'maximality_flags_recomputed',

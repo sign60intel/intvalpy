@@ -84,6 +84,78 @@ class FormalAETheoremContractExports(unittest.TestCase):
                 self.assertNotIn('verified', claim)
 
 
+def mixed_quantifier_system():
+    """Return a system whose second column changes quantifier by row."""
+    matrix = ip.asinterval([
+        [ip.Interval(2, 2), ip.Interval(1, 2)],
+        [ip.Interval(0, 0), ip.Interval(2, 4)],
+    ])
+    right_hand_side = ip.asinterval([
+        ip.Interval(3, 4), ip.Interval(2, 4)
+    ])
+    distribution = ip.ae_distribution_from_matrix_quantifiers(
+        (('forall', 'exists'), ('forall', 'forall')),
+        ('forall', 'exists'),
+    )
+    return matrix, right_hand_side, distribution
+
+
+class FormalAEMatrixQuantifierContracts(unittest.TestCase):
+    """Only an m x n quantifier matrix accepts definition 5.2.1 systems."""
+
+    def setUp(self):
+        matrix, right_hand_side, distribution = mixed_quantifier_system()
+        self.certificate = ip.proof_carrying_formal_ae_inner_certificate(
+            matrix, right_hand_side, [[1, 1], [1, 1]], distribution=distribution
+        )
+
+    def test_mixed_quantifier_matrix_is_certified(self):
+        report = self.certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertTrue(self.certificate.is_certified)
+        self.assertEqual(
+            self.certificate.a_quantifier_matrix,
+            (('forall', 'exists'), ('forall', 'forall')),
+        )
+        self.assertEqual(self.certificate.a_quantifiers, ())
+
+    def test_characteristic_system_uses_per_element_duals(self):
+        self.assertEqual(
+            self.certificate.characteristic_matrix,
+            ((('2', '2'), ('2', '1')), (('0', '0'), ('2', '4'))),
+        )
+        self.assertEqual(
+            self.certificate.characteristic_rhs, (('4', '3'), ('2', '4'))
+        )
+
+    def test_tampered_quantifier_matrix_with_recomputed_hash_is_rejected(self):
+        proof = copy.deepcopy(self.certificate.proof)
+        proof['inputs']['a_quantifier_matrix'][0][1] = 'forall'
+        tampered = replace(
+            self.certificate,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = tampered.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('coefficient quantifier matrix', ' '.join(report.errors))
+        self.assertFalse(tampered.is_certified)
+
+    def test_column_uniform_approximations_cannot_certify_the_system(self):
+        matrix, right_hand_side, _ = mixed_quantifier_system()
+        for column_quantifiers in (('forall', 'forall'), ('forall', 'exists')):
+            with self.subTest(column_quantifiers=column_quantifiers):
+                distribution = ip.AEUncertaintyDistribution(
+                    column_quantifiers, ('forall', 'exists')
+                )
+                certificate = ip.proof_carrying_formal_ae_inner_certificate(
+                    matrix, right_hand_side, [[1, 1], [1, 1]],
+                    distribution=distribution,
+                )
+                self.assertFalse(certificate.is_certified)
+
+
 class FormalAEInnerTheoremContracts(unittest.TestCase):
     def setUp(self):
         self.base_certificate = inner_base_certificate()

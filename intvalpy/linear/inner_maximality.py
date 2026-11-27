@@ -307,6 +307,7 @@ class ProofCarryingFormalAECertificate(Certificate):
     inputs_hash: str = ''
     a_quantifiers: Tuple[str, ...] = ()
     b_quantifiers: Tuple[str, ...] = ()
+    a_quantifier_matrix: Tuple[Tuple[str, ...], ...] = ()
     formal_solution: Tuple[Tuple[str, str], ...] = ()
     characteristic_matrix: Tuple[Tuple[Tuple[str, str], ...], ...] = ()
     characteristic_rhs: Tuple[Tuple[str, str], ...] = ()
@@ -387,16 +388,26 @@ def _quantifier_documents(
     distribution: object,
     columns: int,
     rows: int,
-) -> Tuple[Tuple[str, ...], Tuple[str, ...]]:
+) -> Tuple[Tuple[str, ...], Tuple[str, ...], Tuple[Tuple[str, ...], ...]]:
     if distribution is None:
         distribution = ae_distribution_from_kind(UNITED_SOLUTION_SET, columns, rows)
     if isinstance(distribution, dict):
-        a_quantifiers = tuple(distribution['a_quantifiers'])
+        a_quantifiers = tuple(distribution.get('a_quantifiers', ()))
         b_quantifiers = tuple(distribution['b_quantifiers'])
+        matrix_value = distribution.get('a_quantifier_matrix')
+        a_quantifier_matrix = (
+            tuple(tuple(row) for row in matrix_value) if matrix_value else ()
+        )
     else:
-        a_quantifiers = tuple(distribution.a_quantifiers)
+        matrix_value = getattr(distribution, 'a_quantifier_matrix', None)
+        a_quantifier_matrix = (
+            tuple(tuple(row) for row in matrix_value) if matrix_value else ()
+        )
+        a_quantifiers = (
+            () if a_quantifier_matrix else tuple(distribution.a_quantifiers)
+        )
         b_quantifiers = tuple(distribution.b_quantifiers)
-    return a_quantifiers, b_quantifiers
+    return a_quantifiers, b_quantifiers, a_quantifier_matrix
 
 
 def _pairs_document(value: object) -> Tuple[Tuple[str, str], ...]:
@@ -418,7 +429,7 @@ def _build_formal_ae_certificate(
     if claim not in FORMAL_AE_CLAIMS:
         raise ValueError(f'unknown formal AE claim: {claim}')
     matrix_document, rhs_document = _system_documents(matrix, right_hand_side)
-    a_quantifiers, b_quantifiers = _quantifier_documents(
+    a_quantifiers, b_quantifiers, a_quantifier_matrix = _quantifier_documents(
         distribution, len(matrix_document[0]), len(rhs_document)
     )
     solution_document = _formal_solution_document(formal_solution)
@@ -431,6 +442,8 @@ def _build_formal_ae_certificate(
         'b_quantifiers': list(b_quantifiers),
         'tolerance': tolerance_document,
     }
+    if a_quantifier_matrix:
+        inputs['a_quantifier_matrix'] = [list(row) for row in a_quantifier_matrix]
     facts = formal_ae_proof_facts(inputs)
     if facts['errors']:
         raise ValueError('; '.join(str(item) for item in facts['errors']))
@@ -441,6 +454,7 @@ def _build_formal_ae_certificate(
         inputs_hash=canonical_digest(inputs),
         a_quantifiers=a_quantifiers,
         b_quantifiers=b_quantifiers,
+        a_quantifier_matrix=a_quantifier_matrix,
         formal_solution=solution_document,
         characteristic_matrix=_matrix_document(facts['characteristic_matrix']),
         characteristic_rhs=_pairs_document(facts['characteristic_rhs']),
