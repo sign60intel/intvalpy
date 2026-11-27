@@ -3508,7 +3508,7 @@ def rounding_context_proof_facts(inputs: Any) -> Dict[str, Any]:
     fields = ('outer_mode', 'requested_mode', 'active_mode', 'restored_mode')
     modes = {name: inputs.get(name) for name in fields}
     for name, value in modes.items():
-        if value not in _ROUNDING_CONTEXT_MODES:
+        if not isinstance(value, str) or value not in _ROUNDING_CONTEXT_MODES:
             errors.append(name + ' must be downward or upward')
     if errors:
         return {'errors': tuple(errors)}

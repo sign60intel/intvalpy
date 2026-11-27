@@ -757,6 +757,16 @@ class BoundedOutwardRoundingProofTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'downward or upward'):
             ip.proof_carrying_rounding_context_certificate('sideways', 'upward')
 
+    def test_unhashable_rounding_mode_is_rejected_cleanly(self):
+        facts = ip.rounding_context_proof_facts({
+            'outer_mode': ['downward'],
+            'requested_mode': 'upward',
+            'active_mode': 'upward',
+            'restored_mode': 'downward',
+        })
+        self.assertTrue(facts['errors'])
+        self.assertIn('outer_mode must be downward or upward', facts['errors'])
+
 
 class KernelCythonBridgeProofTests(unittest.TestCase):
     def test_public_bridge_symbols_are_exported(self):
