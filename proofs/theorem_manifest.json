@@ -1,0 +1,24 @@
+{
+  "manifest_version": "1.0.0",
+  "proof_files": {
+    "kernel/Stage1Scope.lean": "bac6f35774ec68dd1a8cd10430f2fcdfd3e5a1b8055064faa70aaebe5bbecad9"
+  },
+  "stage": "skeleton",
+  "status": "skeleton_no_theorems",
+  "theorems": [],
+  "toolchain": {
+    "fingerprint": {
+      "files": {
+        "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
+        "lakefile.toml": "506fbedb2bdf750f8f995763750ad9da7c3a292e20137b4e082c34c9d37ca3ca",
+        "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+        "toolchain.json": "f3ffa21508e81066a450a211f49ab14fab7662b5519dd5310f6a1f95291dbf8d"
+      },
+      "sha256": "c4138c1f8224500553ae18856d6f65033d1519d37b4d5fa29ce30b15fca0f284"
+    },
+    "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
+    "name": "lean4",
+    "release_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+    "version": "4.36.0"
+  }
+}

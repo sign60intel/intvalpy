@@ -8,7 +8,7 @@ proof-carrying toolkit на уровень machine-checked kernel. Докуме�
 границу между уже implemented machine-checkable certificates и ещё не
 существующими machine-checked theorems.
 
-Текущий `HEAD`: `5659b93`.
+`HEAD` на момент написания: `571d7ae`.
 
 ---
 
