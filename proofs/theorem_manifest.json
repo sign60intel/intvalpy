@@ -4,6 +4,7 @@
     "kernel/ArithmeticLaws.lean": "6b13ba77e37d173fb68bf622aa363b86bf5a5a527d3ba15870faf3f2f4150c91",
     "kernel/Basic.lean": "04f6b0a4a96bbd605e380d9dc5f83962bcac9916459bae4e852cda53f60b07ea",
     "kernel/DualityLaws.lean": "ebbb6e84d811c66e9521bc4762b49d43ed4d70d86d71d3fc6cf62cbd6ae98c87",
+    "kernel/ElementaryTransfer.lean": "9959df3bc45c71fd3e6096960b0fad223859c4071188ab1037e1932d374b8935",
     "kernel/IdentityLaws.lean": "e339383f34d74f824e7623b24bb47258a4fdaa804cd9b2dbe98e165426882abb",
     "kernel/InclusionMonotonicity.lean": "4d1cd7d70f909722b22783e53ce9526f6a4225f1981c05ff23deaf421c5340cd",
     "kernel/KRMultiplication.lean": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
@@ -12,10 +13,11 @@
     "kernel/OutwardRounding.lean": "dcee2e8d7923b252c0d4cfd396a88f2eec14d250650d5afa67463190ba473202",
     "kernel/RemainingIdentityLaws.lean": "2a47fc2f2f2bfdf879c0dcb25132cb142d31f355323594d7da409c839d7467d6",
     "kernel/RoundingContext.lean": "45ea1943b22caea2debf92cc7fdffaac0a3a95800c949bc8e5c97f3631376b5e",
+    "kernel/SqrtOutward.lean": "e67fd75f5f505ed5560063ff1aa1ec30e5f3d0c4cedcf362e0b8455f972b6b56",
     "kernel/Stage1Scope.lean": "bac6f35774ec68dd1a8cd10430f2fcdfd3e5a1b8055064faa70aaebe5bbecad9",
     "kernel/ZeroDivisorLaws.lean": "d193dadf69422649f62f811cbe3ef396e0a4ea644d5cc39d5ff86cda2feae5c0"
   },
-  "stage": "stage3",
+  "stage": "stage4",
   "status": "declared",
   "theorems": [
     {
@@ -55,6 +57,29 @@
       "proof_sha256": "ebbb6e84d811c66e9521bc4762b49d43ed4d70d86d71d3fc6cf62cbd6ae98c87",
       "statement_sha256": "0a906a285a9dc0a90b0ff9224e7fb65d3b7e606e919553d7fc2cbfbb1b6c9f17",
       "theorem_id": "kernel.dual_mul.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
+      "bound_claim": "kernel.outward_rounding_elementary.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "machine_checked_series_remainders",
+        "verified_libm_conformance",
+        "global_argument_reduction"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "For exp and log, explicit rational bounds are transferred through Stage 3 directed rounding; for sin and cos, Mathlib sign-reduction identities are proved and magnitude bounds are flipped or preserved; for dyadic log reduction, an explicit affine equality plus component enclosures is transferred. Series remainders and the dyadic reduction equality remain explicit theorem hypotheses, not machine-checked analytic proofs.",
+      "proof_file": "kernel/ElementaryTransfer.lean",
+      "proof_sha256": "9959df3bc45c71fd3e6096960b0fad223859c4071188ab1037e1932d374b8935",
+      "statement_sha256": "f7d83c09ada9fa62df7ddd7b45dac9682a5d7b82f78b301059f1db2385afc32e",
+      "theorem_id": "kernel.elementary_bound_transfer.v1",
       "trusted_axioms": [
         "Classical.choice",
         "propext",
@@ -246,17 +271,40 @@
         "propext",
         "quot.sound"
       ]
+    },
+    {
+      "bound_claim": "kernel.outward_rounding_elementary.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "machine_checked_series_remainders",
+        "verified_libm_conformance",
+        "global_argument_reduction"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "For every nonnegative rational argument, Mathlib proves 0 <= Real.sqrt argument <= max 1 argument; when both canonical rational bounds lie in the finite rounding format, roundDown lower and roundUp upper enclose the real square root. No compiled libm or floating-point conformance is claimed.",
+      "proof_file": "kernel/SqrtOutward.lean",
+      "proof_sha256": "e67fd75f5f505ed5560063ff1aa1ec30e5f3d0c4cedcf362e0b8455f972b6b56",
+      "statement_sha256": "b3dd4af0e3a5a44457d2dcb5f8a0b34ea549736a1fc2258be09c2a3beae85311",
+      "theorem_id": "kernel.sqrt_outward_enclosure.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
     }
   ],
   "toolchain": {
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "c18194c944434f27251659bcfd977fdcbaa58da6e99eda63953a16dcd8393dc0",
+        "lakefile.toml": "31115efd3c3671de4be3559bf9d6228ff9e32bb8361d1d8d2b0688bac7fe7a25",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "cad48583fe119a51bcae505a60295c25b695b390e6f91362cf27c96a35e3bfde"
+        "toolchain.json": "065b006a61f30456f78b53e812429fc960c8951843c84b12c797a33ce1bf4224"
       },
-      "sha256": "d33ca8e68058284154620f3b53d286800f1a594f9fa9fdd1ead4c9e950ec3158"
+      "sha256": "d538810fc42c66125a44cfe5dd6920c98607ff4037dc291b40d4b3d875515bd3"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

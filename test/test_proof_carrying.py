@@ -545,6 +545,17 @@ class OutwardRoundingProofTests(unittest.TestCase):
         self.assertTrue(report.claim_holds)
         self.assertTrue(certificate.is_certified)
 
+    def test_sqrt_bounds_match_the_stage_four_lean_canonical_form(self):
+        for argument, expected in (('2', ('0', '2')), ('1/4', ('0', '1')),
+                                   ('0', ('0', '1'))):
+            with self.subTest(argument=argument):
+                bounds = ip.outward_function_bounds('sqrt', argument, order=1)
+                self.assertIsNotNone(bounds)
+                self.assertEqual(
+                    tuple(str(value) for value in bounds), expected
+                )
+        self.assertIsNone(ip.outward_function_bounds('sqrt', '-1', order=1))
+
     def test_wider_user_supplied_enclosure_is_accepted(self):
         certificate = ip.proof_carrying_outward_function_certificate(
             'exp', '1/2', lower='0', upper='2'

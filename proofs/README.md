@@ -2,15 +2,18 @@
 
 This directory hosts the Level 3 formalization for `intvalpy`.
 
-Current stage: **Stage 3 formal spec slice, declared**. The machine-checked
-finite rational slice covers Stage 2 exact operations plus a bounded directed
-rounding model (`roundDown`, `roundUp`, saturation), outward endpoints for
-`add`, `sub`, `krMul`, `irMul`, `krDiv` and `irDiv`, and an explicit rounding
-context restoration model. The formal link to the Python checker is the manifest
-`bound_claim` mapping, tested against `ip.trusted_base_checkers()`. The manifest
-status remains `declared`; it does not claim full binary64 conformance, compiled
-fenv behavior, compiled IEEE-754 evaluation, Cython conformance or verified
-kernel implementation.
+Current stage: **Stage 4 formal spec slice, declared**. The machine-checked
+finite rational slice covers Stage 2 exact operations, the Stage 3 bounded
+directed rounding model and explicit rounding context, plus square-root bounds
+proved from Mathlib and a transfer theorem that encloses any explicitly bounded
+real value through `roundDown`/`roundUp`. Sine/cosine sign-reduction identities
+are proved from Mathlib; series remainders and dyadic `log` reduction equality
+remain theorem preconditions rather than trusted external axioms. The formal
+link to the Python checker is the manifest `bound_claim` mapping, tested against
+`ip.trusted_base_checkers()`. The manifest status remains `declared`; it does
+not claim machine-checked series remainders, verified libm, full binary64
+conformance, compiled fenv behavior, compiled IEEE-754 evaluation, Cython
+conformance or verified kernel implementation.
 
 Pinned toolchain:
 
@@ -28,7 +31,8 @@ python manage_theorem_manifest.py --generate
 python manage_theorem_manifest.py --check
 ```
 
-`theorem_registry.json` declares the Stage 1, Stage 2 and Stage 3 theorems.
+`theorem_registry.json` declares the Stage 1, Stage 2, Stage 3 and Stage 4
+theorems.
 `theorem_manifest.json` is generated from the registry plus toolchain and
 proof-file digests. Do not edit the manifest manually.
 

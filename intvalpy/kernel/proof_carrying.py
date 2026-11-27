@@ -4545,7 +4545,7 @@ _TRUSTED_BASE_BOUNDARY = {
     ),
     'external_hypotheses': (
         'proof_inputs_faithfully_serialize_the_mathematical_objects',
-        'rational_enclosures_for_sqrt_exp_log_sin_and_cos_are_sound',
+        'rational_enclosures_for_exp_log_sin_and_cos_are_sound',
         'cython_conformance_is_a_regression_bridge_not_a_kernel_proof',
     ),
     'excluded_claims': (
@@ -4554,6 +4554,9 @@ _TRUSTED_BASE_BOUNDARY = {
         'solver_decides_its_own_acceptance',
         'full_binary64_conformance',
         'compiled_fenv_conformance',
+        'machine_checked_series_remainders',
+        'verified_libm_conformance',
+        'global_argument_reduction',
     ),
 }
 

@@ -123,7 +123,7 @@ class TrustedBaseRegistry(unittest.TestCase):
         self.assertIn('check_certificate_by_trusted_base', boundary['decision_rule'])
         self.assertTrue(boundary['external_hypotheses'])
         self.assertIn(
-            'rational_enclosures_for_sqrt_exp_log_sin_and_cos_are_sound',
+            'rational_enclosures_for_exp_log_sin_and_cos_are_sound',
             boundary['external_hypotheses'],
         )
         self.assertIn(
@@ -135,6 +135,12 @@ class TrustedBaseRegistry(unittest.TestCase):
             boundary['excluded_claims'],
         )
         self.assertIn('verified_compiled_kernel', boundary['excluded_claims'])
+        for excluded in (
+            'machine_checked_series_remainders',
+            'verified_libm_conformance',
+            'global_argument_reduction',
+        ):
+            self.assertIn(excluded, boundary['excluded_claims'])
         self.assertIn(
             'solver_decides_its_own_acceptance', boundary['excluded_claims']
         )

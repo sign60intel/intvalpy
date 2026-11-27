@@ -1,4 +1,4 @@
-"""Contracts for the Stage 3 machine-checked theorem manifest."""
+"""Contracts for the Stage 4 machine-checked theorem manifest."""
 
 import contextlib
 import importlib.util
@@ -40,6 +40,8 @@ EXPECTED_CLAIMS = {
     'kernel.directed_rounding_bounds.v1': ip.KERNEL_OUTWARD_ARITHMETIC_CLAIM,
     'kernel.outward_operation_endpoints.v1': ip.KERNEL_OUTWARD_ARITHMETIC_CLAIM,
     'kernel.rounding_context_restoration.v1': ip.KERNEL_ROUNDING_CONTEXT_CLAIM,
+    'kernel.sqrt_outward_enclosure.v1': ip.KERNEL_OUTWARD_FUNCTION_CLAIM,
+    'kernel.elementary_bound_transfer.v1': ip.KERNEL_OUTWARD_FUNCTION_CLAIM,
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -54,6 +56,8 @@ EXPECTED_PROOF_FILES = {
     'kernel/OutwardRounding.lean',
     'kernel/OutwardArithmetic.lean',
     'kernel/RoundingContext.lean',
+    'kernel/SqrtOutward.lean',
+    'kernel/ElementaryTransfer.lean',
 }
 
 
@@ -90,7 +94,7 @@ def valid_theorem():
 
 
 class TheoremManifestTests(unittest.TestCase):
-    """Keep the Stage 3 theorem manifest honest and machine-checkable."""
+    """Keep the Stage 4 theorem manifest honest and machine-checkable."""
 
     @classmethod
     def setUpClass(cls):
@@ -120,13 +124,13 @@ class TheoremManifestTests(unittest.TestCase):
         pinned = (PROOFS_DIR / 'lean-toolchain').read_text(encoding='utf-8').strip()
         self.assertEqual(pinned, 'leanprover/lean4:v4.36.0')
 
-    def test_stage_three_theorems_are_declared(self):
-        self.assertEqual(self.registry['stage'], 'stage3')
+    def test_stage_four_theorems_are_declared(self):
+        self.assertEqual(self.registry['stage'], 'stage4')
         declared_ids = {
             theorem['theorem_id'] for theorem in self.registry['theorems']
         }
         self.assertEqual(declared_ids, set(EXPECTED_CLAIMS))
-        self.assertEqual(self.manifest['stage'], 'stage3')
+        self.assertEqual(self.manifest['stage'], 'stage4')
         self.assertEqual(self.manifest['status'], 'declared')
         self.assertEqual(
             {theorem['theorem_id'] for theorem in self.manifest['theorems']},
@@ -183,6 +187,32 @@ class TheoremManifestTests(unittest.TestCase):
             by_id['kernel.rounding_context_restoration.v1']['excluded_claims'],
         )
 
+    def test_stage_four_non_claims_are_explicit(self):
+        by_id = {
+            theorem['theorem_id']: theorem for theorem in self.registry['theorems']
+        }
+        for theorem_id in (
+            'kernel.sqrt_outward_enclosure.v1',
+            'kernel.elementary_bound_transfer.v1',
+        ):
+            with self.subTest(theorem_id=theorem_id):
+                theorem = by_id[theorem_id]
+                self.assertEqual(
+                    theorem['bound_claim'], ip.KERNEL_OUTWARD_FUNCTION_CLAIM
+                )
+                self.assertEqual(theorem['external_hypotheses'], [])
+                self.assertEqual(
+                    theorem['trusted_axioms'],
+                    ['Classical.choice', 'propext', 'quot.sound'],
+                )
+                for excluded in (
+                    'machine_checked_series_remainders',
+                    'verified_libm_conformance',
+                    'global_argument_reduction',
+                    'verified_compiled_kernel',
+                ):
+                    self.assertIn(excluded, theorem['excluded_claims'])
+
     def test_bound_claims_are_registered_in_python_trusted_base(self):
         registered = set(ip.trusted_base_checkers())
         for theorem in self.registry['theorems']:
@@ -235,7 +265,7 @@ class TheoremManifestTests(unittest.TestCase):
         with temporary:
             target = root / 'theorem_manifest.json'
             target.write_text(
-                self.manifest_text.replace('"stage": "stage3"', '"stage": "tampered"'),
+                self.manifest_text.replace('"stage": "stage4"', '"stage": "tampered"'),
                 encoding='utf-8',
             )
             self.assertFalse(self.generator.check_manifest(root))
