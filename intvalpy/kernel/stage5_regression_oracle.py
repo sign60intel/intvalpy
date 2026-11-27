@@ -12,6 +12,10 @@ Scope of every case:
     Python floats and lie inside the finite reference format;
   * only ``ClassicalArithmetic`` is observed; no Cython source or arithmetic
     behavior is changed by this module.
+
+The public ``observe_*`` helpers are thin adapters to the kernel and deliberately
+do not validate scope. Callers must use the corresponding ``compare_*`` entry
+point, which validates the case before observing it.
 """
 
 from dataclasses import dataclass
@@ -117,9 +121,11 @@ def observe_point_division(
 ) -> Tuple[float, float]:
     """Observe outward endpoints of one point division in the real kernel.
 
-    ``arithmetic_class`` exists solely so tests can inject a deliberately wrong
-    observer and confirm that the oracle detects it. Production callers should
-    keep the default ``ClassicalArithmetic``.
+    Precondition: the case has already passed ``_validated_value``; this adapter
+    does not check representability or range itself. ``arithmetic_class`` exists
+    solely so tests can inject a deliberately wrong observer and confirm that the
+    oracle detects it. Production callers should keep the default
+    ``ClassicalArithmetic``.
     """
     numerator_float, denominator_float = case.represented_operands
     numerator_interval = arithmetic_class(numerator_float, numerator_float)
@@ -201,7 +207,12 @@ def observe_point_addition(
     right_case: Stage5RegressionCase,
     arithmetic_class: Type = ClassicalArithmetic,
 ) -> Tuple[float, float]:
-    """Observe outward endpoints of one point-interval addition in the kernel."""
+    """Observe outward endpoints of one point-interval addition in the kernel.
+
+    Precondition: both operand cases and their exact sum have already passed
+    ``_validated_value``; this adapter does not check representability or range
+    itself.
+    """
     left_value = float(left_case.exact_value)
     right_value = float(right_case.exact_value)
     left_interval = arithmetic_class(left_value, left_value)

@@ -195,6 +195,27 @@ class AdditionOracleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             oracle.compare_cython_point_addition(left_case, right_case)
 
+    def test_bool_operands_are_rejected_in_addition(self):
+        reference_format = ip.ReferenceFormat(4, 4)
+        normal = oracle.Stage5RegressionCase(reference_format, 1, 4)
+        for left, right in (
+            (oracle.Stage5RegressionCase(reference_format, True, 4), normal),
+            (normal, oracle.Stage5RegressionCase(reference_format, 1, True)),
+        ):
+            with self.subTest(left=(left.numerator, left.denominator),
+                              right=(right.numerator, right.denominator)):
+                with self.assertRaises(TypeError):
+                    oracle.compare_cython_point_addition(left, right)
+
+    def test_huge_integer_operands_are_rejected_in_addition(self):
+        reference_format = ip.ReferenceFormat(4, 4)
+        huge = oracle.Stage5RegressionCase(reference_format, 10 ** 400, 1)
+        normal = oracle.Stage5RegressionCase(reference_format, 1, 4)
+        for left, right in ((huge, normal), (normal, huge)):
+            with self.subTest(left=left.numerator, right=right.numerator):
+                with self.assertRaises(ValueError):
+                    oracle.compare_cython_point_addition(left, right)
+
     def test_biased_addition_observer_is_detected(self):
         reference_format = ip.ReferenceFormat(4, 4)
         left_case = oracle.Stage5RegressionCase(reference_format, 1, 4)
