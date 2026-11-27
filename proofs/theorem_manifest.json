@@ -9,6 +9,7 @@
     "kernel/InclusionMonotonicity.lean": "4d1cd7d70f909722b22783e53ce9526f6a4225f1981c05ff23deaf421c5340cd",
     "kernel/KRMultiplication.lean": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
     "kernel/LatticeLaws.lean": "2bc0efd2153820c9b55111a99a7f02eef63e091851363c7a33bcea7b80bf4dc3",
+    "kernel/OettliCore.lean": "2c09d2999b9494be4e9fd6d1106ee97ee2ce206b47291a3ef462bb9bf9390902",
     "kernel/OutwardArithmetic.lean": "71ff91ed9995f8148e135dd97fd7806a4a6eac45a9feb80f402a87974a01ef4e",
     "kernel/OutwardRounding.lean": "dcee2e8d7923b252c0d4cfd396a88f2eec14d250650d5afa67463190ba473202",
     "kernel/RemainingIdentityLaws.lean": "2a47fc2f2f2bfdf879c0dcb25132cb142d31f355323594d7da409c839d7467d6",
@@ -348,6 +349,31 @@
       ]
     },
     {
+      "bound_claim": "solver.core.oettli_united_residual.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "full_oettli_equivalence",
+        "perturbed_system_witness_constructed",
+        "lp_solver_verification",
+        "nonzero_tolerance_membership",
+        "compiled_kernel_verification"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "oettli_united_residual_necessary: for rational center and radius matrices, right-hand side center and radius, and a point, every in-radius perturbation of the coefficients and right-hand side that the point solves forces |sum j, C i j * x j - b i| <= sum j, R i j * |x j| + delta i for every row. This is only the necessary algebraic condition recomputed by the Python checker; the full Oettli equivalence, witness construction, tolerance membership and compiled execution are not claimed.",
+      "proof_file": "kernel/OettliCore.lean",
+      "proof_sha256": "2c09d2999b9494be4e9fd6d1106ee97ee2ce206b47291a3ef462bb9bf9390902",
+      "statement_sha256": "a47800418722c0d7ef71eb83514d0dc7ea174c08431ba5fe46b0441fb3246d50",
+      "theorem_id": "solver.core.oettli_united_residual.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "solver.core.preconditioning_weighted.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -376,11 +402,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "ba1723f8f4ed89dd5797c90d6f262de2a21308a4a351d8eedc4a8ef143a8ed66",
+        "lakefile.toml": "98947d833c77b82dfc3a059d1c982d502682ced9a8ba8c3d836407064360e8b3",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "e3502ff1a5c254217e20d8a4e43091806246ce748e4ac89938a41ea2c3c6fe8b"
+        "toolchain.json": "b5b143ba818859f96a3ec410377730f5698466c9186c7d2824cc7c65d2c11ac7"
       },
-      "sha256": "26f689bda93812623a3bad865aaaa41f892948e2f39f81cd82067ccb1ed85063"
+      "sha256": "6f6375f023da85ae62b2218d50e57ad7f1ff564bb14d9fbb931446f7fef018a7"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

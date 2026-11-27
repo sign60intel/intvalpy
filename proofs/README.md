@@ -12,11 +12,14 @@ remain theorem preconditions rather than trusted external axioms. Stage 5 adds
 a core-only integer mirror (`kernel/Stage5Mirror.lean`) with proved refinement
 to `roundDown`/`roundUp` in `kernel/Stage5Reference.lean`, two exported `Int64`
 entry points, and an optional Python reference binding. Stage 6 adds algebraic
-solver cores (`kernel/SolverContractCore.lean`): a nonnegative-matrix weighted
-contraction core and an inclusion-isotone box iteration core, both proved over
-finite rational data and rechecked by dedicated Python checkers. The Collatz--
-Wielandt theorem, Krawczyk fixed-point existence/uniqueness, true Jacobian
-enclosures and compiled execution remain outside these claims. The formal link
+solver cores: `kernel/SolverContractCore.lean` proves a nonnegative-matrix
+weighted contraction core and an inclusion-isotone box iteration core, while
+`kernel/OettliCore.lean` proves that any in-radius perturbed system forces the
+united Oettli residual inequality. All are proved over finite rational data and
+rechecked by dedicated Python checkers. The Collatz--Wielandt theorem, Krawczyk
+fixed-point existence/uniqueness, full Oettli equivalence, perturbed-system
+witness construction, true Jacobian enclosures and compiled execution remain
+outside these claims. The formal link
 to the Python checker is the manifest `bound_claim` mapping, tested against
 `ip.trusted_base_checkers()`. The manifest status remains `declared`; it does
 not claim machine-checked series remainders, verified libm, full binary64

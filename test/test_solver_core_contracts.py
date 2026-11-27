@@ -71,24 +71,45 @@ def krawczyk_iteration_payload():
     }
 
 
+def oettli_united_payload():
+    """Return rational interval data satisfying the united residual bound."""
+    return {
+        'center_matrix': [['1', '0'], ['0', '1']],
+        'radius_matrix': [['1/2', '0'], ['0', '1/2']],
+        'rhs_center': ['1', '1'],
+        'rhs_radius': ['1/2', '1/2'],
+        'point': ['1/2', '1/2'],
+        'solution_set_kind': 'united',
+        'tolerance': '0',
+        'residual_bound_holds': True,
+    }
+
+
 class SolverCoreContractExports(unittest.TestCase):
     def test_public_symbols_are_exported(self):
         exported = (
             ip.PRECONDITIONING_CORE_CLAIM,
             ip.KRAWCZYK_ITERATION_CORE_CLAIM,
+            ip.OETTLI_CORE_CLAIM,
             ip.SOLVER_CONTRACT_CORE_CLAIMS,
             ip.preconditioning_core_spec_facts,
             ip.krawczyk_iteration_core_spec_facts,
+            ip.oettli_core_spec_facts,
             ip.solver_core_contract_facts,
             ip.check_preconditioning_core_proof,
             ip.check_krawczyk_iteration_core_proof,
+            ip.check_oettli_core_proof,
         )
         self.assertTrue(all(item is not None for item in exported))
 
     def test_core_claims_are_distinct_from_external_theorem_contracts(self):
         self.assertEqual(
             ip.SOLVER_CONTRACT_CORE_CLAIMS,
-            (ip.PRECONDITIONING_CORE_CLAIM, ip.KRAWCZYK_ITERATION_CORE_CLAIM),
+            (
+                ip.PRECONDITIONING_CORE_CLAIM,
+                ip.KRAWCZYK_ITERATION_CORE_CLAIM,
+                ip.OETTLI_CORE_CLAIM,
+            ),
         )
         for claim in ip.SOLVER_CONTRACT_CORE_CLAIMS:
             with self.subTest(claim=claim):
@@ -215,6 +236,89 @@ class KrawczykIterationCoreContracts(unittest.TestCase):
         report = ip.check_certificate_by_trusted_base(certificate)
         self.assertFalse(report.is_valid)
         self.assertIn('no trusted-base checker', ' '.join(report.errors))
+
+
+class OettliUnitedCoreContracts(unittest.TestCase):
+    def setUp(self):
+        self.certificate = solver_core_certificate(
+            ip.OETTLI_CORE_CLAIM, oettli_united_payload()
+        )
+
+    def test_satisfied_residual_bound_yields_core_conclusion(self):
+        report = ip.check_certificate_by_trusted_base(self.certificate)
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+
+    def test_violated_residual_bound_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate,
+            lambda inputs: inputs.update(rhs_radius=['0', '0']),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('united residual bound fails', ' '.join(report.errors))
+
+    def test_negative_matrix_radius_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate,
+            lambda inputs: inputs['radius_matrix'].__setitem__(0, ['-1/2', '0']),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('matrix radii must be nonnegative', ' '.join(report.errors))
+
+    def test_nonzero_tolerance_is_outside_the_core(self):
+        certificate = recompute_core_certificate(
+            self.certificate, lambda inputs: inputs.update(tolerance='1/10')
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('requires zero tolerance', ' '.join(report.errors))
+
+    def test_non_united_kind_is_outside_the_core(self):
+        certificate = recompute_core_certificate(
+            self.certificate,
+            lambda inputs: inputs.update(solution_set_kind='tolerance'),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('only the united solution set', ' '.join(report.errors))
+
+    def test_false_residual_flag_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate,
+            lambda inputs: inputs.update(residual_bound_holds=False),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('residual bound flag is not true', ' '.join(report.errors))
+
+    def test_tampered_contract_field_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate,
+            lambda inputs: inputs.update(conclusion='full_oettli_equivalence'),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.is_valid)
+        self.assertIn('solver core contract', ' '.join(report.errors))
+
+    def test_changed_inputs_without_hash_update_are_rejected(self):
+        certificate = replace(
+            self.certificate,
+            proof={
+                'inputs': dict(
+                    self.certificate.proof['inputs'], rhs_radius=['0', '0']
+                )
+            },
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.is_valid)
+        self.assertIn('inputs hash', ' '.join(report.errors))
+
+    def test_full_equivalence_is_not_claimed(self):
+        facts = ip.solver_core_contract_facts(ip.OETTLI_CORE_CLAIM)
+        self.assertIn('full_oettli_equivalence', facts['excluded_claims'])
+        self.assertNotIn('full_oettli_equivalence', facts['checked_facts'])
 
 
 if __name__ == '__main__':

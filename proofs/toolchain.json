@@ -14,7 +14,8 @@
     "kernel.outward_rounding_elementary.v1",
     "kernel.stage5_reference_rounding.v1",
     "solver.core.preconditioning_weighted.v1",
-    "solver.core.krawczyk_iteration.v1"
+    "solver.core.krawczyk_iteration.v1",
+    "solver.core.oettli_united_residual.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",

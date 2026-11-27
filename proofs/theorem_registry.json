@@ -317,6 +317,29 @@
         "true_jacobian_enclosure",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "solver.core.oettli_united_residual.v1",
+      "bound_claim": "solver.core.oettli_united_residual.v1",
+      "formal_statement": "oettli_united_residual_necessary: for rational center and radius matrices, right-hand side center and radius, and a point, every in-radius perturbation of the coefficients and right-hand side that the point solves forces |sum j, C i j * x j - b i| <= sum j, R i j * |x j| + delta i for every row. This is only the necessary algebraic condition recomputed by the Python checker; the full Oettli equivalence, witness construction, tolerance membership and compiled execution are not claimed.",
+      "proof_file": "kernel/OettliCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "full_oettli_equivalence",
+        "perturbed_system_witness_constructed",
+        "lp_solver_verification",
+        "nonzero_tolerance_membership",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

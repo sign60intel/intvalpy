@@ -43,12 +43,15 @@ __all__ = [
     'SOLVER_THEOREM_CLAIMS',
     'PRECONDITIONING_CORE_CLAIM',
     'KRAWCZYK_ITERATION_CORE_CLAIM',
+    'OETTLI_CORE_CLAIM',
     'SOLVER_CONTRACT_CORE_CLAIMS',
     'preconditioning_core_spec_facts',
     'krawczyk_iteration_core_spec_facts',
     'solver_core_contract_facts',
+    'oettli_core_spec_facts',
     'check_preconditioning_core_proof',
     'check_krawczyk_iteration_core_proof',
+    'check_oettli_core_proof',
     'OETTLI_MEMBERSHIP_CLAIM',
     'ORTHANT_CELL_CLAIM',
     'CELL_ENUMERATION_CLAIM',
@@ -158,9 +161,11 @@ SOLVER_THEOREM_CLAIMS = (
 )
 PRECONDITIONING_CORE_CLAIM = 'solver.core.preconditioning_weighted.v1'
 KRAWCZYK_ITERATION_CORE_CLAIM = 'solver.core.krawczyk_iteration.v1'
+OETTLI_CORE_CLAIM = 'solver.core.oettli_united_residual.v1'
 SOLVER_CONTRACT_CORE_CLAIMS = (
     PRECONDITIONING_CORE_CLAIM,
     KRAWCZYK_ITERATION_CORE_CLAIM,
+    OETTLI_CORE_CLAIM,
 )
 OETTLI_MEMBERSHIP_CLAIM = 'oettli.membership.v1'
 ORTHANT_CELL_CLAIM = 'oettli.section_9_1_orthant_cell_feasibility.v1'
@@ -1109,6 +1114,26 @@ _KRAWCZYK_ITERATION_CORE_SPEC: Dict[str, Any] = {
     'conclusion': 'monotone_enclosure_iteration_refines_itself',
 }
 
+_OETTLI_CORE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'oettli_united_residual_necessary',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'nonnegative_radii_recomputed',
+        'united_kind_with_zero_tolerance_recomputed',
+        'residual_recomputed_from_rational_inputs',
+        'weighted_radius_recomputed',
+        'residual_bound_flag_recomputed',
+    ),
+    'excluded_claims': (
+        'full_oettli_equivalence',
+        'perturbed_system_witness_constructed',
+        'lp_solver_verification',
+        'nonzero_tolerance_membership',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'united_residual_inequality_holds_for_every_row',
+}
+
 
 def preconditioning_core_spec_facts() -> Dict[str, Any]:
     """Return the public spec of the machine-checked preconditioning core."""
@@ -1120,11 +1145,17 @@ def krawczyk_iteration_core_spec_facts() -> Dict[str, Any]:
     return dict(_KRAWCZYK_ITERATION_CORE_SPEC)
 
 
+def oettli_core_spec_facts() -> Dict[str, Any]:
+    """Return the public spec of the machine-checked Oettli core."""
+    return dict(_OETTLI_CORE_SPEC)
+
+
 def solver_core_contract_facts(claim: str) -> Optional[Dict[str, Any]]:
     """Return the public spec of a machine-checked solver core contract."""
     specifications = {
         PRECONDITIONING_CORE_CLAIM: _PRECONDITIONING_CORE_SPEC,
         KRAWCZYK_ITERATION_CORE_CLAIM: _KRAWCZYK_ITERATION_CORE_SPEC,
+        OETTLI_CORE_CLAIM: _OETTLI_CORE_SPEC,
     }
     specification = specifications.get(claim)
     return dict(specification) if specification is not None else None
@@ -1291,6 +1322,72 @@ def check_krawczyk_iteration_core_proof(
     for flag in ('box_ordered', 'image_in_box', 'iteration_stable'):
         if inputs.get(flag) is not True:
             errors.append(f'{flag} is not true')
+    return CertificateCheck(not errors, tuple(errors), not errors)
+
+
+def check_oettli_core_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the rational necessary condition for united Oettli membership."""
+    envelope = check_certificate(
+        certificate, OETTLI_CORE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _OETTLI_CORE_SPEC, errors)
+
+    center = _parse_rational_matrix(inputs.get('center_matrix'))
+    radius = _parse_rational_matrix(inputs.get('radius_matrix'))
+    rhs_center = _parse_rational_vector(inputs.get('rhs_center'))
+    rhs_radius = _parse_rational_vector(inputs.get('rhs_radius'))
+    point = _parse_rational_vector(inputs.get('point'))
+    tolerance = _fraction(inputs.get('tolerance'))
+    if any(value is None for value in (
+        center, radius, rhs_center, rhs_radius, point, tolerance
+    )):
+        errors.append('the solver core inputs are not finite rationals')
+        return CertificateCheck(False, tuple(errors), False)
+    size = len(center)
+    if (
+        size == 0
+        or len(radius) != size
+        or len(rhs_center) != size
+        or len(rhs_radius) != size
+        or len(point) != size
+        or any(len(row) != size for row in center + radius)
+    ):
+        errors.append('the solver core dimensions are inconsistent')
+        return CertificateCheck(False, tuple(errors), False)
+    if inputs.get('solution_set_kind') != 'united':
+        errors.append('the Oettli core covers only the united solution set')
+    if tolerance is None or tolerance < 0:
+        errors.append('tolerance must be finite and nonnegative')
+    elif tolerance != 0:
+        errors.append('the Oettli core requires zero tolerance')
+    if any(value < 0 for row in radius for value in row):
+        errors.append('matrix radii must be nonnegative')
+    if any(value < 0 for value in rhs_radius):
+        errors.append('right-hand side radii must be nonnegative')
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+
+    for row in range(size):
+        residual = abs(
+            sum(
+                center[row][column] * point[column] for column in range(size)
+            )
+            - rhs_center[row]
+        )
+        weighted_radius = sum(
+            radius[row][column] * abs(point[column]) for column in range(size)
+        )
+        if residual > weighted_radius + rhs_radius[row]:
+            errors.append(f'united residual bound fails at row {row}')
+    if inputs.get('residual_bound_holds') is not True:
+        errors.append('residual bound flag is not true')
     return CertificateCheck(not errors, tuple(errors), not errors)
 
 
@@ -4962,6 +5059,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     KERNEL_BRIDGE_CLAIM: check_kernel_bridge_proof,
     PRECONDITIONING_CORE_CLAIM: check_preconditioning_core_proof,
     KRAWCZYK_ITERATION_CORE_CLAIM: check_krawczyk_iteration_core_proof,
+    OETTLI_CORE_CLAIM: check_oettli_core_proof,
 }
 for _theorem_claim in SOLVER_THEOREM_CLAIMS:
     _TRUSTED_BASE_CHECKERS[_theorem_claim] = check_solver_theorem_contract_proof

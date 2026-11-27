@@ -53,6 +53,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.KERNEL_BRIDGE_CLAIM,
             ip.PRECONDITIONING_CORE_CLAIM,
             ip.KRAWCZYK_ITERATION_CORE_CLAIM,
+            ip.OETTLI_CORE_CLAIM,
         }
         expected.update(ip.SOLVER_THEOREM_CLAIMS)
         self.assertEqual(set(ip.trusted_base_claims()), expected)

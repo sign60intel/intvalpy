@@ -45,6 +45,7 @@ EXPECTED_CLAIMS = {
     'kernel.stage5_reference_rounding.v1': ip.KERNEL_STAGE5_REFERENCE_CLAIM,
     'solver.core.preconditioning_weighted.v1': ip.PRECONDITIONING_CORE_CLAIM,
     'solver.core.krawczyk_iteration.v1': ip.KRAWCZYK_ITERATION_CORE_CLAIM,
+    'solver.core.oettli_united_residual.v1': ip.OETTLI_CORE_CLAIM,
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -64,6 +65,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/Stage5Mirror.lean',
     'kernel/Stage5Reference.lean',
     'kernel/SolverContractCore.lean',
+    'kernel/OettliCore.lean',
 }
 
 
@@ -258,6 +260,7 @@ class TheoremManifestTests(unittest.TestCase):
             'solver.core.preconditioning_weighted.v1': (
                 ip.PRECONDITIONING_CORE_CLAIM,
                 'preconditioning_weighted_core',
+                'kernel/SolverContractCore.lean',
                 (
                     'collatz_wielandt_spectral_theorem',
                     'preconditioner_applicability',
@@ -267,18 +270,30 @@ class TheoremManifestTests(unittest.TestCase):
             'solver.core.krawczyk_iteration.v1': (
                 ip.KRAWCZYK_ITERATION_CORE_CLAIM,
                 'krawczyk_iteration_core',
+                'kernel/SolverContractCore.lean',
                 (
                     'fixed_point_existence',
                     'global_uniqueness_outside_the_box',
                     'true_jacobian_enclosure',
                 ),
             ),
+            'solver.core.oettli_united_residual.v1': (
+                ip.OETTLI_CORE_CLAIM,
+                'oettli_united_residual_necessary',
+                'kernel/OettliCore.lean',
+                (
+                    'full_oettli_equivalence',
+                    'perturbed_system_witness_constructed',
+                    'lp_solver_verification',
+                    'nonzero_tolerance_membership',
+                ),
+            ),
         }
-        for theorem_id, (claim, theorem_name, non_claims) in expected.items():
+        for theorem_id, (claim, theorem_name, proof_file, non_claims) in expected.items():
             with self.subTest(theorem_id=theorem_id):
                 theorem = by_id[theorem_id]
                 self.assertEqual(theorem['bound_claim'], claim)
-                self.assertEqual(theorem['proof_file'], 'kernel/SolverContractCore.lean')
+                self.assertEqual(theorem['proof_file'], proof_file)
                 self.assertEqual(theorem['external_hypotheses'], [])
                 self.assertEqual(
                     theorem['trusted_axioms'],
