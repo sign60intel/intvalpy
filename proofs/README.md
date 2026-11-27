@@ -2,14 +2,15 @@
 
 This directory hosts the Level 3 formalization for `intvalpy`.
 
-Current stage: **Stage 2 formal spec slice, declared**. The machine-checked
-finite rational slice covers KR multiplication, inclusion monotonicity,
-`+,-,*,/`, `inv`, `neg`, `dual`, `opp`, `pro`, lattice laws and the absence of
-zero divisors among proper intervals. The formal link to the Python checker is
-the manifest `bound_claim` mapping, tested against `ip.trusted_base_checkers()`.
-The manifest status remains `declared`; it does not claim that the compiled
-kernel, IEEE-754 evaluation, Cython extension or transcendental functions are
-verified.
+Current stage: **Stage 3 formal spec slice, declared**. The machine-checked
+finite rational slice covers Stage 2 exact operations plus a bounded directed
+rounding model (`roundDown`, `roundUp`, saturation), outward endpoints for
+`add`, `sub`, `krMul`, `irMul`, `krDiv` and `irDiv`, and an explicit rounding
+context restoration model. The formal link to the Python checker is the manifest
+`bound_claim` mapping, tested against `ip.trusted_base_checkers()`. The manifest
+status remains `declared`; it does not claim full binary64 conformance, compiled
+fenv behavior, compiled IEEE-754 evaluation, Cython conformance or verified
+kernel implementation.
 
 Pinned toolchain:
 
@@ -27,7 +28,7 @@ python manage_theorem_manifest.py --generate
 python manage_theorem_manifest.py --check
 ```
 
-`theorem_registry.json` declares the Stage 1 and Stage 2 theorems.
+`theorem_registry.json` declares the Stage 1, Stage 2 and Stage 3 theorems.
 `theorem_manifest.json` is generated from the registry plus toolchain and
 proof-file digests. Do not edit the manifest manually.
 

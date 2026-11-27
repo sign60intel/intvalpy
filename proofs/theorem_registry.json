@@ -1,6 +1,6 @@
 {
   "manifest_version": "1.0.0",
-  "stage": "stage2",
+  "stage": "stage3",
   "theorems": [
     {
       "theorem_id": "kernel.kr_multiplication_formula.v1",
@@ -145,6 +145,68 @@
         "IEEE_754_rounding",
         "Cython_extension_conformance",
         "transcendental_operations"
+      ]
+    },
+    {
+      "theorem_id": "kernel.directed_rounding_bounds.v1",
+      "bound_claim": "kernel.outward_rounding_arithmetic.v1",
+      "formal_statement": "For every RoundingFormat with positive unit and positive finite steps, clamp stays inside [-limit, limit], and an in-range rational value satisfies roundDown value <= value <= roundUp value; out-of-range values are excluded from the enclosure claim.",
+      "proof_file": "kernel/OutwardRounding.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "full_binary64_conformance",
+        "compiled_fenv_conformance",
+        "out_of_range_overflow_enclosure"
+      ]
+    },
+    {
+      "theorem_id": "kernel.outward_operation_endpoints.v1",
+      "bound_claim": "kernel.outward_rounding_arithmetic.v1",
+      "formal_statement": "For add, sub, krMul, irMul, krDiv and irDiv, when both exact rational endpoints lie in the declared finite range, outwardInterval encloses the exact operation result; no claim is made for out-of-range overflow or compiled floating-point execution.",
+      "proof_file": "kernel/OutwardArithmetic.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "full_binary64_conformance",
+        "compiled_fenv_conformance",
+        "out_of_range_overflow_enclosure"
+      ]
+    },
+    {
+      "theorem_id": "kernel.rounding_context_restoration.v1",
+      "bound_claim": "kernel.rounding_context_restoration.v1",
+      "formal_statement": "For every explicit rounding state and requested directed mode, enter sets the requested active mode and leave restores the caller state; no process-wide fenv, global side effect or compiled C code is modelled.",
+      "proof_file": "kernel/RoundingContext.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "full_binary64_conformance",
+        "compiled_fenv_conformance"
       ]
     }
   ]

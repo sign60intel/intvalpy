@@ -655,6 +655,109 @@ class OutwardRoundingProofTests(unittest.TestCase):
         self.assertIn('expected inputs', ' '.join(report.errors))
 
 
+class BoundedOutwardRoundingProofTests(unittest.TestCase):
+    def test_public_stage_three_symbols_are_exported(self):
+        for exported in (
+            ip.KERNEL_OUTWARD_ARITHMETIC_CLAIM,
+            ip.KERNEL_ROUNDING_CONTEXT_CLAIM,
+            ip.ProofCarryingOutwardArithmeticCertificate,
+            ip.proof_carrying_outward_arithmetic_certificate,
+            ip.directed_rounding_value,
+            ip.outward_arithmetic_proof_facts,
+            ip.check_outward_arithmetic_proof,
+            ip.ProofCarryingRoundingContextCertificate,
+            ip.proof_carrying_rounding_context_certificate,
+            ip.rounding_context_proof_facts,
+            ip.check_rounding_context_proof,
+        ):
+            self.assertIsNotNone(exported)
+
+    def test_canonical_outward_endpoints_are_certified(self):
+        certificate = ip.proof_carrying_outward_arithmetic_certificate(
+            '1/8', 4, '3/16'
+        )
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertEqual(certificate.claim, ip.KERNEL_OUTWARD_ARITHMETIC_CLAIM)
+        self.assertEqual(certificate.lower, '1/8')
+        self.assertEqual(certificate.upper, '1/4')
+        self.assertTrue(certificate.is_enclosed)
+        self.assertTrue(report.claim_holds)
+        self.assertTrue(certificate.is_certified)
+
+    def test_negative_value_rounds_outward(self):
+        certificate = ip.proof_carrying_outward_arithmetic_certificate(
+            '1/4', 8, '-5/16'
+        )
+        self.assertEqual(certificate.lower, '-1/2')
+        self.assertEqual(certificate.upper, '-1/4')
+        self.assertTrue(certificate.check().is_valid)
+        self.assertTrue(certificate.is_certified)
+
+    def test_in_range_endpoint_saturates_at_the_declared_limit(self):
+        certificate = ip.proof_carrying_outward_arithmetic_certificate(
+            '1/2', 2, '1'
+        )
+        self.assertEqual(certificate.lower, '1')
+        self.assertEqual(certificate.upper, '1')
+        self.assertTrue(certificate.check().is_valid)
+        self.assertTrue(certificate.is_certified)
+
+    def test_out_of_range_exact_value_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'undefined'):
+            ip.proof_carrying_outward_arithmetic_certificate('1/2', 2, '3/2')
+
+    def test_tampered_lower_endpoint_is_rejected(self):
+        certificate = ip.proof_carrying_outward_arithmetic_certificate(
+            '1/8', 4, '3/16'
+        )
+        proof = copy.deepcopy(certificate.proof)
+        proof['inputs']['lower'] = '0'
+        certificate = replace(
+            certificate,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+            lower='0',
+        )
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('canonical downward rounding', ' '.join(report.errors))
+
+    def test_rounding_context_restores_the_caller_mode(self):
+        certificate = ip.proof_carrying_rounding_context_certificate(
+            'downward', 'upward'
+        )
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertEqual(certificate.claim, ip.KERNEL_ROUNDING_CONTEXT_CLAIM)
+        self.assertEqual(certificate.active_mode, 'upward')
+        self.assertEqual(certificate.restored_mode, 'downward')
+        self.assertTrue(report.claim_holds)
+        self.assertTrue(certificate.is_certified)
+
+    def test_tampered_restored_mode_is_rejected(self):
+        certificate = ip.proof_carrying_rounding_context_certificate(
+            'downward', 'upward'
+        )
+        certificate = replace(certificate, restored_mode='upward')
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('restored_mode does not match', ' '.join(report.errors))
+
+    def test_tampered_restoration_flag_is_rejected(self):
+        certificate = ip.proof_carrying_rounding_context_certificate(
+            'downward', 'upward'
+        )
+        certificate = replace(certificate, is_restored=False)
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('restoration flag', ' '.join(report.errors))
+
+    def test_invalid_rounding_mode_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'downward or upward'):
+            ip.proof_carrying_rounding_context_certificate('sideways', 'upward')
+
+
 class KernelCythonBridgeProofTests(unittest.TestCase):
     def test_public_bridge_symbols_are_exported(self):
         for exported in (

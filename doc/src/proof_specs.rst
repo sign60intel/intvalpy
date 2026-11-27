@@ -26,7 +26,9 @@ Sources: ``ip.trusted_base_boundary_facts`` and
      "excluded_claims": [
        "machine_checked_transcendental_theorems",
        "verified_compiled_kernel",
-       "solver_decides_its_own_acceptance"
+       "solver_decides_its_own_acceptance",
+       "full_binary64_conformance",
+       "compiled_fenv_conformance"
      ],
      "external_hypotheses": [
        "proof_inputs_faithfully_serialize_the_mathematical_objects",
@@ -54,7 +56,9 @@ Registered claims:
      "kernel.kaucher_lattice_law.v1",
      "kernel.kaucher_zero_divisor.v1",
      "kernel.operation_endpoint.v1",
+     "kernel.outward_rounding_arithmetic.v1",
      "kernel.outward_rounding_elementary.v1",
+     "kernel.rounding_context_restoration.v1",
      "oettli.membership.v1",
      "oettli.section_9_1_orthant_cell_feasibility.v1",
      "pipeline.expression_solver_contract.v1",
@@ -77,10 +81,10 @@ Formal theorem manifest
 Source: ``proofs/theorem_manifest.json``.
 
 The entries below record declared machine-checked statements from
-Stage 1 and Stage 2, their bound Python claims and the pinned
-Lean proof-file digests. They do not assert Stage 5 verified
-implementation, compiled Cython conformance or floating-point
-evaluation.
+Stage 1, Stage 2 and Stage 3, their bound Python claims and the
+pinned Lean proof-file digests. They do not assert Stage 5
+implementation, compiled Cython conformance, full binary64
+conformance or compiled floating-point execution.
 
 ::
 
@@ -94,13 +98,39 @@ evaluation.
        "kernel/InclusionMonotonicity.lean": "4d1cd7d70f909722b22783e53ce9526f6a4225f1981c05ff23deaf421c5340cd",
        "kernel/KRMultiplication.lean": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
        "kernel/LatticeLaws.lean": "2bc0efd2153820c9b55111a99a7f02eef63e091851363c7a33bcea7b80bf4dc3",
+       "kernel/OutwardArithmetic.lean": "71ff91ed9995f8148e135dd97fd7806a4a6eac45a9feb80f402a87974a01ef4e",
+       "kernel/OutwardRounding.lean": "dcee2e8d7923b252c0d4cfd396a88f2eec14d250650d5afa67463190ba473202",
        "kernel/RemainingIdentityLaws.lean": "2a47fc2f2f2bfdf879c0dcb25132cb142d31f355323594d7da409c839d7467d6",
+       "kernel/RoundingContext.lean": "45ea1943b22caea2debf92cc7fdffaac0a3a95800c949bc8e5c97f3631376b5e",
        "kernel/Stage1Scope.lean": "bac6f35774ec68dd1a8cd10430f2fcdfd3e5a1b8055064faa70aaebe5bbecad9",
        "kernel/ZeroDivisorLaws.lean": "d193dadf69422649f62f811cbe3ef396e0a4ea644d5cc39d5ff86cda2feae5c0"
      },
-     "stage": "stage2",
+     "stage": "stage3",
      "status": "declared",
      "theorems": [
+       {
+         "bound_claim": "kernel.outward_rounding_arithmetic.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "full_binary64_conformance",
+           "compiled_fenv_conformance",
+           "out_of_range_overflow_enclosure"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "For every RoundingFormat with positive unit and positive finite steps, clamp stays inside [-limit, limit], and an in-range rational value satisfies roundDown value <= value <= roundUp value; out-of-range values are excluded from the enclosure claim.",
+         "proof_file": "kernel/OutwardRounding.lean",
+         "proof_sha256": "dcee2e8d7923b252c0d4cfd396a88f2eec14d250650d5afa67463190ba473202",
+         "statement_sha256": "b7762d9fe7bf69f474799ffffb9f6274dde44641db7cff692b93b28128c321cf",
+         "theorem_id": "kernel.directed_rounding_bounds.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
        {
          "bound_claim": "kernel.kaucher_identity_law.v1",
          "excluded_claims": [
@@ -243,6 +273,29 @@ evaluation.
          ]
        },
        {
+         "bound_claim": "kernel.outward_rounding_arithmetic.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "full_binary64_conformance",
+           "compiled_fenv_conformance",
+           "out_of_range_overflow_enclosure"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "For add, sub, krMul, irMul, krDiv and irDiv, when both exact rational endpoints lie in the declared finite range, outwardInterval encloses the exact operation result; no claim is made for out-of-range overflow or compiled floating-point execution.",
+         "proof_file": "kernel/OutwardArithmetic.lean",
+         "proof_sha256": "71ff91ed9995f8148e135dd97fd7806a4a6eac45a9feb80f402a87974a01ef4e",
+         "statement_sha256": "c4cbff9a579f2ced5725dc5ab47241bab9afe6d8672f45e7a2d7dd7ea36f9f73",
+         "theorem_id": "kernel.outward_operation_endpoints.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.kaucher_identity_law.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -261,17 +314,39 @@ evaluation.
            "propext",
            "quot.sound"
          ]
+       },
+       {
+         "bound_claim": "kernel.rounding_context_restoration.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "full_binary64_conformance",
+           "compiled_fenv_conformance"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "For every explicit rounding state and requested directed mode, enter sets the requested active mode and leave restores the caller state; no process-wide fenv, global side effect or compiled C code is modelled.",
+         "proof_file": "kernel/RoundingContext.lean",
+         "proof_sha256": "45ea1943b22caea2debf92cc7fdffaac0a3a95800c949bc8e5c97f3631376b5e",
+         "statement_sha256": "f3e6cdc05bde1f5ea6b4fe330c5e4e4d21378eae268972112cc08c557ca16071",
+         "theorem_id": "kernel.rounding_context_restoration.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
        }
      ],
      "toolchain": {
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "9db48418b9fd1316f1b13d2449585643a00aff6c44f6d906481285c5dec57305",
+           "lakefile.toml": "c18194c944434f27251659bcfd977fdcbaa58da6e99eda63953a16dcd8393dc0",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "726cee63a221fd1a87d8ada0d36045605a151c0972a31c700b99e3694a68fc02"
+           "toolchain.json": "cad48583fe119a51bcae505a60295c25b695b390e6f91362cf27c96a35e3bfde"
          },
-         "sha256": "f838eb90db74b05455b5ae16120ef978d6f4b77d710d6bb7f4b9657c1f350b7f"
+         "sha256": "d33ca8e68058284154620f3b53d286800f1a594f9fa9fdd1ead4c9e950ec3158"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

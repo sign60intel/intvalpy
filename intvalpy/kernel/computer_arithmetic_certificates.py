@@ -45,6 +45,13 @@ from .proof_carrying import kaucher_zero_divisor_proof_facts
 from .proof_carrying import KERNEL_OUTWARD_FUNCTION_CLAIM
 from .proof_carrying import outward_function_bounds, outward_function_proof_facts
 from .proof_carrying import check_outward_function_proof
+from .proof_carrying import KERNEL_OUTWARD_ARITHMETIC_CLAIM
+from .proof_carrying import KERNEL_ROUNDING_CONTEXT_CLAIM
+from .proof_carrying import directed_rounding_value
+from .proof_carrying import outward_arithmetic_proof_facts
+from .proof_carrying import check_outward_arithmetic_proof
+from .proof_carrying import rounding_context_proof_facts
+from .proof_carrying import check_rounding_context_proof
 from .proof_carrying import KERNEL_BRIDGE_CLAIM, KERNEL_BRIDGE_PROTOCOL_VERSION
 from .proof_carrying import kernel_bridge_case_facts, check_kernel_bridge_proof
 from .proof_carrying import check_certificate_by_trusted_base
@@ -693,6 +700,139 @@ def proof_carrying_outward_function_certificate(
         recomputed_lower=str(facts['recomputed_lower']),
         recomputed_upper=str(facts['recomputed_upper']),
         is_enclosed=facts['is_enclosed'],
+    )
+
+
+@dataclass(frozen=True)
+class ProofCarryingOutwardArithmeticCertificate(Certificate):
+    """Exact rational witness for bounded directed rounding of one value."""
+
+    claim: str = KERNEL_OUTWARD_ARITHMETIC_CLAIM
+    proof: object = None
+    checker_version: str = CERTIFICATE_CHECKER_VERSION
+    inputs_hash: str = ''
+    unit: str = '1'
+    steps: int = 1
+    value: str = '0'
+    lower: str = '0'
+    upper: str = '0'
+    recomputed_lower: str = '0'
+    recomputed_upper: str = '0'
+    is_enclosed: bool = False
+
+    @property
+    def is_certified(self) -> bool:
+        """True only when the independent directed-rounding checker accepts."""
+        report = self.check()
+        return report.is_valid and report.claim_holds
+
+    def check(self) -> CertificateCheck:
+        """Return the report of the bounded directed-rounding checker."""
+        return check_certificate_by_trusted_base(self)
+
+
+def proof_carrying_outward_arithmetic_certificate(
+    unit: object,
+    steps: int,
+    value: object,
+    lower: object = None,
+    upper: object = None,
+) -> ProofCarryingOutwardArithmeticCertificate:
+    """Certify canonical outward endpoints on a bounded rational grid."""
+    unit_text = _kernel_fraction_text(unit)
+    value_text = _kernel_fraction_text(value)
+    steps_int = int(steps)
+    canonical_lower = directed_rounding_value(
+        unit_text, steps_int, value_text, 'down'
+    )
+    canonical_upper = directed_rounding_value(
+        unit_text, steps_int, value_text, 'up'
+    )
+    if canonical_lower is None or canonical_upper is None:
+        raise ValueError('bounded directed rounding is undefined for these inputs')
+    lower_text = (
+        _kernel_fraction_text(lower) if lower is not None
+        else str(canonical_lower)
+    )
+    upper_text = (
+        _kernel_fraction_text(upper) if upper is not None
+        else str(canonical_upper)
+    )
+    inputs = {
+        'unit': unit_text,
+        'steps': steps_int,
+        'value': value_text,
+        'lower': lower_text,
+        'upper': upper_text,
+    }
+    facts = outward_arithmetic_proof_facts(inputs)
+    if facts['errors']:
+        raise ValueError('; '.join(str(item) for item in facts['errors']))
+    return ProofCarryingOutwardArithmeticCertificate(
+        claim=KERNEL_OUTWARD_ARITHMETIC_CLAIM,
+        proof={'inputs': inputs},
+        checker_version=CERTIFICATE_CHECKER_VERSION,
+        inputs_hash=canonical_digest(inputs),
+        unit=unit_text,
+        steps=steps_int,
+        value=value_text,
+        lower=lower_text,
+        upper=upper_text,
+        recomputed_lower=str(facts['recomputed_lower']),
+        recomputed_upper=str(facts['recomputed_upper']),
+        is_enclosed=facts['is_enclosed'],
+    )
+
+
+@dataclass(frozen=True)
+class ProofCarryingRoundingContextCertificate(Certificate):
+    """Explicit witness that a rounding context restores its caller mode."""
+
+    claim: str = KERNEL_ROUNDING_CONTEXT_CLAIM
+    proof: object = None
+    checker_version: str = CERTIFICATE_CHECKER_VERSION
+    inputs_hash: str = ''
+    outer_mode: str = 'downward'
+    requested_mode: str = 'upward'
+    active_mode: str = 'upward'
+    restored_mode: str = 'downward'
+    is_restored: bool = False
+
+    @property
+    def is_certified(self) -> bool:
+        """True only when the independent context checker accepts."""
+        report = self.check()
+        return report.is_valid and report.claim_holds
+
+    def check(self) -> CertificateCheck:
+        """Return the report of the explicit rounding-context checker."""
+        return check_certificate_by_trusted_base(self)
+
+
+def proof_carrying_rounding_context_certificate(
+    outer_mode: str,
+    requested_mode: str,
+) -> ProofCarryingRoundingContextCertificate:
+    """Certify explicit entry and restoration of a directed rounding mode."""
+    inputs = {
+        'outer_mode': outer_mode,
+        'requested_mode': requested_mode,
+        'active_mode': requested_mode,
+        'restored_mode': outer_mode,
+    }
+    facts = rounding_context_proof_facts(inputs)
+    if facts['errors']:
+        raise ValueError('; '.join(str(item) for item in facts['errors']))
+    return ProofCarryingRoundingContextCertificate(
+        claim=KERNEL_ROUNDING_CONTEXT_CLAIM,
+        proof={'inputs': inputs},
+        checker_version=CERTIFICATE_CHECKER_VERSION,
+        inputs_hash=canonical_digest(inputs),
+        outer_mode=outer_mode,
+        requested_mode=requested_mode,
+        active_mode=requested_mode,
+        restored_mode=outer_mode,
+        is_restored=facts['is_restored'],
     )
 
 

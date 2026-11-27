@@ -46,6 +46,8 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.KERNEL_ZERO_DIVISOR_CLAIM,
             ip.KERNEL_LATTICE_LAW_CLAIM,
             ip.KERNEL_OUTWARD_FUNCTION_CLAIM,
+            ip.KERNEL_OUTWARD_ARITHMETIC_CLAIM,
+            ip.KERNEL_ROUNDING_CONTEXT_CLAIM,
             ip.KERNEL_BRIDGE_CLAIM,
         }
         expected.update(ip.SOLVER_THEOREM_CLAIMS)
@@ -168,7 +170,7 @@ class CertificateDelegation(unittest.TestCase):
             and value is not ip.Certificate
             and hasattr(value, 'check')
         ]
-        self.assertEqual(len(classes), 17)
+        self.assertEqual(len(classes), 19)
         claims = tuple(ip.trusted_base_claims())
         calls = []
 

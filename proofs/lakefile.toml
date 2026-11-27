@@ -12,6 +12,9 @@ roots = [
   "kernel.ArithmeticLaws",
   "kernel.RemainingIdentityLaws",
   "kernel.LatticeLaws",
+  "kernel.OutwardRounding",
+  "kernel.OutwardArithmetic",
+  "kernel.RoundingContext",
 ]
 
 [[require]]

@@ -66,6 +66,8 @@ __all__ = [
     'KERNEL_LATTICE_LAW_CLAIM',
     'KERNEL_KAUCHER_ALGEBRA_CLAIMS',
     'KERNEL_OUTWARD_FUNCTION_CLAIM',
+    'KERNEL_OUTWARD_ARITHMETIC_CLAIM',
+    'KERNEL_ROUNDING_CONTEXT_CLAIM',
     'KERNEL_BRIDGE_CLAIM',
     'KERNEL_BRIDGE_PROTOCOL_VERSION',
     'CERTIFICATE_CHECK_TOLERANCE',
@@ -101,6 +103,11 @@ __all__ = [
     'outward_function_bounds',
     'outward_function_proof_facts',
     'check_outward_function_proof',
+    'directed_rounding_value',
+    'outward_arithmetic_proof_facts',
+    'check_outward_arithmetic_proof',
+    'rounding_context_proof_facts',
+    'check_rounding_context_proof',
     'kernel_bridge_case_facts',
     'check_kernel_bridge_proof',
 ]
@@ -170,6 +177,8 @@ KERNEL_KAUCHER_ALGEBRA_CLAIMS = (
     KERNEL_LATTICE_LAW_CLAIM,
 )
 KERNEL_OUTWARD_FUNCTION_CLAIM = 'kernel.outward_rounding_elementary.v1'
+KERNEL_OUTWARD_ARITHMETIC_CLAIM = 'kernel.outward_rounding_arithmetic.v1'
+KERNEL_ROUNDING_CONTEXT_CLAIM = 'kernel.rounding_context_restoration.v1'
 KERNEL_BRIDGE_CLAIM = 'kernel.cython_conformance_bridge.v1'
 KERNEL_BRIDGE_PROTOCOL_VERSION = '1.0.0'
 CERTIFICATE_CHECK_TOLERANCE = 1e-12
@@ -3083,6 +3092,16 @@ def _outward_integer(value: Any) -> Optional[int]:
     return None
 
 
+def _floor_fraction(value: Fraction) -> Fraction:
+    """Exact rational floor; Fraction always carries a positive denominator."""
+    return Fraction(value.numerator // value.denominator)
+
+
+def _ceil_fraction(value: Fraction) -> Fraction:
+    """Exact rational ceiling without floating-point arithmetic."""
+    return -_floor_fraction(-value)
+
+
 def _exp_positive_enclosure(
     value: Fraction,
     order: int,
@@ -3335,6 +3354,217 @@ def check_outward_function_proof(
         errors.append('enclosure flag does not match the recomputed proof')
 
     return CertificateCheck(not errors, tuple(errors), bool(facts['is_enclosed']))
+
+
+def directed_rounding_value(
+    unit: Any,
+    steps: Any,
+    value: Any,
+    direction: str,
+) -> Optional[Fraction]:
+    """Recompute one bounded directed rounding witness with exact rationals."""
+    parsed_unit = _fraction(unit)
+    parsed_steps = _outward_integer(steps)
+    parsed_value = _fraction(value)
+    if parsed_unit is None or parsed_unit <= 0:
+        return None
+    if parsed_steps is None or parsed_steps <= 0:
+        return None
+    if parsed_value is None:
+        return None
+    if direction not in ('down', 'up'):
+        return None
+    limit = parsed_steps * parsed_unit
+    if parsed_value < -limit or limit < parsed_value:
+        return None
+    scaled = parsed_value / parsed_unit
+    index = (
+        _floor_fraction(scaled) if direction == 'down'
+        else _ceil_fraction(scaled)
+    )
+    rounded = index * parsed_unit
+    return max(-limit, min(limit, rounded))
+
+
+def outward_arithmetic_proof_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the bounded outward rounding witness for one exact value."""
+    if not isinstance(inputs, dict):
+        return {'errors': ['proof inputs must be a dictionary']}
+    errors: List[str] = []
+    unit = _fraction(inputs.get('unit'))
+    steps = _outward_integer(inputs.get('steps'))
+    value = _fraction(inputs.get('value'))
+    lower = _fraction(inputs.get('lower'))
+    upper = _fraction(inputs.get('upper'))
+    if unit is None or unit <= 0:
+        errors.append('unit must be a positive finite rational')
+    if steps is None or steps <= 0:
+        errors.append('steps must be a positive integer')
+    if value is None:
+        errors.append('exact value must be a finite rational')
+    if lower is None:
+        errors.append('lower endpoint must be a finite rational')
+    if upper is None:
+        errors.append('upper endpoint must be a finite rational')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert unit is not None and steps is not None and value is not None
+    assert lower is not None and upper is not None
+
+    limit = steps * unit
+    if value < -limit or limit < value:
+        errors.append('exact value is outside the declared finite range')
+    recomputed_lower = directed_rounding_value(unit, steps, value, 'down')
+    recomputed_upper = directed_rounding_value(unit, steps, value, 'up')
+    if recomputed_lower is None or recomputed_upper is None:
+        errors.append('bounded directed rounding is undefined for these inputs')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert recomputed_lower is not None and recomputed_upper is not None
+    if lower > upper:
+        errors.append('claimed lower endpoint exceeds the upper endpoint')
+    is_enclosed = bool(lower <= value <= upper)
+    if not is_enclosed:
+        errors.append('claimed endpoints do not enclose the exact value')
+    if lower != recomputed_lower:
+        errors.append('lower endpoint is not the canonical downward rounding')
+    if upper != recomputed_upper:
+        errors.append('upper endpoint is not the canonical upward rounding')
+    if errors:
+        return {'errors': tuple(errors)}
+    return {
+        'errors': (),
+        'unit': unit,
+        'steps': steps,
+        'limit': limit,
+        'value': value,
+        'lower': lower,
+        'upper': upper,
+        'recomputed_lower': recomputed_lower,
+        'recomputed_upper': recomputed_upper,
+        'is_enclosed': is_enclosed,
+    }
+
+
+def check_outward_arithmetic_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Check a bounded directed-rounding witness without float trust."""
+    envelope = check_certificate(
+        certificate, KERNEL_OUTWARD_ARITHMETIC_CLAIM, expected_inputs_hash
+    )
+    errors: List[str] = list(envelope.errors)
+    claim = getattr(certificate, 'claim', None)
+    if (
+        claim != KERNEL_OUTWARD_ARITHMETIC_CLAIM
+        and 'claim does not match the expected claim' not in errors
+    ):
+        errors.append('unknown outward arithmetic claim')
+    if not envelope.is_valid:
+        return CertificateCheck(False, tuple(errors), False)
+
+    proof = getattr(certificate, 'proof', None)
+    if not isinstance(proof, dict) or 'inputs' not in proof:
+        errors.append('proof has no inputs')
+        return CertificateCheck(False, tuple(errors), False)
+    facts = outward_arithmetic_proof_facts(proof['inputs'])
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+
+    if _fraction(getattr(certificate, 'unit', None)) != facts['unit']:
+        errors.append('unit does not match the proof inputs')
+    if _outward_integer(getattr(certificate, 'steps', None)) != facts['steps']:
+        errors.append('steps do not match the proof inputs')
+    if _fraction(getattr(certificate, 'value', None)) != facts['value']:
+        errors.append('exact value does not match the proof inputs')
+    if _fraction(getattr(certificate, 'lower', None)) != facts['lower']:
+        errors.append('lower endpoint does not match the proof inputs')
+    if _fraction(getattr(certificate, 'upper', None)) != facts['upper']:
+        errors.append('upper endpoint does not match the proof inputs')
+    if _fraction(getattr(certificate, 'recomputed_lower', None)) != facts[
+        'recomputed_lower'
+    ]:
+        errors.append('recomputed lower endpoint is stale')
+    if _fraction(getattr(certificate, 'recomputed_upper', None)) != facts[
+        'recomputed_upper'
+    ]:
+        errors.append('recomputed upper endpoint is stale')
+    if bool(getattr(certificate, 'is_enclosed', None)) is not facts['is_enclosed']:
+        errors.append('enclosure flag does not match the recomputed proof')
+
+    return CertificateCheck(not errors, tuple(errors), bool(facts['is_enclosed']))
+
+
+_ROUNDING_CONTEXT_MODES = frozenset(('downward', 'upward'))
+
+
+def rounding_context_proof_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute an explicit rounding-context restoration witness."""
+    if not isinstance(inputs, dict):
+        return {'errors': ['proof inputs must be a dictionary']}
+    errors: List[str] = []
+    fields = ('outer_mode', 'requested_mode', 'active_mode', 'restored_mode')
+    modes = {name: inputs.get(name) for name in fields}
+    for name, value in modes.items():
+        if value not in _ROUNDING_CONTEXT_MODES:
+            errors.append(name + ' must be downward or upward')
+    if errors:
+        return {'errors': tuple(errors)}
+    is_requested = modes['active_mode'] == modes['requested_mode']
+    is_restored = modes['restored_mode'] == modes['outer_mode']
+    if not is_requested:
+        errors.append('active mode is not the requested mode')
+    if not is_restored:
+        errors.append('restored mode is not the caller mode')
+    if errors:
+        return {'errors': tuple(errors)}
+    return {
+        'errors': (),
+        'outer_mode': modes['outer_mode'],
+        'requested_mode': modes['requested_mode'],
+        'active_mode': modes['active_mode'],
+        'restored_mode': modes['restored_mode'],
+        'is_requested': is_requested,
+        'is_restored': is_restored,
+    }
+
+
+def check_rounding_context_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Check explicit rounding-context restoration without trusting `fenv`."""
+    envelope = check_certificate(
+        certificate, KERNEL_ROUNDING_CONTEXT_CLAIM, expected_inputs_hash
+    )
+    errors: List[str] = list(envelope.errors)
+    claim = getattr(certificate, 'claim', None)
+    if (
+        claim != KERNEL_ROUNDING_CONTEXT_CLAIM
+        and 'claim does not match the expected claim' not in errors
+    ):
+        errors.append('unknown rounding context claim')
+    if not envelope.is_valid:
+        return CertificateCheck(False, tuple(errors), False)
+
+    proof = getattr(certificate, 'proof', None)
+    if not isinstance(proof, dict) or 'inputs' not in proof:
+        errors.append('proof has no inputs')
+        return CertificateCheck(False, tuple(errors), False)
+    facts = rounding_context_proof_facts(proof['inputs'])
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+
+    for name in ('outer_mode', 'requested_mode', 'active_mode', 'restored_mode'):
+        if getattr(certificate, name, None) != facts[name]:
+            errors.append(name + ' does not match the proof inputs')
+    if bool(getattr(certificate, 'is_restored', None)) is not facts['is_restored']:
+        errors.append('restoration flag does not match the recomputed proof')
+
+    return CertificateCheck(not errors, tuple(errors), bool(facts['is_restored']))
 
 
 _KERNEL_BRIDGE_BUILD_FIELDS = (
@@ -4300,6 +4530,8 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     KERNEL_ZERO_DIVISOR_CLAIM: check_kernel_kaucher_algebra_proof,
     KERNEL_LATTICE_LAW_CLAIM: check_kernel_kaucher_algebra_proof,
     KERNEL_OUTWARD_FUNCTION_CLAIM: check_outward_function_proof,
+    KERNEL_OUTWARD_ARITHMETIC_CLAIM: check_outward_arithmetic_proof,
+    KERNEL_ROUNDING_CONTEXT_CLAIM: check_rounding_context_proof,
     KERNEL_BRIDGE_CLAIM: check_kernel_bridge_proof,
 }
 for _theorem_claim in SOLVER_THEOREM_CLAIMS:
@@ -4320,6 +4552,8 @@ _TRUSTED_BASE_BOUNDARY = {
         'machine_checked_transcendental_theorems',
         'verified_compiled_kernel',
         'solver_decides_its_own_acceptance',
+        'full_binary64_conformance',
+        'compiled_fenv_conformance',
     ),
 }
 
