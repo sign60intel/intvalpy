@@ -67,6 +67,7 @@ Registered claims:
      "kernel.stage5_reference_rounding.v1",
      "oettli.membership.v1",
      "oettli.section_9_1_orthant_cell_feasibility.v1",
+     "oracle.regression_baseline_audit.v1",
      "pipeline.expression_solver_contract.v1",
      "preconditioning.section_7_5_applicability.v1",
      "solver.theorem.checked_cell_prefix.v1",
@@ -806,5 +807,46 @@ Source: ``ip.end_to_end_pipeline_spec_facts``.
        "expression.centered_form_evaluation.v1",
        "existence.krawczyk_uniqueness.v1",
        "solver.theorem.krawczyk_uniqueness.v1"
+     ]
+   }
+
+
+Regression baseline audit contract
+==================================
+
+Source: ``ip.regression_baseline_spec_facts``.
+This contract audits recorded oracle observations only; it does not
+assert binary64, Cython or compiled-kernel conformance.
+
+::
+
+   {
+     "allowed_operations": [
+       "point_division",
+       "addition"
+     ],
+     "checked_facts": [
+       "recorded_reference_endpoints_recomputed_from_exact_rationals",
+       "recorded_kernel_endpoints_finite_ordered_and_enclosed",
+       "recorded_oracle_flags_are_true",
+       "declared_non_claims_match_the_oracle_non_claims"
+     ],
+     "claim": "oracle.regression_baseline_audit.v1",
+     "conclusion": "recorded_regression_observations_agree_with_the_finite_rational_reference",
+     "excluded_claims": [
+       "cython_conformance",
+       "compiled_binary64_conformance",
+       "machine_checked_kernel",
+       "full_binary64_coverage"
+     ],
+     "external_hypotheses": [
+       "recorded_observations_were_produced_by_the_declared_arithmetic_class"
+     ],
+     "oracle_non_claims": [
+       "cython_conformance",
+       "compiled_binary64_conformance",
+       "verified_kernel_implementation",
+       "full_binary64_coverage",
+       "out_of_range_enclosure"
      ]
    }

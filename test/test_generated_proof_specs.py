@@ -136,6 +136,13 @@ class GeneratedProofSpecs(unittest.TestCase):
             self.assertIn(excluded, self.document)
         self.assertIn(ip.CERTIFICATE_CHECKER_VERSION, self.document)
 
+    def test_regression_baseline_contract_is_documented(self):
+        spec = ip.regression_baseline_spec_facts()
+        self.assertIn('Regression baseline audit contract', self.document)
+        self.assertIn(ip.REGRESSION_BASELINE_CLAIM, self.document)
+        for non_claim in spec['excluded_claims']:
+            self.assertIn(non_claim, self.document)
+
     def test_generated_page_is_in_the_documentation_index(self):
         index = INDEX_PATH.read_text(encoding='utf-8')
         self.assertIn('proof_specs', index)

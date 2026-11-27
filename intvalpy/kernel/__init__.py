@@ -87,8 +87,11 @@ from .proof_carrying import expression_form_spec_facts
 from .proof_carrying import expression_form_proof_facts
 from .proof_carrying import check_expression_form_proof
 from .proof_carrying import END_TO_END_PIPELINE_CLAIM
+from .proof_carrying import REGRESSION_BASELINE_CLAIM
 from .proof_carrying import end_to_end_pipeline_spec_facts
+from .proof_carrying import regression_baseline_spec_facts
 from .proof_carrying import check_end_to_end_pipeline_proof
+from .proof_carrying import check_regression_baseline_proof
 from .proof_carrying import trusted_base_claims, trusted_base_checkers
 from .proof_carrying import trusted_base_boundary_facts
 from .proof_carrying import check_certificate_by_trusted_base
@@ -102,6 +105,8 @@ from .stage5_regression_oracle import compare_cython_point_endpoints
 from .stage5_regression_oracle import observe_point_addition
 from .stage5_regression_oracle import observe_point_division
 from .stage5_regression_oracle import run_stage5_regression_cases
+from .regression_baseline_certificates import RegressionBaselineCertificate
+from .regression_baseline_certificates import regression_baseline_certificate
 from .expression_dag_certificates import ExpressionInclusionCertificate
 from .expression_dag_certificates import serialize_expression_dag
 from .expression_dag_certificates import expression_inclusion_certificate

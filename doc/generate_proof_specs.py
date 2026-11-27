@@ -148,6 +148,20 @@ def render() -> str:
         + _json_block(pipeline),
     )
 
+    baseline = dict(ip.regression_baseline_spec_facts())
+    baseline['claim'] = ip.REGRESSION_BASELINE_CLAIM
+    lines += _section(
+        'Regression baseline audit contract',
+        '=',
+        [
+            'Source: ``ip.regression_baseline_spec_facts``.',
+            'This contract audits recorded oracle observations only; it does not',
+            'assert binary64, Cython or compiled-kernel conformance.',
+            '',
+        ]
+        + _json_block(baseline),
+    )
+
     return '\n'.join(lines).rstrip() + '\n'
 
 

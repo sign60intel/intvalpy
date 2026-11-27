@@ -40,6 +40,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.EXPRESSION_SLOPE_FORM_CLAIM,
             ip.EXPRESSION_BICENTRIC_FORM_CLAIM,
             ip.END_TO_END_PIPELINE_CLAIM,
+            ip.REGRESSION_BASELINE_CLAIM,
             ip.KERNEL_ARITHMETIC_CLAIM,
             ip.KERNEL_INCLUSION_CLAIM,
             ip.KERNEL_KAUCHER_LAW_CLAIM,
@@ -177,7 +178,7 @@ class CertificateDelegation(unittest.TestCase):
             and value is not ip.Certificate
             and hasattr(value, 'check')
         ]
-        self.assertEqual(len(classes), 19)
+        self.assertEqual(len(classes), 20)
         claims = tuple(ip.trusted_base_claims())
         calls = []
 

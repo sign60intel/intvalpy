@@ -265,5 +265,95 @@ class RejectedPipelineCertificates(unittest.TestCase):
         self._assert_rejected(certificate, 'base_inputs_hash')
 
 
+class RegressionBaselineAuditTests(unittest.TestCase):
+    def setUp(self):
+        reference_format = ip.ReferenceFormat(4, 4)
+        self.division_reports = (
+            ip.compare_cython_point_endpoints(
+                ip.Stage5RegressionCase(reference_format, 3, 4)
+            ),
+            ip.compare_cython_point_endpoints(
+                ip.Stage5RegressionCase(reference_format, 3, 16)
+            ),
+        )
+        self.addition_report = ip.compare_cython_point_addition(
+            ip.Stage5RegressionCase(reference_format, 1, 16),
+            ip.Stage5RegressionCase(reference_format, 1, 16),
+        )
+        self.certificate = ip.regression_baseline_certificate(
+            (*self.division_reports, self.addition_report)
+        )
+
+    def rebuild_with_inputs(self, inputs):
+        proof = copy.deepcopy(self.certificate.proof)
+        proof['inputs'] = inputs
+        return replace(
+            self.certificate, proof=proof, inputs_hash=ip.canonical_digest(inputs)
+        )
+
+    def test_baseline_certificate_is_accepted(self):
+        report = self.certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds, report.errors)
+        self.assertTrue(self.certificate.is_certified)
+
+    def test_spec_is_exported_and_excludes_conformance(self):
+        spec = ip.regression_baseline_spec_facts()
+        self.assertIn(ip.REGRESSION_BASELINE_CLAIM, ip.trusted_base_claims())
+        self.assertNotIn('conformance', ip.REGRESSION_BASELINE_CLAIM)
+        self.assertNotIn('verified', ip.REGRESSION_BASELINE_CLAIM)
+        for non_claim in (
+            'cython_conformance', 'compiled_binary64_conformance',
+            'machine_checked_kernel', 'full_binary64_coverage',
+        ):
+            self.assertIn(non_claim, spec['excluded_claims'])
+
+    def test_rehashed_reference_endpoint_tampering_is_rejected(self):
+        inputs = copy.deepcopy(self.certificate.proof['inputs'])
+        inputs['observations'][0]['reference_up'] = '1'
+        certificate = self.rebuild_with_inputs(inputs)
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.is_valid)
+        self.assertTrue(
+            any('reference endpoints' in error for error in report.errors),
+            report.errors,
+        )
+
+    def test_rehashed_kernel_endpoint_tampering_is_rejected(self):
+        inputs = copy.deepcopy(self.certificate.proof['inputs'])
+        inputs['observations'][0]['kernel_up'] = '1'
+        certificate = self.rebuild_with_inputs(inputs)
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.is_valid)
+        self.assertTrue(
+            any('enclosure' in error for error in report.errors), report.errors
+        )
+
+    def test_unsupported_operation_is_rejected(self):
+        inputs = copy.deepcopy(self.certificate.proof['inputs'])
+        inputs['observations'][0]['operation'] = 'multiplication'
+        certificate = self.rebuild_with_inputs(inputs)
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.is_valid)
+        self.assertTrue(
+            any('unsupported operation' in error for error in report.errors),
+            report.errors,
+        )
+
+    def test_non_claim_tampering_is_rejected(self):
+        inputs = copy.deepcopy(self.certificate.proof['inputs'])
+        inputs['oracle_non_claims'] = []
+        certificate = self.rebuild_with_inputs(inputs)
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.is_valid)
+        self.assertTrue(
+            any('non-claims' in error for error in report.errors), report.errors
+        )
+
+    def test_non_report_inputs_are_rejected_by_the_builder(self):
+        with self.assertRaises(ValueError):
+            ip.regression_baseline_certificate([object()])
+
+
 if __name__ == '__main__':
     unittest.main()

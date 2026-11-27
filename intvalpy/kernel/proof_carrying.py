@@ -20,7 +20,7 @@ from fractions import Fraction
 from hashlib import sha256
 from itertools import product
 import json
-from math import factorial, isfinite
+from math import ceil, factorial, floor, isfinite
 from types import SimpleNamespace
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -58,6 +58,7 @@ __all__ = [
     'EXPRESSION_BICENTRIC_FORM_CLAIM',
     'EXPRESSION_FORM_CLAIMS',
     'END_TO_END_PIPELINE_CLAIM',
+    'REGRESSION_BASELINE_CLAIM',
     'KERNEL_ARITHMETIC_CLAIM',
     'KERNEL_INCLUSION_CLAIM',
     'KERNEL_ARITHMETIC_CLAIMS',
@@ -168,6 +169,7 @@ EXPRESSION_FORM_CLAIMS = (
     EXPRESSION_BICENTRIC_FORM_CLAIM,
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
+REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
 KERNEL_ARITHMETIC_CLAIM = 'kernel.operation_endpoint.v1'
 KERNEL_INCLUSION_CLAIM = 'kernel.inclusion_isotone.v1'
 KERNEL_ARITHMETIC_CLAIMS = (KERNEL_ARITHMETIC_CLAIM, KERNEL_INCLUSION_CLAIM)
@@ -4583,6 +4585,116 @@ def check_end_to_end_pipeline_proof(
     return CertificateCheck(not errors, tuple(errors), not errors)
 
 
+_REGRESSION_BASELINE_SPEC: Dict[str, Any] = {
+    'allowed_operations': ('point_division', 'addition'),
+    'oracle_non_claims': (
+        'cython_conformance',
+        'compiled_binary64_conformance',
+        'verified_kernel_implementation',
+        'full_binary64_coverage',
+        'out_of_range_enclosure',
+    ),
+    'checked_facts': (
+        'recorded_reference_endpoints_recomputed_from_exact_rationals',
+        'recorded_kernel_endpoints_finite_ordered_and_enclosed',
+        'recorded_oracle_flags_are_true',
+        'declared_non_claims_match_the_oracle_non_claims',
+    ),
+    'external_hypotheses': (
+        'recorded_observations_were_produced_by_the_declared_arithmetic_class',
+    ),
+    'excluded_claims': (
+        'cython_conformance',
+        'compiled_binary64_conformance',
+        'machine_checked_kernel',
+        'full_binary64_coverage',
+    ),
+    'conclusion': (
+        'recorded_regression_observations_agree_with_the_finite_rational_reference'
+    ),
+}
+
+
+def regression_baseline_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the regression-baseline audit claim."""
+    return dict(_REGRESSION_BASELINE_SPEC)
+
+
+def check_regression_baseline_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute recorded oracle observations against the rational reference."""
+    envelope = check_certificate(
+        certificate, REGRESSION_BASELINE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+
+    specification = _REGRESSION_BASELINE_SPEC
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    observations = inputs.get('observations')
+    if not isinstance(observations, list) or not observations:
+        errors.append('the baseline must record at least one observation')
+        return CertificateCheck(False, tuple(errors), False)
+    if tuple(inputs.get('oracle_non_claims', ())) != tuple(
+        specification['oracle_non_claims']
+    ):
+        errors.append('declared oracle non-claims do not match the specification')
+
+    for index, observation in enumerate(observations):
+        prefix = f'observation {index}'
+        if not isinstance(observation, dict):
+            errors.append(prefix + ' is not a dictionary')
+            continue
+        if observation.get('operation') not in specification['allowed_operations']:
+            errors.append(prefix + ' has an unsupported operation')
+        unit_den = _outward_integer(observation.get('unit_den'))
+        steps = _outward_integer(observation.get('steps'))
+        numerator = _outward_integer(observation.get('numerator'))
+        denominator = _outward_integer(observation.get('denominator'))
+        if (
+            unit_den is None or unit_den <= 0
+            or steps is None or steps <= 0
+            or numerator is None
+            or denominator is None or denominator <= 0
+        ):
+            errors.append(prefix + ' has invalid rational inputs')
+            continue
+        scaled = Fraction(numerator, denominator) * unit_den
+        expected_down = Fraction(
+            max(-steps, min(steps, floor(scaled))), unit_den
+        )
+        expected_up = Fraction(
+            max(-steps, min(steps, ceil(scaled))), unit_den
+        )
+        declared_down = _fraction(observation.get('reference_down'))
+        declared_up = _fraction(observation.get('reference_up'))
+        kernel_down = _fraction(observation.get('kernel_down'))
+        kernel_up = _fraction(observation.get('kernel_up'))
+        if declared_down != expected_down or declared_up != expected_up:
+            errors.append(prefix + ' reference endpoints do not match the mirror')
+            continue
+        if kernel_down is None or kernel_up is None:
+            errors.append(prefix + ' kernel endpoints are not finite rationals')
+            continue
+        if kernel_down > kernel_up:
+            errors.append(prefix + ' kernel endpoints are not ordered')
+        if kernel_down < expected_down or kernel_up > expected_up:
+            errors.append(prefix + ' kernel endpoints leave the reference enclosure')
+        if observation.get('matches') is not True:
+            errors.append(prefix + ' is not marked as matching')
+        if observation.get('is_enclosed') is not True:
+            errors.append(prefix + ' is not marked as enclosed')
+        if observation.get('is_on_quantum_grid') is True and (
+            kernel_down != expected_down or kernel_up != expected_up
+        ):
+            errors.append(prefix + ' grid endpoints differ from the reference')
+
+    return CertificateCheck(not errors, tuple(errors), not errors)
+
+
 _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     PRECONDITIONING_CLAIM: check_preconditioning_proof,
     EXISTENCE_UNIQUENESS_CLAIM: check_existence_proof,
@@ -4597,6 +4709,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     EXPRESSION_SLOPE_FORM_CLAIM: check_expression_form_proof,
     EXPRESSION_BICENTRIC_FORM_CLAIM: check_expression_form_proof,
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
+    REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,
     KERNEL_ARITHMETIC_CLAIM: check_kernel_arithmetic_proof,
     KERNEL_INCLUSION_CLAIM: check_kernel_arithmetic_proof,
     KERNEL_KAUCHER_LAW_CLAIM: check_kernel_kaucher_algebra_proof,
