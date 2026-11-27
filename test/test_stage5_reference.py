@@ -2,6 +2,7 @@
 
 import ctypes
 import ctypes.util
+from dataclasses import replace
 import unittest
 from fractions import Fraction
 
@@ -105,6 +106,41 @@ class Stage5CertificateTests(unittest.TestCase):
                     any('endpoint' in error for error in report.errors),
                     report.errors,
                 )
+
+    def test_unordered_rehashed_endpoints_are_rejected(self):
+        certificate = self.build_certificate(down_scaled=1, up_scaled=0)
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.is_valid)
+        self.assertTrue(
+            any('mirror' in error for error in report.errors), report.errors
+        )
+
+    def test_conformance_claim_is_rejected_by_the_trusted_base(self):
+        certificate = replace(
+            self.build_certificate(), claim='kernel.stage5_conformance.v1'
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.is_valid)
+        self.assertIn('claim has no trusted-base checker', report.errors)
+
+    def test_incompatible_checker_version_is_rejected(self):
+        certificate = replace(
+            self.build_certificate(), checker_version='0.0.0'
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.is_valid)
+        self.assertIn('checker version is incompatible', report.errors)
+
+    def test_missing_inputs_are_rejected(self):
+        certificate = ip.Certificate(
+            claim=ip.KERNEL_STAGE5_REFERENCE_CLAIM,
+            proof={},
+            checker_version=ip.CERTIFICATE_CHECKER_VERSION,
+            inputs_hash=ip.canonical_digest({}),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.is_valid)
+        self.assertIn('proof has no inputs', report.errors)
 
     def test_facts_report_in_range_status(self):
         facts = proof_carrying.stage5_reference_proof_facts(
