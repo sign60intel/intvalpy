@@ -9,15 +9,23 @@ contexts restore the caller's mode.
 
 from dataclasses import dataclass
 from fractions import Fraction
+from hashlib import sha256
+import operator
+import platform
+from pathlib import Path
 from typing import List, Optional, Sequence, Tuple
 
 import numpy as np
 
+from .._version import __version__ as PACKAGE_VERSION
 from .decorations import DecoratedInterval, decorate
+from . import interval_arithmetics as interval_arithmetics_module
 from .interval_arithmetics import (
     ROUND_DOWNWARD,
     ROUND_UPWARD,
+    ClassicalArithmetic,
     Decoration,
+    KaucherArithmetic,
     RoundingContext,
     current_rounding_mode,
 )
@@ -37,6 +45,8 @@ from .proof_carrying import kaucher_zero_divisor_proof_facts
 from .proof_carrying import KERNEL_OUTWARD_FUNCTION_CLAIM
 from .proof_carrying import outward_function_bounds, outward_function_proof_facts
 from .proof_carrying import check_outward_function_proof
+from .proof_carrying import KERNEL_BRIDGE_CLAIM, KERNEL_BRIDGE_PROTOCOL_VERSION
+from .proof_carrying import kernel_bridge_case_facts, check_kernel_bridge_proof
 
 
 @dataclass(frozen=True)
@@ -682,4 +692,230 @@ def proof_carrying_outward_function_certificate(
         recomputed_lower=str(facts['recomputed_lower']),
         recomputed_upper=str(facts['recomputed_upper']),
         is_enclosed=facts['is_enclosed'],
+    )
+
+
+_KERNEL_BRIDGE_BINARY_OPERATIONS = {
+    'add': operator.add,
+    'sub': operator.sub,
+    'mul': operator.mul,
+    'div': operator.truediv,
+}
+_KERNEL_BRIDGE_FUNCTION_NAMES = ('sqrt', 'exp', 'log', 'sin', 'cos')
+
+
+@dataclass(frozen=True)
+class ProofCarryingKernelBridgeCertificate(Certificate):
+    """Conformance witness between exact rules and the compiled Cython kernel."""
+
+    claim: str = KERNEL_BRIDGE_CLAIM
+    proof: object = None
+    checker_version: str = CERTIFICATE_CHECKER_VERSION
+    inputs_hash: str = ''
+    bridge_protocol_version: str = ''
+    package_version: str = ''
+    python_version: str = ''
+    python_implementation: str = ''
+    platform: str = ''
+    cython_source_sha256: str = ''
+    extension_sha256: str = ''
+    build_fingerprint: str = ''
+    cases_digest: str = ''
+    case_count: int = 0
+    conforming_case_count: int = 0
+    all_cases_conform: bool = False
+
+    @property
+    def is_certified(self) -> bool:
+        """True only when every observed kernel case matches the exact rules."""
+        report = self.check()
+        return report.is_valid and report.claim_holds
+
+    def check(self) -> CertificateCheck:
+        """Return the report of the independent kernel bridge checker."""
+        return check_kernel_bridge_proof(self)
+
+
+def _kernel_bridge_sha256(path: Path) -> str:
+    try:
+        return sha256(path.read_bytes()).hexdigest()
+    except OSError:
+        return 'unavailable'
+
+
+def _kernel_bridge_build_metadata() -> dict:
+    module_file = Path(interval_arithmetics_module.__file__).resolve()
+    source_file = module_file.with_name('interval_arithmetics.pyx')
+    return {
+        'protocol_version': KERNEL_BRIDGE_PROTOCOL_VERSION,
+        'package_version': PACKAGE_VERSION,
+        'python_version': platform.python_version(),
+        'python_implementation': platform.python_implementation(),
+        'platform': platform.platform(),
+        'cython_source_sha256': _kernel_bridge_sha256(source_file),
+        'extension_sha256': _kernel_bridge_sha256(module_file),
+    }
+
+
+def _kernel_bridge_exact_float(value: object) -> float:
+    rational = Fraction(value)
+    try:
+        converted = float(rational)
+    except (OverflowError, ValueError) as exc:
+        raise ValueError(f'endpoint {rational} cannot be represented as a float') from exc
+    if Fraction(converted) != rational:
+        raise ValueError(f'endpoint {rational} is not exactly representable as a float')
+    return converted
+
+
+def _kernel_bridge_binary_case(
+    arithmetic_kind: str,
+    operation: str,
+    left: object,
+    right: object,
+) -> dict:
+    if arithmetic_kind not in ('IR', 'KR'):
+        raise ValueError(f'unknown arithmetic kind: {arithmetic_kind}')
+    if operation not in _KERNEL_BRIDGE_BINARY_OPERATIONS:
+        raise ValueError(f'unknown bridge operation: {operation}')
+
+    left_endpoints = _kernel_pair_document(left)
+    right_endpoints = _kernel_pair_document(right)
+    left_float = tuple(_kernel_bridge_exact_float(item) for item in left_endpoints)
+    right_float = tuple(_kernel_bridge_exact_float(item) for item in right_endpoints)
+    specification = proof_carrying_kernel_operation_certificate(
+        arithmetic_kind, operation, left_endpoints, right_endpoints
+    )
+    interval_type = ClassicalArithmetic if arithmetic_kind == 'IR' else KaucherArithmetic
+    left_operand = interval_type(left_float[0], left_float[1])
+    right_operand = interval_type(right_float[0], right_float[1])
+    kernel_result = _KERNEL_BRIDGE_BINARY_OPERATIONS[operation](
+        left_operand, right_operand
+    )
+    return {
+        'case_kind': 'binary',
+        'arithmetic_kind': arithmetic_kind,
+        'operation': operation,
+        'left_endpoints': left_endpoints,
+        'right_endpoints': right_endpoints,
+        'observed_endpoints': _kernel_pair_document(
+            (kernel_result.a, kernel_result.b)
+        ),
+        'exact_endpoints': list(specification.result_endpoints),
+    }
+
+
+def _kernel_bridge_function_case(
+    function: str,
+    argument: object,
+    order: int = 16,
+    dyadic_exponent: int = 0,
+) -> dict:
+    if function not in _KERNEL_BRIDGE_FUNCTION_NAMES:
+        raise ValueError(f'unknown bridge function: {function}')
+    argument_text = _kernel_fraction_text(argument)
+    argument_float = _kernel_bridge_exact_float(argument_text)
+    if outward_function_bounds(
+        function, argument_text, order, dyadic_exponent
+    ) is None:
+        raise ValueError(
+            'function is undefined for the supplied bridge proof parameters'
+        )
+
+    operand = ClassicalArithmetic(argument_float, argument_float)
+    kernel_result = getattr(operand, function)()
+    observed_endpoints = _kernel_pair_document(
+        (kernel_result.a, kernel_result.b)
+    )
+    facts = outward_function_proof_facts(
+        {
+            'function': function,
+            'argument': argument_text,
+            'lower': observed_endpoints[0],
+            'upper': observed_endpoints[1],
+            'order': order,
+            'dyadic_exponent': dyadic_exponent,
+        }
+    )
+    if facts['errors']:
+        raise ValueError('; '.join(str(item) for item in facts['errors']))
+    return {
+        'case_kind': 'elementary_function',
+        'function': function,
+        'argument': argument_text,
+        'observed_endpoints': observed_endpoints,
+        'exact_endpoints': [
+            str(facts['recomputed_lower']),
+            str(facts['recomputed_upper']),
+        ],
+        'order': order,
+        'dyadic_exponent': dyadic_exponent,
+    }
+
+
+def proof_carrying_kernel_bridge_certificate(
+    *case_documents: object,
+) -> ProofCarryingKernelBridgeCertificate:
+    """Build a conformance certificate for prepared kernel witness cases."""
+    if not case_documents:
+        raise ValueError('at least one kernel bridge case is required')
+    cases = []
+    for case in case_documents:
+        if not isinstance(case, dict):
+            raise ValueError('kernel bridge cases must be dictionaries')
+        cases.append(dict(case))
+
+    build = _kernel_bridge_build_metadata()
+    inputs = {'build': build, 'cases': cases}
+    conforming_count = 0
+    for index, case in enumerate(cases):
+        facts = kernel_bridge_case_facts(case)
+        if facts['errors']:
+            raise ValueError(
+                f'case {index}: ' + '; '.join(str(item) for item in facts['errors'])
+            )
+        if facts['conforms']:
+            conforming_count += 1
+
+    return ProofCarryingKernelBridgeCertificate(
+        claim=KERNEL_BRIDGE_CLAIM,
+        proof={'inputs': inputs},
+        checker_version=CERTIFICATE_CHECKER_VERSION,
+        inputs_hash=canonical_digest(inputs),
+        bridge_protocol_version=build['protocol_version'],
+        package_version=build['package_version'],
+        python_version=build['python_version'],
+        python_implementation=build['python_implementation'],
+        platform=build['platform'],
+        cython_source_sha256=build['cython_source_sha256'],
+        extension_sha256=build['extension_sha256'],
+        build_fingerprint=canonical_digest(build),
+        cases_digest=canonical_digest(cases),
+        case_count=len(cases),
+        conforming_case_count=conforming_count,
+        all_cases_conform=conforming_count == len(cases),
+    )
+
+
+def proof_carrying_kernel_binary_bridge_certificate(
+    arithmetic_kind: str,
+    operation: str,
+    left: object,
+    right: object,
+) -> ProofCarryingKernelBridgeCertificate:
+    """Run one compiled IR/KR operation and certify it against exact rules."""
+    return proof_carrying_kernel_bridge_certificate(
+        _kernel_bridge_binary_case(arithmetic_kind, operation, left, right)
+    )
+
+
+def proof_carrying_kernel_function_bridge_certificate(
+    function: str,
+    argument: object,
+    order: int = 16,
+    dyadic_exponent: int = 0,
+) -> ProofCarryingKernelBridgeCertificate:
+    """Run one compiled elementary function and certify its outward enclosure."""
+    return proof_carrying_kernel_bridge_certificate(
+        _kernel_bridge_function_case(function, argument, order, dyadic_exponent)
     )

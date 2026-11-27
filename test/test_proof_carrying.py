@@ -597,5 +597,176 @@ class OutwardRoundingProofTests(unittest.TestCase):
         self.assertIn('expected inputs', ' '.join(report.errors))
 
 
+class KernelCythonBridgeProofTests(unittest.TestCase):
+    def test_public_bridge_symbols_are_exported(self):
+        for exported in (
+            ip.KERNEL_BRIDGE_CLAIM,
+            ip.KERNEL_BRIDGE_PROTOCOL_VERSION,
+            ip.ProofCarryingKernelBridgeCertificate,
+            ip.proof_carrying_kernel_bridge_certificate,
+            ip.proof_carrying_kernel_binary_bridge_certificate,
+            ip.proof_carrying_kernel_function_bridge_certificate,
+            ip.kernel_bridge_case_facts,
+            ip.check_kernel_bridge_proof,
+        ):
+            self.assertIsNotNone(exported)
+
+    def test_ir_binary_bridge_case_is_certified(self):
+        certificate = ip.proof_carrying_kernel_binary_bridge_certificate(
+            'IR', 'mul', ['-2', '3'], ['4', '5']
+        )
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertEqual(certificate.claim, ip.KERNEL_BRIDGE_CLAIM)
+        case = certificate.proof['inputs']['cases'][0]
+        self.assertEqual(case['case_kind'], 'binary')
+        self.assertEqual(case['exact_endpoints'], ['-10', '15'])
+        self.assertTrue(certificate.all_cases_conform)
+        self.assertTrue(report.claim_holds)
+        self.assertTrue(certificate.is_certified)
+
+    def test_kr_improper_binary_bridge_case_is_certified(self):
+        certificate = ip.proof_carrying_kernel_binary_bridge_certificate(
+            'KR', 'mul', ['2', '3'], ['5', '4']
+        )
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertEqual(certificate.conforming_case_count, 1)
+        self.assertTrue(certificate.all_cases_conform)
+        self.assertTrue(certificate.is_certified)
+
+    def test_elementary_function_bridge_cases_are_certified(self):
+        for function, argument in (
+            ('sqrt', '2'),
+            ('exp', '1/2'),
+            ('log', '3/2'),
+            ('sin', '1'),
+            ('cos', '1'),
+        ):
+            with self.subTest(function=function):
+                certificate = (
+                    ip.proof_carrying_kernel_function_bridge_certificate(
+                        function, argument
+                    )
+                )
+                report = certificate.check()
+                self.assertTrue(report.is_valid, report.errors)
+                case = certificate.proof['inputs']['cases'][0]
+                self.assertEqual(case['case_kind'], 'elementary_function')
+                self.assertTrue(certificate.all_cases_conform)
+                self.assertTrue(certificate.is_certified)
+
+    def test_multiple_bridge_cases_are_aggregated(self):
+        binary = ip.proof_carrying_kernel_binary_bridge_certificate(
+            'IR', 'add', ['1', '2'], ['3', '4']
+        )
+        function = ip.proof_carrying_kernel_function_bridge_certificate(
+            'exp', '1/2'
+        )
+        cases = (
+            binary.proof['inputs']['cases']
+            + function.proof['inputs']['cases']
+        )
+        certificate = ip.proof_carrying_kernel_bridge_certificate(*cases)
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertEqual(certificate.case_count, 2)
+        self.assertEqual(certificate.conforming_case_count, 2)
+        self.assertTrue(certificate.all_cases_conform)
+        self.assertTrue(certificate.is_certified)
+
+    def test_nonexact_binary_input_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'not exactly representable'):
+            ip.proof_carrying_kernel_binary_bridge_certificate(
+                'IR', 'add', ['1/3', '2'], ['3', '4']
+            )
+
+    def test_unknown_binary_operation_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'unknown bridge operation'):
+            ip.proof_carrying_kernel_binary_bridge_certificate(
+                'IR', 'tan', ['1', '2'], ['3', '4']
+            )
+
+    def test_unknown_elementary_function_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'unknown bridge function'):
+            ip.proof_carrying_kernel_function_bridge_certificate('tan', '1')
+
+    def test_stale_hash_after_observed_endpoint_change_is_rejected(self):
+        certificate = ip.proof_carrying_kernel_binary_bridge_certificate(
+            'IR', 'add', ['1', '2'], ['3', '4']
+        )
+        proof = copy.deepcopy(certificate.proof)
+        proof['inputs']['cases'][0]['observed_endpoints'] = ['100', '100']
+        certificate = replace(certificate, proof=proof)
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('inputs hash', ' '.join(report.errors))
+
+    def test_recomputed_hash_with_nonconforming_case_is_rejected(self):
+        certificate = ip.proof_carrying_kernel_binary_bridge_certificate(
+            'IR', 'add', ['1', '2'], ['3', '4']
+        )
+        proof = copy.deepcopy(certificate.proof)
+        proof['inputs']['cases'][0]['observed_endpoints'] = ['100', '100']
+        certificate = replace(
+            certificate,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+            cases_digest=ip.canonical_digest(proof['inputs']['cases']),
+        )
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        errors = ' '.join(report.errors)
+        self.assertIn('conforming case count', errors)
+        self.assertIn('bridge conformance flag', errors)
+
+    def test_recomputed_hash_with_tampered_build_metadata_is_rejected(self):
+        certificate = ip.proof_carrying_kernel_binary_bridge_certificate(
+            'IR', 'add', ['1', '2'], ['3', '4']
+        )
+        proof = copy.deepcopy(certificate.proof)
+        proof['inputs']['build']['package_version'] = '0.0.0'
+        certificate = replace(
+            certificate,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+            build_fingerprint=ip.canonical_digest(proof['inputs']['build']),
+        )
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('package_version does not match', ' '.join(report.errors))
+
+    def test_tampered_conformance_flag_is_rejected(self):
+        certificate = ip.proof_carrying_kernel_binary_bridge_certificate(
+            'IR', 'add', ['1', '2'], ['3', '4']
+        )
+        certificate = replace(certificate, all_cases_conform=False)
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('bridge conformance flag', ' '.join(report.errors))
+
+    def test_incompatible_checker_version_is_rejected(self):
+        certificate = ip.proof_carrying_kernel_binary_bridge_certificate(
+            'IR', 'add', ['1', '2'], ['3', '4']
+        )
+        certificate = replace(certificate, checker_version='0.0.0')
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('checker version', ' '.join(report.errors))
+
+    def test_expected_inputs_hash_is_enforced(self):
+        certificate = ip.proof_carrying_kernel_binary_bridge_certificate(
+            'IR', 'add', ['1', '2'], ['3', '4']
+        )
+        report = ip.check_kernel_bridge_proof(
+            certificate, expected_inputs_hash='0' * 64
+        )
+        self.assertFalse(report.is_valid)
+        self.assertIn('expected inputs', ' '.join(report.errors))
+
+    def test_bridge_claim_is_not_a_verified_kernel_claim(self):
+        self.assertNotIn('verified', ip.KERNEL_BRIDGE_CLAIM)
+
+
 if __name__ == '__main__':
     unittest.main()

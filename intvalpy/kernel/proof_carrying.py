@@ -40,6 +40,8 @@ __all__ = [
     'KERNEL_LATTICE_LAW_CLAIM',
     'KERNEL_KAUCHER_ALGEBRA_CLAIMS',
     'KERNEL_OUTWARD_FUNCTION_CLAIM',
+    'KERNEL_BRIDGE_CLAIM',
+    'KERNEL_BRIDGE_PROTOCOL_VERSION',
     'CERTIFICATE_CHECK_TOLERANCE',
     'Certificate',
     'CertificateCheck',
@@ -61,6 +63,8 @@ __all__ = [
     'outward_function_bounds',
     'outward_function_proof_facts',
     'check_outward_function_proof',
+    'kernel_bridge_case_facts',
+    'check_kernel_bridge_proof',
 ]
 
 
@@ -86,6 +90,8 @@ KERNEL_KAUCHER_ALGEBRA_CLAIMS = (
     KERNEL_LATTICE_LAW_CLAIM,
 )
 KERNEL_OUTWARD_FUNCTION_CLAIM = 'kernel.outward_rounding_elementary.v1'
+KERNEL_BRIDGE_CLAIM = 'kernel.cython_conformance_bridge.v1'
+KERNEL_BRIDGE_PROTOCOL_VERSION = '1.0.0'
 CERTIFICATE_CHECK_TOLERANCE = 1e-12
 
 _PRECONDITIONING_STRATEGIES = frozenset(
@@ -2839,3 +2845,179 @@ def check_outward_function_proof(
         errors.append('enclosure flag does not match the recomputed proof')
 
     return CertificateCheck(not errors, tuple(errors), bool(facts['is_enclosed']))
+
+
+_KERNEL_BRIDGE_BUILD_FIELDS = (
+    'protocol_version',
+    'package_version',
+    'python_version',
+    'python_implementation',
+    'platform',
+    'cython_source_sha256',
+    'extension_sha256',
+)
+_KERNEL_BRIDGE_CERTIFICATE_FIELDS = {
+    'protocol_version': 'bridge_protocol_version',
+    'package_version': 'package_version',
+    'python_version': 'python_version',
+    'python_implementation': 'python_implementation',
+    'platform': 'platform',
+    'cython_source_sha256': 'cython_source_sha256',
+    'extension_sha256': 'extension_sha256',
+}
+
+
+def kernel_bridge_case_facts(case: Any) -> Dict[str, Any]:
+    """Recompute one Cython-kernel conformance case from exact endpoints."""
+    if not isinstance(case, dict):
+        return {'errors': ['bridge case must be a dictionary']}
+    errors: List[str] = []
+    case_kind = case.get('case_kind')
+    observed = _single_kernel_interval(case.get('observed_endpoints'))
+    if observed is None:
+        errors.append('observed endpoints have the wrong shape')
+
+    if case_kind == 'binary':
+        arithmetic_kind = case.get('arithmetic_kind')
+        operation = case.get('operation')
+        left = _single_kernel_interval(case.get('left_endpoints'))
+        right = _single_kernel_interval(case.get('right_endpoints'))
+        if arithmetic_kind not in _KERNEL_ARITHMETIC_KINDS:
+            errors.append('unknown arithmetic kind')
+        if operation not in _KERNEL_BINARY_OPERATIONS:
+            errors.append('unknown binary operation')
+        if left is None:
+            errors.append('left endpoints have the wrong shape')
+        if right is None:
+            errors.append('right endpoints have the wrong shape')
+        if errors:
+            return {'errors': tuple(errors)}
+        assert arithmetic_kind is not None and operation is not None
+        assert left is not None and right is not None and observed is not None
+
+        if arithmetic_kind == 'IR' and (left[0] > left[1] or right[0] > right[1]):
+            errors.append('IR bridge operands must be proper')
+        exact = _kernel_binary_result(arithmetic_kind, operation, left, right)
+        if exact is None:
+            errors.append('binary operation is undefined for the supplied operands')
+            return {'errors': tuple(errors)}
+        claimed_exact = _single_kernel_interval(case.get('exact_endpoints'))
+        if claimed_exact != exact:
+            errors.append('exact endpoints do not match the kernel specification')
+        conforms = bool(observed[0] <= exact[0] and exact[1] <= observed[1])
+        return {
+            'errors': (),
+            'case_kind': case_kind,
+            'observed': observed,
+            'exact': exact,
+            'conforms': conforms,
+        }
+
+    if case_kind == 'elementary_function':
+        function = case.get('function')
+        order = _outward_integer(case.get('order'))
+        dyadic_exponent = _outward_integer(case.get('dyadic_exponent'))
+        if function not in _OUTWARD_FUNCTION_NAMES:
+            errors.append('unknown elementary function')
+        if order is None or order < 1:
+            errors.append('series order must be a positive integer')
+        if dyadic_exponent is None:
+            errors.append('dyadic exponent must be an integer')
+        if observed is None:
+            return {'errors': tuple(errors)}
+        facts = outward_function_proof_facts(
+            {
+                'function': function,
+                'argument': case.get('argument'),
+                'lower': case['observed_endpoints'][0],
+                'upper': case['observed_endpoints'][1],
+                'order': order,
+                'dyadic_exponent': dyadic_exponent,
+            }
+        )
+        errors.extend(str(item) for item in facts['errors'])
+        if errors:
+            return {'errors': tuple(errors)}
+        exact = (facts['recomputed_lower'], facts['recomputed_upper'])
+        claimed_exact = _single_kernel_interval(case.get('exact_endpoints'))
+        if claimed_exact != exact:
+            errors.append('exact endpoints do not match the kernel specification')
+        return {
+            'errors': (),
+            'case_kind': case_kind,
+            'observed': observed,
+            'exact': exact,
+            'conforms': bool(facts['is_enclosed']),
+        }
+
+    errors.append('unknown bridge case kind')
+    return {'errors': tuple(errors)}
+
+
+def check_kernel_bridge_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Check that observed Cython results conform to the exact specification."""
+    claim = getattr(certificate, 'claim', None)
+    if claim != KERNEL_BRIDGE_CLAIM:
+        envelope = check_certificate(certificate, claim, expected_inputs_hash)
+        errors = list(envelope.errors)
+        if 'claim does not match the expected claim' not in errors:
+            errors.append('unknown kernel bridge claim')
+        return CertificateCheck(False, tuple(errors), False)
+    envelope = check_certificate(certificate, claim, expected_inputs_hash)
+    errors: List[str] = list(envelope.errors)
+    if not envelope.is_valid:
+        return CertificateCheck(False, tuple(errors), False)
+
+    proof = certificate.proof
+    if not isinstance(proof, dict) or 'inputs' not in proof:
+        errors.append('proof has no inputs')
+        return CertificateCheck(False, tuple(errors), False)
+    inputs = proof['inputs']
+    if not isinstance(inputs, dict):
+        errors.append('proof inputs must be a dictionary')
+        return CertificateCheck(False, tuple(errors), False)
+    build = inputs.get('build')
+    cases = inputs.get('cases')
+    if not isinstance(build, dict):
+        errors.append('bridge build metadata must be a dictionary')
+        return CertificateCheck(False, tuple(errors), False)
+    if not isinstance(cases, list) or not cases:
+        errors.append('bridge cases must be a nonempty list')
+        return CertificateCheck(False, tuple(errors), False)
+
+    for field in _KERNEL_BRIDGE_BUILD_FIELDS:
+        value = build.get(field)
+        if not isinstance(value, str) or not value:
+            errors.append(f'{field} is missing from the build metadata')
+        elif getattr(
+            certificate, _KERNEL_BRIDGE_CERTIFICATE_FIELDS[field], None
+        ) != value:
+            errors.append(f'{field} does not match the proof inputs')
+    if build.get('protocol_version') != KERNEL_BRIDGE_PROTOCOL_VERSION:
+        errors.append('kernel bridge protocol version is incompatible')
+
+    if getattr(certificate, 'build_fingerprint', None) != canonical_digest(build):
+        errors.append('build fingerprint does not match the proof inputs')
+    if getattr(certificate, 'cases_digest', None) != canonical_digest(cases):
+        errors.append('cases digest does not match the proof inputs')
+    if getattr(certificate, 'case_count', None) != len(cases):
+        errors.append('case count does not match the proof inputs')
+
+    conforming_count = 0
+    for index, case in enumerate(cases):
+        facts = kernel_bridge_case_facts(case)
+        errors.extend(f'{index}: {item}' for item in facts['errors'])
+        if facts['errors']:
+            continue
+        if facts['conforms']:
+            conforming_count += 1
+    if getattr(certificate, 'conforming_case_count', None) != conforming_count:
+        errors.append('conforming case count does not match the recomputation')
+    all_cases_conform = conforming_count == len(cases)
+    if bool(getattr(certificate, 'all_cases_conform', None)) is not all_cases_conform:
+        errors.append('bridge conformance flag does not match the recomputation')
+
+    return CertificateCheck(not errors, tuple(errors), bool(all_cases_conform))

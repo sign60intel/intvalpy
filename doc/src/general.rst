@@ -149,6 +149,22 @@ is recorded as a valid envelope with ``claim_holds=False`` rather than silently
 accepted. This is a rational specification, not a machine-checked proof of the
 floating-point kernel implementation.
 
+The final Phase 2 bridge records observed results of the compiled Cython kernel
+and checks them against the exact specification. A bridge certificate stores the
+build fingerprint (package version, Python runtime, Cython source digest and
+compiled extension digest) together with conformance cases. The independent
+checker recomputes each exact IR/KR result or elementary rational bound and
+requires the observed kernel endpoints to enclose it::
+
+    >>> bridge = ip.proof_carrying_kernel_binary_bridge_certificate(
+    ...     'IR', 'mul', ['-2', '3'], ['4', '5'])
+    >>> bridge.all_cases_conform, bridge.is_certified
+    (True, True)
+
+This is a conformance witness for a concrete build, not a machine-checked proof
+of the Cython source or compiler. It does not change the ITF1788 regression
+status of the kernel.
+
 The regression suite generates seeded nested scalar and vector boxes,
 including degenerate and touching endpoints, and checks elementary operations,
 affine maps, binary arithmetic and expression forms on those samples. The CI

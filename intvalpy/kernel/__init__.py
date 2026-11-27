@@ -40,6 +40,7 @@ from .proof_carrying import KERNEL_ARITHMETIC_CLAIMS
 from .proof_carrying import KERNEL_KAUCHER_LAW_CLAIM, KERNEL_ZERO_DIVISOR_CLAIM
 from .proof_carrying import KERNEL_LATTICE_LAW_CLAIM, KERNEL_KAUCHER_ALGEBRA_CLAIMS
 from .proof_carrying import KERNEL_OUTWARD_FUNCTION_CLAIM
+from .proof_carrying import KERNEL_BRIDGE_CLAIM, KERNEL_BRIDGE_PROTOCOL_VERSION
 from .proof_carrying import CERTIFICATE_CHECK_TOLERANCE
 from .proof_carrying import Certificate, CertificateCheck, canonical_digest
 from .proof_carrying import check_certificate, check_preconditioning_proof
@@ -53,6 +54,7 @@ from .proof_carrying import kaucher_lattice_proof_facts
 from .proof_carrying import check_kernel_kaucher_algebra_proof
 from .proof_carrying import outward_function_bounds, outward_function_proof_facts
 from .proof_carrying import check_outward_function_proof
+from .proof_carrying import kernel_bridge_case_facts, check_kernel_bridge_proof
 ####################################################################################################
 from .interval_expressions import DualInterval, IntervalExpression, IntervalVariable
 from .interval_expressions import interval_variables
@@ -129,6 +131,10 @@ from .computer_arithmetic_certificates import proof_carrying_kaucher_zero_diviso
 from .computer_arithmetic_certificates import proof_carrying_kaucher_lattice_certificate
 from .computer_arithmetic_certificates import ProofCarryingOutwardFunctionCertificate
 from .computer_arithmetic_certificates import proof_carrying_outward_function_certificate
+from .computer_arithmetic_certificates import ProofCarryingKernelBridgeCertificate
+from .computer_arithmetic_certificates import proof_carrying_kernel_bridge_certificate
+from .computer_arithmetic_certificates import proof_carrying_kernel_binary_bridge_certificate
+from .computer_arithmetic_certificates import proof_carrying_kernel_function_bridge_certificate
 ####################################################################################################
 from .interval_norms import VectorNormAxiomResult, MatrixNormAxiomResult
 from .interval_norms import interval_vector_norm, interval_matrix_norm
