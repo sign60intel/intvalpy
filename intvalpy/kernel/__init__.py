@@ -64,6 +64,11 @@ from .proof_carrying import check_kernel_kaucher_algebra_proof
 from .proof_carrying import outward_function_bounds, outward_function_proof_facts
 from .proof_carrying import check_outward_function_proof
 from .proof_carrying import kernel_bridge_case_facts, check_kernel_bridge_proof
+from .proof_carrying import EXPRESSION_INCLUSION_CLAIM
+from .proof_carrying import check_expression_inclusion_proof
+from .expression_dag_certificates import ExpressionInclusionCertificate
+from .expression_dag_certificates import serialize_expression_dag
+from .expression_dag_certificates import expression_inclusion_certificate
 ####################################################################################################
 from .interval_expressions import DualInterval, IntervalExpression, IntervalVariable
 from .interval_expressions import interval_variables

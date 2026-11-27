@@ -41,6 +41,7 @@ __all__ = [
     'FORMAL_AE_INNER_CLAIM',
     'FORMAL_AE_MAXIMALITY_CLAIM',
     'FORMAL_AE_CLAIMS',
+    'EXPRESSION_INCLUSION_CLAIM',
     'KERNEL_ARITHMETIC_CLAIM',
     'KERNEL_INCLUSION_CLAIM',
     'KERNEL_ARITHMETIC_CLAIMS',
@@ -66,6 +67,7 @@ __all__ = [
     'check_subdivision_proof',
     'formal_ae_proof_facts',
     'check_formal_ae_proof',
+    'check_expression_inclusion_proof',
     'check_kernel_arithmetic_proof',
     'kaucher_identity_proof_facts',
     'kaucher_zero_divisor_proof_facts',
@@ -107,6 +109,7 @@ SUBDIVISION_GUARANTEE_CLAIM = 'subdivision.pss_pps_guarantee.v1'
 FORMAL_AE_INNER_CLAIM = 'formal_ae.inner_estimate.v1'
 FORMAL_AE_MAXIMALITY_CLAIM = 'formal_ae.inner_maximality.v1'
 FORMAL_AE_CLAIMS = (FORMAL_AE_INNER_CLAIM, FORMAL_AE_MAXIMALITY_CLAIM)
+EXPRESSION_INCLUSION_CLAIM = 'expression.dag_inclusion_pair.v1'
 KERNEL_ARITHMETIC_CLAIM = 'kernel.operation_endpoint.v1'
 KERNEL_INCLUSION_CLAIM = 'kernel.inclusion_isotone.v1'
 KERNEL_ARITHMETIC_CLAIMS = (KERNEL_ARITHMETIC_CLAIM, KERNEL_INCLUSION_CLAIM)
@@ -3335,3 +3338,168 @@ def check_kernel_bridge_proof(
         errors.append('bridge conformance flag does not match the recomputation')
 
     return CertificateCheck(not errors, tuple(errors), bool(all_cases_conform))
+
+
+_EXPRESSION_BINARY_OPERATIONS = frozenset(
+    ('addition', 'subtraction', 'multiplication', 'division', 'power')
+)
+_EXPRESSION_UNARY_OPERATIONS = frozenset(('negation',))
+
+
+def _proper_interval_negate(value: Tuple[Fraction, Fraction]) -> Tuple[Fraction, Fraction]:
+    return -value[1], -value[0]
+
+
+def _proper_interval_mul(
+    left: Tuple[Fraction, Fraction],
+    right: Tuple[Fraction, Fraction],
+) -> Tuple[Fraction, Fraction]:
+    products = (
+        left[0] * right[0],
+        left[0] * right[1],
+        left[1] * right[0],
+        left[1] * right[1],
+    )
+    return min(products), max(products)
+
+
+def _proper_interval_div(
+    left: Tuple[Fraction, Fraction],
+    right: Tuple[Fraction, Fraction],
+) -> Optional[Tuple[Fraction, Fraction]]:
+    if right[0] <= 0 <= right[1]:
+        return None
+    inverse = (Fraction(1) / right[1], Fraction(1) / right[0])
+    return _proper_interval_mul(left, inverse)
+
+
+def _proper_interval_power(
+    base: Tuple[Fraction, Fraction],
+    exponent: int,
+) -> Optional[Tuple[Fraction, Fraction]]:
+    if exponent == 0:
+        return (Fraction(1), Fraction(1))
+    if exponent < 0:
+        reciprocal = _proper_interval_div((Fraction(1), Fraction(1)), base)
+        if reciprocal is None:
+            return None
+        return _proper_interval_power(reciprocal, -exponent)
+    result = (Fraction(1), Fraction(1))
+    for _ in range(exponent):
+        result = _proper_interval_mul(result, base)
+    return result
+
+
+def _evaluate_rational_expression_dag(
+    node: Any,
+    box: Sequence[Tuple[Fraction, Fraction]],
+) -> Optional[Tuple[Fraction, Fraction]]:
+    """Evaluate a serialized rational expression DAG by exact interval arithmetic."""
+    if not isinstance(node, dict):
+        return None
+    kind = node.get('kind')
+    if kind == 'constant':
+        return _rational_kaucher_pair(node.get('endpoints'))
+    if kind == 'variable':
+        index = node.get('index')
+        if isinstance(index, bool) or not isinstance(index, int):
+            return None
+        if index < 0 or index >= len(box):
+            return None
+        return box[index]
+    if kind == 'binary':
+        operation = node.get('operation')
+        if operation not in _EXPRESSION_BINARY_OPERATIONS:
+            return None
+        left = _evaluate_rational_expression_dag(node.get('left'), box)
+        right = _evaluate_rational_expression_dag(node.get('right'), box)
+        if left is None or right is None:
+            return None
+        if left[0] > left[1] or right[0] > right[1]:
+            return None
+        if operation == 'addition':
+            return _kaucher_add(left, right)
+        if operation == 'subtraction':
+            return _kaucher_add(left, _proper_interval_negate(right))
+        if operation == 'multiplication':
+            return _proper_interval_mul(left, right)
+        if operation == 'division':
+            return _proper_interval_div(left, right)
+        exponent = right[0]
+        if right[1] != exponent or exponent.denominator != 1:
+            return None
+        return _proper_interval_power(left, int(exponent))
+    if kind == 'unary':
+        operation = node.get('operation')
+        if operation not in _EXPRESSION_UNARY_OPERATIONS:
+            return None
+        operand = _evaluate_rational_expression_dag(node.get('operand'), box)
+        if operand is None or operand[0] > operand[1]:
+            return None
+        if operation == 'negation':
+            return _proper_interval_negate(operand)
+    return None
+
+
+def check_expression_inclusion_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute an expression DAG on nested boxes from exact rational inputs."""
+    envelope = check_certificate(
+        certificate, EXPRESSION_INCLUSION_CLAIM, expected_inputs_hash
+    )
+    errors: List[str] = list(envelope.errors)
+    if not envelope.is_valid:
+        return CertificateCheck(False, tuple(errors), False)
+
+    inputs = certificate.proof['inputs']
+    dag = inputs.get('dag')
+    inner_box = _rational_bounds(inputs.get('inner_box'))
+    outer_box = _rational_bounds(inputs.get('outer_box'))
+    if not isinstance(dag, dict):
+        errors.append('expression DAG must be a dictionary')
+    if inner_box is None:
+        errors.append('inner box has the wrong shape')
+    if outer_box is None:
+        errors.append('outer box has the wrong shape')
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    assert inner_box is not None and outer_box is not None
+    if len(inner_box) != len(outer_box) or not inner_box:
+        errors.append('inner and outer boxes must have the same positive dimension')
+        return CertificateCheck(False, tuple(errors), False)
+    for index, (inner, outer) in enumerate(zip(inner_box, outer_box)):
+        if inner[0] > inner[1] or outer[0] > outer[1]:
+            errors.append(f'box coordinate {index} is not a proper interval')
+        elif not (outer[0] <= inner[0] and inner[1] <= outer[1]):
+            errors.append(f'inner box is not included in outer box at coordinate {index}')
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+
+    inner_value = _evaluate_rational_expression_dag(dag, inner_box)
+    outer_value = _evaluate_rational_expression_dag(dag, outer_box)
+    if inner_value is None:
+        errors.append('expression DAG cannot be evaluated on the inner box')
+    if outer_value is None:
+        errors.append('expression DAG cannot be evaluated on the outer box')
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    assert inner_value is not None and outer_value is not None
+
+    if _rational_kaucher_pair(
+        getattr(certificate, 'inner_value', None)
+    ) != inner_value:
+        errors.append('inner value does not match the recomputed DAG evaluation')
+    if _rational_kaucher_pair(
+        getattr(certificate, 'outer_value', None)
+    ) != outer_value:
+        errors.append('outer value does not match the recomputed DAG evaluation')
+
+    inclusion_preserved = bool(
+        outer_value[0] <= inner_value[0] and inner_value[1] <= outer_value[1]
+    )
+    if bool(getattr(certificate, 'inclusion_preserved', None)) is not inclusion_preserved:
+        errors.append('inclusion flag does not match the recomputed enclosure relation')
+
+    return CertificateCheck(not errors, tuple(errors), inclusion_preserved)

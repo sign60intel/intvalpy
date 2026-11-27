@@ -286,6 +286,24 @@ The AD layer supports constant exponents and the functions ``exp``, ``log``,
 ``sin`` and ``cos``. Variable exponents are rejected explicitly, and the slope
 form requires finite bounds.
 
+A named pair of nested boxes can be turned into a proof-carrying inclusion
+witness. The serialized DAG uses only the rational fragment; an independent
+checker re-evaluates it with ``Fraction`` arithmetic on both boxes::
+
+    >>> inner = (ip.Interval(1.25, 1.5), ip.Interval(1.25, 1.5))
+    >>> outer = (ip.Interval(1, 2), ip.Interval(1, 2))
+    >>> witness = ip.expression_inclusion_certificate(expression, inner, outer)
+    >>> witness.is_certified, witness.inclusion_preserved
+    (True, True)
+    >>> witness.inner_value, witness.outer_value
+    (('49/16', '4'), ('2', '6'))
+
+This certifies inclusion for this one DAG and this one nested box pair. It is
+not a machine-checked proof of inclusion isotony for every interval extension;
+transcendental nodes are excluded from the rational fragment rather than
+approximated. The outer box must contain the inner box and division by an
+interval containing zero is rejected.
+
 Rounding contexts
 -----------------
 
