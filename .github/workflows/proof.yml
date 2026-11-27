@@ -1,0 +1,83 @@
+name: Proof job
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  proof-tests:
+    name: Proof tests on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [
+          ubuntu-latest,          # Linux x86_64
+          windows-latest,         # Windows x86_64
+          macos-latest,           # macOS Silicon
+        ]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install package with optional visualization support
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ".[viz]"
+
+      # Run outside the checkout so the installed wheel is imported instead of
+      # the source tree with an unbuilt extension module. The test directory is
+      # added to PYTHONPATH separately to keep the proof modules importable.
+      - name: Prepare isolated working directory
+        shell: bash
+        run: mkdir -p "$RUNNER_TEMP/intvalpy-proof-tests"
+
+      - name: Verify installed package is outside the checkout
+        shell: bash
+        working-directory: ${{ runner.temp }}/intvalpy-proof-tests
+        env:
+          PYTHONPATH: ${{ github.workspace }}/test
+        run: |
+          python - <<'PY'
+          import os
+          import intvalpy
+          module_path = os.path.realpath(intvalpy.__file__)
+          workspace = os.path.realpath(os.environ['GITHUB_WORKSPACE'])
+          if module_path.startswith(workspace + os.sep):
+              raise SystemExit(
+                  'source tree shadows the installed wheel: ' + module_path
+              )
+          print(module_path)
+          PY
+
+      - name: Run proof-carrying suite
+        shell: bash
+        working-directory: ${{ runner.temp }}/intvalpy-proof-tests
+        env:
+          MPLBACKEND: Agg
+          PYTHONPATH: ${{ github.workspace }}/test
+        run: |
+          python -W ignore -m unittest \
+            test_trusted_base \
+            test_proof_ci_workflow_contract \
+            test_proof_carrying \
+            test_end_to_end_proof_pipeline \
+            test_expression_dag_certificates \
+            test_expression_form_certificates \
+            test_solver_theorem_contracts \
+            test_enumeration_theorem_contracts \
+            test_subdivision_theorem_contracts \
+            test_formal_ae_theorem_contracts \
+            test_computer_arithmetic_certificates \
+            test_existence_certificates \
+            test_preconditioning \
+            test_subdivision_certificates \
+            test_formal_ae_certificates \
+            test_inner_maximality

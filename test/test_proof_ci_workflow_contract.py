@@ -1,0 +1,129 @@
+"""Contract tests for the cross-platform proof job in CI."""
+
+import os
+import re
+import unittest
+from pathlib import Path
+
+
+PROOF_MODULES = (
+    'test_trusted_base',
+    'test_proof_ci_workflow_contract',
+    'test_proof_carrying',
+    'test_end_to_end_proof_pipeline',
+    'test_expression_dag_certificates',
+    'test_expression_form_certificates',
+    'test_solver_theorem_contracts',
+    'test_enumeration_theorem_contracts',
+    'test_subdivision_theorem_contracts',
+    'test_formal_ae_theorem_contracts',
+    'test_computer_arithmetic_certificates',
+    'test_existence_certificates',
+    'test_preconditioning',
+    'test_subdivision_certificates',
+    'test_formal_ae_certificates',
+    'test_inner_maximality',
+)
+
+
+def matrix_oses(text: str) -> set:
+    """Read the operating-system matrix from a workflow text."""
+    start = text.index('os: [')
+    end = text.index(']', start)
+    return set(re.findall(r'[a-z]+-latest', text[start:end]))
+
+
+class ProofCIWorkflowContractTests(unittest.TestCase):
+    """Keep the proof job present and aligned with the wheel-build matrix."""
+
+    @classmethod
+    def setUpClass(cls):
+        workspace = os.environ.get('GITHUB_WORKSPACE')
+        candidates = []
+        if workspace:
+            candidates.append(
+                Path(workspace) / '.github' / 'workflows' / 'proof.yml'
+            )
+        candidates.append(
+            Path(__file__).resolve().parents[1]
+            / '.github'
+            / 'workflows'
+            / 'proof.yml'
+        )
+        cls.workflow_path = next(
+            (path for path in candidates if path.is_file()), None
+        )
+        if cls.workflow_path is None:
+            raise unittest.SkipTest('proof workflow file is not available')
+        cls.workflow_text = cls.workflow_path.read_text(encoding='utf-8')
+        cls.build_text = (
+            cls.workflow_path.with_name('build_wheels.yml').read_text(
+                encoding='utf-8'
+            )
+        )
+
+    def test_workflow_file_is_not_empty(self):
+        self.assertTrue(self.workflow_text.strip())
+
+    def test_workflow_runs_on_push_pull_request_and_dispatch(self):
+        for trigger in ('push:', 'pull_request:', 'workflow_dispatch:'):
+            with self.subTest(trigger=trigger):
+                self.assertIn(trigger, self.workflow_text)
+        self.assertIn('branches: [main, master]', self.workflow_text)
+
+    def test_all_supported_platforms_are_covered(self):
+        expected = matrix_oses(self.build_text)
+        self.assertTrue(expected)
+        self.assertEqual(matrix_oses(self.workflow_text), expected)
+        self.assertIn('runs-on: ${{ matrix.os }}', self.workflow_text)
+        self.assertIn('fail-fast: false', self.workflow_text)
+
+    def test_installed_wheel_is_used_outside_the_checkout(self):
+        self.assertIn('python -m pip install ".[viz]"', self.workflow_text)
+        self.assertLess(
+            self.workflow_text.index('python -m pip install'),
+            self.workflow_text.index('python -W ignore -m unittest'),
+        )
+        self.assertIn(
+            'working-directory: ${{ runner.temp }}/intvalpy-proof-tests',
+            self.workflow_text,
+        )
+        self.assertIn('PYTHONPATH: ${{ github.workspace }}/test', self.workflow_text)
+        self.assertIn(
+            'source tree shadows the installed wheel', self.workflow_text
+        )
+
+    def test_every_run_step_uses_bash_for_cross_platform_paths(self):
+        run_steps = len(re.findall(r'^\s+run: ', self.workflow_text, re.M))
+        self.assertGreaterEqual(run_steps, 4)
+        self.assertGreaterEqual(
+            self.workflow_text.count('shell: bash'), run_steps
+        )
+
+    def test_proof_modules_are_explicit(self):
+        invocation = self.workflow_text[
+            self.workflow_text.index('python -W ignore -m unittest'):
+        ]
+        for module in PROOF_MODULES[:-1]:
+            with self.subTest(module=module):
+                self.assertIn(f'            {module} \\', invocation)
+        self.assertIn(f'            {PROOF_MODULES[-1]}\n', invocation)
+
+    def test_trusted_base_and_negative_tests_are_in_the_job(self):
+        self.assertIn('test_trusted_base', self.workflow_text)
+        self.assertIn('test_end_to_end_proof_pipeline', self.workflow_text)
+        self.assertIn('test_solver_theorem_contracts', self.workflow_text)
+
+    def test_there_is_one_unittest_invocation(self):
+        self.assertEqual(
+            self.workflow_text.count('python -W ignore -m unittest'), 1
+        )
+        self.assertNotIn('pytest', self.workflow_text.lower())
+
+    def test_no_step_can_be_skipped(self):
+        self.assertNotIn('continue-on-error:', self.workflow_text)
+        self.assertNotIn('  if:', self.workflow_text)
+
+
+if __name__ == '__main__':
+    unittest.main()

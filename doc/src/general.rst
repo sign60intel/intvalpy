@@ -1076,6 +1076,13 @@ compiled kernel is not machine-verified. Legacy witness/result classes still
 have locally computed ``is_certified`` summaries, but those flags are not
 trusted-base acceptance and do not express a machine-checked theorem.
 
+The proof job is defined in ``.github/workflows/proof.yml``. It uses the same
+platform matrix as the wheel builds, installs the package outside the checkout
+and runs the proof-carrying, theorem-contract and negative suites with
+``unittest``. ``test_proof_ci_workflow_contract`` checks that the job remains
+cross-platform, isolated from the source tree and aligned with the wheel matrix;
+a local simulation does not replace the real GitHub Actions run.
+
 The checker reports proof validity and claim satisfaction separately: a proof
 can be valid while condition (7.38) fails, and in that case the certificate is
 not certified.
