@@ -163,7 +163,10 @@ class ExtractedBindingTests(unittest.TestCase):
             'stage5_extracted_kernel_implementation',
             boundary['excluded_claims'],
         )
-        self.assertIn('verified', ' '.join(boundary['excluded_claims']))
+        self.assertIn(
+            'extracted_c_binary_conformance',
+            boundary['excluded_claims'],
+        )
 
 
 if __name__ == '__main__':

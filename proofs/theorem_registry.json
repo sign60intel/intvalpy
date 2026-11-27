@@ -1,6 +1,6 @@
 {
   "manifest_version": "1.0.0",
-  "stage": "stage4",
+  "stage": "stage5",
   "theorems": [
     {
       "theorem_id": "kernel.kr_multiplication_formula.v1",

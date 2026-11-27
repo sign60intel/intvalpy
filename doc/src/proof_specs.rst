@@ -87,7 +87,7 @@ Formal theorem manifest
 Source: ``proofs/theorem_manifest.json``.
 
 The entries below record declared machine-checked statements from
-Stage 1, Stage 2, Stage 3 and Stage 4, their bound Python claims
+Stage 1 through Stage 5, their bound Python claims
 and the pinned Lean proof-file digests. They do not assert Stage 5
 implementation, compiled Cython conformance, full binary64
 conformance, compiled floating-point execution, verified libm
@@ -116,7 +116,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/Stage5Reference.lean": "3c42b24dd09910dcb1836a498004c0c6df23aa7a23944710e71ed5026c99dbe6",
        "kernel/ZeroDivisorLaws.lean": "d193dadf69422649f62f811cbe3ef396e0a4ea644d5cc39d5ff86cda2feae5c0"
      },
-     "stage": "stage4",
+     "stage": "stage5",
      "status": "declared",
      "theorems": [
        {

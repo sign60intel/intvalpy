@@ -1,4 +1,4 @@
-"""Contracts for the Stage 4 machine-checked theorem manifest."""
+"""Contracts for the formal theorem manifest, including the Stage 5 slice."""
 
 import contextlib
 import importlib.util
@@ -97,7 +97,7 @@ def valid_theorem():
 
 
 class TheoremManifestTests(unittest.TestCase):
-    """Keep the Stage 4 theorem manifest honest and machine-checkable."""
+    """Keep the formal theorem manifest honest and machine-checkable."""
 
     @classmethod
     def setUpClass(cls):
@@ -127,13 +127,13 @@ class TheoremManifestTests(unittest.TestCase):
         pinned = (PROOFS_DIR / 'lean-toolchain').read_text(encoding='utf-8').strip()
         self.assertEqual(pinned, 'leanprover/lean4:v4.36.0')
 
-    def test_stage_four_theorems_are_declared(self):
-        self.assertEqual(self.registry['stage'], 'stage4')
+    def test_formal_theorems_are_declared(self):
+        self.assertEqual(self.registry['stage'], 'stage5')
         declared_ids = {
             theorem['theorem_id'] for theorem in self.registry['theorems']
         }
         self.assertEqual(declared_ids, set(EXPECTED_CLAIMS))
-        self.assertEqual(self.manifest['stage'], 'stage4')
+        self.assertEqual(self.manifest['stage'], 'stage5')
         self.assertEqual(self.manifest['status'], 'declared')
         self.assertEqual(
             {theorem['theorem_id'] for theorem in self.manifest['theorems']},
@@ -299,7 +299,7 @@ class TheoremManifestTests(unittest.TestCase):
         with temporary:
             target = root / 'theorem_manifest.json'
             target.write_text(
-                self.manifest_text.replace('"stage": "stage4"', '"stage": "tampered"'),
+                self.manifest_text.replace('"stage": "stage5"', '"stage": "tampered"'),
                 encoding='utf-8',
             )
             self.assertFalse(self.generator.check_manifest(root))

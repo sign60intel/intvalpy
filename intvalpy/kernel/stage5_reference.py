@@ -1,8 +1,9 @@
 """Python binding for the Stage 5 extracted reference kernel.
 
-The Lean module ``proofs/kernel/Stage5Reference.lean`` proves that an integer
-mirror agrees with the Stage 3 outward rounding specification and exports two
-``Int64`` entry points. This module provides:
+The Lean module ``proofs/kernel/Stage5Reference.lean`` proves that the integer
+mirror defined in ``proofs/kernel/Stage5Mirror.lean`` agrees with the Stage 3
+outward rounding specification, and that its two exported ``Int64`` entry points
+match that proved mirror. This module provides:
 
   * a pure-Python exact reference (``reference_rounding``) with no native code;
   * an optional ctypes binding (``Stage5ReferenceBinding``) to the extracted

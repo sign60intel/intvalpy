@@ -19,7 +19,7 @@
     "kernel/Stage5Reference.lean": "3c42b24dd09910dcb1836a498004c0c6df23aa7a23944710e71ed5026c99dbe6",
     "kernel/ZeroDivisorLaws.lean": "d193dadf69422649f62f811cbe3ef396e0a4ea644d5cc39d5ff86cda2feae5c0"
   },
-  "stage": "stage4",
+  "stage": "stage5",
   "status": "declared",
   "theorems": [
     {

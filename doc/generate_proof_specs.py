@@ -42,7 +42,7 @@ def _section(title: str, underline: str, lines: Iterable[str]) -> List[str]:
 
 
 def _theorem_manifest_facts() -> Any:
-    """Read the Stage 1 theorem manifest for the generated documentation."""
+    """Read the theorem manifest for the generated documentation."""
     return json.loads(THEOREM_MANIFEST_PATH.read_text(encoding='utf-8'))
 
 
@@ -96,7 +96,7 @@ def render() -> str:
             'Source: ``proofs/theorem_manifest.json``.',
             '',
             'The entries below record declared machine-checked statements from',
-            'Stage 1, Stage 2, Stage 3 and Stage 4, their bound Python claims',
+            'Stage 1 through Stage 5, their bound Python claims',
             'and the pinned Lean proof-file digests. They do not assert Stage 5',
             'implementation, compiled Cython conformance, full binary64',
             'conformance, compiled floating-point execution, verified libm',
