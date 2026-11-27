@@ -47,6 +47,7 @@ from .proof_carrying import outward_function_bounds, outward_function_proof_fact
 from .proof_carrying import check_outward_function_proof
 from .proof_carrying import KERNEL_BRIDGE_CLAIM, KERNEL_BRIDGE_PROTOCOL_VERSION
 from .proof_carrying import kernel_bridge_case_facts, check_kernel_bridge_proof
+from .proof_carrying import check_certificate_by_trusted_base
 
 
 @dataclass(frozen=True)
@@ -256,7 +257,7 @@ class ProofCarryingKernelArithmeticCertificate(Certificate):
 
     def check(self) -> CertificateCheck:
         """Return the report of the independent kernel arithmetic checker."""
-        return check_kernel_arithmetic_proof(self)
+        return check_certificate_by_trusted_base(self)
 
 
 def _kernel_fraction_text(value: object) -> str:
@@ -456,7 +457,7 @@ class ProofCarryingKaucherLawCertificate(Certificate):
 
     def check(self) -> CertificateCheck:
         """Return the report of the independent Kaucher algebra checker."""
-        return check_kernel_kaucher_algebra_proof(self)
+        return check_certificate_by_trusted_base(self)
 
 
 @dataclass(frozen=True)
@@ -481,7 +482,7 @@ class ProofCarryingKaucherZeroDivisorCertificate(Certificate):
 
     def check(self) -> CertificateCheck:
         """Return the report of the independent Kaucher algebra checker."""
-        return check_kernel_kaucher_algebra_proof(self)
+        return check_certificate_by_trusted_base(self)
 
 
 @dataclass(frozen=True)
@@ -508,7 +509,7 @@ class ProofCarryingKaucherLatticeCertificate(Certificate):
 
     def check(self) -> CertificateCheck:
         """Return the report of the independent Kaucher algebra checker."""
-        return check_kernel_kaucher_algebra_proof(self)
+        return check_certificate_by_trusted_base(self)
 
 
 def proof_carrying_kaucher_law_certificate(
@@ -634,7 +635,7 @@ class ProofCarryingOutwardFunctionCertificate(Certificate):
 
     def check(self) -> CertificateCheck:
         """Return the report of the independent outward-rounding checker."""
-        return check_outward_function_proof(self)
+        return check_certificate_by_trusted_base(self)
 
 
 def proof_carrying_outward_function_certificate(
@@ -733,7 +734,7 @@ class ProofCarryingKernelBridgeCertificate(Certificate):
 
     def check(self) -> CertificateCheck:
         """Return the report of the independent kernel bridge checker."""
-        return check_kernel_bridge_proof(self)
+        return check_certificate_by_trusted_base(self)
 
 
 def _kernel_bridge_sha256(path: Path) -> str:

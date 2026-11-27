@@ -1051,6 +1051,31 @@ or a tampered witness count makes the report invalid::
     >>> result.certificate.is_certified
     True
 
+All proof-carrying certificates now use one trusted base: ``check()`` and
+``is_certified`` resolve the claim through ``check_certificate_by_trusted_base``.
+An unregistered claim cannot be accepted, even when it carries a well-formed
+proof envelope::
+
+    >>> ip.PRECONDITIONING_CLAIM in ip.trusted_base_claims()
+    True
+    >>> generic = ip.check_certificate_by_trusted_base(
+    ...     result.certificate, result.certificate.inputs_hash)
+    >>> generic.is_valid, generic.claim_holds
+    (True, True)
+    >>> unknown = ip.Certificate(
+    ...     'pipeline.unregistered.v1',
+    ...     result.certificate.proof,
+    ...     result.certificate.checker_version,
+    ...     result.certificate.inputs_hash)
+    >>> ip.check_certificate_by_trusted_base(unknown).errors
+    ('claim has no trusted-base checker',)
+
+``trusted_base_boundary_facts`` states the boundary explicitly: rational
+transcendental enclosures and Cython conformance remain external hypotheses; the
+compiled kernel is not machine-verified. Legacy witness/result classes still
+have locally computed ``is_certified`` summaries, but those flags are not
+trusted-base acceptance and do not express a machine-checked theorem.
+
 The checker reports proof validity and claim satisfaction separately: a proof
 can be valid while condition (7.38) fails, and in that case the certificate is
 not certified.

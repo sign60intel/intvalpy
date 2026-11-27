@@ -19,6 +19,7 @@ from ..kernel.proof_carrying import FORMAL_AE_CLAIMS, FORMAL_AE_INNER_CLAIM
 from ..kernel.proof_carrying import FORMAL_AE_MAXIMALITY_CLAIM
 from ..kernel.proof_carrying import Certificate, canonical_digest
 from ..kernel.proof_carrying import check_formal_ae_proof, formal_ae_proof_facts
+from ..kernel.proof_carrying import check_certificate_by_trusted_base
 from .ae_uncertainty import (
     AEUncertaintyDistribution,
     ae_distribution_from_kind,
@@ -327,7 +328,7 @@ class ProofCarryingFormalAECertificate(Certificate):
 
     def check(self) -> object:
         """Return the report of the independent formal AE checker."""
-        return check_formal_ae_proof(self)
+        return check_certificate_by_trusted_base(self)
 
 
 def _rational_endpoint_text(value: object) -> str:

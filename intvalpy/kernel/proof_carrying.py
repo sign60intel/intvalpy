@@ -3,7 +3,9 @@
 The checker deliberately imports only the Python standard library. Solvers and
 business-logic modules produce proof terms; they never decide whether a
 certificate is accepted. Every fact that ``PreconditioningCertificate`` claims
-is recomputed here from the proof term.
+is recomputed here from the proof term. Public proof-carrying certificates reach
+these checkers only through the module-level trusted-base registry, so changing
+a solver-side ``is_certified`` field cannot influence acceptance.
 
 The preconditioning proof is a Collatz--Wielandt witness for the nonnegative
 matrix ``C = |I - Λ·mid A| + |Λ|·rad A`` together with the data needed to
@@ -78,6 +80,10 @@ __all__ = [
     'check_expression_form_proof',
     'end_to_end_pipeline_spec_facts',
     'check_end_to_end_pipeline_proof',
+    'trusted_base_claims',
+    'trusted_base_checkers',
+    'trusted_base_boundary_facts',
+    'check_certificate_by_trusted_base',
     'check_kernel_arithmetic_proof',
     'kaucher_identity_proof_facts',
     'kaucher_zero_divisor_proof_facts',
@@ -4119,3 +4125,78 @@ def check_end_to_end_pipeline_proof(
             errors.append(f'theorem contract {field} does not link the solver stage')
 
     return CertificateCheck(not errors, tuple(errors), not errors)
+
+
+_TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
+    PRECONDITIONING_CLAIM: check_preconditioning_proof,
+    EXISTENCE_UNIQUENESS_CLAIM: check_existence_proof,
+    OETTLI_MEMBERSHIP_CLAIM: check_oettli_proof,
+    ROHN_CELL_CLAIM: check_rohn_cell_proof,
+    JANSSON_GUARANTEE_CLAIM: check_jansson_guarantee_proof,
+    SUBDIVISION_GUARANTEE_CLAIM: check_subdivision_proof,
+    FORMAL_AE_INNER_CLAIM: check_formal_ae_proof,
+    FORMAL_AE_MAXIMALITY_CLAIM: check_formal_ae_proof,
+    EXPRESSION_INCLUSION_CLAIM: check_expression_inclusion_proof,
+    EXPRESSION_CENTERED_FORM_CLAIM: check_expression_form_proof,
+    EXPRESSION_SLOPE_FORM_CLAIM: check_expression_form_proof,
+    EXPRESSION_BICENTRIC_FORM_CLAIM: check_expression_form_proof,
+    END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
+    KERNEL_ARITHMETIC_CLAIM: check_kernel_arithmetic_proof,
+    KERNEL_INCLUSION_CLAIM: check_kernel_arithmetic_proof,
+    KERNEL_KAUCHER_LAW_CLAIM: check_kernel_kaucher_algebra_proof,
+    KERNEL_ZERO_DIVISOR_CLAIM: check_kernel_kaucher_algebra_proof,
+    KERNEL_LATTICE_LAW_CLAIM: check_kernel_kaucher_algebra_proof,
+    KERNEL_OUTWARD_FUNCTION_CLAIM: check_outward_function_proof,
+    KERNEL_BRIDGE_CLAIM: check_kernel_bridge_proof,
+}
+for _theorem_claim in SOLVER_THEOREM_CLAIMS:
+    _TRUSTED_BASE_CHECKERS[_theorem_claim] = check_solver_theorem_contract_proof
+
+_TRUSTED_BASE_BOUNDARY = {
+    'checker_module': __name__,
+    'decision_rule': (
+        'every proof-carrying is_certified calls '
+        'check_certificate_by_trusted_base'
+    ),
+    'external_hypotheses': (
+        'proof_inputs_faithfully_serialize_the_mathematical_objects',
+        'rational_enclosures_for_sqrt_exp_log_sin_and_cos_are_sound',
+        'cython_conformance_is_a_regression_bridge_not_a_kernel_proof',
+    ),
+    'excluded_claims': (
+        'machine_checked_transcendental_theorems',
+        'verified_compiled_kernel',
+        'solver_decides_its_own_acceptance',
+    ),
+}
+
+
+def trusted_base_claims() -> Tuple[str, ...]:
+    """Return every claim accepted by the proof-checker trusted base."""
+    return tuple(sorted(_TRUSTED_BASE_CHECKERS))
+
+
+def trusted_base_checkers() -> Dict[str, Any]:
+    """Return a snapshot of the claim-to-checker mapping for inspection."""
+    return dict(_TRUSTED_BASE_CHECKERS)
+
+
+def trusted_base_boundary_facts() -> Dict[str, Any]:
+    """Return what the trusted base checks and what it explicitly leaves open."""
+    return dict(_TRUSTED_BASE_BOUNDARY)
+
+
+def check_certificate_by_trusted_base(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Decide a certificate only through the registered independent checker."""
+    claim = getattr(certificate, 'claim', None)
+    checker = _TRUSTED_BASE_CHECKERS.get(claim) if isinstance(claim, str) else None
+    if checker is None:
+        return CertificateCheck(
+            False, ('claim has no trusted-base checker',), False
+        )
+    if expected_inputs_hash is None:
+        return checker(certificate)
+    return checker(certificate, expected_inputs_hash)

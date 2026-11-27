@@ -16,6 +16,7 @@ from ..kernel.proof_carrying import Certificate, canonical_digest
 from ..kernel.proof_carrying import check_oettli_proof
 from ..kernel.proof_carrying import check_rohn_cell_proof
 from ..kernel.proof_carrying import check_jansson_guarantee_proof
+from ..kernel.proof_carrying import check_certificate_by_trusted_base
 from ..kernel.real_intervals import ARITHMETICS, Interval
 from .regularity import as_interval_matrix
 
@@ -97,7 +98,7 @@ class RohnCellCertificate(Certificate):
 
     def check(self) -> object:
         """Return the report of the independent cell checker."""
-        return check_rohn_cell_proof(self)
+        return check_certificate_by_trusted_base(self)
 
 
 @dataclass(frozen=True)
@@ -122,7 +123,7 @@ class JanssonGuaranteeCertificate(Certificate):
 
     def check(self) -> object:
         """Return the report of the independent guarantee checker."""
-        return check_jansson_guarantee_proof(self)
+        return check_certificate_by_trusted_base(self)
 
 
 @dataclass(frozen=True)
@@ -158,7 +159,7 @@ class OettliMembershipCertificate(Certificate):
 
     def check(self) -> object:
         """Return the full report of the independent proof checker."""
-        return check_oettli_proof(self)
+        return check_certificate_by_trusted_base(self)
 
 
 def as_interval_vector(values: object) -> object:
@@ -304,7 +305,7 @@ def oettli_membership_certificate(
         right_side=right_side.copy(),
         is_member=membership,
     )
-    report = check_oettli_proof(certificate)
+    report = check_certificate_by_trusted_base(certificate)
     verified = report.is_valid and report.claim_holds
     return replace(certificate, is_member=verified)
 
@@ -731,7 +732,7 @@ def rohn_cell_certificate(
         is_feasible=feasible,
         is_decided=decided,
     )
-    report = check_rohn_cell_proof(certificate)
+    report = check_certificate_by_trusted_base(certificate)
     verified = report.is_valid and report.claim_holds
     return replace(
         certificate,

@@ -240,7 +240,7 @@ class RohnCellFeasibilityTheoremContracts(unittest.TestCase):
         contract = replace(self.contract, claim='solver.theorem.unknown_cell.v1')
         report = contract.check()
         self.assertFalse(report.is_valid)
-        self.assertIn('unknown solver theorem claim', ' '.join(report.errors))
+        self.assertIn('claim has no trusted-base checker', ' '.join(report.errors))
 
     def test_expected_inputs_hash_is_enforced(self):
         report = ip.check_solver_theorem_contract_proof(

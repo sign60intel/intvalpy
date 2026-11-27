@@ -17,6 +17,7 @@ from ..kernel.proof_carrying import CERTIFICATE_CHECKER_VERSION
 from ..kernel.proof_carrying import END_TO_END_PIPELINE_CLAIM
 from ..kernel.proof_carrying import Certificate, CertificateCheck, canonical_digest
 from ..kernel.proof_carrying import _rational_bounds, check_end_to_end_pipeline_proof
+from ..kernel.proof_carrying import check_certificate_by_trusted_base
 from ..kernel.proof_carrying import end_to_end_pipeline_spec_facts
 from ..kernel.solver_theorem_certificates import (
     krawczyk_uniqueness_theorem_certificate,
@@ -68,7 +69,7 @@ class ProofPipelineCertificate(Certificate):
 
     def check(self) -> CertificateCheck:
         """Return the report of the independent pipeline checker."""
-        return check_end_to_end_pipeline_proof(self)
+        return check_certificate_by_trusted_base(self)
 
 
 def end_to_end_pipeline_certificate(expression: object, box: tuple) -> ProofPipelineCertificate:

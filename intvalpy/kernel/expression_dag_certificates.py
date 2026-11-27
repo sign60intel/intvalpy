@@ -26,6 +26,7 @@ from .proof_carrying import CERTIFICATE_CHECKER_VERSION
 from .proof_carrying import EXPRESSION_INCLUSION_CLAIM
 from .proof_carrying import Certificate, CertificateCheck, canonical_digest
 from .proof_carrying import check_expression_inclusion_proof
+from .proof_carrying import check_certificate_by_trusted_base
 from .real_intervals import INTERVAL_CLASSES, is_proper
 
 
@@ -208,7 +209,7 @@ class ExpressionInclusionCertificate(Certificate):
 
     def check(self) -> CertificateCheck:
         """Return the report of the independent expression inclusion checker."""
-        return check_expression_inclusion_proof(self)
+        return check_certificate_by_trusted_base(self)
 
 
 def expression_inclusion_certificate(

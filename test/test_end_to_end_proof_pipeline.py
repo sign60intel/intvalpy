@@ -233,7 +233,9 @@ class RejectedPipelineCertificates(unittest.TestCase):
 
     def test_wrong_pipeline_claim_is_rejected(self):
         certificate = replace(self.pipeline, claim='pipeline.other.v1')
-        self._assert_rejected(certificate, 'claim does not match')
+        self._assert_rejected(
+            certificate, 'claim has no trusted-base checker'
+        )
 
     def test_expected_inputs_hash_is_enforced(self):
         report = ip.check_end_to_end_pipeline_proof(

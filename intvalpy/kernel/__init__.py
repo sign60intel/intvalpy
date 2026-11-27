@@ -76,6 +76,9 @@ from .proof_carrying import check_expression_form_proof
 from .proof_carrying import END_TO_END_PIPELINE_CLAIM
 from .proof_carrying import end_to_end_pipeline_spec_facts
 from .proof_carrying import check_end_to_end_pipeline_proof
+from .proof_carrying import trusted_base_claims, trusted_base_checkers
+from .proof_carrying import trusted_base_boundary_facts
+from .proof_carrying import check_certificate_by_trusted_base
 from .expression_dag_certificates import ExpressionInclusionCertificate
 from .expression_dag_certificates import serialize_expression_dag
 from .expression_dag_certificates import expression_inclusion_certificate

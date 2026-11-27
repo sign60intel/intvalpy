@@ -257,7 +257,7 @@ class KrawczykUniquenessTheoremContracts(unittest.TestCase):
         contract = replace(self.contract, claim='solver.theorem.unknown.v1')
         report = contract.check()
         self.assertFalse(report.is_valid)
-        self.assertIn('unknown solver theorem claim', ' '.join(report.errors))
+        self.assertIn('claim has no trusted-base checker', ' '.join(report.errors))
 
     def test_wrong_base_claim_constructor_is_rejected(self):
         with self.assertRaisesRegex(ValueError, 'claim does not match the theorem'):

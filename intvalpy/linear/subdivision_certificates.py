@@ -30,6 +30,7 @@ from ..kernel.proof_carrying import CERTIFICATE_CHECKER_VERSION
 from ..kernel.proof_carrying import SUBDIVISION_GUARANTEE_CLAIM
 from ..kernel.proof_carrying import Certificate, canonical_digest
 from ..kernel.proof_carrying import check_subdivision_proof
+from ..kernel.proof_carrying import check_certificate_by_trusted_base
 from ..kernel.real_intervals import ARITHMETICS, Interval
 from .Gauss import Gauss
 from .HBR import HBR
@@ -167,7 +168,7 @@ class ProofCarryingSubdivisionGuarantee(Certificate):
 
     def check(self) -> object:
         """Return the report of the independent subdivision checker."""
-        return check_subdivision_proof(self)
+        return check_certificate_by_trusted_base(self)
 
 
 def enclosure_bounds(value: object) -> np.ndarray:

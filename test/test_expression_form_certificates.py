@@ -320,7 +320,7 @@ class RejectedFormCertificates(unittest.TestCase):
         certificate = replace(self.certificate, claim='expression.other_form.v1')
         report = certificate.check()
         self.assertFalse(report.is_valid)
-        self.assertIn('unknown expression form claim', ' '.join(report.errors))
+        self.assertIn('claim has no trusted-base checker', ' '.join(report.errors))
 
     def test_expected_inputs_hash_is_enforced(self):
         report = ip.check_expression_form_proof(

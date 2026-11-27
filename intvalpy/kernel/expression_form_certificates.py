@@ -26,6 +26,7 @@ from .proof_carrying import EXPRESSION_CENTERED_FORM_CLAIM
 from .proof_carrying import EXPRESSION_SLOPE_FORM_CLAIM
 from .proof_carrying import Certificate, CertificateCheck, canonical_digest
 from .proof_carrying import check_expression_form_proof
+from .proof_carrying import check_certificate_by_trusted_base
 from .proof_carrying import expression_form_proof_facts, expression_form_spec_facts
 
 
@@ -113,7 +114,7 @@ class ExpressionFormCertificate(Certificate):
 
     def check(self) -> CertificateCheck:
         """Return the report of the independent expression form checker."""
-        return check_expression_form_proof(self)
+        return check_certificate_by_trusted_base(self)
 
 
 def _build_form_certificate(

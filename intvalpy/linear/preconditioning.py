@@ -30,6 +30,7 @@ from ..kernel.proof_carrying import CERTIFICATE_CHECKER_VERSION
 from ..kernel.proof_carrying import PRECONDITIONING_CLAIM
 from ..kernel.proof_carrying import Certificate, canonical_digest
 from ..kernel.proof_carrying import check_preconditioning_proof
+from ..kernel.proof_carrying import check_certificate_by_trusted_base
 from ..kernel.real_intervals import ARITHMETICS, Interval
 from .regularity import as_interval_matrix, spectral_radius_upper_bound
 from .solution_set_enumeration import is_united_solution
@@ -110,12 +111,12 @@ class PreconditioningCertificate(Certificate):
     @property
     def is_certified(self) -> bool:
         """True only when the independent checker accepts a proof of the claim."""
-        report = check_preconditioning_proof(self)
+        report = check_certificate_by_trusted_base(self)
         return report.is_valid and report.claim_holds
 
     def check(self) -> object:
         """Return the full report of the independent proof checker."""
-        return check_preconditioning_proof(self)
+        return check_certificate_by_trusted_base(self)
 
 
 @dataclass(frozen=True)

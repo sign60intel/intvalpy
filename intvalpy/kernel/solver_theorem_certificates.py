@@ -21,6 +21,7 @@ from .proof_carrying import FORMAL_AE_INNER_THEOREM_CLAIM
 from .proof_carrying import FORMAL_AE_MAXIMALITY_THEOREM_CLAIM
 from .proof_carrying import Certificate, CertificateCheck, canonical_digest
 from .proof_carrying import check_solver_theorem_contract_proof
+from .proof_carrying import check_certificate_by_trusted_base
 from .proof_carrying import solver_theorem_contract_facts
 
 
@@ -64,7 +65,7 @@ class SolverTheoremContractCertificate(Certificate):
 
     def check(self) -> CertificateCheck:
         """Return the report of the independent theorem contract checker."""
-        return check_solver_theorem_contract_proof(self)
+        return check_certificate_by_trusted_base(self)
 
 
 def _build_solver_theorem_contract_certificate(

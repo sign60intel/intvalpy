@@ -15,6 +15,7 @@ from ..kernel.proof_carrying import CERTIFICATE_CHECKER_VERSION
 from ..kernel.proof_carrying import EXISTENCE_UNIQUENESS_CLAIM
 from ..kernel.proof_carrying import Certificate, canonical_digest
 from ..kernel.proof_carrying import check_existence_proof
+from ..kernel.proof_carrying import check_certificate_by_trusted_base
 from ..kernel.interval_expressions import jacobian_enclosure, natural_form
 from ..kernel.preprocessing import asinterval, intersection
 from ..kernel.real_intervals import ARITHMETICS, ArrayInterval, Interval
@@ -50,7 +51,7 @@ class ExistenceCertificate(Certificate):
 
     def check(self) -> object:
         """Return the full report of the independent proof checker."""
-        return check_existence_proof(self)
+        return check_certificate_by_trusted_base(self)
 
 
 @dataclass(frozen=True)
@@ -191,7 +192,7 @@ def _make_certificate(
         has_solution=certified,
         is_unique=certified,
     )
-    report = check_existence_proof(certificate)
+    report = check_certificate_by_trusted_base(certificate)
     verified = report.is_valid and report.claim_holds
     return replace(certificate, has_solution=verified, is_unique=verified)
 

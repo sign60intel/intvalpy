@@ -1,0 +1,228 @@
+"""Tests for the single proof-checker trusted base."""
+
+from dataclasses import fields, replace
+import unittest
+
+import intvalpy as ip
+import intvalpy.kernel.proof_carrying as proof_carrying
+
+
+def centered_form_certificate():
+    """Return a small accepted proof-carrying certificate."""
+    x_coordinate, = ip.interval_variables('x_coordinate')
+    return ip.centered_form_certificate(
+        x_coordinate ** 2 - 2, (ip.Interval(1, 2),)
+    )
+
+
+class TrustedBaseRegistry(unittest.TestCase):
+    def test_public_symbols_are_exported(self):
+        for exported in (
+            ip.trusted_base_claims,
+            ip.trusted_base_checkers,
+            ip.trusted_base_boundary_facts,
+            ip.check_certificate_by_trusted_base,
+        ):
+            self.assertIsNotNone(exported)
+
+    def test_every_proof_carrying_claim_is_registered(self):
+        expected = {
+            ip.PRECONDITIONING_CLAIM,
+            ip.EXISTENCE_UNIQUENESS_CLAIM,
+            ip.OETTLI_MEMBERSHIP_CLAIM,
+            ip.ROHN_CELL_CLAIM,
+            ip.JANSSON_GUARANTEE_CLAIM,
+            ip.SUBDIVISION_GUARANTEE_CLAIM,
+            ip.FORMAL_AE_INNER_CLAIM,
+            ip.FORMAL_AE_MAXIMALITY_CLAIM,
+            ip.EXPRESSION_INCLUSION_CLAIM,
+            ip.EXPRESSION_CENTERED_FORM_CLAIM,
+            ip.EXPRESSION_SLOPE_FORM_CLAIM,
+            ip.EXPRESSION_BICENTRIC_FORM_CLAIM,
+            ip.END_TO_END_PIPELINE_CLAIM,
+            ip.KERNEL_ARITHMETIC_CLAIM,
+            ip.KERNEL_INCLUSION_CLAIM,
+            ip.KERNEL_KAUCHER_LAW_CLAIM,
+            ip.KERNEL_ZERO_DIVISOR_CLAIM,
+            ip.KERNEL_LATTICE_LAW_CLAIM,
+            ip.KERNEL_OUTWARD_FUNCTION_CLAIM,
+            ip.KERNEL_BRIDGE_CLAIM,
+        }
+        expected.update(ip.SOLVER_THEOREM_CLAIMS)
+        self.assertEqual(set(ip.trusted_base_claims()), expected)
+
+    def test_registered_checkers_live_in_the_checker_module(self):
+        for claim, checker in ip.trusted_base_checkers().items():
+            with self.subTest(claim=claim):
+                self.assertTrue(callable(checker))
+                self.assertEqual(
+                    checker.__module__, 'intvalpy.kernel.proof_carrying'
+                )
+
+    def test_no_registered_claim_is_labelled_verified(self):
+        for claim in ip.trusted_base_claims():
+            with self.subTest(claim=claim):
+                self.assertNotIn('verified', claim)
+
+    def test_registry_snapshot_does_not_mutate_the_trusted_base(self):
+        snapshot = ip.trusted_base_checkers()
+        snapshot.clear()
+        self.assertEqual(
+            set(ip.trusted_base_claims()),
+            set(proof_carrying._TRUSTED_BASE_CHECKERS),
+        )
+        self.assertTrue(ip.trusted_base_claims())
+
+    def test_checker_snapshot_is_reusable_after_mutation(self):
+        snapshot = ip.trusted_base_checkers()
+        checker = snapshot[ip.EXPRESSION_CENTERED_FORM_CLAIM]
+        certificate = centered_form_certificate()
+        report = checker(certificate)
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+
+    def test_unknown_claim_is_rejected(self):
+        certificate = ip.Certificate(
+            'pipeline.unregistered.v1',
+            {'inputs': {}},
+            ip.CERTIFICATE_CHECKER_VERSION,
+            ip.canonical_digest({}),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertEqual(report.errors, ('claim has no trusted-base checker',))
+        self.assertFalse(report.is_valid)
+        self.assertFalse(report.claim_holds)
+
+    def test_non_string_claim_is_rejected(self):
+        certificate = ip.Certificate(
+            None,
+            {'inputs': {}},
+            ip.CERTIFICATE_CHECKER_VERSION,
+            ip.canonical_digest({}),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertEqual(report.errors, ('claim has no trusted-base checker',))
+
+    def test_expected_inputs_hash_is_forwarded(self):
+        certificate = centered_form_certificate()
+        accepted = ip.check_certificate_by_trusted_base(
+            certificate, certificate.inputs_hash
+        )
+        self.assertTrue(accepted.is_valid, accepted.errors)
+        rejected = ip.check_certificate_by_trusted_base(
+            certificate, '0' * 64
+        )
+        self.assertFalse(rejected.is_valid)
+        self.assertIn('expected inputs', ' '.join(rejected.errors))
+
+    def test_boundary_declares_external_hypotheses_and_exclusions(self):
+        boundary = ip.trusted_base_boundary_facts()
+        self.assertEqual(boundary['checker_module'], 'intvalpy.kernel.proof_carrying')
+        self.assertIn('check_certificate_by_trusted_base', boundary['decision_rule'])
+        self.assertTrue(boundary['external_hypotheses'])
+        self.assertIn(
+            'rational_enclosures_for_sqrt_exp_log_sin_and_cos_are_sound',
+            boundary['external_hypotheses'],
+        )
+        self.assertIn(
+            'cython_conformance_is_a_regression_bridge_not_a_kernel_proof',
+            boundary['external_hypotheses'],
+        )
+        self.assertIn(
+            'machine_checked_transcendental_theorems',
+            boundary['excluded_claims'],
+        )
+        self.assertIn('verified_compiled_kernel', boundary['excluded_claims'])
+        self.assertIn(
+            'solver_decides_its_own_acceptance', boundary['excluded_claims']
+        )
+
+    def test_boundary_snapshot_does_not_mutate_the_specification(self):
+        boundary = ip.trusted_base_boundary_facts()
+        boundary['excluded_claims'] = ()
+        self.assertTrue(ip.trusted_base_boundary_facts()['excluded_claims'])
+
+
+class CertificateDelegation(unittest.TestCase):
+    def test_accepted_certificate_is_still_accepted(self):
+        certificate = centered_form_certificate()
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertTrue(certificate.is_certified)
+
+    def test_unknown_claim_is_rejected_by_certificate_check(self):
+        certificate = replace(
+            centered_form_certificate(), claim='pipeline.unregistered.v1'
+        )
+        report = certificate.check()
+        self.assertEqual(report.errors, ('claim has no trusted-base checker',))
+        self.assertFalse(certificate.is_certified)
+
+    def test_every_proof_carrying_class_consults_the_registry(self):
+        classes = [
+            value
+            for value in vars(ip).values()
+            if isinstance(value, type)
+            and issubclass(value, ip.Certificate)
+            and value is not ip.Certificate
+            and hasattr(value, 'check')
+        ]
+        self.assertEqual(len(classes), 17)
+        claims = tuple(ip.trusted_base_claims())
+        calls = []
+
+        def spy(certificate, expected_inputs_hash=None):
+            calls.append((certificate.claim, expected_inputs_hash))
+            return ip.CertificateCheck(True, (), True)
+
+        original = dict(proof_carrying._TRUSTED_BASE_CHECKERS)
+        try:
+            proof_carrying._TRUSTED_BASE_CHECKERS.update(
+                {claim: spy for claim in original}
+            )
+            for certificate_class in classes:
+                with self.subTest(certificate_class=certificate_class.__name__):
+                    certificate = object.__new__(certificate_class)
+                    object.__setattr__(certificate, 'claim', claims[0])
+                    object.__setattr__(
+                        certificate, 'checker_version', ip.CERTIFICATE_CHECKER_VERSION
+                    )
+                    object.__setattr__(certificate, 'inputs_hash', '')
+                    object.__setattr__(certificate, 'proof', {'inputs': {}})
+                    self.assertTrue(certificate.is_certified)
+        finally:
+            proof_carrying._TRUSTED_BASE_CHECKERS.clear()
+            proof_carrying._TRUSTED_BASE_CHECKERS.update(original)
+
+        self.assertEqual(len(calls), len(classes))
+        self.assertTrue(all(claim == claims[0] for claim, _ in calls))
+        self.assertTrue(all(expected is None for _, expected in calls))
+
+    def test_proof_carrying_class_default_claims_are_registered(self):
+        registered = set(ip.trusted_base_claims())
+        checked = 0
+        for value in vars(ip).values():
+            if not (
+                isinstance(value, type)
+                and issubclass(value, ip.Certificate)
+                and value is not ip.Certificate
+                and hasattr(value, 'check')
+            ):
+                continue
+            claim_fields = [
+                field.default
+                for field in fields(value)
+                if field.name == 'claim'
+                and isinstance(field.default, str)
+                and field.default
+            ]
+            for claim in claim_fields:
+                with self.subTest(certificate_class=value.__name__, claim=claim):
+                    self.assertIn(claim, registered)
+                    checked += 1
+        self.assertGreaterEqual(checked, 13)
+
+
+if __name__ == '__main__':
+    unittest.main()

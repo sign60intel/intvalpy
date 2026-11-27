@@ -239,7 +239,7 @@ class KernelArithmeticProofTests(unittest.TestCase):
         certificate = replace(certificate, claim='unknown.claim.v1')
         report = certificate.check()
         self.assertFalse(report.is_valid)
-        self.assertIn('unknown kernel arithmetic claim', ' '.join(report.errors))
+        self.assertIn('claim has no trusted-base checker', ' '.join(report.errors))
 
     def test_incompatible_checker_version_is_rejected(self):
         certificate = ip.proof_carrying_kernel_operation_certificate(
