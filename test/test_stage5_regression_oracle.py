@@ -21,6 +21,25 @@ class BiasedArithmetic:
         return SimpleNamespace(a=self.lower + 1.0, b=self.upper + 1.0)
 
 
+class NonFiniteArithmetic:
+    """Observer that returns a non-finite endpoint instead of a real interval."""
+
+    endpoint = float('nan')
+
+    def __init__(self, lower, upper):
+        self.lower = lower
+        self.upper = upper
+
+    def __truediv__(self, other):
+        return SimpleNamespace(a=self.endpoint, b=self.endpoint)
+
+
+class InfiniteArithmetic(NonFiniteArithmetic):
+    """Non-finite observer variant using positive infinity."""
+
+    endpoint = float('inf')
+
+
 class OracleScopeTests(unittest.TestCase):
     def test_aligned_values_match_the_quantum_grid(self):
         cases = (
@@ -72,6 +91,20 @@ class OracleScopeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             oracle.compare_cython_point_endpoints(case)
 
+    def test_zero_and_negative_denominators_are_rejected(self):
+        for denominator in (0, -4):
+            with self.subTest(denominator=denominator):
+                case = oracle.Stage5RegressionCase(
+                    ip.ReferenceFormat(4, 4), 3, denominator
+                )
+                with self.assertRaises(ValueError):
+                    oracle.compare_cython_point_endpoints(case)
+
+    def test_huge_integer_operands_are_rejected(self):
+        case = oracle.Stage5RegressionCase(ip.ReferenceFormat(4, 4), 10 ** 400, 1)
+        with self.assertRaises(ValueError):
+            oracle.compare_cython_point_endpoints(case)
+
 
 class RegressionDetectionTests(unittest.TestCase):
     def test_biased_observer_is_detected(self):
@@ -82,6 +115,31 @@ class RegressionDetectionTests(unittest.TestCase):
         self.assertTrue(
             any('enclosure' in reason for reason in report.discrepancies),
             report.discrepancies,
+        )
+
+    def test_non_finite_observers_yield_structured_reports(self):
+        case = oracle.Stage5RegressionCase(ip.ReferenceFormat(4, 4), 3, 4)
+        for arithmetic_class in (NonFiniteArithmetic, InfiniteArithmetic):
+            with self.subTest(observer=arithmetic_class.__name__):
+                report = oracle.compare_cython_point_endpoints(
+                    case, arithmetic_class
+                )
+                self.assertFalse(report.matches)
+                self.assertIn('kernel endpoints are not finite', report.discrepancies)
+
+    def test_default_observation_restores_rounding_mode(self):
+        before = ip.current_rounding_mode()
+        case = oracle.Stage5RegressionCase(ip.ReferenceFormat(4, 4), 3, 4)
+        oracle.compare_cython_point_endpoints(case)
+        self.assertEqual(ip.current_rounding_mode(), before)
+
+    def test_default_observer_is_the_compiled_class(self):
+        self.assertIs(
+            oracle.observe_point_division.__defaults__[-1], ip.ClassicalArithmetic
+        )
+        self.assertIs(
+            oracle.compare_cython_point_endpoints.__defaults__[-1],
+            ip.ClassicalArithmetic,
         )
 
     def test_batch_returns_one_report_per_case(self):
@@ -109,6 +167,12 @@ class NonClaimTests(unittest.TestCase):
         self.assertFalse(
             any(name.endswith('_CLAIM') for name in vars(oracle))
         )
+        expected_claims = {
+            value for name, value in vars(ip).items()
+            if name.endswith('_CLAIM') and isinstance(value, str)
+        }
+        expected_claims.update(ip.SOLVER_THEOREM_CLAIMS)
+        self.assertEqual(set(ip.trusted_base_claims()), expected_claims)
         stage5_claims = [
             claim for claim in ip.trusted_base_claims()
             if 'stage5' in claim.lower()
@@ -119,10 +183,11 @@ class NonClaimTests(unittest.TestCase):
              / 'theorem_registry.json').read_text(encoding='utf-8')
         )
         for theorem in registry['theorems']:
-            theorem_id = theorem['theorem_id'].lower()
-            if 'stage5' in theorem_id:
-                self.assertNotIn('conformance', theorem_id)
-                self.assertNotIn('cython', theorem_id)
+            for identifier in (theorem['theorem_id'], theorem['bound_claim']):
+                lowered = identifier.lower()
+                if 'stage5' in lowered:
+                    self.assertNotIn('conformance', lowered)
+                    self.assertNotIn('cython', lowered)
 
 
 if __name__ == '__main__':

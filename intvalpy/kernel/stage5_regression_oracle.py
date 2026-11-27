@@ -86,7 +86,12 @@ def _validated_value(case: Stage5RegressionCase) -> Fraction:
     ):
         if isinstance(value, bool) or not isinstance(value, int):
             raise TypeError(name + ' must be an integer')
-    numerator_float, denominator_float = case.represented_operands
+    if case.denominator <= 0:
+        raise ValueError('denominator must be positive')
+    try:
+        numerator_float, denominator_float = case.represented_operands
+    except OverflowError:
+        raise ValueError('operands are not exactly representable as floats') from None
     if (
         not math.isfinite(numerator_float)
         or not math.isfinite(denominator_float)
@@ -95,10 +100,7 @@ def _validated_value(case: Stage5RegressionCase) -> Fraction:
     ):
         raise ValueError('operands are not exactly representable as floats')
     value = case.exact_value
-    try:
-        quotient = numerator_float / denominator_float
-    except ZeroDivisionError:
-        raise ValueError('denominator must be positive') from None
+    quotient = numerator_float / denominator_float
     if not math.isfinite(quotient) or Fraction(quotient) != value:
         raise ValueError('quotient is not exactly representable as a float')
     if not reference_format.contains(value):
@@ -151,7 +153,10 @@ def compare_cython_point_endpoints(
         discrepancies.append('kernel endpoints leave the rational reference enclosure')
 
     is_on_quantum_grid = (value / reference_format.unit).denominator == 1
-    if is_on_quantum_grid:
+    observations_are_finite = (
+        math.isfinite(kernel_down) and math.isfinite(kernel_up)
+    )
+    if is_on_quantum_grid and observations_are_finite:
         if Fraction(kernel_down) != reference_down:
             discrepancies.append('aligned downward endpoint differs from the quantum grid')
         if Fraction(kernel_up) != reference_up:
