@@ -1,4 +1,4 @@
-"""Tests for theorem contracts over Oettli, Rohn and Jansson witnesses."""
+"""Tests for theorem contracts over Oettli cells and checked-cell prefixes."""
 
 import copy
 from dataclasses import replace
@@ -23,13 +23,13 @@ def oettli_membership_base_certificate(point=(0.5,)):
 
 
 def rohn_cell_base_certificate(sign_pattern=(1,)):
-    """Return a Rohn cell proof for the supplied sign pattern."""
+    """Return an Oettli orthant-cell proof for the supplied sign pattern."""
     matrix, right_hand_side = scalar_interval_system()
     return ip.rohn_cell_certificate(matrix, right_hand_side, sign_pattern)
 
 
 def jansson_guarantee_base_certificate(max_cells=None):
-    """Return a complete or interrupted Jansson guarantee proof."""
+    """Return a complete or interrupted checked-cell prefix proof."""
     matrix, right_hand_side = scalar_interval_system()
     if max_cells is None:
         return ip.proof_carrying_enumeration(matrix, right_hand_side).guarantee
@@ -42,29 +42,31 @@ class EnumerationTheoremContractExports(unittest.TestCase):
     def test_public_symbols_are_exported(self):
         exported = (
             ip.OETTLI_THEOREM_CLAIM,
-            ip.ROHN_THEOREM_CLAIM,
-            ip.JANSSON_THEOREM_CLAIM,
+            ip.ORTHANT_CELL_THEOREM_CLAIM,
+            ip.CELL_ENUMERATION_THEOREM_CLAIM,
             ip.oettli_membership_theorem_certificate,
             ip.rohn_cell_feasibility_theorem_certificate,
             ip.jansson_guarantee_theorem_certificate,
         )
         self.assertTrue(all(item is not None for item in exported))
+        self.assertIs(ip.ROHN_THEOREM_CLAIM, ip.ORTHANT_CELL_THEOREM_CLAIM)
+        self.assertIs(ip.JANSSON_THEOREM_CLAIM, ip.CELL_ENUMERATION_THEOREM_CLAIM)
 
     def test_claim_registry_contains_enumeration_contracts(self):
         self.assertEqual(
             ip.SOLVER_THEOREM_CLAIMS[2:5],
             (
                 ip.OETTLI_THEOREM_CLAIM,
-                ip.ROHN_THEOREM_CLAIM,
-                ip.JANSSON_THEOREM_CLAIM,
+                ip.ORTHANT_CELL_THEOREM_CLAIM,
+                ip.CELL_ENUMERATION_THEOREM_CLAIM,
             ),
         )
 
     def test_enumeration_facts_name_external_and_excluded_claims(self):
         for claim in (
             ip.OETTLI_THEOREM_CLAIM,
-            ip.ROHN_THEOREM_CLAIM,
-            ip.JANSSON_THEOREM_CLAIM,
+            ip.ORTHANT_CELL_THEOREM_CLAIM,
+            ip.CELL_ENUMERATION_THEOREM_CLAIM,
         ):
             with self.subTest(claim=claim):
                 facts = ip.solver_theorem_contract_facts(claim)
@@ -80,8 +82,8 @@ class EnumerationTheoremContractExports(unittest.TestCase):
     def test_enumeration_claims_do_not_declare_verification(self):
         for claim in (
             ip.OETTLI_THEOREM_CLAIM,
-            ip.ROHN_THEOREM_CLAIM,
-            ip.JANSSON_THEOREM_CLAIM,
+            ip.ORTHANT_CELL_THEOREM_CLAIM,
+            ip.CELL_ENUMERATION_THEOREM_CLAIM,
         ):
             with self.subTest(claim=claim):
                 self.assertIn('theorem', claim)
@@ -187,7 +189,7 @@ class RohnCellFeasibilityTheoremContracts(unittest.TestCase):
         self.assertTrue(report.is_valid, report.errors)
         self.assertTrue(report.claim_holds)
         self.assertTrue(self.contract.is_certified)
-        self.assertEqual(self.contract.claim, ip.ROHN_THEOREM_CLAIM)
+        self.assertEqual(self.contract.claim, ip.ORTHANT_CELL_THEOREM_CLAIM)
 
     def test_elimination_trace_witness_is_certified(self):
         contract = ip.rohn_cell_feasibility_theorem_certificate(
@@ -200,18 +202,27 @@ class RohnCellFeasibilityTheoremContracts(unittest.TestCase):
 
     def test_contract_states_elimination_hypothesis_and_exclusions(self):
         self.assertEqual(
-            self.contract.theorem_name, 'rohn_orthant_cell_decision'
+            self.contract.theorem_name,
+            'oettli_section_9_1_orthant_cell_feasibility',
         )
         self.assertEqual(
-            self.contract.conclusion, 'cell_feasibility_decided_by_the_witness'
+            self.contract.conclusion,
+            'orthant_cell_feasibility_decided_by_the_witness',
+        )
+        self.assertIn(
+            'oettli_characterization_matches_the_orthant_constraints',
+            self.contract.external_hypotheses,
         )
         self.assertIn(
             'fourier_motzkin_elimination_is_sound',
             self.contract.external_hypotheses,
         )
-        self.assertIn(
-            'complete_orthant_enumeration', self.contract.excluded_claims
-        )
+        for excluded in (
+            'rohn_theorem_9_3_1_extremal_hull',
+            'global_solution_set_hull_from_one_cell',
+            'complete_orthant_enumeration',
+        ):
+            self.assertIn(excluded, self.contract.excluded_claims)
         self.assertIn(
             'elimination_trace_replayed', self.contract.checked_facts
         )
@@ -235,6 +246,10 @@ class RohnCellFeasibilityTheoremContracts(unittest.TestCase):
         self.assertIn(
             'base proof: cell decision flags', ' '.join(report.errors)
         )
+
+    def test_claim_does_not_name_the_rohn_extremal_hull_theorem(self):
+        self.assertNotIn('rohn', self.contract.claim.lower())
+        self.assertNotIn('global', self.contract.claim.lower())
 
     def test_unknown_claim_is_rejected(self):
         contract = replace(self.contract, claim='solver.theorem.unknown_cell.v1')
@@ -262,7 +277,7 @@ class JanssonGuaranteeTheoremContracts(unittest.TestCase):
         self.assertTrue(report.is_valid, report.errors)
         self.assertTrue(report.claim_holds)
         self.assertTrue(self.contract.is_certified)
-        self.assertEqual(self.contract.claim, ip.JANSSON_THEOREM_CLAIM)
+        self.assertEqual(self.contract.claim, ip.CELL_ENUMERATION_THEOREM_CLAIM)
 
     def test_interrupted_enumeration_is_sequentially_guaranteed_only(self):
         base = jansson_guarantee_base_certificate(max_cells=1)
@@ -275,21 +290,54 @@ class JanssonGuaranteeTheoremContracts(unittest.TestCase):
         self.assertFalse(base.is_finally_guaranteed)
 
     def test_contract_states_cell_hypothesis_and_exclusions(self):
-        self.assertEqual(self.contract.theorem_name, 'jansson_stop_guarantee')
         self.assertEqual(
-            self.contract.conclusion, 'stop_guarantee_from_checked_cell_prefix'
+            self.contract.theorem_name, 'checked_cell_prefix_sequential_guarantee'
+        )
+        self.assertEqual(
+            self.contract.conclusion, 'sequential_guarantee_from_checked_cells'
         )
         self.assertIn(
-            'checked_rohn_cell_witnesses_are_sound',
+            'checked_orthant_cell_witnesses_are_sound',
             self.contract.external_hypotheses,
         )
         self.assertIn(
+            'distinct_sign_patterns_cover_the_enumerated_cells',
+            self.contract.external_hypotheses,
+        )
+        for excluded in (
+            'jansson_stop_theorem',
+            'canonical_itertools_product_order',
+            'global_hull_before_full_enumeration',
             'complete_solution_set_without_full_enumeration',
-            self.contract.excluded_claims,
-        )
+        ):
+            self.assertIn(excluded, self.contract.excluded_claims)
         self.assertIn(
-            'processed_cell_witnesses_rechecked', self.contract.checked_facts
+            'sign_patterns_distinct_and_in_range', self.contract.checked_facts
         )
+
+    def test_noncanonical_cell_order_is_accepted(self):
+        matrix, right_hand_side = scalar_interval_system()
+        cells = [
+            ip.rohn_cell_certificate(matrix, right_hand_side, (-1,)),
+            ip.rohn_cell_certificate(matrix, right_hand_side, (1,)),
+        ]
+        base = ip.jansson_guarantee_certificate(matrix, right_hand_side, cells)
+        report = base.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertTrue(base.is_finally_guaranteed)
+
+    def test_duplicate_cell_pattern_is_rejected(self):
+        matrix, right_hand_side = scalar_interval_system()
+        cells = [
+            ip.rohn_cell_certificate(matrix, right_hand_side, (1,)),
+            ip.rohn_cell_certificate(matrix, right_hand_side, (1,)),
+        ]
+        base = ip.jansson_guarantee_certificate(matrix, right_hand_side, cells)
+        report = base.check()
+        self.assertFalse(report.is_valid)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('sign patterns must be distinct', ' '.join(report.errors))
 
     def test_tampered_cell_with_consistent_hashes_is_rejected(self):
         proof = copy.deepcopy(self.complete_base.proof)

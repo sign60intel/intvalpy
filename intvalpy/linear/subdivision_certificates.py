@@ -27,7 +27,7 @@ import numpy as np
 
 from ..kernel.preprocessing import asinterval
 from ..kernel.proof_carrying import CERTIFICATE_CHECKER_VERSION
-from ..kernel.proof_carrying import SUBDIVISION_GUARANTEE_CLAIM
+from ..kernel.proof_carrying import SUBDIVISION_BOUNDS_CLAIM
 from ..kernel.proof_carrying import Certificate, canonical_digest
 from ..kernel.proof_carrying import check_subdivision_proof
 from ..kernel.proof_carrying import check_certificate_by_trusted_base
@@ -61,7 +61,7 @@ __all__ = [
     'proof_carrying_subdivision_enclosure',
     'proof_carrying_pss',
     'proof_carrying_pps',
-    'SUBDIVISION_GUARANTEE_CLAIM',
+    'SUBDIVISION_BOUNDS_CLAIM',
     'check_subdivision_proof',
 ]
 
@@ -137,7 +137,7 @@ class SubdivisionGuarantee:
 class ProofCarryingSubdivisionGuarantee(Certificate):
     """Proof-carrying variant of the inspectable §9.8 interruption guarantee."""
 
-    claim: str = SUBDIVISION_GUARANTEE_CLAIM
+    claim: str = SUBDIVISION_BOUNDS_CLAIM
     proof: object = None
     checker_version: str = CERTIFICATE_CHECKER_VERSION
     inputs_hash: str = ''
@@ -487,7 +487,7 @@ def proof_carrying_subdivision_enclosure(
         'enumeration_certificate': enumeration_document,
     }
     certificate = ProofCarryingSubdivisionGuarantee(
-        claim=SUBDIVISION_GUARANTEE_CLAIM,
+        claim=SUBDIVISION_BOUNDS_CLAIM,
         proof={'inputs': inputs},
         checker_version=CERTIFICATE_CHECKER_VERSION,
         inputs_hash=canonical_digest(inputs),

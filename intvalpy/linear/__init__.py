@@ -98,7 +98,7 @@ from .solution_set_enumeration import OrthantCell, RohnEnumerationResult, Jansso
 from .solution_set_enumeration import enumerate_solution_cells, jansson_guarantee
 from .solution_set_enumeration import RohnCellCertificate, JanssonGuaranteeCertificate
 from .solution_set_enumeration import ProofCarryingRohnEnumeration
-from .solution_set_enumeration import ROHN_CELL_CLAIM, JANSSON_GUARANTEE_CLAIM
+from .solution_set_enumeration import ORTHANT_CELL_CLAIM, CELL_ENUMERATION_CLAIM
 from .solution_set_enumeration import rohn_cell_certificate
 from .solution_set_enumeration import jansson_guarantee_certificate
 from .solution_set_enumeration import proof_carrying_enumeration
@@ -111,7 +111,7 @@ from .subdivision_certificates import certified_pss, certified_pps
 from .subdivision_certificates import ProofCarryingSubdivisionGuarantee
 from .subdivision_certificates import proof_carrying_subdivision_enclosure
 from .subdivision_certificates import proof_carrying_pss, proof_carrying_pps
-from .subdivision_certificates import SUBDIVISION_GUARANTEE_CLAIM, check_subdivision_proof
+from .subdivision_certificates import SUBDIVISION_BOUNDS_CLAIM, check_subdivision_proof
 ####################################################################################################
 from .external_estimation_certificates import MATRIX_ENDPOINT_SPLIT, RIGHT_HAND_SIDE_ENDPOINT_SPLIT
 from .external_estimation_certificates import ENDPOINT_SPLIT_KINDS

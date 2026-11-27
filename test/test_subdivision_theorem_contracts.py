@@ -52,8 +52,9 @@ class SubdivisionTheoremContractExports(unittest.TestCase):
 
     def test_claim_registry_contains_subdivision_contract(self):
         self.assertEqual(
-            ip.SOLVER_THEOREM_CLAIMS[5], ip.SUBDIVISION_THEOREM_CLAIM
+            ip.SOLVER_THEOREM_CLAIMS[5], ip.SUBDIVISION_BOUNDS_THEOREM_CLAIM
         )
+        self.assertIs(ip.SUBDIVISION_THEOREM_CLAIM, ip.SUBDIVISION_BOUNDS_THEOREM_CLAIM)
 
     def test_facts_name_external_and_excluded_claims(self):
         facts = ip.solver_theorem_contract_facts(ip.SUBDIVISION_THEOREM_CLAIM)
@@ -123,21 +124,23 @@ class SubdivisionGuaranteeTheoremContracts(unittest.TestCase):
 
     def test_contract_states_analytic_and_implementation_exclusions(self):
         self.assertEqual(
-            self.contract.theorem_name, 'pss_pps_sequential_final_guarantee'
+            self.contract.theorem_name, 'pss_pps_bounds_guarantee'
         )
         self.assertEqual(
             self.contract.conclusion,
-            'guarantee_from_checked_bounds_and_certified_hull',
+            'bounds_guarantee_from_checked_history_and_cells',
         )
         self.assertIn(
-            'exhaustive_rohn_jansson_enumeration_is_complete',
+            'checked_cell_enumeration_supplies_reference_bounds',
             self.contract.external_hypotheses,
         )
-        self.assertIn(
+        for excluded in (
+            'exact_optimal_hull_from_tolerance_comparison',
+            'monotonicity_as_the_definition_of_sequential_guarantee',
             'optimality_outside_the_certified_hull',
-            self.contract.excluded_claims,
-        )
-        self.assertIn('final_guarantee_recomputed', self.contract.checked_facts)
+        ):
+            self.assertIn(excluded, self.contract.excluded_claims)
+        self.assertIn('reference_hull_comparison_recomputed', self.contract.checked_facts)
 
     def test_tampered_history_bound_with_consistent_hashes_is_rejected(self):
         proof = copy.deepcopy(self.base_certificate.proof)

@@ -32,6 +32,9 @@ __all__ = [
     'PRECONDITIONING_THEOREM_CLAIM',
     'EXISTENCE_THEOREM_CLAIM',
     'OETTLI_THEOREM_CLAIM',
+    'ORTHANT_CELL_THEOREM_CLAIM',
+    'CELL_ENUMERATION_THEOREM_CLAIM',
+    'SUBDIVISION_BOUNDS_THEOREM_CLAIM',
     'ROHN_THEOREM_CLAIM',
     'JANSSON_THEOREM_CLAIM',
     'SUBDIVISION_THEOREM_CLAIM',
@@ -39,6 +42,9 @@ __all__ = [
     'FORMAL_AE_MAXIMALITY_THEOREM_CLAIM',
     'SOLVER_THEOREM_CLAIMS',
     'OETTLI_MEMBERSHIP_CLAIM',
+    'ORTHANT_CELL_CLAIM',
+    'CELL_ENUMERATION_CLAIM',
+    'SUBDIVISION_BOUNDS_CLAIM',
     'ROHN_CELL_CLAIM',
     'JANSSON_GUARANTEE_CLAIM',
     'SUBDIVISION_GUARANTEE_CLAIM',
@@ -47,6 +53,7 @@ __all__ = [
     'FORMAL_AE_CLAIMS',
     'EXPRESSION_INCLUSION_CLAIM',
     'EXPRESSION_CENTERED_FORM_CLAIM',
+    'EXPRESSION_WIDENED_CENTERED_FORM_CLAIM',
     'EXPRESSION_SLOPE_FORM_CLAIM',
     'EXPRESSION_BICENTRIC_FORM_CLAIM',
     'EXPRESSION_FORM_CLAIMS',
@@ -105,31 +112,45 @@ EXISTENCE_UNIQUENESS_CLAIM = 'existence.krawczyk_uniqueness.v1'
 PRECONDITIONING_THEOREM_CLAIM = 'solver.theorem.preconditioning_section_7_5.v1'
 EXISTENCE_THEOREM_CLAIM = 'solver.theorem.krawczyk_uniqueness.v1'
 OETTLI_THEOREM_CLAIM = 'solver.theorem.oettli_membership.v1'
-ROHN_THEOREM_CLAIM = 'solver.theorem.rohn_cell_feasibility.v1'
-JANSSON_THEOREM_CLAIM = 'solver.theorem.jansson_guarantee.v1'
-SUBDIVISION_THEOREM_CLAIM = 'solver.theorem.subdivision_guarantee.v1'
+ORTHANT_CELL_THEOREM_CLAIM = (
+    'solver.theorem.oettli_section_9_1_cell_feasibility.v1'
+)
+CELL_ENUMERATION_THEOREM_CLAIM = 'solver.theorem.checked_cell_prefix.v1'
+SUBDIVISION_BOUNDS_THEOREM_CLAIM = 'solver.theorem.pss_pps_bounds_guarantee.v1'
 FORMAL_AE_INNER_THEOREM_CLAIM = 'solver.theorem.formal_ae_inner.v1'
 FORMAL_AE_MAXIMALITY_THEOREM_CLAIM = 'solver.theorem.formal_ae_maximality.v1'
+
+# Historical public aliases.  The claim strings above follow the book and
+# describe only what the checker recomputes; these names are kept so that
+# existing callers continue to resolve to the same trusted-base entries.
+ROHN_THEOREM_CLAIM = ORTHANT_CELL_THEOREM_CLAIM
+JANSSON_THEOREM_CLAIM = CELL_ENUMERATION_THEOREM_CLAIM
+SUBDIVISION_THEOREM_CLAIM = SUBDIVISION_BOUNDS_THEOREM_CLAIM
+
 SOLVER_THEOREM_CLAIMS = (
     PRECONDITIONING_THEOREM_CLAIM,
     EXISTENCE_THEOREM_CLAIM,
     OETTLI_THEOREM_CLAIM,
-    ROHN_THEOREM_CLAIM,
-    JANSSON_THEOREM_CLAIM,
-    SUBDIVISION_THEOREM_CLAIM,
+    ORTHANT_CELL_THEOREM_CLAIM,
+    CELL_ENUMERATION_THEOREM_CLAIM,
+    SUBDIVISION_BOUNDS_THEOREM_CLAIM,
     FORMAL_AE_INNER_THEOREM_CLAIM,
     FORMAL_AE_MAXIMALITY_THEOREM_CLAIM,
 )
 OETTLI_MEMBERSHIP_CLAIM = 'oettli.membership.v1'
-ROHN_CELL_CLAIM = 'rohn.cell_feasibility.v1'
-JANSSON_GUARANTEE_CLAIM = 'jansson.guarantee.v1'
-SUBDIVISION_GUARANTEE_CLAIM = 'subdivision.pss_pps_guarantee.v1'
+ORTHANT_CELL_CLAIM = 'oettli.section_9_1_orthant_cell_feasibility.v1'
+CELL_ENUMERATION_CLAIM = 'enumeration.checked_cell_prefix.v1'
+SUBDIVISION_BOUNDS_CLAIM = 'subdivision.pss_pps_bounds_guarantee.v1'
+ROHN_CELL_CLAIM = ORTHANT_CELL_CLAIM
+JANSSON_GUARANTEE_CLAIM = CELL_ENUMERATION_CLAIM
+SUBDIVISION_GUARANTEE_CLAIM = SUBDIVISION_BOUNDS_CLAIM
 FORMAL_AE_INNER_CLAIM = 'formal_ae.inner_estimate.v1'
 FORMAL_AE_MAXIMALITY_CLAIM = 'formal_ae.inner_maximality.v1'
 FORMAL_AE_CLAIMS = (FORMAL_AE_INNER_CLAIM, FORMAL_AE_MAXIMALITY_CLAIM)
 EXPRESSION_INCLUSION_CLAIM = 'expression.dag_inclusion_pair.v1'
 EXPRESSION_CENTERED_FORM_CLAIM = 'expression.centered_form_evaluation.v1'
-EXPRESSION_SLOPE_FORM_CLAIM = 'expression.slope_form_evaluation.v1'
+EXPRESSION_WIDENED_CENTERED_FORM_CLAIM = 'expression.widened_centered_form.v1'
+EXPRESSION_SLOPE_FORM_CLAIM = EXPRESSION_WIDENED_CENTERED_FORM_CLAIM
 EXPRESSION_BICENTRIC_FORM_CLAIM = 'expression.bicentric_form_evaluation.v1'
 EXPRESSION_FORM_CLAIMS = (
     EXPRESSION_CENTERED_FORM_CLAIM,
@@ -1420,7 +1441,13 @@ def check_jansson_guarantee_proof(
     certificate: Certificate,
     expected_inputs_hash: Optional[str] = None,
 ) -> CertificateCheck:
-    """Check that all processed Rohn cells carry machine-checkable witnesses."""
+    """Check processed orthant-cell witnesses without imposing an order.
+
+    §9.2/§9.8 of the book give a sequential/final guarantee but do not fix an
+    ``itertools.product`` enumeration order.  The checker therefore requires
+    distinct sign patterns in range and rechecks every cell witness; it does
+    not certify a book theorem about a canonical stop prefix.
+    """
     envelope = check_certificate(
         certificate, JANSSON_GUARANTEE_CLAIM, expected_inputs_hash
     )
@@ -1468,9 +1495,18 @@ def check_jansson_guarantee_proof(
     if not isinstance(patterns, (list, tuple)) or len(patterns) != processed_cells:
         errors.append('sign pattern list has the wrong length')
         return CertificateCheck(False, tuple(errors), False)
-    canonical_patterns = list(product((-1, 1), repeat=dimension))[:processed_cells]
-    if [tuple(pattern) for pattern in patterns] != canonical_patterns:
-        errors.append('processed sign patterns are not the canonical prefix')
+    pattern_tuples = []
+    for index, pattern in enumerate(patterns):
+        if not isinstance(pattern, (list, tuple)) or len(pattern) != dimension:
+            errors.append(f'sign pattern {index} has the wrong dimension')
+            continue
+        if any(value not in (-1, 1) for value in pattern):
+            errors.append(f'sign pattern {index} is outside {(-1, 1)}')
+            continue
+        pattern_tuples.append(tuple(pattern))
+    if len(pattern_tuples) != processed_cells or len(set(pattern_tuples)) != len(pattern_tuples):
+        errors.append('processed sign patterns must be distinct and in range')
+        return CertificateCheck(False, tuple(errors), False)
     if not isinstance(cell_documents, (list, tuple)) or len(cell_documents) != processed_cells:
         errors.append('cell certificate list has the wrong length')
         return CertificateCheck(False, tuple(errors), False)
@@ -1480,10 +1516,10 @@ def check_jansson_guarantee_proof(
         if not isinstance(document, dict):
             errors.append('cell certificate is not a mapping')
             continue
-        pattern = patterns[index]
+        pattern = pattern_tuples[index]
         claimed_pattern = document.get('sign_pattern')
         if list(claimed_pattern or ()) != list(pattern):
-            errors.append('cell sign pattern does not match the enumeration order')
+            errors.append('cell sign pattern does not match the checked cell')
         cell_proof = document.get('proof')
         cell_inputs = (
             cell_proof.get('inputs') if isinstance(cell_proof, dict) else None
@@ -2318,12 +2354,12 @@ _SOLVER_THEOREM_SPECS = {
         ),
         'conclusion': 'point_belongs_to_the_declared_solution_set',
     },
-    ROHN_THEOREM_CLAIM: {
-        'theorem_name': 'rohn_orthant_cell_decision',
-        'base_claim': ROHN_CELL_CLAIM,
+    ORTHANT_CELL_THEOREM_CLAIM: {
+        'theorem_name': 'oettli_section_9_1_orthant_cell_feasibility',
+        'base_claim': ORTHANT_CELL_CLAIM,
         'base_checker': check_rohn_cell_proof,
         'external_hypotheses': (
-            'orthant_constraints_characterize_the_solution_set_cell',
+            'oettli_characterization_matches_the_orthant_constraints',
             'fourier_motzkin_elimination_is_sound',
         ),
         'checked_facts': (
@@ -2332,51 +2368,61 @@ _SOLVER_THEOREM_SPECS = {
             'cell_decision_flags_recomputed',
         ),
         'excluded_claims': (
+            'rohn_theorem_9_3_1_extremal_hull',
+            'global_solution_set_hull_from_one_cell',
             'complete_orthant_enumeration',
             'lp_solver_verification',
             'compiled_kernel_verification',
         ),
-        'conclusion': 'cell_feasibility_decided_by_the_witness',
+        'conclusion': 'orthant_cell_feasibility_decided_by_the_witness',
     },
-    JANSSON_THEOREM_CLAIM: {
-        'theorem_name': 'jansson_stop_guarantee',
-        'base_claim': JANSSON_GUARANTEE_CLAIM,
+    CELL_ENUMERATION_THEOREM_CLAIM: {
+        'theorem_name': 'checked_cell_prefix_sequential_guarantee',
+        'base_claim': CELL_ENUMERATION_CLAIM,
         'base_checker': check_jansson_guarantee_proof,
         'external_hypotheses': (
-            'checked_rohn_cell_witnesses_are_sound',
-            'canonical_sign_pattern_prefix_defines_enumeration_order',
+            'checked_orthant_cell_witnesses_are_sound',
+            'distinct_sign_patterns_cover_the_enumerated_cells',
         ),
         'checked_facts': (
             'processed_cell_witnesses_rechecked',
+            'sign_patterns_distinct_and_in_range',
             'sequential_guarantee_recomputed',
-            'final_guarantee_recomputed',
+            'enumeration_completion_recomputed',
         ),
         'excluded_claims': (
+            'jansson_stop_theorem',
+            'canonical_itertools_product_order',
+            'global_hull_before_full_enumeration',
             'complete_solution_set_without_full_enumeration',
             'lp_solver_verification',
             'compiled_kernel_verification',
         ),
-        'conclusion': 'stop_guarantee_from_checked_cell_prefix',
+        'conclusion': 'sequential_guarantee_from_checked_cells',
     },
-    SUBDIVISION_THEOREM_CLAIM: {
-        'theorem_name': 'pss_pps_sequential_final_guarantee',
-        'base_claim': SUBDIVISION_GUARANTEE_CLAIM,
+    SUBDIVISION_BOUNDS_THEOREM_CLAIM: {
+        'theorem_name': 'pss_pps_bounds_guarantee',
+        'base_claim': SUBDIVISION_BOUNDS_CLAIM,
         'base_checker': check_subdivision_proof,
         'external_hypotheses': (
             'pss_pps_methods_are_sequentially_guaranteeing',
-            'exhaustive_rohn_jansson_enumeration_is_complete',
+            'checked_cell_enumeration_supplies_reference_bounds',
         ),
         'checked_facts': (
             'history_bounds_recomputed',
+            'tolerance_based_bounds_recomputed',
+            'reference_hull_comparison_recomputed',
             'sequential_guarantee_recomputed',
-            'final_guarantee_recomputed',
+            'enumeration_completion_recomputed',
         ),
         'excluded_claims': (
+            'exact_optimal_hull_from_tolerance_comparison',
+            'monotonicity_as_the_definition_of_sequential_guarantee',
             'optimality_outside_the_certified_hull',
             'correctness_of_the_legacy_pss_pps_implementation',
             'compiled_kernel_verification',
         ),
-        'conclusion': 'guarantee_from_checked_bounds_and_certified_hull',
+        'conclusion': 'bounds_guarantee_from_checked_history_and_cells',
     },
     FORMAL_AE_INNER_THEOREM_CLAIM: {
         'theorem_name': 'formal_ae_inner_estimate',
@@ -3654,26 +3700,31 @@ _EXPRESSION_FORM_SPECS = {
         ),
         'conclusion': 'centered_form_value_recomputed_from_the_dag',
     },
-    EXPRESSION_SLOPE_FORM_CLAIM: {
+    EXPRESSION_WIDENED_CENTERED_FORM_CLAIM: {
+        # ``slope`` is the internal coefficient mode; this is not the book
+        # slope form of definition 3.3.4.
         'form': 'slope',
         'external_hypotheses': (
             'serialized_dag_represents_the_supplied_expression',
-            'slope_form_mean_value_identity_for_the_supplied_expression',
+            'centered_form_mean_value_identity_for_the_supplied_expression',
+            'vertex_divided_difference_hull_encloses_coordinate_slopes',
         ),
         'checked_facts': (
             'center_belongs_to_the_box',
             'dag_value_at_center_recomputed',
-            'vertex_slopes_recomputed',
+            'vertex_divided_differences_recomputed',
             'form_value_recomputed',
             'observed_form_encloses_exact_value',
         ),
         'excluded_claims': (
+            'book_slope_form_definition_3_3_4',
+            'exact_slope_enclosure',
             'machine_checked_mean_value_theorem',
             'transcendental_expression_support',
             'compiled_kernel_verification',
             'global_range_optimality',
         ),
-        'conclusion': 'slope_form_value_recomputed_from_the_dag',
+        'conclusion': 'widened_centered_form_value_recomputed_from_the_dag',
     },
     EXPRESSION_BICENTRIC_FORM_CLAIM: {
         'form': 'bicentric',

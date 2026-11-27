@@ -332,7 +332,7 @@ class ProofCarryingRohnAndJansson(unittest.TestCase):
         self.assertIn('cell 1 has no valid witness', ' '.join(report.errors))
         self.assertFalse(certificate.is_certified)
 
-    def test_noncanonical_sign_pattern_order_is_rejected(self):
+    def test_swapped_patterns_without_matching_cells_are_rejected(self):
         enumeration = ip.proof_carrying_enumeration(self.matrix, self.rhs)
         proof = copy.deepcopy(enumeration.guarantee.proof)
         proof['inputs']['sign_patterns'] = [[1], [-1]]
@@ -343,7 +343,24 @@ class ProofCarryingRohnAndJansson(unittest.TestCase):
         )
         report = certificate.check()
         self.assertFalse(report.is_valid)
-        self.assertIn('canonical prefix', ' '.join(report.errors))
+        self.assertIn(
+            'cell sign pattern does not match the checked cell',
+            ' '.join(report.errors),
+        )
+
+    def test_noncanonical_order_with_matching_cells_is_accepted(self):
+        enumeration = ip.proof_carrying_enumeration(self.matrix, self.rhs)
+        proof = copy.deepcopy(enumeration.guarantee.proof)
+        proof['inputs']['sign_patterns'].reverse()
+        proof['inputs']['cell_certificates'].reverse()
+        certificate = replace(
+            enumeration.guarantee,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
 
     def test_ae_enumeration_is_rejected_for_cell_certificates(self):
         with self.assertRaisesRegex(ValueError, 'unavailable'):

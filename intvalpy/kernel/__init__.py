@@ -33,14 +33,16 @@ from .contracts import is_strict_subset
 from .proof_carrying import CERTIFICATE_CHECKER_VERSION, PRECONDITIONING_CLAIM
 from .proof_carrying import EXISTENCE_UNIQUENESS_CLAIM, OETTLI_MEMBERSHIP_CLAIM
 from .proof_carrying import PRECONDITIONING_THEOREM_CLAIM, EXISTENCE_THEOREM_CLAIM
-from .proof_carrying import OETTLI_THEOREM_CLAIM, ROHN_THEOREM_CLAIM
-from .proof_carrying import JANSSON_THEOREM_CLAIM
-from .proof_carrying import SUBDIVISION_THEOREM_CLAIM
+from .proof_carrying import OETTLI_THEOREM_CLAIM
+from .proof_carrying import ORTHANT_CELL_THEOREM_CLAIM, ROHN_THEOREM_CLAIM
+from .proof_carrying import CELL_ENUMERATION_THEOREM_CLAIM, JANSSON_THEOREM_CLAIM
+from .proof_carrying import SUBDIVISION_BOUNDS_THEOREM_CLAIM, SUBDIVISION_THEOREM_CLAIM
 from .proof_carrying import FORMAL_AE_INNER_THEOREM_CLAIM
 from .proof_carrying import FORMAL_AE_MAXIMALITY_THEOREM_CLAIM
 from .proof_carrying import SOLVER_THEOREM_CLAIMS
-from .proof_carrying import ROHN_CELL_CLAIM, JANSSON_GUARANTEE_CLAIM
-from .proof_carrying import SUBDIVISION_GUARANTEE_CLAIM
+from .proof_carrying import ORTHANT_CELL_CLAIM, ROHN_CELL_CLAIM
+from .proof_carrying import CELL_ENUMERATION_CLAIM, JANSSON_GUARANTEE_CLAIM
+from .proof_carrying import SUBDIVISION_BOUNDS_CLAIM, SUBDIVISION_GUARANTEE_CLAIM
 from .proof_carrying import FORMAL_AE_INNER_CLAIM, FORMAL_AE_MAXIMALITY_CLAIM, FORMAL_AE_CLAIMS
 from .proof_carrying import KERNEL_ARITHMETIC_CLAIM, KERNEL_INCLUSION_CLAIM
 from .proof_carrying import KERNEL_ARITHMETIC_CLAIMS
@@ -66,6 +68,7 @@ from .proof_carrying import check_outward_function_proof
 from .proof_carrying import kernel_bridge_case_facts, check_kernel_bridge_proof
 from .proof_carrying import EXPRESSION_INCLUSION_CLAIM
 from .proof_carrying import EXPRESSION_CENTERED_FORM_CLAIM
+from .proof_carrying import EXPRESSION_WIDENED_CENTERED_FORM_CLAIM
 from .proof_carrying import EXPRESSION_SLOPE_FORM_CLAIM
 from .proof_carrying import EXPRESSION_BICENTRIC_FORM_CLAIM
 from .proof_carrying import EXPRESSION_FORM_CLAIMS

@@ -281,7 +281,7 @@ class PreconditioningTests(unittest.TestCase):
 
 
 class NonlinearExternalTests(unittest.TestCase):
-    def test_point_parameter_tolerance_formal_solution_is_certified(self):
+    def test_point_parameter_tolerance_formal_solution_is_sample_consistent(self):
         parameter, solution = ip.interval_variables('parameter', 'solution')
         expression = parameter * solution
         certificate = ip.nonlinear_external_certificate(
@@ -293,7 +293,8 @@ class NonlinearExternalTests(unittest.TestCase):
         self.assertTrue(certificate.parameters_single_first_power)
         self.assertEqual(certificate.parameter_occurrences, (1,))
         self.assertTrue(certificate.is_formal_solution)
-        self.assertTrue(certificate.is_certified)
+        self.assertTrue(certificate.is_sample_consistent)
+        self.assertFalse(certificate.is_certified)
 
     def test_wide_parameter_interval_fails_witness_check(self):
         parameter, solution = ip.interval_variables('parameter', 'solution')
@@ -306,9 +307,10 @@ class NonlinearExternalTests(unittest.TestCase):
         )
         self.assertTrue(certificate.is_formal_solution)
         self.assertGreater(certificate.witness_failures, 0)
+        self.assertFalse(certificate.is_sample_consistent)
         self.assertFalse(certificate.is_certified)
 
-    def test_empty_controlled_set_is_not_certified(self):
+    def test_empty_controlled_set_is_not_sample_consistent(self):
         parameter, solution = ip.interval_variables('parameter', 'solution')
         certificate = ip.nonlinear_external_certificate(
             [parameter * solution],
@@ -318,7 +320,31 @@ class NonlinearExternalTests(unittest.TestCase):
         )
         self.assertFalse(certificate.is_formal_solution)
         self.assertIsNone(certificate.proper_solution)
+        self.assertFalse(certificate.is_sample_consistent)
         self.assertFalse(certificate.is_certified)
+
+    def test_zero_samples_never_claim_consistency_or_certification(self):
+        parameter, solution = ip.interval_variables('parameter', 'solution')
+        certificate = ip.nonlinear_external_certificate(
+            [parameter * solution],
+            ip.asinterval([ip.Interval(0.5, 0.5)]),
+            ip.asinterval([ip.Interval(1.0, 2.0)]),
+            solution_set_kind='tolerance',
+            sample_count=0,
+        )
+        self.assertEqual(certificate.witness_count, 0)
+        self.assertFalse(certificate.is_sample_consistent)
+        self.assertFalse(certificate.is_certified)
+
+    def test_negative_sample_count_is_rejected(self):
+        parameter, solution = ip.interval_variables('parameter', 'solution')
+        with self.assertRaisesRegex(ValueError, 'sample_count'):
+            ip.nonlinear_external_certificate(
+                [parameter * solution],
+                ip.asinterval([ip.Interval(0.5, 0.5)]),
+                ip.asinterval([ip.Interval(1.0, 2.0)]),
+                sample_count=-1,
+            )
 
     def test_unknown_solution_set_kind_is_rejected(self):
         parameter, solution = ip.interval_variables('parameter', 'solution')

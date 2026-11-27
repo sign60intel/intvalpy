@@ -190,40 +190,43 @@ package; the analytic theorem remains an explicit external hypothesis. Global un
 outside the supplied box, verification of the user-supplied residual and
 Jacobian, and verification of the compiled kernel are excluded claims.
 
-The same contract shape covers Oettli membership, Rohn cell feasibility and
-Jansson stop guarantees::
+The same contract shape covers Oettli membership, one-cell feasibility by the
+§9.1 orthant characterization, and a prefix of checked cells::
 
     >>> matrix = ip.asinterval([[ip.Interval(2, 3)]])
     >>> rhs = ip.asinterval([ip.Interval(1, 2)])
     >>> cell = ip.rohn_cell_certificate(matrix, rhs, (1,))
     >>> theorem = ip.rohn_cell_feasibility_theorem_certificate(cell)
     >>> theorem.is_certified, theorem.conclusion
-    (True, 'cell_feasibility_decided_by_the_witness')
-    >>> 'complete_orthant_enumeration' in theorem.excluded_claims
+    (True, 'orthant_cell_feasibility_decided_by_the_witness')
+    >>> 'global_solution_set_hull_from_one_cell' in theorem.excluded_claims
     True
 
 For these contracts the orthant characterization, Fourier--Motzkin soundness
 and the soundness of already checked cell witnesses remain external
-hypotheses. Completeness of the enumeration, correctness of the LP/FE solver
-and verification of the compiled kernel are excluded; an interrupted Jansson
-prefix yields a sequential guarantee, not a final one.
+hypotheses. Neither the chapter 9.3 extremal-hull theorem nor a canonical
+enumeration order is claimed. Completeness of the enumeration, correctness of
+the LP/FE solver and verification of the compiled kernel are excluded; an
+interrupted prefix yields a sequential guarantee, not a final one.
 
-The subdivision contract applies the same separation to PSS/PPS guarantees::
+The subdivision contract applies the same separation to PSS/PPS bounds::
 
     >>> system = ip.Shary_system(2)
     >>> enclosure = ip.proof_carrying_pss(system[0], system[1], maxiter=2)
     >>> theorem = ip.subdivision_guarantee_theorem_certificate(enclosure)
     >>> theorem.is_certified, theorem.conclusion
-    (True, 'guarantee_from_checked_bounds_and_certified_hull')
+    (True, 'bounds_guarantee_from_checked_history_and_cells')
     >>> 'correctness_of_the_legacy_pss_pps_implementation' in theorem.excluded_claims
     True
 
 The checker recomputes the recorded history bounds, sequential flag and final
 flag, and rechecks the certified solution hull. The analytic guarantee of the
-PSS/PPS methods and completeness of the exhaustive Rohn/Jansson enumeration
-are external hypotheses. Optimality outside the certified hull, correctness of
-the legacy implementation and verification of the compiled kernel are
-excluded; a truncated PSS/PPS run keeps only the sequential guarantee.
+PSS/PPS methods and completeness of the exhaustive cell enumeration are
+external hypotheses. An exact optimal hull from tolerance comparison,
+optimality outside the certified hull, monotonicity as the definition of
+sequential guarantee, correctness of the legacy implementation and
+verification of the compiled kernel are excluded; a truncated PSS/PPS run
+keeps only the sequential guarantee.
 
 Formal AE inner estimates have two related contracts: one for the residual-free
 inner box and one for its maximality under theorem 11.4.2::
@@ -272,10 +275,11 @@ of the Jacobian enclosure with the deviation from that midpoint:
     >>> ip.centered_form(expression, box)
     [2.25, 5.25]
 
-A slope form uses endpoint differences at box vertices together with the
-Jacobian enclosure. It is inclusive-isotonic for this example and can be
-checked with ``check_inclusion_monotonicity``. The derivative enclosures
-themselves are available through ``jacobian_enclosure``:
+The slope form uses endpoint differences at box vertices together with the
+Jacobian enclosure; its proof-carrying variant is named as a widened centered
+form, not as the book slope form of definition 3.3.4. It is inclusive-isotonic
+for this example and can be checked with ``check_inclusion_monotonicity``. The
+derivative enclosures themselves are available through ``jacobian_enclosure``:
 
     >>> ip.slope_form(expression, box)
     [2.25, 5.25]
@@ -320,11 +324,13 @@ endpoints with exact ``Fraction`` arithmetic::
     True
 
 Each certificate declares ``external_hypotheses``, ``checked_facts`` and
-``excluded_claims``. The mean-value identity behind centered and slope forms and
-the optimality of the Baumann centers used by the bicentric form remain external
+``excluded_claims``. The mean-value identity behind centered forms, the hull of
+vertex divided differences used by the widened centered form, and the
+optimality of the Baumann centers used by the bicentric form remain external
 hypotheses; the checker recomputes only the form evaluation on the supplied box.
-Transcendental nodes, non-dyadic endpoints and division by an interval
-containing zero are rejected rather than approximated.
+The book slope form of definition 3.3.4 is explicitly excluded. Transcendental
+nodes, non-dyadic endpoints and division by an interval containing zero are
+rejected rather than approximated.
 
 End-to-end proof pipeline
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -569,8 +575,10 @@ finite procedures.
 
 ``preconditioning_extension_certificate`` transforms the characteristic pair,
 not the original system. ``nonlinear_external_certificate`` checks the
-single-occurrence parameter condition and the formal nonlinear equation. The
-orthant LP contract is exhaustive in small dimensions and keeps a separate
+single-occurrence parameter condition and finitely sampled witnesses for the
+formal nonlinear equation. It reports ``is_sample_consistent`` and never sets
+``is_certified``: finite samples are not a proof of theorems 10.6.1--10.6.2.
+The orthant LP contract is exhaustive in small dimensions and keeps a separate
 finality flag:
 
     >>> preconditioned = ip.preconditioning_extension_certificate(
@@ -1414,8 +1422,9 @@ nor the enclosure it computes is trusted for the feasibility decision.
 
 ``proof_carrying_enumeration`` bundles checked cell certificates with a
 ``JanssonGuaranteeCertificate``. Its checker verifies that the processed sign
-patterns form the canonical prefix, that every cell belongs to the same system,
-and that the sequential and final flags follow from the checked witnesses::
+patterns are distinct and in range, that every cell belongs to the same system,
+and that the sequential and completion flags follow from the checked witnesses;
+no canonical enumeration order or Jansson stop theorem is assumed::
 
     >>> enumeration = ip.proof_carrying_enumeration(matrix, right_hand_side)
     >>> guarantee = enumeration.guarantee

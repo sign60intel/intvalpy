@@ -40,14 +40,14 @@ Registered claims:
 ::
 
    [
+     "enumeration.checked_cell_prefix.v1",
      "existence.krawczyk_uniqueness.v1",
      "expression.bicentric_form_evaluation.v1",
      "expression.centered_form_evaluation.v1",
      "expression.dag_inclusion_pair.v1",
-     "expression.slope_form_evaluation.v1",
+     "expression.widened_centered_form.v1",
      "formal_ae.inner_estimate.v1",
      "formal_ae.inner_maximality.v1",
-     "jansson.guarantee.v1",
      "kernel.cython_conformance_bridge.v1",
      "kernel.inclusion_isotone.v1",
      "kernel.kaucher_identity_law.v1",
@@ -56,18 +56,18 @@ Registered claims:
      "kernel.operation_endpoint.v1",
      "kernel.outward_rounding_elementary.v1",
      "oettli.membership.v1",
+     "oettli.section_9_1_orthant_cell_feasibility.v1",
      "pipeline.expression_solver_contract.v1",
      "preconditioning.section_7_5_applicability.v1",
-     "rohn.cell_feasibility.v1",
+     "solver.theorem.checked_cell_prefix.v1",
      "solver.theorem.formal_ae_inner.v1",
      "solver.theorem.formal_ae_maximality.v1",
-     "solver.theorem.jansson_guarantee.v1",
      "solver.theorem.krawczyk_uniqueness.v1",
      "solver.theorem.oettli_membership.v1",
+     "solver.theorem.oettli_section_9_1_cell_feasibility.v1",
      "solver.theorem.preconditioning_section_7_5.v1",
-     "solver.theorem.rohn_cell_feasibility.v1",
-     "solver.theorem.subdivision_guarantee.v1",
-     "subdivision.pss_pps_guarantee.v1"
+     "solver.theorem.pss_pps_bounds_guarantee.v1",
+     "subdivision.pss_pps_bounds_guarantee.v1"
    ]
 
 
@@ -158,84 +158,94 @@ solver.theorem.oettli_membership.v1
    }
 
 
-solver.theorem.rohn_cell_feasibility.v1
----------------------------------------
+solver.theorem.oettli_section_9_1_cell_feasibility.v1
+-----------------------------------------------------
 
 ::
 
    {
-     "base_claim": "rohn.cell_feasibility.v1",
+     "base_claim": "oettli.section_9_1_orthant_cell_feasibility.v1",
      "checked_facts": [
        "point_constraint_violations_recomputed",
        "elimination_trace_replayed",
        "cell_decision_flags_recomputed"
      ],
-     "claim": "solver.theorem.rohn_cell_feasibility.v1",
-     "conclusion": "cell_feasibility_decided_by_the_witness",
+     "claim": "solver.theorem.oettli_section_9_1_cell_feasibility.v1",
+     "conclusion": "orthant_cell_feasibility_decided_by_the_witness",
      "excluded_claims": [
+       "rohn_theorem_9_3_1_extremal_hull",
+       "global_solution_set_hull_from_one_cell",
        "complete_orthant_enumeration",
        "lp_solver_verification",
        "compiled_kernel_verification"
      ],
      "external_hypotheses": [
-       "orthant_constraints_characterize_the_solution_set_cell",
+       "oettli_characterization_matches_the_orthant_constraints",
        "fourier_motzkin_elimination_is_sound"
      ],
-     "theorem_name": "rohn_orthant_cell_decision"
+     "theorem_name": "oettli_section_9_1_orthant_cell_feasibility"
    }
 
 
-solver.theorem.jansson_guarantee.v1
------------------------------------
+solver.theorem.checked_cell_prefix.v1
+-------------------------------------
 
 ::
 
    {
-     "base_claim": "jansson.guarantee.v1",
+     "base_claim": "enumeration.checked_cell_prefix.v1",
      "checked_facts": [
        "processed_cell_witnesses_rechecked",
+       "sign_patterns_distinct_and_in_range",
        "sequential_guarantee_recomputed",
-       "final_guarantee_recomputed"
+       "enumeration_completion_recomputed"
      ],
-     "claim": "solver.theorem.jansson_guarantee.v1",
-     "conclusion": "stop_guarantee_from_checked_cell_prefix",
+     "claim": "solver.theorem.checked_cell_prefix.v1",
+     "conclusion": "sequential_guarantee_from_checked_cells",
      "excluded_claims": [
+       "jansson_stop_theorem",
+       "canonical_itertools_product_order",
+       "global_hull_before_full_enumeration",
        "complete_solution_set_without_full_enumeration",
        "lp_solver_verification",
        "compiled_kernel_verification"
      ],
      "external_hypotheses": [
-       "checked_rohn_cell_witnesses_are_sound",
-       "canonical_sign_pattern_prefix_defines_enumeration_order"
+       "checked_orthant_cell_witnesses_are_sound",
+       "distinct_sign_patterns_cover_the_enumerated_cells"
      ],
-     "theorem_name": "jansson_stop_guarantee"
+     "theorem_name": "checked_cell_prefix_sequential_guarantee"
    }
 
 
-solver.theorem.subdivision_guarantee.v1
----------------------------------------
+solver.theorem.pss_pps_bounds_guarantee.v1
+------------------------------------------
 
 ::
 
    {
-     "base_claim": "subdivision.pss_pps_guarantee.v1",
+     "base_claim": "subdivision.pss_pps_bounds_guarantee.v1",
      "checked_facts": [
        "history_bounds_recomputed",
+       "tolerance_based_bounds_recomputed",
+       "reference_hull_comparison_recomputed",
        "sequential_guarantee_recomputed",
-       "final_guarantee_recomputed"
+       "enumeration_completion_recomputed"
      ],
-     "claim": "solver.theorem.subdivision_guarantee.v1",
-     "conclusion": "guarantee_from_checked_bounds_and_certified_hull",
+     "claim": "solver.theorem.pss_pps_bounds_guarantee.v1",
+     "conclusion": "bounds_guarantee_from_checked_history_and_cells",
      "excluded_claims": [
+       "exact_optimal_hull_from_tolerance_comparison",
+       "monotonicity_as_the_definition_of_sequential_guarantee",
        "optimality_outside_the_certified_hull",
        "correctness_of_the_legacy_pss_pps_implementation",
        "compiled_kernel_verification"
      ],
      "external_hypotheses": [
        "pss_pps_methods_are_sequentially_guaranteeing",
-       "exhaustive_rohn_jansson_enumeration_is_complete"
+       "checked_cell_enumeration_supplies_reference_bounds"
      ],
-     "theorem_name": "pss_pps_sequential_final_guarantee"
+     "theorem_name": "pss_pps_bounds_guarantee"
    }
 
 
@@ -332,7 +342,7 @@ expression.centered_form_evaluation.v1
    }
 
 
-expression.slope_form_evaluation.v1
+expression.widened_centered_form.v1
 -----------------------------------
 
 ::
@@ -341,13 +351,15 @@ expression.slope_form_evaluation.v1
      "checked_facts": [
        "center_belongs_to_the_box",
        "dag_value_at_center_recomputed",
-       "vertex_slopes_recomputed",
+       "vertex_divided_differences_recomputed",
        "form_value_recomputed",
        "observed_form_encloses_exact_value"
      ],
-     "claim": "expression.slope_form_evaluation.v1",
-     "conclusion": "slope_form_value_recomputed_from_the_dag",
+     "claim": "expression.widened_centered_form.v1",
+     "conclusion": "widened_centered_form_value_recomputed_from_the_dag",
      "excluded_claims": [
+       "book_slope_form_definition_3_3_4",
+       "exact_slope_enclosure",
        "machine_checked_mean_value_theorem",
        "transcendental_expression_support",
        "compiled_kernel_verification",
@@ -355,7 +367,8 @@ expression.slope_form_evaluation.v1
      ],
      "external_hypotheses": [
        "serialized_dag_represents_the_supplied_expression",
-       "slope_form_mean_value_identity_for_the_supplied_expression"
+       "centered_form_mean_value_identity_for_the_supplied_expression",
+       "vertex_divided_difference_hull_encloses_coordinate_slopes"
      ],
      "form": "slope"
    }

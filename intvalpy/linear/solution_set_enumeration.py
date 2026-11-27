@@ -11,7 +11,7 @@ import numpy as np
 from ..kernel.preprocessing import asinterval
 from ..kernel.proof_carrying import CERTIFICATE_CHECKER_VERSION
 from ..kernel.proof_carrying import OETTLI_MEMBERSHIP_CLAIM
-from ..kernel.proof_carrying import ROHN_CELL_CLAIM, JANSSON_GUARANTEE_CLAIM
+from ..kernel.proof_carrying import ORTHANT_CELL_CLAIM, CELL_ENUMERATION_CLAIM
 from ..kernel.proof_carrying import Certificate, canonical_digest
 from ..kernel.proof_carrying import check_oettli_proof
 from ..kernel.proof_carrying import check_rohn_cell_proof
@@ -81,7 +81,7 @@ class RohnCellCertificate(Certificate):
     of the machine-checked proof.
     """
 
-    claim: str = ROHN_CELL_CLAIM
+    claim: str = ORTHANT_CELL_CLAIM
     proof: object = None
     checker_version: str = CERTIFICATE_CHECKER_VERSION
     inputs_hash: str = ''
@@ -105,7 +105,7 @@ class RohnCellCertificate(Certificate):
 class JanssonGuaranteeCertificate(Certificate):
     """Proof-carrying distinction between safe interruption and completion."""
 
-    claim: str = JANSSON_GUARANTEE_CLAIM
+    claim: str = CELL_ENUMERATION_CLAIM
     proof: object = None
     checker_version: str = CERTIFICATE_CHECKER_VERSION
     inputs_hash: str = ''
@@ -731,7 +731,7 @@ def rohn_cell_certificate(
     inputs['sign_pattern'] = list(pattern)
     proof = {'inputs': inputs, 'witness': witness}
     certificate = RohnCellCertificate(
-        claim=ROHN_CELL_CLAIM,
+        claim=ORTHANT_CELL_CLAIM,
         proof=proof,
         checker_version=CERTIFICATE_CHECKER_VERSION,
         inputs_hash=canonical_digest(inputs),
@@ -789,7 +789,7 @@ def jansson_guarantee_certificate(
         ],
     }
     certificate = JanssonGuaranteeCertificate(
-        claim=JANSSON_GUARANTEE_CLAIM,
+        claim=CELL_ENUMERATION_CLAIM,
         proof={'inputs': inputs},
         checker_version=CERTIFICATE_CHECKER_VERSION,
         inputs_hash=canonical_digest(inputs),

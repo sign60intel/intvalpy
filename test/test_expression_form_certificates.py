@@ -26,6 +26,7 @@ class ExpressionFormExports(unittest.TestCase):
     def test_public_symbols_are_exported(self):
         for exported in (
             ip.EXPRESSION_CENTERED_FORM_CLAIM,
+            ip.EXPRESSION_WIDENED_CENTERED_FORM_CLAIM,
             ip.EXPRESSION_SLOPE_FORM_CLAIM,
             ip.EXPRESSION_BICENTRIC_FORM_CLAIM,
             ip.EXPRESSION_FORM_CLAIMS,
@@ -45,6 +46,28 @@ class ExpressionFormExports(unittest.TestCase):
         for claim in claims:
             self.assertIn('expression', claim)
             self.assertNotIn('verified', claim)
+        self.assertIs(
+            ip.EXPRESSION_SLOPE_FORM_CLAIM,
+            ip.EXPRESSION_WIDENED_CENTERED_FORM_CLAIM,
+        )
+        self.assertNotIn('slope_form', ip.EXPRESSION_SLOPE_FORM_CLAIM)
+
+    def test_slope_evidence_does_not_claim_the_book_slope_form(self):
+        specification = ip.expression_form_spec_facts(ip.EXPRESSION_SLOPE_FORM_CLAIM)
+        self.assertEqual(
+            specification['conclusion'],
+            'widened_centered_form_value_recomputed_from_the_dag',
+        )
+        self.assertIn(
+            'book_slope_form_definition_3_3_4', specification['excluded_claims']
+        )
+        self.assertIn(
+            'vertex_divided_difference_hull_encloses_coordinate_slopes',
+            specification['external_hypotheses'],
+        )
+        self.assertIn(
+            'vertex_divided_differences_recomputed', specification['checked_facts']
+        )
 
     def test_fixed_specifications_separate_hypotheses_from_facts(self):
         for claim in ip.EXPRESSION_FORM_CLAIMS:

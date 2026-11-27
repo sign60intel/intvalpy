@@ -9,7 +9,10 @@ nonlinear formal equations and orthant linear programs.
 No general convergence or NP-hardness claim is proved here.  Every result
 carries explicit witnesses and a conservative ``is_certified`` flag, and the
 stronger ``is_finally_guaranteed`` flag is reserved for exhaustive finite
-enumerations whose LP solutions were independently checked.
+enumerations whose LP solutions were independently checked.  The nonlinear
+formal-equation contract is different: it samples finitely many parameter and
+solution points, so it reports ``is_sample_consistent`` and never sets
+``is_certified``.
 """
 
 from dataclasses import dataclass
@@ -187,7 +190,12 @@ class NaivePreconditioningCertificate:
 
 @dataclass(frozen=True)
 class NonlinearExternalCertificate:
-    """Theorems 10.6.1-10.6.2 as a finite formal-equation contract."""
+    """Finite formal-equation observations for the §10.6 approach.
+
+    The finite samples can be checked, but Theorems 10.6.1--10.6.2 are not
+    machine-checked here.  ``is_sample_consistent`` records the finite evidence;
+    ``is_certified`` is always false and must not be read as a proof flag.
+    """
 
     solution_set_kind: str
     parameter_occurrences: Tuple[int, ...]
@@ -201,7 +209,8 @@ class NonlinearExternalCertificate:
     witness_failures: int
     contraction_sample_passed: bool
     is_formal_solution: bool
-    is_certified: bool
+    is_sample_consistent: bool
+    is_certified: bool = False
 
 
 @dataclass(frozen=True)
@@ -1074,6 +1083,8 @@ def nonlinear_external_certificate(
         raise ValueError(f'unknown solution set kind: {solution_set_kind}')
     if maxiter < 1:
         raise ValueError('maxiter must be positive')
+    if sample_count < 0:
+        raise ValueError('sample_count must be nonnegative')
     component_expressions = (
         (expressions,) if hasattr(expressions, 'value_at') else tuple(expressions)
     )
@@ -1181,12 +1192,13 @@ def nonlinear_external_certificate(
         witness_failures=witness_failures,
         contraction_sample_passed=contraction_sample_passed,
         is_formal_solution=is_formal_solution,
-        is_certified=bool(
+        is_sample_consistent=bool(
             is_formal_solution
             and (single_first_power or solution_set_kind != TOLERANCE_SOLUTION_SET)
             and contraction_sample_passed
             and witness_count > 0 and witness_failures == 0
         ),
+        is_certified=False,
     )
 
 
