@@ -250,6 +250,29 @@
         "verified_libm_conformance",
         "global_argument_reduction"
       ]
+    },
+    {
+      "theorem_id": "kernel.stage5_reference_rounding.v1",
+      "bound_claim": "kernel.stage5_reference_rounding.v1",
+      "formal_statement": "For positive quantum denominator, steps and denominator, the integer roundDownScaled and roundUpScaled mirrors equal the Stage 3 roundDown and roundUp endpoints after scaling by the quantum; an in-range exact value is enclosed by those mirrored endpoints; and the exported Int64 wrappers equal the integer mirrors for positive Int64 bit patterns. No claim is made about compiled IEEE-754, extracted C binary conformance, Cython conformance or out-of-range enclosure.",
+      "proof_file": "kernel/Stage5Reference.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "full_binary64_conformance",
+        "compiled_fenv_conformance",
+        "out_of_range_overflow_enclosure",
+        "stage5_extracted_kernel_implementation",
+        "extracted_c_binary_conformance"
+      ]
     }
   ]
 }

@@ -42,6 +42,7 @@ EXPECTED_CLAIMS = {
     'kernel.rounding_context_restoration.v1': ip.KERNEL_ROUNDING_CONTEXT_CLAIM,
     'kernel.sqrt_outward_enclosure.v1': ip.KERNEL_OUTWARD_FUNCTION_CLAIM,
     'kernel.elementary_bound_transfer.v1': ip.KERNEL_OUTWARD_FUNCTION_CLAIM,
+    'kernel.stage5_reference_rounding.v1': ip.KERNEL_STAGE5_REFERENCE_CLAIM,
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -58,6 +59,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/RoundingContext.lean',
     'kernel/SqrtOutward.lean',
     'kernel/ElementaryTransfer.lean',
+    'kernel/Stage5Reference.lean',
 }
 
 

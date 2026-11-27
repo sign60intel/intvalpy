@@ -31,7 +31,9 @@ Sources: ``ip.trusted_base_boundary_facts`` and
        "compiled_fenv_conformance",
        "machine_checked_series_remainders",
        "verified_libm_conformance",
-       "global_argument_reduction"
+       "global_argument_reduction",
+       "stage5_extracted_kernel_implementation",
+       "extracted_c_binary_conformance"
      ],
      "external_hypotheses": [
        "proof_inputs_faithfully_serialize_the_mathematical_objects",
@@ -62,6 +64,7 @@ Registered claims:
      "kernel.outward_rounding_arithmetic.v1",
      "kernel.outward_rounding_elementary.v1",
      "kernel.rounding_context_restoration.v1",
+     "kernel.stage5_reference_rounding.v1",
      "oettli.membership.v1",
      "oettli.section_9_1_orthant_cell_feasibility.v1",
      "pipeline.expression_solver_contract.v1",
@@ -109,6 +112,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/RoundingContext.lean": "45ea1943b22caea2debf92cc7fdffaac0a3a95800c949bc8e5c97f3631376b5e",
        "kernel/SqrtOutward.lean": "e67fd75f5f505ed5560063ff1aa1ec30e5f3d0c4cedcf362e0b8455f972b6b56",
        "kernel/Stage1Scope.lean": "bac6f35774ec68dd1a8cd10430f2fcdfd3e5a1b8055064faa70aaebe5bbecad9",
+       "kernel/Stage5Reference.lean": "9d12300ad11ab18dd95dd85a3461e0095c5699ede24cf3cac5a31fd6312803de",
        "kernel/ZeroDivisorLaws.lean": "d193dadf69422649f62f811cbe3ef396e0a4ea644d5cc39d5ff86cda2feae5c0"
      },
      "stage": "stage4",
@@ -388,17 +392,42 @@ conformance or machine-checked transcendental series remainders.
            "propext",
            "quot.sound"
          ]
+       },
+       {
+         "bound_claim": "kernel.stage5_reference_rounding.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "full_binary64_conformance",
+           "compiled_fenv_conformance",
+           "out_of_range_overflow_enclosure",
+           "stage5_extracted_kernel_implementation",
+           "extracted_c_binary_conformance"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "For positive quantum denominator, steps and denominator, the integer roundDownScaled and roundUpScaled mirrors equal the Stage 3 roundDown and roundUp endpoints after scaling by the quantum; an in-range exact value is enclosed by those mirrored endpoints; and the exported Int64 wrappers equal the integer mirrors for positive Int64 bit patterns. No claim is made about compiled IEEE-754, extracted C binary conformance, Cython conformance or out-of-range enclosure.",
+         "proof_file": "kernel/Stage5Reference.lean",
+         "proof_sha256": "9d12300ad11ab18dd95dd85a3461e0095c5699ede24cf3cac5a31fd6312803de",
+         "statement_sha256": "c2ab95b8a3c2db78ac3de4a089aa6ce06083fbd25fea3bdcc88eb4a49e05795b",
+         "theorem_id": "kernel.stage5_reference_rounding.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
        }
      ],
      "toolchain": {
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "31115efd3c3671de4be3559bf9d6228ff9e32bb8361d1d8d2b0688bac7fe7a25",
+           "lakefile.toml": "3c801cf42166b61ab6052b4ff4f222ff06c505c3094240ea0f94680c4b586d82",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "065b006a61f30456f78b53e812429fc960c8951843c84b12c797a33ce1bf4224"
+           "toolchain.json": "ecdaaf6e1afa4276f680c1e90d60ab586fb3466ed7398130f35de194939c966e"
          },
-         "sha256": "d538810fc42c66125a44cfe5dd6920c98607ff4037dc291b40d4b3d875515bd3"
+         "sha256": "b7c2f1ec8173c242a852ddc384aae78620bb7c29e22c11186dffc89232331a0b"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

@@ -48,6 +48,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.KERNEL_OUTWARD_FUNCTION_CLAIM,
             ip.KERNEL_OUTWARD_ARITHMETIC_CLAIM,
             ip.KERNEL_ROUNDING_CONTEXT_CLAIM,
+            ip.KERNEL_STAGE5_REFERENCE_CLAIM,
             ip.KERNEL_BRIDGE_CLAIM,
         }
         expected.update(ip.SOLVER_THEOREM_CLAIMS)

@@ -68,6 +68,7 @@ __all__ = [
     'KERNEL_OUTWARD_FUNCTION_CLAIM',
     'KERNEL_OUTWARD_ARITHMETIC_CLAIM',
     'KERNEL_ROUNDING_CONTEXT_CLAIM',
+    'KERNEL_STAGE5_REFERENCE_CLAIM',
     'KERNEL_BRIDGE_CLAIM',
     'KERNEL_BRIDGE_PROTOCOL_VERSION',
     'CERTIFICATE_CHECK_TOLERANCE',
@@ -104,6 +105,8 @@ __all__ = [
     'outward_function_proof_facts',
     'check_outward_function_proof',
     'directed_rounding_value',
+    'stage5_reference_proof_facts',
+    'check_stage5_reference_proof',
     'outward_arithmetic_proof_facts',
     'check_outward_arithmetic_proof',
     'rounding_context_proof_facts',
@@ -179,6 +182,7 @@ KERNEL_KAUCHER_ALGEBRA_CLAIMS = (
 KERNEL_OUTWARD_FUNCTION_CLAIM = 'kernel.outward_rounding_elementary.v1'
 KERNEL_OUTWARD_ARITHMETIC_CLAIM = 'kernel.outward_rounding_arithmetic.v1'
 KERNEL_ROUNDING_CONTEXT_CLAIM = 'kernel.rounding_context_restoration.v1'
+KERNEL_STAGE5_REFERENCE_CLAIM = 'kernel.stage5_reference_rounding.v1'
 KERNEL_BRIDGE_CLAIM = 'kernel.cython_conformance_bridge.v1'
 KERNEL_BRIDGE_PROTOCOL_VERSION = '1.0.0'
 CERTIFICATE_CHECK_TOLERANCE = 1e-12
@@ -3386,6 +3390,75 @@ def directed_rounding_value(
     return max(-limit, min(limit, rounded))
 
 
+def stage5_reference_proof_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the Stage 5 integer-mirror endpoints from exact rationals.
+
+    The Stage 5 Lean module proves that these integer endpoints coincide with
+    Stage 3 ``roundDown``/``roundUp`` for positive quantum, step count and
+    denominator. This checker independently recomputes the same integer
+    endpoints and refuses malformed or tampered certificates.
+    """
+    if not isinstance(inputs, dict):
+        return {'errors': ['proof inputs must be a dictionary']}
+    errors: List[str] = []
+    unit_den = _outward_integer(inputs.get('unit_den'))
+    steps = _outward_integer(inputs.get('steps'))
+    numerator = _outward_integer(inputs.get('numerator'))
+    denominator = _outward_integer(inputs.get('denominator'))
+    down_scaled = _outward_integer(inputs.get('down_scaled'))
+    up_scaled = _outward_integer(inputs.get('up_scaled'))
+    if unit_den is None or unit_den <= 0:
+        errors.append('quantum denominator must be a positive integer')
+    if steps is None or steps <= 0:
+        errors.append('steps must be a positive integer')
+    if denominator is None or denominator <= 0:
+        errors.append('denominator must be a positive integer')
+    if numerator is None:
+        errors.append('numerator must be an integer')
+    if down_scaled is None or up_scaled is None:
+        errors.append('both scaled endpoints must be integers')
+    if errors:
+        return {'errors': errors, 'is_valid': False}
+
+    value = Fraction(numerator, denominator)
+    scaled = value * unit_den
+    expected_down = int(_floor_fraction(scaled))
+    expected_up = int(_ceil_fraction(scaled))
+    is_valid = (
+        down_scaled == max(-steps, min(steps, expected_down))
+        and up_scaled == max(-steps, min(steps, expected_up))
+    )
+    limit = Fraction(steps, unit_den)
+    return {
+        'errors': [],
+        'is_valid': is_valid,
+        'in_range': -limit <= value <= limit,
+        'expected_down_scaled': max(-steps, min(steps, expected_down)),
+        'expected_up_scaled': max(-steps, min(steps, expected_up)),
+        'exact_scaled': scaled,
+    }
+
+
+def check_stage5_reference_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Decide a Stage 5 reference-kernel certificate through exact rationals."""
+    envelope = check_certificate(
+        certificate, KERNEL_STAGE5_REFERENCE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    proof = certificate.proof
+    if not isinstance(proof, dict) or 'inputs' not in proof:
+        return CertificateCheck(False, ('proof has no inputs',), False)
+    facts = stage5_reference_proof_facts(proof['inputs'])
+    errors = list(facts.get('errors', ()))
+    if not facts.get('is_valid', False):
+        errors.append('stage5 scaled endpoints do not match the exact mirror')
+    return CertificateCheck(not errors, tuple(errors), not errors)
+
+
 def outward_arithmetic_proof_facts(inputs: Any) -> Dict[str, Any]:
     """Recompute the bounded outward rounding witness for one exact value."""
     if not isinstance(inputs, dict):
@@ -4532,6 +4605,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     KERNEL_OUTWARD_FUNCTION_CLAIM: check_outward_function_proof,
     KERNEL_OUTWARD_ARITHMETIC_CLAIM: check_outward_arithmetic_proof,
     KERNEL_ROUNDING_CONTEXT_CLAIM: check_rounding_context_proof,
+    KERNEL_STAGE5_REFERENCE_CLAIM: check_stage5_reference_proof,
     KERNEL_BRIDGE_CLAIM: check_kernel_bridge_proof,
 }
 for _theorem_claim in SOLVER_THEOREM_CLAIMS:
@@ -4557,6 +4631,8 @@ _TRUSTED_BASE_BOUNDARY = {
         'machine_checked_series_remainders',
         'verified_libm_conformance',
         'global_argument_reduction',
+        'stage5_extracted_kernel_implementation',
+        'extracted_c_binary_conformance',
     ),
 }
 

@@ -51,6 +51,7 @@ from .proof_carrying import KERNEL_LATTICE_LAW_CLAIM, KERNEL_KAUCHER_ALGEBRA_CLA
 from .proof_carrying import KERNEL_OUTWARD_FUNCTION_CLAIM
 from .proof_carrying import KERNEL_OUTWARD_ARITHMETIC_CLAIM
 from .proof_carrying import KERNEL_ROUNDING_CONTEXT_CLAIM
+from .proof_carrying import KERNEL_STAGE5_REFERENCE_CLAIM
 from .proof_carrying import KERNEL_BRIDGE_CLAIM, KERNEL_BRIDGE_PROTOCOL_VERSION
 from .proof_carrying import CERTIFICATE_CHECK_TOLERANCE
 from .proof_carrying import Certificate, CertificateCheck, canonical_digest
@@ -68,6 +69,8 @@ from .proof_carrying import check_kernel_kaucher_algebra_proof
 from .proof_carrying import outward_function_bounds, outward_function_proof_facts
 from .proof_carrying import check_outward_function_proof
 from .proof_carrying import directed_rounding_value
+from .proof_carrying import stage5_reference_proof_facts
+from .proof_carrying import check_stage5_reference_proof
 from .proof_carrying import outward_arithmetic_proof_facts
 from .proof_carrying import check_outward_arithmetic_proof
 from .proof_carrying import rounding_context_proof_facts
@@ -89,6 +92,9 @@ from .proof_carrying import check_end_to_end_pipeline_proof
 from .proof_carrying import trusted_base_claims, trusted_base_checkers
 from .proof_carrying import trusted_base_boundary_facts
 from .proof_carrying import check_certificate_by_trusted_base
+from .stage5_reference import ReferenceFormat, reference_rounding
+from .stage5_reference import Stage5ReferenceBinding, bind_library
+from .stage5_reference import load_default_library, stage5_certificate_inputs
 from .expression_dag_certificates import ExpressionInclusionCertificate
 from .expression_dag_certificates import serialize_expression_dag
 from .expression_dag_certificates import expression_inclusion_certificate
