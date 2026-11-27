@@ -1,12 +1,12 @@
-# Formal kernel proof skeleton
+# Formal kernel proof slice
 
-This directory starts Level 3 formalization for `intvalpy`.
+This directory hosts the Level 3 formalization for `intvalpy`.
 
-Current stage: **skeleton only**. No Stage 1 theorem is claimed yet. The Lean
-file defines the intended finite-interval scope and proves only a trivial
-reflexivity lemma, so the toolchain and manifest plumbing are exercised without
-pretending that KR multiplication or inclusion monotonicity are already
-machine-checked.
+Current stage: **Stage 1, declared**. Two Lean theorems are machine-checked for
+finite rational proper intervals: the exact KR multiplication endpoint formula
+and inclusion monotonicity. The manifest status is `declared`; it does not claim
+that the compiled kernel, IEEE-754 evaluation, Cython extension or
+transcendental functions are verified.
 
 Pinned toolchain:
 
@@ -19,20 +19,19 @@ Commands:
 
 ```bash
 cd proofs
-lake env lean kernel/Stage1Scope.lean
+lake build IntvalpyKernel
 python manage_theorem_manifest.py --generate
 python manage_theorem_manifest.py --check
 ```
 
-`theorem_registry.json` declares future theorems. `theorem_manifest.json` is
-generated from the registry plus toolchain and proof-file digests. Do not edit
-the manifest manually.
+`theorem_registry.json` declares the two Stage 1 theorems.
+`theorem_manifest.json` is generated from the registry plus toolchain and
+proof-file digests. Do not edit the manifest manually.
 
-The proof CI job checks this manifest before running the Python proof suite.
-It also runs the manifest contract tests alongside the trusted-base tests, so
-tampering with a proof file or a toolchain pin is caught without requiring Lean
-on the CI runners.
+The proof CI job checks this manifest, installs the pinned Lean toolchain and
+compiles `IntvalpyKernel` before running the Python proof suite. It also runs
+the manifest contract tests alongside the trusted-base tests, so tampering with
+a proof file or a toolchain pin is caught on the runners.
 
-The next implementation step is to add the KR multiplication and inclusion
-monotonicity theorems to `theorem_registry.json` and replace the skeleton lemma
-with the real formal statements.
+`kernel/Stage1Scope.lean` remains a compile-only scope note; it is not a Stage 1
+theorem.
