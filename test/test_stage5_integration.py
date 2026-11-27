@@ -1,0 +1,107 @@
+"""Integration contracts for the Stage 5 reference and Cython slices.
+
+This test ties the two Stage 5 mechanisms together without adding any claim:
+the extracted rational library, the pure reference and the real Cython oracle
+are checked on the same finite rational cases, and the extracted endpoints are
+fed through the existing Stage 5 certificate checker.
+"""
+
+import os
+from fractions import Fraction
+import unittest
+
+import intvalpy as ip
+from intvalpy.kernel import stage5_reference
+from intvalpy.kernel import stage5_regression_oracle as oracle
+
+
+class Stage5IntegrationTests(unittest.TestCase):
+    def setUp(self):
+        self.cases = (
+            oracle.Stage5RegressionCase(ip.ReferenceFormat(4, 4), 3, 4),
+            oracle.Stage5RegressionCase(ip.ReferenceFormat(4, 4), 3, 16),
+            oracle.Stage5RegressionCase(ip.ReferenceFormat(8, 8), -5, 8),
+        )
+        self.library = stage5_reference.load_default_library()
+        self.library_is_configured = bool(
+            os.environ.get('INTVALPY_STAGE5_REFERENCE_LIBRARY')
+        )
+
+    def reference_endpoints(self, case):
+        down_scaled, up_scaled = stage5_reference.reference_rounding(
+            case.reference_format, case.numerator, case.denominator
+        )
+        unit_den = case.reference_format.unit_den
+        return (
+            down_scaled,
+            up_scaled,
+            Fraction(down_scaled, unit_den),
+            Fraction(up_scaled, unit_den),
+        )
+
+    def test_reference_extracted_and_cython_agree(self):
+        for case in self.cases:
+            with self.subTest(case=(case.numerator, case.denominator)):
+                down_scaled, up_scaled, reference_down, reference_up = (
+                    self.reference_endpoints(case)
+                )
+                report = oracle.compare_cython_point_endpoints(case)
+                self.assertTrue(report.matches, report.discrepancies)
+                self.assertEqual(report.reference_down, reference_down)
+                self.assertEqual(report.reference_up, reference_up)
+                if self.library is not None:
+                    self.assertEqual(
+                        self.library.round_scaled(
+                            case.reference_format, case.numerator,
+                            case.denominator
+                        ),
+                        (down_scaled, up_scaled),
+                    )
+                elif self.library_is_configured:
+                    self.fail('configured Stage 5 reference library failed to load')
+
+    def test_extracted_endpoints_pass_the_stage5_certificate_checker(self):
+        if self.library is None:
+            self.skipTest('Stage 5 reference library has not been built')
+        case = self.cases[0]
+        down_scaled, up_scaled = self.library.round_scaled(
+            case.reference_format, case.numerator, case.denominator
+        )
+        inputs = {
+            'unit_den': case.reference_format.unit_den,
+            'steps': case.reference_format.steps,
+            'numerator': case.numerator,
+            'denominator': case.denominator,
+            'down_scaled': down_scaled,
+            'up_scaled': up_scaled,
+        }
+        certificate = ip.Certificate(
+            claim=ip.KERNEL_STAGE5_REFERENCE_CLAIM,
+            proof={'inputs': inputs},
+            checker_version=ip.CERTIFICATE_CHECKER_VERSION,
+            inputs_hash=ip.canonical_digest(inputs),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertTrue(report.is_valid, report.errors)
+
+    def test_integration_does_not_add_a_conformance_claim(self):
+        boundary = ip.trusted_base_boundary_facts()
+        for excluded in (
+            'stage5_extracted_kernel_implementation',
+            'extracted_c_binary_conformance',
+            'verified_compiled_kernel',
+        ):
+            self.assertIn(excluded, boundary['excluded_claims'])
+        self.assertIn(
+            'cython_conformance_is_a_regression_bridge_not_a_kernel_proof',
+            boundary['external_hypotheses'],
+        )
+        stage5_claims = [
+            claim for claim in ip.trusted_base_claims()
+            if 'stage5' in claim.lower()
+        ]
+        self.assertEqual(stage5_claims, [ip.KERNEL_STAGE5_REFERENCE_CLAIM])
+
+
+if __name__ == '__main__':
+    unittest.main()
