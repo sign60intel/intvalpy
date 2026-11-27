@@ -15,6 +15,7 @@ PROOF_MODULES = (
     'test_expression_dag_certificates',
     'test_expression_form_certificates',
     'test_solver_theorem_contracts',
+    'test_solver_core_contracts',
     'test_enumeration_theorem_contracts',
     'test_subdivision_theorem_contracts',
     'test_formal_ae_theorem_contracts',

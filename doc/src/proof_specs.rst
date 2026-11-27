@@ -70,6 +70,8 @@ Registered claims:
      "oracle.regression_baseline_audit.v1",
      "pipeline.expression_solver_contract.v1",
      "preconditioning.section_7_5_applicability.v1",
+     "solver.core.krawczyk_iteration.v1",
+     "solver.core.preconditioning_weighted.v1",
      "solver.theorem.checked_cell_prefix.v1",
      "solver.theorem.formal_ae_inner.v1",
      "solver.theorem.formal_ae_maximality.v1",
@@ -88,7 +90,7 @@ Formal theorem manifest
 Source: ``proofs/theorem_manifest.json``.
 
 The entries below record declared machine-checked statements from
-Stage 1 through Stage 5, their bound Python claims
+Stage 1 through Stage 6, their bound Python claims
 and the pinned Lean proof-file digests. They do not assert Stage 5
 implementation, compiled Cython conformance, full binary64
 conformance, compiled floating-point execution, verified libm
@@ -111,13 +113,14 @@ conformance or machine-checked transcendental series remainders.
        "kernel/OutwardRounding.lean": "dcee2e8d7923b252c0d4cfd396a88f2eec14d250650d5afa67463190ba473202",
        "kernel/RemainingIdentityLaws.lean": "2a47fc2f2f2bfdf879c0dcb25132cb142d31f355323594d7da409c839d7467d6",
        "kernel/RoundingContext.lean": "45ea1943b22caea2debf92cc7fdffaac0a3a95800c949bc8e5c97f3631376b5e",
+       "kernel/SolverContractCore.lean": "22ec84bf2ac5e4bca81192d7c65852be352c1c189673cb2b9572f7097e81d526",
        "kernel/SqrtOutward.lean": "e67fd75f5f505ed5560063ff1aa1ec30e5f3d0c4cedcf362e0b8455f972b6b56",
        "kernel/Stage1Scope.lean": "bac6f35774ec68dd1a8cd10430f2fcdfd3e5a1b8055064faa70aaebe5bbecad9",
        "kernel/Stage5Mirror.lean": "92b9eee19652cf01a3e6ae7593e5a40553127a9bebe37e127ba1c224c51630cb",
        "kernel/Stage5Reference.lean": "3c42b24dd09910dcb1836a498004c0c6df23aa7a23944710e71ed5026c99dbe6",
        "kernel/ZeroDivisorLaws.lean": "d193dadf69422649f62f811cbe3ef396e0a4ea644d5cc39d5ff86cda2feae5c0"
      },
-     "stage": "stage5",
+     "stage": "stage6",
      "status": "declared",
      "theorems": [
        {
@@ -419,17 +422,65 @@ conformance or machine-checked transcendental series remainders.
            "propext",
            "quot.sound"
          ]
+       },
+       {
+         "bound_claim": "solver.core.krawczyk_iteration.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "fixed_point_existence",
+           "global_uniqueness_outside_the_box",
+           "true_jacobian_enclosure",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "krawczyk_iteration_core: for a nonnegative rational matrix C indexed by Fin n, the rational box map applyBox is inclusion-isotone; consequently, if applyBox C X is included in X, then applyBox C (applyBox C X) is included in applyBox C X. This is an algebraic enclosure-iteration core only; no fixed-point existence, global uniqueness outside the box, true Jacobian enclosure or compiled execution is claimed.",
+         "proof_file": "kernel/SolverContractCore.lean",
+         "proof_sha256": "22ec84bf2ac5e4bca81192d7c65852be352c1c189673cb2b9572f7097e81d526",
+         "statement_sha256": "f5cc105f05d47597631e6739341512b24c3353636f112b8d6ff8f7251856cb84",
+         "theorem_id": "solver.core.krawczyk_iteration.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "solver.core.preconditioning_weighted.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "collatz_wielandt_spectral_theorem",
+           "preconditioner_applicability",
+           "solution_set_preservation",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "preconditioning_weighted_core: for a nonnegative rational matrix C indexed by Fin n, a positive vector v and a nonnegative radius r, if every weighted row sum of v is at most r * v i, then every vector x with -v i <= x i <= v i satisfies -(r * v i) <= sum j, C i j * x j <= r * v i. This is an algebraic contraction core only; no Collatz-Wielandt spectral theorem, preconditioner applicability, solution-set preservation or compiled execution is claimed.",
+         "proof_file": "kernel/SolverContractCore.lean",
+         "proof_sha256": "22ec84bf2ac5e4bca81192d7c65852be352c1c189673cb2b9572f7097e81d526",
+         "statement_sha256": "4170c2a9d97392d8c6f8405fc3336ea28b7d0bc64e1bbc55cfa4a905045621fe",
+         "theorem_id": "solver.core.preconditioning_weighted.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
        }
      ],
      "toolchain": {
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "b442d482245d937ffc55f431115ee3b3720b5aaaed10764748c3640cfa70a65a",
+           "lakefile.toml": "ba1723f8f4ed89dd5797c90d6f262de2a21308a4a351d8eedc4a8ef143a8ed66",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "ecdaaf6e1afa4276f680c1e90d60ab586fb3466ed7398130f35de194939c966e"
+           "toolchain.json": "e3502ff1a5c254217e20d8a4e43091806246ce748e4ac89938a41ea2c3c6fe8b"
          },
-         "sha256": "22b4af96183fe21498110787cd65f443ba9bab973936dfa048036485d8637919"
+         "sha256": "26f689bda93812623a3bad865aaaa41f892948e2f39f81cd82067ccb1ed85063"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -671,6 +722,66 @@ solver.theorem.formal_ae_maximality.v1
        "theorem_11_4_2_column_conditions_imply_maximality"
      ],
      "theorem_name": "formal_ae_inner_maximality"
+   }
+
+
+
+Machine-checked solver core contracts
+=====================================
+
+Sources: ``ip.solver_core_contract_facts`` for every claim in
+``ip.SOLVER_CONTRACT_CORE_CLAIMS``.
+
+These are Stage 6 algebraic cores proved in Lean over finite rational
+data. The Python checkers recompute the same rational inequalities;
+they do not prove the analytic Collatz--Wielandt or Krawczyk theorems.
+
+solver.core.preconditioning_weighted.v1
+---------------------------------------
+
+::
+
+   {
+     "checked_facts": [
+       "nonnegative_matrix_recomputed",
+       "collatz_vector_bound_recomputed",
+       "weighted_endpoint_bounds_recomputed"
+     ],
+     "claim": "solver.core.preconditioning_weighted.v1",
+     "conclusion": "bounded_vector_maps_into_scaled_box",
+     "excluded_claims": [
+       "collatz_wielandt_spectral_theorem",
+       "preconditioner_applicability",
+       "solution_set_preservation",
+       "compiled_kernel_verification"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "preconditioning_weighted_core"
+   }
+
+
+solver.core.krawczyk_iteration.v1
+---------------------------------
+
+::
+
+   {
+     "checked_facts": [
+       "nonnegative_matrix_recomputed",
+       "box_order_recomputed",
+       "image_inclusion_recomputed",
+       "iteration_stability_recomputed"
+     ],
+     "claim": "solver.core.krawczyk_iteration.v1",
+     "conclusion": "monotone_enclosure_iteration_refines_itself",
+     "excluded_claims": [
+       "fixed_point_existence",
+       "global_uniqueness_outside_the_box",
+       "true_jacobian_enclosure",
+       "compiled_kernel_verification"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "krawczyk_iteration_core"
    }
 
 

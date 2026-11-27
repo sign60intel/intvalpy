@@ -43,6 +43,8 @@ EXPECTED_CLAIMS = {
     'kernel.sqrt_outward_enclosure.v1': ip.KERNEL_OUTWARD_FUNCTION_CLAIM,
     'kernel.elementary_bound_transfer.v1': ip.KERNEL_OUTWARD_FUNCTION_CLAIM,
     'kernel.stage5_reference_rounding.v1': ip.KERNEL_STAGE5_REFERENCE_CLAIM,
+    'solver.core.preconditioning_weighted.v1': ip.PRECONDITIONING_CORE_CLAIM,
+    'solver.core.krawczyk_iteration.v1': ip.KRAWCZYK_ITERATION_CORE_CLAIM,
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -61,6 +63,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/ElementaryTransfer.lean',
     'kernel/Stage5Mirror.lean',
     'kernel/Stage5Reference.lean',
+    'kernel/SolverContractCore.lean',
 }
 
 
@@ -128,12 +131,12 @@ class TheoremManifestTests(unittest.TestCase):
         self.assertEqual(pinned, 'leanprover/lean4:v4.36.0')
 
     def test_formal_theorems_are_declared(self):
-        self.assertEqual(self.registry['stage'], 'stage5')
+        self.assertEqual(self.registry['stage'], 'stage6')
         declared_ids = {
             theorem['theorem_id'] for theorem in self.registry['theorems']
         }
         self.assertEqual(declared_ids, set(EXPECTED_CLAIMS))
-        self.assertEqual(self.manifest['stage'], 'stage5')
+        self.assertEqual(self.manifest['stage'], 'stage6')
         self.assertEqual(self.manifest['status'], 'declared')
         self.assertEqual(
             {theorem['theorem_id'] for theorem in self.manifest['theorems']},
@@ -247,6 +250,44 @@ class TheoremManifestTests(unittest.TestCase):
         ):
             self.assertIn(excluded, boundary['excluded_claims'])
 
+    def test_stage_six_core_non_claims_are_explicit(self):
+        by_id = {
+            theorem['theorem_id']: theorem for theorem in self.registry['theorems']
+        }
+        expected = {
+            'solver.core.preconditioning_weighted.v1': (
+                ip.PRECONDITIONING_CORE_CLAIM,
+                'preconditioning_weighted_core',
+                (
+                    'collatz_wielandt_spectral_theorem',
+                    'preconditioner_applicability',
+                    'solution_set_preservation',
+                ),
+            ),
+            'solver.core.krawczyk_iteration.v1': (
+                ip.KRAWCZYK_ITERATION_CORE_CLAIM,
+                'krawczyk_iteration_core',
+                (
+                    'fixed_point_existence',
+                    'global_uniqueness_outside_the_box',
+                    'true_jacobian_enclosure',
+                ),
+            ),
+        }
+        for theorem_id, (claim, theorem_name, non_claims) in expected.items():
+            with self.subTest(theorem_id=theorem_id):
+                theorem = by_id[theorem_id]
+                self.assertEqual(theorem['bound_claim'], claim)
+                self.assertEqual(theorem['proof_file'], 'kernel/SolverContractCore.lean')
+                self.assertEqual(theorem['external_hypotheses'], [])
+                self.assertEqual(
+                    theorem['trusted_axioms'],
+                    ['Classical.choice', 'propext', 'quot.sound'],
+                )
+                self.assertIn(theorem_name, theorem['formal_statement'])
+                for excluded in non_claims + ('verified_compiled_kernel',):
+                    self.assertIn(excluded, theorem['excluded_claims'])
+
     def test_bound_claims_are_registered_in_python_trusted_base(self):
         registered = set(ip.trusted_base_checkers())
         for theorem in self.registry['theorems']:
@@ -299,7 +340,7 @@ class TheoremManifestTests(unittest.TestCase):
         with temporary:
             target = root / 'theorem_manifest.json'
             target.write_text(
-                self.manifest_text.replace('"stage": "stage5"', '"stage": "tampered"'),
+                self.manifest_text.replace('"stage": "stage6"', '"stage": "tampered"'),
                 encoding='utf-8',
             )
             self.assertFalse(self.generator.check_manifest(root))

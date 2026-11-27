@@ -41,6 +41,14 @@ __all__ = [
     'FORMAL_AE_INNER_THEOREM_CLAIM',
     'FORMAL_AE_MAXIMALITY_THEOREM_CLAIM',
     'SOLVER_THEOREM_CLAIMS',
+    'PRECONDITIONING_CORE_CLAIM',
+    'KRAWCZYK_ITERATION_CORE_CLAIM',
+    'SOLVER_CONTRACT_CORE_CLAIMS',
+    'preconditioning_core_spec_facts',
+    'krawczyk_iteration_core_spec_facts',
+    'solver_core_contract_facts',
+    'check_preconditioning_core_proof',
+    'check_krawczyk_iteration_core_proof',
     'OETTLI_MEMBERSHIP_CLAIM',
     'ORTHANT_CELL_CLAIM',
     'CELL_ENUMERATION_CLAIM',
@@ -147,6 +155,12 @@ SOLVER_THEOREM_CLAIMS = (
     SUBDIVISION_BOUNDS_THEOREM_CLAIM,
     FORMAL_AE_INNER_THEOREM_CLAIM,
     FORMAL_AE_MAXIMALITY_THEOREM_CLAIM,
+)
+PRECONDITIONING_CORE_CLAIM = 'solver.core.preconditioning_weighted.v1'
+KRAWCZYK_ITERATION_CORE_CLAIM = 'solver.core.krawczyk_iteration.v1'
+SOLVER_CONTRACT_CORE_CLAIMS = (
+    PRECONDITIONING_CORE_CLAIM,
+    KRAWCZYK_ITERATION_CORE_CLAIM,
 )
 OETTLI_MEMBERSHIP_CLAIM = 'oettli.membership.v1'
 ORTHANT_CELL_CLAIM = 'oettli.section_9_1_orthant_cell_feasibility.v1'
@@ -1058,6 +1072,226 @@ def check_solver_theorem_contract_proof(
     errors.extend(f'base proof: {item}' for item in base_report.errors)
     claim_holds = base_report.is_valid and base_report.claim_holds
     return CertificateCheck(not errors, tuple(errors), claim_holds)
+
+
+_PRECONDITIONING_CORE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'preconditioning_weighted_core',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'nonnegative_matrix_recomputed',
+        'collatz_vector_bound_recomputed',
+        'weighted_endpoint_bounds_recomputed',
+    ),
+    'excluded_claims': (
+        'collatz_wielandt_spectral_theorem',
+        'preconditioner_applicability',
+        'solution_set_preservation',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'bounded_vector_maps_into_scaled_box',
+}
+
+_KRAWCZYK_ITERATION_CORE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'krawczyk_iteration_core',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'nonnegative_matrix_recomputed',
+        'box_order_recomputed',
+        'image_inclusion_recomputed',
+        'iteration_stability_recomputed',
+    ),
+    'excluded_claims': (
+        'fixed_point_existence',
+        'global_uniqueness_outside_the_box',
+        'true_jacobian_enclosure',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'monotone_enclosure_iteration_refines_itself',
+}
+
+
+def preconditioning_core_spec_facts() -> Dict[str, Any]:
+    """Return the public spec of the machine-checked preconditioning core."""
+    return dict(_PRECONDITIONING_CORE_SPEC)
+
+
+def krawczyk_iteration_core_spec_facts() -> Dict[str, Any]:
+    """Return the public spec of the machine-checked Krawczyk iteration core."""
+    return dict(_KRAWCZYK_ITERATION_CORE_SPEC)
+
+
+def solver_core_contract_facts(claim: str) -> Optional[Dict[str, Any]]:
+    """Return the public spec of a machine-checked solver core contract."""
+    specifications = {
+        PRECONDITIONING_CORE_CLAIM: _PRECONDITIONING_CORE_SPEC,
+        KRAWCZYK_ITERATION_CORE_CLAIM: _KRAWCZYK_ITERATION_CORE_SPEC,
+    }
+    specification = specifications.get(claim)
+    return dict(specification) if specification is not None else None
+
+
+def _parse_rational_matrix(value: Any) -> Optional[List[List[Fraction]]]:
+    if not isinstance(value, list):
+        return None
+    matrix: List[List[Fraction]] = []
+    for row in value:
+        if not isinstance(row, list):
+            return None
+        parsed_row = [_fraction(item) for item in row]
+        if any(item is None for item in parsed_row):
+            return None
+        matrix.append([item for item in parsed_row if item is not None])
+    return matrix
+
+
+def _parse_rational_vector(value: Any) -> Optional[List[Fraction]]:
+    if not isinstance(value, list):
+        return None
+    parsed = [_fraction(item) for item in value]
+    if any(item is None for item in parsed):
+        return None
+    return [item for item in parsed if item is not None]
+
+
+def _check_declared_core_contract_fields(
+    inputs: Dict[str, Any], specification: Dict[str, Any], errors: List[str]
+) -> None:
+    for field, expected in specification.items():
+        declared = inputs.get(field)
+        if isinstance(expected, tuple):
+            if (
+                not isinstance(declared, (list, tuple))
+                or tuple(declared) != expected
+            ):
+                errors.append(f'{field} does not match the solver core contract')
+        elif declared != expected:
+            errors.append(f'{field} does not match the solver core contract')
+
+
+def check_preconditioning_core_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the rational Collatz-bound contraction core."""
+    envelope = check_certificate(
+        certificate, PRECONDITIONING_CORE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _PRECONDITIONING_CORE_SPEC, errors
+    )
+
+    matrix = _parse_rational_matrix(inputs.get('matrix'))
+    vector = _parse_rational_vector(inputs.get('positive_vector'))
+    bounded = _parse_rational_vector(inputs.get('bounded_vector'))
+    radius = _fraction(inputs.get('radius'))
+    if matrix is None or vector is None or bounded is None or radius is None:
+        errors.append('the solver core inputs are not finite rationals')
+        return CertificateCheck(False, tuple(errors), False)
+    size = len(matrix)
+    if (
+        size == 0
+        or len(vector) != size
+        or len(bounded) != size
+        or any(len(row) != size for row in matrix)
+    ):
+        errors.append('the solver core dimensions are inconsistent')
+        return CertificateCheck(False, tuple(errors), False)
+    if radius < 0:
+        errors.append('the Collatz radius is negative')
+    if any(value <= 0 for value in vector):
+        errors.append('the Collatz vector is not positive')
+    if any(value < 0 for row in matrix for value in row):
+        errors.append('the core matrix is not nonnegative')
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+
+    for index in range(size):
+        weighted = sum(
+            matrix[index][column] * vector[column] for column in range(size)
+        )
+        image = sum(
+            matrix[index][column] * bounded[column] for column in range(size)
+        )
+        limit = radius * vector[index]
+        if weighted > limit:
+            errors.append(f'Collatz bound fails at index {index}')
+        if image < -limit or image > limit:
+            errors.append(f'weighted contraction fails at index {index}')
+    if inputs.get('weighted_contraction') is not True:
+        errors.append('weighted contraction flag is not true')
+    return CertificateCheck(not errors, tuple(errors), not errors)
+
+
+def check_krawczyk_iteration_core_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the rational monotone-box iteration core."""
+    envelope = check_certificate(
+        certificate, KRAWCZYK_ITERATION_CORE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _KRAWCZYK_ITERATION_CORE_SPEC, errors
+    )
+
+    matrix = _parse_rational_matrix(inputs.get('matrix'))
+    lower = _parse_rational_vector(inputs.get('box_lower'))
+    upper = _parse_rational_vector(inputs.get('box_upper'))
+    if matrix is None or lower is None or upper is None:
+        errors.append('the solver core inputs are not finite rationals')
+        return CertificateCheck(False, tuple(errors), False)
+    size = len(matrix)
+    if (
+        size == 0
+        or len(lower) != size
+        or len(upper) != size
+        or any(len(row) != size for row in matrix)
+    ):
+        errors.append('the solver core dimensions are inconsistent')
+        return CertificateCheck(False, tuple(errors), False)
+    if any(value < 0 for row in matrix for value in row):
+        errors.append('the core matrix is not nonnegative')
+    if any(lower[index] > upper[index] for index in range(size)):
+        errors.append('the box endpoints are not ordered')
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+
+    image_lower = [
+        sum(matrix[index][column] * lower[column] for column in range(size))
+        for index in range(size)
+    ]
+    image_upper = [
+        sum(matrix[index][column] * upper[column] for column in range(size))
+        for index in range(size)
+    ]
+    second_lower = [
+        sum(matrix[index][column] * image_lower[column] for column in range(size))
+        for index in range(size)
+    ]
+    second_upper = [
+        sum(matrix[index][column] * image_upper[column] for column in range(size))
+        for index in range(size)
+    ]
+    for index in range(size):
+        if lower[index] > image_lower[index] or image_upper[index] > upper[index]:
+            errors.append(f'image inclusion fails at index {index}')
+        if (
+            image_lower[index] > second_lower[index]
+            or second_upper[index] > image_upper[index]
+        ):
+            errors.append(f'iteration stability fails at index {index}')
+    for flag in ('box_ordered', 'image_in_box', 'iteration_stable'):
+        if inputs.get(flag) is not True:
+            errors.append(f'{flag} is not true')
+    return CertificateCheck(not errors, tuple(errors), not errors)
 
 
 def _fraction_point(value: Any) -> Optional[List[Fraction]]:
@@ -4726,6 +4960,8 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     KERNEL_ROUNDING_CONTEXT_CLAIM: check_rounding_context_proof,
     KERNEL_STAGE5_REFERENCE_CLAIM: check_stage5_reference_proof,
     KERNEL_BRIDGE_CLAIM: check_kernel_bridge_proof,
+    PRECONDITIONING_CORE_CLAIM: check_preconditioning_core_proof,
+    KRAWCZYK_ITERATION_CORE_CLAIM: check_krawczyk_iteration_core_proof,
 }
 for _theorem_claim in SOLVER_THEOREM_CLAIMS:
     _TRUSTED_BASE_CHECKERS[_theorem_claim] = check_solver_theorem_contract_proof

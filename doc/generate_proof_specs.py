@@ -96,7 +96,7 @@ def render() -> str:
             'Source: ``proofs/theorem_manifest.json``.',
             '',
             'The entries below record declared machine-checked statements from',
-            'Stage 1 through Stage 5, their bound Python claims',
+            'Stage 1 through Stage 6, their bound Python claims',
             'and the pinned Lean proof-file digests. They do not assert Stage 5',
             'implementation, compiled Cython conformance, full binary64',
             'conformance, compiled floating-point execution, verified libm',
@@ -120,6 +120,26 @@ def render() -> str:
         )
     lines += _section(
         'Solver theorem contracts', '=', theorem_lines
+    )
+
+    core_lines: List[str] = [
+        'Sources: ``ip.solver_core_contract_facts`` for every claim in',
+        '``ip.SOLVER_CONTRACT_CORE_CLAIMS``.',
+        '',
+        'These are Stage 6 algebraic cores proved in Lean over finite rational',
+        'data. The Python checkers recompute the same rational inequalities;',
+        'they do not prove the analytic Collatz--Wielandt or Krawczyk theorems.',
+        '',
+    ]
+    for claim in ip.SOLVER_CONTRACT_CORE_CLAIMS:
+        specification = _spec_with_claim(
+            claim, ip.solver_core_contract_facts(claim)
+        )
+        core_lines += _section(
+            claim, '-', _json_block(specification)
+        )
+    lines += _section(
+        'Machine-checked solver core contracts', '=', core_lines
     )
 
     form_lines: List[str] = [

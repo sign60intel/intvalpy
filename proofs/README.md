@@ -2,7 +2,7 @@
 
 This directory hosts the Level 3 formalization for `intvalpy`.
 
-Current stage: **Stage 5 reference kernel slice, declared**. The machine-checked
+Current stage: **Stage 6 solver-core slice, declared**. The machine-checked
 finite rational slice covers Stage 2 exact operations, the Stage 3 bounded
 directed rounding model and explicit rounding context, plus square-root bounds
 proved from Mathlib and a transfer theorem that encloses any explicitly bounded
@@ -11,8 +11,13 @@ are proved from Mathlib; series remainders and dyadic `log` reduction equality
 remain theorem preconditions rather than trusted external axioms. Stage 5 adds
 a core-only integer mirror (`kernel/Stage5Mirror.lean`) with proved refinement
 to `roundDown`/`roundUp` in `kernel/Stage5Reference.lean`, two exported `Int64`
-entry points, and an optional Python reference binding. The formal link to the
-Python checker is the manifest `bound_claim` mapping, tested against
+entry points, and an optional Python reference binding. Stage 6 adds algebraic
+solver cores (`kernel/SolverContractCore.lean`): a nonnegative-matrix weighted
+contraction core and an inclusion-isotone box iteration core, both proved over
+finite rational data and rechecked by dedicated Python checkers. The Collatz--
+Wielandt theorem, Krawczyk fixed-point existence/uniqueness, true Jacobian
+enclosures and compiled execution remain outside these claims. The formal link
+to the Python checker is the manifest `bound_claim` mapping, tested against
 `ip.trusted_base_checkers()`. The manifest status remains `declared`; it does
 not claim machine-checked series remainders, verified libm, full binary64
 conformance, compiled fenv behavior, compiled IEEE-754 evaluation, Cython

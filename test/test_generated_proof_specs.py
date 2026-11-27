@@ -117,13 +117,25 @@ class GeneratedProofSpecs(unittest.TestCase):
         )
         self.assertIn('Formal theorem manifest', self.document)
         self.assertIn('"status": "declared"', self.document)
-        self.assertIn('Stage 1 through Stage 5', self.document)
+        self.assertIn('Stage 1 through Stage 6', self.document)
         self.assertNotIn('machine-checked Stage 1 statements', self.document)
         for theorem in manifest['theorems']:
             with self.subTest(theorem_id=theorem['theorem_id']):
                 self.assertIn('"' + theorem['theorem_id'] + '"', self.document)
                 self.assertIn('"' + theorem['bound_claim'] + '"', self.document)
                 self.assertIn('"' + theorem['proof_sha256'] + '"', self.document)
+
+    def test_stage_six_solver_core_contracts_are_documented(self):
+        self.assertIn('Machine-checked solver core contracts', self.document)
+        for claim in ip.SOLVER_CONTRACT_CORE_CLAIMS:
+            with self.subTest(claim=claim):
+                specification = ip.solver_core_contract_facts(claim)
+                self.assertIn(claim, self.document)
+                self.assertIn(specification['theorem_name'], self.document)
+                self.assertIn(
+                    '"conclusion": "' + specification['conclusion'] + '"',
+                    self.document,
+                )
 
     def test_pipeline_and_trusted_base_boundary_are_documented(self):
         pipeline = ip.end_to_end_pipeline_spec_facts()

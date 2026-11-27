@@ -40,6 +40,9 @@ from .proof_carrying import SUBDIVISION_BOUNDS_THEOREM_CLAIM, SUBDIVISION_THEORE
 from .proof_carrying import FORMAL_AE_INNER_THEOREM_CLAIM
 from .proof_carrying import FORMAL_AE_MAXIMALITY_THEOREM_CLAIM
 from .proof_carrying import SOLVER_THEOREM_CLAIMS
+from .proof_carrying import PRECONDITIONING_CORE_CLAIM
+from .proof_carrying import KRAWCZYK_ITERATION_CORE_CLAIM
+from .proof_carrying import SOLVER_CONTRACT_CORE_CLAIMS
 from .proof_carrying import ORTHANT_CELL_CLAIM, ROHN_CELL_CLAIM
 from .proof_carrying import CELL_ENUMERATION_CLAIM, JANSSON_GUARANTEE_CLAIM
 from .proof_carrying import SUBDIVISION_BOUNDS_CLAIM, SUBDIVISION_GUARANTEE_CLAIM
@@ -59,6 +62,11 @@ from .proof_carrying import check_certificate, check_preconditioning_proof
 from .proof_carrying import check_existence_proof, check_oettli_proof
 from .proof_carrying import solver_theorem_contract_facts
 from .proof_carrying import check_solver_theorem_contract_proof
+from .proof_carrying import preconditioning_core_spec_facts
+from .proof_carrying import krawczyk_iteration_core_spec_facts
+from .proof_carrying import solver_core_contract_facts
+from .proof_carrying import check_preconditioning_core_proof
+from .proof_carrying import check_krawczyk_iteration_core_proof
 from .proof_carrying import check_rohn_cell_proof, check_jansson_guarantee_proof
 from .proof_carrying import check_subdivision_proof
 from .proof_carrying import formal_ae_proof_facts, check_formal_ae_proof

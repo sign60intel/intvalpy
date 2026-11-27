@@ -19,6 +19,7 @@ roots = [
   "kernel.ElementaryTransfer",
   "kernel.Stage5Mirror",
   "kernel.Stage5Reference",
+  "kernel.SolverContractCore",
 ]
 
 [[require]]

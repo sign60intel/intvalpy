@@ -1,6 +1,6 @@
 {
   "manifest_version": "1.0.0",
-  "stage": "stage5",
+  "stage": "stage6",
   "theorems": [
     {
       "theorem_id": "kernel.kr_multiplication_formula.v1",
@@ -272,6 +272,50 @@
         "out_of_range_overflow_enclosure",
         "stage5_extracted_kernel_implementation",
         "extracted_c_binary_conformance"
+      ]
+    },
+    {
+      "theorem_id": "solver.core.preconditioning_weighted.v1",
+      "bound_claim": "solver.core.preconditioning_weighted.v1",
+      "formal_statement": "preconditioning_weighted_core: for a nonnegative rational matrix C indexed by Fin n, a positive vector v and a nonnegative radius r, if every weighted row sum of v is at most r * v i, then every vector x with -v i <= x i <= v i satisfies -(r * v i) <= sum j, C i j * x j <= r * v i. This is an algebraic contraction core only; no Collatz-Wielandt spectral theorem, preconditioner applicability, solution-set preservation or compiled execution is claimed.",
+      "proof_file": "kernel/SolverContractCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "collatz_wielandt_spectral_theorem",
+        "preconditioner_applicability",
+        "solution_set_preservation",
+        "compiled_kernel_verification"
+      ]
+    },
+    {
+      "theorem_id": "solver.core.krawczyk_iteration.v1",
+      "bound_claim": "solver.core.krawczyk_iteration.v1",
+      "formal_statement": "krawczyk_iteration_core: for a nonnegative rational matrix C indexed by Fin n, the rational box map applyBox is inclusion-isotone; consequently, if applyBox C X is included in X, then applyBox C (applyBox C X) is included in applyBox C X. This is an algebraic enclosure-iteration core only; no fixed-point existence, global uniqueness outside the box, true Jacobian enclosure or compiled execution is claimed.",
+      "proof_file": "kernel/SolverContractCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "fixed_point_existence",
+        "global_uniqueness_outside_the_box",
+        "true_jacobian_enclosure",
+        "compiled_kernel_verification"
       ]
     }
   ]

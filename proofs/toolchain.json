@@ -12,7 +12,9 @@
     "kernel.outward_rounding_arithmetic.v1",
     "kernel.rounding_context_restoration.v1",
     "kernel.outward_rounding_elementary.v1",
-    "kernel.stage5_reference_rounding.v1"
+    "kernel.stage5_reference_rounding.v1",
+    "solver.core.preconditioning_weighted.v1",
+    "solver.core.krawczyk_iteration.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",
