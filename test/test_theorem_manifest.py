@@ -49,6 +49,9 @@ EXPECTED_CLAIMS = {
     'solver.core.orthant_elimination_contradiction.v1': (
         ip.ORTHANT_ELIMINATION_CORE_CLAIM
     ),
+    'solver.core.elimination_trace_contradiction.v1': (
+        ip.ELIMINATION_TRACE_CORE_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -70,6 +73,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/SolverContractCore.lean',
     'kernel/OettliCore.lean',
     'kernel/OrthantEliminationCore.lean',
+    'kernel/EliminationTraceCore.lean',
 }
 
 
@@ -301,6 +305,17 @@ class TheoremManifestTests(unittest.TestCase):
                     'multi_step_elimination_trace_verification',
                     'full_subdivision_hull_guarantee',
                     'jansson_graph_guarantee',
+                ),
+            ),
+            'solver.core.elimination_trace_contradiction.v1': (
+                ip.ELIMINATION_TRACE_CORE_CLAIM,
+                'elimination_trace_contradiction_excludes_point',
+                'kernel/EliminationTraceCore.lean',
+                (
+                    'complete_orthant_enumeration',
+                    'full_subdivision_hull_guarantee',
+                    'jansson_graph_guarantee',
+                    'lp_solver_verification',
                 ),
             ),
         }

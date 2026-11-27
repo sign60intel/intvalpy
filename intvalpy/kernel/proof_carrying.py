@@ -45,16 +45,19 @@ __all__ = [
     'KRAWCZYK_ITERATION_CORE_CLAIM',
     'OETTLI_CORE_CLAIM',
     'ORTHANT_ELIMINATION_CORE_CLAIM',
+    'ELIMINATION_TRACE_CORE_CLAIM',
     'SOLVER_CONTRACT_CORE_CLAIMS',
     'preconditioning_core_spec_facts',
     'krawczyk_iteration_core_spec_facts',
     'oettli_core_spec_facts',
     'orthant_elimination_core_spec_facts',
+    'elimination_trace_core_spec_facts',
     'solver_core_contract_facts',
     'check_preconditioning_core_proof',
     'check_krawczyk_iteration_core_proof',
     'check_oettli_core_proof',
     'check_orthant_elimination_core_proof',
+    'check_elimination_trace_core_proof',
     'OETTLI_MEMBERSHIP_CLAIM',
     'ORTHANT_CELL_CLAIM',
     'CELL_ENUMERATION_CLAIM',
@@ -168,11 +171,15 @@ OETTLI_CORE_CLAIM = 'solver.core.oettli_united_residual.v1'
 ORTHANT_ELIMINATION_CORE_CLAIM = (
     'solver.core.orthant_elimination_contradiction.v1'
 )
+ELIMINATION_TRACE_CORE_CLAIM = (
+    'solver.core.elimination_trace_contradiction.v1'
+)
 SOLVER_CONTRACT_CORE_CLAIMS = (
     PRECONDITIONING_CORE_CLAIM,
     KRAWCZYK_ITERATION_CORE_CLAIM,
     OETTLI_CORE_CLAIM,
     ORTHANT_ELIMINATION_CORE_CLAIM,
+    ELIMINATION_TRACE_CORE_CLAIM,
 )
 OETTLI_MEMBERSHIP_CLAIM = 'oettli.membership.v1'
 ORTHANT_CELL_CLAIM = 'oettli.section_9_1_orthant_cell_feasibility.v1'
@@ -1161,6 +1168,25 @@ _ORTHANT_ELIMINATION_CORE_SPEC: Dict[str, Any] = {
     'conclusion': 'one_step_contradiction_excludes_common_solution',
 }
 
+_ELIMINATION_TRACE_CORE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'elimination_trace_contradiction_excludes_point',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'rational_initial_constraints_recomputed',
+        'elimination_operations_recomputed',
+        'final_contradiction_row_recomputed',
+        'trace_contradiction_flag_recomputed',
+    ),
+    'excluded_claims': (
+        'complete_orthant_enumeration',
+        'full_subdivision_hull_guarantee',
+        'jansson_graph_guarantee',
+        'lp_solver_verification',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'trace_contradiction_excludes_initial_satisfying_point',
+}
+
 
 def preconditioning_core_spec_facts() -> Dict[str, Any]:
     """Return the public spec of the machine-checked preconditioning core."""
@@ -1182,6 +1208,11 @@ def orthant_elimination_core_spec_facts() -> Dict[str, Any]:
     return dict(_ORTHANT_ELIMINATION_CORE_SPEC)
 
 
+def elimination_trace_core_spec_facts() -> Dict[str, Any]:
+    """Return the public spec of the multi-step elimination trace core."""
+    return dict(_ELIMINATION_TRACE_CORE_SPEC)
+
+
 def solver_core_contract_facts(claim: str) -> Optional[Dict[str, Any]]:
     """Return the public spec of a machine-checked solver core contract."""
     specifications = {
@@ -1189,6 +1220,7 @@ def solver_core_contract_facts(claim: str) -> Optional[Dict[str, Any]]:
         KRAWCZYK_ITERATION_CORE_CLAIM: _KRAWCZYK_ITERATION_CORE_SPEC,
         OETTLI_CORE_CLAIM: _OETTLI_CORE_SPEC,
         ORTHANT_ELIMINATION_CORE_CLAIM: _ORTHANT_ELIMINATION_CORE_SPEC,
+        ELIMINATION_TRACE_CORE_CLAIM: _ELIMINATION_TRACE_CORE_SPEC,
     }
     specification = specifications.get(claim)
     return dict(specification) if specification is not None else None
@@ -1486,6 +1518,74 @@ def check_orthant_elimination_core_proof(
         errors.append('derived bound is not negative')
     if inputs.get('contradiction_reached') is not True:
         errors.append('contradiction flag is not true')
+    return CertificateCheck(not errors, tuple(errors), not errors)
+
+
+def _parse_linear_constraints(
+    value: Any,
+) -> Optional[List[Tuple[List[Fraction], Fraction]]]:
+    if not isinstance(value, list) or not value:
+        return None
+    constraints: List[Tuple[List[Fraction], Fraction]] = []
+    for item in value:
+        if not isinstance(item, dict):
+            return None
+        coefficients = _parse_rational_vector(item.get('coefficients'))
+        bound = _fraction(item.get('bound'))
+        if coefficients is None or bound is None:
+            return None
+        constraints.append((coefficients, bound))
+    dimension = len(constraints[0][0])
+    if dimension == 0 or any(
+        len(coefficients) != dimension for coefficients, _ in constraints
+    ):
+        return None
+    return constraints
+
+
+def check_elimination_trace_core_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute a multi-step Fourier--Motzkin contradiction certificate."""
+    envelope = check_certificate(
+        certificate, ELIMINATION_TRACE_CORE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _ELIMINATION_TRACE_CORE_SPEC, errors
+    )
+
+    initial = _parse_linear_constraints(inputs.get('initial_constraints'))
+    if initial is None:
+        errors.append('initial constraints must be nonempty rational rows')
+        return CertificateCheck(False, tuple(errors), False)
+    dimension = len(initial[0][0])
+    trace = inputs.get('elimination_trace')
+    if not isinstance(trace, (list, tuple)):
+        errors.append('elimination trace must be a sequence')
+        return CertificateCheck(False, tuple(errors), False)
+    try:
+        remaining = _replay_elimination_trace(initial, trace, dimension)
+    except (TypeError, ValueError) as error:
+        errors.append(str(error))
+        return CertificateCheck(False, tuple(errors), False)
+
+    contradiction_index = inputs.get('contradiction_index')
+    if (
+        not isinstance(contradiction_index, int)
+        or isinstance(contradiction_index, bool)
+        or not 0 <= contradiction_index < len(remaining)
+    ):
+        errors.append('contradiction index is out of range')
+        return CertificateCheck(False, tuple(errors), False)
+    if not _is_contradiction(remaining[contradiction_index]):
+        errors.append('selected trace row is not a zero-row contradiction')
+    if inputs.get('trace_contradiction_reached') is not True:
+        errors.append('trace contradiction flag is not true')
     return CertificateCheck(not errors, tuple(errors), not errors)
 
 
@@ -5159,6 +5259,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     KRAWCZYK_ITERATION_CORE_CLAIM: check_krawczyk_iteration_core_proof,
     OETTLI_CORE_CLAIM: check_oettli_core_proof,
     ORTHANT_ELIMINATION_CORE_CLAIM: check_orthant_elimination_core_proof,
+    ELIMINATION_TRACE_CORE_CLAIM: check_elimination_trace_core_proof,
 }
 for _theorem_claim in SOLVER_THEOREM_CLAIMS:
     _TRUSTED_BASE_CHECKERS[_theorem_claim] = check_solver_theorem_contract_proof

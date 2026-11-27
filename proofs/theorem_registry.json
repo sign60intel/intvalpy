@@ -363,6 +363,29 @@
         "jansson_graph_guarantee",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "solver.core.elimination_trace_contradiction.v1",
+      "bound_claim": "solver.core.elimination_trace_contradiction.v1",
+      "formal_statement": "elimination_trace_contradiction_excludes_point: every valid carry or combine operation in a multi-step rational Fourier--Motzkin trace preserves satisfaction of the current constraints; therefore a final zero row with a negative bound excludes any point satisfying the initial constraints. This composes elimination_step_preserves_satisfaction and zero_row_negative_bound_is_unsatisfiable over an arbitrary finite trace. Complete orthant enumeration, subdivision hull guarantees, LP correctness and compiled execution are not claimed.",
+      "proof_file": "kernel/EliminationTraceCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "complete_orthant_enumeration",
+        "full_subdivision_hull_guarantee",
+        "jansson_graph_guarantee",
+        "lp_solver_verification",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

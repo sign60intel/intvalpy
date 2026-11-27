@@ -99,6 +99,29 @@ def orthant_elimination_payload():
     }
 
 
+def elimination_trace_payload():
+    """Return a two-step trace whose final row is a zero-row contradiction."""
+    return {
+        'initial_constraints': [
+            {'coefficients': ['1', '0'], 'bound': '-1'},
+            {'coefficients': ['-1', '1'], 'bound': '0'},
+            {'coefficients': ['0', '-1'], 'bound': '-1'},
+        ],
+        'elimination_trace': [
+            {
+                'variable': 0,
+                'operations': [{'upper': 0, 'lower': 1}, {'carry': 2}],
+            },
+            {
+                'variable': 1,
+                'operations': [{'upper': 0, 'lower': 1}],
+            },
+        ],
+        'contradiction_index': 0,
+        'trace_contradiction_reached': True,
+    }
+
+
 class SolverCoreContractExports(unittest.TestCase):
     def test_public_symbols_are_exported(self):
         exported = (
@@ -106,16 +129,19 @@ class SolverCoreContractExports(unittest.TestCase):
             ip.KRAWCZYK_ITERATION_CORE_CLAIM,
             ip.OETTLI_CORE_CLAIM,
             ip.ORTHANT_ELIMINATION_CORE_CLAIM,
+            ip.ELIMINATION_TRACE_CORE_CLAIM,
             ip.SOLVER_CONTRACT_CORE_CLAIMS,
             ip.preconditioning_core_spec_facts,
             ip.krawczyk_iteration_core_spec_facts,
             ip.oettli_core_spec_facts,
             ip.orthant_elimination_core_spec_facts,
+            ip.elimination_trace_core_spec_facts,
             ip.solver_core_contract_facts,
             ip.check_preconditioning_core_proof,
             ip.check_krawczyk_iteration_core_proof,
             ip.check_oettli_core_proof,
             ip.check_orthant_elimination_core_proof,
+            ip.check_elimination_trace_core_proof,
         )
         self.assertTrue(all(item is not None for item in exported))
 
@@ -127,6 +153,7 @@ class SolverCoreContractExports(unittest.TestCase):
                 ip.KRAWCZYK_ITERATION_CORE_CLAIM,
                 ip.OETTLI_CORE_CLAIM,
                 ip.ORTHANT_ELIMINATION_CORE_CLAIM,
+                ip.ELIMINATION_TRACE_CORE_CLAIM,
             ),
         )
         for claim in ip.SOLVER_CONTRACT_CORE_CLAIMS:
@@ -429,6 +456,115 @@ class OrthantEliminationCoreContracts(unittest.TestCase):
 
     def test_complete_enumeration_is_not_claimed(self):
         facts = ip.solver_core_contract_facts(ip.ORTHANT_ELIMINATION_CORE_CLAIM)
+        self.assertIn('complete_orthant_enumeration', facts['excluded_claims'])
+        self.assertNotIn('complete_orthant_enumeration', facts['checked_facts'])
+
+
+class EliminationTraceCoreContracts(unittest.TestCase):
+    def setUp(self):
+        self.certificate = solver_core_certificate(
+            ip.ELIMINATION_TRACE_CORE_CLAIM, elimination_trace_payload()
+        )
+
+    def test_valid_two_step_contradiction_is_accepted(self):
+        report = ip.check_certificate_by_trusted_base(self.certificate)
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertEqual(report.errors, ())
+
+    def test_carry_with_nonzero_pivot_coefficient_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate,
+            lambda inputs: inputs['elimination_trace'][0]['operations'][1].update(
+                carry=0
+            ),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('carried constraint does not eliminate', ' '.join(report.errors))
+
+    def test_wrong_combine_sign_order_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate,
+            lambda inputs: inputs['elimination_trace'][1]['operations'][0].update(
+                upper=1, lower=0
+            ),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('wrong signs', ' '.join(report.errors))
+
+    def test_out_of_range_step_index_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate,
+            lambda inputs: inputs['elimination_trace'][0]['operations'][0].update(
+                lower=9
+            ),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('constraint index is invalid', ' '.join(report.errors))
+
+    def test_out_of_range_contradiction_index_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate, lambda inputs: inputs.update(contradiction_index=5)
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('contradiction index is out of range', ' '.join(report.errors))
+
+    def test_selected_non_contradiction_row_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate,
+            lambda inputs: inputs.update(elimination_trace=[]),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('not a zero-row contradiction', ' '.join(report.errors))
+
+    def test_false_trace_contradiction_flag_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate,
+            lambda inputs: inputs.update(trace_contradiction_reached=False),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('trace contradiction flag is not true', ' '.join(report.errors))
+
+    def test_malformed_initial_constraints_are_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate, lambda inputs: inputs.update(initial_constraints=[])
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('initial constraints must be nonempty', ' '.join(report.errors))
+
+    def test_tampered_contract_field_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate,
+            lambda inputs: inputs.update(
+                conclusion='complete_orthant_enumeration'
+            ),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.is_valid)
+        self.assertIn('solver core contract', ' '.join(report.errors))
+
+    def test_changed_inputs_without_hash_update_are_rejected(self):
+        certificate = replace(
+            self.certificate,
+            proof={
+                'inputs': dict(
+                    self.certificate.proof['inputs'], contradiction_index=5
+                )
+            },
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.is_valid)
+        self.assertIn('inputs hash', ' '.join(report.errors))
+
+    def test_complete_enumeration_is_not_claimed(self):
+        facts = ip.solver_core_contract_facts(ip.ELIMINATION_TRACE_CORE_CLAIM)
         self.assertIn('complete_orthant_enumeration', facts['excluded_claims'])
         self.assertNotIn('complete_orthant_enumeration', facts['checked_facts'])
 

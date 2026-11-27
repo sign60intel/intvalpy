@@ -70,6 +70,7 @@ Registered claims:
      "oracle.regression_baseline_audit.v1",
      "pipeline.expression_solver_contract.v1",
      "preconditioning.section_7_5_applicability.v1",
+     "solver.core.elimination_trace_contradiction.v1",
      "solver.core.krawczyk_iteration.v1",
      "solver.core.oettli_united_residual.v1",
      "solver.core.orthant_elimination_contradiction.v1",
@@ -107,6 +108,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/Basic.lean": "04f6b0a4a96bbd605e380d9dc5f83962bcac9916459bae4e852cda53f60b07ea",
        "kernel/DualityLaws.lean": "ebbb6e84d811c66e9521bc4762b49d43ed4d70d86d71d3fc6cf62cbd6ae98c87",
        "kernel/ElementaryTransfer.lean": "9959df3bc45c71fd3e6096960b0fad223859c4071188ab1037e1932d374b8935",
+       "kernel/EliminationTraceCore.lean": "c44f320b22c12e5dfa8a70fd510e8e34266a456eb53685a99d1688c61a329bf2",
        "kernel/IdentityLaws.lean": "e339383f34d74f824e7623b24bb47258a4fdaa804cd9b2dbe98e165426882abb",
        "kernel/InclusionMonotonicity.lean": "4d1cd7d70f909722b22783e53ce9526f6a4225f1981c05ff23deaf421c5340cd",
        "kernel/KRMultiplication.lean": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
@@ -428,6 +430,31 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "solver.core.elimination_trace_contradiction.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "complete_orthant_enumeration",
+           "full_subdivision_hull_guarantee",
+           "jansson_graph_guarantee",
+           "lp_solver_verification",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "elimination_trace_contradiction_excludes_point: every valid carry or combine operation in a multi-step rational Fourier--Motzkin trace preserves satisfaction of the current constraints; therefore a final zero row with a negative bound excludes any point satisfying the initial constraints. This composes elimination_step_preserves_satisfaction and zero_row_negative_bound_is_unsatisfiable over an arbitrary finite trace. Complete orthant enumeration, subdivision hull guarantees, LP correctness and compiled execution are not claimed.",
+         "proof_file": "kernel/EliminationTraceCore.lean",
+         "proof_sha256": "c44f320b22c12e5dfa8a70fd510e8e34266a456eb53685a99d1688c61a329bf2",
+         "statement_sha256": "b48b279bb45cf240fe349962fa37533a7b3ef48a276ca2a3ff2114525e075b1b",
+         "theorem_id": "solver.core.elimination_trace_contradiction.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "solver.core.krawczyk_iteration.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -530,11 +557,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "3ffdbe01795d5d7dcb20936276a20978877ec0ccd9ffecb3273f11462ed352ff",
+           "lakefile.toml": "4826d7745242b6412af91eb4583c82335206a2156204a9fbf38bd664613993df",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "907be4cb5fefce4b08b6ec3f482321a400af5c046e23004b341deca8d261af18"
+           "toolchain.json": "5ea320c99e820f85ab8b57f65fba238a26ce645d57d0900be7f99e0e67b6a471"
          },
-         "sha256": "5b222b34e12ec35916c9dc04e6f76d536a8df49c83e5c0517edc90294ac83b6b"
+         "sha256": "75d8a19a3a12a6fc65e69cdb672b3785f419487dc54dedf537b58b85d61770d1"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -892,6 +919,32 @@ solver.core.orthant_elimination_contradiction.v1
      ],
      "external_hypotheses": [],
      "theorem_name": "fourier_motzkin_one_step_contradiction_excludes_point"
+   }
+
+
+solver.core.elimination_trace_contradiction.v1
+----------------------------------------------
+
+::
+
+   {
+     "checked_facts": [
+       "rational_initial_constraints_recomputed",
+       "elimination_operations_recomputed",
+       "final_contradiction_row_recomputed",
+       "trace_contradiction_flag_recomputed"
+     ],
+     "claim": "solver.core.elimination_trace_contradiction.v1",
+     "conclusion": "trace_contradiction_excludes_initial_satisfying_point",
+     "excluded_claims": [
+       "complete_orthant_enumeration",
+       "full_subdivision_hull_guarantee",
+       "jansson_graph_guarantee",
+       "lp_solver_verification",
+       "compiled_kernel_verification"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "elimination_trace_contradiction_excludes_point"
    }
 
 

@@ -22,6 +22,7 @@ roots = [
   "kernel.SolverContractCore",
   "kernel.OettliCore",
   "kernel.OrthantEliminationCore",
+  "kernel.EliminationTraceCore",
 ]
 
 [[require]]

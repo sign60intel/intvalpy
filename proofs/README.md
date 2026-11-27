@@ -15,14 +15,16 @@ entry points, and an optional Python reference binding. Stage 6 adds algebraic
 solver cores: `kernel/SolverContractCore.lean` proves a nonnegative-matrix
 weighted contraction core and an inclusion-isotone box iteration core, while
 `kernel/OettliCore.lean` proves that any in-radius perturbed system forces the
-united Oettli residual inequality, while `kernel/OrthantEliminationCore.lean`
-proves that one sign-correct Fourier--Motzkin step ending in a zero-row
-contradiction excludes a common point of two rational linear inequalities. All
-are proved over finite rational data and rechecked by dedicated Python checkers.
-The Collatz--Wielandt theorem, Krawczyk fixed-point existence/uniqueness, full
-Oettli equivalence, perturbed-system witness construction, complete orthant
-enumeration, multi-step traces, subdivision hull guarantees, true Jacobian
-enclosures and compiled execution remain outside these claims. The formal link
+united Oettli residual inequality. `kernel/OrthantEliminationCore.lean` proves
+that one sign-correct Fourier--Motzkin step ending in a zero-row contradiction
+excludes a common point of two rational linear inequalities, and
+`kernel/EliminationTraceCore.lean` composes that step over arbitrary finite
+traces. All are proved over finite rational data and rechecked by dedicated
+Python checkers. The Collatz--Wielandt theorem, Krawczyk fixed-point
+existence/uniqueness, full Oettli equivalence, perturbed-system witness
+construction, complete orthant enumeration, subdivision hull guarantees,
+LP correctness, true Jacobian enclosures and compiled execution remain outside
+these claims. The formal link
 to the Python checker is the manifest `bound_claim` mapping, tested against
 `ip.trusted_base_checkers()`. The manifest status remains `declared`; it does
 not claim machine-checked series remainders, verified libm, full binary64
