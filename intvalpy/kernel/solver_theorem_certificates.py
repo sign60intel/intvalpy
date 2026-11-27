@@ -13,6 +13,9 @@ from typing import Optional, Tuple
 from .proof_carrying import CERTIFICATE_CHECKER_VERSION
 from .proof_carrying import PRECONDITIONING_THEOREM_CLAIM
 from .proof_carrying import EXISTENCE_THEOREM_CLAIM
+from .proof_carrying import OETTLI_THEOREM_CLAIM
+from .proof_carrying import ROHN_THEOREM_CLAIM
+from .proof_carrying import JANSSON_THEOREM_CLAIM
 from .proof_carrying import Certificate, CertificateCheck, canonical_digest
 from .proof_carrying import check_solver_theorem_contract_proof
 from .proof_carrying import solver_theorem_contract_facts
@@ -22,6 +25,9 @@ __all__ = [
     'SolverTheoremContractCertificate',
     'preconditioning_theorem_certificate',
     'krawczyk_uniqueness_theorem_certificate',
+    'oettli_membership_theorem_certificate',
+    'rohn_cell_feasibility_theorem_certificate',
+    'jansson_guarantee_theorem_certificate',
 ]
 
 
@@ -121,4 +127,31 @@ def krawczyk_uniqueness_theorem_certificate(
     """Wrap a Krawczyk proof in its existence and uniqueness theorem contract."""
     return _build_solver_theorem_contract_certificate(
         base_certificate, EXISTENCE_THEOREM_CLAIM
+    )
+
+
+def oettli_membership_theorem_certificate(
+    base_certificate: object,
+) -> SolverTheoremContractCertificate:
+    """Wrap an Oettli proof in its characterization theorem contract."""
+    return _build_solver_theorem_contract_certificate(
+        base_certificate, OETTLI_THEOREM_CLAIM
+    )
+
+
+def rohn_cell_feasibility_theorem_certificate(
+    base_certificate: object,
+) -> SolverTheoremContractCertificate:
+    """Wrap a Rohn cell proof in its feasibility theorem contract."""
+    return _build_solver_theorem_contract_certificate(
+        base_certificate, ROHN_THEOREM_CLAIM
+    )
+
+
+def jansson_guarantee_theorem_certificate(
+    base_certificate: object,
+) -> SolverTheoremContractCertificate:
+    """Wrap a Jansson proof in its stop-guarantee theorem contract."""
+    return _build_solver_theorem_contract_certificate(
+        base_certificate, JANSSON_THEOREM_CLAIM
     )

@@ -27,6 +27,9 @@ __all__ = [
     'EXISTENCE_UNIQUENESS_CLAIM',
     'PRECONDITIONING_THEOREM_CLAIM',
     'EXISTENCE_THEOREM_CLAIM',
+    'OETTLI_THEOREM_CLAIM',
+    'ROHN_THEOREM_CLAIM',
+    'JANSSON_THEOREM_CLAIM',
     'SOLVER_THEOREM_CLAIMS',
     'OETTLI_MEMBERSHIP_CLAIM',
     'ROHN_CELL_CLAIM',
@@ -78,9 +81,15 @@ PRECONDITIONING_CLAIM = 'preconditioning.solution_set_inclusion.v1'
 EXISTENCE_UNIQUENESS_CLAIM = 'existence.krawczyk_uniqueness.v1'
 PRECONDITIONING_THEOREM_CLAIM = 'solver.theorem.preconditioning_collatz.v1'
 EXISTENCE_THEOREM_CLAIM = 'solver.theorem.krawczyk_uniqueness.v1'
+OETTLI_THEOREM_CLAIM = 'solver.theorem.oettli_membership.v1'
+ROHN_THEOREM_CLAIM = 'solver.theorem.rohn_cell_feasibility.v1'
+JANSSON_THEOREM_CLAIM = 'solver.theorem.jansson_guarantee.v1'
 SOLVER_THEOREM_CLAIMS = (
     PRECONDITIONING_THEOREM_CLAIM,
     EXISTENCE_THEOREM_CLAIM,
+    OETTLI_THEOREM_CLAIM,
+    ROHN_THEOREM_CLAIM,
+    JANSSON_THEOREM_CLAIM,
 )
 OETTLI_MEMBERSHIP_CLAIM = 'oettli.membership.v1'
 ROHN_CELL_CLAIM = 'rohn.cell_feasibility.v1'
@@ -811,50 +820,6 @@ def check_existence_proof(
     return CertificateCheck(not errors, tuple(errors), claim_holds)
 
 
-_SOLVER_THEOREM_SPECS = {
-    PRECONDITIONING_THEOREM_CLAIM: {
-        'theorem_name': 'preconditioning_collatz_applicability',
-        'base_claim': PRECONDITIONING_CLAIM,
-        'base_checker': check_preconditioning_proof,
-        'external_hypotheses': (
-            'collatz_witness_implies_upper_spectral_bound',
-            'spectral_bound_below_one_implies_preconditioner_applicability',
-        ),
-        'checked_facts': (
-            'condition_matrix_recomputed',
-            'collatz_inequality_recomputed',
-            'applicability_flag_recomputed',
-        ),
-        'excluded_claims': (
-            'solution_set_preservation',
-            'optimal_preconditioner',
-            'compiled_kernel_verification',
-        ),
-        'conclusion': 'preconditioner_applicable_by_collatz_witness',
-    },
-    EXISTENCE_THEOREM_CLAIM: {
-        'theorem_name': 'krawczyk_existence_uniqueness',
-        'base_claim': EXISTENCE_UNIQUENESS_CLAIM,
-        'base_checker': check_existence_proof,
-        'external_hypotheses': (
-            'supplied_jacobian_box_encloses_the_true_jacobian',
-            'krawczyk_fixed_point_theorem',
-        ),
-        'checked_facts': (
-            'krawczyk_image_enclosure_recomputed',
-            'preconditioner_nonsingularity_recomputed',
-            'strict_inclusion_flags_recomputed',
-        ),
-        'excluded_claims': (
-            'global_uniqueness_outside_the_supplied_box',
-            'residual_function_algorithm_verification',
-            'compiled_kernel_verification',
-        ),
-        'conclusion': 'unique_zero_in_the_supplied_box',
-    },
-}
-
-
 def solver_theorem_contract_facts(claim: str) -> Optional[Dict[str, Any]]:
     """Return the fixed theorem contract for a solver theorem claim."""
     specification = _SOLVER_THEOREM_SPECS.get(claim)
@@ -1472,6 +1437,110 @@ def check_jansson_guarantee_proof(
     if not claim_holds and not errors:
         errors.append('Jansson flags do not match the checked witnesses')
     return CertificateCheck(not errors, tuple(errors), claim_holds)
+
+
+_SOLVER_THEOREM_SPECS = {
+    PRECONDITIONING_THEOREM_CLAIM: {
+        'theorem_name': 'preconditioning_collatz_applicability',
+        'base_claim': PRECONDITIONING_CLAIM,
+        'base_checker': check_preconditioning_proof,
+        'external_hypotheses': (
+            'collatz_witness_implies_upper_spectral_bound',
+            'spectral_bound_below_one_implies_preconditioner_applicability',
+        ),
+        'checked_facts': (
+            'condition_matrix_recomputed',
+            'collatz_inequality_recomputed',
+            'applicability_flag_recomputed',
+        ),
+        'excluded_claims': (
+            'solution_set_preservation',
+            'optimal_preconditioner',
+            'compiled_kernel_verification',
+        ),
+        'conclusion': 'preconditioner_applicable_by_collatz_witness',
+    },
+    EXISTENCE_THEOREM_CLAIM: {
+        'theorem_name': 'krawczyk_existence_uniqueness',
+        'base_claim': EXISTENCE_UNIQUENESS_CLAIM,
+        'base_checker': check_existence_proof,
+        'external_hypotheses': (
+            'supplied_jacobian_box_encloses_the_true_jacobian',
+            'krawczyk_fixed_point_theorem',
+        ),
+        'checked_facts': (
+            'krawczyk_image_enclosure_recomputed',
+            'preconditioner_nonsingularity_recomputed',
+            'strict_inclusion_flags_recomputed',
+        ),
+        'excluded_claims': (
+            'global_uniqueness_outside_the_supplied_box',
+            'residual_function_algorithm_verification',
+            'compiled_kernel_verification',
+        ),
+        'conclusion': 'unique_zero_in_the_supplied_box',
+    },
+    OETTLI_THEOREM_CLAIM: {
+        'theorem_name': 'oettli_characterization_membership',
+        'base_claim': OETTLI_MEMBERSHIP_CLAIM,
+        'base_checker': check_oettli_proof,
+        'external_hypotheses': (
+            'oettli_characterization_matches_the_declared_solution_set',
+            'serialized_system_data_represents_the_supplied_interval_system',
+        ),
+        'checked_facts': (
+            'left_and_right_sides_recomputed',
+            'tolerance_condition_recomputed',
+            'membership_flag_recomputed',
+        ),
+        'excluded_claims': (
+            'complete_solution_set_enumeration',
+            'lp_solver_verification',
+            'compiled_kernel_verification',
+        ),
+        'conclusion': 'point_belongs_to_the_declared_solution_set',
+    },
+    ROHN_THEOREM_CLAIM: {
+        'theorem_name': 'rohn_orthant_cell_decision',
+        'base_claim': ROHN_CELL_CLAIM,
+        'base_checker': check_rohn_cell_proof,
+        'external_hypotheses': (
+            'orthant_constraints_characterize_the_solution_set_cell',
+            'fourier_motzkin_elimination_is_sound',
+        ),
+        'checked_facts': (
+            'point_constraint_violations_recomputed',
+            'elimination_trace_replayed',
+            'cell_decision_flags_recomputed',
+        ),
+        'excluded_claims': (
+            'complete_orthant_enumeration',
+            'lp_solver_verification',
+            'compiled_kernel_verification',
+        ),
+        'conclusion': 'cell_feasibility_decided_by_the_witness',
+    },
+    JANSSON_THEOREM_CLAIM: {
+        'theorem_name': 'jansson_stop_guarantee',
+        'base_claim': JANSSON_GUARANTEE_CLAIM,
+        'base_checker': check_jansson_guarantee_proof,
+        'external_hypotheses': (
+            'checked_rohn_cell_witnesses_are_sound',
+            'canonical_sign_pattern_prefix_defines_enumeration_order',
+        ),
+        'checked_facts': (
+            'processed_cell_witnesses_rechecked',
+            'sequential_guarantee_recomputed',
+            'final_guarantee_recomputed',
+        ),
+        'excluded_claims': (
+            'complete_solution_set_without_full_enumeration',
+            'lp_solver_verification',
+            'compiled_kernel_verification',
+        ),
+        'conclusion': 'stop_guarantee_from_checked_cell_prefix',
+    },
+}
 
 
 def _rational_bounds(value: Any) -> Optional[List[Tuple[Fraction, Fraction]]]:

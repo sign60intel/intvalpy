@@ -49,9 +49,9 @@ class SolverTheoremContractExports(unittest.TestCase):
         )
         self.assertTrue(all(item is not None for item in exported))
 
-    def test_claim_registry_contains_both_theorem_contracts(self):
+    def test_claim_registry_starts_with_solver_contracts(self):
         self.assertEqual(
-            ip.SOLVER_THEOREM_CLAIMS,
+            ip.SOLVER_THEOREM_CLAIMS[:2],
             (ip.PRECONDITIONING_THEOREM_CLAIM, ip.EXISTENCE_THEOREM_CLAIM),
         )
 

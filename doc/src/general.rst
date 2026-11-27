@@ -190,6 +190,24 @@ analytic theorem remains an explicit external hypothesis. Global uniqueness
 outside the supplied box, verification of the user-supplied residual and
 Jacobian, and verification of the compiled kernel are excluded claims.
 
+The same contract shape covers Oettli membership, Rohn cell feasibility and
+Jansson stop guarantees::
+
+    >>> matrix = ip.asinterval([[ip.Interval(2, 3)]])
+    >>> rhs = ip.asinterval([ip.Interval(1, 2)])
+    >>> cell = ip.rohn_cell_certificate(matrix, rhs, (1,))
+    >>> theorem = ip.rohn_cell_feasibility_theorem_certificate(cell)
+    >>> theorem.is_certified, theorem.conclusion
+    (True, 'cell_feasibility_decided_by_the_witness')
+    >>> 'complete_orthant_enumeration' in theorem.excluded_claims
+    True
+
+For these contracts the orthant characterization, Fourier--Motzkin soundness
+and the soundness of already checked cell witnesses remain external
+hypotheses. Completeness of the enumeration, correctness of the LP/FE solver
+and verification of the compiled kernel are excluded; an interrupted Jansson
+prefix yields a sequential guarantee, not a final one.
+
 The regression suite generates seeded nested scalar and vector boxes,
 including degenerate and touching endpoints, and checks elementary operations,
 affine maps, binary arithmetic and expression forms on those samples. The CI
