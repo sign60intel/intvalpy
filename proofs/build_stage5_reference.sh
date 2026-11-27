@@ -10,8 +10,11 @@ mkdir -p "$BUILD_DIR" "$(dirname "$OUTPUT")"
 
 cd "$SCRIPT_DIR"
 LEAN_PREFIX=$(lake env lean --print-prefix)
-LEAN_C="$BUILD_DIR/Stage5Reference.c"
-lake env lean -c "$LEAN_C" kernel/Stage5Reference.lean
+# The exported functions live in a core-only module, so the generated C has
+# no Mathlib or OutwardRounding initializer dependency and the library can be
+# loaded with ordinary dlopen semantics.
+LEAN_C="$BUILD_DIR/Stage5Mirror.c"
+lake env lean -c "$LEAN_C" kernel/Stage5Mirror.lean
 
 # libleanshared.so supplies the cold-path runtime helpers (for example
 # lean_uint64_once_cold) that are not present as PIC code in the static

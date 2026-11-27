@@ -154,7 +154,7 @@ class Stage5ReferenceBinding:
 def bind_library(path: Any) -> Stage5ReferenceBinding:
     """Load a Stage 5 reference library and verify its exported symbols."""
     library_path = os.fspath(path)
-    library = ctypes.CDLL(library_path, mode=os.RTLD_LAZY)
+    library = ctypes.CDLL(library_path)
     for name in _EXPORTED_NAMES:
         if not hasattr(library, name):
             raise ValueError('missing Stage 5 export: ' + name)

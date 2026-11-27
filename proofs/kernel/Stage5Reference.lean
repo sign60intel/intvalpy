@@ -1,12 +1,15 @@
 import Mathlib
 import kernel.OutwardRounding
+import kernel.Stage5Mirror
 
 /-!
 Stage 5 reference kernel slice.
 
-This module gives a computable integer mirror of the finite rational rounding
-model from `kernel.OutwardRounding`, proves that the mirror agrees with
-`roundDown`/`roundUp`, and exports two `Int64` entry points for a Python binding.
+This module proves that the integer mirror defined in `kernel.Stage5Mirror`
+agrees with `roundDown`/`roundUp` from `kernel.OutwardRounding`. The two
+exported `Int64` entry points are defined in that core-only module so that its
+generated C has no Mathlib initializer dependency; their equality with the
+proved mirror is established below.
 
 Scope and non-claims:
   * the mirror uses unbounded `Int` arithmetic; the exported wrappers convert
@@ -23,17 +26,7 @@ namespace IntvalpyKernel
 
 namespace Stage5Reference
 
-/-- Floor of `num / den` scaled by the quantum denominator `unitDen`. -/
-def floorScaled (num : Int) (unitDen : Nat) (den : Nat) : Int :=
-  num * (unitDen : Int) / (den : Int)
-
-/-- Ceiling of `num / den` scaled by the quantum denominator `unitDen`. -/
-def ceilScaled (num : Int) (unitDen : Nat) (den : Nat) : Int :=
-  -((-(num * (unitDen : Int))) / (den : Int))
-
-/-- Symmetric integer clamp over `[-steps, steps]`. -/
-def clampScaled (steps : Nat) (value : Int) : Int :=
-  max (-(steps : Int)) (min (steps : Int) value)
+open Stage5Mirror
 
 lemma clampScaled_lower (steps : Nat) (value : Int) :
     -(steps : Int) ≤ clampScaled steps value := by
@@ -106,14 +99,6 @@ theorem clamp_scaled_matches_spec (unitDen : Nat) (hunit : 0 < unitDen)
   rw [max_div_div_right (le_of_lt hdenQ)]
   norm_num
 
-/-- Integer mirror of `roundDown`, in units of the quantum `1 / unitDen`. -/
-def roundDownScaled (unitDen : Nat) (steps : Nat) (num : Int) (den : Nat) : Int :=
-  clampScaled steps (floorScaled num unitDen den)
-
-/-- Integer mirror of `roundUp`, in units of the quantum `1 / unitDen`. -/
-def roundUpScaled (unitDen : Nat) (steps : Nat) (num : Int) (den : Nat) : Int :=
-  clampScaled steps (ceilScaled num unitDen den)
-
 theorem round_down_scaled_refines (unitDen : Nat) (hunit : 0 < unitDen)
     (steps : Nat) (hsteps : 0 < steps) (den : Nat) (hden : 0 < den) (num : Int) :
     ((roundDownScaled unitDen steps num den : Int) : ℚ) / (unitDen : ℚ) =
@@ -159,18 +144,6 @@ theorem value_le_round_up_scaled (unitDen : Nat) (hunit : 0 < unitDen)
       ((roundUpScaled unitDen steps num den : Int) : ℚ) / (unitDen : ℚ) := by
   rw [round_up_scaled_refines unitDen hunit steps hsteps den hden num]
   exact RoundingFormat.le_roundUp _ in_range
-
-/-- Exportable downward endpoint. Positive input bit patterns are a caller duty. -/
-@[export stage5a_round_down_scaled_i64]
-def exportedRoundDownScaled (unitDen steps num den : Int64) : Int64 :=
-  Int64.ofInt (roundDownScaled unitDen.toInt.toNat steps.toInt.toNat num.toInt
-    den.toInt.toNat)
-
-/-- Exportable upward endpoint. Positive input bit patterns are a caller duty. -/
-@[export stage5a_round_up_scaled_i64]
-def exportedRoundUpScaled (unitDen steps num den : Int64) : Int64 :=
-  Int64.ofInt (roundUpScaled unitDen.toInt.toNat steps.toInt.toNat num.toInt
-    den.toInt.toNat)
 
 /-- The exported downward endpoint is exactly the proved integer mirror. -/
 theorem exported_round_down_scaled_toInt (unitDen steps num den : Int64)

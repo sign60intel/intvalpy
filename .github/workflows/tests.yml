@@ -27,10 +27,23 @@ jobs:
       - name: Prepare isolated working directory
         run: mkdir -p "$RUNNER_TEMP/intvalpy-tests"
 
+      - name: Install pinned Lean toolchain
+        shell: bash
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          source "$HOME/.elan/bin/env"
+          elan toolchain install "$(cat proofs/lean-toolchain)"
+
+      - name: Build Stage 5 reference library
+        shell: bash
+        run: proofs/build_stage5_reference.sh
+
       - name: Run core tests
         working-directory: ${{ runner.temp }}/intvalpy-tests
         env:
           MPLBACKEND: Agg
+          INTVALPY_STAGE5_REFERENCE_LIBRARY: ${{ github.workspace }}/proofs/.lake/build/stage5/libstage5_reference.so
         run: |
           python -m unittest discover \
             -s "$GITHUB_WORKSPACE/test" \

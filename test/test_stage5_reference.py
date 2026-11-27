@@ -1,5 +1,7 @@
 """Contracts for the Stage 5 extracted reference-kernel slice."""
 
+import ctypes
+import ctypes.util
 import unittest
 from fractions import Fraction
 
@@ -77,11 +79,32 @@ class Stage5CertificateTests(unittest.TestCase):
         self.assertTrue(report.is_valid, report.errors)
         self.assertTrue(report)
 
-    def test_tampered_endpoint_is_rejected(self):
+    def test_tampered_endpoint_with_stale_hash_is_rejected(self):
         certificate = self.build_certificate()
         certificate.proof['inputs']['down_scaled'] += 1
         report = ip.check_certificate_by_trusted_base(certificate)
         self.assertFalse(report.is_valid)
+
+    def test_rehashed_tampered_endpoints_are_rejected(self):
+        for field in ('down_scaled', 'up_scaled'):
+            with self.subTest(field=field):
+                reference_format = stage5_reference.ReferenceFormat(4, 4)
+                inputs = stage5_reference.stage5_certificate_inputs(
+                    reference_format, 3, 16
+                )
+                inputs[field] += 1
+                certificate = ip.Certificate(
+                    claim=ip.KERNEL_STAGE5_REFERENCE_CLAIM,
+                    proof={'inputs': inputs},
+                    checker_version=ip.CERTIFICATE_CHECKER_VERSION,
+                    inputs_hash=ip.canonical_digest(inputs),
+                )
+                report = ip.check_certificate_by_trusted_base(certificate)
+                self.assertFalse(report.is_valid)
+                self.assertTrue(
+                    any('endpoint' in error for error in report.errors),
+                    report.errors,
+                )
 
     def test_facts_report_in_range_status(self):
         facts = proof_carrying.stage5_reference_proof_facts(
@@ -98,6 +121,15 @@ class Stage5CertificateTests(unittest.TestCase):
         )
         self.assertTrue(facts['is_valid'])
         self.assertFalse(facts['in_range'])
+
+
+class BindingContractTests(unittest.TestCase):
+    def test_bind_library_rejects_missing_exports(self):
+        math_library = ctypes.util.find_library('m')
+        if math_library is None:
+            self.skipTest('libm is not available')
+        with self.assertRaises(ValueError):
+            stage5_reference.bind_library(math_library)
 
 
 class ExtractedBindingTests(unittest.TestCase):

@@ -112,7 +112,8 @@ conformance or machine-checked transcendental series remainders.
        "kernel/RoundingContext.lean": "45ea1943b22caea2debf92cc7fdffaac0a3a95800c949bc8e5c97f3631376b5e",
        "kernel/SqrtOutward.lean": "e67fd75f5f505ed5560063ff1aa1ec30e5f3d0c4cedcf362e0b8455f972b6b56",
        "kernel/Stage1Scope.lean": "bac6f35774ec68dd1a8cd10430f2fcdfd3e5a1b8055064faa70aaebe5bbecad9",
-       "kernel/Stage5Reference.lean": "9d12300ad11ab18dd95dd85a3461e0095c5699ede24cf3cac5a31fd6312803de",
+       "kernel/Stage5Mirror.lean": "92b9eee19652cf01a3e6ae7593e5a40553127a9bebe37e127ba1c224c51630cb",
+       "kernel/Stage5Reference.lean": "3c42b24dd09910dcb1836a498004c0c6df23aa7a23944710e71ed5026c99dbe6",
        "kernel/ZeroDivisorLaws.lean": "d193dadf69422649f62f811cbe3ef396e0a4ea644d5cc39d5ff86cda2feae5c0"
      },
      "stage": "stage4",
@@ -409,7 +410,7 @@ conformance or machine-checked transcendental series remainders.
          "external_hypotheses": [],
          "formal_statement": "For positive quantum denominator, steps and denominator, the integer roundDownScaled and roundUpScaled mirrors equal the Stage 3 roundDown and roundUp endpoints after scaling by the quantum; an in-range exact value is enclosed by those mirrored endpoints; and the exported Int64 wrappers equal the integer mirrors for positive Int64 bit patterns. No claim is made about compiled IEEE-754, extracted C binary conformance, Cython conformance or out-of-range enclosure.",
          "proof_file": "kernel/Stage5Reference.lean",
-         "proof_sha256": "9d12300ad11ab18dd95dd85a3461e0095c5699ede24cf3cac5a31fd6312803de",
+         "proof_sha256": "3c42b24dd09910dcb1836a498004c0c6df23aa7a23944710e71ed5026c99dbe6",
          "statement_sha256": "c2ab95b8a3c2db78ac3de4a089aa6ce06083fbd25fea3bdcc88eb4a49e05795b",
          "theorem_id": "kernel.stage5_reference_rounding.v1",
          "trusted_axioms": [
@@ -423,11 +424,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "3c801cf42166b61ab6052b4ff4f222ff06c505c3094240ea0f94680c4b586d82",
+           "lakefile.toml": "b442d482245d937ffc55f431115ee3b3720b5aaaed10764748c3640cfa70a65a",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
            "toolchain.json": "ecdaaf6e1afa4276f680c1e90d60ab586fb3466ed7398130f35de194939c966e"
          },
-         "sha256": "b7c2f1ec8173c242a852ddc384aae78620bb7c29e22c11186dffc89232331a0b"
+         "sha256": "22b4af96183fe21498110787cd65f443ba9bab973936dfa048036485d8637919"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

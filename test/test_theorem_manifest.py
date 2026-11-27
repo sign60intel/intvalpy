@@ -59,6 +59,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/RoundingContext.lean',
     'kernel/SqrtOutward.lean',
     'kernel/ElementaryTransfer.lean',
+    'kernel/Stage5Mirror.lean',
     'kernel/Stage5Reference.lean',
 }
 
@@ -214,6 +215,37 @@ class TheoremManifestTests(unittest.TestCase):
                     'verified_compiled_kernel',
                 ):
                     self.assertIn(excluded, theorem['excluded_claims'])
+
+    def test_stage_five_non_claims_are_explicit(self):
+        by_id = {
+            theorem['theorem_id']: theorem for theorem in self.registry['theorems']
+        }
+        theorem = by_id['kernel.stage5_reference_rounding.v1']
+        self.assertEqual(
+            theorem['bound_claim'], ip.KERNEL_STAGE5_REFERENCE_CLAIM
+        )
+        self.assertEqual(theorem['external_hypotheses'], [])
+        self.assertEqual(
+            theorem['trusted_axioms'],
+            ['Classical.choice', 'propext', 'quot.sound'],
+        )
+        for excluded in (
+            'verified_compiled_kernel',
+            'IEEE_754_rounding',
+            'Cython_extension_conformance',
+            'full_binary64_conformance',
+            'compiled_fenv_conformance',
+            'out_of_range_overflow_enclosure',
+            'stage5_extracted_kernel_implementation',
+            'extracted_c_binary_conformance',
+        ):
+            self.assertIn(excluded, theorem['excluded_claims'])
+        boundary = ip.trusted_base_boundary_facts()
+        for excluded in (
+            'stage5_extracted_kernel_implementation',
+            'extracted_c_binary_conformance',
+        ):
+            self.assertIn(excluded, boundary['excluded_claims'])
 
     def test_bound_claims_are_registered_in_python_trusted_base(self):
         registered = set(ip.trusted_base_checkers())
