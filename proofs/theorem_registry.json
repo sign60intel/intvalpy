@@ -1,5 +1,42 @@
 {
   "manifest_version": "1.0.0",
-  "stage": "skeleton",
-  "theorems": []
+  "stage": "stage1",
+  "theorems": [
+    {
+      "theorem_id": "kernel.kr_multiplication_formula.v1",
+      "bound_claim": "kernel.operation_endpoint.v1",
+      "formal_statement": "For all rational intervals left and right satisfying IsProper, (krMul left right).lower equals standardLower left right and (krMul left right).upper equals standardUpper left right.",
+      "proof_file": "kernel/KRMultiplication.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations"
+      ]
+    },
+    {
+      "theorem_id": "kernel.inclusion_isotone.v1",
+      "bound_claim": "kernel.inclusion_isotone.v1",
+      "formal_statement": "For all proper rational intervals inner_left, outer_left, inner_right and outer_right, Included inner_left outer_left and Included inner_right outer_right imply Included (krMul inner_left inner_right) (krMul outer_left outer_right).",
+      "proof_file": "kernel/InclusionMonotonicity.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations"
+      ]
+    }
+  ]
 }

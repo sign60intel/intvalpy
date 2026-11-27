@@ -1,4 +1,4 @@
-"""Contracts for the formal theorem manifest skeleton."""
+"""Contracts for the Stage 1 machine-checked theorem manifest."""
 
 import contextlib
 import importlib.util
@@ -26,6 +26,16 @@ PINNED_FILES = (
     'theorem_manifest.json',
 )
 
+EXPECTED_CLAIMS = {
+    'kernel.kr_multiplication_formula.v1': 'kernel.operation_endpoint.v1',
+    'kernel.inclusion_isotone.v1': 'kernel.inclusion_isotone.v1',
+}
+EXPECTED_PROOF_FILES = {
+    'kernel/Basic.lean',
+    'kernel/KRMultiplication.lean',
+    'kernel/InclusionMonotonicity.lean',
+}
+
 
 def load_generator():
     """Load the manifest generator from its repository location."""
@@ -52,15 +62,15 @@ def valid_theorem():
         'theorem_id': 'kernel.fake_theorem.v1',
         'bound_claim': 'kernel.operation_endpoint.v1',
         'formal_statement': 'finite interval multiplication endpoints agree',
-        'proof_file': 'kernel/Stage1Scope.lean',
+        'proof_file': 'kernel/KRMultiplication.lean',
         'trusted_axioms': ['propext', 'quot.sound', 'Classical.choice'],
         'external_hypotheses': [],
         'excluded_claims': ['verified_compiled_kernel'],
     }
 
 
-class TheoremManifestSkeleton(unittest.TestCase):
-    """Keep the Level 3 manifest skeleton honest and machine-checkable."""
+class TheoremManifestTests(unittest.TestCase):
+    """Keep the Stage 1 theorem manifest honest and machine-checkable."""
 
     @classmethod
     def setUpClass(cls):
@@ -90,11 +100,52 @@ class TheoremManifestSkeleton(unittest.TestCase):
         pinned = (PROOFS_DIR / 'lean-toolchain').read_text(encoding='utf-8').strip()
         self.assertEqual(pinned, 'leanprover/lean4:v4.36.0')
 
-    def test_skeleton_declares_no_stage_one_theorems(self):
-        self.assertEqual(self.registry['stage'], 'skeleton')
-        self.assertEqual(self.registry['theorems'], [])
-        self.assertEqual(self.manifest['status'], 'skeleton_no_theorems')
-        self.assertEqual(self.manifest['theorems'], [])
+    def test_stage_one_theorems_are_declared(self):
+        self.assertEqual(self.registry['stage'], 'stage1')
+        declared_ids = {
+            theorem['theorem_id'] for theorem in self.registry['theorems']
+        }
+        self.assertEqual(declared_ids, set(EXPECTED_CLAIMS))
+        self.assertEqual(self.manifest['stage'], 'stage1')
+        self.assertEqual(self.manifest['status'], 'declared')
+        self.assertEqual(
+            {theorem['theorem_id'] for theorem in self.manifest['theorems']},
+            set(EXPECTED_CLAIMS),
+        )
+
+    def test_theorem_ids_coincide_with_bound_claims(self):
+        for theorem in self.registry['theorems']:
+            with self.subTest(theorem_id=theorem['theorem_id']):
+                self.assertEqual(
+                    theorem['bound_claim'],
+                    EXPECTED_CLAIMS[theorem['theorem_id']],
+                )
+
+    def test_no_claim_or_theorem_name_uses_verified(self):
+        for theorem in self.registry['theorems']:
+            with self.subTest(theorem_id=theorem['theorem_id']):
+                self.assertNotIn('verified', theorem['theorem_id'].lower())
+                self.assertNotIn('verified', theorem['bound_claim'].lower())
+                self.assertTrue(theorem['excluded_claims'])
+                self.assertIn(
+                    'verified_compiled_kernel', theorem['excluded_claims']
+                )
+
+    def test_declared_proof_files_are_tracked_and_hashed(self):
+        for name in EXPECTED_PROOF_FILES:
+            with self.subTest(proof_file=name):
+                self.assertIn(name, self.manifest['proof_files'])
+                self.assertEqual(
+                    self.manifest['proof_files'][name],
+                    self.generator.sha256_file(PROOFS_DIR / name),
+                )
+        for theorem in self.manifest['theorems']:
+            with self.subTest(theorem_id=theorem['theorem_id']):
+                self.assertEqual(
+                    theorem['proof_sha256'],
+                    self.manifest['proof_files'][theorem['proof_file']],
+                )
+                self.assertTrue(theorem['statement_sha256'])
 
     def test_skeleton_lean_file_credits_no_stage_one_theorem(self):
         source = (PROOFS_DIR / 'kernel' / 'Stage1Scope.lean').read_text(
@@ -116,15 +167,27 @@ class TheoremManifestSkeleton(unittest.TestCase):
         with temporary:
             target = root / 'theorem_manifest.json'
             target.write_text(
-                self.manifest_text.replace('"stage": "skeleton"', '"stage": "tampered"'),
+                self.manifest_text.replace('"stage": "stage1"', '"stage": "tampered"'),
                 encoding='utf-8',
+            )
+            self.assertFalse(self.generator.check_manifest(root))
+
+    def test_check_rejects_tampered_statement_hash(self):
+        temporary, root = self._temporary_root()
+        with temporary:
+            target = root / 'theorem_manifest.json'
+            tampered = json.loads(self.manifest_text)
+            first_theorem = tampered['theorems'][0]
+            first_theorem['statement_sha256'] = '0' * 64
+            target.write_text(
+                self.generator.render_manifest(tampered), encoding='utf-8'
             )
             self.assertFalse(self.generator.check_manifest(root))
 
     def test_check_rejects_tampered_proof_file(self):
         temporary, root = self._temporary_root()
         with temporary:
-            proof = root / 'kernel' / 'Stage1Scope.lean'
+            proof = root / 'kernel' / 'KRMultiplication.lean'
             proof.write_text(proof.read_text(encoding='utf-8') + '\n', encoding='utf-8')
             self.assertFalse(self.generator.check_manifest(root))
 
@@ -137,6 +200,17 @@ class TheoremManifestSkeleton(unittest.TestCase):
                 root, {'manifest_version': '1.0.0', 'stage': 'stage1', 'theorems': [theorem]}
             )
             with self.assertRaisesRegex(ValueError, "must not contain 'verified'"):
+                self.generator.build_manifest(root)
+
+    def test_generator_rejects_unregistered_bound_claim(self):
+        temporary, root = self._temporary_root()
+        with temporary:
+            theorem = valid_theorem()
+            theorem['bound_claim'] = 'kernel.unregistered_claim.v1'
+            self._write_registry(
+                root, {'manifest_version': '1.0.0', 'stage': 'stage1', 'theorems': [theorem]}
+            )
+            with self.assertRaisesRegex(ValueError, 'not registered'):
                 self.generator.build_manifest(root)
 
     def test_generator_rejects_external_hypotheses(self):

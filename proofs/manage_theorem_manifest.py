@@ -82,7 +82,7 @@ def _relative_proof_path(root: Path, value: Any) -> Path:
 
 
 def _validate_theorem(
-    theorem: Any, root: Path, allowed_axioms: set
+    theorem: Any, root: Path, allowed_axioms: set, allowed_claims: set
 ) -> Dict[str, Any]:
     required = (
         "theorem_id",
@@ -105,6 +105,8 @@ def _validate_theorem(
         raise ValueError("bound_claim must be a nonempty string")
     if "verified" in bound_claim.lower():
         raise ValueError(f"bound_claim must not contain 'verified': {bound_claim}")
+    if bound_claim not in allowed_claims:
+        raise ValueError(f"bound_claim is not registered: {bound_claim}")
 
     statement = theorem["formal_statement"]
     if not isinstance(statement, str) or not statement:
@@ -175,10 +177,24 @@ def build_manifest(root: Path = ROOT) -> Dict[str, Any]:
     toolchain_config = load_json(root / "toolchain.json")
     _require_keys(
         toolchain_config,
-        ["name", "version", "release_commit", "mathlib_rev", "allowed_standard_axioms"],
+        [
+            "name",
+            "version",
+            "release_commit",
+            "mathlib_rev",
+            "allowed_bound_claims",
+            "allowed_standard_axioms",
+        ],
         "toolchain.json",
     )
+    for field in ("allowed_standard_axioms", "allowed_bound_claims"):
+        values = toolchain_config[field]
+        if not isinstance(values, list) or not all(
+            isinstance(item, str) and item for item in values
+        ):
+            raise ValueError(f"toolchain.json {field} must be a list of strings")
     allowed_axioms = set(toolchain_config["allowed_standard_axioms"])
+    allowed_claims = set(toolchain_config["allowed_bound_claims"])
 
     proof_files = {}
     kernel_root = root / KERNEL_DIRECTORY
@@ -189,7 +205,9 @@ def build_manifest(root: Path = ROOT) -> Dict[str, Any]:
     seen_ids = set()
     theorems = []
     for theorem in registry["theorems"]:
-        validated = _validate_theorem(theorem, root, allowed_axioms)
+        validated = _validate_theorem(
+            theorem, root, allowed_axioms, allowed_claims
+        )
         theorem_id = validated["theorem_id"]
         if theorem_id in seen_ids:
             raise ValueError(f"duplicate theorem_id: {theorem_id}")

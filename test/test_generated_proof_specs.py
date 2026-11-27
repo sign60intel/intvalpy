@@ -3,6 +3,7 @@
 import contextlib
 import importlib.util
 import io
+import json
 import os
 import tempfile
 import unittest
@@ -109,6 +110,18 @@ class GeneratedProofSpecs(unittest.TestCase):
                     '"conclusion": "' + specification['conclusion'] + '"',
                     self.document,
                 )
+
+    def test_formal_theorem_manifest_is_documented(self):
+        manifest = json.loads(
+            (ROOT / 'proofs' / 'theorem_manifest.json').read_text(encoding='utf-8')
+        )
+        self.assertIn('Formal theorem manifest', self.document)
+        self.assertIn('"status": "declared"', self.document)
+        for theorem in manifest['theorems']:
+            with self.subTest(theorem_id=theorem['theorem_id']):
+                self.assertIn('"' + theorem['theorem_id'] + '"', self.document)
+                self.assertIn('"' + theorem['bound_claim'] + '"', self.document)
+                self.assertIn('"' + theorem['proof_sha256'] + '"', self.document)
 
     def test_pipeline_and_trusted_base_boundary_are_documented(self):
         pipeline = ip.end_to_end_pipeline_spec_facts()

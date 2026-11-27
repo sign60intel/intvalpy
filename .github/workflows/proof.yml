@@ -62,6 +62,20 @@ jobs:
         working-directory: ${{ runner.temp }}/intvalpy-proof-tests
         run: python "$GITHUB_WORKSPACE/proofs/manage_theorem_manifest.py" --check
 
+      - name: Install pinned Lean toolchain
+        shell: bash
+        working-directory: ${{ github.workspace }}/proofs
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          source "$HOME/.elan/bin/env"
+          elan toolchain install "$(cat lean-toolchain)"
+
+      - name: Compile machine-checked kernel slice
+        shell: bash
+        working-directory: ${{ github.workspace }}/proofs
+        run: lake build IntvalpyKernel
+
       - name: Check generated proof specifications
         shell: bash
         working-directory: ${{ runner.temp }}/intvalpy-proof-tests

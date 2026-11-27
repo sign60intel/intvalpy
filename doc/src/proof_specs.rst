@@ -71,6 +71,88 @@ Registered claims:
    ]
 
 
+Formal theorem manifest
+=======================
+
+Source: ``proofs/theorem_manifest.json``.
+
+The entries below record machine-checked Stage 1 statements, their
+bound Python claims and the pinned Lean proof-file digests. They
+do not claim that the compiled kernel or floating-point evaluation
+is verified.
+
+::
+
+   {
+     "manifest_version": "1.0.0",
+     "proof_files": {
+       "kernel/Basic.lean": "df9e9a753b87522b88f8cbf32b9faec78b16c2bcde4fbb5f5b3ba6f57cf46272",
+       "kernel/InclusionMonotonicity.lean": "4d1cd7d70f909722b22783e53ce9526f6a4225f1981c05ff23deaf421c5340cd",
+       "kernel/KRMultiplication.lean": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
+       "kernel/Stage1Scope.lean": "bac6f35774ec68dd1a8cd10430f2fcdfd3e5a1b8055064faa70aaebe5bbecad9"
+     },
+     "stage": "stage1",
+     "status": "declared",
+     "theorems": [
+       {
+         "bound_claim": "kernel.inclusion_isotone.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "For all proper rational intervals inner_left, outer_left, inner_right and outer_right, Included inner_left outer_left and Included inner_right outer_right imply Included (krMul inner_left inner_right) (krMul outer_left outer_right).",
+         "proof_file": "kernel/InclusionMonotonicity.lean",
+         "proof_sha256": "4d1cd7d70f909722b22783e53ce9526f6a4225f1981c05ff23deaf421c5340cd",
+         "statement_sha256": "a124d3bd1fd5597e493e7dd3b87806978206fdca03bd838697efbb8b5130fe29",
+         "theorem_id": "kernel.inclusion_isotone.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.operation_endpoint.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "For all rational intervals left and right satisfying IsProper, (krMul left right).lower equals standardLower left right and (krMul left right).upper equals standardUpper left right.",
+         "proof_file": "kernel/KRMultiplication.lean",
+         "proof_sha256": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
+         "statement_sha256": "8b127f2cea7bc92ba427f231300a3f5ce89c939ae82869b7ac027f6c822430f7",
+         "theorem_id": "kernel.kr_multiplication_formula.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       }
+     ],
+     "toolchain": {
+       "fingerprint": {
+         "files": {
+           "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
+           "lakefile.toml": "27ce2495d780639e95349b8a05aa21f1b453cd3129aa9d1cd5129c7abb6cada1",
+           "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+           "toolchain.json": "3768073f23742356f4d91e7d16e9859c4b5cf41a01960650631180a36fdf9329"
+         },
+         "sha256": "8df00d88785044674b81951152bb9f1cbbfc8506d521321de32b071cc1107930"
+       },
+       "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
+       "name": "lean4",
+       "release_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+       "version": "4.36.0"
+     }
+   }
+
+
 Solver theorem contracts
 ========================
 

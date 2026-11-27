@@ -115,6 +115,29 @@ class ProofCIWorkflowContractTests(unittest.TestCase):
             self.workflow_text.index('python -W ignore -m unittest'),
         )
 
+    def test_pinned_lean_proofs_are_compiled_before_the_proof_suite(self):
+        manifest_check = (
+            'python "$GITHUB_WORKSPACE/proofs/manage_theorem_manifest.py" --check'
+        )
+        install_step = 'name: Install pinned Lean toolchain'
+        compile_step = 'run: lake build IntvalpyKernel'
+        self.assertIn(install_step, self.workflow_text)
+        self.assertIn('default-toolchain none', self.workflow_text)
+        self.assertIn('elan toolchain install "$(cat lean-toolchain)"', self.workflow_text)
+        self.assertIn(compile_step, self.workflow_text)
+        self.assertLess(
+            self.workflow_text.index(manifest_check),
+            self.workflow_text.index(install_step),
+        )
+        self.assertLess(
+            self.workflow_text.index(install_step),
+            self.workflow_text.index(compile_step),
+        )
+        self.assertLess(
+            self.workflow_text.index(compile_step),
+            self.workflow_text.index('python -W ignore -m unittest'),
+        )
+
     def test_every_run_step_uses_bash_for_cross_platform_paths(self):
         run_steps = len(re.findall(r'^\s+run: ', self.workflow_text, re.M))
         self.assertGreaterEqual(run_steps, 5)
