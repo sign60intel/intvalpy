@@ -42,6 +42,10 @@ __all__ = [
     'FORMAL_AE_MAXIMALITY_CLAIM',
     'FORMAL_AE_CLAIMS',
     'EXPRESSION_INCLUSION_CLAIM',
+    'EXPRESSION_CENTERED_FORM_CLAIM',
+    'EXPRESSION_SLOPE_FORM_CLAIM',
+    'EXPRESSION_BICENTRIC_FORM_CLAIM',
+    'EXPRESSION_FORM_CLAIMS',
     'KERNEL_ARITHMETIC_CLAIM',
     'KERNEL_INCLUSION_CLAIM',
     'KERNEL_ARITHMETIC_CLAIMS',
@@ -68,6 +72,9 @@ __all__ = [
     'formal_ae_proof_facts',
     'check_formal_ae_proof',
     'check_expression_inclusion_proof',
+    'expression_form_spec_facts',
+    'expression_form_proof_facts',
+    'check_expression_form_proof',
     'check_kernel_arithmetic_proof',
     'kaucher_identity_proof_facts',
     'kaucher_zero_divisor_proof_facts',
@@ -110,6 +117,14 @@ FORMAL_AE_INNER_CLAIM = 'formal_ae.inner_estimate.v1'
 FORMAL_AE_MAXIMALITY_CLAIM = 'formal_ae.inner_maximality.v1'
 FORMAL_AE_CLAIMS = (FORMAL_AE_INNER_CLAIM, FORMAL_AE_MAXIMALITY_CLAIM)
 EXPRESSION_INCLUSION_CLAIM = 'expression.dag_inclusion_pair.v1'
+EXPRESSION_CENTERED_FORM_CLAIM = 'expression.centered_form_evaluation.v1'
+EXPRESSION_SLOPE_FORM_CLAIM = 'expression.slope_form_evaluation.v1'
+EXPRESSION_BICENTRIC_FORM_CLAIM = 'expression.bicentric_form_evaluation.v1'
+EXPRESSION_FORM_CLAIMS = (
+    EXPRESSION_CENTERED_FORM_CLAIM,
+    EXPRESSION_SLOPE_FORM_CLAIM,
+    EXPRESSION_BICENTRIC_FORM_CLAIM,
+)
 KERNEL_ARITHMETIC_CLAIM = 'kernel.operation_endpoint.v1'
 KERNEL_INCLUSION_CLAIM = 'kernel.inclusion_isotone.v1'
 KERNEL_ARITHMETIC_CLAIMS = (KERNEL_ARITHMETIC_CLAIM, KERNEL_INCLUSION_CLAIM)
@@ -3503,3 +3518,401 @@ def check_expression_inclusion_proof(
         errors.append('inclusion flag does not match the recomputed enclosure relation')
 
     return CertificateCheck(not errors, tuple(errors), inclusion_preserved)
+
+
+_EXPRESSION_FORM_SPECS = {
+    EXPRESSION_CENTERED_FORM_CLAIM: {
+        'form': 'centered',
+        'external_hypotheses': (
+            'serialized_dag_represents_the_supplied_expression',
+            'centered_form_mean_value_identity_for_the_supplied_expression',
+        ),
+        'checked_facts': (
+            'center_belongs_to_the_box',
+            'dag_value_at_center_recomputed',
+            'jacobian_partials_recomputed',
+            'form_value_recomputed',
+            'observed_form_encloses_exact_value',
+        ),
+        'excluded_claims': (
+            'machine_checked_mean_value_theorem',
+            'transcendental_expression_support',
+            'compiled_kernel_verification',
+            'global_range_optimality',
+        ),
+        'conclusion': 'centered_form_value_recomputed_from_the_dag',
+    },
+    EXPRESSION_SLOPE_FORM_CLAIM: {
+        'form': 'slope',
+        'external_hypotheses': (
+            'serialized_dag_represents_the_supplied_expression',
+            'slope_form_mean_value_identity_for_the_supplied_expression',
+        ),
+        'checked_facts': (
+            'center_belongs_to_the_box',
+            'dag_value_at_center_recomputed',
+            'vertex_slopes_recomputed',
+            'form_value_recomputed',
+            'observed_form_encloses_exact_value',
+        ),
+        'excluded_claims': (
+            'machine_checked_mean_value_theorem',
+            'transcendental_expression_support',
+            'compiled_kernel_verification',
+            'global_range_optimality',
+        ),
+        'conclusion': 'slope_form_value_recomputed_from_the_dag',
+    },
+    EXPRESSION_BICENTRIC_FORM_CLAIM: {
+        'form': 'bicentric',
+        'external_hypotheses': (
+            'serialized_dag_represents_the_supplied_expression',
+            'supplied_centers_are_the_baumann_centers',
+            'bicentric_form_mean_value_identity_for_the_supplied_expression',
+        ),
+        'checked_facts': (
+            'both_centers_belong_to_the_box',
+            'dag_values_at_both_centers_recomputed',
+            'form_values_at_both_centers_recomputed',
+            'bicentric_intersection_recomputed',
+            'observed_form_encloses_exact_value',
+        ),
+        'excluded_claims': (
+            'machine_checked_baumann_theorem',
+            'transcendental_expression_support',
+            'compiled_kernel_verification',
+            'global_range_optimality',
+        ),
+        'conclusion': 'bicentric_form_value_recomputed_from_the_dag',
+    },
+}
+
+
+def expression_form_spec_facts(claim: str) -> Optional[Dict[str, Any]]:
+    """Return the public specification of an expression form claim."""
+    specification = _EXPRESSION_FORM_SPECS.get(claim)
+    if specification is None:
+        return None
+    return dict(specification)
+
+
+def _is_dyadic(value: Fraction) -> bool:
+    """Return whether a rational has a power-of-two denominator."""
+    denominator = value.denominator
+    return denominator & (denominator - 1) == 0
+
+
+def _rational_interval_subtract(
+    left: Tuple[Fraction, Fraction],
+    right: Tuple[Fraction, Fraction],
+) -> Tuple[Fraction, Fraction]:
+    return _kaucher_add(left, _proper_interval_negate(right))
+
+
+def _rational_dual_expression_dag(
+    node: Any,
+    box: Sequence[Tuple[Fraction, Fraction]],
+) -> Optional[Tuple[Tuple[Fraction, Fraction], List[Tuple[Fraction, Fraction]]]]:
+    """Evaluate a DAG together with exact interval partial derivatives."""
+    if not isinstance(node, dict):
+        return None
+    zero = (Fraction(0), Fraction(0))
+    kind = node.get('kind')
+    if kind == 'constant':
+        value = _rational_kaucher_pair(node.get('endpoints'))
+        if value is None:
+            return None
+        return value, [zero for _ in box]
+    if kind == 'variable':
+        index = node.get('index')
+        if isinstance(index, bool) or not isinstance(index, int):
+            return None
+        if index < 0 or index >= len(box):
+            return None
+        partials = [zero for _ in box]
+        partials[index] = (Fraction(1), Fraction(1))
+        return box[index], partials
+    if kind == 'unary':
+        if node.get('operation') != 'negation':
+            return None
+        operand = _rational_dual_expression_dag(node.get('operand'), box)
+        if operand is None:
+            return None
+        value, partials = operand
+        return _proper_interval_negate(value), [
+            _proper_interval_negate(partial) for partial in partials
+        ]
+    if kind != 'binary':
+        return None
+    operation = node.get('operation')
+    if operation not in _EXPRESSION_BINARY_OPERATIONS:
+        return None
+    left = _rational_dual_expression_dag(node.get('left'), box)
+    right = _rational_dual_expression_dag(node.get('right'), box)
+    if left is None or right is None:
+        return None
+    left_value, left_partials = left
+    right_value, right_partials = right
+    if left_value[0] > left_value[1] or right_value[0] > right_value[1]:
+        return None
+    if operation == 'addition':
+        return (
+            _kaucher_add(left_value, right_value),
+            [
+                _kaucher_add(left_partials[i], right_partials[i])
+                for i in range(len(box))
+            ],
+        )
+    if operation == 'subtraction':
+        return (
+            _rational_interval_subtract(left_value, right_value),
+            [
+                _rational_interval_subtract(left_partials[i], right_partials[i])
+                for i in range(len(box))
+            ],
+        )
+    if operation == 'multiplication':
+        value = _proper_interval_mul(left_value, right_value)
+        return value, [
+            _kaucher_add(
+                _proper_interval_mul(left_value, right_partials[i]),
+                _proper_interval_mul(right_value, left_partials[i]),
+            )
+            for i in range(len(box))
+        ]
+    if operation == 'division':
+        value = _proper_interval_div(left_value, right_value)
+        if value is None:
+            return None
+        return value, [
+            _proper_interval_div(
+                _rational_interval_subtract(
+                    left_partials[i], _proper_interval_mul(value, right_partials[i])
+                ),
+                right_value,
+            )
+            for i in range(len(box))
+        ]
+    exponent_value = right_value
+    exponent = exponent_value[0]
+    if (
+        exponent_value[0] != exponent_value[1]
+        or exponent.denominator != 1
+        or exponent < 0
+    ):
+        return None
+    integer_exponent = int(exponent)
+    value = _proper_interval_power(left_value, integer_exponent)
+    if value is None:
+        return None
+    if integer_exponent == 0:
+        return value, [zero for _ in box]
+    factor = _proper_interval_mul(
+        _proper_interval_power(left_value, integer_exponent - 1),
+        (exponent, exponent),
+    )
+    return value, [
+        _proper_interval_mul(factor, left_partials[i]) for i in range(len(box))
+    ]
+
+
+def _rational_vertex_slope(
+    dag: Any,
+    box: Sequence[Tuple[Fraction, Fraction]],
+    index: int,
+    derivative: Tuple[Fraction, Fraction],
+) -> Optional[Tuple[Fraction, Fraction]]:
+    """Recompute one coordinate slope from exact vertex evaluations."""
+    bound = box[index]
+    if bound[0] == bound[1]:
+        return derivative
+    width = bound[1] - bound[0]
+    other_indices = [other for other in range(len(box)) if other != index]
+    candidates = [derivative]
+    for endpoint_choices in product((0, 1), repeat=len(other_indices)):
+        lower_bindings = [
+            (endpoint, endpoint) for endpoint, _ in box
+        ]
+        upper_bindings = [
+            (endpoint, endpoint) for endpoint, _ in box
+        ]
+        for other_index, endpoint_choice in zip(other_indices, endpoint_choices):
+            lower_bindings[other_index] = (box[other_index][endpoint_choice],) * 2
+            upper_bindings[other_index] = (box[other_index][endpoint_choice],) * 2
+        lower_bindings[index] = (bound[0], bound[0])
+        upper_bindings[index] = (bound[1], bound[1])
+        lower_value = _evaluate_rational_expression_dag(dag, lower_bindings)
+        upper_value = _evaluate_rational_expression_dag(dag, upper_bindings)
+        if lower_value is None or upper_value is None:
+            return None
+        numerator = _rational_interval_subtract(upper_value, lower_value)
+        candidate = _proper_interval_div(numerator, (width, width))
+        if candidate is None:
+            return None
+        candidates.append(candidate)
+    return min(item[0] for item in candidates), max(item[1] for item in candidates)
+
+
+def _validate_rational_dag_divisors(
+    node: Any,
+    box: Sequence[Tuple[Fraction, Fraction]],
+) -> bool:
+    """Return whether every division operand is separated from zero."""
+    if not isinstance(node, dict):
+        return False
+    kind = node.get('kind')
+    if kind in ('constant', 'variable'):
+        return _evaluate_rational_expression_dag(node, box) is not None
+    if kind == 'unary':
+        return _validate_rational_dag_divisors(node.get('operand'), box)
+    if kind != 'binary':
+        return False
+    if not (
+        _validate_rational_dag_divisors(node.get('left'), box)
+        and _validate_rational_dag_divisors(node.get('right'), box)
+    ):
+        return False
+    if node.get('operation') != 'division':
+        return True
+    divisor = _evaluate_rational_expression_dag(node.get('right'), box)
+    return divisor is not None and not (divisor[0] <= 0 <= divisor[1])
+
+
+def expression_form_proof_facts(inputs: Any, claim: str) -> Dict[str, Any]:
+    """Recompute one centered, slope or bicentric form from exact rational inputs."""
+    errors: List[str] = []
+    specification = _EXPRESSION_FORM_SPECS.get(claim)
+    if specification is None:
+        return {'errors': ['unknown expression form claim']}
+    if not isinstance(inputs, dict):
+        return {'errors': ['expression form inputs must be a dictionary']}
+
+    form = specification['form']
+    if inputs.get('form') != form:
+        errors.append('form does not match the claim')
+    dag = inputs.get('dag')
+    if not isinstance(dag, dict):
+        errors.append('expression DAG must be a dictionary')
+    box = _rational_bounds(inputs.get('box'))
+    if box is None:
+        errors.append('box has the wrong shape')
+    center = None
+    second_center = None
+    use_slopes = inputs.get('use_slopes', False)
+    if not isinstance(use_slopes, bool):
+        errors.append('use_slopes must be a boolean')
+    if box is not None:
+        center = _rational_vector(inputs.get('center'), len(box))
+        if center is None:
+            errors.append('center has the wrong shape')
+        if claim == EXPRESSION_BICENTRIC_FORM_CLAIM:
+            second_center = _rational_vector(inputs.get('second_center'), len(box))
+            if second_center is None:
+                errors.append('second center has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert box is not None and center is not None
+    assert use_slopes is not None
+    if claim == EXPRESSION_BICENTRIC_FORM_CLAIM:
+        assert second_center is not None
+
+    for index, bound in enumerate(box):
+        if bound[0] > bound[1]:
+            errors.append(f'box coordinate {index} is not a proper interval')
+        elif not (_is_dyadic(bound[0]) and _is_dyadic(bound[1])):
+            errors.append(f'box coordinate {index} is not dyadic')
+    for name, point in (('center', center), ('second center', second_center)):
+        if point is None:
+            continue
+        for index, coordinate in enumerate(point):
+            if not _is_dyadic(coordinate):
+                errors.append(f'{name} coordinate {index} is not dyadic')
+            elif not (box[index][0] <= coordinate <= box[index][1]):
+                errors.append(f'{name} does not belong to the box')
+    if errors:
+        return {'errors': tuple(errors)}
+    if not _validate_rational_dag_divisors(dag, box):
+        return {'errors': ['division by an interval containing zero is not certified']}
+
+    exact_values = []
+    points = [center] if second_center is None else [center, second_center]
+    for point in points:
+        point_bindings = [(coordinate, coordinate) for coordinate in point]
+        value_at_center = _evaluate_rational_expression_dag(dag, point_bindings)
+        dual = _rational_dual_expression_dag(dag, box)
+        if value_at_center is None or dual is None:
+            return {'errors': ['expression DAG is outside the rational fragment']}
+        _, partials = dual
+        if form == 'centered' or (
+            form == 'bicentric' and not bool(inputs.get('use_slopes', False))
+        ):
+            coefficients = partials
+        else:
+            coefficients = []
+            for index in range(len(box)):
+                slope = _rational_vertex_slope(dag, box, index, partials[index])
+                if slope is None:
+                    return {'errors': ['vertex slopes cannot be recomputed exactly']}
+                coefficients.append(slope)
+        result = value_at_center
+        for index, coefficient in enumerate(coefficients):
+            deviation = _rational_interval_subtract(box[index], point_bindings[index])
+            result = _kaucher_add(result, _proper_interval_mul(coefficient, deviation))
+        exact_values.append(result)
+
+    if second_center is not None:
+        lower = max(item[0] for item in exact_values)
+        upper = min(item[1] for item in exact_values)
+        if lower > upper:
+            return {'errors': ['bicentric centered enclosures do not intersect']}
+        exact = (lower, upper)
+    else:
+        exact = exact_values[0]
+
+    observed = _rational_kaucher_pair(inputs.get('observed_value'))
+    if observed is None:
+        errors.append('observed form value has the wrong shape')
+        return {'errors': tuple(errors)}
+    conforms = bool(observed[0] <= exact[0] and exact[1] <= observed[1])
+    return {
+        'errors': (),
+        'form': form,
+        'exact': exact,
+        'observed': observed,
+        'conforms': conforms,
+    }
+
+
+def check_expression_form_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute a centered, slope or bicentric form from its serialized proof."""
+    claim = getattr(certificate, 'claim', None)
+    envelope = check_certificate(certificate, claim, expected_inputs_hash)
+    errors: List[str] = list(envelope.errors)
+    if claim not in _EXPRESSION_FORM_SPECS:
+        errors.append('unknown expression form claim')
+    if not envelope.is_valid or claim not in _EXPRESSION_FORM_SPECS:
+        return CertificateCheck(False, tuple(errors), False)
+
+    specification = _EXPRESSION_FORM_SPECS[claim]
+    inputs = certificate.proof['inputs']
+    facts = expression_form_proof_facts(inputs, claim)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+
+    for field in ('external_hypotheses', 'checked_facts', 'excluded_claims'):
+        declared = getattr(certificate, field, None)
+        expected = tuple(specification[field])
+        if not isinstance(declared, (list, tuple)) or tuple(declared) != expected:
+            errors.append(f'{field} does not match the form specification')
+    if getattr(certificate, 'conclusion', None) != specification['conclusion']:
+        errors.append('conclusion does not match the form specification')
+    if _rational_kaucher_pair(getattr(certificate, 'exact_value', None)) != facts['exact']:
+        errors.append('exact value does not match the recomputed form')
+    if _rational_kaucher_pair(getattr(certificate, 'observed_value', None)) != facts['observed']:
+        errors.append('observed value does not match the proof inputs')
+
+    return CertificateCheck(not errors, tuple(errors), bool(facts['conforms']))

@@ -65,10 +65,21 @@ from .proof_carrying import outward_function_bounds, outward_function_proof_fact
 from .proof_carrying import check_outward_function_proof
 from .proof_carrying import kernel_bridge_case_facts, check_kernel_bridge_proof
 from .proof_carrying import EXPRESSION_INCLUSION_CLAIM
+from .proof_carrying import EXPRESSION_CENTERED_FORM_CLAIM
+from .proof_carrying import EXPRESSION_SLOPE_FORM_CLAIM
+from .proof_carrying import EXPRESSION_BICENTRIC_FORM_CLAIM
+from .proof_carrying import EXPRESSION_FORM_CLAIMS
 from .proof_carrying import check_expression_inclusion_proof
+from .proof_carrying import expression_form_spec_facts
+from .proof_carrying import expression_form_proof_facts
+from .proof_carrying import check_expression_form_proof
 from .expression_dag_certificates import ExpressionInclusionCertificate
 from .expression_dag_certificates import serialize_expression_dag
 from .expression_dag_certificates import expression_inclusion_certificate
+from .expression_form_certificates import ExpressionFormCertificate
+from .expression_form_certificates import centered_form_certificate
+from .expression_form_certificates import slope_form_certificate
+from .expression_form_certificates import bicentric_form_certificate
 ####################################################################################################
 from .interval_expressions import DualInterval, IntervalExpression, IntervalVariable
 from .interval_expressions import interval_variables

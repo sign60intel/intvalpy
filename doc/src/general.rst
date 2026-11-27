@@ -304,6 +304,28 @@ transcendental nodes are excluded from the rational fragment rather than
 approximated. The outer box must contain the inner box and division by an
 interval containing zero is rejected.
 
+The centered, slope and bicentric forms also have proof-carrying variants. The
+constructor records the serialized DAG, the box and the observed floating-point
+result; the independent checker recomputes the corresponding form from dyadic
+endpoints with exact ``Fraction`` arithmetic::
+
+    >>> centered = ip.centered_form_certificate(expression, box)
+    >>> centered.is_certified, centered.exact_value
+    (True, ('9/4', '21/4'))
+    >>> sloped = ip.slope_form_certificate(expression, box)
+    >>> sloped.is_certified
+    True
+    >>> bicentric = ip.bicentric_form_certificate(expression, box)
+    >>> bicentric.is_certified
+    True
+
+Each certificate declares ``external_hypotheses``, ``checked_facts`` and
+``excluded_claims``. The mean-value identity behind centered and slope forms and
+the optimality of the Baumann centers used by the bicentric form remain external
+hypotheses; the checker recomputes only the form evaluation on the supplied box.
+Transcendental nodes, non-dyadic endpoints and division by an interval
+containing zero are rejected rather than approximated.
+
 Rounding contexts
 -----------------
 
