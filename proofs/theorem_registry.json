@@ -1,6 +1,6 @@
 {
   "manifest_version": "1.0.0",
-  "stage": "stage1",
+  "stage": "stage2",
   "theorems": [
     {
       "theorem_id": "kernel.kr_multiplication_formula.v1",
@@ -36,6 +36,61 @@
         "IEEE_754_rounding",
         "Cython_extension_conformance",
         "transcendental_operations"
+      ]
+    },
+    {
+      "theorem_id": "kernel.kaucher_identity_law.v1",
+      "bound_claim": "kernel.kaucher_identity_law.v1",
+      "formal_statement": "For every rational Interval value, dual (dual value) equals value, opp (opp value) equals value, pro (pro value) equals pro value, pro (dual value) equals pro value, and opp (dual value) equals dual (opp value).",
+      "proof_file": "kernel/IdentityLaws.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations"
+      ]
+    },
+    {
+      "theorem_id": "kernel.dual_mul.v1",
+      "bound_claim": "kernel.kaucher_identity_law.v1",
+      "formal_statement": "For all rational Interval values left and right, dual (krMul left right) equals krMul (dual left) (dual right); this theorem bounds the Python identity-law claim in its dual_mul law case.",
+      "proof_file": "kernel/DualityLaws.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations"
+      ]
+    },
+    {
+      "theorem_id": "kernel.kaucher_zero_divisor.v1",
+      "bound_claim": "kernel.kaucher_zero_divisor.v1",
+      "formal_statement": "For all proper rational intervals left and right, krMul left right equals zeroInterval implies left equals zeroInterval or right equals zeroInterval.",
+      "proof_file": "kernel/ZeroDivisorLaws.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "improper_zero_divisors"
       ]
     }
   ]

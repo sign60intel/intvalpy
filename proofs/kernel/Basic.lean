@@ -13,7 +13,7 @@ namespace IntvalpyKernel
 /-- A finite endpoint pair. Properness is a predicate rather than a field so
 that the endpoint formula can be stated for every pair before restricting to
 the proper intervals covered by Stage 1. -/
-structure Interval where
+@[ext] structure Interval where
   lower : ℚ
   upper : ℚ
   deriving DecidableEq
@@ -75,6 +75,26 @@ products. -/
 def standardUpper (left right : Interval) : ℚ :=
   max (max (left.lower * right.lower) (left.lower * right.upper))
       (max (left.upper * right.lower) (left.upper * right.upper))
+
+/-- The exact zero interval `[0, 0]`. -/
+def zeroInterval : Interval where
+  lower := 0
+  upper := 0
+
+/-- Kaucher duality swaps the two endpoints; it does not negate them. -/
+def dual (interval : Interval) : Interval where
+  lower := interval.upper
+  upper := interval.lower
+
+/-- Kaucher opposite negates both endpoints. -/
+def opp (interval : Interval) : Interval where
+  lower := -interval.lower
+  upper := -interval.upper
+
+/-- Kaucher proper projection orders the endpoints without changing them. -/
+def pro (interval : Interval) : Interval where
+  lower := min interval.lower interval.upper
+  upper := max interval.lower interval.upper
 
 end Interval
 

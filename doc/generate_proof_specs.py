@@ -95,10 +95,11 @@ def render() -> str:
         [
             'Source: ``proofs/theorem_manifest.json``.',
             '',
-            'The entries below record machine-checked Stage 1 statements, their',
-            'bound Python claims and the pinned Lean proof-file digests. They',
-            'do not claim that the compiled kernel or floating-point evaluation',
-            'is verified.',
+            'The entries below record declared machine-checked statements from',
+            'Stage 1 and the current Stage 2 slice, their bound Python claims',
+            'and the pinned Lean proof-file digests. They do not assert the full',
+            'ADR Stage 2 exit criteria or claim that the compiled kernel or',
+            'floating-point evaluation is verified.',
             '',
         ]
         + _json_block(_theorem_manifest_facts()),

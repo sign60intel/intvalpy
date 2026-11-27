@@ -117,6 +117,8 @@ class GeneratedProofSpecs(unittest.TestCase):
         )
         self.assertIn('Formal theorem manifest', self.document)
         self.assertIn('"status": "declared"', self.document)
+        self.assertIn('current Stage 2 slice', self.document)
+        self.assertNotIn('machine-checked Stage 1 statements', self.document)
         for theorem in manifest['theorems']:
             with self.subTest(theorem_id=theorem['theorem_id']):
                 self.assertIn('"' + theorem['theorem_id'] + '"', self.document)

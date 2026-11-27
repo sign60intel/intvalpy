@@ -5,7 +5,9 @@
   "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
   "allowed_bound_claims": [
     "kernel.operation_endpoint.v1",
-    "kernel.inclusion_isotone.v1"
+    "kernel.inclusion_isotone.v1",
+    "kernel.kaucher_identity_law.v1",
+    "kernel.kaucher_zero_divisor.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",

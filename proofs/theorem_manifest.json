@@ -1,14 +1,37 @@
 {
   "manifest_version": "1.0.0",
   "proof_files": {
-    "kernel/Basic.lean": "df9e9a753b87522b88f8cbf32b9faec78b16c2bcde4fbb5f5b3ba6f57cf46272",
+    "kernel/Basic.lean": "5424de5f8400c4c2ba3f46459d1b17ccfb1ee967f7f70fb3dd6ac67b5f685514",
+    "kernel/DualityLaws.lean": "ebbb6e84d811c66e9521bc4762b49d43ed4d70d86d71d3fc6cf62cbd6ae98c87",
+    "kernel/IdentityLaws.lean": "e339383f34d74f824e7623b24bb47258a4fdaa804cd9b2dbe98e165426882abb",
     "kernel/InclusionMonotonicity.lean": "4d1cd7d70f909722b22783e53ce9526f6a4225f1981c05ff23deaf421c5340cd",
     "kernel/KRMultiplication.lean": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
-    "kernel/Stage1Scope.lean": "bac6f35774ec68dd1a8cd10430f2fcdfd3e5a1b8055064faa70aaebe5bbecad9"
+    "kernel/Stage1Scope.lean": "bac6f35774ec68dd1a8cd10430f2fcdfd3e5a1b8055064faa70aaebe5bbecad9",
+    "kernel/ZeroDivisorLaws.lean": "d193dadf69422649f62f811cbe3ef396e0a4ea644d5cc39d5ff86cda2feae5c0"
   },
-  "stage": "stage1",
+  "stage": "stage2",
   "status": "declared",
   "theorems": [
+    {
+      "bound_claim": "kernel.kaucher_identity_law.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "For all rational Interval values left and right, dual (krMul left right) equals krMul (dual left) (dual right); this theorem bounds the Python identity-law claim in its dual_mul law case.",
+      "proof_file": "kernel/DualityLaws.lean",
+      "proof_sha256": "ebbb6e84d811c66e9521bc4762b49d43ed4d70d86d71d3fc6cf62cbd6ae98c87",
+      "statement_sha256": "0a906a285a9dc0a90b0ff9224e7fb65d3b7e606e919553d7fc2cbfbb1b6c9f17",
+      "theorem_id": "kernel.dual_mul.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
     {
       "bound_claim": "kernel.inclusion_isotone.v1",
       "excluded_claims": [
@@ -23,6 +46,47 @@
       "proof_sha256": "4d1cd7d70f909722b22783e53ce9526f6a4225f1981c05ff23deaf421c5340cd",
       "statement_sha256": "a124d3bd1fd5597e493e7dd3b87806978206fdca03bd838697efbb8b5130fe29",
       "theorem_id": "kernel.inclusion_isotone.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
+      "bound_claim": "kernel.kaucher_identity_law.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "For every rational Interval value, dual (dual value) equals value, opp (opp value) equals value, pro (pro value) equals pro value, pro (dual value) equals pro value, and opp (dual value) equals dual (opp value).",
+      "proof_file": "kernel/IdentityLaws.lean",
+      "proof_sha256": "e339383f34d74f824e7623b24bb47258a4fdaa804cd9b2dbe98e165426882abb",
+      "statement_sha256": "e565e98556a6e9214a9293ddea72f60f6876a86303d0db080f3e74fa3c98360c",
+      "theorem_id": "kernel.kaucher_identity_law.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
+      "bound_claim": "kernel.kaucher_zero_divisor.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "improper_zero_divisors"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "For all proper rational intervals left and right, krMul left right equals zeroInterval implies left equals zeroInterval or right equals zeroInterval.",
+      "proof_file": "kernel/ZeroDivisorLaws.lean",
+      "proof_sha256": "d193dadf69422649f62f811cbe3ef396e0a4ea644d5cc39d5ff86cda2feae5c0",
+      "statement_sha256": "07f565cc4ff1f54e1225eae96e229d987884d67150da1a000f64a508092dd6aa",
+      "theorem_id": "kernel.kaucher_zero_divisor.v1",
       "trusted_axioms": [
         "Classical.choice",
         "propext",
@@ -54,11 +118,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "27ce2495d780639e95349b8a05aa21f1b453cd3129aa9d1cd5129c7abb6cada1",
+        "lakefile.toml": "56dd026a76048db6ff02ff456c3ab539e040cc9effbad34607c6b8c057cc4737",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "3768073f23742356f4d91e7d16e9859c4b5cf41a01960650631180a36fdf9329"
+        "toolchain.json": "301c22b39b3eee7e2a5c169aebd66513eacced5cf6c5b8727b20b61e3598d375"
       },
-      "sha256": "8df00d88785044674b81951152bb9f1cbbfc8506d521321de32b071cc1107930"
+      "sha256": "f26d0a5438f2e300b23917a8e98ee8d50633b74cb0e8d57c4995f295ba318654"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

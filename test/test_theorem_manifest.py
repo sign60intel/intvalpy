@@ -1,4 +1,4 @@
-"""Contracts for the Stage 1 machine-checked theorem manifest."""
+"""Contracts for the Stage 2 machine-checked theorem manifest."""
 
 import contextlib
 import importlib.util
@@ -29,11 +29,17 @@ PINNED_FILES = (
 EXPECTED_CLAIMS = {
     'kernel.kr_multiplication_formula.v1': 'kernel.operation_endpoint.v1',
     'kernel.inclusion_isotone.v1': 'kernel.inclusion_isotone.v1',
+    'kernel.kaucher_identity_law.v1': 'kernel.kaucher_identity_law.v1',
+    'kernel.dual_mul.v1': 'kernel.kaucher_identity_law.v1',
+    'kernel.kaucher_zero_divisor.v1': 'kernel.kaucher_zero_divisor.v1',
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
     'kernel/KRMultiplication.lean',
     'kernel/InclusionMonotonicity.lean',
+    'kernel/IdentityLaws.lean',
+    'kernel/DualityLaws.lean',
+    'kernel/ZeroDivisorLaws.lean',
 }
 
 
@@ -70,7 +76,7 @@ def valid_theorem():
 
 
 class TheoremManifestTests(unittest.TestCase):
-    """Keep the Stage 1 theorem manifest honest and machine-checkable."""
+    """Keep the Stage 2 theorem manifest honest and machine-checkable."""
 
     @classmethod
     def setUpClass(cls):
@@ -100,13 +106,13 @@ class TheoremManifestTests(unittest.TestCase):
         pinned = (PROOFS_DIR / 'lean-toolchain').read_text(encoding='utf-8').strip()
         self.assertEqual(pinned, 'leanprover/lean4:v4.36.0')
 
-    def test_stage_one_theorems_are_declared(self):
-        self.assertEqual(self.registry['stage'], 'stage1')
+    def test_stage_two_theorems_are_declared(self):
+        self.assertEqual(self.registry['stage'], 'stage2')
         declared_ids = {
             theorem['theorem_id'] for theorem in self.registry['theorems']
         }
         self.assertEqual(declared_ids, set(EXPECTED_CLAIMS))
-        self.assertEqual(self.manifest['stage'], 'stage1')
+        self.assertEqual(self.manifest['stage'], 'stage2')
         self.assertEqual(self.manifest['status'], 'declared')
         self.assertEqual(
             {theorem['theorem_id'] for theorem in self.manifest['theorems']},
@@ -120,6 +126,19 @@ class TheoremManifestTests(unittest.TestCase):
                     theorem['bound_claim'],
                     EXPECTED_CLAIMS[theorem['theorem_id']],
                 )
+
+    def test_stage_two_claim_bindings_are_explicit(self):
+        by_id = {
+            theorem['theorem_id']: theorem for theorem in self.registry['theorems']
+        }
+        self.assertEqual(
+            by_id['kernel.dual_mul.v1']['bound_claim'],
+            by_id['kernel.kaucher_identity_law.v1']['bound_claim'],
+        )
+        self.assertIn(
+            'improper_zero_divisors',
+            by_id['kernel.kaucher_zero_divisor.v1']['excluded_claims'],
+        )
 
     def test_no_claim_or_theorem_name_uses_verified(self):
         for theorem in self.registry['theorems']:
@@ -167,7 +186,7 @@ class TheoremManifestTests(unittest.TestCase):
         with temporary:
             target = root / 'theorem_manifest.json'
             target.write_text(
-                self.manifest_text.replace('"stage": "stage1"', '"stage": "tampered"'),
+                self.manifest_text.replace('"stage": "stage2"', '"stage": "tampered"'),
                 encoding='utf-8',
             )
             self.assertFalse(self.generator.check_manifest(root))
