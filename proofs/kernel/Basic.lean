@@ -96,6 +96,77 @@ def pro (interval : Interval) : Interval where
   lower := min interval.lower interval.upper
   upper := max interval.lower interval.upper
 
+/-- Endpointwise Kaucher addition, matching `_kaucher_add`. -/
+def add (left right : Interval) : Interval where
+  lower := left.lower + right.lower
+  upper := left.upper + right.upper
+
+/-- Kaucher subtraction, matching `_kaucher_sub`. -/
+def sub (left right : Interval) : Interval where
+  lower := left.lower - right.upper
+  upper := left.upper - right.lower
+
+/-- Kaucher negation as dual opposite, matching subtraction as addition. -/
+def neg (interval : Interval) : Interval where
+  lower := -interval.upper
+  upper := -interval.lower
+
+/-- Kaucher meet: larger lower endpoint and smaller upper endpoint. -/
+def meet (left right : Interval) : Interval where
+  lower := max left.lower right.lower
+  upper := min left.upper right.upper
+
+/-- Kaucher join: smaller lower endpoint and larger upper endpoint. -/
+def join (left right : Interval) : Interval where
+  lower := min left.lower right.lower
+  upper := max left.upper right.upper
+
+/-- Reciprocal endpoints used by Kaucher division. -/
+def reciprocal (interval : Interval) : Interval where
+  lower := 1 / interval.upper
+  upper := 1 / interval.lower
+
+/-- Both endpoints lie strictly on the same side of zero. -/
+def avoidsZero (interval : Interval) : Prop :=
+  (0 < interval.lower ∧ 0 < interval.upper) ∨
+  (interval.lower < 0 ∧ interval.upper < 0)
+
+/-- Kaucher inverse is defined only for intervals avoiding zero. -/
+def inv (interval : Interval) (_h : avoidsZero interval) : Interval where
+  lower := 1 / interval.lower
+  upper := 1 / interval.upper
+
+/-- Classical proper-interval multiplication endpoint pair. -/
+def irMul (left right : Interval) : Interval where
+  lower := standardLower left right
+  upper := standardUpper left right
+
+/-- Kaucher division as multiplication by reciprocal endpoints. -/
+def krDiv (left right : Interval) : Interval :=
+  krMul left (reciprocal right)
+
+/-- Proper-interval division as classical multiplication by reciprocals. -/
+def irDiv (left right : Interval) : Interval :=
+  irMul left (reciprocal right)
+
+lemma avoidsZero_dual (interval : Interval) (h : avoidsZero interval) :
+    avoidsZero (dual interval) := by
+  rcases h with ⟨lower_pos, upper_pos⟩ | ⟨lower_neg, upper_neg⟩
+  · exact Or.inl ⟨upper_pos, lower_pos⟩
+  · exact Or.inr ⟨upper_neg, lower_neg⟩
+
+lemma avoidsZero_inv (interval : Interval) (h : avoidsZero interval) :
+    avoidsZero (inv interval h) := by
+  rcases h with ⟨lower_pos, upper_pos⟩ | ⟨lower_neg, upper_neg⟩
+  · exact Or.inl ⟨div_pos zero_lt_one lower_pos, div_pos zero_lt_one upper_pos⟩
+  · exact Or.inr
+      ⟨div_neg_of_pos_of_neg zero_lt_one lower_neg,
+        div_neg_of_pos_of_neg zero_lt_one upper_neg⟩
+
+lemma reciprocal_eq_inv_dual (interval : Interval) (h : avoidsZero interval) :
+    reciprocal interval = inv (dual interval) (avoidsZero_dual interval h) := by
+  rfl
+
 end Interval
 
 end IntvalpyKernel

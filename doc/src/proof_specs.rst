@@ -77,21 +77,24 @@ Formal theorem manifest
 Source: ``proofs/theorem_manifest.json``.
 
 The entries below record declared machine-checked statements from
-Stage 1 and the current Stage 2 slice, their bound Python claims
-and the pinned Lean proof-file digests. They do not assert the full
-ADR Stage 2 exit criteria or claim that the compiled kernel or
-floating-point evaluation is verified.
+Stage 1 and Stage 2, their bound Python claims and the pinned
+Lean proof-file digests. They do not assert Stage 5 verified
+implementation, compiled Cython conformance or floating-point
+evaluation.
 
 ::
 
    {
      "manifest_version": "1.0.0",
      "proof_files": {
-       "kernel/Basic.lean": "5424de5f8400c4c2ba3f46459d1b17ccfb1ee967f7f70fb3dd6ac67b5f685514",
+       "kernel/ArithmeticLaws.lean": "6b13ba77e37d173fb68bf622aa363b86bf5a5a527d3ba15870faf3f2f4150c91",
+       "kernel/Basic.lean": "04f6b0a4a96bbd605e380d9dc5f83962bcac9916459bae4e852cda53f60b07ea",
        "kernel/DualityLaws.lean": "ebbb6e84d811c66e9521bc4762b49d43ed4d70d86d71d3fc6cf62cbd6ae98c87",
        "kernel/IdentityLaws.lean": "e339383f34d74f824e7623b24bb47258a4fdaa804cd9b2dbe98e165426882abb",
        "kernel/InclusionMonotonicity.lean": "4d1cd7d70f909722b22783e53ce9526f6a4225f1981c05ff23deaf421c5340cd",
        "kernel/KRMultiplication.lean": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
+       "kernel/LatticeLaws.lean": "2bc0efd2153820c9b55111a99a7f02eef63e091851363c7a33bcea7b80bf4dc3",
+       "kernel/RemainingIdentityLaws.lean": "2a47fc2f2f2bfdf879c0dcb25132cb142d31f355323594d7da409c839d7467d6",
        "kernel/Stage1Scope.lean": "bac6f35774ec68dd1a8cd10430f2fcdfd3e5a1b8055064faa70aaebe5bbecad9",
        "kernel/ZeroDivisorLaws.lean": "d193dadf69422649f62f811cbe3ef396e0a4ea644d5cc39d5ff86cda2feae5c0"
      },
@@ -159,6 +162,26 @@ floating-point evaluation is verified.
          ]
        },
        {
+         "bound_claim": "kernel.kaucher_lattice_law.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "For all rational intervals left and right, meet and join are commutative and idempotent, satisfy both absorption laws, and meet is Included below both operands while both operands are Included below join.",
+         "proof_file": "kernel/LatticeLaws.lean",
+         "proof_sha256": "2bc0efd2153820c9b55111a99a7f02eef63e091851363c7a33bcea7b80bf4dc3",
+         "statement_sha256": "f9f3b49645c6ab741bfd895a0c7a7ebead1d1c002fb98643dead2e2fec07087d",
+         "theorem_id": "kernel.kaucher_lattice_laws.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.kaucher_zero_divisor.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -188,11 +211,51 @@ floating-point evaluation is verified.
            "transcendental_operations"
          ],
          "external_hypotheses": [],
+         "formal_statement": "For all rational intervals left and right, add and sub have the exact _kaucher_add and _kaucher_sub endpoints, neg equals dual (opp value), sub equals add left (neg right), krDiv equals krMul left (reciprocal right), irMul endpoints equal standardLower and standardUpper, and irDiv equals irMul left (reciprocal right).",
+         "proof_file": "kernel/ArithmeticLaws.lean",
+         "proof_sha256": "6b13ba77e37d173fb68bf622aa363b86bf5a5a527d3ba15870faf3f2f4150c91",
+         "statement_sha256": "72136f59cc7cc11a6f355836695be4bdbb8b5211905b752dd35e49ca1ffd9b0e",
+         "theorem_id": "kernel.kr_arithmetic_formulas.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.operation_endpoint.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations"
+         ],
+         "external_hypotheses": [],
          "formal_statement": "For all rational intervals left and right satisfying IsProper, (krMul left right).lower equals standardLower left right and (krMul left right).upper equals standardUpper left right.",
          "proof_file": "kernel/KRMultiplication.lean",
          "proof_sha256": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
          "statement_sha256": "8b127f2cea7bc92ba427f231300a3f5ce89c939ae82869b7ac027f6c822430f7",
          "theorem_id": "kernel.kr_multiplication_formula.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.kaucher_identity_law.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "For all rational intervals left and right, dual_add, dual_sub and opp_add hold; for an interval avoiding zero, inv_involution and inv_dual hold with explicit avoidsZero hypotheses.",
+         "proof_file": "kernel/RemainingIdentityLaws.lean",
+         "proof_sha256": "2a47fc2f2f2bfdf879c0dcb25132cb142d31f355323594d7da409c839d7467d6",
+         "statement_sha256": "34d40b3fa18a1df4d4719436213d0584a793abd1a6a94d48d18eb269c229a4b2",
+         "theorem_id": "kernel.remaining_identity_laws.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -204,11 +267,11 @@ floating-point evaluation is verified.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "56dd026a76048db6ff02ff456c3ab539e040cc9effbad34607c6b8c057cc4737",
+           "lakefile.toml": "9db48418b9fd1316f1b13d2449585643a00aff6c44f6d906481285c5dec57305",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "301c22b39b3eee7e2a5c169aebd66513eacced5cf6c5b8727b20b61e3598d375"
+           "toolchain.json": "726cee63a221fd1a87d8ada0d36045605a151c0972a31c700b99e3694a68fc02"
          },
-         "sha256": "f26d0a5438f2e300b23917a8e98ee8d50633b74cb0e8d57c4995f295ba318654"
+         "sha256": "f838eb90db74b05455b5ae16120ef978d6f4b77d710d6bb7f4b9657c1f350b7f"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

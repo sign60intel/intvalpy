@@ -2,13 +2,14 @@
 
 This directory hosts the Level 3 formalization for `intvalpy`.
 
-Current stage: **partial Stage 2 slice, declared**. The machine-checked finite
-rational slice now covers KR multiplication, inclusion monotonicity,
-duality/identity laws and the absence of zero divisors among proper intervals.
-The full ADR Stage 2 exit criteria — complete `+,-,*,/`, `inv`, lattice laws and
-the formal Python link — are not yet machine-checked. The manifest status is
-`declared`; it does not claim that the compiled kernel, IEEE-754 evaluation,
-Cython extension or transcendental functions are verified.
+Current stage: **Stage 2 formal spec slice, declared**. The machine-checked
+finite rational slice covers KR multiplication, inclusion monotonicity,
+`+,-,*,/`, `inv`, `neg`, `dual`, `opp`, `pro`, lattice laws and the absence of
+zero divisors among proper intervals. The formal link to the Python checker is
+the manifest `bound_claim` mapping, tested against `ip.trusted_base_checkers()`.
+The manifest status remains `declared`; it does not claim that the compiled
+kernel, IEEE-754 evaluation, Cython extension or transcendental functions are
+verified.
 
 Pinned toolchain:
 

@@ -92,6 +92,60 @@
         "transcendental_operations",
         "improper_zero_divisors"
       ]
+    },
+    {
+      "theorem_id": "kernel.kr_arithmetic_formulas.v1",
+      "bound_claim": "kernel.operation_endpoint.v1",
+      "formal_statement": "For all rational intervals left and right, add and sub have the exact _kaucher_add and _kaucher_sub endpoints, neg equals dual (opp value), sub equals add left (neg right), krDiv equals krMul left (reciprocal right), irMul endpoints equal standardLower and standardUpper, and irDiv equals irMul left (reciprocal right).",
+      "proof_file": "kernel/ArithmeticLaws.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations"
+      ]
+    },
+    {
+      "theorem_id": "kernel.remaining_identity_laws.v1",
+      "bound_claim": "kernel.kaucher_identity_law.v1",
+      "formal_statement": "For all rational intervals left and right, dual_add, dual_sub and opp_add hold; for an interval avoiding zero, inv_involution and inv_dual hold with explicit avoidsZero hypotheses.",
+      "proof_file": "kernel/RemainingIdentityLaws.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations"
+      ]
+    },
+    {
+      "theorem_id": "kernel.kaucher_lattice_laws.v1",
+      "bound_claim": "kernel.kaucher_lattice_law.v1",
+      "formal_statement": "For all rational intervals left and right, meet and join are commutative and idempotent, satisfy both absorption laws, and meet is Included below both operands while both operands are Included below join.",
+      "proof_file": "kernel/LatticeLaws.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations"
+      ]
     }
   ]
 }

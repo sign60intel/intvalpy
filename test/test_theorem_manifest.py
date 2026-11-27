@@ -10,6 +10,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import intvalpy as ip
+
 WORKSPACE = os.environ.get('GITHUB_WORKSPACE')
 ROOT = Path(WORKSPACE) if WORKSPACE else Path(__file__).resolve().parents[1]
 PROOFS_DIR = ROOT / 'proofs'
@@ -32,6 +34,9 @@ EXPECTED_CLAIMS = {
     'kernel.kaucher_identity_law.v1': 'kernel.kaucher_identity_law.v1',
     'kernel.dual_mul.v1': 'kernel.kaucher_identity_law.v1',
     'kernel.kaucher_zero_divisor.v1': 'kernel.kaucher_zero_divisor.v1',
+    'kernel.kr_arithmetic_formulas.v1': 'kernel.operation_endpoint.v1',
+    'kernel.remaining_identity_laws.v1': 'kernel.kaucher_identity_law.v1',
+    'kernel.kaucher_lattice_laws.v1': 'kernel.kaucher_lattice_law.v1',
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -40,6 +45,9 @@ EXPECTED_PROOF_FILES = {
     'kernel/IdentityLaws.lean',
     'kernel/DualityLaws.lean',
     'kernel/ZeroDivisorLaws.lean',
+    'kernel/ArithmeticLaws.lean',
+    'kernel/RemainingIdentityLaws.lean',
+    'kernel/LatticeLaws.lean',
 }
 
 
@@ -139,6 +147,16 @@ class TheoremManifestTests(unittest.TestCase):
             'improper_zero_divisors',
             by_id['kernel.kaucher_zero_divisor.v1']['excluded_claims'],
         )
+        self.assertEqual(
+            by_id['kernel.kaucher_lattice_laws.v1']['bound_claim'],
+            ip.KERNEL_LATTICE_LAW_CLAIM,
+        )
+
+    def test_bound_claims_are_registered_in_python_trusted_base(self):
+        registered = set(ip.trusted_base_checkers())
+        for theorem in self.registry['theorems']:
+            with self.subTest(theorem_id=theorem['theorem_id']):
+                self.assertIn(theorem['bound_claim'], registered)
 
     def test_no_claim_or_theorem_name_uses_verified(self):
         for theorem in self.registry['theorems']:

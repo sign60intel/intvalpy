@@ -9,6 +9,9 @@ roots = [
   "kernel.IdentityLaws",
   "kernel.DualityLaws",
   "kernel.ZeroDivisorLaws",
+  "kernel.ArithmeticLaws",
+  "kernel.RemainingIdentityLaws",
+  "kernel.LatticeLaws",
 ]
 
 [[require]]
