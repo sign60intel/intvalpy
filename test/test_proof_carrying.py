@@ -464,5 +464,138 @@ class KernelKaucherAlgebraProofTests(unittest.TestCase):
         self.assertIn('expected inputs', ' '.join(report.errors))
 
 
+class OutwardRoundingProofTests(unittest.TestCase):
+    def test_public_outward_function_symbols_are_exported(self):
+        for exported in (
+            ip.KERNEL_OUTWARD_FUNCTION_CLAIM,
+            ip.ProofCarryingOutwardFunctionCertificate,
+            ip.proof_carrying_outward_function_certificate,
+            ip.outward_function_bounds,
+            ip.outward_function_proof_facts,
+            ip.check_outward_function_proof,
+        ):
+            self.assertIsNotNone(exported)
+
+    def test_sqrt_certificate_uses_exact_square_comparison(self):
+        certificate = ip.proof_carrying_outward_function_certificate('sqrt', '2')
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertEqual(certificate.claim, ip.KERNEL_OUTWARD_FUNCTION_CLAIM)
+        self.assertEqual(certificate.lower, '0')
+        self.assertEqual(certificate.upper, '2')
+        self.assertTrue(certificate.is_enclosed)
+        self.assertTrue(report.claim_holds)
+        self.assertTrue(certificate.is_certified)
+
+    def test_wider_user_supplied_enclosure_is_accepted(self):
+        certificate = ip.proof_carrying_outward_function_certificate(
+            'exp', '1/2', lower='0', upper='2'
+        )
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(certificate.is_enclosed)
+        self.assertTrue(certificate.is_certified)
+
+    def test_insufficient_sqrt_lower_endpoint_fails_the_claim(self):
+        certificate = ip.proof_carrying_outward_function_certificate(
+            'sqrt', '2', lower='2', upper='2'
+        )
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertFalse(certificate.is_enclosed)
+        self.assertFalse(report.claim_holds)
+        self.assertFalse(certificate.is_certified)
+
+    def test_positive_and_negative_exp_are_certified(self):
+        for argument in ('1/2', '-1/2'):
+            with self.subTest(argument=argument):
+                certificate = ip.proof_carrying_outward_function_certificate(
+                    'exp', argument, order=16
+                )
+                report = certificate.check()
+                self.assertTrue(report.is_valid, report.errors)
+                self.assertTrue(certificate.is_enclosed)
+                self.assertTrue(certificate.is_certified)
+
+    def test_log_with_dyadic_reduction_is_certified(self):
+        certificate = ip.proof_carrying_outward_function_certificate(
+            'log', '1/4', order=16, dyadic_exponent=-2
+        )
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertEqual(certificate.dyadic_exponent, -2)
+        self.assertTrue(certificate.is_enclosed)
+        self.assertTrue(certificate.is_certified)
+
+    def test_sine_and_cosine_are_certified(self):
+        for function, argument in (('sin', '1'), ('sin', '-1'), ('cos', '1')):
+            with self.subTest(function=function, argument=argument):
+                certificate = ip.proof_carrying_outward_function_certificate(
+                    function, argument, order=16
+                )
+                report = certificate.check()
+                self.assertTrue(report.is_valid, report.errors)
+                self.assertTrue(certificate.is_enclosed)
+                self.assertTrue(certificate.is_certified)
+
+    def test_tampered_lower_endpoint_with_recomputed_hash_is_rejected(self):
+        certificate = ip.proof_carrying_outward_function_certificate(
+            'exp', '1/2', order=16
+        )
+        proof = copy.deepcopy(certificate.proof)
+        proof['inputs']['lower'] = '100'
+        certificate = replace(
+            certificate,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+            lower='100',
+        )
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('claimed lower endpoint', ' '.join(report.errors))
+
+    def test_tampered_recomputed_upper_bound_is_rejected(self):
+        certificate = ip.proof_carrying_outward_function_certificate(
+            'log', '3/2', order=16
+        )
+        certificate = replace(certificate, recomputed_upper='0')
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('recomputed upper bound', ' '.join(report.errors))
+
+    def test_unknown_function_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'undefined'):
+            ip.proof_carrying_outward_function_certificate('tan', '1')
+
+    def test_log_with_nonpositive_argument_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'undefined'):
+            ip.proof_carrying_outward_function_certificate('log', '0')
+
+    def test_sine_outside_unit_domain_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'undefined'):
+            ip.proof_carrying_outward_function_certificate('sin', '2')
+
+    def test_exp_with_insufficient_series_order_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'undefined'):
+            ip.proof_carrying_outward_function_certificate(
+                'exp', '100', order=5
+            )
+
+    def test_incompatible_checker_version_is_rejected(self):
+        certificate = ip.proof_carrying_outward_function_certificate('sqrt', '2')
+        certificate = replace(certificate, checker_version='0.0.0')
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('checker version', ' '.join(report.errors))
+
+    def test_expected_inputs_hash_is_enforced(self):
+        certificate = ip.proof_carrying_outward_function_certificate('sqrt', '2')
+        report = ip.check_outward_function_proof(
+            certificate, expected_inputs_hash='0' * 64
+        )
+        self.assertFalse(report.is_valid)
+        self.assertIn('expected inputs', ' '.join(report.errors))
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -34,6 +34,9 @@ from .proof_carrying import check_kernel_kaucher_algebra_proof
 from .proof_carrying import kaucher_identity_proof_facts
 from .proof_carrying import kaucher_lattice_proof_facts
 from .proof_carrying import kaucher_zero_divisor_proof_facts
+from .proof_carrying import KERNEL_OUTWARD_FUNCTION_CLAIM
+from .proof_carrying import outward_function_bounds, outward_function_proof_facts
+from .proof_carrying import check_outward_function_proof
 
 
 @dataclass(frozen=True)
@@ -592,4 +595,91 @@ def proof_carrying_kaucher_lattice_certificate(
         recomputed_meet=tuple(_kernel_pair_document(facts['meet'])),
         recomputed_join=tuple(_kernel_pair_document(facts['join'])),
         all_laws_hold=facts['all_laws_hold'],
+    )
+
+
+@dataclass(frozen=True)
+class ProofCarryingOutwardFunctionCertificate(Certificate):
+    """Exact rational outward-rounding witness for one elementary function."""
+
+    claim: str = KERNEL_OUTWARD_FUNCTION_CLAIM
+    proof: object = None
+    checker_version: str = CERTIFICATE_CHECKER_VERSION
+    inputs_hash: str = ''
+    function: str = ''
+    argument: str = '0'
+    lower: str = '0'
+    upper: str = '0'
+    order: int = 1
+    dyadic_exponent: int = 0
+    recomputed_lower: str = '0'
+    recomputed_upper: str = '0'
+    is_enclosed: bool = False
+
+    @property
+    def is_certified(self) -> bool:
+        """True only when the independent checker accepts the enclosure."""
+        report = self.check()
+        return report.is_valid and report.claim_holds
+
+    def check(self) -> CertificateCheck:
+        """Return the report of the independent outward-rounding checker."""
+        return check_outward_function_proof(self)
+
+
+def proof_carrying_outward_function_certificate(
+    function: str,
+    argument: object,
+    lower: object = None,
+    upper: object = None,
+    order: int = 16,
+    dyadic_exponent: int = 0,
+) -> ProofCarryingOutwardFunctionCertificate:
+    """Certify rational outward bounds for sqrt, exp, log, sin or cos."""
+    argument_text = _kernel_fraction_text(argument)
+    if lower is None or upper is None:
+        canonical_bounds = outward_function_bounds(
+            function, argument_text, order, dyadic_exponent
+        )
+        if canonical_bounds is None:
+            raise ValueError(
+                'function is undefined for the supplied proof parameters'
+            )
+        lower_text = (
+            _kernel_fraction_text(lower) if lower is not None
+            else str(canonical_bounds[0])
+        )
+        upper_text = (
+            _kernel_fraction_text(upper) if upper is not None
+            else str(canonical_bounds[1])
+        )
+    else:
+        lower_text = _kernel_fraction_text(lower)
+        upper_text = _kernel_fraction_text(upper)
+
+    inputs = {
+        'function': function,
+        'argument': argument_text,
+        'lower': lower_text,
+        'upper': upper_text,
+        'order': order,
+        'dyadic_exponent': dyadic_exponent,
+    }
+    facts = outward_function_proof_facts(inputs)
+    if facts['errors']:
+        raise ValueError('; '.join(str(item) for item in facts['errors']))
+    return ProofCarryingOutwardFunctionCertificate(
+        claim=KERNEL_OUTWARD_FUNCTION_CLAIM,
+        proof={'inputs': inputs},
+        checker_version=CERTIFICATE_CHECKER_VERSION,
+        inputs_hash=canonical_digest(inputs),
+        function=function,
+        argument=argument_text,
+        lower=lower_text,
+        upper=upper_text,
+        order=order,
+        dyadic_exponent=dyadic_exponent,
+        recomputed_lower=str(facts['recomputed_lower']),
+        recomputed_upper=str(facts['recomputed_upper']),
+        is_enclosed=facts['is_enclosed'],
     )

@@ -16,7 +16,7 @@ from fractions import Fraction
 from hashlib import sha256
 from itertools import product
 import json
-from math import isfinite
+from math import factorial, isfinite
 from types import SimpleNamespace
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -39,6 +39,7 @@ __all__ = [
     'KERNEL_ZERO_DIVISOR_CLAIM',
     'KERNEL_LATTICE_LAW_CLAIM',
     'KERNEL_KAUCHER_ALGEBRA_CLAIMS',
+    'KERNEL_OUTWARD_FUNCTION_CLAIM',
     'CERTIFICATE_CHECK_TOLERANCE',
     'Certificate',
     'CertificateCheck',
@@ -57,6 +58,9 @@ __all__ = [
     'kaucher_zero_divisor_proof_facts',
     'kaucher_lattice_proof_facts',
     'check_kernel_kaucher_algebra_proof',
+    'outward_function_bounds',
+    'outward_function_proof_facts',
+    'check_outward_function_proof',
 ]
 
 
@@ -81,6 +85,7 @@ KERNEL_KAUCHER_ALGEBRA_CLAIMS = (
     KERNEL_ZERO_DIVISOR_CLAIM,
     KERNEL_LATTICE_LAW_CLAIM,
 )
+KERNEL_OUTWARD_FUNCTION_CLAIM = 'kernel.outward_rounding_elementary.v1'
 CERTIFICATE_CHECK_TOLERANCE = 1e-12
 
 _PRECONDITIONING_STRATEGIES = frozenset(
@@ -2563,3 +2568,274 @@ def check_kernel_kaucher_algebra_proof(
     if bool(getattr(certificate, 'all_laws_hold', None)) is not facts['all_laws_hold']:
         errors.append('lattice flags do not match the recomputation')
     return CertificateCheck(not errors, tuple(errors), bool(facts['all_laws_hold']))
+
+
+_OUTWARD_FUNCTION_NAMES = frozenset(('sqrt', 'exp', 'log', 'sin', 'cos'))
+_MAX_LOG_DYADIC_EXPONENT = 64
+
+
+def _outward_integer(value: Any) -> Optional[int]:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        try:
+            return int(value)
+        except ValueError:
+            return None
+    return None
+
+
+def _exp_positive_enclosure(
+    value: Fraction,
+    order: int,
+) -> Optional[Tuple[Fraction, Fraction]]:
+    if value < 0 or order < 1 or value >= order + 1:
+        return None
+    partial_sum = Fraction(0)
+    term = Fraction(1)
+    for index in range(order):
+        partial_sum += term
+        term *= value / (index + 1)
+    tail_ratio = value / (order + 1)
+    tail_bound = term / (1 - tail_ratio)
+    return partial_sum, partial_sum + tail_bound
+
+
+def _exp_enclosure(
+    value: Fraction,
+    order: int,
+) -> Optional[Tuple[Fraction, Fraction]]:
+    if order < 1:
+        return None
+    if value >= 0:
+        return _exp_positive_enclosure(value, order)
+    positive = _exp_positive_enclosure(-value, order)
+    if positive is None or positive[0] <= 0:
+        return None
+    return Fraction(1) / positive[1], Fraction(1) / positive[0]
+
+
+def _atanh_positive_enclosure(
+    value: Fraction,
+    order: int,
+) -> Optional[Tuple[Fraction, Fraction]]:
+    if order < 1 or value < 0 or value >= 1:
+        return None
+    partial_sum = Fraction(0)
+    term = value
+    for index in range(order):
+        partial_sum += term / (2 * index + 1)
+        term *= value * value
+    tail_bound = (term / (2 * order + 1)) / (1 - value * value)
+    doubled = 2 * partial_sum
+    return doubled, doubled + 2 * tail_bound
+
+
+def _log_enclosure(
+    value: Fraction,
+    order: int,
+    dyadic_exponent: int,
+) -> Optional[Tuple[Fraction, Fraction]]:
+    if value <= 0 or order < 1 or abs(dyadic_exponent) > _MAX_LOG_DYADIC_EXPONENT:
+        return None
+    reduced = value / (Fraction(2) ** dyadic_exponent)
+    if reduced < 1 or reduced > 2:
+        return None
+    z_value = (reduced - 1) / (reduced + 1)
+    log_reduced = _atanh_positive_enclosure(z_value, order)
+    log_two = _atanh_positive_enclosure(Fraction(1, 3), order)
+    if log_reduced is None or log_two is None:
+        return None
+    if dyadic_exponent >= 0:
+        lower = dyadic_exponent * log_two[0] + log_reduced[0]
+        upper = dyadic_exponent * log_two[1] + log_reduced[1]
+    else:
+        lower = dyadic_exponent * log_two[1] + log_reduced[0]
+        upper = dyadic_exponent * log_two[0] + log_reduced[1]
+    return lower, upper
+
+
+def _alternating_enclosure(
+    magnitude: Fraction,
+    order: int,
+    is_sine: bool,
+) -> Optional[Tuple[Fraction, Fraction]]:
+    if order < 1 or magnitude < 0 or magnitude > 1:
+        return None
+    partial_sum = Fraction(0)
+    for index in range(order):
+        exponent = 2 * index + 1 if is_sine else 2 * index
+        partial_sum += (-1) ** index * magnitude ** exponent / factorial(exponent)
+    next_exponent = 2 * order + 1 if is_sine else 2 * order
+    next_term = magnitude ** next_exponent / factorial(next_exponent)
+    if order % 2 == 0:
+        return partial_sum, partial_sum + next_term
+    return partial_sum - next_term, partial_sum
+
+
+def _outward_function_bounds(
+    function: str,
+    argument: Fraction,
+    order: int,
+    dyadic_exponent: int,
+) -> Optional[Tuple[Fraction, Fraction]]:
+    if function == 'sqrt':
+        if argument < 0:
+            return None
+        return Fraction(0), max(Fraction(1), argument)
+    if function == 'exp':
+        return _exp_enclosure(argument, order)
+    if function == 'log':
+        return _log_enclosure(argument, order, dyadic_exponent)
+    if function in ('sin', 'cos'):
+        magnitude = abs(argument)
+        enclosure = _alternating_enclosure(magnitude, order, function == 'sin')
+        if enclosure is None:
+            return None
+        if function == 'cos' or argument >= 0:
+            return enclosure
+        return -enclosure[1], -enclosure[0]
+    return None
+
+
+def outward_function_bounds(
+    function: str,
+    argument: object,
+    order: int,
+    dyadic_exponent: int = 0,
+) -> Optional[Tuple[Fraction, Fraction]]:
+    """Return canonical exact rational bounds for one elementary function point."""
+    if function not in _OUTWARD_FUNCTION_NAMES:
+        return None
+    parsed_argument = _fraction(argument)
+    if parsed_argument is None:
+        return None
+    if function == 'sqrt':
+        if parsed_argument < 0:
+            return None
+        return Fraction(0), max(Fraction(1), parsed_argument)
+    return _outward_function_bounds(
+        function, parsed_argument, order, dyadic_exponent
+    )
+
+
+def outward_function_proof_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute a rational enclosure for one elementary function point."""
+    if not isinstance(inputs, dict):
+        return {'errors': ['proof inputs must be a dictionary']}
+    errors: List[str] = []
+    function = inputs.get('function')
+    if function not in _OUTWARD_FUNCTION_NAMES:
+        errors.append('unknown elementary function')
+
+    argument = _fraction(inputs.get('argument'))
+    lower = _fraction(inputs.get('lower'))
+    upper = _fraction(inputs.get('upper'))
+    order = _outward_integer(inputs.get('order'))
+    dyadic_exponent = _outward_integer(inputs.get('dyadic_exponent'))
+    if argument is None:
+        errors.append('argument must be a finite rational')
+    if lower is None:
+        errors.append('lower endpoint must be a finite rational')
+    if upper is None:
+        errors.append('upper endpoint must be a finite rational')
+    if order is None or order < 1:
+        errors.append('series order must be a positive integer')
+    if dyadic_exponent is None:
+        errors.append('dyadic exponent must be an integer')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert isinstance(function, str)
+    assert argument is not None and lower is not None and upper is not None
+    assert order is not None and dyadic_exponent is not None
+
+    bounds = _outward_function_bounds(function, argument, order, dyadic_exponent)
+    if bounds is None:
+        errors.append('function is undefined for the supplied proof parameters')
+        return {'errors': tuple(errors)}
+    recomputed_lower, recomputed_upper = bounds
+    if function == 'sqrt':
+        sqrt_holds = bool(
+            argument >= 0
+            and lower >= 0
+            and lower <= upper
+            and lower * lower <= argument <= upper * upper
+        )
+        is_enclosed = sqrt_holds
+    else:
+        if lower > upper:
+            errors.append('claimed lower endpoint exceeds the upper endpoint')
+        is_enclosed = bool(
+            lower <= recomputed_lower and recomputed_upper <= upper
+        )
+
+    if errors:
+        return {'errors': tuple(errors)}
+    return {
+        'errors': (),
+        'function': function,
+        'argument': argument,
+        'lower': lower,
+        'upper': upper,
+        'order': order,
+        'dyadic_exponent': dyadic_exponent,
+        'recomputed_lower': recomputed_lower,
+        'recomputed_upper': recomputed_upper,
+        'is_enclosed': is_enclosed,
+    }
+
+
+def check_outward_function_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute elementary outward-rounding witnesses without float trust."""
+    claim = getattr(certificate, 'claim', None)
+    if claim != KERNEL_OUTWARD_FUNCTION_CLAIM:
+        envelope = check_certificate(certificate, claim, expected_inputs_hash)
+        errors = list(envelope.errors)
+        if 'claim does not match the expected claim' not in errors:
+            errors.append('unknown outward rounding claim')
+        return CertificateCheck(False, tuple(errors), False)
+    envelope = check_certificate(certificate, claim, expected_inputs_hash)
+    errors: List[str] = list(envelope.errors)
+    if not envelope.is_valid:
+        return CertificateCheck(False, tuple(errors), False)
+
+    proof = certificate.proof
+    if not isinstance(proof, dict) or 'inputs' not in proof:
+        errors.append('proof has no inputs')
+        return CertificateCheck(False, tuple(errors), False)
+    facts = outward_function_proof_facts(proof['inputs'])
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+
+    if getattr(certificate, 'function', None) != facts['function']:
+        errors.append('function does not match the proof inputs')
+    if _fraction(getattr(certificate, 'argument', None)) != facts['argument']:
+        errors.append('argument does not match the proof inputs')
+    if _fraction(getattr(certificate, 'lower', None)) != facts['lower']:
+        errors.append('lower endpoint does not match the proof inputs')
+    if _fraction(getattr(certificate, 'upper', None)) != facts['upper']:
+        errors.append('upper endpoint does not match the proof inputs')
+    if _outward_integer(getattr(certificate, 'order', None)) != facts['order']:
+        errors.append('series order does not match the proof inputs')
+    if _outward_integer(
+        getattr(certificate, 'dyadic_exponent', None)
+    ) != facts['dyadic_exponent']:
+        errors.append('dyadic exponent does not match the proof inputs')
+    if _fraction(getattr(certificate, 'recomputed_lower', None)) != facts[
+        'recomputed_lower'
+    ]:
+        errors.append('recomputed lower bound does not match the exact bound')
+    if _fraction(getattr(certificate, 'recomputed_upper', None)) != facts[
+        'recomputed_upper'
+    ]:
+        errors.append('recomputed upper bound does not match the exact bound')
+    if bool(getattr(certificate, 'is_enclosed', None)) is not facts['is_enclosed']:
+        errors.append('enclosure flag does not match the recomputed proof')
+
+    return CertificateCheck(not errors, tuple(errors), bool(facts['is_enclosed']))

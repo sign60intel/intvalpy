@@ -133,6 +133,22 @@ operands::
 These are machine-checked rational witnesses, not a machine-checked proof of
 the Cython kernel itself.
 
+Elementary outward rounding is covered by a separate proof-carrying form.
+For ``sqrt``, ``exp``, ``log``, ``sin`` and ``cos`` the certificate stores exact
+rational endpoint strings and an independent stdlib-only checker recomputes the
+series or square bounds::
+
+    >>> outward = ip.proof_carrying_outward_function_certificate(
+    ...     'exp', '1/2', order=16)
+    >>> outward.is_enclosed, outward.is_certified
+    (True, True)
+
+The returned enclosure may be wider than the canonical rational bound; it is
+accepted only if it still encloses that bound. A claimed enclosure that fails
+is recorded as a valid envelope with ``claim_holds=False`` rather than silently
+accepted. This is a rational specification, not a machine-checked proof of the
+floating-point kernel implementation.
+
 The regression suite generates seeded nested scalar and vector boxes,
 including degenerate and touching endpoints, and checks elementary operations,
 affine maps, binary arithmetic and expression forms on those samples. The CI
