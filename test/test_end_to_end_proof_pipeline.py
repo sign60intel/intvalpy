@@ -340,6 +340,22 @@ class RegressionBaselineAuditTests(unittest.TestCase):
             report.errors,
         )
 
+    def test_rehashed_grid_flag_tampering_is_rejected(self):
+        for tampered_flag in (None, 1):
+            with self.subTest(tampered_flag=tampered_flag):
+                inputs = copy.deepcopy(self.certificate.proof['inputs'])
+                if tampered_flag is None:
+                    del inputs['observations'][0]['is_on_quantum_grid']
+                else:
+                    inputs['observations'][0]['is_on_quantum_grid'] = tampered_flag
+                certificate = self.rebuild_with_inputs(inputs)
+                report = ip.check_certificate_by_trusted_base(certificate)
+                self.assertFalse(report.is_valid)
+                self.assertTrue(
+                    any('grid flag is not a boolean' in error for error in report.errors),
+                    report.errors,
+                )
+
     def test_non_claim_tampering_is_rejected(self):
         inputs = copy.deepcopy(self.certificate.proof['inputs'])
         inputs['oracle_non_claims'] = []

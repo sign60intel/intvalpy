@@ -58,6 +58,11 @@ class Stage5OraclePropertyTests(unittest.TestCase):
             reference_format = ip.ReferenceFormat(unit_den, steps)
             left_case = make_representable_case(random_source, reference_format)
             right_case = make_representable_case(random_source, reference_format)
+            self.assertTrue(reference_format.contains(left_case.exact_value))
+            self.assertTrue(reference_format.contains(right_case.exact_value))
+            self.assertTrue(
+                reference_format.contains(left_case.exact_value + right_case.exact_value)
+            )
             with self.subTest(left=left_case.exact_value, right=right_case.exact_value):
                 report = oracle.compare_cython_point_addition(left_case, right_case)
                 self.assertEqual(report.operation, 'addition')

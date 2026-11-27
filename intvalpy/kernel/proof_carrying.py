@@ -4598,10 +4598,13 @@ _REGRESSION_BASELINE_SPEC: Dict[str, Any] = {
         'recorded_reference_endpoints_recomputed_from_exact_rationals',
         'recorded_kernel_endpoints_finite_ordered_and_enclosed',
         'recorded_oracle_flags_are_true',
+        'recorded_grid_flag_is_present_and_boolean',
+        'clamped_endpoints_follow_the_finite_reference_format',
         'declared_non_claims_match_the_oracle_non_claims',
     ),
     'external_hypotheses': (
         'recorded_observations_were_produced_by_the_declared_arithmetic_class',
+        'recorded_integer_inputs_fit_the_reference_entry_point_domain',
     ),
     'excluded_claims': (
         'cython_conformance',
@@ -4687,7 +4690,10 @@ def check_regression_baseline_proof(
             errors.append(prefix + ' is not marked as matching')
         if observation.get('is_enclosed') is not True:
             errors.append(prefix + ' is not marked as enclosed')
-        if observation.get('is_on_quantum_grid') is True and (
+        on_grid = observation.get('is_on_quantum_grid')
+        if not isinstance(on_grid, bool):
+            errors.append(prefix + ' grid flag is not a boolean')
+        elif on_grid and (
             kernel_down != expected_down or kernel_up != expected_up
         ):
             errors.append(prefix + ' grid endpoints differ from the reference')

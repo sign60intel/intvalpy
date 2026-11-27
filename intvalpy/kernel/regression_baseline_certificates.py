@@ -1,10 +1,11 @@
 """Machine-checkable audit of recorded Stage 5 regression observations.
 
-This certificate does not prove the compiled kernel. It records observations
-already produced by the regression oracle and lets the independent trusted base
-recompute their rational reference endpoints, check enclosure and verify that the
-oracle non-claims were preserved. A conformance conclusion is deliberately
-outside the claim.
+This certificate does not prove the compiled kernel. It audits supplied
+report-shaped observations and lets the independent trusted base recompute their
+rational reference endpoints, check enclosure and verify that the oracle
+non-claims were preserved. The origin of the observations is an external
+hypothesis, not a fact enforced by the builder. A conformance conclusion is
+deliberately outside the claim.
 """
 
 from dataclasses import dataclass
@@ -69,7 +70,11 @@ def _serialize_observation(
 def regression_baseline_certificate(
     reports: Iterable[Stage5RegressionReport],
 ) -> RegressionBaselineCertificate:
-    """Build and validate a certificate for recorded oracle reports."""
+    """Validate supplied report-shaped observations through the trusted base.
+
+    Only field shapes and values are checked here; provenance remains an
+    external hypothesis and is not attested by this builder.
+    """
     recorded_reports = tuple(reports)
     serialized = tuple(
         _serialize_observation(report)

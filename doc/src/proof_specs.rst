@@ -829,6 +829,8 @@ assert binary64, Cython or compiled-kernel conformance.
        "recorded_reference_endpoints_recomputed_from_exact_rationals",
        "recorded_kernel_endpoints_finite_ordered_and_enclosed",
        "recorded_oracle_flags_are_true",
+       "recorded_grid_flag_is_present_and_boolean",
+       "clamped_endpoints_follow_the_finite_reference_format",
        "declared_non_claims_match_the_oracle_non_claims"
      ],
      "claim": "oracle.regression_baseline_audit.v1",
@@ -840,7 +842,8 @@ assert binary64, Cython or compiled-kernel conformance.
        "full_binary64_coverage"
      ],
      "external_hypotheses": [
-       "recorded_observations_were_produced_by_the_declared_arithmetic_class"
+       "recorded_observations_were_produced_by_the_declared_arithmetic_class",
+       "recorded_integer_inputs_fit_the_reference_entry_point_domain"
      ],
      "oracle_non_claims": [
        "cython_conformance",
