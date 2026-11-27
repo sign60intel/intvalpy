@@ -142,6 +142,37 @@ class ProofCarryingOettliMembership(unittest.TestCase):
         self.assertTrue(self.certificate.is_member)
         self.assertTrue(self.certificate.is_certified)
 
+    def test_membership_proof_is_exact_not_approximate(self):
+        matrix = ip.asinterval([[ip.Interval(1, 1)]])
+        rhs = ip.asinterval([ip.Interval(0, 1)])
+        inside = ip.oettli_membership_certificate(matrix, rhs, [1.0])
+        self.assertTrue(inside.is_member)
+        self.assertTrue(inside.is_certified)
+        slightly_outside = ip.oettli_membership_certificate(
+            matrix, rhs, [1.0 + 5e-13]
+        )
+        self.assertFalse(slightly_outside.is_member)
+        self.assertFalse(slightly_outside.is_certified)
+
+    def test_nonzero_tolerance_is_rejected_by_the_builder(self):
+        with self.assertRaisesRegex(ValueError, 'zero tolerance'):
+            ip.oettli_membership_certificate(
+                self.matrix, self.rhs, [0.5], tolerance=1e-12
+            )
+
+    def test_nonzero_tolerance_is_rejected_by_the_checker(self):
+        proof = copy.deepcopy(self.certificate.proof)
+        proof['inputs']['tolerance'] = 1e-12
+        tampered = replace(
+            self.certificate,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = tampered.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('zero tolerance', ' '.join(report.errors))
+        self.assertFalse(tampered.is_certified)
+
     def test_united_nonmembership_is_a_valid_negative_claim(self):
         certificate = ip.oettli_membership_certificate(
             self.matrix, self.rhs, [1.2]

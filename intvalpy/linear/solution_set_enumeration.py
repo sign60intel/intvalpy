@@ -258,13 +258,21 @@ def oettli_membership_certificate(
     right_hand_side: object,
     point: object,
     solution_set_kind: str = UNITED_SOLUTION_SET,
-    tolerance: float = 1e-12,
+    tolerance: float = 0.0,
 ) -> OettliMembershipCertificate:
-    """Build a proof-carrying Oettli membership result for ``point``."""
+    """Build an exact proof-carrying Oettli membership result for ``point``.
+
+    The claim is exact set membership, so an approximate tolerance would make
+    the certificate assert a weaker statement than its claim.  Numerical
+    helpers below keep their tolerance parameters for backward compatibility;
+    the proof-carrying path deliberately does not.
+    """
     if solution_set_kind not in OETTLI_SOLUTION_SET_KINDS:
         raise ValueError(f'Oettli characterization is unavailable for {solution_set_kind}')
     if not np.isfinite(tolerance) or tolerance < 0:
         raise ValueError('tolerance must be a nonnegative finite number')
+    if tolerance != 0:
+        raise ValueError('Oettli membership proof requires zero tolerance')
 
     center_matrix, radius_matrix, center_rhs, radius_rhs = numerical_system(
         matrix, right_hand_side

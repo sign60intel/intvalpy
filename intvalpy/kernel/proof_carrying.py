@@ -1016,6 +1016,8 @@ def check_oettli_proof(
         errors.append('unknown solution set kind')
     if tolerance is None or tolerance < 0.0:
         errors.append('tolerance must be finite and nonnegative')
+    elif tolerance != 0.0:
+        errors.append('Oettli membership proof requires zero tolerance')
     if center is None or not center or len(center) != len(center[0]):
         errors.append('center matrix must be square and nonempty')
     dimension = len(center) if center is not None else 0
