@@ -1887,7 +1887,7 @@ def _kaucher_mul(
     )
     upper = max(
         left_upper_positive * right_upper_positive,
-        left_lower_negative * right_upper_negative,
+        left_lower_negative * right_lower_negative,
     ) - max(
         left_lower_positive * right_upper_negative,
         left_upper_negative * right_lower_positive,

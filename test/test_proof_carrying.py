@@ -144,6 +144,64 @@ class KernelArithmeticProofTests(unittest.TestCase):
         self.assertEqual(certificate.result_endpoints, ('1/4', '2/3'))
         self.assertTrue(certificate.is_certified)
 
+    def test_kr_multiplication_matches_the_cython_endpoint_formula(self):
+        """Regression for the exact KR product with improper operands."""
+        from fractions import Fraction
+
+        cases = (
+            (((-3, -3), (-3, -2)), (6, 9)),
+            (((-3, -2), (-3, -3)), (6, 9)),
+            (((-2, -3), (-2, -3)), (9, 4)),
+            (((1, 2), (3, 4)), (3, 8)),
+            (((-1, 2), (5, -3)), (0, 0)),
+        )
+        for (left, right), expected in cases:
+            with self.subTest(left=left, right=right):
+                pair = proof_carrying._kaucher_mul(
+                    tuple(Fraction(value) for value in left),
+                    tuple(Fraction(value) for value in right),
+                )
+                self.assertEqual(pair, tuple(Fraction(value) for value in expected))
+
+    def test_kr_multiplication_is_commutative_in_the_checker(self):
+        from fractions import Fraction
+
+        operands = (
+            ((-3, -3), (-3, -2)),
+            ((-1, 2), (5, -3)),
+            ((-2, -3), (-2, -3)),
+            ((-3, -1), (2, 4)),
+        )
+        for left, right in operands:
+            with self.subTest(left=left, right=right):
+                first = proof_carrying._kaucher_mul(
+                    tuple(Fraction(value) for value in left),
+                    tuple(Fraction(value) for value in right),
+                )
+                second = proof_carrying._kaucher_mul(
+                    tuple(Fraction(value) for value in right),
+                    tuple(Fraction(value) for value in left),
+                )
+                self.assertEqual(first, second)
+
+    def test_stale_buggy_kr_product_is_rejected(self):
+        """The old wrong [6,6] result must not survive a recomputed hash."""
+        certificate = ip.proof_carrying_kernel_operation_certificate(
+            'KR', 'mul', ['-3', '-3'], ['-3', '-2']
+        )
+        self.assertEqual(certificate.result_endpoints, ('6', '9'))
+        proof = copy.deepcopy(certificate.proof)
+        proof['inputs']['result_endpoints'] = ['6', '6']
+        tampered = replace(
+            certificate,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = tampered.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('exact kernel semantics', ' '.join(report.errors))
+        self.assertFalse(tampered.is_certified)
+
     def test_ir_inclusion_is_certified(self):
         certificate = ip.proof_carrying_kernel_inclusion_certificate(
             'IR', 'mul', ['1', '2'], ['0', '3'], ['4', '5'], ['3', '6']
