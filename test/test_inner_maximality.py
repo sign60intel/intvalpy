@@ -205,8 +205,10 @@ class ColumnConditionTests(unittest.TestCase):
     def test_condition_i_uses_projection_not_orientation(self):
         matrix = matrix_from_endpoints([[0]], [[1]])
         certificate = certificate_for(matrix, vector_from_intervals(ip.Interval(0, 0)))
-        self.assertFalse(certificate.columns[0].has_zero_free_projection)
-        self.assertIsNone(certificate.columns[0].satisfied_condition)
+        column = certificate.columns[0]
+        self.assertFalse(column.has_zero_free_projection)
+        self.assertNotEqual(column.satisfied_condition, '(i)')
+        self.assertTrue(column.has_zero_proper_subset)
 
     def test_condition_ii_accepts_interior_zero_and_improper_crossing(self):
         matrix = matrix_from_endpoints([[-1], [2]], [[1], [-1]])
@@ -238,11 +240,42 @@ class ColumnConditionTests(unittest.TestCase):
         self.assertTrue(column.has_interior_zero)
         self.assertTrue(certificate.is_maximal)
 
-    def test_condition_iii_rejects_zero_endpoint(self):
+    def test_condition_iii_accepts_zero_endpoint_as_proper_subset(self):
         matrix = matrix_from_endpoints([[0], [-1]], [[1], [0]])
         certificate = certificate_for(matrix, vector_from_intervals(ip.Interval(0, 0)))
-        self.assertIsNone(certificate.columns[0].satisfied_condition)
+        column = certificate.columns[0]
+        self.assertEqual(column.satisfied_condition, '(iii)')
+        self.assertTrue(column.has_zero_proper_subset)
+        self.assertTrue(column.has_interior_zero)
+        self.assertTrue(certificate.is_maximal)
+
+    def test_improper_zero_crossing_is_not_a_proper_subset_of_zero(self):
+        matrix = matrix_from_endpoints([[1]], [[-1]])
+        certificate = certificate_for(matrix, vector_from_intervals(ip.Interval(0, 0)))
+        column = certificate.columns[0]
+        self.assertFalse(column.has_zero_proper_subset)
+        self.assertTrue(column.has_proper_subset_of_zero)
+        self.assertIsNone(column.satisfied_condition)
         self.assertFalse(certificate.is_maximal)
+
+    def test_condition_ii_accepts_zero_endpoint_in_subset_of_zero(self):
+        matrix = matrix_from_endpoints([[0], [1]], [[1], [0]])
+        certificate = certificate_for(matrix, vector_from_intervals(ip.Interval(1, 2)))
+        column = certificate.columns[0]
+        self.assertTrue(column.has_zero_proper_subset)
+        self.assertTrue(column.has_proper_subset_of_zero)
+        self.assertEqual(column.satisfied_condition, '(ii)')
+        self.assertTrue(certificate.is_maximal)
+
+    def test_condition_iv_accepts_zero_endpoint_chi_witness(self):
+        matrix = matrix_from_endpoints([[0]], [[1]])
+        solution = vector_from_intervals(ip.Interval(0, 1))
+        certificate = certificate_for(matrix, solution)
+        column = certificate.columns[0]
+        self.assertEqual(column.chi_values, (0.0,))
+        self.assertEqual(column.solution_chi, 0.0)
+        self.assertEqual(column.satisfied_condition, '(iv)')
+        self.assertTrue(certificate.is_maximal)
 
     def test_condition_iv_accepts_chi_witness(self):
         matrix = matrix_from_endpoints([[-1]], [[2]])
@@ -289,7 +322,7 @@ class ColumnConditionTests(unittest.TestCase):
 
     def test_one_uncertified_column_decertifies_the_estimate(self):
         matrix = matrix_from_endpoints(
-            [[2, 0], [0, -1]], [[4, 1], [0, 0]]
+            [[2, 1], [0, 0]], [[4, 0], [0, -1]]
         )
         certificate = certificate_for(
             matrix,

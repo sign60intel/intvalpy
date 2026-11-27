@@ -35,11 +35,21 @@ class ColumnMaximalityCertificate:
 
     column: int
     has_zero_free_projection: bool
-    has_interior_zero: bool
-    has_improper_zero_crossing: bool
+    has_zero_proper_subset: bool
+    has_proper_subset_of_zero: bool
     chi_values: Tuple[float, ...]
     solution_chi: Optional[float]
     satisfied_condition: Optional[str]
+
+    @property
+    def has_interior_zero(self) -> bool:
+        """Compatibility alias for ``0 ⊂ a`` (proper subset, not interior)."""
+        return self.has_zero_proper_subset
+
+    @property
+    def has_improper_zero_crossing(self) -> bool:
+        """Compatibility alias for ``a ⊂ 0`` (proper subset)."""
+        return self.has_proper_subset_of_zero
 
     @property
     def is_maximal(self) -> bool:
@@ -83,9 +93,14 @@ def _projection_contains_zero(lower: float, upper: float) -> bool:
     return bool(min(lower, upper) <= 0.0 <= max(lower, upper))
 
 
-def _zero_is_interior(lower: float, upper: float) -> bool:
-    """Whether zero is strictly inside the Kaucher interval."""
-    return bool(min(lower, upper) < 0.0 < max(lower, upper))
+def _zero_is_proper_subset(lower: float, upper: float) -> bool:
+    """Whether ``[0,0] ⊂ a`` in the Kaucher inclusion order (1.59)."""
+    return bool(lower <= 0.0 <= upper and (lower < 0.0 or upper > 0.0))
+
+
+def _is_proper_subset_of_zero(lower: float, upper: float) -> bool:
+    """Whether ``a ⊂ [0,0]`` in the Kaucher inclusion order (1.59)."""
+    return bool(lower >= 0.0 >= upper and (lower > 0.0 or upper < 0.0))
 
 
 def _interval_chi(lower: float, upper: float) -> float:
@@ -173,22 +188,22 @@ def characteristic_inner_maximality_certificate(
     column_certificates = []
     for column in range(columns):
         zero_free = []
-        interior_zero = []
-        improper_crossing = []
+        zero_proper_subset = []
+        proper_subset_of_zero = []
         chi_values = []
         for row in range(rows):
             element_lower = float(matrix_lower[row, column])
             element_upper = float(matrix_upper[row, column])
             if not _projection_contains_zero(element_lower, element_upper):
                 zero_free.append(True)
-            if _zero_is_interior(element_lower, element_upper):
-                interior_zero.append(True)
+            if _zero_is_proper_subset(element_lower, element_upper):
+                zero_proper_subset.append(True)
                 chi_values.append(_interval_chi(element_lower, element_upper))
-            if element_upper < 0.0 < element_lower:
-                improper_crossing.append(True)
+            if _is_proper_subset_of_zero(element_lower, element_upper):
+                proper_subset_of_zero.append(True)
 
         solution_chi = None
-        if solution_is_proper and _zero_is_interior(
+        if solution_is_proper and _zero_is_proper_subset(
             float(lower[column]), float(upper[column])
         ):
             solution_chi = _interval_chi(
@@ -201,21 +216,21 @@ def characteristic_inner_maximality_certificate(
         elif (
             solution_is_proper
             and not (lower[column] <= 0.0 <= upper[column])
-            and interior_zero
-            and improper_crossing
+            and zero_proper_subset
+            and proper_subset_of_zero
         ):
             satisfied = '(ii)'
         elif (
             solution_is_proper
             and lower[column] == 0.0
             and upper[column] == 0.0
-            and interior_zero
+            and zero_proper_subset
         ):
             satisfied = '(iii)'
         elif (
             solution_is_proper
             and solution_chi is not None
-            and interior_zero
+            and zero_proper_subset
             and any(value >= solution_chi - tolerance for value in chi_values)
         ):
             satisfied = '(iv)'
@@ -224,8 +239,8 @@ def characteristic_inner_maximality_certificate(
             ColumnMaximalityCertificate(
                 column=column,
                 has_zero_free_projection=bool(zero_free),
-                has_interior_zero=bool(interior_zero),
-                has_improper_zero_crossing=bool(improper_crossing),
+                has_zero_proper_subset=bool(zero_proper_subset),
+                has_proper_subset_of_zero=bool(proper_subset_of_zero),
                 chi_values=tuple(chi_values),
                 solution_chi=solution_chi,
                 satisfied_condition=satisfied,

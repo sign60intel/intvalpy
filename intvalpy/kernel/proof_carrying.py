@@ -1919,12 +1919,21 @@ def _kaucher_contains_zero(value: Tuple[Fraction, Fraction]) -> bool:
     return min(value) <= 0 <= max(value)
 
 
-def _kaucher_zero_is_interior(value: Tuple[Fraction, Fraction]) -> bool:
-    return min(value) < 0 < max(value)
+def _kaucher_zero_is_proper_subset(value: Tuple[Fraction, Fraction]) -> bool:
+    """Whether ``[0,0] ⊂ value`` in the Kaucher inclusion order (1.59).
+
+    The book uses ``⊂`` for proper set inclusion (§1 notation, line 571): for
+    an improper interval the inclusion fails even when its endpoints straddle
+    zero, and a zero endpoint is allowed when the other endpoint is nonzero.
+    """
+    lower, upper = value
+    return lower <= 0 <= upper and (lower < 0 or upper > 0)
 
 
-def _kaucher_improper_zero_crossing(value: Tuple[Fraction, Fraction]) -> bool:
-    return value[1] < 0 < value[0]
+def _kaucher_is_proper_subset_of_zero(value: Tuple[Fraction, Fraction]) -> bool:
+    """Whether ``value ⊂ [0,0]`` in the Kaucher inclusion order (1.59)."""
+    lower, upper = value
+    return lower >= 0 >= upper and (lower > 0 or upper < 0)
 
 
 def _kaucher_chi(value: Tuple[Fraction, Fraction]) -> Fraction:
@@ -2035,18 +2044,20 @@ def formal_ae_proof_facts(inputs: Any) -> Dict[str, Any]:
         zero_free = any(
             not _kaucher_contains_zero(entry) for entry in characteristic_column
         )
-        interior_zero = any(_kaucher_zero_is_interior(entry) for entry in characteristic_column)
-        improper_crossing = any(
-            _kaucher_improper_zero_crossing(entry) for entry in characteristic_column
+        zero_proper_subset = any(
+            _kaucher_zero_is_proper_subset(entry) for entry in characteristic_column
+        )
+        proper_subset_of_zero = any(
+            _kaucher_is_proper_subset_of_zero(entry) for entry in characteristic_column
         )
         chi_values = [
             _kaucher_chi(entry)
             for entry in characteristic_column
-            if _kaucher_zero_is_interior(entry)
+            if _kaucher_zero_is_proper_subset(entry)
         ]
         solution_pair = solution[column]
         solution_chi = None
-        if solution_is_proper and _kaucher_zero_is_interior(solution_pair):
+        if solution_is_proper and _kaucher_zero_is_proper_subset(solution_pair):
             solution_chi = _kaucher_chi(solution_pair)
 
         condition = None
@@ -2055,21 +2066,21 @@ def formal_ae_proof_facts(inputs: Any) -> Dict[str, Any]:
         elif (
             solution_is_proper
             and not _kaucher_contains_zero(solution_pair)
-            and interior_zero
-            and improper_crossing
+            and zero_proper_subset
+            and proper_subset_of_zero
         ):
             condition = '(ii)'
         elif (
             solution_is_proper
             and solution_pair[0] == 0
             and solution_pair[1] == 0
-            and interior_zero
+            and zero_proper_subset
         ):
             condition = '(iii)'
         elif (
             solution_is_proper
             and solution_chi is not None
-            and interior_zero
+            and zero_proper_subset
             and any(value >= solution_chi for value in chi_values)
         ):
             condition = '(iv)'

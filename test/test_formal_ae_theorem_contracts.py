@@ -4,6 +4,8 @@ import copy
 from dataclasses import replace
 import unittest
 
+import numpy as np
+
 import intvalpy as ip
 
 
@@ -98,6 +100,72 @@ def mixed_quantifier_system():
         ('forall', 'exists'),
     )
     return matrix, right_hand_side, distribution
+
+
+def proper_subset_certificate(rows, solution):
+    """Certify maximality with characteristic coefficients equal to ``rows``."""
+    matrix = ip.asinterval(np.array([
+        [ip.Interval(row[0], row[1], sortQ=False)] for row in rows
+    ], dtype=object))
+    solution_vector = ip.asinterval(np.array([
+        ip.Interval(solution[0], solution[1], sortQ=False)
+    ], dtype=object))
+    distribution = ip.AEUncertaintyDistribution(
+        ('forall',), tuple('exists' for _ in rows)
+    )
+    return ip.proof_carrying_formal_ae_maximality_certificate(
+        matrix, matrix @ solution_vector, solution_vector,
+        distribution=distribution,
+    )
+
+
+class FormalAEProperSubsetContracts(unittest.TestCase):
+    """Theorem 11.4.2 uses proper inclusion ``⊂``, not strict interior."""
+
+    def test_zero_endpoint_counts_as_proper_subset(self):
+        certificate = proper_subset_certificate([[0, 1]], (0, 0))
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertEqual(certificate.column_conditions, ('(iii)',))
+        self.assertTrue(certificate.is_maximal)
+        self.assertTrue(report.claim_holds)
+
+    def test_improper_zero_crossing_is_not_a_proper_subset(self):
+        certificate = proper_subset_certificate([[1, -1]], (0, 0))
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertEqual(certificate.column_conditions, (None,))
+        self.assertFalse(certificate.is_maximal)
+        self.assertFalse(report.claim_holds)
+
+    def test_subset_of_zero_accepts_zero_endpoint(self):
+        certificate = proper_subset_certificate([[0, 1], [1, 0]], (1, 2))
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertEqual(certificate.column_conditions, ('(ii)',))
+        self.assertTrue(report.claim_holds)
+
+    def test_chi_witness_accepts_zero_endpoint(self):
+        certificate = proper_subset_certificate([[0, 1]], (0, 1))
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertEqual(certificate.column_conditions, ('(iv)',))
+        self.assertTrue(report.claim_holds)
+
+    def test_tampered_proper_subset_condition_is_rejected(self):
+        certificate = proper_subset_certificate([[1, -1]], (0, 0))
+        proof = copy.deepcopy(certificate.proof)
+        certificate = replace(
+            certificate,
+            column_conditions=('(iii)',),
+            is_maximal=True,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('column conditions', ' '.join(report.errors))
+        self.assertFalse(certificate.is_certified)
 
 
 class FormalAEMatrixQuantifierContracts(unittest.TestCase):
