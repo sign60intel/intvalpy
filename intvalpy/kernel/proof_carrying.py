@@ -46,6 +46,7 @@ __all__ = [
     'EXPRESSION_SLOPE_FORM_CLAIM',
     'EXPRESSION_BICENTRIC_FORM_CLAIM',
     'EXPRESSION_FORM_CLAIMS',
+    'END_TO_END_PIPELINE_CLAIM',
     'KERNEL_ARITHMETIC_CLAIM',
     'KERNEL_INCLUSION_CLAIM',
     'KERNEL_ARITHMETIC_CLAIMS',
@@ -75,6 +76,8 @@ __all__ = [
     'expression_form_spec_facts',
     'expression_form_proof_facts',
     'check_expression_form_proof',
+    'end_to_end_pipeline_spec_facts',
+    'check_end_to_end_pipeline_proof',
     'check_kernel_arithmetic_proof',
     'kaucher_identity_proof_facts',
     'kaucher_zero_divisor_proof_facts',
@@ -125,6 +128,7 @@ EXPRESSION_FORM_CLAIMS = (
     EXPRESSION_SLOPE_FORM_CLAIM,
     EXPRESSION_BICENTRIC_FORM_CLAIM,
 )
+END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 KERNEL_ARITHMETIC_CLAIM = 'kernel.operation_endpoint.v1'
 KERNEL_INCLUSION_CLAIM = 'kernel.inclusion_isotone.v1'
 KERNEL_ARITHMETIC_CLAIMS = (KERNEL_ARITHMETIC_CLAIM, KERNEL_INCLUSION_CLAIM)
@@ -3835,6 +3839,7 @@ def expression_form_proof_facts(inputs: Any, claim: str) -> Dict[str, Any]:
         return {'errors': ['division by an interval containing zero is not certified']}
 
     exact_values = []
+    jacobian = None
     points = [center] if second_center is None else [center, second_center]
     for point in points:
         point_bindings = [(coordinate, coordinate) for coordinate in point]
@@ -3843,6 +3848,8 @@ def expression_form_proof_facts(inputs: Any, claim: str) -> Dict[str, Any]:
         if value_at_center is None or dual is None:
             return {'errors': ['expression DAG is outside the rational fragment']}
         _, partials = dual
+        if jacobian is None:
+            jacobian = tuple(partials)
         if form == 'centered' or (
             form == 'bicentric' and not bool(inputs.get('use_slopes', False))
         ):
@@ -3878,6 +3885,7 @@ def expression_form_proof_facts(inputs: Any, claim: str) -> Dict[str, Any]:
         'errors': (),
         'form': form,
         'exact': exact,
+        'jacobian': jacobian,
         'observed': observed,
         'conforms': conforms,
     }
@@ -3912,7 +3920,202 @@ def check_expression_form_proof(
         errors.append('conclusion does not match the form specification')
     if _rational_kaucher_pair(getattr(certificate, 'exact_value', None)) != facts['exact']:
         errors.append('exact value does not match the recomputed form')
+    claimed_jacobian = _rational_bounds(getattr(certificate, 'jacobian_value', None))
+    if claimed_jacobian is None or tuple(claimed_jacobian) != tuple(facts['jacobian']):
+        errors.append('jacobian does not match the recomputed partial derivatives')
     if _rational_kaucher_pair(getattr(certificate, 'observed_value', None)) != facts['observed']:
         errors.append('observed value does not match the proof inputs')
 
     return CertificateCheck(not errors, tuple(errors), bool(facts['conforms']))
+
+
+_END_TO_END_PIPELINE_SPEC = {
+    'stage_claims': (
+        EXPRESSION_INCLUSION_CLAIM,
+        EXPRESSION_CENTERED_FORM_CLAIM,
+        EXISTENCE_UNIQUENESS_CLAIM,
+        EXISTENCE_THEOREM_CLAIM,
+    ),
+    'external_hypotheses': (
+        'serialized_dag_represents_the_supplied_expression',
+        'centered_form_mean_value_identity_for_the_supplied_expression',
+        'supplied_jacobian_box_encloses_the_true_jacobian',
+        'krawczyk_fixed_point_theorem',
+    ),
+    'checked_facts': (
+        'all_stage_checkers_accepted',
+        'expression_dag_hash_links_stages',
+        'box_hash_links_form_and_solver',
+        'jacobian_intervals_link_form_and_solver',
+        'theorem_contract_links_base_proof',
+    ),
+    'excluded_claims': (
+        'machine_checked_mean_value_theorem',
+        'machine_checked_krawczyk_theorem',
+        'compiled_kernel_verification',
+        'global_uniqueness_outside_the_supplied_box',
+    ),
+    'conclusion': 'expression_to_theorem_contract_chain_accepted',
+}
+
+
+def end_to_end_pipeline_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the end-to-end pipeline claim."""
+    return dict(_END_TO_END_PIPELINE_SPEC)
+
+
+def _normalized_interval_pairs(value: Any) -> Optional[List[List[str]]]:
+    parsed = _rational_bounds(value)
+    if parsed is None:
+        return None
+    return [[str(lower), str(upper)] for lower, upper in parsed]
+
+
+def check_end_to_end_pipeline_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Check that every pipeline stage is accepted and linked by exact hashes."""
+    envelope = check_certificate(
+        certificate, END_TO_END_PIPELINE_CLAIM, expected_inputs_hash
+    )
+    errors: List[str] = list(envelope.errors)
+    if not envelope.is_valid:
+        return CertificateCheck(False, tuple(errors), False)
+
+    specification = _END_TO_END_PIPELINE_SPEC
+    for field in ('external_hypotheses', 'checked_facts', 'excluded_claims'):
+        declared = getattr(certificate, field, None)
+        expected = tuple(specification[field])
+        if not isinstance(declared, (list, tuple)) or tuple(declared) != expected:
+            errors.append(f'{field} does not match the pipeline specification')
+    if getattr(certificate, 'conclusion', None) != specification['conclusion']:
+        errors.append('conclusion does not match the pipeline specification')
+
+    inputs = certificate.proof['inputs']
+    stages = getattr(certificate, 'stage_certificates', None)
+    if not isinstance(stages, (list, tuple)) or len(stages) != len(
+        specification['stage_claims']
+    ):
+        errors.append('pipeline must contain one certificate per stage')
+        return CertificateCheck(False, tuple(errors), False)
+
+    stage_checkers = (
+        check_expression_inclusion_proof,
+        check_expression_form_proof,
+        check_existence_proof,
+        check_solver_theorem_contract_proof,
+    )
+    metadata = []
+    for index, (stage, claim, checker) in enumerate(
+        zip(stages, specification['stage_claims'], stage_checkers)
+    ):
+        if getattr(stage, 'claim', None) != claim:
+            errors.append(f'stage {index} claim does not match the pipeline')
+            continue
+        report = checker(stage)
+        if not report.is_valid or not report.claim_holds:
+            errors.append(f'stage {index} checker rejected its proof')
+        try:
+            proof_digest = canonical_digest(getattr(stage, 'proof', None))
+        except (TypeError, ValueError):
+            errors.append(f'stage {index} proof cannot be canonicalized')
+            continue
+        metadata.append(
+            {
+                'claim': claim,
+                'inputs_hash': getattr(stage, 'inputs_hash', None),
+                'checker_version': getattr(stage, 'checker_version', None),
+                'proof_digest': proof_digest,
+            }
+        )
+
+    for field in ('stage_claims', 'stage_inputs_hashes', 'stage_proof_digests'):
+        declared = inputs.get(field)
+        if not isinstance(declared, (list, tuple)):
+            errors.append(f'{field} is missing from the pipeline inputs')
+    if not errors:
+        expected_values = (
+            tuple(specification['stage_claims']),
+            tuple(item['inputs_hash'] for item in metadata),
+            tuple(item['proof_digest'] for item in metadata),
+        )
+        declared_values = (
+            tuple(inputs['stage_claims']),
+            tuple(inputs['stage_inputs_hashes']),
+            tuple(inputs['stage_proof_digests']),
+        )
+        for field, declared, expected in zip(
+            ('stage_claims', 'stage_inputs_hashes', 'stage_proof_digests'),
+            declared_values,
+            expected_values,
+        ):
+            if declared != expected:
+                errors.append(f'{field} do not match the stage certificates')
+
+    dag_digests = []
+    for index in (0, 1):
+        stage_inputs = stages[index].proof['inputs']
+        dag_digests.append(canonical_digest(stage_inputs['dag']))
+    if len(set(dag_digests)) != 1:
+        errors.append('the expression DAG differs between the inclusion and form stages')
+    declared_dag_digest = getattr(certificate, 'expression_dag_digest', None)
+    if declared_dag_digest != inputs.get('expression_dag_digest'):
+        errors.append('expression DAG digest does not match the pipeline inputs')
+    elif declared_dag_digest not in dag_digests:
+        errors.append('expression DAG digest does not match the stage certificates')
+
+    box_pairs = (
+        _normalized_interval_pairs(stages[0].proof['inputs']['inner_box']),
+        _normalized_interval_pairs(stages[1].proof['inputs']['box']),
+        _normalized_interval_pairs(stages[2].proof['inputs']['box']),
+    )
+    if any(item is None for item in box_pairs) or len(set(map(str, box_pairs))) != 1:
+        errors.append('the box differs between the inclusion, form and solver stages')
+    else:
+        box_digest = canonical_digest(box_pairs[0])
+        if getattr(certificate, 'box_digest', None) != box_digest:
+            errors.append('box digest does not match the stage certificates')
+        elif inputs.get('box_digest') != box_digest:
+            errors.append('box digest does not match the pipeline inputs')
+
+    form_jacobian = _rational_bounds(stages[1].proof['inputs']['jacobian'])
+    solver_matrix = _fraction_interval_matrix(
+        stages[2].proof['inputs']['jacobian_box']
+    )
+    solver_jacobian = (
+        [pair for row in solver_matrix for pair in row]
+        if solver_matrix is not None
+        else None
+    )
+    encloses_jacobian = (
+        form_jacobian is not None
+        and solver_jacobian is not None
+        and len(form_jacobian) == len(solver_jacobian)
+        and all(
+            solver[0] <= exact[0] and exact[1] <= solver[1]
+            for exact, solver in zip(form_jacobian, solver_jacobian)
+        )
+    )
+    if not encloses_jacobian:
+        errors.append('the solver Jacobian does not enclose the form Jacobian')
+    if not errors:
+        jacobian_digest = canonical_digest(
+            [[str(lower), str(upper)] for lower, upper in form_jacobian]
+        )
+        if getattr(certificate, 'jacobian_digest', None) != jacobian_digest:
+            errors.append('Jacobian digest does not match the stage certificates')
+        elif inputs.get('jacobian_digest') != jacobian_digest:
+            errors.append('Jacobian digest does not match the pipeline inputs')
+
+    base_fields = ('base_claim', 'base_inputs_hash', 'base_proof_digest')
+    expected_base = (
+        getattr(stages[2], 'claim', None),
+        getattr(stages[2], 'inputs_hash', None),
+        metadata[2]['proof_digest'] if len(metadata) > 2 else None,
+    )
+    for field, expected in zip(base_fields, expected_base):
+        if getattr(stages[3], field, None) != expected:
+            errors.append(f'theorem contract {field} does not link the solver stage')
+
+    return CertificateCheck(not errors, tuple(errors), not errors)

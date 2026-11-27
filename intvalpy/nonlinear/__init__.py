@@ -4,6 +4,7 @@ from .existence_certificates import hansen_sengupta_certificate, verified_nonlin
 from .existence_certificates import expression_residual, expression_jacobian
 from .existence_certificates import EXISTENCE_UNIQUENESS_CLAIM, CERTIFICATE_CHECKER_VERSION
 from .existence_certificates import canonical_digest, check_existence_proof
+from .proof_pipeline import ProofPipelineCertificate, end_to_end_pipeline_certificate
 from .external_evaluation import HansenSengupta, Krawczyk
 from .globopt import globopt, centered_lower_bound, natural_lower_bound
 from .globopt import OptimizationResult, WorkingBox, as_interval_vector

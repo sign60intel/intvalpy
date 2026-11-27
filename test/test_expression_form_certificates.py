@@ -215,6 +215,13 @@ class RejectedFormCertificates(unittest.TestCase):
         self.assertFalse(certificate.is_certified)
         self.assertIn('exact value does not match', ' '.join(report.errors))
 
+    def test_tampered_jacobian_is_rejected(self):
+        certificate = replace(self.certificate, jacobian_value=(('0', '1'), ('0', '1')))
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertFalse(certificate.is_certified)
+        self.assertIn('jacobian does not match', ' '.join(report.errors))
+
     def test_tampered_observed_value_is_rejected(self):
         certificate = replace(self.certificate, observed_value=(2.0, 5.0))
         report = certificate.check()

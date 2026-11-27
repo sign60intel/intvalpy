@@ -326,6 +326,28 @@ hypotheses; the checker recomputes only the form evaluation on the supplied box.
 Transcendental nodes, non-dyadic endpoints and division by an interval
 containing zero are rejected rather than approximated.
 
+End-to-end proof pipeline
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The expression witness, a centered form witness, a Krawczyk proof and its
+theorem contract can be joined into one checked chain::
+
+    >>> x_coordinate, = ip.interval_variables('x_coordinate')
+    >>> residual_expression = x_coordinate ** 2 - 2
+    >>> residual_box = (ip.Interval(1, 2),)
+    >>> pipeline = ip.end_to_end_pipeline_certificate(residual_expression, residual_box)
+    >>> pipeline.is_certified
+    True
+    >>> [stage.claim for stage in pipeline.stage_certificates]
+    ['expression.dag_inclusion_pair.v1', 'expression.centered_form_evaluation.v1', 'existence.krawczyk_uniqueness.v1', 'solver.theorem.krawczyk_uniqueness.v1']
+
+``check_end_to_end_pipeline_proof`` runs the checker of every stage and then
+verifies the links: the serialized DAG, the box and the Jacobian must be the
+same objects across the relevant stages, and the theorem contract must point to
+the exact solver proof it wraps. A swapped or stale stage is rejected even when
+its own checker accepts it. This is a proof pipeline for one box; the Krawczyk
+theorem and the mean-value identity remain declared external hypotheses.
+
 Rounding contexts
 -----------------
 

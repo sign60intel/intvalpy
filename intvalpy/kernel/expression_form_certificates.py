@@ -98,6 +98,7 @@ class ExpressionFormCertificate(Certificate):
     checker_version: str = CERTIFICATE_CHECKER_VERSION
     inputs_hash: str = ''
     exact_value: Tuple[str, str] = ()
+    jacobian_value: Tuple[Tuple[str, str], ...] = ()
     observed_value: Tuple[float, float] = ()
     external_hypotheses: Tuple[str, ...] = ()
     checked_facts: Tuple[str, ...] = ()
@@ -177,6 +178,9 @@ def _build_form_certificate(
     if facts['errors']:
         raise ValueError('; '.join(str(item) for item in facts['errors']))
     exact = facts['exact']
+    inputs['jacobian'] = [
+        [str(lower), str(upper)] for lower, upper in facts['jacobian']
+    ]
     inputs['exact_value'] = [str(exact[0]), str(exact[1])]
     facts = expression_form_proof_facts(inputs, claim)
     if not facts['conforms']:
@@ -187,6 +191,9 @@ def _build_form_certificate(
         proof={'inputs': inputs},
         inputs_hash=canonical_digest(inputs),
         exact_value=(str(exact[0]), str(exact[1])),
+        jacobian_value=tuple(
+            (str(lower), str(upper)) for lower, upper in facts['jacobian']
+        ),
         observed_value=observed_endpoints,
         external_hypotheses=tuple(specification['external_hypotheses']),
         checked_facts=tuple(specification['checked_facts']),
