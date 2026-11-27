@@ -16,6 +16,7 @@ from .proof_carrying import EXISTENCE_THEOREM_CLAIM
 from .proof_carrying import OETTLI_THEOREM_CLAIM
 from .proof_carrying import ROHN_THEOREM_CLAIM
 from .proof_carrying import JANSSON_THEOREM_CLAIM
+from .proof_carrying import SUBDIVISION_THEOREM_CLAIM
 from .proof_carrying import Certificate, CertificateCheck, canonical_digest
 from .proof_carrying import check_solver_theorem_contract_proof
 from .proof_carrying import solver_theorem_contract_facts
@@ -28,6 +29,7 @@ __all__ = [
     'oettli_membership_theorem_certificate',
     'rohn_cell_feasibility_theorem_certificate',
     'jansson_guarantee_theorem_certificate',
+    'subdivision_guarantee_theorem_certificate',
 ]
 
 
@@ -154,4 +156,13 @@ def jansson_guarantee_theorem_certificate(
     """Wrap a Jansson proof in its stop-guarantee theorem contract."""
     return _build_solver_theorem_contract_certificate(
         base_certificate, JANSSON_THEOREM_CLAIM
+    )
+
+
+def subdivision_guarantee_theorem_certificate(
+    base_certificate: object,
+) -> SolverTheoremContractCertificate:
+    """Wrap a PSS/PPS proof in its subdivision guarantee theorem contract."""
+    return _build_solver_theorem_contract_certificate(
+        base_certificate, SUBDIVISION_THEOREM_CLAIM
     )

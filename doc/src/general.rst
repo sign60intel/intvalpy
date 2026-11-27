@@ -208,6 +208,23 @@ hypotheses. Completeness of the enumeration, correctness of the LP/FE solver
 and verification of the compiled kernel are excluded; an interrupted Jansson
 prefix yields a sequential guarantee, not a final one.
 
+The subdivision contract applies the same separation to PSS/PPS guarantees::
+
+    >>> system = ip.Shary_system(2)
+    >>> enclosure = ip.proof_carrying_pss(system[0], system[1], maxiter=2)
+    >>> theorem = ip.subdivision_guarantee_theorem_certificate(enclosure)
+    >>> theorem.is_certified, theorem.conclusion
+    (True, 'guarantee_from_checked_bounds_and_certified_hull')
+    >>> 'correctness_of_the_legacy_pss_pps_implementation' in theorem.excluded_claims
+    True
+
+The checker recomputes the recorded history bounds, sequential flag and final
+flag, and rechecks the certified solution hull. The analytic guarantee of the
+PSS/PPS methods and completeness of the exhaustive Rohn/Jansson enumeration
+are external hypotheses. Optimality outside the certified hull, correctness of
+the legacy implementation and verification of the compiled kernel are
+excluded; a truncated PSS/PPS run keeps only the sequential guarantee.
+
 The regression suite generates seeded nested scalar and vector boxes,
 including degenerate and touching endpoints, and checks elementary operations,
 affine maps, binary arithmetic and expression forms on those samples. The CI

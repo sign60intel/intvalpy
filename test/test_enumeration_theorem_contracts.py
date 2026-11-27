@@ -52,7 +52,7 @@ class EnumerationTheoremContractExports(unittest.TestCase):
 
     def test_claim_registry_contains_enumeration_contracts(self):
         self.assertEqual(
-            ip.SOLVER_THEOREM_CLAIMS[-3:],
+            ip.SOLVER_THEOREM_CLAIMS[-4:-1],
             (
                 ip.OETTLI_THEOREM_CLAIM,
                 ip.ROHN_THEOREM_CLAIM,
