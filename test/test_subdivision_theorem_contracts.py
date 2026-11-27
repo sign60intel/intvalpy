@@ -50,8 +50,10 @@ class SubdivisionTheoremContractExports(unittest.TestCase):
         )
         self.assertTrue(all(item is not None for item in exported))
 
-    def test_claim_registry_ends_with_subdivision_contract(self):
-        self.assertEqual(ip.SOLVER_THEOREM_CLAIMS[-1], ip.SUBDIVISION_THEOREM_CLAIM)
+    def test_claim_registry_contains_subdivision_contract(self):
+        self.assertEqual(
+            ip.SOLVER_THEOREM_CLAIMS[5], ip.SUBDIVISION_THEOREM_CLAIM
+        )
 
     def test_facts_name_external_and_excluded_claims(self):
         facts = ip.solver_theorem_contract_facts(ip.SUBDIVISION_THEOREM_CLAIM)

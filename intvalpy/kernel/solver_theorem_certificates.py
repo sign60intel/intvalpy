@@ -17,6 +17,8 @@ from .proof_carrying import OETTLI_THEOREM_CLAIM
 from .proof_carrying import ROHN_THEOREM_CLAIM
 from .proof_carrying import JANSSON_THEOREM_CLAIM
 from .proof_carrying import SUBDIVISION_THEOREM_CLAIM
+from .proof_carrying import FORMAL_AE_INNER_THEOREM_CLAIM
+from .proof_carrying import FORMAL_AE_MAXIMALITY_THEOREM_CLAIM
 from .proof_carrying import Certificate, CertificateCheck, canonical_digest
 from .proof_carrying import check_solver_theorem_contract_proof
 from .proof_carrying import solver_theorem_contract_facts
@@ -30,6 +32,8 @@ __all__ = [
     'rohn_cell_feasibility_theorem_certificate',
     'jansson_guarantee_theorem_certificate',
     'subdivision_guarantee_theorem_certificate',
+    'formal_ae_inner_theorem_certificate',
+    'formal_ae_maximality_theorem_certificate',
 ]
 
 
@@ -165,4 +169,22 @@ def subdivision_guarantee_theorem_certificate(
     """Wrap a PSS/PPS proof in its subdivision guarantee theorem contract."""
     return _build_solver_theorem_contract_certificate(
         base_certificate, SUBDIVISION_THEOREM_CLAIM
+    )
+
+
+def formal_ae_inner_theorem_certificate(
+    base_certificate: object,
+) -> SolverTheoremContractCertificate:
+    """Wrap a formal AE proof in its inner-estimate theorem contract."""
+    return _build_solver_theorem_contract_certificate(
+        base_certificate, FORMAL_AE_INNER_THEOREM_CLAIM
+    )
+
+
+def formal_ae_maximality_theorem_certificate(
+    base_certificate: object,
+) -> SolverTheoremContractCertificate:
+    """Wrap a formal AE proof in its inner-maximality theorem contract."""
+    return _build_solver_theorem_contract_certificate(
+        base_certificate, FORMAL_AE_MAXIMALITY_THEOREM_CLAIM
     )

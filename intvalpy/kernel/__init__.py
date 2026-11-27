@@ -36,6 +36,8 @@ from .proof_carrying import PRECONDITIONING_THEOREM_CLAIM, EXISTENCE_THEOREM_CLA
 from .proof_carrying import OETTLI_THEOREM_CLAIM, ROHN_THEOREM_CLAIM
 from .proof_carrying import JANSSON_THEOREM_CLAIM
 from .proof_carrying import SUBDIVISION_THEOREM_CLAIM
+from .proof_carrying import FORMAL_AE_INNER_THEOREM_CLAIM
+from .proof_carrying import FORMAL_AE_MAXIMALITY_THEOREM_CLAIM
 from .proof_carrying import SOLVER_THEOREM_CLAIMS
 from .proof_carrying import ROHN_CELL_CLAIM, JANSSON_GUARANTEE_CLAIM
 from .proof_carrying import SUBDIVISION_GUARANTEE_CLAIM
@@ -150,6 +152,8 @@ from .solver_theorem_certificates import oettli_membership_theorem_certificate
 from .solver_theorem_certificates import rohn_cell_feasibility_theorem_certificate
 from .solver_theorem_certificates import jansson_guarantee_theorem_certificate
 from .solver_theorem_certificates import subdivision_guarantee_theorem_certificate
+from .solver_theorem_certificates import formal_ae_inner_theorem_certificate
+from .solver_theorem_certificates import formal_ae_maximality_theorem_certificate
 ####################################################################################################
 from .interval_norms import VectorNormAxiomResult, MatrixNormAxiomResult
 from .interval_norms import interval_vector_norm, interval_matrix_norm

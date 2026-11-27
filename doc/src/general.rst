@@ -225,6 +225,27 @@ are external hypotheses. Optimality outside the certified hull, correctness of
 the legacy implementation and verification of the compiled kernel are
 excluded; a truncated PSS/PPS run keeps only the sequential guarantee.
 
+Formal AE inner estimates have two related contracts: one for the residual-free
+inner box and one for its maximality under theorem 11.4.2::
+
+    >>> matrix = ip.asinterval([[ip.Interval(2, 3)]])
+    >>> rhs = ip.asinterval([ip.Interval(1, 2)])
+    >>> formal = ip.proof_carrying_formal_ae_inner_certificate(
+    ...     matrix, rhs, [['1/3', '1']])
+    >>> theorem = ip.formal_ae_inner_theorem_certificate(formal)
+    >>> theorem.is_certified, theorem.conclusion
+    (True, 'inner_box_from_exact_residual_free_system')
+    >>> 'maximality_of_the_inner_box' in theorem.excluded_claims
+    True
+
+Both contracts recompute the characteristic system and the exact residual, and
+force zero tolerance. The inner contract recomputes the inner-estimate flag;
+the maximality contract additionally replays the column conditions of
+theorem 11.4.2. The AE characterization and soundness of Kaucher arithmetic or
+the column-condition theorem remain external hypotheses. Maximality of an
+undeclared quantifier distribution, correctness of the LP/FE solver and
+verification of the compiled kernel are excluded.
+
 The regression suite generates seeded nested scalar and vector boxes,
 including degenerate and touching endpoints, and checks elementary operations,
 affine maps, binary arithmetic and expression forms on those samples. The CI
