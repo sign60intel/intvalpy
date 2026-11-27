@@ -29,14 +29,14 @@ PINNED_FILES = (
 )
 
 EXPECTED_CLAIMS = {
-    'kernel.kr_multiplication_formula.v1': 'kernel.operation_endpoint.v1',
-    'kernel.inclusion_isotone.v1': 'kernel.inclusion_isotone.v1',
-    'kernel.kaucher_identity_law.v1': 'kernel.kaucher_identity_law.v1',
-    'kernel.dual_mul.v1': 'kernel.kaucher_identity_law.v1',
-    'kernel.kaucher_zero_divisor.v1': 'kernel.kaucher_zero_divisor.v1',
-    'kernel.kr_arithmetic_formulas.v1': 'kernel.operation_endpoint.v1',
-    'kernel.remaining_identity_laws.v1': 'kernel.kaucher_identity_law.v1',
-    'kernel.kaucher_lattice_laws.v1': 'kernel.kaucher_lattice_law.v1',
+    'kernel.kr_multiplication_formula.v1': ip.KERNEL_ARITHMETIC_CLAIM,
+    'kernel.inclusion_isotone.v1': ip.KERNEL_INCLUSION_CLAIM,
+    'kernel.kaucher_identity_law.v1': ip.KERNEL_KAUCHER_LAW_CLAIM,
+    'kernel.dual_mul.v1': ip.KERNEL_KAUCHER_LAW_CLAIM,
+    'kernel.kaucher_zero_divisor.v1': ip.KERNEL_ZERO_DIVISOR_CLAIM,
+    'kernel.kr_arithmetic_formulas.v1': ip.KERNEL_ARITHMETIC_CLAIM,
+    'kernel.remaining_identity_laws.v1': ip.KERNEL_KAUCHER_LAW_CLAIM,
+    'kernel.kaucher_lattice_laws.v1': ip.KERNEL_LATTICE_LAW_CLAIM,
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
