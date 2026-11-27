@@ -179,14 +179,14 @@ checker; a valid proof with a failed numerical condition keeps
     >>> base = ip.precondition_system(matrix, rhs).certificate
     >>> theorem = ip.preconditioning_theorem_certificate(base)
     >>> theorem.is_certified, theorem.conclusion
-    (True, 'preconditioner_applicable_by_collatz_witness')
-    >>> 'collatz_witness_implies_upper_spectral_bound' in theorem.external_hypotheses
+    (True, 'preconditioner_applicable_by_section_7_5_condition')
+    >>> 'positive_vector_bound_implies_condition_7_38' in theorem.external_hypotheses
     True
 
 The same form is available for Krawczyk existence and uniqueness proofs via
 ``krawczyk_uniqueness_theorem_certificate``. Neither contract proves the
-Collatz--Wielandt or Krawczyk fixed-point theorem inside the package; the
-analytic theorem remains an explicit external hypothesis. Global uniqueness
+§7.5 spectral-bound theorem or the Krawczyk fixed-point theorem inside the
+package; the analytic theorem remains an explicit external hypothesis. Global uniqueness
 outside the supplied box, verification of the user-supplied residual and
 Jacobian, and verification of the compiled kernel are excluded claims.
 
@@ -1008,9 +1008,10 @@ Certified preconditioning of interval systems
 Section 7.5 transforms ``Ax = b`` into ``(ΛA)x = Λb``. ``precondition_system``
 builds ``Λ`` as the inverse midpoint, the inverse diagonal deviations, the
 identity, or an explicitly supplied point matrix, and returns the transformed
-system with a certificate. Condition (7.38) is checked with a rigorous upper
-bound of ``ρ(|I − ΛA|)``; witness points verify the inclusion of the original
-solution set in the transformed one:
+system with a certificate. Condition (7.38) is represented by a rational
+positive-vector inequality checked exactly by the proof checker; the implication
+to ``ρ(|I − ΛA|) < 1`` is the external theorem of §7.5. Optional witness points
+can support the inclusion of the original solution set in the transformed one:
 
     >>> matrix = ip.asinterval([
     ...     [ip.Interval(2, 4), ip.Interval(-2, 1)],
@@ -1040,16 +1041,25 @@ The returned certificate is proof-carrying. It is an instance of the generic
 ``Certificate`` envelope with ``claim``, ``proof``, ``checker_version`` and
 ``inputs_hash`` fields. ``is_certified`` is not a flag written by the solver:
 it calls the standard-library-only ``check_preconditioning_proof`` checker,
-which recomputes the transformed midpoint/radius data, checks a positive
-Collatz--Wielandt witness for the spectral bound and re-enumerates the vertex
-witnesses. A changed proof, a stale input hash, an incompatible checker version
-or a tampered witness count makes the report invalid::
+which recomputes the transformed midpoint/radius data, checks the positive-vector
+inequality for (7.38) with exact rational arithmetic and re-enumerates the
+vertex witnesses when they are enabled. A changed proof, a stale input hash,
+an incompatible checker version or a tampered witness count makes the report
+invalid::
 
     >>> report = result.certificate.check()
     >>> report.is_valid, report.claim_holds
     (True, True)
     >>> result.certificate.is_certified
     True
+
+Disabling witness checks removes only the witness-based facts; it does not
+assert inclusion vacuously::
+
+    >>> no_witnesses = ip.precondition_system(
+    ...     matrix, rhs, check_witnesses=False).certificate
+    >>> no_witnesses.check().claim_holds, no_witnesses.is_inclusion_verified
+    (True, False)
 
 All proof-carrying certificates now use one trusted base: ``check()`` and
 ``is_certified`` resolve the claim through ``check_certificate_by_trusted_base``.

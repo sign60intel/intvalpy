@@ -1,25 +1,26 @@
-"""Certified preconditioning of interval linear systems (Shary §7.5).
+"""Proof-carrying preconditioning of interval linear systems (Shary §7.5).
 
 A point preconditioner ``Λ`` transforms ``Ax = b`` into ``(ΛA)x = Λb`` (7.37).
 For a point matrix the interval product is exact: its midpoint is ``Λ·mid A``
-and its radius is ``|Λ|·rad A``. Hence the transformed system encloses every
-solution of the original one, while the condition (7.38)
+and its radius is ``|Λ|·rad A``, so the transformed system encloses every
+solution of the original one. Condition (7.38)
 
     ρ(|I − ΛA|) < 1
 
-can be checked with a rigorous upper bound on the spectral radius. For a
-nonsingular diagonal ``Λ`` the transformation is reversible and preserves the
-united solution set exactly (7.42).
+is certified here through a rational positive-vector inequality for the
+nonnegative matrix ``C = |I − Λ·mid A| + |Λ|·rad A``. The implication from that
+inequality to the spectral bound is the external §7.5 theorem, not a
+machine-checked proof.
 
-This module makes both facts explicit. ``precondition_system`` returns the
-transformed system together with a ``PreconditioningCertificate`` containing
-the upper bound, the applicability flag, and witness checks of the solution-set
-inclusion (and of its reverse for diagonal preconditioners). Witness checks use
-the Oettli characterization already available in the package; they can falsify
-a claim but are not a substitute for the theorem.
+The certificate keeps the applicability claim separate from optional witness
+checks. Vertex witnesses can support inclusion (and its reverse for diagonal
+preconditioners), but no inclusion flag is asserted when witness checks are
+disabled. Numerical arrays exposed by the solver are display data; the checker
+recomputes the accepted facts from rational proof terms.
 """
 
 from dataclasses import dataclass
+from fractions import Fraction
 from itertools import product
 from typing import Optional, Tuple
 
@@ -307,11 +308,45 @@ def solution_set_witnesses(
     return len(solutions), int(failures)
 
 
-def _collatz_witness(
+def _rational_condition_matrix(
+    center: np.ndarray,
+    radius: np.ndarray,
+    preconditioner: np.ndarray,
+) -> list:
+    """Recompute the §7.5 condition matrix exactly from serialized floats."""
+    exact_center = [[Fraction(float(value)) for value in row] for row in center]
+    exact_radius = [[Fraction(float(value)) for value in row] for row in radius]
+    exact_preconditioner = [
+        [Fraction(float(value)) for value in row] for row in preconditioner
+    ]
+    dimension = len(exact_center)
+    return [
+        [
+            abs(
+                (Fraction(1) if row == column else Fraction(0))
+                - sum(
+                    exact_preconditioner[row][index] * exact_center[index][column]
+                    for index in range(dimension)
+                )
+            )
+            + sum(
+                abs(exact_preconditioner[row][index]) * exact_radius[index][column]
+                for index in range(dimension)
+            )
+            for column in range(dimension)
+        ]
+        for row in range(dimension)
+    ]
+
+
+def _positive_witness_bound(
     condition: np.ndarray,
+    center: np.ndarray,
+    radius: np.ndarray,
+    preconditioner: np.ndarray,
     radius_bound: float,
 ) -> Tuple[np.ndarray, float]:
-    """Build a positive vector witnessing ``condition @ v <= bound * v``."""
+    """Build a positive vector with an exactly checked rational upper bound."""
     dimension = condition.shape[0]
     try:
         eigenvalues, eigenvectors = np.linalg.eig(condition)
@@ -322,9 +357,22 @@ def _collatz_witness(
     vector = np.maximum(candidate, np.finfo(np.float64).tiny)
     if not np.isfinite(vector).all() or (vector <= 0.0).any():
         vector = np.ones(dimension)
-    ratios = (condition @ vector) / vector
-    margin = 1e-12 * max(1.0, float(radius_bound)) + 1e-15
-    proof_bound = max(float(radius_bound), float(np.max(ratios)) + margin)
+
+    exact_condition = _rational_condition_matrix(center, radius, preconditioner)
+    exact_vector = [Fraction(float(value)) for value in vector]
+    required_bound = max(
+        sum(
+            exact_condition[row][column] * exact_vector[column]
+            for column in range(dimension)
+        ) / exact_vector[row]
+        for row in range(dimension)
+    )
+    required_float = float(required_bound)
+    if not np.isfinite(required_float):
+        raise ValueError('the spectral bound must be finite')
+    proof_bound = max(float(radius_bound), required_float)
+    while Fraction(proof_bound) < required_bound:
+        proof_bound = float(np.nextafter(proof_bound, np.inf))
     return vector, proof_bound
 
 
@@ -353,9 +401,10 @@ def precondition_system(
 ) -> PreconditioningResult:
     """Transform an ISLAU with ``Λ`` and certify the condition (7.38).
 
-    With ``check_witnesses=False`` no point systems are solved: witness counts
-    are zero and the inclusion rests solely on the interval multiplication
-    theorem (7.37), while condition (7.38) is still evaluated rigorously.
+    With ``check_witnesses=False`` no point systems are solved, so inclusion
+    and preservation flags stay unasserted. The applicability claim is checked
+    from the rational positive-vector inequality; interval multiplication
+    (7.37) is the external theorem behind the enclosure of solutions.
     """
     (
         interval_matrix,
@@ -386,7 +435,9 @@ def precondition_system(
     condition, spectral_bound = condition_matrix_bound(
         interval_matrix, point_preconditioner, tolerance
     )
-    collatz_vector, radius_bound = _collatz_witness(condition, spectral_bound)
+    positive_witness, radius_bound = _positive_witness_bound(
+        condition, center, radius, point_preconditioner, spectral_bound
+    )
     is_diagonal = bool(
         np.array_equal(point_preconditioner, np.diag(np.diag(point_preconditioner)))
     )
@@ -418,7 +469,7 @@ def precondition_system(
         'preconditioner': point_preconditioner.tolist(),
         'condition_matrix': condition.tolist(),
         'spectral_radius_bound': radius_bound,
-        'collatz_vector': collatz_vector.tolist(),
+        'positive_witness_vector': positive_witness.tolist(),
         'is_diagonal': is_diagonal,
         'witness_checks_enabled': check_witnesses,
         'inclusion_witnesses': inclusion_witnesses,
@@ -440,9 +491,16 @@ def precondition_system(
         witness_checks_enabled=check_witnesses,
         inclusion_witnesses=inclusion_witnesses,
         inclusion_failures=inclusion_failures,
-        is_inclusion_verified=inclusion_failures == 0,
+        is_inclusion_verified=bool(
+            check_witnesses and inclusion_witnesses > 0 and inclusion_failures == 0
+        ),
         reverse_witnesses=reverse_witnesses,
         reverse_failures=reverse_failures,
-        preserves_solution_set=bool(is_diagonal and reverse_failures == 0),
+        preserves_solution_set=bool(
+            is_diagonal
+            and check_witnesses
+            and reverse_witnesses > 0
+            and reverse_failures == 0
+        ),
     )
     return PreconditioningResult(preconditioned_matrix, preconditioned_rhs, certificate)

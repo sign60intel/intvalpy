@@ -7,10 +7,12 @@ is recomputed here from the proof term. Public proof-carrying certificates reach
 these checkers only through the module-level trusted-base registry, so changing
 a solver-side ``is_certified`` field cannot influence acceptance.
 
-The preconditioning proof is a Collatz--Wielandt witness for the nonnegative
-matrix ``C = |I - Λ·mid A| + |Λ|·rad A`` together with the data needed to
-re-enumerate vertex solutions. For ``v > 0`` and ``C v <= r v`` the bound
-``ρ(C) <= r`` follows without calling a spectral routine.
+The preconditioning proof records a positive-vector bound for the nonnegative
+matrix ``C = |I - Λ·mid A| + |Λ|·rad A`` (condition (7.38) of §7.5) together
+with the data needed to re-enumerate vertex solutions. For ``v > 0`` and
+``C v <= r v`` the bound ``ρ(C) <= r`` is an external analytic fact; the
+rational inequality itself is checked here. Inclusion flags require enabled
+vertex-witness checks and never follow from the spectral bound alone.
 """
 
 from dataclasses import dataclass
@@ -98,9 +100,9 @@ __all__ = [
 
 
 CERTIFICATE_CHECKER_VERSION = '1.0.0'
-PRECONDITIONING_CLAIM = 'preconditioning.solution_set_inclusion.v1'
+PRECONDITIONING_CLAIM = 'preconditioning.section_7_5_applicability.v1'
 EXISTENCE_UNIQUENESS_CLAIM = 'existence.krawczyk_uniqueness.v1'
-PRECONDITIONING_THEOREM_CLAIM = 'solver.theorem.preconditioning_collatz.v1'
+PRECONDITIONING_THEOREM_CLAIM = 'solver.theorem.preconditioning_section_7_5.v1'
 EXISTENCE_THEOREM_CLAIM = 'solver.theorem.krawczyk_uniqueness.v1'
 OETTLI_THEOREM_CLAIM = 'solver.theorem.oettli_membership.v1'
 ROHN_THEOREM_CLAIM = 'solver.theorem.rohn_cell_feasibility.v1'
@@ -436,7 +438,7 @@ def check_preconditioning_proof(
         'preconditioner',
         'condition_matrix',
         'spectral_radius_bound',
-        'collatz_vector',
+        'positive_witness_vector',
         'is_diagonal',
         'witness_checks_enabled',
         'inclusion_witnesses',
@@ -519,25 +521,61 @@ def check_preconditioning_proof(
     if not _same_matrices(condition, getattr(certificate, 'condition_matrix', None)):
         errors.append('certificate condition matrix does not match the proof')
 
-    bound = _finite_number(proof['spectral_radius_bound'])
-    certificate_bound = _finite_number(
+    bound = _fraction(proof['spectral_radius_bound'])
+    certificate_bound = _fraction(
         getattr(certificate, 'spectral_radius_bound', None)
     )
-    if bound is None or bound < 0.0:
+    center_exact = [[_fraction(value) for value in row] for row in center]
+    radius_exact = [[_fraction(value) for value in row] for row in radius]
+    preconditioner_exact = [
+        [_fraction(value) for value in row] for row in preconditioner
+    ]
+    positive_witness = _rational_vector(proof['positive_witness_vector'], dimension)
+    if bound is None or bound < 0:
         errors.append('spectral radius bound must be finite and nonnegative')
-    if certificate_bound is None or abs(certificate_bound - float(bound or 0.0)) > 1e-12:
+    if certificate_bound is None or certificate_bound != bound:
         errors.append('certificate spectral bound does not match the proof')
-    collatz_vector = _vector(proof['collatz_vector'], dimension)
-    if collatz_vector is None or any(value <= 0.0 for value in collatz_vector):
-        errors.append('Collatz witness must be a positive finite vector')
+    if any(item is None for row in center_exact for item in row):
+        errors.append('center matrix is not rational')
+    if any(item is None for row in radius_exact for item in row):
+        errors.append('radius matrix is not rational')
+    if any(item is None for row in preconditioner_exact for item in row):
+        errors.append('preconditioner is not rational')
+    if positive_witness is None or any(value <= 0 for value in positive_witness):
+        errors.append('positive witness must be a positive finite vector')
     if errors:
         return CertificateCheck(False, tuple(errors), False)
-    assert bound is not None and collatz_vector is not None
-    products = _matrix_product(condition, collatz_vector)
-    slack = CERTIFICATE_CHECK_TOLERANCE * (1.0 + abs(bound))
+    assert bound is not None and positive_witness is not None
+
+    condition_exact = [
+        [
+            abs(
+                (Fraction(1) if row == column else Fraction(0))
+                - sum(
+                    preconditioner_exact[row][index]
+                    * center_exact[index][column]
+                    for index in range(dimension)
+                )
+            )
+            + sum(
+                abs(preconditioner_exact[row][index])
+                * radius_exact[index][column]
+                for index in range(dimension)
+            )
+            for column in range(dimension)
+        ]
+        for row in range(dimension)
+    ]
+    products = [
+        sum(
+            condition_exact[row][column] * positive_witness[column]
+            for column in range(dimension)
+        )
+        for row in range(dimension)
+    ]
     for row in range(dimension):
-        if products[row] > bound * collatz_vector[row] + slack:
-            errors.append('Collatz witness does not prove the spectral bound')
+        if products[row] > bound * positive_witness[row]:
+            errors.append('positive witness does not prove the spectral bound')
 
     recomputed_diagonal = all(
         preconditioner[row][column] == 0.0
@@ -588,14 +626,23 @@ def check_preconditioning_proof(
         if getattr(certificate, field, None) != expected:
             errors.append(f'certificate {field} does not match recomputation')
 
-    recomputed_inclusion = inclusion_counts[1] == 0
+    recomputed_inclusion = bool(
+        witness_checks_enabled
+        and inclusion_counts[0] > 0
+        and inclusion_counts[1] == 0
+    )
     if bool(getattr(certificate, 'is_inclusion_verified', None)) != recomputed_inclusion:
-        errors.append('inclusion flag does not match witness failures')
-    recomputed_preservation = recomputed_diagonal and reverse_counts[1] == 0
+        errors.append('inclusion flag does not match witness checks')
+    recomputed_preservation = bool(
+        recomputed_diagonal
+        and witness_checks_enabled
+        and reverse_counts[0] > 0
+        and reverse_counts[1] == 0
+    )
     if bool(getattr(certificate, 'preserves_solution_set', None)) != recomputed_preservation:
-        errors.append('solution-set preservation flag does not match witnesses')
+        errors.append('solution-set preservation flag does not match witness checks')
 
-    claim_holds = recomputed_applicable and recomputed_inclusion
+    claim_holds = recomputed_applicable
     return CertificateCheck(not errors, tuple(errors), claim_holds)
 
 
@@ -2212,16 +2259,16 @@ def check_formal_ae_proof(
 
 _SOLVER_THEOREM_SPECS = {
     PRECONDITIONING_THEOREM_CLAIM: {
-        'theorem_name': 'preconditioning_collatz_applicability',
+        'theorem_name': 'preconditioning_section_7_5_applicability',
         'base_claim': PRECONDITIONING_CLAIM,
         'base_checker': check_preconditioning_proof,
         'external_hypotheses': (
-            'collatz_witness_implies_upper_spectral_bound',
-            'spectral_bound_below_one_implies_preconditioner_applicability',
+            'positive_vector_bound_implies_condition_7_38',
+            'condition_7_38_implies_preconditioner_applicability',
         ),
         'checked_facts': (
-            'condition_matrix_recomputed',
-            'collatz_inequality_recomputed',
+            'condition_matrix_recomputed_from_rational_inputs',
+            'positive_witness_inequality_checked_exactly',
             'applicability_flag_recomputed',
         ),
         'excluded_claims': (
@@ -2229,7 +2276,7 @@ _SOLVER_THEOREM_SPECS = {
             'optimal_preconditioner',
             'compiled_kernel_verification',
         ),
-        'conclusion': 'preconditioner_applicable_by_collatz_witness',
+        'conclusion': 'preconditioner_applicable_by_section_7_5_condition',
     },
     EXISTENCE_THEOREM_CLAIM: {
         'theorem_name': 'krawczyk_existence_uniqueness',

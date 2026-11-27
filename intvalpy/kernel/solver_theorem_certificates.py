@@ -122,7 +122,7 @@ def _build_solver_theorem_contract_certificate(
 def preconditioning_theorem_certificate(
     base_certificate: object,
 ) -> SolverTheoremContractCertificate:
-    """Wrap a preconditioning proof in its Collatz theorem contract."""
+    """Wrap a preconditioning proof in its §7.5 theorem contract."""
     return _build_solver_theorem_contract_certificate(
         base_certificate, PRECONDITIONING_THEOREM_CLAIM
     )

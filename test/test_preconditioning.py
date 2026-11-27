@@ -310,6 +310,8 @@ class SolutionSetWitnessTests(unittest.TestCase):
         self.assertFalse(certificate.witness_checks_enabled)
         self.assertEqual(certificate.inclusion_witnesses, 0)
         self.assertEqual(certificate.reverse_witnesses, 0)
+        self.assertFalse(certificate.is_inclusion_verified)
+        self.assertFalse(certificate.preserves_solution_set)
         self.assertTrue(certificate.is_applicable)
 
     def test_scalar_system_has_four_vertex_witnesses(self):
@@ -342,18 +344,18 @@ class PreconditioningCertificateTests(unittest.TestCase):
     @staticmethod
     def make_certificate(**overrides):
         inputs = {
-            'center': [[1.0, -1.0], [0.0, 1.0]],
+            'center': [[1.0, 0.0], [0.0, 1.0]],
             'radius': [[0.0, 0.0], [0.0, 0.0]],
             'rhs_center': [0.0, 0.0],
             'rhs_radius': [0.0, 0.0],
         }
-        preconditioner = [[1.0, 1.0], [0.0, 1.0]]
+        preconditioner = [[1.0, 0.25], [0.0, 1.0]]
         proof = {
             'inputs': inputs,
             'preconditioner': preconditioner,
-            'condition_matrix': [[0.0, 0.0], [0.0, 0.0]],
+            'condition_matrix': [[0.0, 0.25], [0.0, 0.0]],
             'spectral_radius_bound': 0.5,
-            'collatz_vector': [1.0, 1.0],
+            'positive_witness_vector': [1.0, 1.0],
             'is_diagonal': False,
             'witness_checks_enabled': False,
             'inclusion_witnesses': 0,
@@ -368,14 +370,14 @@ class PreconditioningCertificateTests(unittest.TestCase):
             inputs_hash=ip.canonical_digest(inputs),
             strategy=ip.INVERSE_MIDPOINT_PRECONDITIONING,
             preconditioner=np.array(preconditioner),
-            condition_matrix=np.zeros((2, 2)),
+            condition_matrix=np.array([[0.0, 0.25], [0.0, 0.0]]),
             spectral_radius_bound=0.5,
             is_applicable=True,
             is_diagonal=False,
             witness_checks_enabled=False,
             inclusion_witnesses=0,
             inclusion_failures=0,
-            is_inclusion_verified=True,
+            is_inclusion_verified=False,
             reverse_witnesses=0,
             reverse_failures=0,
             preserves_solution_set=False,
@@ -383,9 +385,33 @@ class PreconditioningCertificateTests(unittest.TestCase):
         fields.update(overrides)
         return ip.PreconditioningCertificate(**fields)
 
-    def test_certified_requires_applicability_and_inclusion(self):
+    def test_disabled_witnesses_certify_applicability_only(self):
         certificate = self.make_certificate()
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
         self.assertTrue(certificate.is_certified)
+        self.assertFalse(certificate.is_inclusion_verified)
+        self.assertFalse(certificate.preserves_solution_set)
+
+    def test_disabled_witnesses_cannot_claim_inclusion(self):
+        certificate = self.make_certificate(is_inclusion_verified=True)
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('inclusion flag', ' '.join(report.errors))
+
+    def test_tampered_exact_witness_bound_is_rejected(self):
+        certificate = self.make_certificate()
+        proof = copy.deepcopy(certificate.proof)
+        proof['spectral_radius_bound'] = 0.24999999999999997
+        certificate = replace(
+            certificate,
+            proof=proof,
+            spectral_radius_bound=proof['spectral_radius_bound'],
+        )
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('positive witness', ' '.join(report.errors))
 
     def test_nonapplicable_certificate_is_not_certified(self):
         certificate = self.make_certificate(
@@ -415,7 +441,11 @@ class PreconditioningCertificateTests(unittest.TestCase):
 
     def test_verified_inclusion_cannot_have_failures(self):
         with self.assertRaisesRegex(ValueError, 'cannot be verified'):
-            self.make_certificate(inclusion_witnesses=1, inclusion_failures=1)
+            self.make_certificate(
+                inclusion_witnesses=1,
+                inclusion_failures=1,
+                is_inclusion_verified=True,
+            )
 
     def test_solution_set_preservation_requires_a_diagonal_map(self):
         with self.assertRaisesRegex(ValueError, 'diagonal map'):
@@ -439,14 +469,41 @@ class ProofCarryingPreconditioningTests(unittest.TestCase):
         self.assertIsInstance(self.certificate, ip.Certificate)
         self.assertEqual(self.certificate.claim, ip.PRECONDITIONING_CLAIM)
         self.assertEqual(
+            self.certificate.claim, 'preconditioning.section_7_5_applicability.v1'
+        )
+        self.assertEqual(
             self.certificate.checker_version, ip.CERTIFICATE_CHECKER_VERSION
         )
+        self.assertIn('positive_witness_vector', self.certificate.proof)
 
     def test_independent_checker_accepts_a_real_proof(self):
         report = self.certificate.check()
         self.assertTrue(report.is_valid, report.errors)
         self.assertTrue(report.claim_holds)
         self.assertTrue(self.certificate.is_certified)
+
+    def test_disabled_witnesses_do_not_assert_inclusion(self):
+        result = ip.precondition_system(
+            self.matrix, self.rhs, check_witnesses=False
+        )
+        certificate = result.certificate
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertFalse(certificate.is_inclusion_verified)
+        self.assertFalse(certificate.preserves_solution_set)
+
+    def test_exact_checker_rejects_a_bound_below_the_rational_requirement(self):
+        proof = copy.deepcopy(self.certificate.proof)
+        proof['spectral_radius_bound'] -= 1e-12
+        certificate = replace(
+            self.certificate,
+            proof=proof,
+            spectral_radius_bound=proof['spectral_radius_bound'],
+        )
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('positive witness', ' '.join(report.errors))
 
     def test_valid_proof_of_a_nonapplicable_system_is_not_certified(self):
         certificate = ip.precondition_system(

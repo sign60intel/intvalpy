@@ -91,18 +91,24 @@ class PreconditioningTheoremContracts(unittest.TestCase):
 
     def test_contract_states_checked_facts_and_external_hypotheses(self):
         self.assertEqual(
-            self.contract.theorem_name, 'preconditioning_collatz_applicability'
+            self.contract.theorem_name,
+            'preconditioning_section_7_5_applicability',
         )
         self.assertEqual(
             self.contract.conclusion,
-            'preconditioner_applicable_by_collatz_witness',
+            'preconditioner_applicable_by_section_7_5_condition',
         )
         self.assertIn(
-            'collatz_witness_implies_upper_spectral_bound',
+            'positive_vector_bound_implies_condition_7_38',
             self.contract.external_hypotheses,
         )
         self.assertIn(
-            'condition_matrix_recomputed', self.contract.checked_facts
+            'condition_matrix_recomputed_from_rational_inputs',
+            self.contract.checked_facts,
+        )
+        self.assertIn(
+            'positive_witness_inequality_checked_exactly',
+            self.contract.checked_facts,
         )
         self.assertIn(
             'solution_set_preservation', self.contract.excluded_claims

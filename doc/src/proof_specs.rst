@@ -57,14 +57,14 @@ Registered claims:
      "kernel.outward_rounding_elementary.v1",
      "oettli.membership.v1",
      "pipeline.expression_solver_contract.v1",
-     "preconditioning.solution_set_inclusion.v1",
+     "preconditioning.section_7_5_applicability.v1",
      "rohn.cell_feasibility.v1",
      "solver.theorem.formal_ae_inner.v1",
      "solver.theorem.formal_ae_maximality.v1",
      "solver.theorem.jansson_guarantee.v1",
      "solver.theorem.krawczyk_uniqueness.v1",
      "solver.theorem.oettli_membership.v1",
-     "solver.theorem.preconditioning_collatz.v1",
+     "solver.theorem.preconditioning_section_7_5.v1",
      "solver.theorem.rohn_cell_feasibility.v1",
      "solver.theorem.subdivision_guarantee.v1",
      "subdivision.pss_pps_guarantee.v1"
@@ -77,30 +77,30 @@ Solver theorem contracts
 Sources: ``ip.solver_theorem_contract_facts`` for every claim in
 ``ip.SOLVER_THEOREM_CLAIMS``.
 
-solver.theorem.preconditioning_collatz.v1
------------------------------------------
+solver.theorem.preconditioning_section_7_5.v1
+---------------------------------------------
 
 ::
 
    {
-     "base_claim": "preconditioning.solution_set_inclusion.v1",
+     "base_claim": "preconditioning.section_7_5_applicability.v1",
      "checked_facts": [
-       "condition_matrix_recomputed",
-       "collatz_inequality_recomputed",
+       "condition_matrix_recomputed_from_rational_inputs",
+       "positive_witness_inequality_checked_exactly",
        "applicability_flag_recomputed"
      ],
-     "claim": "solver.theorem.preconditioning_collatz.v1",
-     "conclusion": "preconditioner_applicable_by_collatz_witness",
+     "claim": "solver.theorem.preconditioning_section_7_5.v1",
+     "conclusion": "preconditioner_applicable_by_section_7_5_condition",
      "excluded_claims": [
        "solution_set_preservation",
        "optimal_preconditioner",
        "compiled_kernel_verification"
      ],
      "external_hypotheses": [
-       "collatz_witness_implies_upper_spectral_bound",
-       "spectral_bound_below_one_implies_preconditioner_applicability"
+       "positive_vector_bound_implies_condition_7_38",
+       "condition_7_38_implies_preconditioner_applicability"
      ],
-     "theorem_name": "preconditioning_collatz_applicability"
+     "theorem_name": "preconditioning_section_7_5_applicability"
    }
 
 
