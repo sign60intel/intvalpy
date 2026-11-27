@@ -95,6 +95,11 @@ from .proof_carrying import check_certificate_by_trusted_base
 from .stage5_reference import ReferenceFormat, reference_rounding
 from .stage5_reference import Stage5ReferenceBinding, bind_library
 from .stage5_reference import load_default_library, stage5_certificate_inputs
+from .stage5_regression_oracle import ORACLE_NON_CLAIMS
+from .stage5_regression_oracle import Stage5RegressionCase, Stage5RegressionReport
+from .stage5_regression_oracle import compare_cython_point_endpoints
+from .stage5_regression_oracle import observe_point_division
+from .stage5_regression_oracle import run_stage5_regression_cases
 from .expression_dag_certificates import ExpressionInclusionCertificate
 from .expression_dag_certificates import serialize_expression_dag
 from .expression_dag_certificates import expression_inclusion_certificate
