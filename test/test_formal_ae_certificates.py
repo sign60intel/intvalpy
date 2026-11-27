@@ -1,6 +1,7 @@
 """Characterization tests for Shary chapter 10 certificates."""
 
 import unittest
+from dataclasses import replace
 
 import numpy as np
 
@@ -345,6 +346,18 @@ class NonlinearExternalTests(unittest.TestCase):
                 ip.asinterval([ip.Interval(1.0, 2.0)]),
                 sample_count=-1,
             )
+
+    def test_certified_flag_cannot_be_forced_on_a_sample_certificate(self):
+        parameter, solution = ip.interval_variables('parameter', 'solution')
+        certificate = ip.nonlinear_external_certificate(
+            [parameter * solution],
+            ip.asinterval([ip.Interval(0.5, 0.5)]),
+            ip.asinterval([ip.Interval(1.0, 2.0)]),
+            solution_set_kind='tolerance',
+        )
+        tampered = replace(certificate, is_certified=True)
+        self.assertFalse(tampered.is_certified)
+        self.assertTrue(tampered.is_sample_consistent)
 
     def test_unknown_solution_set_kind_is_rejected(self):
         parameter, solution = ip.interval_variables('parameter', 'solution')

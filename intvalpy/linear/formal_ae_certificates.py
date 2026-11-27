@@ -212,6 +212,10 @@ class NonlinearExternalCertificate:
     is_sample_consistent: bool
     is_certified: bool = False
 
+    def __post_init__(self):
+        """Keep finite observations from being presented as a proof."""
+        object.__setattr__(self, 'is_certified', False)
+
 
 @dataclass(frozen=True)
 class AeOptimalBoundCertificate:
