@@ -21,5 +21,6 @@ Contents
    install
    guide
    general
+   proof_specs
    data_fitting
    linear

@@ -1083,6 +1083,12 @@ and runs the proof-carrying, theorem-contract and negative suites with
 cross-platform, isolated from the source tree and aligned with the wheel matrix;
 a local simulation does not replace the real GitHub Actions run.
 
+The authoritative formal contracts are generated into ``proof_specs`` from
+``trusted_base_boundary_facts``, ``solver_theorem_contract_facts``,
+``expression_form_spec_facts`` and ``end_to_end_pipeline_spec_facts``. The
+generated page is checked byte-for-byte against those live specs, so a changed
+hypothesis, checked fact or excluded claim cannot silently leave the docs stale.
+
 The checker reports proof validity and claim satisfaction separately: a proof
 can be valid while condition (7.38) fails, and in that case the certificate is
 not certified.

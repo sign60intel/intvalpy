@@ -1,0 +1,130 @@
+"""Machine-checkable contract for the generated proof specification page."""
+
+import contextlib
+import importlib.util
+import io
+import os
+import tempfile
+import unittest
+from pathlib import Path
+
+import intvalpy as ip
+
+
+WORKSPACE = os.environ.get('GITHUB_WORKSPACE')
+ROOT = Path(WORKSPACE) if WORKSPACE else Path(__file__).resolve().parents[1]
+GENERATOR_PATH = ROOT / 'doc' / 'generate_proof_specs.py'
+DOCUMENT_PATH = ROOT / 'doc' / 'src' / 'proof_specs.rst'
+INDEX_PATH = ROOT / 'doc' / 'src' / 'index.rst'
+
+
+def load_generator():
+    """Load the documentation generator from its repository location."""
+    specification = importlib.util.spec_from_file_location(
+        'intvalpy_proof_specs_generator', GENERATOR_PATH
+    )
+    if specification is None or specification.loader is None:
+        raise RuntimeError('cannot load the proof specifications generator')
+    module = importlib.util.module_from_spec(specification)
+    specification.loader.exec_module(module)
+    return module
+
+
+class GeneratedProofSpecs(unittest.TestCase):
+    """Keep the generated document synchronized with the live spec functions."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.generator = load_generator()
+        cls.document = DOCUMENT_PATH.read_text(encoding='utf-8')
+
+    def _run_check(self, output):
+        stdout = io.StringIO()
+        with contextlib.redirect_stdout(stdout):
+            status = self.generator.main(
+                ['--check', '--output', str(output)]
+            )
+        return status, stdout.getvalue()
+
+    def test_generator_and_document_are_present(self):
+        self.assertTrue(GENERATOR_PATH.is_file())
+        self.assertTrue(DOCUMENT_PATH.is_file())
+        self.assertTrue(self.document.strip())
+
+    def test_render_is_deterministic(self):
+        self.assertEqual(self.generator.render(), self.generator.render())
+
+    def test_generated_page_matches_live_specs(self):
+        self.assertEqual(self.document, self.generator.render())
+
+    def test_check_mode_accepts_current_page(self):
+        status, message = self._run_check(DOCUMENT_PATH)
+        self.assertEqual(status, 0, message)
+        self.assertIn('generated document is current', message)
+
+    def test_check_mode_rejects_missing_page(self):
+        with tempfile.TemporaryDirectory() as directory:
+            status, message = self._run_check(
+                Path(directory) / 'proof_specs.rst'
+            )
+        self.assertEqual(status, 1)
+        self.assertIn('missing generated document', message)
+
+    def test_check_mode_rejects_tampered_page(self):
+        target = '"theorem_name": "krawczyk_existence_uniqueness"'
+        self.assertIn(target, self.document)
+        with tempfile.TemporaryDirectory() as directory:
+            tampered_path = Path(directory) / 'proof_specs.rst'
+            tampered_path.write_text(
+                self.document.replace(
+                    target, '"theorem_name": "tampered_krawczyk"'
+                ),
+                encoding='utf-8',
+            )
+            status, message = self._run_check(tampered_path)
+            self.assertEqual(status, 1)
+            self.assertIn('generated document is stale', message)
+            self.assertIn('tampered_krawczyk', tampered_path.read_text())
+
+    def test_all_solver_theorem_contracts_are_documented(self):
+        for claim in ip.SOLVER_THEOREM_CLAIMS:
+            with self.subTest(claim=claim):
+                specification = ip.solver_theorem_contract_facts(claim)
+                self.assertIsNotNone(specification)
+                self.assertIn(claim, self.document)
+                self.assertIn(
+                    '"theorem_name": "' + specification['theorem_name'] + '"',
+                    self.document,
+                )
+                for fact in specification['excluded_claims']:
+                    self.assertIn('"' + fact + '"', self.document)
+
+    def test_all_expression_form_contracts_are_documented(self):
+        for claim in ip.EXPRESSION_FORM_CLAIMS:
+            with self.subTest(claim=claim):
+                specification = ip.expression_form_spec_facts(claim)
+                self.assertIsNotNone(specification)
+                self.assertIn(claim, self.document)
+                self.assertIn(
+                    '"conclusion": "' + specification['conclusion'] + '"',
+                    self.document,
+                )
+
+    def test_pipeline_and_trusted_base_boundary_are_documented(self):
+        pipeline = ip.end_to_end_pipeline_spec_facts()
+        boundary = ip.trusted_base_boundary_facts()
+        for claim in pipeline['stage_claims']:
+            self.assertIn(claim, self.document)
+        for hypothesis in boundary['external_hypotheses']:
+            self.assertIn(hypothesis, self.document)
+        for excluded in boundary['excluded_claims']:
+            self.assertIn(excluded, self.document)
+        self.assertIn(ip.CERTIFICATE_CHECKER_VERSION, self.document)
+
+    def test_generated_page_is_in_the_documentation_index(self):
+        index = INDEX_PATH.read_text(encoding='utf-8')
+        self.assertIn('proof_specs', index)
+
+
+if __name__ == '__main__':
+    unittest.main()

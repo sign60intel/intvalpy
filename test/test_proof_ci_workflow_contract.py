@@ -9,6 +9,7 @@ from pathlib import Path
 PROOF_MODULES = (
     'test_trusted_base',
     'test_proof_ci_workflow_contract',
+    'test_generated_proof_specs',
     'test_proof_carrying',
     'test_end_to_end_proof_pipeline',
     'test_expression_dag_certificates',
@@ -93,9 +94,19 @@ class ProofCIWorkflowContractTests(unittest.TestCase):
             'source tree shadows the installed wheel', self.workflow_text
         )
 
+    def test_generated_specs_are_checked_before_the_proof_suite(self):
+        check_command = (
+            'python "$GITHUB_WORKSPACE/doc/generate_proof_specs.py" --check'
+        )
+        self.assertIn(check_command, self.workflow_text)
+        self.assertLess(
+            self.workflow_text.index(check_command),
+            self.workflow_text.index('python -W ignore -m unittest'),
+        )
+
     def test_every_run_step_uses_bash_for_cross_platform_paths(self):
         run_steps = len(re.findall(r'^\s+run: ', self.workflow_text, re.M))
-        self.assertGreaterEqual(run_steps, 4)
+        self.assertGreaterEqual(run_steps, 5)
         self.assertGreaterEqual(
             self.workflow_text.count('shell: bash'), run_steps
         )
