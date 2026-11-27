@@ -57,6 +57,11 @@ jobs:
           print(module_path)
           PY
 
+      - name: Check formal theorem manifest
+        shell: bash
+        working-directory: ${{ runner.temp }}/intvalpy-proof-tests
+        run: python "$GITHUB_WORKSPACE/proofs/manage_theorem_manifest.py" --check
+
       - name: Check generated proof specifications
         shell: bash
         working-directory: ${{ runner.temp }}/intvalpy-proof-tests
@@ -86,4 +91,5 @@ jobs:
             test_preconditioning \
             test_subdivision_certificates \
             test_formal_ae_certificates \
-            test_inner_maximality
+            test_inner_maximality \
+            test_theorem_manifest

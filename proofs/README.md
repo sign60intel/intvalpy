@@ -28,6 +28,11 @@ python manage_theorem_manifest.py --check
 generated from the registry plus toolchain and proof-file digests. Do not edit
 the manifest manually.
 
+The proof CI job checks this manifest before running the Python proof suite.
+It also runs the manifest contract tests alongside the trusted-base tests, so
+tampering with a proof file or a toolchain pin is caught without requiring Lean
+on the CI runners.
+
 The next implementation step is to add the KR multiplication and inclusion
 monotonicity theorems to `theorem_registry.json` and replace the skeleton lemma
 with the real formal statements.

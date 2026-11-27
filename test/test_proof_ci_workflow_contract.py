@@ -24,6 +24,7 @@ PROOF_MODULES = (
     'test_subdivision_certificates',
     'test_formal_ae_certificates',
     'test_inner_maximality',
+    'test_theorem_manifest',
 )
 
 
@@ -97,6 +98,16 @@ class ProofCIWorkflowContractTests(unittest.TestCase):
     def test_generated_specs_are_checked_before_the_proof_suite(self):
         check_command = (
             'python "$GITHUB_WORKSPACE/doc/generate_proof_specs.py" --check'
+        )
+        self.assertIn(check_command, self.workflow_text)
+        self.assertLess(
+            self.workflow_text.index(check_command),
+            self.workflow_text.index('python -W ignore -m unittest'),
+        )
+
+    def test_formal_theorem_manifest_is_checked_before_the_proof_suite(self):
+        check_command = (
+            'python "$GITHUB_WORKSPACE/proofs/manage_theorem_manifest.py" --check'
         )
         self.assertIn(check_command, self.workflow_text)
         self.assertLess(
