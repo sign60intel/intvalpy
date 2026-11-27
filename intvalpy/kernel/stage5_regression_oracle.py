@@ -1,17 +1,17 @@
 """Regression oracle comparing Stage 5 rational endpoints with Cython arithmetic.
 
-This module observes the *real* compiled kernel through one narrow operation:
-the point division of two exactly representable integer operands. It compares
-the observed outward endpoints with the Stage 5 exact rational reference. It is
-a regression detector only: a passing report is not evidence of binary64
-conformance, Cython conformance, or a machine-checked compiled kernel.
+This module observes the *real* compiled kernel through two narrow operations:
+point division of exactly representable integer operands and addition of two
+exactly representable point intervals. It compares the observed outward
+endpoints with the Stage 5 exact rational reference. It is a regression detector
+only: a passing report is not evidence of binary64 conformance, Cython
+conformance, or a machine-checked compiled kernel.
 
 Scope of every case:
-  * numerator, denominator and their quotient must be exactly representable as
-    Python floats;
-  * the quotient must lie inside the finite reference format;
-  * only point division under ``ClassicalArithmetic`` is observed; no Cython
-    source or arithmetic behavior is changed by this module.
+  * operands and their exact rational results must be exactly representable as
+    Python floats and lie inside the finite reference format;
+  * only ``ClassicalArithmetic`` is observed; no Cython source or arithmetic
+    behavior is changed by this module.
 """
 
 from dataclasses import dataclass
@@ -27,7 +27,9 @@ __all__ = [
     'ORACLE_NON_CLAIMS',
     'Stage5RegressionCase',
     'Stage5RegressionReport',
+    'compare_cython_point_addition',
     'compare_cython_point_endpoints',
+    'observe_point_addition',
     'observe_point_division',
     'run_stage5_regression_cases',
 ]
@@ -74,6 +76,7 @@ class Stage5RegressionReport:
     is_on_quantum_grid: bool
     matches: bool
     discrepancies: Tuple[str, ...]
+    operation: str = 'point_division'
 
 
 def _validated_value(case: Stage5RegressionCase) -> Fraction:
@@ -125,22 +128,20 @@ def observe_point_division(
     return float(result.a), float(result.b)
 
 
-def compare_cython_point_endpoints(
+def _make_report(
     case: Stage5RegressionCase,
-    arithmetic_class: Type = ClassicalArithmetic,
+    reference_down: Fraction,
+    reference_up: Fraction,
+    kernel_down: float,
+    kernel_up: float,
+    operation: str,
 ) -> Stage5RegressionReport:
-    """Compare one Cython point-division result with the rational reference."""
-    value = _validated_value(case)
-    reference_format = case.reference_format
-    down_scaled, up_scaled = reference_rounding(
-        reference_format, case.numerator, case.denominator
-    )
-    reference_down = Fraction(down_scaled, reference_format.unit_den)
-    reference_up = Fraction(up_scaled, reference_format.unit_den)
-    kernel_down, kernel_up = observe_point_division(case, arithmetic_class)
-
+    """Build the structured comparison report shared by observed operations."""
     discrepancies = []
-    if not (math.isfinite(kernel_down) and math.isfinite(kernel_up)):
+    observations_are_finite = (
+        math.isfinite(kernel_down) and math.isfinite(kernel_up)
+    )
+    if not observations_are_finite:
         discrepancies.append('kernel endpoints are not finite')
     if kernel_down > kernel_up:
         discrepancies.append('kernel endpoints are not ordered')
@@ -149,13 +150,11 @@ def compare_cython_point_endpoints(
         and reference_down <= Fraction(kernel_down)
         and Fraction(kernel_up) <= reference_up
     )
-    if not is_enclosed and 'kernel endpoints are not finite' not in discrepancies:
+    if not is_enclosed and observations_are_finite:
         discrepancies.append('kernel endpoints leave the rational reference enclosure')
 
-    is_on_quantum_grid = (value / reference_format.unit).denominator == 1
-    observations_are_finite = (
-        math.isfinite(kernel_down) and math.isfinite(kernel_up)
-    )
+    value = case.exact_value
+    is_on_quantum_grid = (value / case.reference_format.unit).denominator == 1
     if is_on_quantum_grid and observations_are_finite:
         if Fraction(kernel_down) != reference_down:
             discrepancies.append('aligned downward endpoint differs from the quantum grid')
@@ -172,6 +171,73 @@ def compare_cython_point_endpoints(
         is_on_quantum_grid=is_on_quantum_grid,
         matches=not discrepancies,
         discrepancies=tuple(discrepancies),
+        operation=operation,
+    )
+
+
+def compare_cython_point_endpoints(
+    case: Stage5RegressionCase,
+    arithmetic_class: Type = ClassicalArithmetic,
+) -> Stage5RegressionReport:
+    """Compare one Cython point-division result with the rational reference."""
+    _validated_value(case)
+    reference_format = case.reference_format
+    down_scaled, up_scaled = reference_rounding(
+        reference_format, case.numerator, case.denominator
+    )
+    kernel_down, kernel_up = observe_point_division(case, arithmetic_class)
+    return _make_report(
+        case,
+        Fraction(down_scaled, reference_format.unit_den),
+        Fraction(up_scaled, reference_format.unit_den),
+        kernel_down,
+        kernel_up,
+        'point_division',
+    )
+
+
+def observe_point_addition(
+    left_case: Stage5RegressionCase,
+    right_case: Stage5RegressionCase,
+    arithmetic_class: Type = ClassicalArithmetic,
+) -> Tuple[float, float]:
+    """Observe outward endpoints of one point-interval addition in the kernel."""
+    left_value = float(left_case.exact_value)
+    right_value = float(right_case.exact_value)
+    left_interval = arithmetic_class(left_value, left_value)
+    right_interval = arithmetic_class(right_value, right_value)
+    result = left_interval + right_interval
+    return float(result.a), float(result.b)
+
+
+def compare_cython_point_addition(
+    left_case: Stage5RegressionCase,
+    right_case: Stage5RegressionCase,
+    arithmetic_class: Type = ClassicalArithmetic,
+) -> Stage5RegressionReport:
+    """Compare one Cython point-addition result with the rational reference."""
+    _validated_value(left_case)
+    _validated_value(right_case)
+    if left_case.reference_format != right_case.reference_format:
+        raise ValueError('addition cases must share one reference format')
+    exact_sum = left_case.exact_value + right_case.exact_value
+    sum_case = Stage5RegressionCase(
+        left_case.reference_format, exact_sum.numerator, exact_sum.denominator
+    )
+    _validated_value(sum_case)
+    down_scaled, up_scaled = reference_rounding(
+        sum_case.reference_format, sum_case.numerator, sum_case.denominator
+    )
+    kernel_down, kernel_up = observe_point_addition(
+        left_case, right_case, arithmetic_class
+    )
+    return _make_report(
+        sum_case,
+        Fraction(down_scaled, sum_case.reference_format.unit_den),
+        Fraction(up_scaled, sum_case.reference_format.unit_den),
+        kernel_down,
+        kernel_up,
+        'addition',
     )
 
 

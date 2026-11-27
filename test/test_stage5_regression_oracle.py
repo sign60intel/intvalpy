@@ -40,6 +40,36 @@ class InfiniteArithmetic(NonFiniteArithmetic):
     endpoint = float('inf')
 
 
+class BiasedAdditionArithmetic:
+    """Observer whose addition shifts endpoints to simulate a regression."""
+
+    def __init__(self, lower, upper):
+        self.lower = lower
+        self.upper = upper
+
+    def __add__(self, other):
+        return SimpleNamespace(a=self.lower + 0.25, b=self.upper + 0.25)
+
+
+class NonFiniteAdditionArithmetic:
+    """Addition observer that returns a non-finite endpoint."""
+
+    endpoint = float('nan')
+
+    def __init__(self, lower, upper):
+        self.lower = lower
+        self.upper = upper
+
+    def __add__(self, other):
+        return SimpleNamespace(a=self.endpoint, b=self.endpoint)
+
+
+class InfiniteAdditionArithmetic(NonFiniteAdditionArithmetic):
+    """Non-finite addition observer variant using positive infinity."""
+
+    endpoint = float('inf')
+
+
 class OracleScopeTests(unittest.TestCase):
     def test_aligned_values_match_the_quantum_grid(self):
         cases = (
@@ -104,6 +134,119 @@ class OracleScopeTests(unittest.TestCase):
         case = oracle.Stage5RegressionCase(ip.ReferenceFormat(4, 4), 10 ** 400, 1)
         with self.assertRaises(ValueError):
             oracle.compare_cython_point_endpoints(case)
+
+
+class AdditionOracleTests(unittest.TestCase):
+    def test_aligned_sums_match_the_quantum_grid(self):
+        additions = (
+            (ip.ReferenceFormat(4, 4), (1, 4), (1, 2)),
+            (ip.ReferenceFormat(8, 8), (-5, 8), (1, 8)),
+            (ip.ReferenceFormat(16, 32), (1, 2), (1, 4)),
+        )
+        for reference_format, left, right in additions:
+            with self.subTest(left=left, right=right):
+                left_case = oracle.Stage5RegressionCase(reference_format, *left)
+                right_case = oracle.Stage5RegressionCase(reference_format, *right)
+                report = oracle.compare_cython_point_addition(left_case, right_case)
+                exact_sum = left_case.exact_value + right_case.exact_value
+                self.assertEqual(report.operation, 'addition')
+                self.assertTrue(report.is_on_quantum_grid)
+                self.assertTrue(report.matches, report.discrepancies)
+                self.assertEqual(report.reference_down, exact_sum)
+                self.assertEqual(report.reference_up, exact_sum)
+                self.assertEqual(report.kernel_down, float(exact_sum))
+                self.assertEqual(report.kernel_up, float(exact_sum))
+
+    def test_off_grid_sums_are_enclosed_by_the_reference(self):
+        additions = (
+            (ip.ReferenceFormat(4, 4), (1, 16), (1, 16), Fraction(0), Fraction(1, 4)),
+            (ip.ReferenceFormat(8, 8), (-1, 32), (1, 16), Fraction(0), Fraction(1, 8)),
+        )
+        for reference_format, left, right, expected_down, expected_up in additions:
+            with self.subTest(left=left, right=right):
+                left_case = oracle.Stage5RegressionCase(reference_format, *left)
+                right_case = oracle.Stage5RegressionCase(reference_format, *right)
+                report = oracle.compare_cython_point_addition(left_case, right_case)
+                self.assertFalse(report.is_on_quantum_grid)
+                self.assertTrue(report.is_enclosed)
+                self.assertTrue(report.matches, report.discrepancies)
+                self.assertEqual(report.reference_down, expected_down)
+                self.assertEqual(report.reference_up, expected_up)
+                self.assertLessEqual(report.reference_down, Fraction(report.kernel_down))
+                self.assertGreaterEqual(report.reference_up, Fraction(report.kernel_up))
+
+    def test_non_representable_sum_is_rejected(self):
+        reference_format = ip.ReferenceFormat(1, 2 ** 62)
+        left_case = oracle.Stage5RegressionCase(reference_format, 2 ** 61, 1)
+        right_case = oracle.Stage5RegressionCase(reference_format, 1, 1)
+        with self.assertRaises(ValueError):
+            oracle.compare_cython_point_addition(left_case, right_case)
+
+    def test_out_of_range_sum_is_rejected(self):
+        reference_format = ip.ReferenceFormat(4, 4)
+        left_case = oracle.Stage5RegressionCase(reference_format, 3, 4)
+        right_case = oracle.Stage5RegressionCase(reference_format, 3, 4)
+        with self.assertRaises(ValueError):
+            oracle.compare_cython_point_addition(left_case, right_case)
+
+    def test_mismatched_reference_formats_are_rejected(self):
+        left_case = oracle.Stage5RegressionCase(ip.ReferenceFormat(4, 4), 1, 4)
+        right_case = oracle.Stage5RegressionCase(ip.ReferenceFormat(8, 8), 1, 8)
+        with self.assertRaises(ValueError):
+            oracle.compare_cython_point_addition(left_case, right_case)
+
+    def test_biased_addition_observer_is_detected(self):
+        reference_format = ip.ReferenceFormat(4, 4)
+        left_case = oracle.Stage5RegressionCase(reference_format, 1, 4)
+        right_case = oracle.Stage5RegressionCase(reference_format, 1, 2)
+        report = oracle.compare_cython_point_addition(
+            left_case, right_case, BiasedAdditionArithmetic
+        )
+        self.assertFalse(report.matches)
+        self.assertFalse(report.is_enclosed)
+        self.assertTrue(
+            any('enclosure' in reason for reason in report.discrepancies),
+            report.discrepancies,
+        )
+
+    def test_non_finite_addition_observers_yield_structured_reports(self):
+        reference_format = ip.ReferenceFormat(4, 4)
+        left_case = oracle.Stage5RegressionCase(reference_format, 1, 4)
+        right_case = oracle.Stage5RegressionCase(reference_format, 1, 2)
+        for arithmetic_class in (
+            NonFiniteAdditionArithmetic, InfiniteAdditionArithmetic
+        ):
+            with self.subTest(observer=arithmetic_class.__name__):
+                report = oracle.compare_cython_point_addition(
+                    left_case, right_case, arithmetic_class
+                )
+                self.assertFalse(report.matches)
+                self.assertIn('kernel endpoints are not finite', report.discrepancies)
+
+    def test_addition_restores_rounding_mode(self):
+        before = ip.current_rounding_mode()
+        reference_format = ip.ReferenceFormat(4, 4)
+        left_case = oracle.Stage5RegressionCase(reference_format, 1, 4)
+        right_case = oracle.Stage5RegressionCase(reference_format, 1, 2)
+        oracle.compare_cython_point_addition(left_case, right_case)
+        self.assertEqual(ip.current_rounding_mode(), before)
+
+    def test_default_addition_observer_is_the_compiled_class(self):
+        self.assertIs(
+            oracle.observe_point_addition.__defaults__[-1], ip.ClassicalArithmetic
+        )
+        self.assertIs(
+            oracle.compare_cython_point_addition.__defaults__[-1],
+            ip.ClassicalArithmetic,
+        )
+
+    def test_reports_label_their_observed_operation(self):
+        reference_format = ip.ReferenceFormat(4, 4)
+        case = oracle.Stage5RegressionCase(reference_format, 1, 4)
+        division_report = oracle.compare_cython_point_endpoints(case)
+        addition_report = oracle.compare_cython_point_addition(case, case)
+        self.assertEqual(division_report.operation, 'point_division')
+        self.assertEqual(addition_report.operation, 'addition')
 
 
 class RegressionDetectionTests(unittest.TestCase):

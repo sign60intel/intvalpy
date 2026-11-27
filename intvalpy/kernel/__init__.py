@@ -97,7 +97,9 @@ from .stage5_reference import Stage5ReferenceBinding, bind_library
 from .stage5_reference import load_default_library, stage5_certificate_inputs
 from .stage5_regression_oracle import ORACLE_NON_CLAIMS
 from .stage5_regression_oracle import Stage5RegressionCase, Stage5RegressionReport
+from .stage5_regression_oracle import compare_cython_point_addition
 from .stage5_regression_oracle import compare_cython_point_endpoints
+from .stage5_regression_oracle import observe_point_addition
 from .stage5_regression_oracle import observe_point_division
 from .stage5_regression_oracle import run_stage5_regression_cases
 from .expression_dag_certificates import ExpressionInclusionCertificate

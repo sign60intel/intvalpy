@@ -60,6 +60,40 @@ class Stage5IntegrationTests(unittest.TestCase):
                 elif self.library_is_configured:
                     self.fail('configured Stage 5 reference library failed to load')
 
+    def test_addition_agrees_across_reference_extracted_and_cython(self):
+        reference_format = ip.ReferenceFormat(4, 4)
+        additions = (
+            ((1, 4), (1, 2)),
+            ((1, 16), (1, 16)),
+        )
+        for left, right in additions:
+            with self.subTest(left=left, right=right):
+                left_case = oracle.Stage5RegressionCase(reference_format, *left)
+                right_case = oracle.Stage5RegressionCase(reference_format, *right)
+                report = oracle.compare_cython_point_addition(left_case, right_case)
+                self.assertEqual(report.operation, 'addition')
+                self.assertTrue(report.matches, report.discrepancies)
+                if self.library is None:
+                    if self.library_is_configured:
+                        self.fail('configured Stage 5 reference library failed to load')
+                    continue
+                exact_sum = left_case.exact_value + right_case.exact_value
+                native = self.library.round_scaled(
+                    reference_format, exact_sum.numerator, exact_sum.denominator
+                )
+                pure = stage5_reference.reference_rounding(
+                    reference_format, exact_sum.numerator, exact_sum.denominator
+                )
+                self.assertEqual(native, pure)
+                self.assertEqual(
+                    report.reference_down,
+                    Fraction(pure[0], reference_format.unit_den),
+                )
+                self.assertEqual(
+                    report.reference_up,
+                    Fraction(pure[1], reference_format.unit_den),
+                )
+
     def test_extracted_endpoints_pass_the_stage5_certificate_checker(self):
         if self.library is None:
             self.skipTest('Stage 5 reference library has not been built')
