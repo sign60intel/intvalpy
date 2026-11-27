@@ -27,7 +27,13 @@ from .proof_carrying import CERTIFICATE_CHECKER_VERSION
 from .proof_carrying import Certificate, CertificateCheck
 from .proof_carrying import KERNEL_ARITHMETIC_CLAIMS, KERNEL_ARITHMETIC_CLAIM
 from .proof_carrying import KERNEL_INCLUSION_CLAIM, canonical_digest
+from .proof_carrying import KERNEL_KAUCHER_LAW_CLAIM, KERNEL_ZERO_DIVISOR_CLAIM
+from .proof_carrying import KERNEL_LATTICE_LAW_CLAIM
 from .proof_carrying import check_kernel_arithmetic_proof
+from .proof_carrying import check_kernel_kaucher_algebra_proof
+from .proof_carrying import kaucher_identity_proof_facts
+from .proof_carrying import kaucher_lattice_proof_facts
+from .proof_carrying import kaucher_zero_divisor_proof_facts
 
 
 @dataclass(frozen=True)
@@ -411,4 +417,179 @@ def proof_carrying_kernel_inclusion_certificate(
         left_outer=left_outer,
         right_inner=right_inner,
         right_outer=right_outer,
+    )
+
+
+@dataclass(frozen=True)
+class ProofCarryingKaucherLawCertificate(Certificate):
+    """Exact witness for one Kaucher identity on rational endpoint pairs."""
+
+    claim: str = KERNEL_KAUCHER_LAW_CLAIM
+    proof: object = None
+    checker_version: str = CERTIFICATE_CHECKER_VERSION
+    inputs_hash: str = ''
+    law: str = ''
+    operands_endpoints: Tuple[Tuple[str, str], ...] = ()
+    expected_endpoints: Tuple[str, str] = ('0', '0')
+    recomputed_left: Tuple[str, str] = ('0', '0')
+    recomputed_right: Tuple[str, str] = ('0', '0')
+    identity_holds: bool = False
+
+    @property
+    def is_certified(self) -> bool:
+        """True only when the independent checker accepts the identity."""
+        report = self.check()
+        return report.is_valid and report.claim_holds
+
+    def check(self) -> CertificateCheck:
+        """Return the report of the independent Kaucher algebra checker."""
+        return check_kernel_kaucher_algebra_proof(self)
+
+
+@dataclass(frozen=True)
+class ProofCarryingKaucherZeroDivisorCertificate(Certificate):
+    """Exact witness for a nonzero Kaucher product equal to zero."""
+
+    claim: str = KERNEL_ZERO_DIVISOR_CLAIM
+    proof: object = None
+    checker_version: str = CERTIFICATE_CHECKER_VERSION
+    inputs_hash: str = ''
+    left_endpoints: Tuple[str, str] = ('0', '0')
+    right_endpoints: Tuple[str, str] = ('0', '0')
+    product_endpoints: Tuple[str, str] = ('0', '0')
+    recomputed_product: Tuple[str, str] = ('0', '0')
+    is_zero_divisor: bool = False
+
+    @property
+    def is_certified(self) -> bool:
+        """True only when the independent checker accepts the witness."""
+        report = self.check()
+        return report.is_valid and report.claim_holds
+
+    def check(self) -> CertificateCheck:
+        """Return the report of the independent Kaucher algebra checker."""
+        return check_kernel_kaucher_algebra_proof(self)
+
+
+@dataclass(frozen=True)
+class ProofCarryingKaucherLatticeCertificate(Certificate):
+    """Exact witness for Kaucher meet/join and lattice-law facts."""
+
+    claim: str = KERNEL_LATTICE_LAW_CLAIM
+    proof: object = None
+    checker_version: str = CERTIFICATE_CHECKER_VERSION
+    inputs_hash: str = ''
+    left_endpoints: Tuple[str, str] = ('0', '0')
+    right_endpoints: Tuple[str, str] = ('0', '0')
+    meet_endpoints: Tuple[str, str] = ('0', '0')
+    join_endpoints: Tuple[str, str] = ('0', '0')
+    recomputed_meet: Tuple[str, str] = ('0', '0')
+    recomputed_join: Tuple[str, str] = ('0', '0')
+    all_laws_hold: bool = False
+
+    @property
+    def is_certified(self) -> bool:
+        """True only when the independent checker accepts the lattice laws."""
+        report = self.check()
+        return report.is_valid and report.claim_holds
+
+    def check(self) -> CertificateCheck:
+        """Return the report of the independent Kaucher algebra checker."""
+        return check_kernel_kaucher_algebra_proof(self)
+
+
+def proof_carrying_kaucher_law_certificate(
+    law: str,
+    *operands: object,
+) -> ProofCarryingKaucherLawCertificate:
+    """Certify one exact Kaucher identity law on the supplied operands."""
+    inputs = {
+        'law': law,
+        'operands': [_kernel_pair_document(operand) for operand in operands],
+        'expected_endpoints': ['0', '0'],
+    }
+    facts = kaucher_identity_proof_facts(inputs)
+    if facts['errors']:
+        raise ValueError('; '.join(str(item) for item in facts['errors']))
+    inputs['expected_endpoints'] = _kernel_pair_document(facts['expected'])
+    facts = kaucher_identity_proof_facts(inputs)
+    if facts['errors']:
+        raise ValueError('; '.join(str(item) for item in facts['errors']))
+    return ProofCarryingKaucherLawCertificate(
+        claim=KERNEL_KAUCHER_LAW_CLAIM,
+        proof={'inputs': inputs},
+        checker_version=CERTIFICATE_CHECKER_VERSION,
+        inputs_hash=canonical_digest(inputs),
+        law=law,
+        operands_endpoints=tuple(
+            tuple(pair) for pair in inputs['operands']
+        ),
+        expected_endpoints=tuple(inputs['expected_endpoints']),
+        recomputed_left=tuple(_kernel_pair_document(facts['left'])),
+        recomputed_right=tuple(_kernel_pair_document(facts['right'])),
+        identity_holds=facts['identity_holds'],
+    )
+
+
+def proof_carrying_kaucher_zero_divisor_certificate(
+    left: object,
+    right: object,
+) -> ProofCarryingKaucherZeroDivisorCertificate:
+    """Certify whether two nonzero Kaucher pairs multiply to exactly zero."""
+    inputs = {
+        'left_endpoints': _kernel_pair_document(left),
+        'right_endpoints': _kernel_pair_document(right),
+        'product_endpoints': ['0', '0'],
+    }
+    facts = kaucher_zero_divisor_proof_facts(inputs)
+    if facts['errors']:
+        raise ValueError('; '.join(str(item) for item in facts['errors']))
+    inputs['product_endpoints'] = _kernel_pair_document(facts['recomputed_product'])
+    facts = kaucher_zero_divisor_proof_facts(inputs)
+    if facts['errors']:
+        raise ValueError('; '.join(str(item) for item in facts['errors']))
+    return ProofCarryingKaucherZeroDivisorCertificate(
+        claim=KERNEL_ZERO_DIVISOR_CLAIM,
+        proof={'inputs': inputs},
+        checker_version=CERTIFICATE_CHECKER_VERSION,
+        inputs_hash=canonical_digest(inputs),
+        left_endpoints=tuple(inputs['left_endpoints']),
+        right_endpoints=tuple(inputs['right_endpoints']),
+        product_endpoints=tuple(inputs['product_endpoints']),
+        recomputed_product=tuple(_kernel_pair_document(facts['recomputed_product'])),
+        is_zero_divisor=facts['is_zero_divisor'],
+    )
+
+
+def proof_carrying_kaucher_lattice_certificate(
+    left: object,
+    right: object,
+) -> ProofCarryingKaucherLatticeCertificate:
+    """Certify exact meet/join endpoints and lattice laws for two pairs."""
+    inputs = {
+        'left_endpoints': _kernel_pair_document(left),
+        'right_endpoints': _kernel_pair_document(right),
+        'meet_endpoints': ['0', '0'],
+        'join_endpoints': ['0', '0'],
+    }
+    facts = kaucher_lattice_proof_facts(inputs)
+    if facts['errors']:
+        raise ValueError('; '.join(str(item) for item in facts['errors']))
+    inputs['meet_endpoints'] = _kernel_pair_document(facts['meet'])
+    inputs['join_endpoints'] = _kernel_pair_document(facts['join'])
+    facts = kaucher_lattice_proof_facts(inputs)
+    if facts['errors']:
+        raise ValueError('; '.join(str(item) for item in facts['errors']))
+    return ProofCarryingKaucherLatticeCertificate(
+        claim=KERNEL_LATTICE_LAW_CLAIM,
+        proof={'inputs': inputs},
+        checker_version=CERTIFICATE_CHECKER_VERSION,
+        inputs_hash=canonical_digest(inputs),
+        left_endpoints=tuple(inputs['left_endpoints']),
+        right_endpoints=tuple(inputs['right_endpoints']),
+        meet_endpoints=tuple(inputs['meet_endpoints']),
+        join_endpoints=tuple(inputs['join_endpoints']),
+        recomputed_meet=tuple(_kernel_pair_document(facts['meet'])),
+        recomputed_join=tuple(_kernel_pair_document(facts['join'])),
+        all_laws_hold=facts['all_laws_hold'],
     )

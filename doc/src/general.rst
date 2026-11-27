@@ -102,6 +102,37 @@ without trusting floating-point results::
 Improper IR operands and zero-spanning divisors are rejected rather than
 silently assigned a result. The checker remains standard-library only.
 
+Kaucher algebra laws have a separate proof-carrying form. The identities are
+recomputed from exact rational endpoints, including ``dual``, ``opp``, ``pro``,
+``inv`` and the binary identities used by the formal solver::
+
+    >>> identity = ip.proof_carrying_kaucher_law_certificate(
+    ...     'dual_mul', ['2', '3'], ['4', '5'])
+    >>> identity.expected_endpoints, identity.is_certified
+    (('15', '8'), True)
+
+``inv`` is accepted only when zero is outside the proper projection. A
+zero-divisor witness must recompute to the exact zero pair from nonzero
+operands; a nonzero product is a valid envelope whose claim does not hold::
+
+    >>> zero_divisor = ip.proof_carrying_kaucher_zero_divisor_certificate(
+    ...     ['0', '1'], ['1', '0'])
+    >>> zero_divisor.recomputed_product, zero_divisor.is_certified
+    (('0', '0'), True)
+
+Meet, join and lattice laws are checked componentwise for proper and improper
+operands::
+
+    >>> lattice = ip.proof_carrying_kaucher_lattice_certificate(
+    ...     ['1', '2'], ['3', '0'])
+    >>> lattice.meet_endpoints, lattice.join_endpoints
+    (('3', '0'), ('1', '2'))
+    >>> lattice.all_laws_hold, lattice.is_certified
+    (True, True)
+
+These are machine-checked rational witnesses, not a machine-checked proof of
+the Cython kernel itself.
+
 The regression suite generates seeded nested scalar and vector boxes,
 including degenerate and touching endpoints, and checks elementary operations,
 affine maps, binary arithmetic and expression forms on those samples. The CI

@@ -35,6 +35,10 @@ __all__ = [
     'KERNEL_ARITHMETIC_CLAIM',
     'KERNEL_INCLUSION_CLAIM',
     'KERNEL_ARITHMETIC_CLAIMS',
+    'KERNEL_KAUCHER_LAW_CLAIM',
+    'KERNEL_ZERO_DIVISOR_CLAIM',
+    'KERNEL_LATTICE_LAW_CLAIM',
+    'KERNEL_KAUCHER_ALGEBRA_CLAIMS',
     'CERTIFICATE_CHECK_TOLERANCE',
     'Certificate',
     'CertificateCheck',
@@ -49,6 +53,10 @@ __all__ = [
     'formal_ae_proof_facts',
     'check_formal_ae_proof',
     'check_kernel_arithmetic_proof',
+    'kaucher_identity_proof_facts',
+    'kaucher_zero_divisor_proof_facts',
+    'kaucher_lattice_proof_facts',
+    'check_kernel_kaucher_algebra_proof',
 ]
 
 
@@ -65,6 +73,14 @@ FORMAL_AE_CLAIMS = (FORMAL_AE_INNER_CLAIM, FORMAL_AE_MAXIMALITY_CLAIM)
 KERNEL_ARITHMETIC_CLAIM = 'kernel.operation_endpoint.v1'
 KERNEL_INCLUSION_CLAIM = 'kernel.inclusion_isotone.v1'
 KERNEL_ARITHMETIC_CLAIMS = (KERNEL_ARITHMETIC_CLAIM, KERNEL_INCLUSION_CLAIM)
+KERNEL_KAUCHER_LAW_CLAIM = 'kernel.kaucher_identity_law.v1'
+KERNEL_ZERO_DIVISOR_CLAIM = 'kernel.kaucher_zero_divisor.v1'
+KERNEL_LATTICE_LAW_CLAIM = 'kernel.kaucher_lattice_law.v1'
+KERNEL_KAUCHER_ALGEBRA_CLAIMS = (
+    KERNEL_KAUCHER_LAW_CLAIM,
+    KERNEL_ZERO_DIVISOR_CLAIM,
+    KERNEL_LATTICE_LAW_CLAIM,
+)
 CERTIFICATE_CHECK_TOLERANCE = 1e-12
 
 _PRECONDITIONING_STRATEGIES = frozenset(
@@ -2173,3 +2189,377 @@ def check_kernel_arithmetic_proof(
 
     claim_holds = not errors
     return CertificateCheck(not errors, tuple(errors), claim_holds)
+
+
+_KAUCHER_IDENTITY_LAWS = frozenset((
+    'dual_involution',
+    'dual_add',
+    'dual_sub',
+    'dual_mul',
+    'dual_opp',
+    'opp_involution',
+    'opp_add',
+    'inv_involution',
+    'inv_dual',
+    'pro_involution',
+    'pro_dual',
+))
+_KAUCHER_UNARY_LAWS = frozenset((
+    'dual_involution',
+    'dual_opp',
+    'opp_involution',
+    'inv_involution',
+    'inv_dual',
+    'pro_involution',
+    'pro_dual',
+))
+
+
+def _kaucher_opp(value: Tuple[Fraction, Fraction]) -> Tuple[Fraction, Fraction]:
+    return -value[0], -value[1]
+
+
+def _kaucher_pro(value: Tuple[Fraction, Fraction]) -> Tuple[Fraction, Fraction]:
+    return min(value), max(value)
+
+
+def _kaucher_meet(
+    left: Tuple[Fraction, Fraction],
+    right: Tuple[Fraction, Fraction],
+) -> Tuple[Fraction, Fraction]:
+    return max(left[0], right[0]), min(left[1], right[1])
+
+
+def _kaucher_join(
+    left: Tuple[Fraction, Fraction],
+    right: Tuple[Fraction, Fraction],
+) -> Tuple[Fraction, Fraction]:
+    return min(left[0], right[0]), max(left[1], right[1])
+
+
+def _kaucher_inv(value: Tuple[Fraction, Fraction]) -> Optional[Tuple[Fraction, Fraction]]:
+    if min(value) <= 0 <= max(value):
+        return None
+    return Fraction(1) / value[0], Fraction(1) / value[1]
+
+
+def _kaucher_nonzero(value: Tuple[Fraction, Fraction]) -> bool:
+    return value != (Fraction(0), Fraction(0))
+
+
+def _kaucher_zero(value: Tuple[Fraction, Fraction]) -> bool:
+    return value == (Fraction(0), Fraction(0))
+
+
+def _kaucher_identity_sides(
+    law: str,
+    operands: List[Tuple[Fraction, Fraction]],
+) -> Optional[Tuple[Tuple[Fraction, Fraction], Tuple[Fraction, Fraction]]]:
+    if law in _KAUCHER_UNARY_LAWS and len(operands) != 1:
+        return None
+    if law not in _KAUCHER_UNARY_LAWS and len(operands) != 2:
+        return None
+    first = operands[0]
+    if law == 'dual_involution':
+        return _kaucher_dual(_kaucher_dual(first)), first
+    if law == 'opp_involution':
+        return _kaucher_opp(_kaucher_opp(first)), first
+    if law == 'pro_involution':
+        return _kaucher_pro(_kaucher_pro(first)), _kaucher_pro(first)
+    if law == 'pro_dual':
+        return _kaucher_pro(_kaucher_dual(first)), _kaucher_pro(first)
+    if law == 'inv_involution':
+        inverse = _kaucher_inv(first)
+        if inverse is None:
+            return None
+        second_inverse = _kaucher_inv(inverse)
+        return second_inverse, first
+    if law == 'inv_dual':
+        inverse = _kaucher_inv(first)
+        dual_inverse = _kaucher_inv(_kaucher_dual(first))
+        if inverse is None or dual_inverse is None:
+            return None
+        return dual_inverse, _kaucher_dual(inverse)
+    if law == 'dual_opp':
+        return _kaucher_opp(_kaucher_dual(first)), _kaucher_dual(_kaucher_opp(first))
+    second = operands[1]
+    if law == 'dual_add':
+        return (
+            _kaucher_dual(_kaucher_add(first, second)),
+            _kaucher_add(_kaucher_dual(first), _kaucher_dual(second)),
+        )
+    if law == 'dual_sub':
+        return (
+            _kaucher_dual(_kaucher_sub(first, second)),
+            _kaucher_sub(_kaucher_dual(first), _kaucher_dual(second)),
+        )
+    if law == 'dual_mul':
+        return (
+            _kaucher_dual(_kaucher_mul(first, second)),
+            _kaucher_mul(_kaucher_dual(first), _kaucher_dual(second)),
+        )
+    if law == 'opp_add':
+        return (
+            _kaucher_opp(_kaucher_add(first, second)),
+            _kaucher_add(_kaucher_opp(first), _kaucher_opp(second)),
+        )
+    return None
+
+
+def _kaucher_sub(
+    left: Tuple[Fraction, Fraction],
+    right: Tuple[Fraction, Fraction],
+) -> Tuple[Fraction, Fraction]:
+    return left[0] - right[1], left[1] - right[0]
+
+
+def kaucher_identity_proof_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute one exact Kaucher identity without trusting the solver."""
+    if not isinstance(inputs, dict):
+        return {'errors': ['proof inputs must be a dictionary']}
+    errors: List[str] = []
+    law = inputs.get('law')
+    if law not in _KAUCHER_IDENTITY_LAWS:
+        errors.append('unknown Kaucher identity law')
+
+    raw_operands = inputs.get('operands')
+    operands = None
+    if not isinstance(raw_operands, (list, tuple)) or not raw_operands:
+        errors.append('identity operands have the wrong shape')
+    else:
+        operands = []
+        for index, item in enumerate(raw_operands):
+            parsed = _rational_bounds([item])
+            if parsed is None or len(parsed) != 1:
+                errors.append(f'operand {index} has the wrong shape')
+                operands = None
+                break
+            operands.append(parsed[0])
+
+    expected = _rational_bounds([inputs.get('expected_endpoints')])
+    if expected is None or len(expected) != 1:
+        errors.append('expected endpoints have the wrong shape')
+        expected = None
+    if errors:
+        return {'errors': tuple(errors)}
+
+    assert isinstance(law, str) and operands is not None and expected is not None
+    sides = _kaucher_identity_sides(law, operands)
+    if sides is None:
+        errors.append('identity law is undefined for the supplied operands')
+        return {'errors': tuple(errors)}
+    left, right = sides
+    claimed_expected = expected[0]
+    identity_holds = left == right and claimed_expected == left
+    return {
+        'errors': (),
+        'law': law,
+        'operands': tuple(operands),
+        'expected': left,
+        'claimed_expected': claimed_expected,
+        'expected_matches': claimed_expected == left,
+        'left': left,
+        'right': right,
+        'identity_holds': identity_holds,
+    }
+
+
+def kaucher_zero_divisor_proof_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute whether two exact Kaucher pairs multiply to zero."""
+    if not isinstance(inputs, dict):
+        return {'errors': ['proof inputs must be a dictionary']}
+    errors: List[str] = []
+    left = _rational_bounds([inputs.get('left_endpoints')])
+    right = _rational_bounds([inputs.get('right_endpoints')])
+    product = _rational_bounds([inputs.get('product_endpoints')])
+    if left is None or len(left) != 1:
+        errors.append('left endpoints have the wrong shape')
+    if right is None or len(right) != 1:
+        errors.append('right endpoints have the wrong shape')
+    if product is None or len(product) != 1:
+        errors.append('product endpoints have the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert left is not None and right is not None and product is not None
+
+    recomputed = _kaucher_mul(left[0], right[0])
+    is_zero_divisor = bool(
+        _kaucher_zero(recomputed)
+        and _kaucher_nonzero(left[0])
+        and _kaucher_nonzero(right[0])
+    )
+    product_matches = product[0] == recomputed
+    return {
+        'errors': (),
+        'left': left[0],
+        'right': right[0],
+        'product': product[0],
+        'recomputed_product': recomputed,
+        'product_matches': product_matches,
+        'is_zero_divisor': is_zero_divisor,
+    }
+
+
+def kaucher_lattice_proof_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute exact Kaucher meet/join and lattice-law witnesses."""
+    if not isinstance(inputs, dict):
+        return {'errors': ['proof inputs must be a dictionary']}
+    errors: List[str] = []
+    parsed: Dict[str, Tuple[Fraction, Fraction]] = {}
+    for name in ('left_endpoints', 'right_endpoints', 'meet_endpoints', 'join_endpoints'):
+        value = _rational_bounds([inputs.get(name)])
+        if value is None or len(value) != 1:
+            errors.append(f'{name} have the wrong shape')
+        else:
+            parsed[name] = value[0]
+    if errors:
+        return {'errors': tuple(errors)}
+
+    left = parsed['left_endpoints']
+    right = parsed['right_endpoints']
+    meet = _kaucher_meet(left, right)
+    join = _kaucher_join(left, right)
+    facts = {
+        'errors': (),
+        'left': left,
+        'right': right,
+        'meet': meet,
+        'join': join,
+        'claimed_meet': parsed['meet_endpoints'],
+        'claimed_join': parsed['join_endpoints'],
+        'meet_matches': meet == parsed['meet_endpoints'],
+        'join_matches': join == parsed['join_endpoints'],
+        'meet_commutative': _kaucher_meet(left, right) == _kaucher_meet(right, left),
+        'join_commutative': _kaucher_join(left, right) == _kaucher_join(right, left),
+        'meet_idempotent': _kaucher_meet(left, left) == left,
+        'join_idempotent': _kaucher_join(left, left) == left,
+        'meet_absorption': _kaucher_meet(left, join) == left,
+        'join_absorption': _kaucher_join(left, meet) == left,
+        'meet_below_left': _kaucher_subset(meet, left),
+        'meet_below_right': _kaucher_subset(meet, right),
+        'left_below_join': _kaucher_subset(left, join),
+        'right_below_join': _kaucher_subset(right, join),
+    }
+    law_names = (
+        'meet_matches',
+        'join_matches',
+        'meet_commutative',
+        'join_commutative',
+        'meet_idempotent',
+        'join_idempotent',
+        'meet_absorption',
+        'join_absorption',
+        'meet_below_left',
+        'meet_below_right',
+        'left_below_join',
+        'right_below_join',
+    )
+    facts['all_laws_hold'] = all(facts[name] for name in law_names)
+    return facts
+
+
+def check_kernel_kaucher_algebra_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute Kaucher identities, zero divisors and lattice laws exactly."""
+    claim = getattr(certificate, 'claim', None)
+    if claim not in KERNEL_KAUCHER_ALGEBRA_CLAIMS:
+        envelope = check_certificate(certificate, claim, expected_inputs_hash)
+        errors = list(envelope.errors)
+        if 'claim does not match the expected claim' not in errors:
+            errors.append('unknown kernel Kaucher algebra claim')
+        return CertificateCheck(False, tuple(errors), False)
+    envelope = check_certificate(certificate, claim, expected_inputs_hash)
+    errors: List[str] = list(envelope.errors)
+    if not envelope.is_valid:
+        return CertificateCheck(False, tuple(errors), False)
+
+    proof = certificate.proof
+    if not isinstance(proof, dict) or 'inputs' not in proof:
+        errors.append('proof has no inputs')
+        return CertificateCheck(False, tuple(errors), False)
+    inputs = proof['inputs']
+    if not isinstance(inputs, dict):
+        errors.append('proof inputs must be a dictionary')
+        return CertificateCheck(False, tuple(errors), False)
+
+    if claim == KERNEL_KAUCHER_LAW_CLAIM:
+        facts = kaucher_identity_proof_facts(inputs)
+        errors.extend(str(item) for item in facts['errors'])
+        if errors:
+            return CertificateCheck(False, tuple(errors), False)
+        if getattr(certificate, 'law', None) != facts['law']:
+            errors.append('law does not match the proof inputs')
+        if _rational_bounds(getattr(certificate, 'operands_endpoints', None)) != list(
+            facts['operands']
+        ):
+            errors.append('identity operands do not match the proof inputs')
+        if _rational_bounds(
+            [getattr(certificate, 'expected_endpoints', None)]
+        ) != [facts['claimed_expected']]:
+            errors.append('expected endpoints do not match the proof inputs')
+        if not facts['expected_matches']:
+            errors.append('claimed expected endpoints do not match the identity')
+        if _rational_bounds(
+            [getattr(certificate, 'recomputed_left', None)]
+        ) != [facts['left']]:
+            errors.append('left identity side does not match the recomputation')
+        if _rational_bounds(
+            [getattr(certificate, 'recomputed_right', None)]
+        ) != [facts['right']]:
+            errors.append('right identity side does not match the recomputation')
+        if bool(getattr(certificate, 'identity_holds', None)) is not facts[
+            'identity_holds'
+        ]:
+            errors.append('identity flag does not match the recomputation')
+        return CertificateCheck(
+            not errors, tuple(errors), bool(facts['identity_holds'])
+        )
+
+    if claim == KERNEL_ZERO_DIVISOR_CLAIM:
+        facts = kaucher_zero_divisor_proof_facts(inputs)
+        errors.extend(str(item) for item in facts['errors'])
+        if errors:
+            return CertificateCheck(False, tuple(errors), False)
+        if not facts['product_matches']:
+            errors.append('product endpoints do not match the exact product')
+        if bool(getattr(certificate, 'is_zero_divisor', None)) is not facts[
+            'is_zero_divisor'
+        ]:
+            errors.append('zero-divisor flag does not match the exact product')
+        if _rational_bounds(
+            [getattr(certificate, 'recomputed_product', None)]
+        ) != [facts['recomputed_product']]:
+            errors.append('recomputed product does not match the proof inputs')
+        return CertificateCheck(
+            not errors, tuple(errors), bool(facts['is_zero_divisor'])
+        )
+
+    facts = kaucher_lattice_proof_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    if not facts['meet_matches']:
+        errors.append('meet endpoints do not match exact lattice meet')
+    if not facts['join_matches']:
+        errors.append('join endpoints do not match exact lattice join')
+    if _rational_bounds([getattr(certificate, 'meet_endpoints', None)]) != [
+        facts['claimed_meet']
+    ]:
+        errors.append('certificate meet endpoints do not match the proof')
+    if _rational_bounds([getattr(certificate, 'join_endpoints', None)]) != [
+        facts['claimed_join']
+    ]:
+        errors.append('certificate join endpoints do not match the proof')
+    if _rational_bounds([getattr(certificate, 'recomputed_meet', None)]) != [
+        facts['meet']
+    ]:
+        errors.append('certificate meet does not match the recomputation')
+    if _rational_bounds([getattr(certificate, 'recomputed_join', None)]) != [
+        facts['join']
+    ]:
+        errors.append('certificate join does not match the recomputation')
+    if bool(getattr(certificate, 'all_laws_hold', None)) is not facts['all_laws_hold']:
+        errors.append('lattice flags do not match the recomputation')
+    return CertificateCheck(not errors, tuple(errors), bool(facts['all_laws_hold']))

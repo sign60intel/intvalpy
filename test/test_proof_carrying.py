@@ -261,5 +261,208 @@ class KernelArithmeticProofTests(unittest.TestCase):
         self.assertIn('expected inputs', ' '.join(report.errors))
 
 
+class KernelKaucherAlgebraProofTests(unittest.TestCase):
+    LAW_OPERANDS = (
+        ('dual_involution', (['2', '3'],)),
+        ('dual_add', (['2', '3'], ['4', '5'])),
+        ('dual_sub', (['2', '3'], ['4', '5'])),
+        ('dual_mul', (['2', '3'], ['4', '5'])),
+        ('dual_opp', (['2', '3'],)),
+        ('opp_involution', (['2', '3'],)),
+        ('opp_add', (['2', '3'], ['4', '5'])),
+        ('inv_involution', (['2', '3'],)),
+        ('inv_dual', (['2', '3'],)),
+        ('pro_involution', (['3', '2'],)),
+        ('pro_dual', (['3', '2'],)),
+    )
+
+    def test_public_kaucher_algebra_symbols_are_exported(self):
+        for exported in (
+            ip.KERNEL_KAUCHER_LAW_CLAIM,
+            ip.KERNEL_ZERO_DIVISOR_CLAIM,
+            ip.KERNEL_LATTICE_LAW_CLAIM,
+            ip.KERNEL_KAUCHER_ALGEBRA_CLAIMS,
+            ip.ProofCarryingKaucherLawCertificate,
+            ip.ProofCarryingKaucherZeroDivisorCertificate,
+            ip.ProofCarryingKaucherLatticeCertificate,
+            ip.proof_carrying_kaucher_law_certificate,
+            ip.proof_carrying_kaucher_zero_divisor_certificate,
+            ip.proof_carrying_kaucher_lattice_certificate,
+            ip.kaucher_identity_proof_facts,
+            ip.kaucher_zero_divisor_proof_facts,
+            ip.kaucher_lattice_proof_facts,
+            ip.check_kernel_kaucher_algebra_proof,
+        ):
+            self.assertIsNotNone(exported)
+
+    def test_all_binary_and_unary_identities_are_certified(self):
+        for law, operands in self.LAW_OPERANDS:
+            with self.subTest(law=law):
+                certificate = ip.proof_carrying_kaucher_law_certificate(
+                    law, *operands
+                )
+                report = certificate.check()
+                self.assertTrue(report.is_valid, report.errors)
+                self.assertEqual(certificate.claim, ip.KERNEL_KAUCHER_LAW_CLAIM)
+                self.assertTrue(certificate.identity_holds)
+                self.assertTrue(report.claim_holds)
+                self.assertTrue(certificate.is_certified)
+
+    def test_identity_sides_are_recorded_for_independent_recomputation(self):
+        certificate = ip.proof_carrying_kaucher_law_certificate(
+            'dual_mul', ['2', '3'], ['4', '5']
+        )
+        self.assertEqual(certificate.expected_endpoints, ('15', '8'))
+        self.assertEqual(certificate.recomputed_left, ('15', '8'))
+        self.assertEqual(certificate.recomputed_right, ('15', '8'))
+
+    def test_tampered_expected_endpoints_with_stale_hash_are_rejected(self):
+        certificate = ip.proof_carrying_kaucher_law_certificate(
+            'dual_involution', ['2', '3']
+        )
+        certificate = replace(certificate, expected_endpoints=('9', '9'))
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('expected endpoints', ' '.join(report.errors))
+
+    def test_tampered_identity_proof_with_recomputed_hash_is_rejected(self):
+        certificate = ip.proof_carrying_kaucher_law_certificate(
+            'dual_involution', ['2', '3']
+        )
+        proof = copy.deepcopy(certificate.proof)
+        proof['inputs']['expected_endpoints'] = ['9', '9']
+        certificate = replace(
+            certificate,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        errors = ' '.join(report.errors)
+        self.assertIn('claimed expected endpoints', errors)
+        self.assertIn('identity flag', errors)
+
+    def test_tampered_identity_operand_with_recomputed_hash_is_rejected(self):
+        certificate = ip.proof_carrying_kaucher_law_certificate(
+            'dual_involution', ['2', '3']
+        )
+        proof = copy.deepcopy(certificate.proof)
+        proof['inputs']['operands'] = [['4', '5']]
+        certificate = replace(
+            certificate,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        errors = ' '.join(report.errors)
+        self.assertIn('identity operands', errors)
+        self.assertIn('identity flag', errors)
+
+    def test_unknown_identity_law_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'unknown Kaucher identity law'):
+            ip.proof_carrying_kaucher_law_certificate(
+                'unknown_law', ['2', '3']
+            )
+
+    def test_inverse_law_with_zero_in_projection_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'undefined'):
+            ip.proof_carrying_kaucher_law_certificate(
+                'inv_involution', ['-1', '1']
+            )
+
+    def test_known_zero_divisor_is_certified(self):
+        certificate = ip.proof_carrying_kaucher_zero_divisor_certificate(
+            ['0', '1'], ['1', '0']
+        )
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertEqual(certificate.claim, ip.KERNEL_ZERO_DIVISOR_CLAIM)
+        self.assertEqual(certificate.recomputed_product, ('0', '0'))
+        self.assertTrue(certificate.is_zero_divisor)
+        self.assertTrue(report.claim_holds)
+        self.assertTrue(certificate.is_certified)
+
+    def test_nonzero_product_is_a_valid_but_failing_zero_divisor_witness(self):
+        certificate = ip.proof_carrying_kaucher_zero_divisor_certificate(
+            ['1', '2'], ['3', '4']
+        )
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertEqual(certificate.recomputed_product, ('3', '8'))
+        self.assertFalse(certificate.is_zero_divisor)
+        self.assertFalse(report.claim_holds)
+        self.assertFalse(certificate.is_certified)
+
+    def test_tampered_zero_divisor_flag_is_rejected(self):
+        certificate = ip.proof_carrying_kaucher_zero_divisor_certificate(
+            ['1', '2'], ['3', '4']
+        )
+        certificate = replace(certificate, is_zero_divisor=True)
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('zero-divisor flag', ' '.join(report.errors))
+
+    def test_lattice_laws_are_certified_for_improper_operand(self):
+        certificate = ip.proof_carrying_kaucher_lattice_certificate(
+            ['1', '2'], ['3', '0']
+        )
+        report = certificate.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertEqual(certificate.claim, ip.KERNEL_LATTICE_LAW_CLAIM)
+        self.assertEqual(certificate.meet_endpoints, ('3', '0'))
+        self.assertEqual(certificate.join_endpoints, ('1', '2'))
+        self.assertTrue(certificate.all_laws_hold)
+        self.assertTrue(report.claim_holds)
+        self.assertTrue(certificate.is_certified)
+
+    def test_tampered_meet_endpoints_are_rejected(self):
+        certificate = ip.proof_carrying_kaucher_lattice_certificate(
+            ['1', '2'], ['3', '0']
+        )
+        certificate = replace(certificate, meet_endpoints=('9', '9'))
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        errors = ' '.join(report.errors)
+        self.assertIn('meet endpoints', errors)
+        self.assertIn('certificate meet', errors)
+
+    def test_tampered_lattice_proof_with_recomputed_hash_is_rejected(self):
+        certificate = ip.proof_carrying_kaucher_lattice_certificate(
+            ['1', '2'], ['3', '0']
+        )
+        proof = copy.deepcopy(certificate.proof)
+        proof['inputs']['join_endpoints'] = ['9', '9']
+        certificate = replace(
+            certificate,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        errors = ' '.join(report.errors)
+        self.assertIn('join endpoints', errors)
+        self.assertIn('certificate join', errors)
+
+    def test_incompatible_checker_version_is_rejected(self):
+        certificate = ip.proof_carrying_kaucher_law_certificate(
+            'dual_involution', ['2', '3']
+        )
+        certificate = replace(certificate, checker_version='0.0.0')
+        report = certificate.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('checker version', ' '.join(report.errors))
+
+    def test_expected_inputs_hash_is_enforced(self):
+        certificate = ip.proof_carrying_kaucher_lattice_certificate(
+            ['1', '2'], ['3', '0']
+        )
+        report = ip.check_kernel_kaucher_algebra_proof(
+            certificate, expected_inputs_hash='0' * 64
+        )
+        self.assertFalse(report.is_valid)
+        self.assertIn('expected inputs', ' '.join(report.errors))
+
+
 if __name__ == '__main__':
     unittest.main()
