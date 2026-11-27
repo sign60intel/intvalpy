@@ -85,20 +85,37 @@ def oettli_united_payload():
     }
 
 
+def orthant_elimination_payload():
+    """Return a one-step zero-row contradiction from opposite pivot signs."""
+    return {
+        'upper_coefficients': ['1', '0'],
+        'upper_bound': '-1',
+        'lower_coefficients': ['-1', '0'],
+        'lower_bound': '0',
+        'pivot_index': 0,
+        'derived_coefficients': ['0', '0'],
+        'derived_bound': '-1',
+        'contradiction_reached': True,
+    }
+
+
 class SolverCoreContractExports(unittest.TestCase):
     def test_public_symbols_are_exported(self):
         exported = (
             ip.PRECONDITIONING_CORE_CLAIM,
             ip.KRAWCZYK_ITERATION_CORE_CLAIM,
             ip.OETTLI_CORE_CLAIM,
+            ip.ORTHANT_ELIMINATION_CORE_CLAIM,
             ip.SOLVER_CONTRACT_CORE_CLAIMS,
             ip.preconditioning_core_spec_facts,
             ip.krawczyk_iteration_core_spec_facts,
             ip.oettli_core_spec_facts,
+            ip.orthant_elimination_core_spec_facts,
             ip.solver_core_contract_facts,
             ip.check_preconditioning_core_proof,
             ip.check_krawczyk_iteration_core_proof,
             ip.check_oettli_core_proof,
+            ip.check_orthant_elimination_core_proof,
         )
         self.assertTrue(all(item is not None for item in exported))
 
@@ -109,6 +126,7 @@ class SolverCoreContractExports(unittest.TestCase):
                 ip.PRECONDITIONING_CORE_CLAIM,
                 ip.KRAWCZYK_ITERATION_CORE_CLAIM,
                 ip.OETTLI_CORE_CLAIM,
+                ip.ORTHANT_ELIMINATION_CORE_CLAIM,
             ),
         )
         for claim in ip.SOLVER_CONTRACT_CORE_CLAIMS:
@@ -319,6 +337,100 @@ class OettliUnitedCoreContracts(unittest.TestCase):
         facts = ip.solver_core_contract_facts(ip.OETTLI_CORE_CLAIM)
         self.assertIn('full_oettli_equivalence', facts['excluded_claims'])
         self.assertNotIn('full_oettli_equivalence', facts['checked_facts'])
+
+
+class OrthantEliminationCoreContracts(unittest.TestCase):
+    def setUp(self):
+        self.certificate = solver_core_certificate(
+            ip.ORTHANT_ELIMINATION_CORE_CLAIM, orthant_elimination_payload()
+        )
+
+    def test_zero_row_contradiction_is_accepted(self):
+        report = ip.check_certificate_by_trusted_base(self.certificate)
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertEqual(report.errors, ())
+
+    def test_nonpositive_upper_pivot_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate,
+            lambda inputs: inputs.update(upper_coefficients=['0', '0']),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('upper pivot coefficient is not positive', ' '.join(report.errors))
+
+    def test_nonnegative_lower_pivot_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate,
+            lambda inputs: inputs.update(lower_coefficients=['0', '0']),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('lower pivot coefficient is not negative', ' '.join(report.errors))
+
+    def test_wrong_derived_row_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate,
+            lambda inputs: inputs.update(derived_coefficients=['0', '1/2']),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('derived coefficients do not match', ' '.join(report.errors))
+
+    def test_wrong_derived_bound_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate, lambda inputs: inputs.update(derived_bound='1')
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('derived bound does not match', ' '.join(report.errors))
+
+    def test_nonzero_derived_row_is_outside_the_core(self):
+        def mutate(inputs):
+            inputs.update(
+                upper_coefficients=['1', '1'],
+                derived_coefficients=['0', '1'],
+            )
+
+        certificate = recompute_core_certificate(self.certificate, mutate)
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('derived row is not zero', ' '.join(report.errors))
+
+    def test_nonnegative_derived_bound_is_outside_the_core(self):
+        def mutate(inputs):
+            inputs.update(upper_bound='1', derived_bound='1')
+
+        certificate = recompute_core_certificate(self.certificate, mutate)
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('derived bound is not negative', ' '.join(report.errors))
+
+    def test_false_contradiction_flag_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate,
+            lambda inputs: inputs.update(contradiction_reached=False),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('contradiction flag is not true', ' '.join(report.errors))
+
+    def test_tampered_contract_field_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate,
+            lambda inputs: inputs.update(
+                conclusion='complete_orthant_enumeration'
+            ),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.is_valid)
+        self.assertIn('solver core contract', ' '.join(report.errors))
+
+    def test_complete_enumeration_is_not_claimed(self):
+        facts = ip.solver_core_contract_facts(ip.ORTHANT_ELIMINATION_CORE_CLAIM)
+        self.assertIn('complete_orthant_enumeration', facts['excluded_claims'])
+        self.assertNotIn('complete_orthant_enumeration', facts['checked_facts'])
 
 
 if __name__ == '__main__':

@@ -72,6 +72,7 @@ Registered claims:
      "preconditioning.section_7_5_applicability.v1",
      "solver.core.krawczyk_iteration.v1",
      "solver.core.oettli_united_residual.v1",
+     "solver.core.orthant_elimination_contradiction.v1",
      "solver.core.preconditioning_weighted.v1",
      "solver.theorem.checked_cell_prefix.v1",
      "solver.theorem.formal_ae_inner.v1",
@@ -111,6 +112,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/KRMultiplication.lean": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
        "kernel/LatticeLaws.lean": "2bc0efd2153820c9b55111a99a7f02eef63e091851363c7a33bcea7b80bf4dc3",
        "kernel/OettliCore.lean": "2c09d2999b9494be4e9fd6d1106ee97ee2ce206b47291a3ef462bb9bf9390902",
+       "kernel/OrthantEliminationCore.lean": "20b3cd9c1aaff2677d3f5736703bb77875123097e5bc27d41a4970470170e963",
        "kernel/OutwardArithmetic.lean": "71ff91ed9995f8148e135dd97fd7806a4a6eac45a9feb80f402a87974a01ef4e",
        "kernel/OutwardRounding.lean": "dcee2e8d7923b252c0d4cfd396a88f2eec14d250650d5afa67463190ba473202",
        "kernel/RemainingIdentityLaws.lean": "2a47fc2f2f2bfdf879c0dcb25132cb142d31f355323594d7da409c839d7467d6",
@@ -475,6 +477,31 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "solver.core.orthant_elimination_contradiction.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "complete_orthant_enumeration",
+           "multi_step_elimination_trace_verification",
+           "full_subdivision_hull_guarantee",
+           "jansson_graph_guarantee",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "fourier_motzkin_one_step_contradiction_excludes_point: for rational linear inequalities over Fin n, a positive upper pivot coefficient and a negative lower pivot coefficient define a derived row by upper/upper_pivot + lower/(-lower_pivot). If that derived row is zero and its bound is negative, no point can satisfy both source inequalities. The proof uses fourier_motzkin_elimination_step_sound and zero_row_negative_bound_is_unsatisfiable; complete orthant enumeration, multi-step traces, subdivision hull guarantees and compiled execution are not claimed.",
+         "proof_file": "kernel/OrthantEliminationCore.lean",
+         "proof_sha256": "20b3cd9c1aaff2677d3f5736703bb77875123097e5bc27d41a4970470170e963",
+         "statement_sha256": "2fe2db9c5c8d2fec5a4f816b2cf12e868dc23cfb6b79dc5e7524bf8669b04a5f",
+         "theorem_id": "solver.core.orthant_elimination_contradiction.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "solver.core.preconditioning_weighted.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -503,11 +530,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "98947d833c77b82dfc3a059d1c982d502682ced9a8ba8c3d836407064360e8b3",
+           "lakefile.toml": "3ffdbe01795d5d7dcb20936276a20978877ec0ccd9ffecb3273f11462ed352ff",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "b5b143ba818859f96a3ec410377730f5698466c9186c7d2824cc7c65d2c11ac7"
+           "toolchain.json": "907be4cb5fefce4b08b6ec3f482321a400af5c046e23004b341deca8d261af18"
          },
-         "sha256": "6f6375f023da85ae62b2218d50e57ad7f1ff564bb14d9fbb931446f7fef018a7"
+         "sha256": "5b222b34e12ec35916c9dc04e6f76d536a8df49c83e5c0517edc90294ac83b6b"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -762,7 +789,8 @@ Sources: ``ip.solver_core_contract_facts`` for every claim in
 These are Stage 6 algebraic cores proved in Lean over finite rational
 data. The Python checkers recompute the same rational inequalities;
 they do not prove the analytic Collatz--Wielandt or Krawczyk theorems,
-nor the converse Oettli equivalence.
+nor the converse Oettli equivalence, complete orthant enumeration or
+subdivision hull guarantees.
 
 solver.core.preconditioning_weighted.v1
 ---------------------------------------
@@ -837,6 +865,33 @@ solver.core.oettli_united_residual.v1
      ],
      "external_hypotheses": [],
      "theorem_name": "oettli_united_residual_necessary"
+   }
+
+
+solver.core.orthant_elimination_contradiction.v1
+------------------------------------------------
+
+::
+
+   {
+     "checked_facts": [
+       "rational_constraint_shapes_recomputed",
+       "elimination_signs_recomputed",
+       "derived_constraint_recomputed",
+       "zero_row_negative_bound_recomputed",
+       "contradiction_flag_recomputed"
+     ],
+     "claim": "solver.core.orthant_elimination_contradiction.v1",
+     "conclusion": "one_step_contradiction_excludes_common_solution",
+     "excluded_claims": [
+       "complete_orthant_enumeration",
+       "multi_step_elimination_trace_verification",
+       "full_subdivision_hull_guarantee",
+       "jansson_graph_guarantee",
+       "compiled_kernel_verification"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "fourier_motzkin_one_step_contradiction_excludes_point"
    }
 
 

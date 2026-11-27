@@ -21,6 +21,7 @@ roots = [
   "kernel.Stage5Reference",
   "kernel.SolverContractCore",
   "kernel.OettliCore",
+  "kernel.OrthantEliminationCore",
 ]
 
 [[require]]

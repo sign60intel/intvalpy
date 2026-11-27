@@ -44,14 +44,17 @@ __all__ = [
     'PRECONDITIONING_CORE_CLAIM',
     'KRAWCZYK_ITERATION_CORE_CLAIM',
     'OETTLI_CORE_CLAIM',
+    'ORTHANT_ELIMINATION_CORE_CLAIM',
     'SOLVER_CONTRACT_CORE_CLAIMS',
     'preconditioning_core_spec_facts',
     'krawczyk_iteration_core_spec_facts',
-    'solver_core_contract_facts',
     'oettli_core_spec_facts',
+    'orthant_elimination_core_spec_facts',
+    'solver_core_contract_facts',
     'check_preconditioning_core_proof',
     'check_krawczyk_iteration_core_proof',
     'check_oettli_core_proof',
+    'check_orthant_elimination_core_proof',
     'OETTLI_MEMBERSHIP_CLAIM',
     'ORTHANT_CELL_CLAIM',
     'CELL_ENUMERATION_CLAIM',
@@ -162,10 +165,14 @@ SOLVER_THEOREM_CLAIMS = (
 PRECONDITIONING_CORE_CLAIM = 'solver.core.preconditioning_weighted.v1'
 KRAWCZYK_ITERATION_CORE_CLAIM = 'solver.core.krawczyk_iteration.v1'
 OETTLI_CORE_CLAIM = 'solver.core.oettli_united_residual.v1'
+ORTHANT_ELIMINATION_CORE_CLAIM = (
+    'solver.core.orthant_elimination_contradiction.v1'
+)
 SOLVER_CONTRACT_CORE_CLAIMS = (
     PRECONDITIONING_CORE_CLAIM,
     KRAWCZYK_ITERATION_CORE_CLAIM,
     OETTLI_CORE_CLAIM,
+    ORTHANT_ELIMINATION_CORE_CLAIM,
 )
 OETTLI_MEMBERSHIP_CLAIM = 'oettli.membership.v1'
 ORTHANT_CELL_CLAIM = 'oettli.section_9_1_orthant_cell_feasibility.v1'
@@ -1134,6 +1141,26 @@ _OETTLI_CORE_SPEC: Dict[str, Any] = {
     'conclusion': 'united_residual_inequality_holds_for_every_row',
 }
 
+_ORTHANT_ELIMINATION_CORE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'fourier_motzkin_one_step_contradiction_excludes_point',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'rational_constraint_shapes_recomputed',
+        'elimination_signs_recomputed',
+        'derived_constraint_recomputed',
+        'zero_row_negative_bound_recomputed',
+        'contradiction_flag_recomputed',
+    ),
+    'excluded_claims': (
+        'complete_orthant_enumeration',
+        'multi_step_elimination_trace_verification',
+        'full_subdivision_hull_guarantee',
+        'jansson_graph_guarantee',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'one_step_contradiction_excludes_common_solution',
+}
+
 
 def preconditioning_core_spec_facts() -> Dict[str, Any]:
     """Return the public spec of the machine-checked preconditioning core."""
@@ -1150,12 +1177,18 @@ def oettli_core_spec_facts() -> Dict[str, Any]:
     return dict(_OETTLI_CORE_SPEC)
 
 
+def orthant_elimination_core_spec_facts() -> Dict[str, Any]:
+    """Return the public spec of the orthant elimination contradiction core."""
+    return dict(_ORTHANT_ELIMINATION_CORE_SPEC)
+
+
 def solver_core_contract_facts(claim: str) -> Optional[Dict[str, Any]]:
     """Return the public spec of a machine-checked solver core contract."""
     specifications = {
         PRECONDITIONING_CORE_CLAIM: _PRECONDITIONING_CORE_SPEC,
         KRAWCZYK_ITERATION_CORE_CLAIM: _KRAWCZYK_ITERATION_CORE_SPEC,
         OETTLI_CORE_CLAIM: _OETTLI_CORE_SPEC,
+        ORTHANT_ELIMINATION_CORE_CLAIM: _ORTHANT_ELIMINATION_CORE_SPEC,
     }
     specification = specifications.get(claim)
     return dict(specification) if specification is not None else None
@@ -1388,6 +1421,71 @@ def check_oettli_core_proof(
             errors.append(f'united residual bound fails at row {row}')
     if inputs.get('residual_bound_holds') is not True:
         errors.append('residual bound flag is not true')
+    return CertificateCheck(not errors, tuple(errors), not errors)
+
+
+def check_orthant_elimination_core_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute one Fourier--Motzkin orthant-cell contradiction step."""
+    envelope = check_certificate(
+        certificate, ORTHANT_ELIMINATION_CORE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _ORTHANT_ELIMINATION_CORE_SPEC, errors
+    )
+
+    upper = _parse_rational_vector(inputs.get('upper_coefficients'))
+    lower = _parse_rational_vector(inputs.get('lower_coefficients'))
+    derived = _parse_rational_vector(inputs.get('derived_coefficients'))
+    upper_bound = _fraction(inputs.get('upper_bound'))
+    lower_bound = _fraction(inputs.get('lower_bound'))
+    derived_bound = _fraction(inputs.get('derived_bound'))
+    pivot = inputs.get('pivot_index')
+    if any(item is None for item in (
+        upper, lower, derived, upper_bound, lower_bound, derived_bound
+    )):
+        errors.append('the solver core inputs are not finite rationals')
+        return CertificateCheck(False, tuple(errors), False)
+    if not upper or len(upper) != len(lower) or len(upper) != len(derived):
+        errors.append('the solver core dimensions are inconsistent')
+        return CertificateCheck(False, tuple(errors), False)
+    if (
+        not isinstance(pivot, int)
+        or isinstance(pivot, bool)
+        or not 0 <= pivot < len(upper)
+    ):
+        errors.append('pivot index is out of range')
+        return CertificateCheck(False, tuple(errors), False)
+    if upper[pivot] <= 0:
+        errors.append('upper pivot coefficient is not positive')
+    if lower[pivot] >= 0:
+        errors.append('lower pivot coefficient is not negative')
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+
+    expected_derived = [
+        upper[index] / upper[pivot] + lower[index] / (-lower[pivot])
+        for index in range(len(upper))
+    ]
+    expected_bound = (
+        upper_bound / upper[pivot] + lower_bound / (-lower[pivot])
+    )
+    if derived != expected_derived:
+        errors.append('derived coefficients do not match the elimination step')
+    if derived_bound != expected_bound:
+        errors.append('derived bound does not match the elimination step')
+    if any(value != 0 for value in derived):
+        errors.append('derived row is not zero')
+    if not derived_bound < 0:
+        errors.append('derived bound is not negative')
+    if inputs.get('contradiction_reached') is not True:
+        errors.append('contradiction flag is not true')
     return CertificateCheck(not errors, tuple(errors), not errors)
 
 
@@ -5060,6 +5158,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     PRECONDITIONING_CORE_CLAIM: check_preconditioning_core_proof,
     KRAWCZYK_ITERATION_CORE_CLAIM: check_krawczyk_iteration_core_proof,
     OETTLI_CORE_CLAIM: check_oettli_core_proof,
+    ORTHANT_ELIMINATION_CORE_CLAIM: check_orthant_elimination_core_proof,
 }
 for _theorem_claim in SOLVER_THEOREM_CLAIMS:
     _TRUSTED_BASE_CHECKERS[_theorem_claim] = check_solver_theorem_contract_proof

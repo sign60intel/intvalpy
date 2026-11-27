@@ -340,6 +340,29 @@
         "nonzero_tolerance_membership",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "solver.core.orthant_elimination_contradiction.v1",
+      "bound_claim": "solver.core.orthant_elimination_contradiction.v1",
+      "formal_statement": "fourier_motzkin_one_step_contradiction_excludes_point: for rational linear inequalities over Fin n, a positive upper pivot coefficient and a negative lower pivot coefficient define a derived row by upper/upper_pivot + lower/(-lower_pivot). If that derived row is zero and its bound is negative, no point can satisfy both source inequalities. The proof uses fourier_motzkin_elimination_step_sound and zero_row_negative_bound_is_unsatisfiable; complete orthant enumeration, multi-step traces, subdivision hull guarantees and compiled execution are not claimed.",
+      "proof_file": "kernel/OrthantEliminationCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "complete_orthant_enumeration",
+        "multi_step_elimination_trace_verification",
+        "full_subdivision_hull_guarantee",
+        "jansson_graph_guarantee",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

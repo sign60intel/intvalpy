@@ -46,6 +46,9 @@ EXPECTED_CLAIMS = {
     'solver.core.preconditioning_weighted.v1': ip.PRECONDITIONING_CORE_CLAIM,
     'solver.core.krawczyk_iteration.v1': ip.KRAWCZYK_ITERATION_CORE_CLAIM,
     'solver.core.oettli_united_residual.v1': ip.OETTLI_CORE_CLAIM,
+    'solver.core.orthant_elimination_contradiction.v1': (
+        ip.ORTHANT_ELIMINATION_CORE_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -66,6 +69,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/Stage5Reference.lean',
     'kernel/SolverContractCore.lean',
     'kernel/OettliCore.lean',
+    'kernel/OrthantEliminationCore.lean',
 }
 
 
@@ -286,6 +290,17 @@ class TheoremManifestTests(unittest.TestCase):
                     'perturbed_system_witness_constructed',
                     'lp_solver_verification',
                     'nonzero_tolerance_membership',
+                ),
+            ),
+            'solver.core.orthant_elimination_contradiction.v1': (
+                ip.ORTHANT_ELIMINATION_CORE_CLAIM,
+                'fourier_motzkin_one_step_contradiction_excludes_point',
+                'kernel/OrthantEliminationCore.lean',
+                (
+                    'complete_orthant_enumeration',
+                    'multi_step_elimination_trace_verification',
+                    'full_subdivision_hull_guarantee',
+                    'jansson_graph_guarantee',
                 ),
             ),
         }
