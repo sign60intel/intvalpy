@@ -1,0 +1,124 @@
+"""Proof-carrying theorem contracts for verified solver steps.
+
+A theorem contract does not prove analytic mathematics inside the checker. It
+binds one already checked solver proof to an explicit statement: the facts that
+the checker recomputes, the hypotheses that remain external, and the claims that
+are deliberately excluded. The independent checker accepts the contract only
+when its base proof is accepted by the corresponding proof checker.
+"""
+
+from dataclasses import dataclass
+from typing import Optional, Tuple
+
+from .proof_carrying import CERTIFICATE_CHECKER_VERSION
+from .proof_carrying import PRECONDITIONING_THEOREM_CLAIM
+from .proof_carrying import EXISTENCE_THEOREM_CLAIM
+from .proof_carrying import Certificate, CertificateCheck, canonical_digest
+from .proof_carrying import check_solver_theorem_contract_proof
+from .proof_carrying import solver_theorem_contract_facts
+
+
+__all__ = [
+    'SolverTheoremContractCertificate',
+    'preconditioning_theorem_certificate',
+    'krawczyk_uniqueness_theorem_certificate',
+]
+
+
+@dataclass(frozen=True)
+class SolverTheoremContractCertificate(Certificate):
+    """A checked solver proof joined to an explicit theorem statement."""
+
+    claim: str = ''
+    proof: object = None
+    checker_version: str = CERTIFICATE_CHECKER_VERSION
+    inputs_hash: str = ''
+    theorem_name: str = ''
+    base_claim: str = ''
+    base_inputs_hash: str = ''
+    base_checker_version: str = ''
+    base_proof_digest: str = ''
+    external_hypotheses: Tuple[str, ...] = ()
+    checked_facts: Tuple[str, ...] = ()
+    excluded_claims: Tuple[str, ...] = ()
+    conclusion: str = ''
+    base_certificate: object = None
+
+    @property
+    def is_certified(self) -> bool:
+        """True only when the base proof and the theorem statement are accepted."""
+        report = self.check()
+        return report.is_valid and report.claim_holds
+
+    def check(self) -> CertificateCheck:
+        """Return the report of the independent theorem contract checker."""
+        return check_solver_theorem_contract_proof(self)
+
+
+def _build_solver_theorem_contract_certificate(
+    base_certificate: object,
+    claim: str,
+) -> SolverTheoremContractCertificate:
+    specification = solver_theorem_contract_facts(claim)
+    if specification is None:
+        raise ValueError(f'unknown solver theorem claim: {claim}')
+    if getattr(base_certificate, 'claim', None) != specification['base_claim']:
+        raise ValueError('base certificate claim does not match the theorem')
+    base_inputs_hash = getattr(base_certificate, 'inputs_hash', None)
+    if not isinstance(base_inputs_hash, str) or not base_inputs_hash:
+        raise ValueError('base certificate has no valid inputs hash')
+    base_checker_version = getattr(base_certificate, 'checker_version', None)
+    if not isinstance(base_checker_version, str) or not base_checker_version:
+        raise ValueError('base certificate has no valid checker version')
+    try:
+        base_proof_digest = canonical_digest(
+            getattr(base_certificate, 'proof', None)
+        )
+    except (TypeError, ValueError) as exc:
+        raise ValueError('base certificate proof cannot be canonicalized') from exc
+
+    inputs = {
+        'theorem_name': specification['theorem_name'],
+        'base_claim': specification['base_claim'],
+        'base_inputs_hash': base_inputs_hash,
+        'base_checker_version': base_checker_version,
+        'base_proof_digest': base_proof_digest,
+        'external_hypotheses': list(specification['external_hypotheses']),
+        'checked_facts': list(specification['checked_facts']),
+        'excluded_claims': list(specification['excluded_claims']),
+        'conclusion': specification['conclusion'],
+    }
+    return SolverTheoremContractCertificate(
+        claim=claim,
+        proof={'inputs': inputs},
+        checker_version=CERTIFICATE_CHECKER_VERSION,
+        inputs_hash=canonical_digest(inputs),
+        theorem_name=specification['theorem_name'],
+        base_claim=specification['base_claim'],
+        base_inputs_hash=base_inputs_hash,
+        base_checker_version=base_checker_version,
+        base_proof_digest=base_proof_digest,
+        external_hypotheses=tuple(specification['external_hypotheses']),
+        checked_facts=tuple(specification['checked_facts']),
+        excluded_claims=tuple(specification['excluded_claims']),
+        conclusion=specification['conclusion'],
+        base_certificate=base_certificate,
+    )
+
+
+def preconditioning_theorem_certificate(
+    base_certificate: object,
+) -> SolverTheoremContractCertificate:
+    """Wrap a preconditioning proof in its Collatz theorem contract."""
+    return _build_solver_theorem_contract_certificate(
+        base_certificate, PRECONDITIONING_THEOREM_CLAIM
+    )
+
+
+def krawczyk_uniqueness_theorem_certificate(
+    base_certificate: object,
+) -> SolverTheoremContractCertificate:
+    """Wrap a Krawczyk proof in its existence and uniqueness theorem contract."""
+    return _build_solver_theorem_contract_certificate(
+        base_certificate, EXISTENCE_THEOREM_CLAIM
+    )

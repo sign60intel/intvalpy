@@ -1,0 +1,273 @@
+"""Tests for explicit theorem contracts over already checked solver proofs."""
+
+import copy
+from dataclasses import replace
+import unittest
+
+import intvalpy as ip
+
+
+def book_example_preconditioning_certificate():
+    """Return the applicable §7.5 preconditioning proof used as a witness."""
+    matrix = ip.asinterval(
+        [
+            [ip.Interval(2, 4), ip.Interval(-2, 1)],
+            [ip.Interval(-1, 2), ip.Interval(2, 4)],
+        ]
+    )
+    right_hand_side = ip.asinterval(
+        [ip.Interval(1, 2), ip.Interval(1, 2)]
+    )
+    return ip.precondition_system(matrix, right_hand_side).certificate
+
+
+def scalar_root_krawczyk_certificate():
+    """Return a Krawczyk proof for the root of ``x**2 - 2`` in ``[1, 2]``."""
+
+    def residual(bounds):
+        return bounds[0] ** 2 - 2
+
+    def jacobian(bounds):
+        return 2 * bounds[0]
+
+    return ip.krawczyk_certificate(
+        residual, jacobian, (ip.Interval(1, 2),)
+    )
+
+
+class SolverTheoremContractExports(unittest.TestCase):
+    def test_public_symbols_are_exported(self):
+        exported = (
+            ip.PRECONDITIONING_THEOREM_CLAIM,
+            ip.EXISTENCE_THEOREM_CLAIM,
+            ip.SOLVER_THEOREM_CLAIMS,
+            ip.solver_theorem_contract_facts,
+            ip.check_solver_theorem_contract_proof,
+            ip.SolverTheoremContractCertificate,
+            ip.preconditioning_theorem_certificate,
+            ip.krawczyk_uniqueness_theorem_certificate,
+        )
+        self.assertTrue(all(item is not None for item in exported))
+
+    def test_claim_registry_contains_both_theorem_contracts(self):
+        self.assertEqual(
+            ip.SOLVER_THEOREM_CLAIMS,
+            (ip.PRECONDITIONING_THEOREM_CLAIM, ip.EXISTENCE_THEOREM_CLAIM),
+        )
+
+    def test_facts_are_fixed_per_claim(self):
+        for claim in ip.SOLVER_THEOREM_CLAIMS:
+            with self.subTest(claim=claim):
+                facts = ip.solver_theorem_contract_facts(claim)
+                self.assertIsInstance(facts, dict)
+                self.assertTrue(facts['external_hypotheses'])
+                self.assertTrue(facts['checked_facts'])
+                self.assertIn(
+                    'compiled_kernel_verification', facts['excluded_claims']
+                )
+                self.assertNotIn('base_checker', facts)
+        self.assertIsNone(ip.solver_theorem_contract_facts('unknown.claim'))
+
+    def test_theorem_claims_do_not_declare_machine_checked_truth(self):
+        for claim in ip.SOLVER_THEOREM_CLAIMS:
+            with self.subTest(claim=claim):
+                self.assertIn('theorem', claim)
+                self.assertNotIn('verified', claim)
+
+
+class PreconditioningTheoremContracts(unittest.TestCase):
+    def setUp(self):
+        self.base_certificate = book_example_preconditioning_certificate()
+        self.contract = ip.preconditioning_theorem_certificate(
+            self.base_certificate
+        )
+
+    def test_applicable_witness_yields_certified_contract(self):
+        report = self.contract.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertTrue(self.contract.is_certified)
+        self.assertEqual(self.contract.claim, ip.PRECONDITIONING_THEOREM_CLAIM)
+
+    def test_contract_states_checked_facts_and_external_hypotheses(self):
+        self.assertEqual(
+            self.contract.theorem_name, 'preconditioning_collatz_applicability'
+        )
+        self.assertEqual(
+            self.contract.conclusion,
+            'preconditioner_applicable_by_collatz_witness',
+        )
+        self.assertIn(
+            'collatz_witness_implies_upper_spectral_bound',
+            self.contract.external_hypotheses,
+        )
+        self.assertIn(
+            'condition_matrix_recomputed', self.contract.checked_facts
+        )
+        self.assertIn(
+            'solution_set_preservation', self.contract.excluded_claims
+        )
+
+    def test_valid_witness_with_failed_condition_is_not_conclusive(self):
+        matrix = ip.asinterval(
+            [
+                [ip.Interval(2, 4), ip.Interval(-2, 1)],
+                [ip.Interval(-1, 2), ip.Interval(2, 4)],
+            ]
+        )
+        right_hand_side = ip.asinterval(
+            [ip.Interval(1, 2), ip.Interval(1, 2)]
+        )
+        base = ip.precondition_system(
+            matrix, right_hand_side, ip.IDENTITY_PRECONDITIONING
+        ).certificate
+        contract = ip.preconditioning_theorem_certificate(base)
+        report = contract.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertFalse(report.claim_holds)
+        self.assertFalse(contract.is_certified)
+
+    def test_tampered_conclusion_with_recomputed_hash_is_rejected(self):
+        proof = copy.deepcopy(self.contract.proof)
+        proof['inputs']['conclusion'] = 'unconditional_global_solution'
+        contract = replace(
+            self.contract,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+            conclusion='unconditional_global_solution',
+        )
+        report = contract.check()
+        self.assertFalse(report.is_valid)
+        errors = ' '.join(report.errors)
+        self.assertIn('conclusion does not match the theorem contract', errors)
+        self.assertIn('certificate conclusion does not match', errors)
+
+    def test_tampered_base_proof_digest_with_recomputed_hash_is_rejected(self):
+        proof = copy.deepcopy(self.contract.proof)
+        proof['inputs']['base_proof_digest'] = '0' * 64
+        contract = replace(
+            self.contract,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+            base_proof_digest='0' * 64,
+        )
+        report = contract.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('base proof digest does not match', ' '.join(report.errors))
+
+    def test_tampered_base_certificate_with_consistent_hashes_is_rejected(self):
+        proof = copy.deepcopy(self.base_certificate.proof)
+        proof['condition_matrix'][0][0] += 0.1
+        tampered_base = replace(self.base_certificate, proof=proof)
+        contract = ip.preconditioning_theorem_certificate(tampered_base)
+        report = contract.check()
+        self.assertFalse(report.is_valid)
+        self.assertFalse(report.claim_holds)
+        self.assertIn(
+            'base proof: condition matrix does not match',
+            ' '.join(report.errors),
+        )
+
+    def test_missing_base_certificate_is_rejected(self):
+        contract = replace(self.contract, base_certificate=None)
+        report = contract.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('no base certificate', ' '.join(report.errors))
+
+    def test_incompatible_base_checker_version_is_rejected(self):
+        base = replace(self.base_certificate, checker_version='0.0.0')
+        contract = ip.preconditioning_theorem_certificate(base)
+        report = contract.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('base checker version is incompatible', ' '.join(report.errors))
+
+    def test_expected_inputs_hash_is_enforced(self):
+        report = ip.check_solver_theorem_contract_proof(
+            self.contract, expected_inputs_hash='0' * 64
+        )
+        self.assertFalse(report.is_valid)
+        self.assertIn('expected inputs', ' '.join(report.errors))
+
+
+class KrawczykUniquenessTheoremContracts(unittest.TestCase):
+    def setUp(self):
+        self.base_certificate = scalar_root_krawczyk_certificate()
+        self.contract = ip.krawczyk_uniqueness_theorem_certificate(
+            self.base_certificate
+        )
+
+    def test_root_witness_yields_certified_contract(self):
+        report = self.contract.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertTrue(self.contract.is_certified)
+        self.assertEqual(self.contract.claim, ip.EXISTENCE_THEOREM_CLAIM)
+        self.assertEqual(
+            self.contract.conclusion, 'unique_zero_in_the_supplied_box'
+        )
+
+    def test_external_hypotheses_name_jacobian_and_fixed_point_theorem(self):
+        self.assertIn(
+            'supplied_jacobian_box_encloses_the_true_jacobian',
+            self.contract.external_hypotheses,
+        )
+        self.assertIn(
+            'krawczyk_fixed_point_theorem', self.contract.external_hypotheses
+        )
+        self.assertIn(
+            'global_uniqueness_outside_the_supplied_box',
+            self.contract.excluded_claims,
+        )
+
+    def test_far_box_contract_is_valid_but_not_conclusive(self):
+        base = ip.krawczyk_certificate(
+            lambda bounds: bounds[0] ** 2 - 2,
+            lambda bounds: 2 * bounds[0],
+            (ip.Interval(10, 11),),
+        )
+        contract = ip.krawczyk_uniqueness_theorem_certificate(base)
+        report = contract.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertFalse(report.claim_holds)
+        self.assertFalse(contract.is_certified)
+
+    def test_tampered_external_hypotheses_with_recomputed_hash_is_rejected(self):
+        proof = copy.deepcopy(self.contract.proof)
+        proof['inputs']['external_hypotheses'] = []
+        contract = replace(
+            self.contract,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = contract.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn(
+            'external_hypotheses does not match', ' '.join(report.errors)
+        )
+
+    def test_tampered_has_solution_flag_is_rejected_through_base_proof(self):
+        tampered_base = replace(self.base_certificate, has_solution=False)
+        contract = ip.krawczyk_uniqueness_theorem_certificate(tampered_base)
+        report = contract.check()
+        self.assertFalse(report.is_valid)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('base proof: has_solution flag', ' '.join(report.errors))
+
+    def test_unknown_claim_is_rejected(self):
+        contract = replace(self.contract, claim='solver.theorem.unknown.v1')
+        report = contract.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('unknown solver theorem claim', ' '.join(report.errors))
+
+    def test_wrong_base_claim_constructor_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'claim does not match the theorem'):
+            ip.preconditioning_theorem_certificate(self.base_certificate)
+
+    def test_base_certificate_without_inputs_hash_is_rejected(self):
+        base = replace(self.base_certificate, inputs_hash='')
+        with self.assertRaisesRegex(ValueError, 'no valid inputs hash'):
+            ip.krawczyk_uniqueness_theorem_certificate(base)
+
+
+if __name__ == '__main__':
+    unittest.main()

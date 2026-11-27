@@ -32,6 +32,8 @@ from .contracts import is_strict_subset
 ####################################################################################################
 from .proof_carrying import CERTIFICATE_CHECKER_VERSION, PRECONDITIONING_CLAIM
 from .proof_carrying import EXISTENCE_UNIQUENESS_CLAIM, OETTLI_MEMBERSHIP_CLAIM
+from .proof_carrying import PRECONDITIONING_THEOREM_CLAIM, EXISTENCE_THEOREM_CLAIM
+from .proof_carrying import SOLVER_THEOREM_CLAIMS
 from .proof_carrying import ROHN_CELL_CLAIM, JANSSON_GUARANTEE_CLAIM
 from .proof_carrying import SUBDIVISION_GUARANTEE_CLAIM
 from .proof_carrying import FORMAL_AE_INNER_CLAIM, FORMAL_AE_MAXIMALITY_CLAIM, FORMAL_AE_CLAIMS
@@ -45,6 +47,8 @@ from .proof_carrying import CERTIFICATE_CHECK_TOLERANCE
 from .proof_carrying import Certificate, CertificateCheck, canonical_digest
 from .proof_carrying import check_certificate, check_preconditioning_proof
 from .proof_carrying import check_existence_proof, check_oettli_proof
+from .proof_carrying import solver_theorem_contract_facts
+from .proof_carrying import check_solver_theorem_contract_proof
 from .proof_carrying import check_rohn_cell_proof, check_jansson_guarantee_proof
 from .proof_carrying import check_subdivision_proof
 from .proof_carrying import formal_ae_proof_facts, check_formal_ae_proof
@@ -135,6 +139,10 @@ from .computer_arithmetic_certificates import ProofCarryingKernelBridgeCertifica
 from .computer_arithmetic_certificates import proof_carrying_kernel_bridge_certificate
 from .computer_arithmetic_certificates import proof_carrying_kernel_binary_bridge_certificate
 from .computer_arithmetic_certificates import proof_carrying_kernel_function_bridge_certificate
+####################################################################################################
+from .solver_theorem_certificates import SolverTheoremContractCertificate
+from .solver_theorem_certificates import preconditioning_theorem_certificate
+from .solver_theorem_certificates import krawczyk_uniqueness_theorem_certificate
 ####################################################################################################
 from .interval_norms import VectorNormAxiomResult, MatrixNormAxiomResult
 from .interval_norms import interval_vector_norm, interval_matrix_norm

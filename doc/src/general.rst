@@ -165,6 +165,31 @@ This is a conformance witness for a concrete build, not a machine-checked proof
 of the Cython source or compiler. It does not change the ITF1788 regression
 status of the kernel.
 
+Phase 3 adds theorem contracts over the already checked solver proofs. A
+contract states which facts the checker recomputes, which analytic hypotheses
+remain external, and which stronger conclusions are excluded. The wrapper is
+certified only when its base proof is accepted by the corresponding base
+checker; a valid proof with a failed numerical condition keeps
+``claim_holds=False``::
+
+    >>> matrix = ip.asinterval([
+    ...     [ip.Interval(2, 4), ip.Interval(-2, 1)],
+    ...     [ip.Interval(-1, 2), ip.Interval(2, 4)]])
+    >>> rhs = ip.asinterval([ip.Interval(1, 2), ip.Interval(1, 2)])
+    >>> base = ip.precondition_system(matrix, rhs).certificate
+    >>> theorem = ip.preconditioning_theorem_certificate(base)
+    >>> theorem.is_certified, theorem.conclusion
+    (True, 'preconditioner_applicable_by_collatz_witness')
+    >>> 'collatz_witness_implies_upper_spectral_bound' in theorem.external_hypotheses
+    True
+
+The same form is available for Krawczyk existence and uniqueness proofs via
+``krawczyk_uniqueness_theorem_certificate``. Neither contract proves the
+Collatz--Wielandt or Krawczyk fixed-point theorem inside the package; the
+analytic theorem remains an explicit external hypothesis. Global uniqueness
+outside the supplied box, verification of the user-supplied residual and
+Jacobian, and verification of the compiled kernel are excluded claims.
+
 The regression suite generates seeded nested scalar and vector boxes,
 including degenerate and touching endpoints, and checks elementary operations,
 affine maps, binary arithmetic and expression forms on those samples. The CI

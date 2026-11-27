@@ -25,6 +25,9 @@ __all__ = [
     'CERTIFICATE_CHECKER_VERSION',
     'PRECONDITIONING_CLAIM',
     'EXISTENCE_UNIQUENESS_CLAIM',
+    'PRECONDITIONING_THEOREM_CLAIM',
+    'EXISTENCE_THEOREM_CLAIM',
+    'SOLVER_THEOREM_CLAIMS',
     'OETTLI_MEMBERSHIP_CLAIM',
     'ROHN_CELL_CLAIM',
     'JANSSON_GUARANTEE_CLAIM',
@@ -49,6 +52,8 @@ __all__ = [
     'check_certificate',
     'check_preconditioning_proof',
     'check_existence_proof',
+    'solver_theorem_contract_facts',
+    'check_solver_theorem_contract_proof',
     'check_oettli_proof',
     'check_rohn_cell_proof',
     'check_jansson_guarantee_proof',
@@ -71,6 +76,12 @@ __all__ = [
 CERTIFICATE_CHECKER_VERSION = '1.0.0'
 PRECONDITIONING_CLAIM = 'preconditioning.solution_set_inclusion.v1'
 EXISTENCE_UNIQUENESS_CLAIM = 'existence.krawczyk_uniqueness.v1'
+PRECONDITIONING_THEOREM_CLAIM = 'solver.theorem.preconditioning_collatz.v1'
+EXISTENCE_THEOREM_CLAIM = 'solver.theorem.krawczyk_uniqueness.v1'
+SOLVER_THEOREM_CLAIMS = (
+    PRECONDITIONING_THEOREM_CLAIM,
+    EXISTENCE_THEOREM_CLAIM,
+)
 OETTLI_MEMBERSHIP_CLAIM = 'oettli.membership.v1'
 ROHN_CELL_CLAIM = 'rohn.cell_feasibility.v1'
 JANSSON_GUARANTEE_CLAIM = 'jansson.guarantee.v1'
@@ -797,6 +808,170 @@ def check_existence_proof(
     if bool(getattr(certificate, 'is_unique', None)) != claim_holds:
         errors.append('is_unique flag does not match the checked claim')
 
+    return CertificateCheck(not errors, tuple(errors), claim_holds)
+
+
+_SOLVER_THEOREM_SPECS = {
+    PRECONDITIONING_THEOREM_CLAIM: {
+        'theorem_name': 'preconditioning_collatz_applicability',
+        'base_claim': PRECONDITIONING_CLAIM,
+        'base_checker': check_preconditioning_proof,
+        'external_hypotheses': (
+            'collatz_witness_implies_upper_spectral_bound',
+            'spectral_bound_below_one_implies_preconditioner_applicability',
+        ),
+        'checked_facts': (
+            'condition_matrix_recomputed',
+            'collatz_inequality_recomputed',
+            'applicability_flag_recomputed',
+        ),
+        'excluded_claims': (
+            'solution_set_preservation',
+            'optimal_preconditioner',
+            'compiled_kernel_verification',
+        ),
+        'conclusion': 'preconditioner_applicable_by_collatz_witness',
+    },
+    EXISTENCE_THEOREM_CLAIM: {
+        'theorem_name': 'krawczyk_existence_uniqueness',
+        'base_claim': EXISTENCE_UNIQUENESS_CLAIM,
+        'base_checker': check_existence_proof,
+        'external_hypotheses': (
+            'supplied_jacobian_box_encloses_the_true_jacobian',
+            'krawczyk_fixed_point_theorem',
+        ),
+        'checked_facts': (
+            'krawczyk_image_enclosure_recomputed',
+            'preconditioner_nonsingularity_recomputed',
+            'strict_inclusion_flags_recomputed',
+        ),
+        'excluded_claims': (
+            'global_uniqueness_outside_the_supplied_box',
+            'residual_function_algorithm_verification',
+            'compiled_kernel_verification',
+        ),
+        'conclusion': 'unique_zero_in_the_supplied_box',
+    },
+}
+
+
+def solver_theorem_contract_facts(claim: str) -> Optional[Dict[str, Any]]:
+    """Return the fixed theorem contract for a solver theorem claim."""
+    specification = _SOLVER_THEOREM_SPECS.get(claim)
+    if specification is None:
+        return None
+    return {
+        key: value
+        for key, value in specification.items()
+        if key != 'base_checker'
+    }
+
+
+def check_solver_theorem_contract_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Check that a theorem contract is justified by its base proof term."""
+    claim = getattr(certificate, 'claim', None)
+    if claim not in _SOLVER_THEOREM_SPECS:
+        envelope = check_certificate(certificate, claim, expected_inputs_hash)
+        errors = list(envelope.errors)
+        if 'claim does not match the expected claim' not in errors:
+            errors.append('unknown solver theorem claim')
+        return CertificateCheck(False, tuple(errors), False)
+    envelope = check_certificate(certificate, claim, expected_inputs_hash)
+    errors: List[str] = list(envelope.errors)
+    if not envelope.is_valid:
+        return CertificateCheck(False, tuple(errors), False)
+
+    specification = _SOLVER_THEOREM_SPECS[claim]
+    proof = certificate.proof
+    if not isinstance(proof, dict) or 'inputs' not in proof:
+        errors.append('proof has no inputs')
+        return CertificateCheck(False, tuple(errors), False)
+    inputs = proof['inputs']
+    if not isinstance(inputs, dict):
+        errors.append('proof inputs must be a dictionary')
+        return CertificateCheck(False, tuple(errors), False)
+
+    theorem_fields = (
+        'theorem_name',
+        'base_claim',
+        'external_hypotheses',
+        'checked_facts',
+        'excluded_claims',
+        'conclusion',
+    )
+    bound_fields = (
+        'base_inputs_hash',
+        'base_checker_version',
+        'base_proof_digest',
+    )
+    for field in theorem_fields + bound_fields:
+        if field not in inputs:
+            errors.append(f'proof inputs are missing {field}')
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+
+    list_fields = ('external_hypotheses', 'checked_facts', 'excluded_claims')
+    for field in theorem_fields:
+        expected = specification[field]
+        declared = inputs[field]
+        if field in list_fields:
+            if not isinstance(declared, (list, tuple)) or tuple(declared) != expected:
+                errors.append(f'{field} does not match the theorem contract')
+        elif declared != expected:
+            errors.append(f'{field} does not match the theorem contract')
+        certificate_value = getattr(certificate, field, None)
+        if field in list_fields:
+            if (
+                not isinstance(certificate_value, (list, tuple))
+                or tuple(certificate_value) != expected
+            ):
+                errors.append(f'certificate {field} does not match the theorem contract')
+        elif certificate_value != expected:
+            errors.append(f'certificate {field} does not match the theorem contract')
+
+    for field in bound_fields:
+        declared = inputs[field]
+        certificate_value = getattr(certificate, field, None)
+        if not isinstance(declared, str) or not declared:
+            errors.append(f'{field} must be a nonempty string')
+        elif declared != certificate_value:
+            errors.append(f'{field} does not match the certificate field')
+        if not isinstance(certificate_value, str) or not certificate_value:
+            errors.append(f'certificate {field} must be a nonempty string')
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+
+    base_certificate = getattr(certificate, 'base_certificate', None)
+    if base_certificate is None:
+        errors.append('theorem contract has no base certificate')
+        return CertificateCheck(False, tuple(errors), False)
+    if getattr(base_certificate, 'claim', None) != inputs['base_claim']:
+        errors.append('base certificate claim does not match the theorem contract')
+    if getattr(base_certificate, 'inputs_hash', None) != inputs['base_inputs_hash']:
+        errors.append('base certificate hash does not match the theorem contract')
+    if (
+        getattr(base_certificate, 'checker_version', None)
+        != inputs['base_checker_version']
+    ):
+        errors.append('base checker version does not match the theorem contract')
+    if inputs['base_checker_version'] != CERTIFICATE_CHECKER_VERSION:
+        errors.append('base checker version is incompatible')
+    try:
+        base_proof_digest = canonical_digest(getattr(base_certificate, 'proof', None))
+    except (TypeError, ValueError):
+        errors.append('base certificate proof cannot be canonicalized')
+        base_proof_digest = None
+    if base_proof_digest != inputs['base_proof_digest']:
+        errors.append('base proof digest does not match the theorem contract')
+
+    base_report = specification['base_checker'](
+        base_certificate, expected_inputs_hash=inputs['base_inputs_hash']
+    )
+    errors.extend(f'base proof: {item}' for item in base_report.errors)
+    claim_holds = base_report.is_valid and base_report.claim_holds
     return CertificateCheck(not errors, tuple(errors), claim_holds)
 
 
