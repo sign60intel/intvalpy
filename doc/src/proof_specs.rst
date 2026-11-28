@@ -93,6 +93,7 @@ Registered claims:
      "kernel.outward_rounding_arithmetic.v1",
      "kernel.outward_rounding_elementary.v1",
      "kernel.positive_proper_negative_power.v1",
+     "kernel.proper_zero_divisor_boundary.v1",
      "kernel.rational_division_zero_free.v1",
      "kernel.rational_midpoint_bisection_identity.v1",
      "kernel.rounding_context_restoration.v1",
@@ -183,6 +184,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/PolynomialDagPointEvaluation.lean": "fbb0135149b9ff25a270a3e7dbc52f30ae5bd89810e654fc580746b89c9780e9",
        "kernel/PolynomialDagWidthMonotonicity.lean": "7674e55e05c39002455959b8b1aa48adabd0bcb5ffc294c6d9f6b87aeb41dd9b",
        "kernel/PositiveProperNegativePower.lean": "2193f4cd3ac3d242062bf74c83a6e3ba84ae607f24f60f222260d2ba0dd2509f",
+       "kernel/ProperZeroDivisorBoundary.lean": "feb175545b945eae24e1ce49c9cc04ea42419fb4860d9b9ae616d947139d421e",
        "kernel/RationalDivisionZeroFree.lean": "3241f99cb2906cc9593f6387535cfb329a8afe3cd215d7061518baa2b4dbc4b3",
        "kernel/RationalExpressionCore.lean": "978c08d2b6ae09be393953cd7a0e54ce6ce782914b03803422a1e89d45944e96",
        "kernel/RationalMidpointBisection.lean": "91daf34b562708ab70c0934d50fc707ed25d1d5af4b0282612556504197b00ea",
@@ -1375,6 +1377,43 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.proper_zero_divisor_boundary.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "full_division_support",
+           "division_by_zero_enclosure",
+           "zero_containing_denominator_division",
+           "nonzero_numerator_zero_divisor_division",
+           "unbounded_zero_divisor_results",
+           "improper_zero_divisor_division",
+           "point_value_enclosure",
+           "dag_evaluation_enclosure",
+           "solution_set_enclosure",
+           "optimal_or_sharp_enclosure",
+           "global_range_optimality"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "proper_zero_divisor_boundary_laws: in the finite rational endpoint model with proper operands and non-ILL decorations, division where both operands contain zero is NaI, division by the exact point [0,0] with a zero-free proper numerator is NaI, and division by a nondegenerate zero-containing proper denominator with a zero-free proper numerator is unsupported Option.none. None is not an interval result, not empty and not an assertion about 0/0. The Python checker recomputes the Option state and all three laws. This is not full division support, algebraic division by [0,0], unbounded or infinite results, improper zero divisors, IEEE-754 flags, binary64 or compiled conformance.",
+         "proof_file": "kernel/ProperZeroDivisorBoundary.lean",
+         "proof_sha256": "feb175545b945eae24e1ce49c9cc04ea42419fb4860d9b9ae616d947139d421e",
+         "statement_sha256": "2bebdb90751d971f4266910d03348a337675314a8db906a97a027e449ecca221",
+         "theorem_id": "kernel.proper_zero_divisor_boundary.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.rational_division_zero_free.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -1911,11 +1950,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "5e81bcbb7031163b90859b35f108ee3d7cbbbe84bfb3196f6b49904aaad22a5b",
+           "lakefile.toml": "fae8a4d16069bff72b470ecd97f98d57c6a37e09be90d36f3bdb91c3494ca938",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "af7b3b93afab1a607d7fbb60d6d34f1765a683906c4f5ea55ea11f50193b7643"
+           "toolchain.json": "354bb29cd5ffceada59cb1ea6f9d1f7ce60458f0b8f0d32d00eabe4e1cfe2b45"
          },
-         "sha256": "4e0a9d9c793d28566e2298b1db3f19e5abb7187a474c1a360467521b670157d9"
+         "sha256": "dd7b01bde598d286430d5bfd4fe5ba92d7ef73b7ed3de11cfbf54058577012a2"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -3585,6 +3624,63 @@ full integer-power support or division support.
      "external_hypotheses": [],
      "max_exponent_magnitude": 32,
      "theorem_name": "negative_proper_negative_power"
+   }
+
+
+Proper zero-divisor boundary contract
+=====================================
+
+Source: ``ip.proper_zero_divisor_boundary_spec_facts``.
+
+``ip.check_proper_zero_divisor_boundary_proof`` recomputes the
+Option state for proper zero divisors: zero-over-zero and exact
+[0,0] denominators give NaI, nondegenerate zero divisors give
+unsupported none. This is not full division support, unbounded
+results or IEEE-754 conformance.
+
+::
+
+   {
+     "checked_facts": [
+       "left_state_decoded",
+       "right_state_decoded",
+       "result_state_decoded",
+       "left_proper_holds",
+       "right_proper_holds",
+       "decorations_not_ill_holds",
+       "zero_over_zero_law_holds",
+       "point_zero_law_holds",
+       "nondegenerate_zero_divisor_law_holds",
+       "result_matches_recomputed",
+       "proper_zero_divisor_boundary_holds"
+     ],
+     "claim": "kernel.proper_zero_divisor_boundary.v1",
+     "conclusion": "proper_zero_divisor_boundary_returns_nai_or_unsupported_none",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "integer_power_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "full_division_support",
+       "division_by_zero_enclosure",
+       "zero_containing_denominator_division",
+       "nonzero_numerator_zero_divisor_division",
+       "unbounded_zero_divisor_results",
+       "improper_zero_divisor_division",
+       "point_value_enclosure",
+       "dag_evaluation_enclosure",
+       "solution_set_enclosure",
+       "optimal_or_sharp_enclosure",
+       "global_range_optimality"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "proper_zero_divisor_boundary_laws"
    }
 
 

@@ -1584,6 +1584,41 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "kernel.proper_zero_divisor_boundary.v1",
+      "bound_claim": "kernel.proper_zero_divisor_boundary.v1",
+      "formal_statement": "proper_zero_divisor_boundary_laws: in the finite rational endpoint model with proper operands and non-ILL decorations, division where both operands contain zero is NaI, division by the exact point [0,0] with a zero-free proper numerator is NaI, and division by a nondegenerate zero-containing proper denominator with a zero-free proper numerator is unsupported Option.none. None is not an interval result, not empty and not an assertion about 0/0. The Python checker recomputes the Option state and all three laws. This is not full division support, algebraic division by [0,0], unbounded or infinite results, improper zero divisors, IEEE-754 flags, binary64 or compiled conformance.",
+      "proof_file": "kernel/ProperZeroDivisorBoundary.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "full_division_support",
+        "division_by_zero_enclosure",
+        "zero_containing_denominator_division",
+        "nonzero_numerator_zero_divisor_division",
+        "unbounded_zero_divisor_results",
+        "improper_zero_divisor_division",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ]
     }
   ]
 }

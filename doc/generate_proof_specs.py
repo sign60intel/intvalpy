@@ -612,6 +612,28 @@ def render() -> str:
         + _json_block(negative_base_negative_power),
     )
 
+    zero_divisor_boundary = dict(
+        ip.proper_zero_divisor_boundary_spec_facts()
+    )
+    zero_divisor_boundary['claim'] = (
+        ip.PROPER_ZERO_DIVISOR_BOUNDARY_CLAIM
+    )
+    lines += _section(
+        'Proper zero-divisor boundary contract',
+        '=',
+        [
+            'Source: ``ip.proper_zero_divisor_boundary_spec_facts``.',
+            '',
+            '``ip.check_proper_zero_divisor_boundary_proof`` recomputes the',
+            'Option state for proper zero divisors: zero-over-zero and exact',
+            '[0,0] denominators give NaI, nondegenerate zero divisors give',
+            'unsupported none. This is not full division support, unbounded',
+            'results or IEEE-754 conformance.',
+            '',
+        ]
+        + _json_block(zero_divisor_boundary),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

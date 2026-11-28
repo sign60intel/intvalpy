@@ -220,6 +220,10 @@ __all__ = [
     'negative_proper_negative_power_spec_facts',
     'negative_proper_negative_power_facts',
     'check_negative_proper_negative_power_proof',
+    'PROPER_ZERO_DIVISOR_BOUNDARY_CLAIM',
+    'proper_zero_divisor_boundary_spec_facts',
+    'proper_zero_divisor_boundary_facts',
+    'check_proper_zero_divisor_boundary_proof',
     'DECORATED_MUL_BOUNDARY_POLICY_CLAIM',
     'decorated_mul_boundary_policy_spec_facts',
     'decorated_mul_boundary_policy_facts',
@@ -470,6 +474,9 @@ ZERO_FREE_IMPROPER_DIVISION_CLAIM = (
 )
 NEGATIVE_PROPER_NEGATIVE_POWER_CLAIM = (
     'kernel.negative_proper_negative_power.v1'
+)
+PROPER_ZERO_DIVISOR_BOUNDARY_CLAIM = (
+    'kernel.proper_zero_divisor_boundary.v1'
 )
 DECORATED_MUL_BOUNDARY_POLICY_CLAIM = (
     'kernel.decorated_mul_boundary_policy.v1'
@@ -6622,6 +6629,57 @@ def negative_proper_negative_power_spec_facts() -> Dict[str, Any]:
     return dict(_NEGATIVE_PROPER_NEGATIVE_POWER_SPEC)
 
 
+# This WP-2 slice adds NaI/unsupported boundary results for proper zero
+# divisors. Only the new claim replaces `division_support` with
+# `full_division_support`; all existing claims keep their non-claim sets.
+_PROPER_ZERO_DIVISOR_NON_CLAIMS: Tuple[str, ...] = tuple(
+    item
+    for item in _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS
+    if item != 'division_support'
+) + (
+    'full_division_support',
+    'division_by_zero_enclosure',
+    'zero_containing_denominator_division',
+    'nonzero_numerator_zero_divisor_division',
+    'unbounded_zero_divisor_results',
+    'improper_zero_divisor_division',
+)
+
+
+_PROPER_ZERO_DIVISOR_SPEC: Dict[str, Any] = {
+    'theorem_name': 'proper_zero_divisor_boundary_laws',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'left_state_decoded',
+        'right_state_decoded',
+        'result_state_decoded',
+        'left_proper_holds',
+        'right_proper_holds',
+        'decorations_not_ill_holds',
+        'zero_over_zero_law_holds',
+        'point_zero_law_holds',
+        'nondegenerate_zero_divisor_law_holds',
+        'result_matches_recomputed',
+        'proper_zero_divisor_boundary_holds',
+    ),
+    'excluded_claims': _PROPER_ZERO_DIVISOR_NON_CLAIMS + (
+        'point_value_enclosure',
+        'dag_evaluation_enclosure',
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+    ),
+    'conclusion': (
+        'proper_zero_divisor_boundary_returns_nai_or_unsupported_none'
+    ),
+}
+
+
+def proper_zero_divisor_boundary_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the proper zero-divisor core."""
+    return dict(_PROPER_ZERO_DIVISOR_SPEC)
+
+
 # This Stage 2 slice adds explicit empty/NaI states and the five-decoration
 # minimum rule for the rational Kaucher product only. Other decorated
 # operations and exception-flag execution remain outside the core.
@@ -11008,6 +11066,180 @@ def _decorated_add(
     )
 
 
+def _parse_option_decorated_interval(value: Any) -> Optional[Tuple[Any, ...]]:
+    """Parse an Option DecoratedInterval proof input.
+
+    ``{"kind": "none"}`` is the explicit sentinel for the model-level
+    unsupported branch. Malformed values return ``None`` and are never treated
+    as that sentinel.
+    """
+    if isinstance(value, dict) and value.get('kind') == 'none':
+        if set(value) == {'kind'}:
+            return ('none',)
+        return None
+    return _parse_decorated_interval(value)
+
+
+def _kaucher_projection_contains_zero(pair: Tuple[Fraction, Fraction]) -> bool:
+    lower, upper = _kaucher_pro(pair)
+    return lower <= 0 <= upper
+
+
+def _kaucher_is_point_zero(pair: Tuple[Fraction, Fraction]) -> bool:
+    return pair[0] == 0 and pair[1] == 0
+
+
+def _decorated_div_proper_zero_boundary(
+    left: Tuple[Any, ...], right: Tuple[Any, ...]
+) -> Optional[Tuple[Any, ...]]:
+    """Apply the WP-2 proper zero-divisor boundary policy."""
+    if _decorated_has_ill(left) or _decorated_has_ill(right):
+        return ('nai',)
+    if left[0] == 'empty' or right[0] == 'empty':
+        return ('empty',)
+    if left[0] != 'finite' or right[0] != 'finite':
+        return None
+    if _kaucher_projection_contains_zero(right[1]):
+        if _kaucher_projection_contains_zero(left[1]):
+            return ('nai',)
+        if _kaucher_is_point_zero(right[1]):
+            return ('nai',)
+        return ('none',)
+    reciprocal = _rational_reciprocal(right[1])
+    if reciprocal is None:
+        return None
+    return (
+        'finite',
+        _kaucher_mul(left[1], reciprocal),
+        _decoration_min(left[2], right[2]),
+    )
+
+
+def proper_zero_divisor_boundary_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the WP-2 proper zero-divisor boundary policy in Python."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': ('proper zero-divisor inputs must be a dictionary',)
+        }
+    left = _parse_decorated_interval(inputs.get('left'))
+    right = _parse_decorated_interval(inputs.get('right'))
+    result = _parse_option_decorated_interval(inputs.get('result'))
+    errors: List[str] = []
+    if left is None:
+        errors.append('left decorated interval has the wrong shape')
+    if right is None:
+        errors.append('right decorated interval has the wrong shape')
+    if result is None:
+        errors.append('result decorated option has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert left is not None and right is not None and result is not None
+    if left[0] != 'finite' or right[0] != 'finite':
+        errors.append('proper zero-divisor operands must be finite intervals')
+        return {'errors': tuple(errors)}
+    recomputed = _decorated_div_proper_zero_boundary(left, right)
+    if recomputed is None:
+        errors.append('proper zero-divisor inputs cannot be recomputed')
+        return {'errors': tuple(errors)}
+    left_finite = left[0] == 'finite'
+    right_finite = right[0] == 'finite'
+    left_proper = not left_finite or left[1][0] <= left[1][1]
+    right_proper = not right_finite or right[1][0] <= right[1][1]
+    left_zero = left_finite and _kaucher_projection_contains_zero(left[1])
+    right_zero = right_finite and _kaucher_projection_contains_zero(right[1])
+    right_point_zero = right_finite and _kaucher_is_point_zero(right[1])
+    decorations_not_ill = not _decorated_has_ill(left) and not _decorated_has_ill(
+        right
+    )
+    zero_over_zero_law = not (left_zero and right_zero) or result == ('nai',)
+    point_zero_law = not (
+        not left_zero and right_point_zero
+    ) or result == ('nai',)
+    nondegenerate_law = not (
+        not left_zero and right_zero and not right_point_zero
+    ) or result == ('none',)
+    result_matches = result == recomputed
+    return {
+        'errors': (),
+        'left_state': left,
+        'right_state': right,
+        'result_state': result,
+        'recomputed_state': recomputed,
+        'left_state_decoded': True,
+        'right_state_decoded': True,
+        'result_state_decoded': True,
+        'left_proper_holds': left_proper,
+        'right_proper_holds': right_proper,
+        'decorations_not_ill_holds': decorations_not_ill,
+        'zero_over_zero_law_holds': zero_over_zero_law,
+        'point_zero_law_holds': point_zero_law,
+        'nondegenerate_zero_divisor_law_holds': nondegenerate_law,
+        'result_matches_recomputed': result_matches,
+        'proper_zero_divisor_boundary_holds': bool(
+            left_proper
+            and right_proper
+            and decorations_not_ill
+            and zero_over_zero_law
+            and point_zero_law
+            and nondegenerate_law
+            and result_matches
+        ),
+    }
+
+
+def check_proper_zero_divisor_boundary_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean proper zero-divisor boundary core in Python."""
+    envelope = check_certificate(
+        certificate,
+        PROPER_ZERO_DIVISOR_BOUNDARY_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False,
+            ('proper zero-divisor inputs must be a dictionary',),
+            False,
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _PROPER_ZERO_DIVISOR_SPEC, errors
+    )
+    for field in _PROPER_ZERO_DIVISOR_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the proper zero-divisor contract'
+            )
+    facts = proper_zero_divisor_boundary_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field, parser in (
+        ('left', _parse_decorated_interval),
+        ('right', _parse_decorated_interval),
+        ('result', _parse_option_decorated_interval),
+    ):
+        if parser(inputs.get(field)) != facts[field + '_state']:
+            errors.append(
+                f'{field} does not match the recomputed boundary state'
+            )
+    for field in _PROPER_ZERO_DIVISOR_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed zero-divisor fact'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['proper_zero_divisor_boundary_holds']),
+    )
+
+
 def decorated_mul_boundary_policy_facts(inputs: Any) -> Dict[str, Any]:
     """Recompute the Stage 2 empty/NaI/decoration product policy in Python."""
     if not isinstance(inputs, dict):
@@ -11644,6 +11876,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     NEGATIVE_PROPER_NEGATIVE_POWER_CLAIM: (
         check_negative_proper_negative_power_proof
+    ),
+    PROPER_ZERO_DIVISOR_BOUNDARY_CLAIM: (
+        check_proper_zero_divisor_boundary_proof
     ),
     DECORATED_MUL_BOUNDARY_POLICY_CLAIM: (
         check_decorated_mul_boundary_policy_proof

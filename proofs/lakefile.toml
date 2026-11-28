@@ -55,6 +55,7 @@ roots = [
   "kernel.ImproperCrossingTouchingDivisors",
   "kernel.DecoratedAddBoundary",
   "kernel.BoundaryStateModel",
+  "kernel.ProperZeroDivisorBoundary",
   "kernel.PositiveProperNegativePower",
   "kernel.NegativeProperNaturalPower",
   "kernel.ZeroFreeImproperDivision",

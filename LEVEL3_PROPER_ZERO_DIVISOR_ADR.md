@@ -35,13 +35,15 @@ Lean-файле, отдельной функции и отдельном claim.
 Покрываются только **proper** операнды с конечными рациональными концами:
 
 ```text
-left  : IsProper left  ∧ (left.lower ≤ 0 ∧ 0 ≤ left.upper)
-right : IsProper right ∧ (right.lower ≤ 0 ∧ 0 ≤ right.upper)
+left  : IsProper left
+right : IsProper right
 ```
 
-Оба decoration не равны `ILL`. `empty`/`NaI`/`ILL` приоритеты остаются такими
-же, как в WP-1. improper-операнды исключены: их set-семантика не совпадает с
-`pro`, на которой построен `containsZero`.
+Оба decoration не равны `ILL`. Числитель и знаменатель могут как содержать
+ноль, так и избегать его: каждый из трёх законов задаёт своё дополнительное
+условие на `containsZero`. `empty`/`NaI`/`ILL` приоритеты остаются такими же,
+как в WP-1. improper-операнды исключены: их set-семантика не совпадает с `pro`,
+на которой построен `containsZero`.
 
 ### 2.2 Функция
 
@@ -186,13 +188,19 @@ right_state_decoded
 result_state_decoded
 left_proper_holds
 right_proper_holds
-left_contains_zero_holds
-right_contains_zero_holds
-right_is_point_zero_holds
 decorations_not_ill_holds
+zero_over_zero_law_holds
+point_zero_law_holds
+nondegenerate_zero_divisor_law_holds
 result_matches_recomputed
 proper_zero_divisor_boundary_holds
 ```
+
+`left_proper_holds`/`right_proper_holds` — импликации («если операнд finite,
+то он proper»); `*_law_holds` — импликации от условия закона к ожидаемому
+состоянию результата. Все facts истинны для честного witness и становятся
+ложными при подмене результата, что позволяет требовать `True` для каждого
+`checked_facts` по тому же шаблону, что и в других rational cores.
 
 Negative tests обязаны покрывать: improper operands, подмену `none` на
 `empty`/malformed, подмена endpoints в `NaI`-ветке, `[0,0]` с zero-free

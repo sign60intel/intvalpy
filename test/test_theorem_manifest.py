@@ -162,6 +162,9 @@ EXPECTED_CLAIMS = {
     'kernel.negative_proper_negative_power.v1': (
         ip.NEGATIVE_PROPER_NEGATIVE_POWER_CLAIM
     ),
+    'kernel.proper_zero_divisor_boundary.v1': (
+        ip.PROPER_ZERO_DIVISOR_BOUNDARY_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -219,6 +222,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/NegativeProperNaturalPower.lean',
     'kernel/ZeroFreeImproperDivision.lean',
     'kernel/NegativeProperNegativePower.lean',
+    'kernel/ProperZeroDivisorBoundary.lean',
 }
 
 
@@ -630,6 +634,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.NEGATIVE_PROPER_NEGATIVE_POWER_CLAIM: (
                 ip.negative_proper_negative_power_spec_facts()
+            ),
+            ip.PROPER_ZERO_DIVISOR_BOUNDARY_CLAIM: (
+                ip.proper_zero_divisor_boundary_spec_facts()
             ),
         }
         for claim, specification in specifications.items():
