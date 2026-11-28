@@ -128,10 +128,12 @@ mathlib revision 6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9
 Commands:
 
 ```bash
+python -m pip install .            # from the repository root, once, before docs check
 cd proofs
 lake build IntvalpyKernel
 python manage_theorem_manifest.py --generate
 python manage_theorem_manifest.py --check
+python ../doc/generate_proof_specs.py --check
 ./build_stage5_reference.sh        # optional extracted reference library
 ```
 

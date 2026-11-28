@@ -51,5 +51,5 @@ python manage_theorem_manifest.py --check
 python ../doc/generate_proof_specs.py --check
 ```
 
-The Python suite runs through `unittest discover`; the new tests are in
+The Python suite runs through `python -m unittest discover`; the new tests are in
 `test/test_polynomial_dag_point_evaluation_core.py`.
