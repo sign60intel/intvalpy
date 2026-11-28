@@ -235,6 +235,12 @@ from .solver_theorem_certificates import formal_ae_maximality_theorem_certificat
 from .solver_core_bridge import formal_ae_core_inputs_from_formal_ae
 from .solver_core_bridge import proof_carrying_formal_ae_core_certificate
 from .solver_core_bridge import check_formal_ae_core_bridge
+from .solver_core_bridge import oettli_core_inputs_from_membership
+from .solver_core_bridge import proof_carrying_oettli_core_from_membership
+from .solver_core_bridge import check_oettli_core_from_membership
+from .solver_core_bridge import oettli_core_inputs_from_cell_point
+from .solver_core_bridge import proof_carrying_oettli_core_from_cell_point
+from .solver_core_bridge import check_oettli_core_from_cell_point
 ####################################################################################################
 from .interval_norms import VectorNormAxiomResult, MatrixNormAxiomResult
 from .interval_norms import interval_vector_norm, interval_matrix_norm

@@ -883,6 +883,11 @@ solution-set inclusion and maximal inner estimates.
 payload from existing proof inputs by recomputation; it does not carry
 over any analytic theorem claim or solution-set guarantee.
 
+``ip.oettli_core_inputs_from_membership`` and
+``ip.oettli_core_inputs_from_cell_point`` derive the Oettli core payload
+from membership or cell-point proof inputs by recomputation; they do
+not carry over full Oettli equivalence or cell feasibility guarantees.
+
 solver.core.preconditioning_weighted.v1
 ---------------------------------------
 

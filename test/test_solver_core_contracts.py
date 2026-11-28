@@ -220,6 +220,12 @@ class SolverCoreContractExports(unittest.TestCase):
             ip.formal_ae_core_inputs_from_formal_ae,
             ip.proof_carrying_formal_ae_core_certificate,
             ip.check_formal_ae_core_bridge,
+            ip.oettli_core_inputs_from_membership,
+            ip.proof_carrying_oettli_core_from_membership,
+            ip.check_oettli_core_from_membership,
+            ip.oettli_core_inputs_from_cell_point,
+            ip.proof_carrying_oettli_core_from_cell_point,
+            ip.check_oettli_core_from_cell_point,
         )
         self.assertTrue(all(item is not None for item in exported))
 
@@ -1073,6 +1079,162 @@ class FormalAECoreBridgeContracts(unittest.TestCase):
         ):
             self.assertIn(excluded, inputs['excluded_claims'])
         self.assertNotIn(ip.FORMAL_AE_MAXIMALITY_CLAIM, str(inputs))
+
+
+def scalar_united_system():
+    """Return the scalar interval system shared by the Oettli bridge fixtures."""
+    matrix = ip.asinterval(np.array([[ip.Interval(2, 3)]], dtype=object))
+    rhs = ip.asinterval(np.array([ip.Interval(1, 2)], dtype=object))
+    return matrix, rhs
+
+
+def united_membership_base(point=(0.5,)):
+    """Return an Oettli membership proof for a scalar united-solution point."""
+    matrix, rhs = scalar_united_system()
+    return ip.oettli_membership_certificate(matrix, rhs, list(point))
+
+
+def united_cell_base(sign_pattern=(1,)):
+    """Return an orthant cell proof for a scalar united-solution system."""
+    matrix, rhs = scalar_united_system()
+    return ip.rohn_cell_certificate(matrix, rhs, sign_pattern)
+
+
+class OettliCoreBridgeContracts(unittest.TestCase):
+    def setUp(self):
+        self.membership = united_membership_base()
+        self.cell = united_cell_base()
+
+    def test_membership_bridge_recomputes_exact_rational_core_payload(self):
+        core = ip.proof_carrying_oettli_core_from_membership(self.membership)
+        self.assertEqual(core.claim, ip.OETTLI_CORE_CLAIM)
+        report = ip.check_certificate_by_trusted_base(core)
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        inputs = core.proof['inputs']
+        self.assertEqual(inputs['center_matrix'], [['5/2']])
+        self.assertEqual(inputs['radius_matrix'], [['1/2']])
+        self.assertEqual(inputs['rhs_center'], ['3/2'])
+        self.assertEqual(inputs['rhs_radius'], ['1/2'])
+        self.assertEqual(inputs['point'], ['1/2'])
+        self.assertEqual(inputs['solution_set_kind'], 'united')
+        self.assertEqual(inputs['tolerance'], '0')
+        self.assertTrue(inputs['residual_bound_holds'])
+
+    def test_membership_bridge_checker_matches_the_trusted_base_decision(self):
+        report = ip.check_oettli_core_from_membership(self.membership)
+        core = ip.proof_carrying_oettli_core_from_membership(self.membership)
+        self.assertEqual(report, ip.check_certificate_by_trusted_base(core))
+        self.assertTrue(report)
+
+    def test_membership_bridge_ignores_declared_member_flag(self):
+        forged = replace(
+            self.membership,
+            is_member=False,
+            left_side=np.array([-1.0]),
+            right_side=np.array([0.0]),
+        )
+        self.assertEqual(
+            ip.oettli_core_inputs_from_membership(forged),
+            ip.oettli_core_inputs_from_membership(self.membership),
+        )
+        self.assertTrue(ip.check_oettli_core_from_membership(forged).claim_holds)
+        self.assertFalse(forged.is_member)
+
+    def test_outside_point_gives_a_non_holding_core_claim(self):
+        base = united_membership_base((2.0,))
+        core = ip.proof_carrying_oettli_core_from_membership(base)
+        envelope = ip.check_certificate(core, ip.OETTLI_CORE_CLAIM)
+        self.assertTrue(envelope.is_valid, envelope.errors)
+        report = ip.check_oettli_core_from_membership(base)
+        self.assertFalse(report.is_valid)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('united residual bound fails at row 0', report.errors)
+        self.assertFalse(
+            ip.oettli_core_inputs_from_membership(base)['residual_bound_holds']
+        )
+
+    def test_membership_bridge_rejects_a_non_united_source(self):
+        matrix, rhs = scalar_united_system()
+        controlled = ip.oettli_membership_certificate(
+            matrix, rhs, [0.5], ip.CONTROLLED_SOLUTION_SET
+        )
+        with self.assertRaisesRegex(ValueError, 'requires the united solution set'):
+            ip.oettli_core_inputs_from_membership(controlled)
+
+    def test_cell_point_bridge_to_a_holding_core_certificate(self):
+        core = ip.proof_carrying_oettli_core_from_cell_point(self.cell)
+        report = ip.check_certificate_by_trusted_base(core)
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        inputs = core.proof['inputs']
+        self.assertEqual(inputs['solution_set_kind'], 'united')
+        self.assertEqual(inputs['tolerance'], '0')
+        self.assertTrue(inputs['residual_bound_holds'])
+        self.assertEqual(
+            report, ip.check_oettli_core_from_cell_point(self.cell)
+        )
+
+    def test_cell_point_bridge_ignores_declared_cell_flags(self):
+        forged = replace(
+            self.cell,
+            is_feasible=False,
+            is_decided=False,
+            enclosure=[[0.0, 0.0]],
+        )
+        self.assertEqual(
+            ip.oettli_core_inputs_from_cell_point(forged),
+            ip.oettli_core_inputs_from_cell_point(self.cell),
+        )
+        self.assertTrue(ip.check_oettli_core_from_cell_point(forged).claim_holds)
+        self.assertFalse(forged.is_feasible)
+
+    def test_cell_point_bridge_rejects_infeasible_and_unknown_witnesses(self):
+        infeasible = united_cell_base((-1,))
+        with self.assertRaisesRegex(ValueError, 'not a rational point'):
+            ip.oettli_core_inputs_from_cell_point(infeasible)
+        unknown = copy.deepcopy(self.cell)
+        unknown.proof['witness'] = {'kind': 'unknown'}
+        with self.assertRaisesRegex(ValueError, 'not a rational point'):
+            ip.oettli_core_inputs_from_cell_point(unknown)
+
+    def test_bridges_reject_wrong_claims_stale_hash_and_malformed_inputs(self):
+        with self.assertRaisesRegex(ValueError, 'not a united Oettli membership proof'):
+            ip.oettli_core_inputs_from_membership(self.cell)
+        with self.assertRaisesRegex(ValueError, 'not an orthant cell proof'):
+            ip.oettli_core_inputs_from_cell_point(self.membership)
+
+        stale_proof = copy.deepcopy(self.membership.proof)
+        stale_proof['inputs']['point'][0] = 9.0
+        stale = replace(self.membership, proof=stale_proof)
+        with self.assertRaisesRegex(ValueError, 'inputs hash'):
+            ip.oettli_core_inputs_from_membership(stale)
+
+        malformed_proof = copy.deepcopy(self.membership.proof)
+        malformed_proof['inputs']['center_matrix'][0][0] = 'maybe'
+        malformed = replace(
+            self.membership,
+            proof=malformed_proof,
+            inputs_hash=ip.canonical_digest(malformed_proof['inputs']),
+        )
+        with self.assertRaisesRegex(ValueError, 'finite rational'):
+            ip.oettli_core_inputs_from_membership(malformed)
+
+    def test_bridges_do_not_promote_theorem_guarantees(self):
+        inputs = ip.oettli_core_inputs_from_membership(self.membership)
+        self.assertEqual(inputs['theorem_name'], 'oettli_united_residual_necessary')
+        self.assertEqual(
+            inputs['conclusion'],
+            'united_residual_inequality_holds_for_every_row',
+        )
+        for excluded in (
+            'full_oettli_equivalence',
+            'perturbed_system_witness_constructed',
+            'lp_solver_verification',
+            'compiled_kernel_verification',
+        ):
+            self.assertIn(excluded, inputs['excluded_claims'])
+        self.assertNotIn(ip.OETTLI_THEOREM_CLAIM, str(inputs))
 
 
 if __name__ == '__main__':

@@ -137,6 +137,11 @@ def render() -> str:
         'payload from existing proof inputs by recomputation; it does not carry',
         'over any analytic theorem claim or solution-set guarantee.',
         '',
+        '``ip.oettli_core_inputs_from_membership`` and',
+        '``ip.oettli_core_inputs_from_cell_point`` derive the Oettli core payload',
+        'from membership or cell-point proof inputs by recomputation; they do',
+        'not carry over full Oettli equivalence or cell feasibility guarantees.',
+        '',
     ]
     for claim in ip.SOLVER_CONTRACT_CORE_CLAIMS:
         specification = _spec_with_claim(

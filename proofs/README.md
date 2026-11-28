@@ -28,6 +28,10 @@ All are proved over finite rational data and rechecked by dedicated Python
 checkers. On the Python side, `ip.formal_ae_core_inputs_from_formal_ae` can
 derive the formal AE core payload from an existing proof-carrying certificate
 by recomputation only; the bridge does not inherit the analytic theorem claim.
+Likewise, `ip.oettli_core_inputs_from_membership` and
+`ip.oettli_core_inputs_from_cell_point` derive the Oettli core payload from
+membership or cell-point proof inputs without inheriting full Oettli
+equivalence or cell feasibility guarantees.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about
