@@ -12,6 +12,7 @@
     "kernel/FamilyHullMonotonicity.lean": "ebb5eaa66e066a9b91c9aa76f14dfdddc5a9c709c47a790cb53b77e91b68da02",
     "kernel/FormalAECore.lean": "98e150226c125235a2b57ba02ecf3be4154ba2bf9c86cd5584857304914656c4",
     "kernel/IdentityLaws.lean": "e339383f34d74f824e7623b24bb47258a4fdaa804cd9b2dbe98e165426882abb",
+    "kernel/ImproperZeroDivisors.lean": "a60349a173aefd5a6f9b2b724682eabc8488a2b2edbd994a29a6d2b9181bdb38",
     "kernel/InclusionMonotonicity.lean": "4d1cd7d70f909722b22783e53ce9526f6a4225f1981c05ff23deaf421c5340cd",
     "kernel/InclusionOrderLaws.lean": "37aebb42a85cbb5d403e3db020da058ca71b710ffca40f9ec014614a53798313",
     "kernel/IntervalSubdistributivity.lean": "999ec58b375145ab8df17ca6c3738a06e5a381f094537ce794b69b5679e5e083",
@@ -444,6 +445,39 @@
       "proof_sha256": "ebb5eaa66e066a9b91c9aa76f14dfdddc5a9c709c47a790cb53b77e91b68da02",
       "statement_sha256": "329d84d9a81ae509685dba97d14637993333875e70e4ae54e378619cb7e8354c",
       "theorem_id": "kernel.family_hull_monotonicity.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
+      "bound_claim": "kernel.improper_crossing_zero_divisor.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "full_improper_zero_divisor_characterization",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "improper_crossing_zero_divisor: for finite rational endpoint pairs, if one factor is a crossing improper interval (0 < lower and upper < 0) and the other is a crossing proper interval (lower < 0 and 0 < upper), in either order, then krMul left right equals the exact zero interval and both factors are nonzero. This is one explicit improper zero-divisor witness class, not a full classification. The Python checker recomputes the Kaucher product, both crossing orientations and both nonzero factors. Full improper zero-divisor classification, division, powers, DAG evaluation, solution-set enclosure, optimality, IEEE-754 rounding and compiled conformance are not claimed.",
+      "proof_file": "kernel/ImproperZeroDivisors.lean",
+      "proof_sha256": "a60349a173aefd5a6f9b2b724682eabc8488a2b2edbd994a29a6d2b9181bdb38",
+      "statement_sha256": "7bcea4bd0ee113411c786c90f021237b781e23b8ad987ec626372161e287f320",
+      "theorem_id": "kernel.improper_crossing_zero_divisor.v1",
       "trusted_axioms": [
         "Classical.choice",
         "propext",
@@ -1370,11 +1404,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "9c7d7182c5b6aae8b49a333af1c7d4f1dff03dfdb57c5b165097ea39510d7bf0",
+        "lakefile.toml": "20e5f1b6a20f1e68e941d484f681971e1d769a18288fbb1bf7358e69db95aa24",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "71eb54e1c5a01c2ad6da9a85f01e22a496df88c1affcd7fa0b81481badd3ea45"
+        "toolchain.json": "8e71a6e4a67ec8f3b37d885796f766bbf8c5417e8001cd4b373435a48fe65369"
       },
-      "sha256": "1ca8982c52e840f0926cc2dd037e988881b522b436fd28f6450da2dfe09a6bd5"
+      "sha256": "57588a3c6093e8494a634a2550f72c3218783d63088a7018e2e68a1441e45f23"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

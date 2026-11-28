@@ -180,6 +180,10 @@ __all__ = [
     'rational_division_zero_free_spec_facts',
     'rational_division_zero_free_facts',
     'check_rational_division_zero_free_proof',
+    'IMPROPER_CROSSING_ZERO_DIVISOR_CLAIM',
+    'improper_crossing_zero_divisor_spec_facts',
+    'improper_crossing_zero_divisor_facts',
+    'check_improper_crossing_zero_divisor_proof',
     'RATIONAL_MIDPOINT_BISECTION_CLAIM',
     'rational_midpoint_bisection_spec_facts',
     'rational_midpoint_bisection_facts',
@@ -396,6 +400,9 @@ INCLUDED_TRANSITIVE_CLAIM = (
 )
 RATIONAL_DIVISION_ZERO_FREE_CLAIM = (
     'kernel.rational_division_zero_free.v1'
+)
+IMPROPER_CROSSING_ZERO_DIVISOR_CLAIM = (
+    'kernel.improper_crossing_zero_divisor.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -6073,6 +6080,51 @@ def rational_division_zero_free_spec_facts() -> Dict[str, Any]:
     return dict(_RATIONAL_DIVISION_ZERO_FREE_SPEC)
 
 
+# This Stage 2 slice proves one explicit improper zero-divisor witness class.
+# The broad ``improper_zero_divisors`` exclusion is narrowed for this claim,
+# while the remaining unclassified improper cases stay explicitly excluded.
+_RATIONAL_IMPROPER_ZERO_DIVISOR_NON_CLAIMS: Tuple[str, ...] = tuple(
+    item
+    for item in _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS
+    if item != 'improper_zero_divisors'
+) + ('full_improper_zero_divisor_characterization',)
+
+
+_RATIONAL_IMPROPER_ZERO_DIVISOR_SPEC: Dict[str, Any] = {
+    'theorem_name': 'improper_crossing_zero_divisor',
+    'external_hypotheses': (),
+    'orientation_fields': (
+        'left_improper_crossing_holds',
+        'left_proper_crossing_holds',
+        'right_improper_crossing_holds',
+        'right_proper_crossing_holds',
+    ),
+    'checked_facts': (
+        'orientation_holds',
+        'left_nonzero_holds',
+        'right_nonzero_holds',
+        'product_zero_holds',
+        'product_matches',
+        'zero_divisor_holds',
+    ),
+    'excluded_claims': _RATIONAL_IMPROPER_ZERO_DIVISOR_NON_CLAIMS + (
+        'point_value_enclosure',
+        'dag_evaluation_enclosure',
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+    ),
+    'conclusion': (
+        'crossing_improper_interval_yields_exact_kaucher_zero_divisor_witness'
+    ),
+}
+
+
+def improper_crossing_zero_divisor_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the improper witness core."""
+    return dict(_RATIONAL_IMPROPER_ZERO_DIVISOR_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -9247,6 +9299,115 @@ def check_rational_division_zero_free_proof(
     )
 
 
+def _kaucher_proper_crossing(value: Tuple[Fraction, Fraction]) -> bool:
+    """Return whether a proper interval strictly crosses zero."""
+    return value[0] < 0 < value[1]
+
+
+def _kaucher_improper_crossing(value: Tuple[Fraction, Fraction]) -> bool:
+    """Return whether an improper interval strictly crosses zero."""
+    return 0 < value[0] and value[1] < 0
+
+
+def improper_crossing_zero_divisor_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the Stage 2 improper zero-divisor witness in Python."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': ('improper zero-divisor inputs must be a dictionary',)
+        }
+    left = _rational_kaucher_pair(inputs.get('left'))
+    right = _rational_kaucher_pair(inputs.get('right'))
+    product = _rational_kaucher_pair(inputs.get('product'))
+    errors: List[str] = []
+    if left is None:
+        errors.append('left interval has the wrong shape')
+    if right is None:
+        errors.append('right interval has the wrong shape')
+    if product is None:
+        errors.append('product interval has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert left is not None and right is not None and product is not None
+
+    left_improper = _kaucher_improper_crossing(left)
+    left_proper = _kaucher_proper_crossing(left)
+    right_improper = _kaucher_improper_crossing(right)
+    right_proper = _kaucher_proper_crossing(right)
+    orientation = (left_improper and right_proper) or (
+        left_proper and right_improper
+    )
+    recomputed = _kaucher_mul(left, right)
+    product_zero = _kaucher_zero(recomputed)
+    product_matches = product == recomputed
+    left_nonzero = _kaucher_nonzero(left)
+    right_nonzero = _kaucher_nonzero(right)
+    return {
+        'errors': (),
+        'left': left,
+        'right': right,
+        'product': product,
+        'recomputed_product': recomputed,
+        'left_improper_crossing_holds': left_improper,
+        'left_proper_crossing_holds': left_proper,
+        'right_improper_crossing_holds': right_improper,
+        'right_proper_crossing_holds': right_proper,
+        'orientation_holds': orientation,
+        'left_nonzero_holds': left_nonzero,
+        'right_nonzero_holds': right_nonzero,
+        'product_zero_holds': product_zero,
+        'product_matches': product_matches,
+        'zero_divisor_holds': bool(
+            orientation and product_zero and left_nonzero and right_nonzero
+        ),
+    }
+
+
+def check_improper_crossing_zero_divisor_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean improper zero-divisor witness in Python."""
+    envelope = check_certificate(
+        certificate, IMPROPER_CROSSING_ZERO_DIVISOR_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('improper zero-divisor inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _RATIONAL_IMPROPER_ZERO_DIVISOR_SPEC, errors
+    )
+    for field in _RATIONAL_IMPROPER_ZERO_DIVISOR_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the improper zero-divisor contract'
+            )
+    facts = improper_crossing_zero_divisor_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in ('left', 'right', 'product'):
+        if _rational_kaucher_pair(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed endpoints')
+    for field in _RATIONAL_IMPROPER_ZERO_DIVISOR_SPEC['orientation_fields']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed crossing orientation'
+            )
+    for field in _RATIONAL_IMPROPER_ZERO_DIVISOR_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed zero-divisor fact'
+            )
+    return CertificateCheck(
+        not errors, tuple(errors), bool(facts['zero_divisor_holds'])
+    )
+
+
 _END_TO_END_PIPELINE_SPEC = {
     'stage_claims': (
         EXPRESSION_INCLUSION_CLAIM,
@@ -9616,6 +9777,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     INCLUDED_TRANSITIVE_CLAIM: check_included_transitive_proof,
     RATIONAL_DIVISION_ZERO_FREE_CLAIM: (
         check_rational_division_zero_free_proof
+    ),
+    IMPROPER_CROSSING_ZERO_DIVISOR_CLAIM: (
+        check_improper_crossing_zero_divisor_proof
     ),
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,

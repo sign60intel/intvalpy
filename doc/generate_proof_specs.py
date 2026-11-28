@@ -399,6 +399,26 @@ def render() -> str:
         + _json_block(division),
     )
 
+    improper_zero_divisor = dict(
+        ip.improper_crossing_zero_divisor_spec_facts()
+    )
+    improper_zero_divisor['claim'] = ip.IMPROPER_CROSSING_ZERO_DIVISOR_CLAIM
+    lines += _section(
+        'Improper crossing zero-divisor witness contract',
+        '=',
+        [
+            'Source: ``ip.improper_crossing_zero_divisor_spec_facts``.',
+            '',
+            '``ip.check_improper_crossing_zero_divisor_proof`` recomputes the',
+            'exact Kaucher product and the crossing orientation. It accepts a',
+            'crossing improper factor paired with a crossing proper factor in',
+            'either order; it does not claim a full classification of improper',
+            'zero divisors.',
+            '',
+        ]
+        + _json_block(improper_zero_divisor),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

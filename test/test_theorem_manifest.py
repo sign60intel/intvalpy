@@ -129,6 +129,9 @@ EXPECTED_CLAIMS = {
     'kernel.rational_division_zero_free.v1': (
         ip.RATIONAL_DIVISION_ZERO_FREE_CLAIM
     ),
+    'kernel.improper_crossing_zero_divisor.v1': (
+        ip.IMPROPER_CROSSING_ZERO_DIVISOR_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -175,6 +178,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/IntervalWidthNegationSubtraction.lean',
     'kernel/RationalMidpointBisection.lean',
     'kernel/RationalDivisionZeroFree.lean',
+    'kernel/ImproperZeroDivisors.lean',
 }
 
 
@@ -553,6 +557,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.RATIONAL_DIVISION_ZERO_FREE_CLAIM: (
                 ip.rational_division_zero_free_spec_facts()
+            ),
+            ip.IMPROPER_CROSSING_ZERO_DIVISOR_CLAIM: (
+                ip.improper_crossing_zero_divisor_spec_facts()
             ),
         }
         for claim, specification in specifications.items():

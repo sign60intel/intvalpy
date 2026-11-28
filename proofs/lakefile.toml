@@ -47,6 +47,7 @@ roots = [
   "kernel.IntervalWidthNegationSubtraction",
   "kernel.RationalMidpointBisection",
   "kernel.RationalDivisionZeroFree",
+  "kernel.ImproperZeroDivisors",
 ]
 
 [[require]]
