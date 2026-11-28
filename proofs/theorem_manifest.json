@@ -3,6 +3,7 @@
   "proof_files": {
     "kernel/ArithmeticLaws.lean": "6b13ba77e37d173fb68bf622aa363b86bf5a5a527d3ba15870faf3f2f4150c91",
     "kernel/Basic.lean": "04f6b0a4a96bbd605e380d9dc5f83962bcac9916459bae4e852cda53f60b07ea",
+    "kernel/BoundaryStateModel.lean": "fb4396a5305a90066e89d3f7a04a05ee910508531f51d44d376f97d3d88d980a",
     "kernel/BoxLatticeLaws.lean": "cacb4ba5176644acd6a03affda200addaee67ffee225e057ffc10026a43169f1",
     "kernel/BridgeCaseCore.lean": "bd6f4f61b176a6d830acd1982dcf36d978aa97c4c8f6c37d1537c33f8a2551d9",
     "kernel/DecoratedAddBoundary.lean": "51062fd6b51d2949b1f18b37427fab4db6c35e23bfcd84562d533921367d221f",
@@ -1767,11 +1768,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "86182fbe87b0116d3bc91e24f7c8855b9a957d81fdb6e115f67ecbb29f7a0b32",
+        "lakefile.toml": "5e81bcbb7031163b90859b35f108ee3d7cbbbe84bfb3196f6b49904aaad22a5b",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
         "toolchain.json": "af7b3b93afab1a607d7fbb60d6d34f1765a683906c4f5ea55ea11f50193b7643"
       },
-      "sha256": "b9a4cd451aa3ea354cb9aa9a5d09724f725ab5a415182a3f1d1653e82c4f846b"
+      "sha256": "4e0a9d9c793d28566e2298b1db3f19e5abb7187a474c1a360467521b670157d9"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",
