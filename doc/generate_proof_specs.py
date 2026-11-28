@@ -536,6 +536,24 @@ def render() -> str:
         + _json_block(decorated_add),
     )
 
+    negative_power = dict(ip.positive_proper_negative_power_spec_facts())
+    negative_power['claim'] = ip.POSITIVE_PROPER_NEGATIVE_POWER_CLAIM
+    lines += _section(
+        'Positive proper negative-power contract',
+        '=',
+        [
+            'Source: ``ip.positive_proper_negative_power_spec_facts``.',
+            '',
+            '``ip.check_positive_proper_negative_power_proof`` recomputes the',
+            'strictly positive base, bounded negative exponent, reciprocal',
+            'endpoints and exact rational power. This is a bounded negative',
+            'power core only, not full integer-power support or division',
+            'support.',
+            '',
+        ]
+        + _json_block(negative_power),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

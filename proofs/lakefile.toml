@@ -54,6 +54,7 @@ roots = [
   "kernel.DecoratedMulBoundary",
   "kernel.ImproperCrossingTouchingDivisors",
   "kernel.DecoratedAddBoundary",
+  "kernel.PositiveProperNegativePower",
 ]
 
 [[require]]

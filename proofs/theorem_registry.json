@@ -1446,6 +1446,40 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "kernel.positive_proper_negative_power.v1",
+      "bound_claim": "kernel.positive_proper_negative_power.v1",
+      "formal_statement": "positive_proper_negative_power: in the finite rational endpoint model, a strictly positive proper interval [lower, upper] with 0 < lower <= upper has an exact bounded negative power obtained from the natural power of its reciprocal endpoints; the result is strictly positive proper with endpoints (1 / upper) ^ n and (1 / lower) ^ n. The Python checker bounds exponent magnitude to 1..32. This is not full integer-power support, natural-power support, division support, unbounded exponents or support for other base classes; no IEEE-754 rounding or compiled conformance is claimed.",
+      "proof_file": "kernel/PositiveProperNegativePower.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "full_integer_power_support",
+        "natural_power_support",
+        "zero_crossing_base_power_support",
+        "improper_base_power_support",
+        "unbounded_exponent_certificates",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ]
     }
   ]
 }

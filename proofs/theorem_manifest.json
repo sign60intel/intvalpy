@@ -36,6 +36,7 @@
     "kernel/OutwardRounding.lean": "dcee2e8d7923b252c0d4cfd396a88f2eec14d250650d5afa67463190ba473202",
     "kernel/PolynomialDagPointEvaluation.lean": "fbb0135149b9ff25a270a3e7dbc52f30ae5bd89810e654fc580746b89c9780e9",
     "kernel/PolynomialDagWidthMonotonicity.lean": "7674e55e05c39002455959b8b1aa48adabd0bcb5ffc294c6d9f6b87aeb41dd9b",
+    "kernel/PositiveProperNegativePower.lean": "2193f4cd3ac3d242062bf74c83a6e3ba84ae607f24f60f222260d2ba0dd2509f",
     "kernel/RationalDivisionZeroFree.lean": "3241f99cb2906cc9593f6387535cfb329a8afe3cd215d7061518baa2b4dbc4b3",
     "kernel/RationalExpressionCore.lean": "978c08d2b6ae09be393953cd7a0e54ce6ce782914b03803422a1e89d45944e96",
     "kernel/RationalMidpointBisection.lean": "91daf34b562708ab70c0934d50fc707ed25d1d5af4b0282612556504197b00ea",
@@ -1117,6 +1118,42 @@
       ]
     },
     {
+      "bound_claim": "kernel.positive_proper_negative_power.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "full_integer_power_support",
+        "natural_power_support",
+        "zero_crossing_base_power_support",
+        "improper_base_power_support",
+        "unbounded_exponent_certificates",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "positive_proper_negative_power: in the finite rational endpoint model, a strictly positive proper interval [lower, upper] with 0 < lower <= upper has an exact bounded negative power obtained from the natural power of its reciprocal endpoints; the result is strictly positive proper with endpoints (1 / upper) ^ n and (1 / lower) ^ n. The Python checker bounds exponent magnitude to 1..32. This is not full integer-power support, natural-power support, division support, unbounded exponents or support for other base classes; no IEEE-754 rounding or compiled conformance is claimed.",
+      "proof_file": "kernel/PositiveProperNegativePower.lean",
+      "proof_sha256": "2193f4cd3ac3d242062bf74c83a6e3ba84ae607f24f60f222260d2ba0dd2509f",
+      "statement_sha256": "72fff0d1a5de8674928ce7a00c3441a633192506fce1060283defa99f84efa81",
+      "theorem_id": "kernel.positive_proper_negative_power.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.rational_division_zero_free.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -1617,11 +1654,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "7e39282a5f8fb26a7399ce2d992bb4f266a9bd5c7a33ed0d5250b532a0d23a08",
+        "lakefile.toml": "716e19d49f0a1222ecf1615fe762d447fe56f226e9b3b87d7d9d5eb7403b29c9",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "14963afb48db5a13b6d6a9a3dfae7de9feae68aa8757c435b2762d0a89d4dfbf"
+        "toolchain.json": "ea48af16debcaa5ad8530e7c535c1f42e5766d7cfb645b9b8c50d8ddf7c20489"
       },
-      "sha256": "bebf1bc5d6bffb4bec8be2a0f22bd39abf2a91222d23fe2888a8bd617ac5d820"
+      "sha256": "279ce2a0fc37157a87316dd5e8b043a0009fb58c8c5d382b60ec5281e87cb5a8"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

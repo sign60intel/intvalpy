@@ -232,6 +232,13 @@ A thirty-third post-Stage 6 algebraic core binds
 checker decodes finite, empty and NaI states and recomputes the empty, NaI and
 decoration-minimum rules for the rational Kaucher sum. It proves addition only,
 not a full decorated kernel.
+A thirty-fourth post-Stage 6 algebraic core binds
+`kernel.positive_proper_negative_power.v1` to the new Lean theorem
+`positive_proper_negative_power` in
+`kernel/PositiveProperNegativePower.lean`. The Python checker bounds exponent
+magnitude to 1..32 and recomputes the reciprocal and exact rational power. It
+proves bounded negative powers of strictly positive proper bases only, not full
+integer-power or division support.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about

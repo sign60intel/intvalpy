@@ -150,6 +150,9 @@ EXPECTED_CLAIMS = {
     'kernel.decorated_add_boundary_policy.v1': (
         ip.DECORATED_ADD_BOUNDARY_POLICY_CLAIM
     ),
+    'kernel.positive_proper_negative_power.v1': (
+        ip.POSITIVE_PROPER_NEGATIVE_POWER_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -203,6 +206,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/DecoratedMulBoundary.lean',
     'kernel/ImproperCrossingTouchingDivisors.lean',
     'kernel/DecoratedAddBoundary.lean',
+    'kernel/PositiveProperNegativePower.lean',
 }
 
 
@@ -602,6 +606,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.DECORATED_ADD_BOUNDARY_POLICY_CLAIM: (
                 ip.decorated_add_boundary_policy_spec_facts()
+            ),
+            ip.POSITIVE_PROPER_NEGATIVE_POWER_CLAIM: (
+                ip.positive_proper_negative_power_spec_facts()
             ),
         }
         for claim, specification in specifications.items():
