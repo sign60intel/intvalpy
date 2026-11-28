@@ -1381,6 +1381,38 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "kernel.improper_crossing_touching_zero_divisor.v1",
+      "bound_claim": "kernel.improper_crossing_touching_zero_divisor.v1",
+      "formal_statement": "improper_crossing_touching_zero_divisor: in the finite rational endpoint model, a crossing improper interval (lower > 0 > upper) multiplied by a proper interval touching zero ([0, b] with b > 0, or [a, 0] with a < 0), in either order, has the exact Kaucher product [0, 0] while both factors are nonzero. This is one explicit witness class, not a full zero-divisor classification. Division, powers, DAG evaluation, solution-set enclosure, optimality, IEEE-754 rounding and compiled conformance are not claimed.",
+      "proof_file": "kernel/ImproperCrossingTouchingDivisors.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "full_zero_divisor_characterization",
+        "full_improper_zero_divisor_characterization",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ]
     }
   ]
 }

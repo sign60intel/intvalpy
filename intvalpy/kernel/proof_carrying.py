@@ -192,6 +192,10 @@ __all__ = [
     'improper_touching_zero_divisor_spec_facts',
     'improper_touching_zero_divisor_facts',
     'check_improper_touching_zero_divisor_proof',
+    'IMPROPER_CROSSING_TOUCHING_ZERO_DIVISOR_CLAIM',
+    'improper_crossing_touching_zero_divisor_spec_facts',
+    'improper_crossing_touching_zero_divisor_facts',
+    'check_improper_crossing_touching_zero_divisor_proof',
     'NONNEGATIVE_PROPER_NATURAL_POWER_CLAIM',
     'nonnegative_proper_natural_power_spec_facts',
     'nonnegative_proper_natural_power_facts',
@@ -425,6 +429,9 @@ ZERO_FREE_PRODUCT_NONZERO_CLAIM = (
 )
 IMPROPER_TOUCHING_ZERO_DIVISOR_CLAIM = (
     'kernel.improper_touching_zero_zero_divisor.v1'
+)
+IMPROPER_CROSSING_TOUCHING_ZERO_DIVISOR_CLAIM = (
+    'kernel.improper_crossing_touching_zero_divisor.v1'
 )
 NONNEGATIVE_PROPER_NATURAL_POWER_CLAIM = (
     'kernel.nonnegative_proper_natural_power.v1'
@@ -6235,6 +6242,54 @@ def improper_touching_zero_divisor_spec_facts() -> Dict[str, Any]:
     return dict(_RATIONAL_IMPROPER_TOUCHING_ZERO_SPEC)
 
 
+# This Stage 2 slice proves the remaining explicit witness class found by the
+# rational-grid review: a crossing improper factor times a proper factor that
+# touches zero. It still excludes the full zero-divisor classifications.
+_RATIONAL_IMPROPER_CROSSING_TOUCHING_NON_CLAIMS: Tuple[str, ...] = (
+    _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS
+    + (
+        'full_zero_divisor_characterization',
+        'full_improper_zero_divisor_characterization',
+    )
+)
+
+
+_RATIONAL_IMPROPER_CROSSING_TOUCHING_SPEC: Dict[str, Any] = {
+    'theorem_name': 'improper_crossing_touching_zero_divisor',
+    'external_hypotheses': (),
+    'orientation_fields': (
+        'left_crossing_improper_holds',
+        'left_proper_touching_zero_holds',
+        'right_crossing_improper_holds',
+        'right_proper_touching_zero_holds',
+    ),
+    'checked_facts': (
+        'orientation_holds',
+        'left_nonzero_holds',
+        'right_nonzero_holds',
+        'product_zero_holds',
+        'product_matches',
+        'zero_divisor_holds',
+    ),
+    'excluded_claims': _RATIONAL_IMPROPER_CROSSING_TOUCHING_NON_CLAIMS + (
+        'point_value_enclosure',
+        'dag_evaluation_enclosure',
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+    ),
+    'conclusion': (
+        'improper_crossing_factor_with_proper_touching_zero_factor'
+        '_yields_exact_kaucher_zero_divisor'
+    ),
+}
+
+
+def improper_crossing_touching_zero_divisor_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the crossing-touching core."""
+    return dict(_RATIONAL_IMPROPER_CROSSING_TOUCHING_SPEC)
+
+
 # This Stage 2 slice provides exact finite rational powers for nonnegative
 # proper bases, so ``integer_power_support`` is narrowed rather than excluded.
 # Negative exponents, zero-crossing or improper bases and unbounded certificate
@@ -9529,6 +9584,13 @@ def _kaucher_proper_contains_zero(value: Tuple[Fraction, Fraction]) -> bool:
     )
 
 
+def _kaucher_proper_touching_zero(value: Tuple[Fraction, Fraction]) -> bool:
+    """Return whether a proper interval has exactly one endpoint at zero."""
+    return (value[0] == 0 and 0 < value[1]) or (
+        value[0] < 0 and value[1] == 0
+    )
+
+
 def improper_crossing_zero_divisor_facts(inputs: Any) -> Dict[str, Any]:
     """Recompute the Stage 2 improper zero-divisor witness in Python."""
     if not isinstance(inputs, dict):
@@ -9808,6 +9870,121 @@ def check_improper_touching_zero_divisor_proof(
                 f'{field} does not match the recomputed touching orientation'
             )
     for field in _RATIONAL_IMPROPER_TOUCHING_ZERO_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed zero-divisor fact'
+            )
+    return CertificateCheck(
+        not errors, tuple(errors), bool(facts['zero_divisor_holds'])
+    )
+
+
+def improper_crossing_touching_zero_divisor_facts(
+    inputs: Any,
+) -> Dict[str, Any]:
+    """Recompute the Stage 2 crossing-touching zero-divisor witness."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': (
+                'improper crossing touching zero-divisor inputs must be a '
+                'dictionary',
+            )
+        }
+    left = _rational_kaucher_pair(inputs.get('left'))
+    right = _rational_kaucher_pair(inputs.get('right'))
+    product = _rational_kaucher_pair(inputs.get('product'))
+    errors: List[str] = []
+    if left is None:
+        errors.append('left interval has the wrong shape')
+    if right is None:
+        errors.append('right interval has the wrong shape')
+    if product is None:
+        errors.append('product interval has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert left is not None and right is not None and product is not None
+
+    left_crossing = _kaucher_improper_crossing(left)
+    left_touching = _kaucher_proper_touching_zero(left)
+    right_crossing = _kaucher_improper_crossing(right)
+    right_touching = _kaucher_proper_touching_zero(right)
+    orientation = (left_crossing and right_touching) or (
+        left_touching and right_crossing
+    )
+    recomputed = _kaucher_mul(left, right)
+    product_zero = _kaucher_zero(recomputed)
+    product_matches = product == recomputed
+    left_nonzero = _kaucher_nonzero(left)
+    right_nonzero = _kaucher_nonzero(right)
+    return {
+        'errors': (),
+        'left': left,
+        'right': right,
+        'product': product,
+        'recomputed_product': recomputed,
+        'left_crossing_improper_holds': left_crossing,
+        'left_proper_touching_zero_holds': left_touching,
+        'right_crossing_improper_holds': right_crossing,
+        'right_proper_touching_zero_holds': right_touching,
+        'orientation_holds': orientation,
+        'left_nonzero_holds': left_nonzero,
+        'right_nonzero_holds': right_nonzero,
+        'product_zero_holds': product_zero,
+        'product_matches': product_matches,
+        'zero_divisor_holds': bool(
+            orientation and product_zero and left_nonzero and right_nonzero
+        ),
+    }
+
+
+def check_improper_crossing_touching_zero_divisor_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean crossing-touching zero-divisor witness."""
+    envelope = check_certificate(
+        certificate,
+        IMPROPER_CROSSING_TOUCHING_ZERO_DIVISOR_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False,
+            (
+                'improper crossing touching zero-divisor inputs must be a '
+                'dictionary',
+            ),
+            False,
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _RATIONAL_IMPROPER_CROSSING_TOUCHING_SPEC, errors
+    )
+    for field in _RATIONAL_IMPROPER_CROSSING_TOUCHING_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the improper crossing touching '
+                'zero-divisor contract'
+            )
+    facts = improper_crossing_touching_zero_divisor_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in ('left', 'right', 'product'):
+        if _rational_kaucher_pair(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed endpoints')
+    for field in _RATIONAL_IMPROPER_CROSSING_TOUCHING_SPEC[
+        'orientation_fields'
+    ]:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed crossing-touching '
+                'orientation'
+            )
+    for field in _RATIONAL_IMPROPER_CROSSING_TOUCHING_SPEC['checked_facts']:
         if inputs.get(field) is not facts[field]:
             errors.append(
                 f'{field} does not match the recomputed zero-divisor fact'
@@ -10481,6 +10658,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ZERO_FREE_PRODUCT_NONZERO_CLAIM: check_zero_free_product_nonzero_proof,
     IMPROPER_TOUCHING_ZERO_DIVISOR_CLAIM: (
         check_improper_touching_zero_divisor_proof
+    ),
+    IMPROPER_CROSSING_TOUCHING_ZERO_DIVISOR_CLAIM: (
+        check_improper_crossing_touching_zero_divisor_proof
     ),
     NONNEGATIVE_PROPER_NATURAL_POWER_CLAIM: (
         check_nonnegative_proper_natural_power_proof

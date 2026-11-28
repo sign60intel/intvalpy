@@ -144,6 +144,9 @@ EXPECTED_CLAIMS = {
     'kernel.decorated_mul_boundary_policy.v1': (
         ip.DECORATED_MUL_BOUNDARY_POLICY_CLAIM
     ),
+    'kernel.improper_crossing_touching_zero_divisor.v1': (
+        ip.IMPROPER_CROSSING_TOUCHING_ZERO_DIVISOR_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -195,6 +198,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/ImproperTouchingZeroDivisors.lean',
     'kernel/NonnegativeProperNaturalPower.lean',
     'kernel/DecoratedMulBoundary.lean',
+    'kernel/ImproperCrossingTouchingDivisors.lean',
 }
 
 
@@ -588,6 +592,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.DECORATED_MUL_BOUNDARY_POLICY_CLAIM: (
                 ip.decorated_mul_boundary_policy_spec_facts()
+            ),
+            ip.IMPROPER_CROSSING_TOUCHING_ZERO_DIVISOR_CLAIM: (
+                ip.improper_crossing_touching_zero_divisor_spec_facts()
             ),
         }
         for claim, specification in specifications.items():

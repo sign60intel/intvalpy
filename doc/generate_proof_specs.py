@@ -495,6 +495,29 @@ def render() -> str:
         + _json_block(decorated_mul),
     )
 
+    crossing_touching = dict(
+        ip.improper_crossing_touching_zero_divisor_spec_facts()
+    )
+    crossing_touching['claim'] = (
+        ip.IMPROPER_CROSSING_TOUCHING_ZERO_DIVISOR_CLAIM
+    )
+    lines += _section(
+        'Improper crossing-touching zero-divisor contract',
+        '=',
+        [
+            'Source: '
+            '``ip.improper_crossing_touching_zero_divisor_spec_facts``.',
+            '',
+            '``ip.check_improper_crossing_touching_zero_divisor_proof`` '
+            'recomputes the crossing improper and proper touching-zero',
+            'orientations, both nonzero factors and the exact rational Kaucher',
+            'product. This is one witness class, not a zero-divisor '
+            'classification.',
+            '',
+        ]
+        + _json_block(crossing_touching),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

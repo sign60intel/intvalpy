@@ -219,6 +219,13 @@ A thirty-first post-Stage 6 algebraic core binds
 checker decodes finite, empty and NaI states and recomputes the empty, NaI and
 decoration-minimum rules for the rational Kaucher product. It proves multiplication
 only, not a full decorated kernel.
+A thirty-second post-Stage 6 algebraic core binds
+`kernel.improper_crossing_touching_zero_divisor.v1` to the new Lean theorem
+`improper_crossing_touching_zero_divisor` in
+`kernel/ImproperCrossingTouchingDivisors.lean`. The Python checker recomputes the
+crossing improper and proper touching-zero orientations, both nonzero factors and
+the exact Kaucher product. It proves one witness class, not a zero-divisor
+classification.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about
