@@ -151,6 +151,12 @@ with bound claim `kernel.interval_subdistributivity_right.v1`. It proves that th
 classical interval product of a sum is included in the sum of the products. The
 Python checker recomputes all endpoints; no equality, solution-set, optimality
 or compiled conformance claim is made.
+A nineteenth post-Stage 6 slice adds
+`kernel/IntervalWidthNegationSubtraction.lean`, with bound claim
+`kernel.interval_width_negation_subtraction.v1`. It proves that Kaucher negation
+preserves endpoint width and Kaucher subtraction adds endpoint widths. The Python
+checker recomputes both operations and all four widths; no solution-set,
+optimal-enclosure or compiled conformance claim is made.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about

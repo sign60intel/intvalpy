@@ -254,6 +254,26 @@ def render() -> str:
         + _json_block(width_additivity),
     )
 
+    width_neg_sub = dict(ip.interval_width_negation_subtraction_spec_facts())
+    width_neg_sub['claim'] = ip.INTERVAL_WIDTH_NEGATION_SUBTRACTION_CLAIM
+    lines += _section(
+        'Interval width negation and subtraction core contract',
+        '=',
+        [
+            'Source: ``ip.interval_width_negation_subtraction_spec_facts``.',
+            '',
+            '``ip.check_interval_width_negation_subtraction_proof`` recomputes',
+            'Kaucher negation, Kaucher subtraction, and all four endpoint widths',
+            'from the proof inputs. The machine-checked identities are exact for',
+            'proper and improper rational endpoints; they do not assert',
+            'solution-set widths, optimal enclosures, point-value or DAG',
+            'evaluation, division, powers, transcendental functions or compiled',
+            'execution.',
+            '',
+        ]
+        + _json_block(width_neg_sub),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

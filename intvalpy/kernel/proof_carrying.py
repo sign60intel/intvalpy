@@ -152,6 +152,10 @@ __all__ = [
     'interval_subdistributivity_right_spec_facts',
     'interval_subdistributivity_right_facts',
     'check_interval_subdistributivity_right_proof',
+    'INTERVAL_WIDTH_NEGATION_SUBTRACTION_CLAIM',
+    'interval_width_negation_subtraction_spec_facts',
+    'interval_width_negation_subtraction_facts',
+    'check_interval_width_negation_subtraction_proof',
     'END_TO_END_PIPELINE_CLAIM',
     'REGRESSION_BASELINE_CLAIM',
     'KERNEL_ARITHMETIC_CLAIM',
@@ -340,6 +344,9 @@ INTERVAL_LATTICE_DUALITY_CLAIM = (
 )
 INTERVAL_SUBDISTRIBUTIVITY_RIGHT_CLAIM = (
     'kernel.interval_subdistributivity_right.v1'
+)
+INTERVAL_WIDTH_NEGATION_SUBTRACTION_CLAIM = (
+    'kernel.interval_width_negation_subtraction.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -5784,6 +5791,34 @@ def interval_subdistributivity_right_spec_facts() -> Dict[str, Any]:
     return dict(_INTERVAL_SUBDISTRIBUTIVITY_RIGHT_SPEC)
 
 
+_INTERVAL_WIDTH_NEGATION_SUBTRACTION_SPEC: Dict[str, Any] = {
+    'theorem_name': 'interval_width_negation_subtraction',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'negation_endpoints_recomputed',
+        'subtraction_endpoints_recomputed',
+        'first_width_recomputed',
+        'negated_width_recomputed',
+        'second_width_recomputed',
+        'subtraction_width_recomputed',
+        'width_negation_recomputed',
+        'width_subtraction_recomputed',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'solution_set_width_inclusion',
+        'optimal_or_sharp_enclosure',
+        'point_value_enclosure',
+        'dag_evaluation_enclosure',
+    ),
+    'conclusion': 'negation_preserves_width_and_subtraction_adds_widths',
+}
+
+
+def interval_width_negation_subtraction_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the width algebra core."""
+    return dict(_INTERVAL_WIDTH_NEGATION_SUBTRACTION_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -8214,6 +8249,98 @@ def check_interval_subdistributivity_right_proof(
     )
 
 
+def interval_width_negation_subtraction_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute width identities under Kaucher negation and subtraction."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': (
+                'width negation subtraction inputs must be a dictionary',
+            )
+        }
+    first = _rational_kaucher_pair(inputs.get('first_endpoints'))
+    second = _rational_kaucher_pair(inputs.get('second_endpoints'))
+    errors: List[str] = []
+    if first is None:
+        errors.append('first interval has the wrong shape')
+    if second is None:
+        errors.append('second interval has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert first is not None and second is not None
+    negated = (-first[1], -first[0])
+    subtraction = _kaucher_sub(first, second)
+    first_width = first[1] - first[0]
+    negated_width = negated[1] - negated[0]
+    second_width = second[1] - second[0]
+    subtraction_width = subtraction[1] - subtraction[0]
+    return {
+        'errors': (),
+        'first': first,
+        'second': second,
+        'negation_endpoints': negated,
+        'subtraction_endpoints': subtraction,
+        'first_width': first_width,
+        'negated_width': negated_width,
+        'second_width': second_width,
+        'subtraction_width': subtraction_width,
+        'width_negation': negated_width == first_width,
+        'width_subtraction': subtraction_width == first_width + second_width,
+    }
+
+
+def check_interval_width_negation_subtraction_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean width algebra core in Python."""
+    envelope = check_certificate(
+        certificate,
+        INTERVAL_WIDTH_NEGATION_SUBTRACTION_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _INTERVAL_WIDTH_NEGATION_SUBTRACTION_SPEC, errors
+    )
+    for field in _INTERVAL_WIDTH_NEGATION_SUBTRACTION_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the width algebra contract')
+    facts = interval_width_negation_subtraction_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    pair_fields = (
+        ('first_endpoints', 'first'),
+        ('second_endpoints', 'second'),
+        ('negation_endpoints', 'negation_endpoints'),
+        ('subtraction_endpoints', 'subtraction_endpoints'),
+    )
+    for field, key in pair_fields:
+        if _rational_kaucher_pair(inputs.get(field)) != facts[key]:
+            errors.append(f'{field} does not match the recomputed endpoints')
+    width_fields = (
+        ('first_width', 'first_width'),
+        ('negated_width', 'negated_width'),
+        ('second_width', 'second_width'),
+        ('subtraction_width', 'subtraction_width'),
+    )
+    for field, key in width_fields:
+        if _fraction(inputs.get(field)) != facts[key]:
+            errors.append(f'{field} does not match the recomputed width')
+    relation_fields = (
+        ('width_negation_recomputed', 'width_negation'),
+        ('width_subtraction_recomputed', 'width_subtraction'),
+    )
+    for field, key in relation_fields:
+        if inputs.get(field) is not facts[key]:
+            errors.append(f'{field} does not match the recomputed relation')
+    claim_holds = all(bool(facts[key]) for _, key in relation_fields)
+    return CertificateCheck(not errors, tuple(errors), claim_holds)
+
+
 _END_TO_END_PIPELINE_SPEC = {
     'stage_claims': (
         EXPRESSION_INCLUSION_CLAIM,
@@ -8565,6 +8692,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     INTERVAL_SUBDISTRIBUTIVITY_RIGHT_CLAIM: (
         check_interval_subdistributivity_right_proof
+    ),
+    INTERVAL_WIDTH_NEGATION_SUBTRACTION_CLAIM: (
+        check_interval_width_negation_subtraction_proof
     ),
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,

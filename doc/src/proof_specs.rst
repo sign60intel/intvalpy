@@ -73,6 +73,7 @@ Registered claims:
      "kernel.interval_subdistributivity_proper.v1",
      "kernel.interval_subdistributivity_right.v1",
      "kernel.interval_width_additivity.v1",
+     "kernel.interval_width_negation_subtraction.v1",
      "kernel.kaucher_identity_law.v1",
      "kernel.kaucher_lattice_law.v1",
      "kernel.kaucher_zero_divisor.v1",
@@ -141,6 +142,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/IntervalSubdistributivity.lean": "999ec58b375145ab8df17ca6c3738a06e5a381f094537ce794b69b5679e5e083",
        "kernel/IntervalSubdistributivityRight.lean": "897be9a42e4e2b8f84c293088c8caf0102e214f1827106424521ba68fb71450b",
        "kernel/IntervalWidthAdditivity.lean": "6d36f2f4e71e11d2c829bf0a325fe5ebde77601c0f313114e2dc4af5956fce0e",
+       "kernel/IntervalWidthNegationSubtraction.lean": "c543df889e1bee5be93f1f66705baa54efdc1147e3c12ff917d071133aa726e6",
        "kernel/KRMultiplication.lean": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
        "kernel/LatticeAssociativity.lean": "d8885e823f34c1aa1d1809fafb7caf747ab04f2ff419d6cc0baa0d5b3fccb869",
        "kernel/LatticeDistributivity.lean": "a8f21ec737919b89fd37baf6f423535cdd1227701c6f1e6507e719129ca87dab",
@@ -742,6 +744,37 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.interval_width_negation_subtraction.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "solution_set_width_inclusion",
+           "optimal_or_sharp_enclosure",
+           "point_value_enclosure",
+           "dag_evaluation_enclosure"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "interval_width_negation_subtraction: for all rational endpoint pairs first and second, Kaucher negation preserves endpoint width, width(neg first) = width first, and Kaucher subtraction adds endpoint widths, width(sub first second) = width first + width second. The proof unfolds width, neg and sub and closes both goals by ring normalization; properness is not required. The Python checker recomputes both operations, all four widths and both identities. No solution-set widths, optimal enclosures, point-value or DAG evaluation, division, powers, transcendental functions or compiled conformance is claimed.",
+         "proof_file": "kernel/IntervalWidthNegationSubtraction.lean",
+         "proof_sha256": "c543df889e1bee5be93f1f66705baa54efdc1147e3c12ff917d071133aa726e6",
+         "statement_sha256": "833b41efaa5f16731ab936677c9052b36ab9f2d25e323460383bec65cb18f7f3",
+         "theorem_id": "kernel.interval_width_negation_subtraction.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.kaucher_identity_law.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -1234,11 +1267,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "ebdc838e67b182d640a4024c308dce1285ad49d7e7edb687ec29052364d4fda1",
+           "lakefile.toml": "a0625d964c7f3d32a0070a90188d7ef2d05aab182456ab9d976ff2f6ee8f3a67",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "ae5cdc1323bde431feccbd9ac3e97594aeb2d2612744ffed129cb5f7012a70ab"
+           "toolchain.json": "7c04fdf13eb99c9c387c1a488f794cdcc664bdbe888f804632d8a4f6970c8e80"
          },
-         "sha256": "61693cfbc833d4368f0e5d2669ce8cc518472e6b456ea8cdf07ddbb927f323f8"
+         "sha256": "eac73451e750a5c8b798677ff4b15590fb44016756c82a6430d8923a70a2058f"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -1939,6 +1972,56 @@ compiled execution.
      ],
      "external_hypotheses": [],
      "theorem_name": "interval_width_additivity"
+   }
+
+
+Interval width negation and subtraction core contract
+=====================================================
+
+Source: ``ip.interval_width_negation_subtraction_spec_facts``.
+
+``ip.check_interval_width_negation_subtraction_proof`` recomputes
+Kaucher negation, Kaucher subtraction, and all four endpoint widths
+from the proof inputs. The machine-checked identities are exact for
+proper and improper rational endpoints; they do not assert
+solution-set widths, optimal enclosures, point-value or DAG
+evaluation, division, powers, transcendental functions or compiled
+execution.
+
+::
+
+   {
+     "checked_facts": [
+       "negation_endpoints_recomputed",
+       "subtraction_endpoints_recomputed",
+       "first_width_recomputed",
+       "negated_width_recomputed",
+       "second_width_recomputed",
+       "subtraction_width_recomputed",
+       "width_negation_recomputed",
+       "width_subtraction_recomputed"
+     ],
+     "claim": "kernel.interval_width_negation_subtraction.v1",
+     "conclusion": "negation_preserves_width_and_subtraction_adds_widths",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "division_support",
+       "integer_power_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "solution_set_width_inclusion",
+       "optimal_or_sharp_enclosure",
+       "point_value_enclosure",
+       "dag_evaluation_enclosure"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "interval_width_negation_subtraction"
    }
 
 

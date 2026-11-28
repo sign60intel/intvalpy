@@ -979,6 +979,35 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "kernel.interval_width_negation_subtraction.v1",
+      "bound_claim": "kernel.interval_width_negation_subtraction.v1",
+      "formal_statement": "interval_width_negation_subtraction: for all rational endpoint pairs first and second, Kaucher negation preserves endpoint width, width(neg first) = width first, and Kaucher subtraction adds endpoint widths, width(sub first second) = width first + width second. The proof unfolds width, neg and sub and closes both goals by ring normalization; properness is not required. The Python checker recomputes both operations, all four widths and both identities. No solution-set widths, optimal enclosures, point-value or DAG evaluation, division, powers, transcendental functions or compiled conformance is claimed.",
+      "proof_file": "kernel/IntervalWidthNegationSubtraction.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "solution_set_width_inclusion",
+        "optimal_or_sharp_enclosure",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure"
+      ]
     }
   ]
 }

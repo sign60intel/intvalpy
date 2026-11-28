@@ -105,6 +105,9 @@ EXPECTED_CLAIMS = {
     'kernel.interval_subdistributivity_right.v1': (
         ip.INTERVAL_SUBDISTRIBUTIVITY_RIGHT_CLAIM
     ),
+    'kernel.interval_width_negation_subtraction.v1': (
+        ip.INTERVAL_WIDTH_NEGATION_SUBTRACTION_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -148,6 +151,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/LatticeDistributivity.lean',
     'kernel/LatticeDuality.lean',
     'kernel/IntervalSubdistributivityRight.lean',
+    'kernel/IntervalWidthNegationSubtraction.lean',
 }
 
 
@@ -502,6 +506,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.INTERVAL_SUBDISTRIBUTIVITY_RIGHT_CLAIM: (
                 ip.interval_subdistributivity_right_spec_facts()
+            ),
+            ip.INTERVAL_WIDTH_NEGATION_SUBTRACTION_CLAIM: (
+                ip.interval_width_negation_subtraction_spec_facts()
             ),
         }
         for claim, specification in specifications.items():
