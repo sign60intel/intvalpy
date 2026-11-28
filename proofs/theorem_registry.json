@@ -1251,6 +1251,37 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "kernel.zero_free_product_nonzero.v1",
+      "bound_claim": "kernel.zero_free_product_nonzero.v1",
+      "formal_statement": "zero_free_product_nonzero: for all rational endpoint pairs left and right, if both avoid zero, meaning that both endpoints are strictly on the same side of zero (proper or improper endpoint order), then krMul left right is not zeroInterval. The Python checker recomputes both zero-free predicates and the exact rational Kaucher product. This complements the explicit zero-divisor witnesses but is not a full zero-divisor classification. Division, powers, DAG evaluation, solution-set enclosure, optimality, IEEE-754 rounding and compiled conformance are not claimed.",
+      "proof_file": "kernel/ZeroFreeProductNonzero.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "full_zero_divisor_characterization",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ]
     }
   ]
 }

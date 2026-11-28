@@ -398,6 +398,15 @@ class GeneratedProofSpecs(unittest.TestCase):
         for non_claim in spec['excluded_claims']:
             self.assertIn('"' + non_claim + '"', self.document)
 
+    def test_zero_free_product_nonzero_contract_is_documented(self):
+        spec = ip.zero_free_product_nonzero_spec_facts()
+        self.assertIn('Zero-free product nonzero core contract', self.document)
+        self.assertIn(ip.ZERO_FREE_PRODUCT_NONZERO_CLAIM, self.document)
+        self.assertIn(spec['theorem_name'], self.document)
+        self.assertIn('"conclusion": "' + spec['conclusion'] + '"', self.document)
+        for non_claim in spec['excluded_claims']:
+            self.assertIn('"' + non_claim + '"', self.document)
+
     def test_pipeline_and_trusted_base_boundary_are_documented(self):
         pipeline = ip.end_to_end_pipeline_spec_facts()
         boundary = ip.trusted_base_boundary_facts()

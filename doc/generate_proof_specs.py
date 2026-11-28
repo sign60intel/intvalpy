@@ -419,6 +419,24 @@ def render() -> str:
         + _json_block(improper_zero_divisor),
     )
 
+    zero_free_product = dict(ip.zero_free_product_nonzero_spec_facts())
+    zero_free_product['claim'] = ip.ZERO_FREE_PRODUCT_NONZERO_CLAIM
+    lines += _section(
+        'Zero-free product nonzero core contract',
+        '=',
+        [
+            'Source: ``ip.zero_free_product_nonzero_spec_facts``.',
+            '',
+            '``ip.check_zero_free_product_nonzero_proof`` recomputes both',
+            'zero-free predicates and the exact rational Kaucher product. It',
+            'accepts proper and improper endpoint orders whose endpoints are',
+            'strictly on one side of zero, and rejects any factor touching or',
+            'crossing zero. A full zero-divisor classification is not claimed.',
+            '',
+        ]
+        + _json_block(zero_free_product),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

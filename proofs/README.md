@@ -194,6 +194,12 @@ A twenty-seventh post-Stage 6 algebraic core binds
 `improper_crossing_zero_divisor` in `kernel/ImproperZeroDivisors.lean`. The Python
 checker recomputes the exact Kaucher product and the crossing orientation. It
 proves one witness class, not a full classification of improper zero divisors.
+A twenty-eighth post-Stage 6 algebraic core binds
+`kernel.zero_free_product_nonzero.v1` to the new Lean theorem
+`zero_free_product_nonzero` in `kernel/ZeroFreeProductNonzero.lean`. The Python
+checker recomputes both zero-free predicates and the exact rational Kaucher
+product. It covers proper and improper zero-free endpoint orders without
+claiming a full zero-divisor classification.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about

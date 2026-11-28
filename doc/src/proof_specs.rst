@@ -90,6 +90,7 @@ Registered claims:
      "kernel.rounding_context_restoration.v1",
      "kernel.split_boxes_subset_parent.v1",
      "kernel.stage5_reference_rounding.v1",
+     "kernel.zero_free_product_nonzero.v1",
      "oettli.membership.v1",
      "oettli.section_9_1_orthant_cell_feasibility.v1",
      "oracle.regression_baseline_audit.v1",
@@ -179,7 +180,8 @@ conformance or machine-checked transcendental series remainders.
        "kernel/Stage5Mirror.lean": "92b9eee19652cf01a3e6ae7593e5a40553127a9bebe37e127ba1c224c51630cb",
        "kernel/Stage5Reference.lean": "3c42b24dd09910dcb1836a498004c0c6df23aa7a23944710e71ed5026c99dbe6",
        "kernel/SubdivisionHullCore.lean": "4007dc0b84f14ffc42a6f49afb97f8fcd9a55f9815758ace583e4298cf96328e",
-       "kernel/ZeroDivisorLaws.lean": "d193dadf69422649f62f811cbe3ef396e0a4ea644d5cc39d5ff86cda2feae5c0"
+       "kernel/ZeroDivisorLaws.lean": "d193dadf69422649f62f811cbe3ef396e0a4ea644d5cc39d5ff86cda2feae5c0",
+       "kernel/ZeroFreeProductNonzero.lean": "19e41c8325644e37fd3281b3737c0a45ee68f8af2a118412b4b7f77019f4148c"
      },
      "stage": "stage6",
      "status": "declared",
@@ -1259,6 +1261,39 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.zero_free_product_nonzero.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "full_zero_divisor_characterization",
+           "point_value_enclosure",
+           "dag_evaluation_enclosure",
+           "solution_set_enclosure",
+           "optimal_or_sharp_enclosure",
+           "global_range_optimality"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "zero_free_product_nonzero: for all rational endpoint pairs left and right, if both avoid zero, meaning that both endpoints are strictly on the same side of zero (proper or improper endpoint order), then krMul left right is not zeroInterval. The Python checker recomputes both zero-free predicates and the exact rational Kaucher product. This complements the explicit zero-divisor witnesses but is not a full zero-divisor classification. Division, powers, DAG evaluation, solution-set enclosure, optimality, IEEE-754 rounding and compiled conformance are not claimed.",
+         "proof_file": "kernel/ZeroFreeProductNonzero.lean",
+         "proof_sha256": "19e41c8325644e37fd3281b3737c0a45ee68f8af2a118412b4b7f77019f4148c",
+         "statement_sha256": "2fe445b8cd574b6a26cede35a19d6741dc270280aea66a2d94ebbadff0a8bb98",
+         "theorem_id": "kernel.zero_free_product_nonzero.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "solver.core.elimination_trace_contradiction.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -1537,11 +1572,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "20e5f1b6a20f1e68e941d484f681971e1d769a18288fbb1bf7358e69db95aa24",
+           "lakefile.toml": "b4674d56ec969af5784135cc5630e52a7e349047bb65c5ae170ef3408b0d1b10",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "8e71a6e4a67ec8f3b37d885796f766bbf8c5417e8001cd4b373435a48fe65369"
+           "toolchain.json": "582a08cbcbe8f7221a48a50d1860b956939d464c4fd13aff1e24ef34a77e45c9"
          },
-         "sha256": "57588a3c6093e8494a634a2550f72c3218783d63088a7018e2e68a1441e45f23"
+         "sha256": "e1ce117808006f9588768c50031bc54753c4703a947d291511a1a91903611bec"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -2679,6 +2714,53 @@ zero divisors.
        "right_proper_crossing_holds"
      ],
      "theorem_name": "improper_crossing_zero_divisor"
+   }
+
+
+Zero-free product nonzero core contract
+=======================================
+
+Source: ``ip.zero_free_product_nonzero_spec_facts``.
+
+``ip.check_zero_free_product_nonzero_proof`` recomputes both
+zero-free predicates and the exact rational Kaucher product. It
+accepts proper and improper endpoint orders whose endpoints are
+strictly on one side of zero, and rejects any factor touching or
+crossing zero. A full zero-divisor classification is not claimed.
+
+::
+
+   {
+     "checked_facts": [
+       "left_zero_free_holds",
+       "right_zero_free_holds",
+       "product_recomputed",
+       "product_nonzero_holds",
+       "zero_divisor_absent_holds"
+     ],
+     "claim": "kernel.zero_free_product_nonzero.v1",
+     "conclusion": "zero_free_rational_endpoint_pairs_have_nonzero_kaucher_product",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "division_support",
+       "integer_power_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "full_zero_divisor_characterization",
+       "point_value_enclosure",
+       "dag_evaluation_enclosure",
+       "solution_set_enclosure",
+       "optimal_or_sharp_enclosure",
+       "global_range_optimality"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "zero_free_product_nonzero"
    }
 
 

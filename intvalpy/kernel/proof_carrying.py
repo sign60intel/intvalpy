@@ -184,6 +184,10 @@ __all__ = [
     'improper_crossing_zero_divisor_spec_facts',
     'improper_crossing_zero_divisor_facts',
     'check_improper_crossing_zero_divisor_proof',
+    'ZERO_FREE_PRODUCT_NONZERO_CLAIM',
+    'zero_free_product_nonzero_spec_facts',
+    'zero_free_product_nonzero_facts',
+    'check_zero_free_product_nonzero_proof',
     'RATIONAL_MIDPOINT_BISECTION_CLAIM',
     'rational_midpoint_bisection_spec_facts',
     'rational_midpoint_bisection_facts',
@@ -403,6 +407,9 @@ RATIONAL_DIVISION_ZERO_FREE_CLAIM = (
 )
 IMPROPER_CROSSING_ZERO_DIVISOR_CLAIM = (
     'kernel.improper_crossing_zero_divisor.v1'
+)
+ZERO_FREE_PRODUCT_NONZERO_CLAIM = (
+    'kernel.zero_free_product_nonzero.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -6124,6 +6131,41 @@ def improper_crossing_zero_divisor_spec_facts() -> Dict[str, Any]:
     return dict(_RATIONAL_IMPROPER_ZERO_DIVISOR_SPEC)
 
 
+# This Stage 2 slice proves the complementary case: zero-free rational endpoint
+# pairs are never zero divisors. The shared algebraic non-claims already cover
+# compiled/IEEE/divisions/powers; a full zero-divisor classification stays out.
+_RATIONAL_ZERO_FREE_PRODUCT_NONZERO_NON_CLAIMS: Tuple[str, ...] = (
+    _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS
+    + ('full_zero_divisor_characterization',)
+)
+
+
+_RATIONAL_ZERO_FREE_PRODUCT_NONZERO_SPEC: Dict[str, Any] = {
+    'theorem_name': 'zero_free_product_nonzero',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'left_zero_free_holds',
+        'right_zero_free_holds',
+        'product_recomputed',
+        'product_nonzero_holds',
+        'zero_divisor_absent_holds',
+    ),
+    'excluded_claims': _RATIONAL_ZERO_FREE_PRODUCT_NONZERO_NON_CLAIMS + (
+        'point_value_enclosure',
+        'dag_evaluation_enclosure',
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+    ),
+    'conclusion': 'zero_free_rational_endpoint_pairs_have_nonzero_kaucher_product',
+}
+
+
+def zero_free_product_nonzero_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the complementary zero-divisor core."""
+    return dict(_RATIONAL_ZERO_FREE_PRODUCT_NONZERO_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -9407,6 +9449,87 @@ def check_improper_crossing_zero_divisor_proof(
     )
 
 
+def zero_free_product_nonzero_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the complementary zero-free product core in Python."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': ('zero-free product inputs must be a dictionary',)
+        }
+    left = _rational_kaucher_pair(inputs.get('left'))
+    right = _rational_kaucher_pair(inputs.get('right'))
+    product = _rational_kaucher_pair(inputs.get('product'))
+    errors: List[str] = []
+    if left is None:
+        errors.append('left interval has the wrong shape')
+    if right is None:
+        errors.append('right interval has the wrong shape')
+    if product is None:
+        errors.append('product interval has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert left is not None and right is not None and product is not None
+
+    left_zero_free = _rational_zero_free(left)
+    right_zero_free = _rational_zero_free(right)
+    recomputed = _kaucher_mul(left, right)
+    product_nonzero = _kaucher_nonzero(recomputed)
+    return {
+        'errors': (),
+        'left': left,
+        'right': right,
+        'product': product,
+        'recomputed_product': recomputed,
+        'left_zero_free_holds': left_zero_free,
+        'right_zero_free_holds': right_zero_free,
+        'product_recomputed': product == recomputed,
+        'product_nonzero_holds': product_nonzero,
+        'zero_divisor_absent_holds': bool(
+            left_zero_free and right_zero_free and product_nonzero
+        ),
+    }
+
+
+def check_zero_free_product_nonzero_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean complementary zero-divisor theorem in Python."""
+    envelope = check_certificate(
+        certificate, ZERO_FREE_PRODUCT_NONZERO_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('zero-free product inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _RATIONAL_ZERO_FREE_PRODUCT_NONZERO_SPEC, errors
+    )
+    for field in _RATIONAL_ZERO_FREE_PRODUCT_NONZERO_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the zero-free product contract'
+            )
+    facts = zero_free_product_nonzero_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in ('left', 'right', 'product'):
+        if _rational_kaucher_pair(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed endpoints')
+    for field in _RATIONAL_ZERO_FREE_PRODUCT_NONZERO_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed zero-free product fact'
+            )
+    return CertificateCheck(
+        not errors, tuple(errors), bool(facts['zero_divisor_absent_holds'])
+    )
+
+
 _END_TO_END_PIPELINE_SPEC = {
     'stage_claims': (
         EXPRESSION_INCLUSION_CLAIM,
@@ -9780,6 +9903,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     IMPROPER_CROSSING_ZERO_DIVISOR_CLAIM: (
         check_improper_crossing_zero_divisor_proof
     ),
+    ZERO_FREE_PRODUCT_NONZERO_CLAIM: check_zero_free_product_nonzero_proof,
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,
     KERNEL_ARITHMETIC_CLAIM: check_kernel_arithmetic_proof,
