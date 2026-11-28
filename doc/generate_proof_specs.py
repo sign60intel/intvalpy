@@ -783,6 +783,34 @@ def render() -> str:
         + _json_block(binary64_subtraction),
     )
 
+    binary64_multiplication = dict(
+        ip.binary64_positive_normal_multiplication_spec_facts()
+    )
+    binary64_multiplication['claim'] = (
+        ip.BINARY64_POSITIVE_NORMAL_MULTIPLICATION_CLAIM
+    )
+    lines += _section(
+        'Binary64 positive-normal multiplication enclosure contract',
+        '=',
+        [
+            'Source: ``ip.binary64_positive_normal_multiplication_spec_facts``.',
+            '',
+            '``ip.check_binary64_positive_normal_multiplication_proof``',
+            'recomputes the exact decodes of two same-binade positive normal',
+            'patterns, their rational product, the checked output-binade',
+            'witness F + 1075 = 2 * E + k, the exact shifted significand',
+            'product P / 2^k and its rational range, the scaled significand',
+            'and floor/ceil bit containers in binade F, then verifies',
+            'down <= product <= up. The quotient need not be an integer.',
+            'This is not full binary64 multiplication, exact product',
+            'representability, addition, subtraction, division, arithmetic,',
+            'IEEE rounding-mode, general renormalization, overflow/underflow,',
+            'subnormal, NaN/Infinity, fenv or compiled conformance.',
+            '',
+        ]
+        + _json_block(binary64_multiplication),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

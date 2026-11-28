@@ -1882,6 +1882,48 @@
         "compiler_flags_conformance",
         "observed_float_inputs"
       ]
+    },
+    {
+      "theorem_id": "kernel.binary64_positive_normal_multiplication.v1",
+      "bound_claim": "kernel.binary64_positive_normal_multiplication.v1",
+      "formal_statement": "binary64_positive_normal_multiplication_outward: for two positive normal binary64 bit patterns with sign=false, common exponent field 1 <= E <= 2044, mantissas below 2^52, and natural witnesses F, k with 1 <= F <= 2045 and F + 1075 = 2 * E + k, if the integer significand product P = (2^52+mL)*(2^52+mR) satisfies the exact rational range 2^52 <= P / 2^k <= 2^53-1, then the exact rational product is enclosed by the canonical positive-normal floor and ceil bit containers in binade F. The scaled significand of the product in F equals P / 2^k - 2^52 and lies in [0, 2^52-1]; the quotient need not be an integer, so this is an enclosure and not exact product representability. This is a model-level exact-product enclosure only; it does not claim full binary64 multiplication, arithmetic, addition, subtraction, division, general renormalization, IEEE rounding-mode conformance, overflow/underflow, subnormal, NaN/Infinity, fenv or compiled conformance.",
+      "proof_file": "kernel/Binary64PositiveNormalMultiplication.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "full_binary64_conformance",
+        "binary64_arithmetic",
+        "full_binary64_addition",
+        "full_binary64_subtraction",
+        "full_binary64_multiplication",
+        "binary64_division",
+        "cross_binade_renormalization",
+        "binary64_exact_product",
+        "full_binary64_outward_rounding",
+        "rounding_mode_conformance",
+        "fraction_to_binary64_conversion",
+        "overflow_underflow_subnormal",
+        "NaN_infinity_enclosure",
+        "fenv_state",
+        "observed_endpoints_produced_by_the_declared_binary",
+        "compiler_flags_conformance",
+        "observed_float_inputs"
+      ]
     }
   ]
 }
