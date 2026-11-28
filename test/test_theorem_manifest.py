@@ -108,6 +108,9 @@ EXPECTED_CLAIMS = {
     'kernel.interval_width_negation_subtraction.v1': (
         ip.INTERVAL_WIDTH_NEGATION_SUBTRACTION_CLAIM
     ),
+    'kernel.rational_midpoint_bisection_identity.v1': (
+        ip.RATIONAL_MIDPOINT_BISECTION_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -152,6 +155,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/LatticeDuality.lean',
     'kernel/IntervalSubdistributivityRight.lean',
     'kernel/IntervalWidthNegationSubtraction.lean',
+    'kernel/RationalMidpointBisection.lean',
 }
 
 
@@ -509,6 +513,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.INTERVAL_WIDTH_NEGATION_SUBTRACTION_CLAIM: (
                 ip.interval_width_negation_subtraction_spec_facts()
+            ),
+            ip.RATIONAL_MIDPOINT_BISECTION_CLAIM: (
+                ip.rational_midpoint_bisection_spec_facts()
             ),
         }
         for claim, specification in specifications.items():

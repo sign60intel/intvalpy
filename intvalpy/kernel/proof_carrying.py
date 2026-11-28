@@ -156,6 +156,10 @@ __all__ = [
     'interval_width_negation_subtraction_spec_facts',
     'interval_width_negation_subtraction_facts',
     'check_interval_width_negation_subtraction_proof',
+    'RATIONAL_MIDPOINT_BISECTION_CLAIM',
+    'rational_midpoint_bisection_spec_facts',
+    'rational_midpoint_bisection_facts',
+    'check_rational_midpoint_bisection_proof',
     'END_TO_END_PIPELINE_CLAIM',
     'REGRESSION_BASELINE_CLAIM',
     'KERNEL_ARITHMETIC_CLAIM',
@@ -347,6 +351,9 @@ INTERVAL_SUBDISTRIBUTIVITY_RIGHT_CLAIM = (
 )
 INTERVAL_WIDTH_NEGATION_SUBTRACTION_CLAIM = (
     'kernel.interval_width_negation_subtraction.v1'
+)
+RATIONAL_MIDPOINT_BISECTION_CLAIM = (
+    'kernel.rational_midpoint_bisection_identity.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -5819,6 +5826,39 @@ def interval_width_negation_subtraction_spec_facts() -> Dict[str, Any]:
     return dict(_INTERVAL_WIDTH_NEGATION_SUBTRACTION_SPEC)
 
 
+_RATIONAL_MIDPOINT_BISECTION_SPEC: Dict[str, Any] = {
+    'theorem_name': 'rational_midpoint_bisection_identity',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'order_holds',
+        'midpoint_recomputed',
+        'lower_le_midpoint',
+        'midpoint_le_upper',
+        'left_distance_recomputed',
+        'right_distance_recomputed',
+        'total_width_recomputed',
+        'left_halves_width',
+        'right_halves_width',
+        'distances_sum_to_width',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'binary64_midpoint',
+        'floating_point_midpoint',
+        'interval_midpoint',
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'point_value_enclosure',
+        'dag_evaluation_enclosure',
+    ),
+    'conclusion': 'scalar_rational_midpoint_bisects_ordered_endpoints',
+}
+
+
+def rational_midpoint_bisection_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the scalar midpoint core."""
+    return dict(_RATIONAL_MIDPOINT_BISECTION_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -8341,6 +8381,99 @@ def check_interval_width_negation_subtraction_proof(
     return CertificateCheck(not errors, tuple(errors), claim_holds)
 
 
+def rational_midpoint_bisection_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute scalar rational midpoint bisection identities."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': ('rational midpoint inputs must be a dictionary',)
+        }
+    lower = _fraction(inputs.get('lower'))
+    upper = _fraction(inputs.get('upper'))
+    errors: List[str] = []
+    if lower is None:
+        errors.append('lower endpoint is not a rational number')
+    if upper is None:
+        errors.append('upper endpoint is not a rational number')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert lower is not None and upper is not None
+    if lower > upper:
+        errors.append('endpoints must be ordered')
+        return {'errors': tuple(errors)}
+    midpoint = (lower + upper) / 2
+    left_distance = midpoint - lower
+    right_distance = upper - midpoint
+    total_width = upper - lower
+    return {
+        'errors': (),
+        'lower': lower,
+        'upper': upper,
+        'midpoint': midpoint,
+        'left_distance': left_distance,
+        'right_distance': right_distance,
+        'total_width': total_width,
+        'order_holds': lower <= upper,
+        'midpoint_matches': _fraction(inputs.get('midpoint')) == midpoint,
+        'lower_le_midpoint': lower <= midpoint,
+        'midpoint_le_upper': midpoint <= upper,
+        'left_distance_matches': (
+            _fraction(inputs.get('left_distance')) == left_distance
+        ),
+        'right_distance_matches': (
+            _fraction(inputs.get('right_distance')) == right_distance
+        ),
+        'total_width_matches': (
+            _fraction(inputs.get('total_width')) == total_width
+        ),
+        'left_halves_width': left_distance == total_width / 2,
+        'right_halves_width': right_distance == total_width / 2,
+        'distances_sum_to_width': (
+            left_distance + right_distance == total_width
+        ),
+    }
+
+
+def check_rational_midpoint_bisection_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean scalar midpoint core in Python."""
+    envelope = check_certificate(
+        certificate, RATIONAL_MIDPOINT_BISECTION_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _RATIONAL_MIDPOINT_BISECTION_SPEC, errors
+    )
+    for field in _RATIONAL_MIDPOINT_BISECTION_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the midpoint contract')
+    facts = rational_midpoint_bisection_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    flag_fields = (
+        ('order_holds', 'order_holds'),
+        ('midpoint_recomputed', 'midpoint_matches'),
+        ('lower_le_midpoint', 'lower_le_midpoint'),
+        ('midpoint_le_upper', 'midpoint_le_upper'),
+        ('left_distance_recomputed', 'left_distance_matches'),
+        ('right_distance_recomputed', 'right_distance_matches'),
+        ('total_width_recomputed', 'total_width_matches'),
+        ('left_halves_width', 'left_halves_width'),
+        ('right_halves_width', 'right_halves_width'),
+        ('distances_sum_to_width', 'distances_sum_to_width'),
+    )
+    for field, key in flag_fields:
+        if inputs.get(field) is not facts[key]:
+            errors.append(f'{field} does not match the recomputed midpoint fact')
+    claim_holds = all(bool(facts[key]) for _, key in flag_fields)
+    return CertificateCheck(not errors, tuple(errors), claim_holds)
+
+
 _END_TO_END_PIPELINE_SPEC = {
     'stage_claims': (
         EXPRESSION_INCLUSION_CLAIM,
@@ -8695,6 +8828,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     INTERVAL_WIDTH_NEGATION_SUBTRACTION_CLAIM: (
         check_interval_width_negation_subtraction_proof
+    ),
+    RATIONAL_MIDPOINT_BISECTION_CLAIM: (
+        check_rational_midpoint_bisection_proof
     ),
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,

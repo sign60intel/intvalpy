@@ -274,6 +274,26 @@ def render() -> str:
         + _json_block(width_neg_sub),
     )
 
+    midpoint_bisection = dict(ip.rational_midpoint_bisection_spec_facts())
+    midpoint_bisection['claim'] = ip.RATIONAL_MIDPOINT_BISECTION_CLAIM
+    lines += _section(
+        'Scalar rational midpoint bisection core contract',
+        '=',
+        [
+            'Source: ``ip.rational_midpoint_bisection_spec_facts``.',
+            '',
+            '``ip.check_rational_midpoint_bisection_proof`` recomputes',
+            '`(lower + upper) / 2`, both endpoint distances and their sum from',
+            'rational proof inputs. The machine-checked identities hold for',
+            'ordered rational endpoints; they are scalar-ℚ identities only and',
+            'do not assert binary64 or floating-point `.mid`, interval solution',
+            'sets, optimal enclosures, division, powers, transcendental',
+            'functions or compiled execution.',
+            '',
+        ]
+        + _json_block(midpoint_bisection),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

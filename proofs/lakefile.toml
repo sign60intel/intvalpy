@@ -45,6 +45,7 @@ roots = [
   "kernel.LatticeDuality",
   "kernel.IntervalSubdistributivityRight",
   "kernel.IntervalWidthNegationSubtraction",
+  "kernel.RationalMidpointBisection",
 ]
 
 [[require]]

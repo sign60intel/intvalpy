@@ -157,6 +157,11 @@ A nineteenth post-Stage 6 slice adds
 preserves endpoint width and Kaucher subtraction adds endpoint widths. The Python
 checker recomputes both operations and all four widths; no solution-set,
 optimal-enclosure or compiled conformance claim is made.
+A twentieth post-Stage 6 slice adds `kernel/RationalMidpointBisection.lean`, with
+bound claim `kernel.rational_midpoint_bisection_identity.v1`. It proves the exact
+scalar-ℚ midpoint bisection identities for ordered rational endpoints. The Python
+checker recomputes the midpoint and both distances; no binary64 `.mid`, solution
+set, optimality or compiled conformance claim is made.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about

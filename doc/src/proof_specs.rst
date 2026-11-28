@@ -80,6 +80,7 @@ Registered claims:
      "kernel.operation_endpoint.v1",
      "kernel.outward_rounding_arithmetic.v1",
      "kernel.outward_rounding_elementary.v1",
+     "kernel.rational_midpoint_bisection_identity.v1",
      "kernel.rounding_context_restoration.v1",
      "kernel.stage5_reference_rounding.v1",
      "oettli.membership.v1",
@@ -156,6 +157,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/PolynomialDagPointEvaluation.lean": "fbb0135149b9ff25a270a3e7dbc52f30ae5bd89810e654fc580746b89c9780e9",
        "kernel/PolynomialDagWidthMonotonicity.lean": "7674e55e05c39002455959b8b1aa48adabd0bcb5ffc294c6d9f6b87aeb41dd9b",
        "kernel/RationalExpressionCore.lean": "978c08d2b6ae09be393953cd7a0e54ce6ce782914b03803422a1e89d45944e96",
+       "kernel/RationalMidpointBisection.lean": "91daf34b562708ab70c0934d50fc707ed25d1d5af4b0282612556504197b00ea",
        "kernel/RemainingIdentityLaws.lean": "2a47fc2f2f2bfdf879c0dcb25132cb142d31f355323594d7da409c839d7467d6",
        "kernel/RoundingContext.lean": "45ea1943b22caea2debf92cc7fdffaac0a3a95800c949bc8e5c97f3631376b5e",
        "kernel/SolverContractCore.lean": "22ec84bf2ac5e4bca81192d7c65852be352c1c189673cb2b9572f7097e81d526",
@@ -899,6 +901,40 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.rational_midpoint_bisection_identity.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "binary64_midpoint",
+           "floating_point_midpoint",
+           "interval_midpoint",
+           "solution_set_enclosure",
+           "optimal_or_sharp_enclosure",
+           "point_value_enclosure",
+           "dag_evaluation_enclosure"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "rational_midpoint_bisection_identity: for rational lower and upper with lower ≤ upper, the scalar rational midpoint (lower + upper) / 2 lies between them, each endpoint distance equals (upper - lower) / 2, and the two distances sum to upper - lower. The proof uses linarith for the inequalities and ring for the equalities. The Python checker recomputes the midpoint, both distances, their sum and every contract flag. No binary64 or floating-point .mid, interval solution set, optimal enclosure, division, powers, transcendental function or compiled conformance is claimed.",
+         "proof_file": "kernel/RationalMidpointBisection.lean",
+         "proof_sha256": "91daf34b562708ab70c0934d50fc707ed25d1d5af4b0282612556504197b00ea",
+         "statement_sha256": "c2ab4e22a05306595f61cbbea1b935e333bc4f27ac06754cd678a51ba18bcb46",
+         "theorem_id": "kernel.rational_midpoint_bisection_identity.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.kaucher_identity_law.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -1267,11 +1303,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "a0625d964c7f3d32a0070a90188d7ef2d05aab182456ab9d976ff2f6ee8f3a67",
+           "lakefile.toml": "53b4d4c8f2d2db9a1411a4c08e86eb0d2674037d6992cff96fcbc91431ed7cd0",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "7c04fdf13eb99c9c387c1a488f794cdcc664bdbe888f804632d8a4f6970c8e80"
+           "toolchain.json": "844fb91265089833009e69f288ae947eb6dfd69685fb3fa0b8f723a781c51e68"
          },
-         "sha256": "eac73451e750a5c8b798677ff4b15590fb44016756c82a6430d8923a70a2058f"
+         "sha256": "5e70d2ee60a113ef2ec1ddc788e41a14316732d1d97738e041a1328253d9f7ef"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -2022,6 +2058,61 @@ execution.
      ],
      "external_hypotheses": [],
      "theorem_name": "interval_width_negation_subtraction"
+   }
+
+
+Scalar rational midpoint bisection core contract
+================================================
+
+Source: ``ip.rational_midpoint_bisection_spec_facts``.
+
+``ip.check_rational_midpoint_bisection_proof`` recomputes
+`(lower + upper) / 2`, both endpoint distances and their sum from
+rational proof inputs. The machine-checked identities hold for
+ordered rational endpoints; they are scalar-ℚ identities only and
+do not assert binary64 or floating-point `.mid`, interval solution
+sets, optimal enclosures, division, powers, transcendental
+functions or compiled execution.
+
+::
+
+   {
+     "checked_facts": [
+       "order_holds",
+       "midpoint_recomputed",
+       "lower_le_midpoint",
+       "midpoint_le_upper",
+       "left_distance_recomputed",
+       "right_distance_recomputed",
+       "total_width_recomputed",
+       "left_halves_width",
+       "right_halves_width",
+       "distances_sum_to_width"
+     ],
+     "claim": "kernel.rational_midpoint_bisection_identity.v1",
+     "conclusion": "scalar_rational_midpoint_bisects_ordered_endpoints",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "division_support",
+       "integer_power_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "binary64_midpoint",
+       "floating_point_midpoint",
+       "interval_midpoint",
+       "solution_set_enclosure",
+       "optimal_or_sharp_enclosure",
+       "point_value_enclosure",
+       "dag_evaluation_enclosure"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "rational_midpoint_bisection_identity"
    }
 
 
