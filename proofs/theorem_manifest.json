@@ -57,6 +57,7 @@
     "kernel/Stage5Mirror.lean": "92b9eee19652cf01a3e6ae7593e5a40553127a9bebe37e127ba1c224c51630cb",
     "kernel/Stage5Reference.lean": "3c42b24dd09910dcb1836a498004c0c6df23aa7a23944710e71ed5026c99dbe6",
     "kernel/SubdivisionHullCore.lean": "4007dc0b84f14ffc42a6f49afb97f8fcd9a55f9815758ace583e4298cf96328e",
+    "kernel/TrueZeroIntervalDivision.lean": "f4abcbde87d0223317a7c01f8f5febef7ce6d360cdd8674aec7cf079f3b93774",
     "kernel/ZeroDivisorLaws.lean": "d193dadf69422649f62f811cbe3ef396e0a4ea644d5cc39d5ff86cda2feae5c0",
     "kernel/ZeroFreeImproperDivision.lean": "0128e9be72488a01c517cbc91f08b0ab623aaae7b2323251d15b06a7fa9e696d",
     "kernel/ZeroFreeProductNonzero.lean": "19e41c8325644e37fd3281b3737c0a45ee68f8af2a118412b4b7f77019f4148c"
@@ -1500,6 +1501,44 @@
       ]
     },
     {
+      "bound_claim": "kernel.true_zero_interval_division.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "division_support",
+        "full_division_support",
+        "division_by_zero_enclosure",
+        "decorated_zero_division",
+        "IEEE_754_division_conformance",
+        "IEEE_1788_division_conformance",
+        "NaN_infinity_enclosure",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "true_zero_interval_division_laws: in the finite rational endpoint model under the total convention 1/0 = 0, krDiv of any interval by the exact point [0,0] is [0,0], and krDiv of [0,0] by any interval is [0,0]. This is an algebraic total-operation identity, not a decorated, guarded, IEEE-754 or IEEE-1788 division result, not full division support, and not a definition of classical 0/0. The checker recomputes both orientations from the rational endpoint formula. It does not claim binary64, compiled conformance, NaN or infinity enclosures.",
+      "proof_file": "kernel/TrueZeroIntervalDivision.lean",
+      "proof_sha256": "f4abcbde87d0223317a7c01f8f5febef7ce6d360cdd8674aec7cf079f3b93774",
+      "statement_sha256": "b27bc24a618d2dd8929004687d26f6f1287e7590fe76ddb399f7fd697da999e6",
+      "theorem_id": "kernel.true_zero_interval_division.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.zero_free_improper_division.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -1847,11 +1886,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "9500c4cae1e92d4ace51e6d9bbf9b1b5f59b1c6ebdcbef9a166b7b99fabfa212",
+        "lakefile.toml": "6de7a61cfd5e3f90a6845e73d08eb92d0f893228c3be52f25fde02dae4d01d9a",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "864b8b1ece1e54bff494cd9fb6cfc74f56cc4334f8754077976ee051720d7e03"
+        "toolchain.json": "456e6f00c4e15541635329bd45abe4ef4093bff47e65e1aa8b0d2436719e3dd2"
       },
-      "sha256": "1fcb7c52f70b5ae0b686d08c4e711162c1d48cf144ca50fa8072adb4dc41b404"
+      "sha256": "dbeffc3486ea1f5dfb21dae89a133b182ae079af0a5f11e19c7645b69acc88c6"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

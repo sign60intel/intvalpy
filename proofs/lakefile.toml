@@ -57,6 +57,7 @@ roots = [
   "kernel.BoundaryStateModel",
   "kernel.ProperZeroDivisorBoundary",
   "kernel.ProperZeroInverseBoundary",
+  "kernel.TrueZeroIntervalDivision",
   "kernel.PositiveProperNegativePower",
   "kernel.NegativeProperNaturalPower",
   "kernel.ZeroFreeImproperDivision",

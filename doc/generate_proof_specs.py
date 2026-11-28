@@ -659,6 +659,24 @@ def render() -> str:
         + _json_block(zero_inverse_boundary),
     )
 
+    true_zero_division = dict(ip.true_zero_interval_division_spec_facts())
+    true_zero_division['claim'] = ip.TRUE_ZERO_INTERVAL_DIVISION_CLAIM
+    lines += _section(
+        'True zero-interval division contract',
+        '=',
+        [
+            'Source: ``ip.true_zero_interval_division_spec_facts``.',
+            '',
+            '``ip.check_true_zero_interval_division_proof`` recomputes both',
+            'total rational Kaucher orientations with the exact `[0,0]`',
+            'interval. Under the rational convention `1/0 = 0`, both results',
+            'are `[0,0]`. This is an algebraic total-operation fact, not a',
+            'decorated, guarded, IEEE or compiled division result.',
+            '',
+        ]
+        + _json_block(true_zero_division),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

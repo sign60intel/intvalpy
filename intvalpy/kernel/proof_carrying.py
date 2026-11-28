@@ -228,6 +228,10 @@ __all__ = [
     'proper_zero_inverse_boundary_spec_facts',
     'proper_zero_inverse_boundary_facts',
     'check_proper_zero_inverse_boundary_proof',
+    'TRUE_ZERO_INTERVAL_DIVISION_CLAIM',
+    'true_zero_interval_division_spec_facts',
+    'true_zero_interval_division_facts',
+    'check_true_zero_interval_division_proof',
     'DECORATED_MUL_BOUNDARY_POLICY_CLAIM',
     'decorated_mul_boundary_policy_spec_facts',
     'decorated_mul_boundary_policy_facts',
@@ -484,6 +488,9 @@ PROPER_ZERO_DIVISOR_BOUNDARY_CLAIM = (
 )
 PROPER_ZERO_INVERSE_BOUNDARY_CLAIM = (
     'kernel.proper_zero_inverse_boundary.v1'
+)
+TRUE_ZERO_INTERVAL_DIVISION_CLAIM = (
+    'kernel.true_zero_interval_division.v1'
 )
 DECORATED_MUL_BOUNDARY_POLICY_CLAIM = (
     'kernel.decorated_mul_boundary_policy.v1'
@@ -3054,6 +3061,15 @@ def _kaucher_mul(
         left_lower_positive * right_upper_negative,
         left_upper_negative * right_lower_positive,
     )
+    return lower, upper
+
+
+def _rational_reciprocal_total(
+    value: Tuple[Fraction, Fraction],
+) -> Tuple[Fraction, Fraction]:
+    """Reciprocal endpoints under the total rational convention `1/0 = 0`."""
+    lower = Fraction(0) if value[1] == 0 else Fraction(1) / value[1]
+    upper = Fraction(0) if value[0] == 0 else Fraction(1) / value[0]
     return lower, upper
 
 
@@ -6736,6 +6752,53 @@ _PROPER_ZERO_INVERSE_SPEC: Dict[str, Any] = {
 def proper_zero_inverse_boundary_spec_facts() -> Dict[str, Any]:
     """Return the public specification of the proper zero-inverse core."""
     return dict(_PROPER_ZERO_INVERSE_SPEC)
+
+
+# WP-2 step 2, algebraic slice: total krDiv by the exact [0,0] interval. The
+# shared ``division_support`` exclusion is retained because this single total
+# operation law is not general division support. Decorated, guarded, IEEE and
+# compiled behavior remain outside the claim.
+_TRUE_ZERO_INTERVAL_DIVISION_NON_CLAIMS: Tuple[str, ...] = (
+    _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS
+    + (
+        'full_division_support',
+        'division_by_zero_enclosure',
+        'decorated_zero_division',
+        'IEEE_754_division_conformance',
+        'IEEE_1788_division_conformance',
+        'NaN_infinity_enclosure',
+        'point_value_enclosure',
+        'dag_evaluation_enclosure',
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+    )
+)
+
+
+_TRUE_ZERO_INTERVAL_DIVISION_SPEC: Dict[str, Any] = {
+    'theorem_name': 'true_zero_interval_division_laws',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'operand_decoded',
+        'result_decoded',
+        'operand_rational_holds',
+        'result_is_zero_interval',
+        'division_by_zero_law_holds',
+        'zero_divided_law_holds',
+        'result_matches_recomputed',
+        'true_zero_interval_division_holds',
+    ),
+    'excluded_claims': _TRUE_ZERO_INTERVAL_DIVISION_NON_CLAIMS,
+    'conclusion': (
+        'total_krDiv_by_exact_zero_interval_is_zero_in_both_orientations'
+    ),
+}
+
+
+def true_zero_interval_division_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the algebraic zero-division core."""
+    return dict(_TRUE_ZERO_INTERVAL_DIVISION_SPEC)
 
 
 # This Stage 2 slice adds explicit empty/NaI states and the five-decoration
@@ -11449,6 +11512,97 @@ def check_proper_zero_inverse_boundary_proof(
     )
 
 
+def true_zero_interval_division_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the WP-2 algebraic zero-interval division core in Python."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': ('true zero-interval division inputs must be a dictionary',)
+        }
+    operand = _rational_kaucher_pair(inputs.get('operand'))
+    result = _rational_kaucher_pair(inputs.get('result'))
+    errors: List[str] = []
+    if operand is None:
+        errors.append('operand endpoint pair has the wrong shape')
+    if result is None:
+        errors.append('result endpoint pair has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert operand is not None and result is not None
+    zero_interval = (Fraction(0), Fraction(0))
+    reciprocal = _rational_reciprocal_total(operand)
+    divided_by_zero = _kaucher_mul(operand, zero_interval)
+    zero_divided = _kaucher_mul(zero_interval, reciprocal)
+    result_is_zero = result == zero_interval
+    division_by_zero_law = divided_by_zero == zero_interval
+    zero_divided_law = zero_divided == zero_interval
+    result_matches = result == divided_by_zero == zero_divided
+    return {
+        'errors': (),
+        'operand': operand,
+        'result': result,
+        'recomputed_result': zero_interval,
+        'operand_decoded': True,
+        'result_decoded': True,
+        'operand_rational_holds': True,
+        'result_is_zero_interval': result_is_zero,
+        'division_by_zero_law_holds': division_by_zero_law,
+        'zero_divided_law_holds': zero_divided_law,
+        'result_matches_recomputed': result_matches,
+        'true_zero_interval_division_holds': bool(
+            division_by_zero_law and zero_divided_law and result_matches
+        ),
+    }
+
+
+def check_true_zero_interval_division_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean algebraic zero-interval division law in Python."""
+    envelope = check_certificate(
+        certificate,
+        TRUE_ZERO_INTERVAL_DIVISION_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False,
+            ('true zero-interval division inputs must be a dictionary',),
+            False,
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _TRUE_ZERO_INTERVAL_DIVISION_SPEC, errors
+    )
+    for field in _TRUE_ZERO_INTERVAL_DIVISION_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the true zero-division contract'
+            )
+    facts = true_zero_interval_division_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in ('operand', 'result'):
+        if _rational_kaucher_pair(inputs.get(field)) != facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed rational endpoints'
+            )
+    for field in _TRUE_ZERO_INTERVAL_DIVISION_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed zero-division fact'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['true_zero_interval_division_holds']),
+    )
+
+
 def decorated_mul_boundary_policy_facts(inputs: Any) -> Dict[str, Any]:
     """Recompute the Stage 2 empty/NaI/decoration product policy in Python."""
     if not isinstance(inputs, dict):
@@ -12091,6 +12245,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     PROPER_ZERO_INVERSE_BOUNDARY_CLAIM: (
         check_proper_zero_inverse_boundary_proof
+    ),
+    TRUE_ZERO_INTERVAL_DIVISION_CLAIM: (
+        check_true_zero_interval_division_proof
     ),
     DECORATED_MUL_BOUNDARY_POLICY_CLAIM: (
         check_decorated_mul_boundary_policy_proof

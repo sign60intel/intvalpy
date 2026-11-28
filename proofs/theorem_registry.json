@@ -1657,6 +1657,42 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "kernel.true_zero_interval_division.v1",
+      "bound_claim": "kernel.true_zero_interval_division.v1",
+      "formal_statement": "true_zero_interval_division_laws: in the finite rational endpoint model under the total convention 1/0 = 0, krDiv of any interval by the exact point [0,0] is [0,0], and krDiv of [0,0] by any interval is [0,0]. This is an algebraic total-operation identity, not a decorated, guarded, IEEE-754 or IEEE-1788 division result, not full division support, and not a definition of classical 0/0. The checker recomputes both orientations from the rational endpoint formula. It does not claim binary64, compiled conformance, NaN or infinity enclosures.",
+      "proof_file": "kernel/TrueZeroIntervalDivision.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "division_support",
+        "full_division_support",
+        "division_by_zero_enclosure",
+        "decorated_zero_division",
+        "IEEE_754_division_conformance",
+        "IEEE_1788_division_conformance",
+        "NaN_infinity_enclosure",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ]
     }
   ]
 }

@@ -264,6 +264,10 @@ from .proof_carrying import PROPER_ZERO_INVERSE_BOUNDARY_CLAIM
 from .proof_carrying import proper_zero_inverse_boundary_spec_facts
 from .proof_carrying import proper_zero_inverse_boundary_facts
 from .proof_carrying import check_proper_zero_inverse_boundary_proof
+from .proof_carrying import TRUE_ZERO_INTERVAL_DIVISION_CLAIM
+from .proof_carrying import true_zero_interval_division_spec_facts
+from .proof_carrying import true_zero_interval_division_facts
+from .proof_carrying import check_true_zero_interval_division_proof
 from .proof_carrying import DECORATED_MUL_BOUNDARY_POLICY_CLAIM
 from .proof_carrying import decorated_mul_boundary_policy_spec_facts
 from .proof_carrying import decorated_mul_boundary_policy_facts

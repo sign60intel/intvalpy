@@ -168,6 +168,9 @@ EXPECTED_CLAIMS = {
     'kernel.proper_zero_inverse_boundary.v1': (
         ip.PROPER_ZERO_INVERSE_BOUNDARY_CLAIM
     ),
+    'kernel.true_zero_interval_division.v1': (
+        ip.TRUE_ZERO_INTERVAL_DIVISION_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -227,6 +230,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/NegativeProperNegativePower.lean',
     'kernel/ProperZeroDivisorBoundary.lean',
     'kernel/ProperZeroInverseBoundary.lean',
+    'kernel/TrueZeroIntervalDivision.lean',
 }
 
 
@@ -644,6 +648,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.PROPER_ZERO_INVERSE_BOUNDARY_CLAIM: (
                 ip.proper_zero_inverse_boundary_spec_facts()
+            ),
+            ip.TRUE_ZERO_INTERVAL_DIVISION_CLAIM: (
+                ip.true_zero_interval_division_spec_facts()
             ),
         }
         for claim, specification in specifications.items():
