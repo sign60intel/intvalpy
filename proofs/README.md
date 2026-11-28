@@ -2,6 +2,9 @@
 
 This directory hosts the Level 3 formalization for `intvalpy`.
 
+A compact inventory of the registered core claims and their common rational
+boundary is in `STAGE6_RATIONAL_BOUNDARY.md`.
+
 Current stage: **Stage 6 solver-core slice, declared**. The machine-checked
 finite rational slice covers Stage 2 exact operations, the Stage 3 bounded
 directed rounding model and explicit rounding context, plus square-root bounds
