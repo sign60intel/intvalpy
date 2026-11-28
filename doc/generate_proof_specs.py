@@ -477,6 +477,24 @@ def render() -> str:
         + _json_block(natural_power),
     )
 
+    decorated_mul = dict(ip.decorated_mul_boundary_policy_spec_facts())
+    decorated_mul['claim'] = ip.DECORATED_MUL_BOUNDARY_POLICY_CLAIM
+    lines += _section(
+        'Decorated multiplication boundary contract',
+        '=',
+        [
+            'Source: ``ip.decorated_mul_boundary_policy_spec_facts``.',
+            '',
+            '``ip.check_decorated_mul_boundary_policy_proof`` decodes finite,',
+            'empty and NaI states and recomputes the ILL, empty-absorption,',
+            'NaI-absorption and decoration-minimum rules for the rational Kaucher',
+            'product. It proves multiplication only; other decorated operations,',
+            'exception flags and floating-point execution are not claimed.',
+            '',
+        ]
+        + _json_block(decorated_mul),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

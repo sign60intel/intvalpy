@@ -196,6 +196,10 @@ __all__ = [
     'nonnegative_proper_natural_power_spec_facts',
     'nonnegative_proper_natural_power_facts',
     'check_nonnegative_proper_natural_power_proof',
+    'DECORATED_MUL_BOUNDARY_POLICY_CLAIM',
+    'decorated_mul_boundary_policy_spec_facts',
+    'decorated_mul_boundary_policy_facts',
+    'check_decorated_mul_boundary_policy_proof',
     'RATIONAL_MIDPOINT_BISECTION_CLAIM',
     'rational_midpoint_bisection_spec_facts',
     'rational_midpoint_bisection_facts',
@@ -424,6 +428,9 @@ IMPROPER_TOUCHING_ZERO_DIVISOR_CLAIM = (
 )
 NONNEGATIVE_PROPER_NATURAL_POWER_CLAIM = (
     'kernel.nonnegative_proper_natural_power.v1'
+)
+DECORATED_MUL_BOUNDARY_POLICY_CLAIM = (
+    'kernel.decorated_mul_boundary_policy.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -6277,6 +6284,50 @@ def nonnegative_proper_natural_power_spec_facts() -> Dict[str, Any]:
     return dict(_NONNEGATIVE_PROPER_NATURAL_POWER_SPEC)
 
 
+# This Stage 2 slice adds explicit empty/NaI states and the five-decoration
+# minimum rule for the rational Kaucher product only. Other decorated
+# operations and exception-flag execution remain outside the core.
+_DECORATED_MUL_BOUNDARY_NON_CLAIMS: Tuple[str, ...] = (
+    _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS
+    + (
+        'full_decorated_kernel_support',
+        'decorated_non_multiplication_operations',
+        'exception_flag_execution',
+    )
+)
+
+
+_DECORATED_MUL_BOUNDARY_SPEC: Dict[str, Any] = {
+    'theorem_name': 'decorated_mul_boundary_policy',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'left_state_decoded',
+        'right_state_decoded',
+        'empty_absorbing_holds',
+        'nai_absorbing_holds',
+        'ill_decoration_holds',
+        'decoration_min_rule_holds',
+        'product_result_matches',
+        'decorated_mul_boundary_policy_holds',
+    ),
+    'excluded_claims': _DECORATED_MUL_BOUNDARY_NON_CLAIMS + (
+        'point_value_enclosure',
+        'dag_evaluation_enclosure',
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+    ),
+    'conclusion': (
+        'empty_nai_and_decoration_boundary_policy_for_rational_kaucher_product'
+    ),
+}
+
+
+def decorated_mul_boundary_policy_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the decorated-product core."""
+    return dict(_DECORATED_MUL_BOUNDARY_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -9883,6 +9934,177 @@ def check_nonnegative_proper_natural_power_proof(
     )
 
 
+_DECORATION_RANKS = {'ILL': 0, 'TRV': 1, 'DEF': 2, 'DAC': 3, 'COM': 4}
+
+
+def _parse_decorated_interval(value: Any) -> Optional[Tuple[Any, ...]]:
+    """Parse a finite/empty/NaI decorated interval proof input."""
+    if not isinstance(value, dict):
+        return None
+    kind = value.get('kind')
+    decoration = value.get('decoration')
+    if not isinstance(decoration, str) or decoration not in _DECORATION_RANKS:
+        return None
+    if kind == 'finite':
+        endpoints = _rational_kaucher_pair(value.get('endpoints'))
+        if endpoints is None:
+            return None
+        return ('finite', endpoints, decoration)
+    if kind == 'empty':
+        if decoration != 'TRV':
+            return None
+        return ('empty',)
+    if kind == 'nai':
+        if decoration != 'ILL':
+            return None
+        return ('nai',)
+    return None
+
+
+def _decorated_has_ill(state: Tuple[Any, ...]) -> bool:
+    return state[0] == 'nai' or (state[0] == 'finite' and state[2] == 'ILL')
+
+
+def _decoration_min(left: str, right: str) -> str:
+    return left if _DECORATION_RANKS[left] <= _DECORATION_RANKS[right] else right
+
+
+def _decorated_mul(
+    left: Tuple[Any, ...], right: Tuple[Any, ...]
+) -> Tuple[Any, ...]:
+    """Apply the rational decorated-product boundary policy."""
+    if _decorated_has_ill(left) or _decorated_has_ill(right):
+        return ('nai',)
+    if left[0] == 'empty' or right[0] == 'empty':
+        return ('empty',)
+    return (
+        'finite',
+        _kaucher_mul(left[1], right[1]),
+        _decoration_min(left[2], right[2]),
+    )
+
+
+def decorated_mul_boundary_policy_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the Stage 2 empty/NaI/decoration product policy in Python."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': ('decorated product inputs must be a dictionary',)
+        }
+    left = _parse_decorated_interval(inputs.get('left'))
+    right = _parse_decorated_interval(inputs.get('right'))
+    result = _parse_decorated_interval(inputs.get('result'))
+    errors: List[str] = []
+    if left is None:
+        errors.append('left decorated interval has the wrong shape')
+    if right is None:
+        errors.append('right decorated interval has the wrong shape')
+    if result is None:
+        errors.append('result decorated interval has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert left is not None and right is not None and result is not None
+
+    left_ill = _decorated_has_ill(left)
+    right_ill = _decorated_has_ill(right)
+    recomputed = _decorated_mul(left, right)
+    finite_pair = (
+        left[0] == 'finite'
+        and right[0] == 'finite'
+        and not left_ill
+        and not right_ill
+    )
+    empty_case = (
+        not left_ill
+        and not right_ill
+        and (left[0] == 'empty' or right[0] == 'empty')
+    )
+    nai_case = left[0] == 'nai' or right[0] == 'nai'
+    ill_case = left_ill or right_ill
+    expected_finite = None
+    if finite_pair:
+        expected_finite = (
+            'finite',
+            _kaucher_mul(left[1], right[1]),
+            _decoration_min(left[2], right[2]),
+        )
+    empty_absorbing = not empty_case or result == ('empty',)
+    nai_absorbing = not nai_case or result == ('nai',)
+    ill_decoration = not ill_case or result == ('nai',)
+    decoration_min_rule = not finite_pair or result == expected_finite
+    product_matches = result == recomputed
+    return {
+        'errors': (),
+        'left_state': left,
+        'right_state': right,
+        'result_state': result,
+        'recomputed_result': recomputed,
+        'expected_finite_result': expected_finite,
+        'left_state_decoded': True,
+        'right_state_decoded': True,
+        'empty_absorbing_holds': empty_absorbing,
+        'nai_absorbing_holds': nai_absorbing,
+        'ill_decoration_holds': ill_decoration,
+        'decoration_min_rule_holds': decoration_min_rule,
+        'product_result_matches': product_matches,
+        'decorated_mul_boundary_policy_holds': bool(
+            empty_absorbing
+            and nai_absorbing
+            and ill_decoration
+            and decoration_min_rule
+            and product_matches
+        ),
+    }
+
+
+def check_decorated_mul_boundary_policy_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean decorated-product boundary policy in Python."""
+    envelope = check_certificate(
+        certificate,
+        DECORATED_MUL_BOUNDARY_POLICY_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('decorated product inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _DECORATED_MUL_BOUNDARY_SPEC, errors
+    )
+    for field in _DECORATED_MUL_BOUNDARY_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the decorated boundary contract'
+            )
+    facts = decorated_mul_boundary_policy_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in ('left', 'right', 'result'):
+        declared_state = _parse_decorated_interval(inputs.get(field))
+        expected_state = facts[field + '_state']
+        if declared_state != expected_state:
+            errors.append(
+                f'{field} does not match the recomputed decorated state'
+            )
+    for field in _DECORATED_MUL_BOUNDARY_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed decorated boundary fact'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['decorated_mul_boundary_policy_holds']),
+    )
+
+
 _END_TO_END_PIPELINE_SPEC = {
     'stage_claims': (
         EXPRESSION_INCLUSION_CLAIM,
@@ -10262,6 +10484,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     NONNEGATIVE_PROPER_NATURAL_POWER_CLAIM: (
         check_nonnegative_proper_natural_power_proof
+    ),
+    DECORATED_MUL_BOUNDARY_POLICY_CLAIM: (
+        check_decorated_mul_boundary_policy_proof
     ),
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,

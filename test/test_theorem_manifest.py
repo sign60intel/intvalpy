@@ -141,6 +141,9 @@ EXPECTED_CLAIMS = {
     'kernel.nonnegative_proper_natural_power.v1': (
         ip.NONNEGATIVE_PROPER_NATURAL_POWER_CLAIM
     ),
+    'kernel.decorated_mul_boundary_policy.v1': (
+        ip.DECORATED_MUL_BOUNDARY_POLICY_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -191,6 +194,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/ZeroFreeProductNonzero.lean',
     'kernel/ImproperTouchingZeroDivisors.lean',
     'kernel/NonnegativeProperNaturalPower.lean',
+    'kernel/DecoratedMulBoundary.lean',
 }
 
 
@@ -581,6 +585,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.NONNEGATIVE_PROPER_NATURAL_POWER_CLAIM: (
                 ip.nonnegative_proper_natural_power_spec_facts()
+            ),
+            ip.DECORATED_MUL_BOUNDARY_POLICY_CLAIM: (
+                ip.decorated_mul_boundary_policy_spec_facts()
             ),
         }
         for claim, specification in specifications.items():

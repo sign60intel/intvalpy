@@ -1348,6 +1348,39 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "kernel.decorated_mul_boundary_policy.v1",
+      "bound_claim": "kernel.decorated_mul_boundary_policy.v1",
+      "formal_statement": "decorated_mul_boundary_policy: in the finite rational DecoratedInterval model, empty and NaI are distinct explicit states. An ILL decoration or NaI operand makes the Kaucher product NaI; otherwise an empty operand makes the product empty; otherwise the product is the exact rational krMul with the minimum of the two input decorations under ILL < TRV < DEF < DAC < COM. The Python checker decodes states and recomputes every boundary flag. This covers multiplication only, not other decorated operations, exception-flag execution, floating-point rounding or compiled conformance.",
+      "proof_file": "kernel/DecoratedMulBoundary.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "full_decorated_kernel_support",
+        "decorated_non_multiplication_operations",
+        "exception_flag_execution",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ]
     }
   ]
 }

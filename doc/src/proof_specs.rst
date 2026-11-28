@@ -64,6 +64,7 @@ Registered claims:
      "kernel.box_lattice_laws.v1",
      "kernel.bridge_case_rational_enclosure.v1",
      "kernel.cython_conformance_bridge.v1",
+     "kernel.decorated_mul_boundary_policy.v1",
      "kernel.family_hull_contains_member.v1",
      "kernel.family_hull_join_of_two.v1",
      "kernel.family_hull_monotonicity.v1",
@@ -141,6 +142,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/Basic.lean": "04f6b0a4a96bbd605e380d9dc5f83962bcac9916459bae4e852cda53f60b07ea",
        "kernel/BoxLatticeLaws.lean": "cacb4ba5176644acd6a03affda200addaee67ffee225e057ffc10026a43169f1",
        "kernel/BridgeCaseCore.lean": "bd6f4f61b176a6d830acd1982dcf36d978aa97c4c8f6c37d1537c33f8a2551d9",
+       "kernel/DecoratedMulBoundary.lean": "9f04edd1f3b8ee1e863d48e1dd80241c4b5956b71903bf45bef52956899d9858",
        "kernel/DualityLaws.lean": "ebbb6e84d811c66e9521bc4762b49d43ed4d70d86d71d3fc6cf62cbd6ae98c87",
        "kernel/ElementaryTransfer.lean": "9959df3bc45c71fd3e6096960b0fad223859c4071188ab1037e1932d374b8935",
        "kernel/EliminationTraceCore.lean": "c44f320b22c12e5dfa8a70fd510e8e34266a456eb53685a99d1688c61a329bf2",
@@ -424,6 +426,41 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "bd6f4f61b176a6d830acd1982dcf36d978aa97c4c8f6c37d1537c33f8a2551d9",
          "statement_sha256": "06104903898313eb52dee39c10c08fd8035700c4089abcdd7726fbb5af9207d9",
          "theorem_id": "kernel.bridge_case_rational_enclosure.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.decorated_mul_boundary_policy.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "full_decorated_kernel_support",
+           "decorated_non_multiplication_operations",
+           "exception_flag_execution",
+           "point_value_enclosure",
+           "dag_evaluation_enclosure",
+           "solution_set_enclosure",
+           "optimal_or_sharp_enclosure",
+           "global_range_optimality"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "decorated_mul_boundary_policy: in the finite rational DecoratedInterval model, empty and NaI are distinct explicit states. An ILL decoration or NaI operand makes the Kaucher product NaI; otherwise an empty operand makes the product empty; otherwise the product is the exact rational krMul with the minimum of the two input decorations under ILL < TRV < DEF < DAC < COM. The Python checker decodes states and recomputes every boundary flag. This covers multiplication only, not other decorated operations, exception-flag execution, floating-point rounding or compiled conformance.",
+         "proof_file": "kernel/DecoratedMulBoundary.lean",
+         "proof_sha256": "9f04edd1f3b8ee1e863d48e1dd80241c4b5956b71903bf45bef52956899d9858",
+         "statement_sha256": "b0097a1f9769ad8d137df07a6485f3fd0327657217f791b616c2b9a24be0abc8",
+         "theorem_id": "kernel.decorated_mul_boundary_policy.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -1646,11 +1683,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "2ddf8619e38a2f901b6598b8a9d05455fe47b71888645f63860b9407b5edba10",
+           "lakefile.toml": "420ede26208296edcaa115de841a77891a4adfe042408816e40c22b1ad3e88e9",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "8db782825690d167904b6fb4d24161e42fc66dddc63b1f5560ee48aec431dbec"
+           "toolchain.json": "8aeb8d72a37da48b29ae852e698094abe87bd4ffc37cda7d9c3fdcc9177e6e9a"
          },
-         "sha256": "e4d7cc89f4c097185337b27733098f49d6fe641ee8ee39ce6cce3576cf5040fe"
+         "sha256": "196ffae35e40dd6f27dc9a7f38c6935922a20dc034583b8867c7e626a456879c"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -2943,6 +2980,58 @@ improper bases and full integer power support are not claimed.
      "external_hypotheses": [],
      "max_exponent": 32,
      "theorem_name": "krNatPow_nonnegative_proper"
+   }
+
+
+Decorated multiplication boundary contract
+==========================================
+
+Source: ``ip.decorated_mul_boundary_policy_spec_facts``.
+
+``ip.check_decorated_mul_boundary_policy_proof`` decodes finite,
+empty and NaI states and recomputes the ILL, empty-absorption,
+NaI-absorption and decoration-minimum rules for the rational Kaucher
+product. It proves multiplication only; other decorated operations,
+exception flags and floating-point execution are not claimed.
+
+::
+
+   {
+     "checked_facts": [
+       "left_state_decoded",
+       "right_state_decoded",
+       "empty_absorbing_holds",
+       "nai_absorbing_holds",
+       "ill_decoration_holds",
+       "decoration_min_rule_holds",
+       "product_result_matches",
+       "decorated_mul_boundary_policy_holds"
+     ],
+     "claim": "kernel.decorated_mul_boundary_policy.v1",
+     "conclusion": "empty_nai_and_decoration_boundary_policy_for_rational_kaucher_product",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "division_support",
+       "integer_power_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "full_decorated_kernel_support",
+       "decorated_non_multiplication_operations",
+       "exception_flag_execution",
+       "point_value_enclosure",
+       "dag_evaluation_enclosure",
+       "solution_set_enclosure",
+       "optimal_or_sharp_enclosure",
+       "global_range_optimality"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "decorated_mul_boundary_policy"
    }
 
 

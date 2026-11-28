@@ -232,6 +232,10 @@ from .proof_carrying import NONNEGATIVE_PROPER_NATURAL_POWER_CLAIM
 from .proof_carrying import nonnegative_proper_natural_power_spec_facts
 from .proof_carrying import nonnegative_proper_natural_power_facts
 from .proof_carrying import check_nonnegative_proper_natural_power_proof
+from .proof_carrying import DECORATED_MUL_BOUNDARY_POLICY_CLAIM
+from .proof_carrying import decorated_mul_boundary_policy_spec_facts
+from .proof_carrying import decorated_mul_boundary_policy_facts
+from .proof_carrying import check_decorated_mul_boundary_policy_proof
 from .proof_carrying import END_TO_END_PIPELINE_CLAIM
 from .proof_carrying import REGRESSION_BASELINE_CLAIM
 from .proof_carrying import end_to_end_pipeline_spec_facts

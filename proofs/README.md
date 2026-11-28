@@ -213,6 +213,12 @@ A thirtieth post-Stage 6 algebraic core binds
 bounded exponent, nonnegative proper base, exact rational Kaucher power and both
 endpoint powers. It proves natural powers of nonnegative proper bases only, not
 full integer power support.
+A thirty-first post-Stage 6 algebraic core binds
+`kernel.decorated_mul_boundary_policy.v1` to the new Lean theorem
+`decorated_mul_boundary_policy` in `kernel/DecoratedMulBoundary.lean`. The Python
+checker decodes finite, empty and NaI states and recomputes the empty, NaI and
+decoration-minimum rules for the rational Kaucher product. It proves multiplication
+only, not a full decorated kernel.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about
