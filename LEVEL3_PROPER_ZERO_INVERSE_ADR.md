@@ -2,7 +2,8 @@
 
 Дата: 2026-11-28
 
-Статус: proposed; независимое ревью до написания proof-кода.
+Статус: accepted after independent review; ревью завершено до написания
+proof-кода, acceptance зафиксировано отдельным коммитом.
 
 Основание: `GAP_LEVEL3_PLAN.md` WP-2 шаг 1 (`/` **и** `inv`);
 `LEVEL3_BOUNDARY_MODEL_ADR.md §§2.3–2.5`; `LEVEL3_PROPER_ZERO_DIVISOR_ADR.md`;
