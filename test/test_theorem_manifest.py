@@ -117,6 +117,9 @@ EXPECTED_CLAIMS = {
     'kernel.add_proper.v1': (
         ip.ADD_PROPER_CLAIM
     ),
+    'kernel.family_hull_contains_member.v1': (
+        ip.FAMILY_HULL_CONTAINS_MEMBER_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -528,6 +531,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.ADD_PROPER_CLAIM: (
                 ip.add_proper_spec_facts()
+            ),
+            ip.FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
+                ip.family_hull_contains_member_spec_facts()
             ),
         }
         for claim, specification in specifications.items():

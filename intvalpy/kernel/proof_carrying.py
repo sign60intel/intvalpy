@@ -164,6 +164,10 @@ __all__ = [
     'add_proper_spec_facts',
     'add_proper_facts',
     'check_add_proper_proof',
+    'FAMILY_HULL_CONTAINS_MEMBER_CLAIM',
+    'family_hull_contains_member_spec_facts',
+    'family_hull_contains_member_facts',
+    'check_family_hull_contains_member_proof',
     'RATIONAL_MIDPOINT_BISECTION_CLAIM',
     'rational_midpoint_bisection_spec_facts',
     'rational_midpoint_bisection_facts',
@@ -368,6 +372,9 @@ INTERVAL_WIDTH_MONO_CLAIM = (
 )
 ADD_PROPER_CLAIM = (
     'kernel.add_proper.v1'
+)
+FAMILY_HULL_CONTAINS_MEMBER_CLAIM = (
+    'kernel.family_hull_contains_member.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -5922,6 +5929,33 @@ def add_proper_spec_facts() -> Dict[str, Any]:
     return dict(_ADD_PROPER_SPEC)
 
 
+_FAMILY_HULL_CONTAINS_MEMBER_SPEC: Dict[str, Any] = {
+    'theorem_name': 'family_hull_contains_member',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'family_nonempty',
+        'boxes_same_dimension',
+        'member_index_valid',
+        'member_recomputed',
+        'family_hull_recomputed',
+        'member_subset_hull_recomputed',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'point_value_enclosure',
+        'dag_evaluation_enclosure',
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+    ),
+    'conclusion': 'componentwise_hull_contains_every_nonempty_family_member',
+}
+
+
+def family_hull_contains_member_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the promoted family-hull helper."""
+    return dict(_FAMILY_HULL_CONTAINS_MEMBER_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -8674,6 +8708,107 @@ def check_add_proper_proof(
     return CertificateCheck(not errors, tuple(errors), bool(facts['sum_interval_proper']))
 
 
+def family_hull_contains_member_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the promoted family-hull membership helper."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('family hull membership inputs must be a dictionary',)}
+    boxes = _rational_box_family(inputs.get('boxes'))
+    errors: List[str] = []
+    if boxes is None:
+        errors.append('boxes must be a family of rational boxes')
+        return {'errors': tuple(errors)}
+    family_nonempty = bool(boxes)
+    if not family_nonempty:
+        errors.append('boxes must be a nonempty family')
+        return {'errors': tuple(errors)}
+    first_dimension = len(boxes[0])
+    boxes_same_dimension = all(len(box) == first_dimension for box in boxes)
+    if not boxes_same_dimension:
+        errors.append('all boxes must have the same dimension')
+        return {'errors': tuple(errors)}
+    member_index = inputs.get('member_index')
+    member_index_valid = (
+        isinstance(member_index, int)
+        and not isinstance(member_index, bool)
+        and 0 <= member_index < len(boxes)
+    )
+    if not member_index_valid:
+        errors.append('member_index is not a valid family index')
+        return {'errors': tuple(errors)}
+    assert isinstance(member_index, int)
+    member = boxes[member_index]
+    family_hull = [
+        (
+            min(box[coordinate][0] for box in boxes),
+            max(box[coordinate][1] for box in boxes),
+        )
+        for coordinate in range(first_dimension)
+    ]
+    member_subset_hull = _rational_box_included(member, family_hull)
+    return {
+        'errors': (),
+        'boxes': boxes,
+        'member_index': member_index,
+        'member': member,
+        'family_hull': family_hull,
+        'family_nonempty': family_nonempty,
+        'boxes_same_dimension': boxes_same_dimension,
+        'member_index_valid': member_index_valid,
+        'member_recomputed': (
+            _rational_bounds_allowing_empty(inputs.get('member')) == member
+        ),
+        'family_hull_recomputed': (
+            _rational_bounds_allowing_empty(inputs.get('family_hull'))
+            == family_hull
+        ),
+        'member_subset_hull_recomputed': member_subset_hull,
+    }
+
+
+def check_family_hull_contains_member_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the promoted Lean family-hull membership helper in Python."""
+    envelope = check_certificate(
+        certificate, FAMILY_HULL_CONTAINS_MEMBER_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('family hull membership inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _FAMILY_HULL_CONTAINS_MEMBER_SPEC, errors
+    )
+    for field in _FAMILY_HULL_CONTAINS_MEMBER_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the family hull member contract')
+    facts = family_hull_contains_member_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    if _rational_box_family(inputs.get('boxes')) != facts['boxes']:
+        errors.append('boxes do not match the recomputed family')
+    for field in ('member', 'family_hull'):
+        if (
+            _rational_bounds_allowing_empty(inputs.get(field))
+            != facts[field]
+        ):
+            errors.append(f'{field} does not match the recomputed box data')
+    if inputs.get('member_index') != facts['member_index']:
+        errors.append('member_index does not match the recomputed family index')
+    for field in _FAMILY_HULL_CONTAINS_MEMBER_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed helper fact')
+    return CertificateCheck(
+        not errors, tuple(errors), bool(facts['member_subset_hull_recomputed'])
+    )
+
+
 _END_TO_END_PIPELINE_SPEC = {
     'stage_claims': (
         EXPRESSION_INCLUSION_CLAIM,
@@ -9034,6 +9169,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     INTERVAL_WIDTH_MONO_CLAIM: check_interval_width_mono_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
+    FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
+        check_family_hull_contains_member_proof
+    ),
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,
     KERNEL_ARITHMETIC_CLAIM: check_kernel_arithmetic_proof,

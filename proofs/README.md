@@ -170,6 +170,11 @@ A twenty-second post-Stage 6 promotion binds `kernel.add_proper.v1` to the
 existing `add_proper` helper in `kernel/IntervalWidthAdditivity.lean`. No new Lean
 theorem is introduced. The Python checker recomputes the endpointwise sum and
 checks properness.
+A twenty-third post-Stage 6 promotion binds `kernel.family_hull_contains_member.v1`
+to the existing `family_hull_contains_member` helper in
+`kernel/MultiBoxHullEnclosure.lean`. No new Lean theorem is introduced. The Python
+checker recomputes the componentwise hull of a nonempty finite family and checks
+that the selected member is included.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about

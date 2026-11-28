@@ -64,6 +64,7 @@ Registered claims:
      "kernel.box_lattice_laws.v1",
      "kernel.bridge_case_rational_enclosure.v1",
      "kernel.cython_conformance_bridge.v1",
+     "kernel.family_hull_contains_member.v1",
      "kernel.family_hull_join_of_two.v1",
      "kernel.family_hull_monotonicity.v1",
      "kernel.inclusion_isotone.v1",
@@ -477,6 +478,38 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "9959df3bc45c71fd3e6096960b0fad223859c4071188ab1037e1932d374b8935",
          "statement_sha256": "f7d83c09ada9fa62df7ddd7b45dac9682a5d7b82f78b301059f1db2385afc32e",
          "theorem_id": "kernel.elementary_bound_transfer.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.family_hull_contains_member.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "point_value_enclosure",
+           "dag_evaluation_enclosure",
+           "solution_set_enclosure",
+           "optimal_or_sharp_enclosure",
+           "global_range_optimality"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "family_hull_contains_member: for a nonempty finite family of rational boxes and any member index, the componentwise hull contains that member endpointwise. This promotes the helper lemma already machine-checked in kernel/MultiBoxHullEnclosure.lean; no new Lean theorem is introduced. The Python checker recomputes the family hull and endpointwise inclusion and rejects empty families and invalid indices. No DAG evaluation, point-value enclosure, solution-set enclosure, optimality, binary64 or compiled conformance is claimed.",
+         "proof_file": "kernel/MultiBoxHullEnclosure.lean",
+         "proof_sha256": "1f7af5625af11a433f2f7a776d2e36a8c524bfa2b3263672f24d7bd731543e18",
+         "statement_sha256": "f9d251a28901146df857ebc19fda16ec17ae1a467523229055cb7b883a2c2bd1",
+         "theorem_id": "kernel.family_hull_contains_member.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -1370,9 +1403,9 @@ conformance or machine-checked transcendental series remainders.
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
            "lakefile.toml": "53b4d4c8f2d2db9a1411a4c08e86eb0d2674037d6992cff96fcbc91431ed7cd0",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "90a8a8acbd4078c8c5b57bf2238522fa64d1fc7a18e8ab94cbaf01505274c3f5"
+           "toolchain.json": "be337d5b90fc38eb31cc75372984f599f2058cf74a47d490fa261c5d017c1a2d"
          },
-         "sha256": "3123351749a542cdbb6ac45ea73650bc2b2c42a7e94f46312380e8104880810d"
+         "sha256": "014d07f2567b7ef391dd7973e9d2221bf13644f8a5df3db0a4115f44e2be813f"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -2266,6 +2299,53 @@ improper intervals, solution sets, optimality or compiled execution.
      ],
      "external_hypotheses": [],
      "theorem_name": "add_proper"
+   }
+
+
+Family hull member containment helper contract
+==============================================
+
+Source: ``ip.family_hull_contains_member_spec_facts``.
+
+``ip.check_family_hull_contains_member_proof`` recomputes the
+componentwise hull of a nonempty finite rational box family and
+checks endpointwise inclusion of the selected member. This promotes
+an already machine-checked helper; it makes no claim about DAG
+evaluation, solution sets or optimality.
+
+::
+
+   {
+     "checked_facts": [
+       "family_nonempty",
+       "boxes_same_dimension",
+       "member_index_valid",
+       "member_recomputed",
+       "family_hull_recomputed",
+       "member_subset_hull_recomputed"
+     ],
+     "claim": "kernel.family_hull_contains_member.v1",
+     "conclusion": "componentwise_hull_contains_every_nonempty_family_member",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "division_support",
+       "integer_power_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "point_value_enclosure",
+       "dag_evaluation_enclosure",
+       "solution_set_enclosure",
+       "optimal_or_sharp_enclosure",
+       "global_range_optimality"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "family_hull_contains_member"
    }
 
 

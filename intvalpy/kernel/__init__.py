@@ -200,6 +200,10 @@ from .proof_carrying import ADD_PROPER_CLAIM
 from .proof_carrying import add_proper_spec_facts
 from .proof_carrying import add_proper_facts
 from .proof_carrying import check_add_proper_proof
+from .proof_carrying import FAMILY_HULL_CONTAINS_MEMBER_CLAIM
+from .proof_carrying import family_hull_contains_member_spec_facts
+from .proof_carrying import family_hull_contains_member_facts
+from .proof_carrying import check_family_hull_contains_member_proof
 from .proof_carrying import END_TO_END_PIPELINE_CLAIM
 from .proof_carrying import REGRESSION_BASELINE_CLAIM
 from .proof_carrying import end_to_end_pipeline_spec_facts

@@ -1099,6 +1099,36 @@
         "point_value_enclosure",
         "dag_evaluation_enclosure"
       ]
+    },
+    {
+      "theorem_id": "kernel.family_hull_contains_member.v1",
+      "bound_claim": "kernel.family_hull_contains_member.v1",
+      "formal_statement": "family_hull_contains_member: for a nonempty finite family of rational boxes and any member index, the componentwise hull contains that member endpointwise. This promotes the helper lemma already machine-checked in kernel/MultiBoxHullEnclosure.lean; no new Lean theorem is introduced. The Python checker recomputes the family hull and endpointwise inclusion and rejects empty families and invalid indices. No DAG evaluation, point-value enclosure, solution-set enclosure, optimality, binary64 or compiled conformance is claimed.",
+      "proof_file": "kernel/MultiBoxHullEnclosure.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ]
     }
   ]
 }

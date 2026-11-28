@@ -329,6 +329,24 @@ def render() -> str:
         + _json_block(add_proper),
     )
 
+    hull_member = dict(ip.family_hull_contains_member_spec_facts())
+    hull_member['claim'] = ip.FAMILY_HULL_CONTAINS_MEMBER_CLAIM
+    lines += _section(
+        'Family hull member containment helper contract',
+        '=',
+        [
+            'Source: ``ip.family_hull_contains_member_spec_facts``.',
+            '',
+            '``ip.check_family_hull_contains_member_proof`` recomputes the',
+            'componentwise hull of a nonempty finite rational box family and',
+            'checks endpointwise inclusion of the selected member. This promotes',
+            'an already machine-checked helper; it makes no claim about DAG',
+            'evaluation, solution sets or optimality.',
+            '',
+        ]
+        + _json_block(hull_member),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(
