@@ -388,6 +388,18 @@ class TheoremManifestTests(unittest.TestCase):
                 for excluded in non_claims + ('verified_compiled_kernel',):
                     self.assertIn(excluded, theorem['excluded_claims'])
 
+    def test_bridge_case_batch_theorem_is_registered(self):
+        theorem = next(
+            item
+            for item in self.registry['theorems']
+            if item['theorem_id'] == 'kernel.bridge_case_rational_enclosure.v1'
+        )
+        self.assertIn(
+            'bridge_case_rational_enclosure_batch_core',
+            theorem['formal_statement'],
+        )
+        self.assertIn('finite list', theorem['formal_statement'])
+
     def test_bound_claims_are_registered_in_python_trusted_base(self):
         registered = set(ip.trusted_base_checkers())
         for theorem in self.registry['theorems']:

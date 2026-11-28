@@ -109,7 +109,7 @@ conformance or machine-checked transcendental series remainders.
      "proof_files": {
        "kernel/ArithmeticLaws.lean": "6b13ba77e37d173fb68bf622aa363b86bf5a5a527d3ba15870faf3f2f4150c91",
        "kernel/Basic.lean": "04f6b0a4a96bbd605e380d9dc5f83962bcac9916459bae4e852cda53f60b07ea",
-       "kernel/BridgeCaseCore.lean": "7fbb0992784a57743fd225fcfd2aa8979efbfd853a1655b36316ba0d98baccc5",
+       "kernel/BridgeCaseCore.lean": "bd6f4f61b176a6d830acd1982dcf36d978aa97c4c8f6c37d1537c33f8a2551d9",
        "kernel/DualityLaws.lean": "ebbb6e84d811c66e9521bc4762b49d43ed4d70d86d71d3fc6cf62cbd6ae98c87",
        "kernel/ElementaryTransfer.lean": "9959df3bc45c71fd3e6096960b0fad223859c4071188ab1037e1932d374b8935",
        "kernel/EliminationTraceCore.lean": "c44f320b22c12e5dfa8a70fd510e8e34266a456eb53685a99d1688c61a329bf2",
@@ -152,10 +152,10 @@ conformance or machine-checked transcendental series remainders.
            "full_binary64_coverage"
          ],
          "external_hypotheses": [],
-         "formal_statement": "bridge_case_rational_enclosure_core: for finite rational endpoint pairs, equality between declared and recomputed exact endpoints preserves the rational enclosure relation, valid binary tags restrict arithmetic kind to IR or KR, valid elementary-function tags restrict the function to the known five names, and a recorded boolean flag agreeing with the declared enclosure is equivalent to the recomputed rational enclosure. No claim is made about IEEE-754 arithmetic, Cython or compiled execution, binary64 conformance, libm, fenv, compiler flags, extracted C or the provenance of recorded observations.",
+         "formal_statement": "bridge_case_rational_enclosure_core and bridge_case_rational_enclosure_batch_core: for finite rational endpoint pairs, equality between declared and recomputed exact endpoints preserves the rational enclosure relation, valid binary tags restrict arithmetic kind to IR or KR, valid elementary-function tags restrict the function to the known five names, a recorded boolean flag agreeing with the declared enclosure is equivalent to the recomputed rational enclosure, and the same equivalence composes over a finite list of internally consistent case records. No claim is made about IEEE-754 arithmetic, Cython or compiled execution, binary64 conformance, libm, fenv, compiler flags, extracted C or the provenance of recorded observations.",
          "proof_file": "kernel/BridgeCaseCore.lean",
-         "proof_sha256": "7fbb0992784a57743fd225fcfd2aa8979efbfd853a1655b36316ba0d98baccc5",
-         "statement_sha256": "ffcbc3888d583f935d1afc1ae43a13dad65c6dadd177f1086cdc84a3b57b01b5",
+         "proof_sha256": "bd6f4f61b176a6d830acd1982dcf36d978aa97c4c8f6c37d1537c33f8a2551d9",
+         "statement_sha256": "06104903898313eb52dee39c10c08fd8035700c4089abcdd7726fbb5af9207d9",
          "theorem_id": "kernel.bridge_case_rational_enclosure.v1",
          "trusted_axioms": [
            "Classical.choice",
@@ -1114,15 +1114,17 @@ Recorded bridge-case core contract
 Source: ``ip.bridge_case_core_spec_facts``.
 
 ``ip.bridge_case_core_inputs_from_kernel_bridge`` derives this
-payload from recorded kernel bridge cases by recomputation; it does
-not read the source certificate conformance flags or invoke compiled
-arithmetic. The contract checks rational endpoint enclosure only and
-does not assert IEEE-754, Cython, binary64, libm, fenv, compiler or
-extracted-C conformance.
+payload from one recorded kernel bridge case by recomputation, and
+``ip.bridge_case_core_inputs_from_kernel_bridge_batch`` derives the
+corresponding finite batch payload. Neither reads source certificate
+conformance flags or invokes compiled arithmetic. The contract checks
+rational endpoint enclosure only and does not assert IEEE-754, Cython,
+binary64, libm, fenv, compiler or extracted-C conformance.
 
 ::
 
    {
+     "batch_theorem_name": "bridge_case_rational_enclosure_batch_core",
      "checked_facts": [
        "bridge_case_tag_recomputed",
        "rational_endpoint_shapes_recomputed",
@@ -1130,7 +1132,9 @@ extracted-C conformance.
        "declared_exact_endpoints_match_recomputed",
        "observed_endpoints_finite_and_ordered",
        "rational_enclosure_recomputed",
-       "enclosure_flag_recomputed"
+       "enclosure_flag_recomputed",
+       "bridge_case_batch_recomputed",
+       "all_cases_hold_flag_recomputed"
      ],
      "claim": "kernel.bridge_case_rational_enclosure.v1",
      "conclusion": "recorded_rational_case_endpoints_enclose_the_recomputed_exact_endpoints",

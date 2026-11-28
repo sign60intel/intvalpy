@@ -232,6 +232,44 @@ def bridge_case_core_certificate(payload):
     inputs.update(
         {
             'theorem_name': specification['theorem_name'],
+            'batch_theorem_name': specification['batch_theorem_name'],
+            'external_hypotheses': list(specification['external_hypotheses']),
+            'checked_facts': list(specification['checked_facts']),
+            'excluded_claims': list(specification['excluded_claims']),
+            'conclusion': specification['conclusion'],
+        }
+    )
+    return ip.Certificate(
+        claim=ip.BRIDGE_CASE_CORE_CLAIM,
+        proof={'inputs': inputs},
+        checker_version=ip.CERTIFICATE_CHECKER_VERSION,
+        inputs_hash=ip.canonical_digest(inputs),
+    )
+
+
+def bridge_case_batch_core_payload(second_observed=None):
+    """Return two exact rational cases bundled as one core batch payload."""
+    function_payload = bridge_case_core_payload('elementary_function')
+    if second_observed is not None:
+        function_payload['observed_endpoints'] = list(second_observed)
+        function_payload['enclosure_holds'] = False
+    return {
+        'protocol': ip.BRIDGE_CASE_CORE_PROTOCOL,
+        'cases': [bridge_case_core_payload(), function_payload],
+        'case_count': 2,
+        'all_cases_hold': second_observed is None,
+        'tolerance': '0',
+    }
+
+
+def bridge_case_batch_core_certificate(payload):
+    """Attach the bridge-case contract fields to a finite batch payload."""
+    specification = ip.bridge_case_core_spec_facts()
+    inputs = dict(payload)
+    inputs.update(
+        {
+            'theorem_name': specification['theorem_name'],
+            'batch_theorem_name': specification['batch_theorem_name'],
             'external_hypotheses': list(specification['external_hypotheses']),
             'checked_facts': list(specification['checked_facts']),
             'excluded_claims': list(specification['excluded_claims']),
@@ -282,6 +320,40 @@ def recorded_kernel_bridge_certificate(case_kind='binary', observed=None):
     )
 
 
+def recorded_kernel_bridge_batch_certificate(function_observed=None):
+    """Return two recorded cases bundled in one source certificate fixture."""
+    binary_case = {
+        'case_kind': 'binary',
+        'arithmetic_kind': 'IR',
+        'operation': 'add',
+        'left_endpoints': ['1', '2'],
+        'right_endpoints': ['3', '4'],
+        'observed_endpoints': ['3', '7'],
+        'exact_endpoints': ['4', '6'],
+    }
+    function_case = {
+        'case_kind': 'elementary_function',
+        'function': 'sqrt',
+        'argument': '4',
+        'observed_endpoints': list(function_observed or ['0', '4']),
+        'exact_endpoints': ['0', '4'],
+        'order': 16,
+        'dyadic_exponent': 0,
+    }
+    inputs = {
+        'build': {'protocol_version': ip.KERNEL_BRIDGE_PROTOCOL_VERSION},
+        'cases': [binary_case, function_case],
+    }
+    return ip.ProofCarryingKernelBridgeCertificate(
+        claim=ip.KERNEL_BRIDGE_CLAIM,
+        proof={'inputs': inputs},
+        checker_version=ip.CERTIFICATE_CHECKER_VERSION,
+        inputs_hash=ip.canonical_digest(inputs),
+        all_cases_conform=True,
+        conforming_case_count=2,
+    )
+
+
 class SolverCoreContractExports(unittest.TestCase):
     def test_public_symbols_are_exported(self):
         exported = (
@@ -324,6 +396,9 @@ class SolverCoreContractExports(unittest.TestCase):
             ip.bridge_case_core_inputs_from_kernel_bridge,
             ip.proof_carrying_bridge_case_core_from_kernel_bridge,
             ip.check_bridge_case_core_from_kernel_bridge,
+            ip.bridge_case_core_inputs_from_kernel_bridge_batch,
+            ip.proof_carrying_bridge_case_core_batch_from_kernel_bridge,
+            ip.check_bridge_case_core_batch_from_kernel_bridge,
         )
         self.assertTrue(all(item is not None for item in exported))
 
@@ -1392,6 +1467,10 @@ class BridgeCaseCoreContracts(unittest.TestCase):
         spec = ip.bridge_case_core_spec_facts()
         self.assertEqual(spec['external_hypotheses'], ())
         self.assertIn('bridge_case_rational_enclosure_core', spec['theorem_name'])
+        self.assertEqual(
+            spec['batch_theorem_name'],
+            'bridge_case_rational_enclosure_batch_core',
+        )
         for excluded in (
             'IEEE_754_rounding',
             'Cython_extension_conformance',
@@ -1399,6 +1478,59 @@ class BridgeCaseCoreContracts(unittest.TestCase):
             'observed_endpoints_produced_by_the_declared_binary',
         ):
             self.assertIn(excluded, spec['excluded_claims'])
+
+    def test_valid_batch_of_two_cases_is_accepted(self):
+        certificate = bridge_case_batch_core_certificate(
+            bridge_case_batch_core_payload()
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertEqual(report.errors, ())
+
+    def test_batch_with_one_outside_observation_does_not_hold(self):
+        payload = bridge_case_batch_core_payload(second_observed=['0', '3'])
+        certificate = bridge_case_batch_core_certificate(payload)
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertFalse(report.claim_holds)
+        self.assertEqual(report.errors, ())
+
+    def test_batch_all_cases_flag_mismatch_is_rejected(self):
+        certificate = recompute_core_certificate(
+            bridge_case_batch_core_certificate(bridge_case_batch_core_payload()),
+            lambda inputs: inputs.update(all_cases_hold=False),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.is_valid)
+        self.assertIn('all-cases flag does not match', ' '.join(report.errors))
+
+    def test_batch_case_count_mismatch_is_rejected(self):
+        certificate = recompute_core_certificate(
+            bridge_case_batch_core_certificate(bridge_case_batch_core_payload()),
+            lambda inputs: inputs.update(case_count=3),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.is_valid)
+        self.assertIn('case count does not match', ' '.join(report.errors))
+
+    def test_empty_batch_is_rejected(self):
+        payload = bridge_case_batch_core_payload()
+        payload['cases'] = []
+        payload['case_count'] = 0
+        certificate = bridge_case_batch_core_certificate(payload)
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.is_valid)
+        self.assertIn('nonempty list', ' '.join(report.errors))
+
+    def test_batch_facts_are_declared(self):
+        spec = ip.bridge_case_core_spec_facts()
+        self.assertEqual(
+            spec['batch_theorem_name'],
+            'bridge_case_rational_enclosure_batch_core',
+        )
+        self.assertIn('bridge_case_batch_recomputed', spec['checked_facts'])
+        self.assertIn('all_cases_hold_flag_recomputed', spec['checked_facts'])
 
 
 class BridgeCaseCoreBridgeContracts(unittest.TestCase):
@@ -1465,6 +1597,18 @@ class BridgeCaseCoreBridgeContracts(unittest.TestCase):
         self.assertTrue(report.is_valid, report.errors)
         self.assertFalse(report.claim_holds)
 
+    def test_function_bridge_recomputes_enclosure_not_source_conforms(self):
+        source = recorded_kernel_bridge_certificate(
+            'elementary_function', observed=['0', '3']
+        )
+        source_case = source.proof['inputs']['cases'][0]
+        self.assertTrue(ip.kernel_bridge_case_facts(source_case)['conforms'])
+        inputs = ip.bridge_case_core_inputs_from_kernel_bridge(source)
+        self.assertFalse(inputs['enclosure_holds'])
+        report = ip.check_bridge_case_core_from_kernel_bridge(source)
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertFalse(report.claim_holds)
+
     def test_bridge_rejects_wrong_claim_stale_hash_and_bad_protocol(self):
         with self.assertRaisesRegex(ValueError, 'not a kernel bridge proof'):
             ip.bridge_case_core_inputs_from_kernel_bridge(
@@ -1505,12 +1649,17 @@ class BridgeCaseCoreBridgeContracts(unittest.TestCase):
         inputs = ip.bridge_case_core_inputs_from_kernel_bridge(self.binary_source)
         self.assertEqual(inputs['theorem_name'], 'bridge_case_rational_enclosure_core')
         self.assertEqual(
+            inputs['batch_theorem_name'],
+            'bridge_case_rational_enclosure_batch_core',
+        )
+        self.assertEqual(
             inputs['conclusion'],
             'recorded_rational_case_endpoints_enclose_the_recomputed_exact_endpoints',
         )
         self.assertNotIn(ip.KERNEL_BRIDGE_CLAIM, str(inputs))
         self.assertNotIn('verified', ip.BRIDGE_CASE_CORE_CLAIM)
         self.assertNotIn('verified', inputs['theorem_name'])
+        self.assertNotIn('verified', inputs['batch_theorem_name'])
         for excluded in (
             'compiled_binary64_conformance',
             'Cython_extension_conformance',
@@ -1518,6 +1667,67 @@ class BridgeCaseCoreBridgeContracts(unittest.TestCase):
             'observed_endpoints_produced_by_the_declared_binary',
         ):
             self.assertIn(excluded, inputs['excluded_claims'])
+
+    def test_batch_bridge_recomputes_all_recorded_cases(self):
+        source = recorded_kernel_bridge_batch_certificate()
+        inputs = ip.bridge_case_core_inputs_from_kernel_bridge_batch(source)
+        core = ip.proof_carrying_bridge_case_core_batch_from_kernel_bridge(source)
+        self.assertEqual(core.claim, ip.BRIDGE_CASE_CORE_CLAIM)
+        self.assertEqual(inputs['case_count'], 2)
+        self.assertEqual(
+            [case['operation_tag'] for case in inputs['cases']],
+            ['add', 'sqrt'],
+        )
+        self.assertTrue(inputs['all_cases_hold'])
+        report = ip.check_certificate_by_trusted_base(core)
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertEqual(
+            report,
+            ip.check_bridge_case_core_batch_from_kernel_bridge(source),
+        )
+
+    def test_batch_bridge_ignores_source_conformance_flags(self):
+        source = recorded_kernel_bridge_batch_certificate()
+        forged = replace(
+            source,
+            all_cases_conform=False,
+            conforming_case_count=0,
+        )
+        self.assertEqual(
+            ip.bridge_case_core_inputs_from_kernel_bridge_batch(forged),
+            ip.bridge_case_core_inputs_from_kernel_bridge_batch(source),
+        )
+        self.assertTrue(
+            ip.check_bridge_case_core_batch_from_kernel_bridge(forged).claim_holds
+        )
+
+    def test_batch_bridge_keeps_outside_observation_non_holding(self):
+        source = recorded_kernel_bridge_batch_certificate(
+            function_observed=['0', '3']
+        )
+        inputs = ip.bridge_case_core_inputs_from_kernel_bridge_batch(source)
+        self.assertFalse(inputs['all_cases_hold'])
+        report = ip.check_bridge_case_core_batch_from_kernel_bridge(source)
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertFalse(report.claim_holds)
+
+    def test_batch_bridge_rejects_wrong_claim_and_stale_hash(self):
+        with self.assertRaisesRegex(ValueError, 'not a kernel bridge proof'):
+            ip.bridge_case_core_inputs_from_kernel_bridge_batch(
+                bridge_case_batch_core_certificate(
+                    bridge_case_batch_core_payload()
+                )
+            )
+        stale_proof = copy.deepcopy(
+            recorded_kernel_bridge_batch_certificate().proof
+        )
+        stale_proof['inputs']['cases'][0]['observed_endpoints'] = ['2', '8']
+        stale = replace(
+            recorded_kernel_bridge_batch_certificate(), proof=stale_proof
+        )
+        with self.assertRaisesRegex(ValueError, 'inputs hash'):
+            ip.bridge_case_core_inputs_from_kernel_bridge_batch(stale)
 
 
 if __name__ == '__main__':

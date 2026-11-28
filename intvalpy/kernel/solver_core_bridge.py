@@ -51,6 +51,9 @@ __all__ = [
     'bridge_case_core_inputs_from_kernel_bridge',
     'proof_carrying_bridge_case_core_from_kernel_bridge',
     'check_bridge_case_core_from_kernel_bridge',
+    'bridge_case_core_inputs_from_kernel_bridge_batch',
+    'proof_carrying_bridge_case_core_batch_from_kernel_bridge',
+    'check_bridge_case_core_batch_from_kernel_bridge',
 ]
 
 
@@ -401,6 +404,7 @@ def _attach_bridge_case_core_contract_fields(inputs: Dict[str, Any]) -> None:
     inputs.update(
         {
             'theorem_name': specification['theorem_name'],
+            'batch_theorem_name': specification['batch_theorem_name'],
             'external_hypotheses': list(specification['external_hypotheses']),
             'checked_facts': list(specification['checked_facts']),
             'excluded_claims': list(specification['excluded_claims']),
@@ -409,22 +413,8 @@ def _attach_bridge_case_core_contract_fields(inputs: Dict[str, Any]) -> None:
     )
 
 
-def bridge_case_core_inputs_from_kernel_bridge(
-    base_certificate: Any, case_index: int = 0
-) -> Dict[str, Any]:
-    """Derive one rational enclosure case from a recorded kernel bridge proof.
-
-    Only the source envelope, the protocol tag in its proof inputs and the
-    chosen case's rational endpoint data are read. The source certificate's
-    declared ``all_cases_conform``, ``conforming_case_count``, build hashes and
-    ``is_certified`` flag are ignored. No compiled arithmetic is invoked. The
-    returned payload may fail the core checker; that failure is not replaced by
-    the source certificate's conformance decision.
-    """
-    if isinstance(case_index, bool) or not isinstance(case_index, int):
-        raise ValueError('bridge case index must be an integer')
-    if case_index < 0:
-        raise ValueError('bridge case index cannot be negative')
+def _checked_kernel_bridge_source_cases(base_certificate: Any) -> List[Any]:
+    """Return recorded source cases after validating only source proof inputs."""
     claim = getattr(base_certificate, 'claim', None)
     if claim != KERNEL_BRIDGE_CLAIM:
         raise ValueError('base certificate is not a kernel bridge proof')
@@ -446,12 +436,13 @@ def bridge_case_core_inputs_from_kernel_bridge(
     cases = source_inputs.get('cases')
     if not isinstance(cases, list) or not cases:
         raise ValueError('kernel bridge proof has no cases')
-    if case_index >= len(cases):
-        raise ValueError('bridge case index is out of range')
-    case = cases[case_index]
-    if not isinstance(case, dict):
-        raise ValueError('bridge case must be a dictionary')
+    if any(not isinstance(case, dict) for case in cases):
+        raise ValueError('bridge cases must be dictionaries')
+    return cases
 
+
+def _bridge_case_core_payload_from_source_case(case: Dict[str, Any]) -> Dict[str, Any]:
+    """Recompute one rational case payload from a recorded source case."""
     facts = kernel_bridge_case_facts(case)
     if facts['errors']:
         raise ValueError('; '.join(str(item) for item in facts['errors']))
@@ -462,6 +453,7 @@ def bridge_case_core_inputs_from_kernel_bridge(
     observed = tuple(Fraction(item) for item in observed_text)
     declared_exact = tuple(Fraction(item) for item in exact_text)
 
+    enclosure = observed[0] <= facts['exact'][0] and facts['exact'][1] <= observed[1]
     core_inputs: Dict[str, Any] = {
         'protocol': BRIDGE_CASE_CORE_PROTOCOL,
         'case_kind': case.get('case_kind'),
@@ -470,7 +462,7 @@ def bridge_case_core_inputs_from_kernel_bridge(
         'tolerance': '0',
         'observed_endpoints_ordered': observed[0] <= observed[1],
         'exact_endpoints_match_rule': declared_exact == facts['exact'],
-        'enclosure_holds': bool(facts['conforms']),
+        'enclosure_holds': bool(enclosure),
     }
     if case.get('case_kind') == 'binary':
         core_inputs['arithmetic_kind'] = case.get('arithmetic_kind')
@@ -493,6 +485,29 @@ def bridge_case_core_inputs_from_kernel_bridge(
         core_inputs['dyadic_exponent'] = dyadic_exponent
     else:
         raise ValueError('unknown bridge case kind')
+    return core_inputs
+
+
+def bridge_case_core_inputs_from_kernel_bridge(
+    base_certificate: Any, case_index: int = 0
+) -> Dict[str, Any]:
+    """Derive one rational enclosure case from a recorded kernel bridge proof.
+
+    Only the source envelope, the protocol tag in its proof inputs and the
+    chosen case's rational endpoint data are read. The source certificate's
+    declared ``all_cases_conform``, ``conforming_case_count``, build hashes and
+    ``is_certified`` flag are ignored. No compiled arithmetic is invoked. The
+    returned payload may fail the core checker; that failure is not replaced by
+    the source certificate's conformance decision.
+    """
+    if isinstance(case_index, bool) or not isinstance(case_index, int):
+        raise ValueError('bridge case index must be an integer')
+    if case_index < 0:
+        raise ValueError('bridge case index cannot be negative')
+    cases = _checked_kernel_bridge_source_cases(base_certificate)
+    if case_index >= len(cases):
+        raise ValueError('bridge case index is out of range')
+    core_inputs = _bridge_case_core_payload_from_source_case(cases[case_index])
     _attach_bridge_case_core_contract_fields(core_inputs)
     return core_inputs
 
@@ -520,4 +535,58 @@ def check_bridge_case_core_from_kernel_bridge(
         proof_carrying_bridge_case_core_from_kernel_bridge(
             base_certificate, case_index
         )
+    )
+
+
+def bridge_case_core_inputs_from_kernel_bridge_batch(
+    base_certificate: Any,
+) -> Dict[str, Any]:
+    """Derive one rational batch payload from every recorded bridge case.
+
+    Only the source envelope, the protocol tag and each case's rational fields
+    are read. The source conformance flags and build hashes are ignored. A
+    source case whose observation lies outside the recomputed exact endpoints
+    contributes a non-holding case to the batch; it is never promoted by the
+    source certificate's conformance decision.
+    """
+    cases = _checked_kernel_bridge_source_cases(base_certificate)
+    case_payloads = [
+        _bridge_case_core_payload_from_source_case(case) for case in cases
+    ]
+    all_cases_hold = all(
+        payload['observed_endpoints_ordered']
+        and payload['exact_endpoints_match_rule']
+        and payload['enclosure_holds']
+        for payload in case_payloads
+    )
+    core_inputs: Dict[str, Any] = {
+        'protocol': BRIDGE_CASE_CORE_PROTOCOL,
+        'cases': case_payloads,
+        'case_count': len(case_payloads),
+        'all_cases_hold': all_cases_hold,
+        'tolerance': '0',
+    }
+    _attach_bridge_case_core_contract_fields(core_inputs)
+    return core_inputs
+
+
+def proof_carrying_bridge_case_core_batch_from_kernel_bridge(
+    base_certificate: Any,
+) -> Certificate:
+    """Wrap all recorded bridge cases as one rational batch core certificate."""
+    inputs = bridge_case_core_inputs_from_kernel_bridge_batch(base_certificate)
+    return Certificate(
+        claim=BRIDGE_CASE_CORE_CLAIM,
+        proof={'inputs': inputs},
+        checker_version=CERTIFICATE_CHECKER_VERSION,
+        inputs_hash=canonical_digest(inputs),
+    )
+
+
+def check_bridge_case_core_batch_from_kernel_bridge(
+    base_certificate: Any,
+) -> CertificateCheck:
+    """Decide the bridged rational batch through the registered trusted base."""
+    return check_certificate_by_trusted_base(
+        proof_carrying_bridge_case_core_batch_from_kernel_bridge(base_certificate)
     )

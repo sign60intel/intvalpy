@@ -27,8 +27,12 @@ and tag soundness for the four algebraic column conditions of Shary §11.4.2.
 `kernel/BridgeCaseCore.lean` proves that equality of declared and recomputed
 rational endpoints preserves the enclosure relation, finite case tags restrict
 the allowed operations, and an agreeing recorded boolean flag is equivalent to
-the recomputed rational enclosure. All are proved over finite rational data and
-rechecked by dedicated Python checkers. On the Python side,
+the recomputed rational enclosure. Its batch theorem composes the same finite
+rational enclosure check over every internally consistent recorded case. All
+are proved over finite rational data and rechecked by dedicated Python
+checkers. The Python contract exposes both theorem names through
+`theorem_name` and `batch_theorem_name` under the same bound claim. On the
+Python side,
 `ip.formal_ae_core_inputs_from_formal_ae` can derive the formal AE core payload
 from an existing proof-carrying certificate by recomputation only; the bridge
 does not inherit the analytic theorem claim. Likewise,
@@ -37,8 +41,10 @@ does not inherit the analytic theorem claim. Likewise,
 membership or cell-point proof inputs without inheriting full Oettli
 equivalence or cell feasibility guarantees.
 `ip.bridge_case_core_inputs_from_kernel_bridge` derives a rational enclosure
-payload from recorded kernel bridge cases without reading declared conformance
-flags or invoking compiled arithmetic.
+payload from one recorded kernel bridge case, and
+`ip.bridge_case_core_inputs_from_kernel_bridge_batch` derives the finite batch
+payload from all recorded cases. Both work by recomputation only, without
+reading declared conformance flags or invoking compiled arithmetic.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about

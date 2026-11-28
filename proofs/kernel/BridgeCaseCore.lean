@@ -75,6 +75,45 @@ theorem bridge_case_rational_enclosure_core
   rw [flagMatches, exactMatches]
   simp [Encloses]
 
+/-- One recorded batch entry with its exact and declared rational endpoints. -/
+structure CaseRecord where
+  observed : EndpointPair
+  exact : EndpointPair
+  declaredExact : EndpointPair
+  enclosureFlag : Bool
+
+/-- A batch entry is internally consistent when its declared data match. -/
+def CaseRecordValid (record : CaseRecord) : Prop :=
+  record.declaredExact = record.exact ∧
+    record.enclosureFlag = decide (Encloses record.observed record.declaredExact)
+
+/-- All recorded batch flags are true iff all recomputed enclosures hold. -/
+theorem bridge_case_rational_enclosure_batch_core
+    (records : List CaseRecord)
+    (valid : ∀ record ∈ records, CaseRecordValid record) :
+    (∀ record ∈ records, record.enclosureFlag = true) ↔
+      (∀ record ∈ records, Encloses record.observed record.exact) := by
+  constructor
+  · intro flags record membership
+    have recordValid := valid record membership
+    have flagTrue := flags record membership
+    have decided : decide (Encloses record.observed record.declaredExact) = true := by
+      rw [← recordValid.2, flagTrue]
+    have enclosedDeclared : Encloses record.observed record.declaredExact := by
+      by_contra notEnclosed
+      have decidedFalse : decide (Encloses record.observed record.declaredExact) = false := by
+        simp [notEnclosed]
+      simp [decidedFalse] at decided
+    simpa [recordValid.1] using enclosedDeclared
+  · intro enclosed entry membership
+    have recordValid := valid entry membership
+    have enclosedExact := enclosed entry membership
+    have enclosedDeclared : Encloses entry.observed entry.declaredExact := by
+      simpa [recordValid.1] using enclosedExact
+    have decided : decide (Encloses entry.observed entry.declaredExact) = true := by
+      simp [enclosedDeclared]
+    simpa [recordValid.2] using decided
+
 end BridgeCaseCore
 
 end IntvalpyKernel

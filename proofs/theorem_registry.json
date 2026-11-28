@@ -441,7 +441,7 @@
     {
       "theorem_id": "kernel.bridge_case_rational_enclosure.v1",
       "bound_claim": "kernel.bridge_case_rational_enclosure.v1",
-      "formal_statement": "bridge_case_rational_enclosure_core: for finite rational endpoint pairs, equality between declared and recomputed exact endpoints preserves the rational enclosure relation, valid binary tags restrict arithmetic kind to IR or KR, valid elementary-function tags restrict the function to the known five names, and a recorded boolean flag agreeing with the declared enclosure is equivalent to the recomputed rational enclosure. No claim is made about IEEE-754 arithmetic, Cython or compiled execution, binary64 conformance, libm, fenv, compiler flags, extracted C or the provenance of recorded observations.",
+      "formal_statement": "bridge_case_rational_enclosure_core and bridge_case_rational_enclosure_batch_core: for finite rational endpoint pairs, equality between declared and recomputed exact endpoints preserves the rational enclosure relation, valid binary tags restrict arithmetic kind to IR or KR, valid elementary-function tags restrict the function to the known five names, a recorded boolean flag agreeing with the declared enclosure is equivalent to the recomputed rational enclosure, and the same equivalence composes over a finite list of internally consistent case records. No claim is made about IEEE-754 arithmetic, Cython or compiled execution, binary64 conformance, libm, fenv, compiler flags, extracted C or the provenance of recorded observations.",
       "proof_file": "kernel/BridgeCaseCore.lean",
       "trusted_axioms": [
         "Classical.choice",

@@ -1253,6 +1253,7 @@ _FORMAL_AE_CORE_SPEC: Dict[str, Any] = {
 
 _BRIDGE_CASE_CORE_SPEC: Dict[str, Any] = {
     'theorem_name': 'bridge_case_rational_enclosure_core',
+    'batch_theorem_name': 'bridge_case_rational_enclosure_batch_core',
     'external_hypotheses': (),
     'checked_facts': (
         'bridge_case_tag_recomputed',
@@ -1262,6 +1263,8 @@ _BRIDGE_CASE_CORE_SPEC: Dict[str, Any] = {
         'observed_endpoints_finite_and_ordered',
         'rational_enclosure_recomputed',
         'enclosure_flag_recomputed',
+        'bridge_case_batch_recomputed',
+        'all_cases_hold_flag_recomputed',
     ),
     'excluded_claims': (
         'verified_compiled_kernel',
@@ -3262,14 +3265,93 @@ def check_formal_ae_core_proof(
     return CertificateCheck(not errors, tuple(errors), claim_holds)
 
 
+def _check_one_bridge_case_core_inputs(
+    case: Any, errors: List[str]
+) -> bool:
+    """Recompute one case payload without checking envelope-level contract fields."""
+    if not isinstance(case, dict):
+        errors.append('bridge case payload must be a dictionary')
+        return False
+    observed = _single_kernel_interval(case.get('observed_endpoints'))
+    declared_exact = _single_kernel_interval(case.get('exact_endpoints'))
+    if observed is None or declared_exact is None:
+        errors.append('bridge case endpoints must be rational pairs')
+        return False
+    observed_ordered = observed[0] <= observed[1]
+    if bool(case.get('observed_endpoints_ordered')) is not observed_ordered:
+        errors.append('observed endpoint order flag does not match the endpoints')
+    if not observed_ordered:
+        errors.append('observed endpoints are not ordered')
+
+    case_kind = case.get('case_kind')
+    operation = case.get('operation_tag')
+    arithmetic_kind = case.get('arithmetic_kind')
+    exact: Optional[Tuple[Fraction, Fraction]] = None
+    if case_kind == 'binary':
+        if arithmetic_kind not in _KERNEL_ARITHMETIC_KINDS:
+            errors.append('unknown arithmetic kind')
+        if operation not in _KERNEL_BINARY_OPERATIONS:
+            errors.append('unknown bridge operation tag')
+        left = _single_kernel_interval(case.get('left_endpoints'))
+        right = _single_kernel_interval(case.get('right_endpoints'))
+        if left is None or right is None:
+            errors.append('binary bridge operands must be rational pairs')
+        elif not errors:
+            exact = _kernel_binary_result(str(arithmetic_kind), str(operation), left, right)
+            if exact is None:
+                errors.append('binary operation is undefined for these operands')
+    elif case_kind == 'elementary_function':
+        if arithmetic_kind != '':
+            errors.append('elementary bridge cases do not declare arithmetic kind')
+        if operation not in _OUTWARD_FUNCTION_NAMES:
+            errors.append('unknown bridge function tag')
+        order = _outward_integer(case.get('order'))
+        dyadic_exponent = _outward_integer(case.get('dyadic_exponent'))
+        if order is None or order < 1:
+            errors.append('series order must be a positive integer')
+        if dyadic_exponent is None:
+            errors.append('dyadic exponent must be an integer')
+        if not errors:
+            facts = outward_function_proof_facts(
+                {
+                    'function': operation,
+                    'argument': case.get('argument'),
+                    'lower': observed[0],
+                    'upper': observed[1],
+                    'order': order,
+                    'dyadic_exponent': dyadic_exponent,
+                }
+            )
+            errors.extend(str(item) for item in facts['errors'])
+            if not facts['errors']:
+                exact = (
+                    facts['recomputed_lower'],
+                    facts['recomputed_upper'],
+                )
+    else:
+        errors.append('unknown bridge case kind')
+
+    if errors or exact is None:
+        return False
+    exact_matches = declared_exact == exact
+    if bool(case.get('exact_endpoints_match_rule')) is not exact_matches:
+        errors.append('exact endpoint match flag does not match recomputation')
+    enclosure = observed[0] <= exact[0] and exact[1] <= observed[1]
+    if bool(case.get('enclosure_holds')) is not enclosure:
+        errors.append('enclosure flag does not match the rational recomputation')
+    return bool(
+        not errors and exact_matches and observed_ordered and enclosure
+    )
+
+
 def check_bridge_case_core_proof(
     certificate: Certificate,
     expected_inputs_hash: Optional[str] = None,
 ) -> CertificateCheck:
-    """Recompute the rational enclosure of one recorded kernel bridge case.
+    """Recompute rational enclosure for one or finitely many recorded cases.
 
-    Only the rational endpoints and discrete case tags are used. No compiled
-    arithmetic is invoked and no claim is made that the recorded observations
+    Only rational endpoints, discrete tags and recomputed flags are used. No
+    compiled arithmetic is invoked and no claim is made that the observations
     were produced by the declared binary or by IEEE-754/Cython execution.
     """
     envelope = check_certificate(
@@ -3289,76 +3371,32 @@ def check_bridge_case_core_proof(
     elif tolerance != 0:
         errors.append('bridge case core requires zero tolerance')
 
-    observed = _single_kernel_interval(inputs.get('observed_endpoints'))
-    declared_exact = _single_kernel_interval(inputs.get('exact_endpoints'))
-    if observed is None or declared_exact is None:
-        errors.append('bridge case endpoints must be rational pairs')
-        return CertificateCheck(False, tuple(errors), False)
-    observed_ordered = observed[0] <= observed[1]
-    if bool(inputs.get('observed_endpoints_ordered')) is not observed_ordered:
-        errors.append('observed endpoint order flag does not match the endpoints')
-    if not observed_ordered:
-        errors.append('observed endpoints are not ordered')
-
-    case_kind = inputs.get('case_kind')
-    operation = inputs.get('operation_tag')
-    arithmetic_kind = inputs.get('arithmetic_kind')
-    exact: Optional[Tuple[Fraction, Fraction]] = None
-    if case_kind == 'binary':
-        if arithmetic_kind not in _KERNEL_ARITHMETIC_KINDS:
-            errors.append('unknown arithmetic kind')
-        if operation not in _KERNEL_BINARY_OPERATIONS:
-            errors.append('unknown bridge operation tag')
-        left = _single_kernel_interval(inputs.get('left_endpoints'))
-        right = _single_kernel_interval(inputs.get('right_endpoints'))
-        if left is None or right is None:
-            errors.append('binary bridge operands must be rational pairs')
-        elif not errors:
-            exact = _kernel_binary_result(str(arithmetic_kind), str(operation), left, right)
-            if exact is None:
-                errors.append('binary operation is undefined for these operands')
-    elif case_kind == 'elementary_function':
-        if arithmetic_kind != '':
-            errors.append('elementary bridge cases do not declare arithmetic kind')
-        if operation not in _OUTWARD_FUNCTION_NAMES:
-            errors.append('unknown bridge function tag')
-        order = _outward_integer(inputs.get('order'))
-        dyadic_exponent = _outward_integer(inputs.get('dyadic_exponent'))
-        if order is None or order < 1:
-            errors.append('series order must be a positive integer')
-        if dyadic_exponent is None:
-            errors.append('dyadic exponent must be an integer')
-        if not errors:
-            facts = outward_function_proof_facts(
-                {
-                    'function': operation,
-                    'argument': inputs.get('argument'),
-                    'lower': observed[0],
-                    'upper': observed[1],
-                    'order': order,
-                    'dyadic_exponent': dyadic_exponent,
-                }
+    if 'cases' in inputs:
+        cases = inputs.get('cases')
+        if not isinstance(cases, list) or not cases:
+            errors.append('bridge case batch must be a nonempty list')
+            return CertificateCheck(False, tuple(errors), False)
+        declared_count = inputs.get('case_count')
+        if (
+            isinstance(declared_count, bool)
+            or not isinstance(declared_count, int)
+            or declared_count != len(cases)
+        ):
+            errors.append('case count does not match the bridge batch')
+        case_holds = []
+        for index, case in enumerate(cases):
+            case_errors: List[str] = []
+            case_holds.append(
+                _check_one_bridge_case_core_inputs(case, case_errors)
             )
-            errors.extend(str(item) for item in facts['errors'])
-            if not facts['errors']:
-                exact = (
-                    facts['recomputed_lower'],
-                    facts['recomputed_upper'],
-                )
-    else:
-        errors.append('unknown bridge case kind')
+            errors.extend(f'case {index}: {item}' for item in case_errors)
+        all_cases_hold = all(case_holds)
+        if bool(inputs.get('all_cases_hold')) is not all_cases_hold:
+            errors.append('all-cases flag does not match the bridge batch')
+        claim_holds = bool(not errors and all_cases_hold)
+        return CertificateCheck(not errors, tuple(errors), claim_holds)
 
-    if errors or exact is None:
-        return CertificateCheck(False, tuple(errors), False)
-    exact_matches = declared_exact == exact
-    if bool(inputs.get('exact_endpoints_match_rule')) is not exact_matches:
-        errors.append('exact endpoint match flag does not match recomputation')
-    enclosure = observed[0] <= exact[0] and exact[1] <= observed[1]
-    if bool(inputs.get('enclosure_holds')) is not enclosure:
-        errors.append('enclosure flag does not match the rational recomputation')
-    claim_holds = bool(
-        not errors and exact_matches and observed_ordered and enclosure
-    )
+    claim_holds = _check_one_bridge_case_core_inputs(inputs, errors)
     return CertificateCheck(not errors, tuple(errors), claim_holds)
 
 

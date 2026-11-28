@@ -249,6 +249,13 @@ from .solver_core_bridge import (
     proof_carrying_bridge_case_core_from_kernel_bridge
 )
 from .solver_core_bridge import check_bridge_case_core_from_kernel_bridge
+from .solver_core_bridge import (
+    bridge_case_core_inputs_from_kernel_bridge_batch
+)
+from .solver_core_bridge import (
+    proof_carrying_bridge_case_core_batch_from_kernel_bridge
+)
+from .solver_core_bridge import check_bridge_case_core_batch_from_kernel_bridge
 ####################################################################################################
 from .interval_norms import VectorNormAxiomResult, MatrixNormAxiomResult
 from .interval_norms import interval_vector_norm, interval_matrix_norm

@@ -142,6 +142,7 @@ class GeneratedProofSpecs(unittest.TestCase):
         self.assertIn('Recorded bridge-case core contract', self.document)
         self.assertIn(ip.BRIDGE_CASE_CORE_CLAIM, self.document)
         self.assertIn(spec['theorem_name'], self.document)
+        self.assertIn(spec['batch_theorem_name'], self.document)
         self.assertIn(
             '"conclusion": "' + spec['conclusion'] + '"', self.document
         )
