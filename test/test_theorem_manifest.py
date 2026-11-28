@@ -67,6 +67,9 @@ EXPECTED_CLAIMS = {
     'kernel.interval_subdistributivity_proper.v1': (
         ip.INTERVAL_SUBDISTRIBUTIVITY_CLAIM
     ),
+    'expression.polynomial_dag_width_monotonicity.v1': (
+        ip.POLYNOMIAL_DAG_WIDTH_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -94,6 +97,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/BridgeCaseCore.lean',
     'kernel/RationalExpressionCore.lean',
     'kernel/IntervalSubdistributivity.lean',
+    'kernel/PolynomialDagWidthMonotonicity.lean',
 }
 
 

@@ -511,6 +511,30 @@
         "solution_set_inclusion",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "expression.polynomial_dag_width_monotonicity.v1",
+      "bound_claim": "expression.polynomial_dag_width_monotonicity.v1",
+      "formal_statement": "rational_polynomial_dag_width_monotonicity: for a finite polynomial expression DAG over proper finite rational endpoint pairs, evaluating the DAG on an inner box included in an outer box yields an interval whose endpoint width is not greater than the width of the outer evaluation. The proof uses DAG inclusion isotonicity and endpoint width. The Python checker recomputes both evaluations, widths and the monotonicity comparison. No solution-set enclosure, optimal width, division, powers, transcendental functions or compiled conformance is claimed.",
+      "proof_file": "kernel/PolynomialDagWidthMonotonicity.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "solution_set_width_inclusion",
+        "optimal_or_sharp_enclosure",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

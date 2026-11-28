@@ -216,6 +216,25 @@ def render() -> str:
         + _json_block(subdistributivity),
     )
 
+    width_monotonicity = dict(ip.polynomial_dag_width_spec_facts())
+    width_monotonicity['claim'] = ip.POLYNOMIAL_DAG_WIDTH_CLAIM
+    lines += _section(
+        'Polynomial DAG width monotonicity core contract',
+        '=',
+        [
+            'Source: ``ip.polynomial_dag_width_spec_facts``.',
+            '',
+            '``ip.check_polynomial_dag_width_proof`` recomputes both DAG values',
+            'and their widths from the proof inputs. The machine-checked result',
+            'says that narrowing the input boxes cannot increase the evaluated',
+            'interval width. It does not assert solution-set enclosure, optimal',
+            'width, division, powers, transcendental functions or compiled',
+            'execution.',
+            '',
+        ]
+        + _json_block(width_monotonicity),
+    )
+
     form_lines: List[str] = [
         'Sources: ``ip.expression_form_spec_facts`` for every claim in',
         '``ip.EXPRESSION_FORM_CLAIMS``.',

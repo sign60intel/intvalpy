@@ -63,6 +63,12 @@ that multiplying a proper rational interval by an endpointwise sum is included
 in the endpointwise sum of the two products. The Python checker recomputes the
 sum, products, product sum and enclosure; it claims inclusion only, not equality
 distributivity or compiled execution.
+A third post-Stage 6 slice adds `kernel/PolynomialDagWidthMonotonicity.lean`, with
+bound claim `expression.polynomial_dag_width_monotonicity.v1`. It proves that
+narrowing the input boxes of a rational polynomial DAG cannot increase the
+endpoint width of the evaluated interval. The Python checker recomputes both
+evaluations and their widths; no solution-set enclosure, optimal width or
+compiled conformance is claimed.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about

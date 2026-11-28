@@ -52,6 +52,7 @@ Registered claims:
      "expression.bicentric_form_evaluation.v1",
      "expression.centered_form_evaluation.v1",
      "expression.dag_inclusion_pair.v1",
+     "expression.polynomial_dag_width_monotonicity.v1",
      "expression.rational_polynomial_dag_inclusion.v1",
      "expression.widened_centered_form.v1",
      "formal_ae.inner_estimate.v1",
@@ -125,6 +126,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/OrthantEliminationCore.lean": "20b3cd9c1aaff2677d3f5736703bb77875123097e5bc27d41a4970470170e963",
        "kernel/OutwardArithmetic.lean": "71ff91ed9995f8148e135dd97fd7806a4a6eac45a9feb80f402a87974a01ef4e",
        "kernel/OutwardRounding.lean": "dcee2e8d7923b252c0d4cfd396a88f2eec14d250650d5afa67463190ba473202",
+       "kernel/PolynomialDagWidthMonotonicity.lean": "7674e55e05c39002455959b8b1aa48adabd0bcb5ffc294c6d9f6b87aeb41dd9b",
        "kernel/RationalExpressionCore.lean": "978c08d2b6ae09be393953cd7a0e54ce6ce782914b03803422a1e89d45944e96",
        "kernel/RemainingIdentityLaws.lean": "2a47fc2f2f2bfdf879c0dcb25132cb142d31f355323594d7da409c839d7467d6",
        "kernel/RoundingContext.lean": "45ea1943b22caea2debf92cc7fdffaac0a3a95800c949bc8e5c97f3631376b5e",
@@ -139,6 +141,32 @@ conformance or machine-checked transcendental series remainders.
      "stage": "stage6",
      "status": "declared",
      "theorems": [
+       {
+         "bound_claim": "expression.polynomial_dag_width_monotonicity.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "solution_set_width_inclusion",
+           "optimal_or_sharp_enclosure",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "rational_polynomial_dag_width_monotonicity: for a finite polynomial expression DAG over proper finite rational endpoint pairs, evaluating the DAG on an inner box included in an outer box yields an interval whose endpoint width is not greater than the width of the outer evaluation. The proof uses DAG inclusion isotonicity and endpoint width. The Python checker recomputes both evaluations, widths and the monotonicity comparison. No solution-set enclosure, optimal width, division, powers, transcendental functions or compiled conformance is claimed.",
+         "proof_file": "kernel/PolynomialDagWidthMonotonicity.lean",
+         "proof_sha256": "7674e55e05c39002455959b8b1aa48adabd0bcb5ffc294c6d9f6b87aeb41dd9b",
+         "statement_sha256": "087d644fd2ab1fac7211a6c776aaee05c7f0070af89e47e906b16fc2b71d5524",
+         "theorem_id": "expression.polynomial_dag_width_monotonicity.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
        {
          "bound_claim": "expression.rational_polynomial_dag_inclusion.v1",
          "excluded_claims": [
@@ -702,11 +730,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "7d5b664a9e20ef841be8aec0ac69ac198f4829ca12c71f21c7a8c9e1ee2ab30a",
+           "lakefile.toml": "89d0298642a0f0ff3ab592d8d700b860b9b6ca68505141748bf82840cd057a08",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "63460752a1ce1ee939767962d34a18bafb1cb116d62fb88e5ac2a098c62d5dd0"
+           "toolchain.json": "a716cfae4bb43ea7d39a86b9e399d24374183b12957c83ac34f45fac1dfae6e9"
          },
-         "sha256": "792cb7d9d3533f6beade80d2a3d4cfa23d8c62d77c6ec0cd85a5e3dc7165a9e0"
+         "sha256": "cc68e559625b259e8228bd6958c826b4142b5013b5c081f6bd5a19de9c0ac3cc"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -1297,6 +1325,51 @@ claims and compiled execution remain outside this contract.
      ],
      "external_hypotheses": [],
      "theorem_name": "irMul_add_subdistributive"
+   }
+
+
+Polynomial DAG width monotonicity core contract
+===============================================
+
+Source: ``ip.polynomial_dag_width_spec_facts``.
+
+``ip.check_polynomial_dag_width_proof`` recomputes both DAG values
+and their widths from the proof inputs. The machine-checked result
+says that narrowing the input boxes cannot increase the evaluated
+interval width. It does not assert solution-set enclosure, optimal
+width, division, powers, transcendental functions or compiled
+execution.
+
+::
+
+   {
+     "checked_facts": [
+       "inner_box_proper",
+       "outer_box_proper",
+       "inner_box_included_in_outer_box",
+       "constant_intervals_proper",
+       "dag_uses_only_polynomial_operations",
+       "inner_value_recomputed",
+       "outer_value_recomputed",
+       "value_inclusion_recomputed",
+       "inner_width_recomputed",
+       "outer_width_recomputed",
+       "width_monotonicity_recomputed"
+     ],
+     "claim": "expression.polynomial_dag_width_monotonicity.v1",
+     "conclusion": "polynomial_dag_width_on_inner_box_not_greater_than_outer_width",
+     "excluded_claims": [
+       "machine_checked_mean_value_theorem",
+       "solution_set_width_inclusion",
+       "optimal_or_sharp_enclosure",
+       "division_support",
+       "integer_power_support",
+       "transcendental_expression_support",
+       "compiled_kernel_verification",
+       "IEEE_754_conformance"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "rational_polynomial_dag_width_monotonicity"
    }
 
 

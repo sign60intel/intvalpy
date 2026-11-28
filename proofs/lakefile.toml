@@ -28,6 +28,7 @@ roots = [
   "kernel.BridgeCaseCore",
   "kernel.RationalExpressionCore",
   "kernel.IntervalSubdistributivity",
+  "kernel.PolynomialDagWidthMonotonicity",
 ]
 
 [[require]]

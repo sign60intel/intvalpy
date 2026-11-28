@@ -88,6 +88,10 @@ __all__ = [
     'interval_subdistributivity_spec_facts',
     'interval_subdistributivity_core_facts',
     'check_interval_subdistributivity_proof',
+    'POLYNOMIAL_DAG_WIDTH_CLAIM',
+    'polynomial_dag_width_spec_facts',
+    'polynomial_dag_width_facts',
+    'check_polynomial_dag_width_proof',
     'END_TO_END_PIPELINE_CLAIM',
     'REGRESSION_BASELINE_CLAIM',
     'KERNEL_ARITHMETIC_CLAIM',
@@ -228,6 +232,9 @@ EXPRESSION_POLYNOMIAL_CORE_CLAIM = (
 )
 INTERVAL_SUBDISTRIBUTIVITY_CLAIM = (
     'kernel.interval_subdistributivity_proper.v1'
+)
+POLYNOMIAL_DAG_WIDTH_CLAIM = (
+    'expression.polynomial_dag_width_monotonicity.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -5233,6 +5240,41 @@ def interval_subdistributivity_spec_facts() -> Dict[str, Any]:
     return dict(_INTERVAL_SUBDISTRIBUTIVITY_SPEC)
 
 
+_POLYNOMIAL_DAG_WIDTH_SPEC: Dict[str, Any] = {
+    'theorem_name': 'rational_polynomial_dag_width_monotonicity',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'inner_box_proper',
+        'outer_box_proper',
+        'inner_box_included_in_outer_box',
+        'constant_intervals_proper',
+        'dag_uses_only_polynomial_operations',
+        'inner_value_recomputed',
+        'outer_value_recomputed',
+        'value_inclusion_recomputed',
+        'inner_width_recomputed',
+        'outer_width_recomputed',
+        'width_monotonicity_recomputed',
+    ),
+    'excluded_claims': (
+        'machine_checked_mean_value_theorem',
+        'solution_set_width_inclusion',
+        'optimal_or_sharp_enclosure',
+        'division_support',
+        'integer_power_support',
+        'transcendental_expression_support',
+        'compiled_kernel_verification',
+        'IEEE_754_conformance',
+    ),
+    'conclusion': 'polynomial_dag_width_on_inner_box_not_greater_than_outer_width',
+}
+
+
+def polynomial_dag_width_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the polynomial DAG width core."""
+    return dict(_POLYNOMIAL_DAG_WIDTH_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -5824,6 +5866,68 @@ def check_interval_subdistributivity_proof(
     )
 
 
+def polynomial_dag_width_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute rational polynomial DAG widths on inner and outer boxes."""
+    core_facts = expression_polynomial_core_facts(inputs)
+    if core_facts['errors']:
+        return {'errors': core_facts['errors']}
+    inner_value = core_facts['inner_value']
+    outer_value = core_facts['outer_value']
+    inner_width = inner_value[1] - inner_value[0]
+    outer_width = outer_value[1] - outer_value[0]
+    return {
+        'errors': (),
+        'inner_value': inner_value,
+        'outer_value': outer_value,
+        'inclusion_preserved': core_facts['inclusion_preserved'],
+        'inner_width': inner_width,
+        'outer_width': outer_width,
+        'width_monotonicity_preserved': inner_width <= outer_width,
+    }
+
+
+def check_polynomial_dag_width_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean polynomial DAG width monotonicity core in Python."""
+    envelope = check_certificate(
+        certificate, POLYNOMIAL_DAG_WIDTH_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _POLYNOMIAL_DAG_WIDTH_SPEC, errors
+    )
+    for field in _POLYNOMIAL_DAG_WIDTH_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the width monotonicity contract')
+    facts = polynomial_dag_width_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    if _rational_kaucher_pair(inputs.get('inner_value')) != facts['inner_value']:
+        errors.append('inner value does not match the recomputed DAG evaluation')
+    if _rational_kaucher_pair(inputs.get('outer_value')) != facts['outer_value']:
+        errors.append('outer value does not match the recomputed DAG evaluation')
+    if inputs.get('inclusion_preserved') is not facts['inclusion_preserved']:
+        errors.append('inclusion flag does not match the recomputed enclosure relation')
+    if _fraction(inputs.get('inner_width')) != facts['inner_width']:
+        errors.append('inner width does not match the recomputed DAG value')
+    if _fraction(inputs.get('outer_width')) != facts['outer_width']:
+        errors.append('outer width does not match the recomputed DAG value')
+    if (
+        inputs.get('width_monotonicity_preserved')
+        is not facts['width_monotonicity_preserved']
+    ):
+        errors.append('width monotonicity flag does not match the recomputed widths')
+    return CertificateCheck(
+        not errors, tuple(errors), bool(facts['width_monotonicity_preserved'])
+    )
+
+
 _END_TO_END_PIPELINE_SPEC = {
     'stage_claims': (
         EXPRESSION_INCLUSION_CLAIM,
@@ -6148,6 +6252,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     EXPRESSION_BICENTRIC_FORM_CLAIM: check_expression_form_proof,
     EXPRESSION_POLYNOMIAL_CORE_CLAIM: check_expression_polynomial_core_proof,
     INTERVAL_SUBDISTRIBUTIVITY_CLAIM: check_interval_subdistributivity_proof,
+    POLYNOMIAL_DAG_WIDTH_CLAIM: check_polynomial_dag_width_proof,
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,
     KERNEL_ARITHMETIC_CLAIM: check_kernel_arithmetic_proof,

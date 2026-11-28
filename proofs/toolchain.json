@@ -22,7 +22,8 @@
     "solver.core.subdivision_hull_inclusion.v1",
     "solver.core.formal_ae_residual_columns.v1",
     "expression.rational_polynomial_dag_inclusion.v1",
-    "kernel.interval_subdistributivity_proper.v1"
+    "kernel.interval_subdistributivity_proper.v1",
+    "expression.polynomial_dag_width_monotonicity.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",
