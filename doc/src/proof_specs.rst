@@ -61,6 +61,7 @@ Registered claims:
      "formal_ae.inner_maximality.v1",
      "kernel.bridge_case_rational_enclosure.v1",
      "kernel.cython_conformance_bridge.v1",
+     "kernel.family_hull_monotonicity.v1",
      "kernel.inclusion_isotone.v1",
      "kernel.interval_subdistributivity_proper.v1",
      "kernel.interval_width_additivity.v1",
@@ -119,6 +120,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/DualityLaws.lean": "ebbb6e84d811c66e9521bc4762b49d43ed4d70d86d71d3fc6cf62cbd6ae98c87",
        "kernel/ElementaryTransfer.lean": "9959df3bc45c71fd3e6096960b0fad223859c4071188ab1037e1932d374b8935",
        "kernel/EliminationTraceCore.lean": "c44f320b22c12e5dfa8a70fd510e8e34266a456eb53685a99d1688c61a329bf2",
+       "kernel/FamilyHullMonotonicity.lean": "ebb5eaa66e066a9b91c9aa76f14dfdddc5a9c709c47a790cb53b77e91b68da02",
        "kernel/FormalAECore.lean": "98e150226c125235a2b57ba02ecf3be4154ba2bf9c86cd5584857304914656c4",
        "kernel/IdentityLaws.lean": "e339383f34d74f824e7623b24bb47258a4fdaa804cd9b2dbe98e165426882abb",
        "kernel/InclusionMonotonicity.lean": "4d1cd7d70f909722b22783e53ce9526f6a4225f1981c05ff23deaf421c5340cd",
@@ -354,6 +356,36 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "9959df3bc45c71fd3e6096960b0fad223859c4071188ab1037e1932d374b8935",
          "statement_sha256": "f7d83c09ada9fa62df7ddd7b45dac9682a5d7b82f78b301059f1db2385afc32e",
          "theorem_id": "kernel.elementary_bound_transfer.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.family_hull_monotonicity.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "solution_set_enclosure",
+           "optimal_or_sharp_enclosure",
+           "global_range_optimality"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "family_hull_monotonicity: for two nonempty finite families of rational boxes of equal cardinality, if every member of the inner family is endpointwise included in the corresponding member of the outer family, then the componentwise hull of the inner family is endpointwise included in the componentwise hull of the outer family. The proof uses monotonicity of finite image minima and maxima. The Python checker recomputes both hulls and the endpoint inclusion from the member boxes. No solution-set enclosure, optimal width, division, powers, transcendental functions or compiled conformance is claimed.",
+         "proof_file": "kernel/FamilyHullMonotonicity.lean",
+         "proof_sha256": "ebb5eaa66e066a9b91c9aa76f14dfdddc5a9c709c47a790cb53b77e91b68da02",
+         "statement_sha256": "329d84d9a81ae509685dba97d14637993333875e70e4ae54e378619cb7e8354c",
+         "theorem_id": "kernel.family_hull_monotonicity.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -837,11 +869,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "3ed49941b45f88544ceb6af8f99ac75064c765fec7b70b5c92ef62c4191d05e4",
+           "lakefile.toml": "e9b384b68767927236a1e83f8aa69c5ee2a4c6f89f94192d0fe897547ce416fb",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "f00f60945c2213adb69abe305a793c37863616ae944c4d53a8b88161ed193936"
+           "toolchain.json": "830914c3749504ae3b6fd489a131e4b58d77f6cce43ad1889a0766211587e068"
          },
-         "sha256": "1a2caac6e0d9c3f362ca92d6cc543fe5834bf2b4080059b4d010bbad9125acab"
+         "sha256": "a4376f18a9a9104be9925507347d73521a425e28bd08070ed69b8373ccca7753"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -1542,6 +1574,52 @@ compiled execution.
      ],
      "external_hypotheses": [],
      "theorem_name": "interval_width_additivity"
+   }
+
+
+Family-hull monotonicity core contract
+======================================
+
+Source: ``ip.family_hull_monotonicity_spec_facts``.
+
+``ip.check_family_hull_monotonicity_proof`` recomputes both
+componentwise hulls from the member boxes and verifies their
+endpoint inclusion. The machine-checked result is inclusion
+isotonicity of the hull; it does not assert solution-set enclosure,
+optimal width, division, powers, transcendental functions or
+compiled execution.
+
+::
+
+   {
+     "checked_facts": [
+       "inner_family_nonempty",
+       "families_same_cardinality",
+       "member_inclusion_recomputed",
+       "inner_hull_recomputed",
+       "outer_hull_recomputed",
+       "hull_inclusion_recomputed"
+     ],
+     "claim": "kernel.family_hull_monotonicity.v1",
+     "conclusion": "componentwise_hull_is_inclusion_isotone_under_memberwise_growth",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "division_support",
+       "integer_power_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "solution_set_enclosure",
+       "optimal_or_sharp_enclosure",
+       "global_range_optimality"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "family_hull_monotonicity"
    }
 
 

@@ -630,6 +630,34 @@
         "solution_set_width_inclusion",
         "optimal_or_sharp_enclosure"
       ]
+    },
+    {
+      "theorem_id": "kernel.family_hull_monotonicity.v1",
+      "bound_claim": "kernel.family_hull_monotonicity.v1",
+      "formal_statement": "family_hull_monotonicity: for two nonempty finite families of rational boxes of equal cardinality, if every member of the inner family is endpointwise included in the corresponding member of the outer family, then the componentwise hull of the inner family is endpointwise included in the componentwise hull of the outer family. The proof uses monotonicity of finite image minima and maxima. The Python checker recomputes both hulls and the endpoint inclusion from the member boxes. No solution-set enclosure, optimal width, division, powers, transcendental functions or compiled conformance is claimed.",
+      "proof_file": "kernel/FamilyHullMonotonicity.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ]
     }
   ]
 }

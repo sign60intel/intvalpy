@@ -26,7 +26,8 @@
     "expression.polynomial_dag_width_monotonicity.v1",
     "expression.polynomial_dag_split_refinement_enclosure.v1",
     "expression.polynomial_dag_family_hull_enclosure.v1",
-    "kernel.interval_width_additivity.v1"
+    "kernel.interval_width_additivity.v1",
+    "kernel.family_hull_monotonicity.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",

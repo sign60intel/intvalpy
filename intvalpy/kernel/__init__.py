@@ -136,6 +136,10 @@ from .proof_carrying import INTERVAL_WIDTH_ADDITIVITY_CLAIM
 from .proof_carrying import interval_width_additivity_spec_facts
 from .proof_carrying import interval_width_additivity_facts
 from .proof_carrying import check_interval_width_additivity_proof
+from .proof_carrying import FAMILY_HULL_MONOTONICITY_CLAIM
+from .proof_carrying import family_hull_monotonicity_spec_facts
+from .proof_carrying import family_hull_monotonicity_facts
+from .proof_carrying import check_family_hull_monotonicity_proof
 from .proof_carrying import END_TO_END_PIPELINE_CLAIM
 from .proof_carrying import REGRESSION_BASELINE_CLAIM
 from .proof_carrying import end_to_end_pipeline_spec_facts

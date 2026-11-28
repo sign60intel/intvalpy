@@ -254,6 +254,25 @@ def render() -> str:
         + _json_block(width_additivity),
     )
 
+    hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
+    hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
+    lines += _section(
+        'Family-hull monotonicity core contract',
+        '=',
+        [
+            'Source: ``ip.family_hull_monotonicity_spec_facts``.',
+            '',
+            '``ip.check_family_hull_monotonicity_proof`` recomputes both',
+            'componentwise hulls from the member boxes and verifies their',
+            'endpoint inclusion. The machine-checked result is inclusion',
+            'isotonicity of the hull; it does not assert solution-set enclosure,',
+            'optimal width, division, powers, transcendental functions or',
+            'compiled execution.',
+            '',
+        ]
+        + _json_block(hull_monotonicity),
+    )
+
     split_refinement = dict(ip.split_refinement_enclosure_spec_facts())
     split_refinement['claim'] = ip.SPLIT_REFINEMENT_ENCLOSURE_CLAIM
     lines += _section(

@@ -32,6 +32,7 @@ roots = [
   "kernel.SplitRefinementEnclosure",
   "kernel.MultiBoxHullEnclosure",
   "kernel.IntervalWidthAdditivity",
+  "kernel.FamilyHullMonotonicity",
 ]
 
 [[require]]

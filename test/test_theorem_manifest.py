@@ -79,6 +79,9 @@ EXPECTED_CLAIMS = {
     'kernel.interval_width_additivity.v1': (
         ip.INTERVAL_WIDTH_ADDITIVITY_CLAIM
     ),
+    'kernel.family_hull_monotonicity.v1': (
+        ip.FAMILY_HULL_MONOTONICITY_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -110,6 +113,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/SplitRefinementEnclosure.lean',
     'kernel/MultiBoxHullEnclosure.lean',
     'kernel/IntervalWidthAdditivity.lean',
+    'kernel/FamilyHullMonotonicity.lean',
 }
 
 
@@ -432,6 +436,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.INTERVAL_WIDTH_ADDITIVITY_CLAIM: (
                 ip.interval_width_additivity_spec_facts()
+            ),
+            ip.FAMILY_HULL_MONOTONICITY_CLAIM: (
+                ip.family_hull_monotonicity_spec_facts()
             ),
         }
         for claim, specification in specifications.items():

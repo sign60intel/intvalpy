@@ -104,6 +104,10 @@ __all__ = [
     'interval_width_additivity_spec_facts',
     'interval_width_additivity_facts',
     'check_interval_width_additivity_proof',
+    'FAMILY_HULL_MONOTONICITY_CLAIM',
+    'family_hull_monotonicity_spec_facts',
+    'family_hull_monotonicity_facts',
+    'check_family_hull_monotonicity_proof',
     'END_TO_END_PIPELINE_CLAIM',
     'REGRESSION_BASELINE_CLAIM',
     'KERNEL_ARITHMETIC_CLAIM',
@@ -256,6 +260,9 @@ MULTI_BOX_HULL_ENCLOSURE_CLAIM = (
 )
 INTERVAL_WIDTH_ADDITIVITY_CLAIM = (
     'kernel.interval_width_additivity.v1'
+)
+FAMILY_HULL_MONOTONICITY_CLAIM = (
+    'kernel.family_hull_monotonicity.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -5388,6 +5395,31 @@ def interval_width_additivity_spec_facts() -> Dict[str, Any]:
     return dict(_INTERVAL_WIDTH_ADDITIVITY_SPEC)
 
 
+_FAMILY_HULL_MONOTONICITY_SPEC: Dict[str, Any] = {
+    'theorem_name': 'family_hull_monotonicity',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'inner_family_nonempty',
+        'families_same_cardinality',
+        'member_inclusion_recomputed',
+        'inner_hull_recomputed',
+        'outer_hull_recomputed',
+        'hull_inclusion_recomputed',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+    ),
+    'conclusion': 'componentwise_hull_is_inclusion_isotone_under_memberwise_growth',
+}
+
+
+def family_hull_monotonicity_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the family-hull monotonicity core."""
+    return dict(_FAMILY_HULL_MONOTONICITY_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -6451,6 +6483,121 @@ def check_interval_width_additivity_proof(
     )
 
 
+def family_hull_monotonicity_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute two finite-family hulls and their endpoint inclusion."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': (
+                'family hull monotonicity inputs must be a dictionary',
+            )
+        }
+    inner_boxes = _rational_box_family(inputs.get('inner_boxes'))
+    outer_boxes = _rational_box_family(inputs.get('outer_boxes'))
+    errors: List[str] = []
+    if inner_boxes is None:
+        errors.append('inner box family has the wrong shape')
+    if outer_boxes is None:
+        errors.append('outer box family has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert inner_boxes is not None and outer_boxes is not None
+    if not inner_boxes:
+        errors.append('inner box family must be nonempty')
+    if len(inner_boxes) != len(outer_boxes):
+        errors.append('box families must have the same cardinality')
+    if errors:
+        return {'errors': tuple(errors)}
+    dimension = len(inner_boxes[0])
+    for name, family in (('inner', inner_boxes), ('outer', outer_boxes)):
+        for index, box in enumerate(family):
+            if len(box) != dimension:
+                errors.append(f'{name} family member {index} has the wrong dimension')
+    if errors:
+        return {'errors': tuple(errors)}
+    member_inclusion = all(
+        outer_box[coordinate][0] <= inner_box[coordinate][0]
+        and inner_box[coordinate][1] <= outer_box[coordinate][1]
+        for inner_box, outer_box in zip(inner_boxes, outer_boxes)
+        for coordinate in range(dimension)
+    )
+    inner_hull = [
+        (
+            min(box[coordinate][0] for box in inner_boxes),
+            max(box[coordinate][1] for box in inner_boxes),
+        )
+        for coordinate in range(dimension)
+    ]
+    outer_hull = [
+        (
+            min(box[coordinate][0] for box in outer_boxes),
+            max(box[coordinate][1] for box in outer_boxes),
+        )
+        for coordinate in range(dimension)
+    ]
+    hull_inclusion = all(
+        outer_hull[coordinate][0] <= inner_hull[coordinate][0]
+        and inner_hull[coordinate][1] <= outer_hull[coordinate][1]
+        for coordinate in range(dimension)
+    )
+    return {
+        'errors': (),
+        'inner_boxes': inner_boxes,
+        'outer_boxes': outer_boxes,
+        'member_inclusion': member_inclusion,
+        'inner_hull': inner_hull,
+        'outer_hull': outer_hull,
+        'hull_inclusion': hull_inclusion,
+    }
+
+
+def check_family_hull_monotonicity_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean family-hull monotonicity core in Python."""
+    envelope = check_certificate(
+        certificate, FAMILY_HULL_MONOTONICITY_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _FAMILY_HULL_MONOTONICITY_SPEC, errors
+    )
+    for field in _FAMILY_HULL_MONOTONICITY_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the family-hull contract')
+    facts = family_hull_monotonicity_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    if _rational_box_family(inputs.get('inner_boxes')) != facts['inner_boxes']:
+        errors.append('inner box family does not match the recomputed family')
+    if _rational_box_family(inputs.get('outer_boxes')) != facts['outer_boxes']:
+        errors.append('outer box family does not match the recomputed family')
+    if (
+        _rational_bounds_allowing_empty(inputs.get('inner_hull'))
+        != facts['inner_hull']
+    ):
+        errors.append('inner hull does not match the recomputed hull')
+    if (
+        _rational_bounds_allowing_empty(inputs.get('outer_hull'))
+        != facts['outer_hull']
+    ):
+        errors.append('outer hull does not match the recomputed hull')
+    if (
+        inputs.get('member_inclusion_recomputed')
+        is not facts['member_inclusion']
+    ):
+        errors.append('member inclusion flag does not match the recomputed boxes')
+    if inputs.get('hull_inclusion') is not facts['hull_inclusion']:
+        errors.append('hull inclusion flag does not match the recomputed hulls')
+    return CertificateCheck(
+        not errors, tuple(errors), bool(facts['hull_inclusion'])
+    )
+
+
 _END_TO_END_PIPELINE_SPEC = {
     'stage_claims': (
         EXPRESSION_INCLUSION_CLAIM,
@@ -6779,6 +6926,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     SPLIT_REFINEMENT_ENCLOSURE_CLAIM: check_split_refinement_enclosure_proof,
     MULTI_BOX_HULL_ENCLOSURE_CLAIM: check_multi_box_hull_enclosure_proof,
     INTERVAL_WIDTH_ADDITIVITY_CLAIM: check_interval_width_additivity_proof,
+    FAMILY_HULL_MONOTONICITY_CLAIM: check_family_hull_monotonicity_proof,
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,
     KERNEL_ARITHMETIC_CLAIM: check_kernel_arithmetic_proof,

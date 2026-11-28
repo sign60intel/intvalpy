@@ -87,6 +87,11 @@ the endpointwise sum of two proper rational intervals equals the sum of their
 widths, and that the sum remains proper. The Python checker recomputes the
 intervals, the sum, all three widths and the equality; no solution-set width,
 optimality or compiled conformance is claimed.
+A seventh post-Stage 6 slice adds `kernel/FamilyHullMonotonicity.lean`, with bound
+claim `kernel.family_hull_monotonicity.v1`. It proves that growing every member of
+a nonempty finite family of rational boxes cannot shrink the componentwise hull.
+The Python checker recomputes both hulls from the member boxes and verifies the
+endpoint inclusion; no solution-set enclosure or optimality is claimed.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about
