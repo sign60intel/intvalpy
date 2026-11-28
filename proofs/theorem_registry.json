@@ -1282,6 +1282,38 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "kernel.improper_touching_zero_zero_divisor.v1",
+      "bound_claim": "kernel.improper_touching_zero_zero_divisor.v1",
+      "formal_statement": "improper_touching_zero_zero_divisor: for finite rational endpoint pairs, if one factor is improper touching zero ([a, 0] with a > 0 or [0, b] with b < 0) and the other factor is proper, contains zero and is not the exact zero interval, in either order, then krMul left right equals zeroInterval and both factors are nonzero. This is one explicit improper touching-zero zero-divisor witness class, not a full classification. The Python checker recomputes the touching orientation, both nonzero factors and the exact rational Kaucher product. Full zero-divisor classification, full improper zero-divisor classification, division, powers, DAG evaluation, solution-set enclosure, optimality, IEEE-754 rounding and compiled conformance are not claimed.",
+      "proof_file": "kernel/ImproperTouchingZeroDivisors.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "full_zero_divisor_characterization",
+        "full_improper_zero_divisor_characterization",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ]
     }
   ]
 }

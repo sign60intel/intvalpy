@@ -49,6 +49,7 @@ roots = [
   "kernel.RationalDivisionZeroFree",
   "kernel.ImproperZeroDivisors",
   "kernel.ZeroFreeProductNonzero",
+  "kernel.ImproperTouchingZeroDivisors",
 ]
 
 [[require]]

@@ -224,6 +224,10 @@ from .proof_carrying import ZERO_FREE_PRODUCT_NONZERO_CLAIM
 from .proof_carrying import zero_free_product_nonzero_spec_facts
 from .proof_carrying import zero_free_product_nonzero_facts
 from .proof_carrying import check_zero_free_product_nonzero_proof
+from .proof_carrying import IMPROPER_TOUCHING_ZERO_DIVISOR_CLAIM
+from .proof_carrying import improper_touching_zero_divisor_spec_facts
+from .proof_carrying import improper_touching_zero_divisor_facts
+from .proof_carrying import check_improper_touching_zero_divisor_proof
 from .proof_carrying import END_TO_END_PIPELINE_CLAIM
 from .proof_carrying import REGRESSION_BASELINE_CLAIM
 from .proof_carrying import end_to_end_pipeline_spec_facts

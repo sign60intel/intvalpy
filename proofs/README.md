@@ -200,6 +200,12 @@ A twenty-eighth post-Stage 6 algebraic core binds
 checker recomputes both zero-free predicates and the exact rational Kaucher
 product. It covers proper and improper zero-free endpoint orders without
 claiming a full zero-divisor classification.
+A twenty-ninth post-Stage 6 algebraic core binds
+`kernel.improper_touching_zero_zero_divisor.v1` to the new Lean theorem
+`improper_touching_zero_zero_divisor` in
+`kernel/ImproperTouchingZeroDivisors.lean`. The Python checker recomputes the
+touching orientation, both nonzero factors and the exact Kaucher product. It
+proves one improper touching-zero witness class, not a full classification.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about

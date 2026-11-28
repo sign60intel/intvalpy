@@ -437,6 +437,28 @@ def render() -> str:
         + _json_block(zero_free_product),
     )
 
+    improper_touching_zero = dict(
+        ip.improper_touching_zero_divisor_spec_facts()
+    )
+    improper_touching_zero['claim'] = (
+        ip.IMPROPER_TOUCHING_ZERO_DIVISOR_CLAIM
+    )
+    lines += _section(
+        'Improper touching-zero zero-divisor witness contract',
+        '=',
+        [
+            'Source: ``ip.improper_touching_zero_divisor_spec_facts``.',
+            '',
+            '``ip.check_improper_touching_zero_divisor_proof`` recomputes the',
+            'touching orientation, both nonzero factors and the exact rational',
+            'Kaucher product. It accepts an improper factor touching zero',
+            'paired with a proper zero-containing factor in either order; it',
+            'does not claim a full zero-divisor classification.',
+            '',
+        ]
+        + _json_block(improper_touching_zero),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

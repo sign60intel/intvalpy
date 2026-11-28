@@ -188,6 +188,10 @@ __all__ = [
     'zero_free_product_nonzero_spec_facts',
     'zero_free_product_nonzero_facts',
     'check_zero_free_product_nonzero_proof',
+    'IMPROPER_TOUCHING_ZERO_DIVISOR_CLAIM',
+    'improper_touching_zero_divisor_spec_facts',
+    'improper_touching_zero_divisor_facts',
+    'check_improper_touching_zero_divisor_proof',
     'RATIONAL_MIDPOINT_BISECTION_CLAIM',
     'rational_midpoint_bisection_spec_facts',
     'rational_midpoint_bisection_facts',
@@ -410,6 +414,9 @@ IMPROPER_CROSSING_ZERO_DIVISOR_CLAIM = (
 )
 ZERO_FREE_PRODUCT_NONZERO_CLAIM = (
     'kernel.zero_free_product_nonzero.v1'
+)
+IMPROPER_TOUCHING_ZERO_DIVISOR_CLAIM = (
+    'kernel.improper_touching_zero_zero_divisor.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -6166,6 +6173,54 @@ def zero_free_product_nonzero_spec_facts() -> Dict[str, Any]:
     return dict(_RATIONAL_ZERO_FREE_PRODUCT_NONZERO_SPEC)
 
 
+# This Stage 2 slice proves one improper touching-zero zero-divisor witness
+# class. It uses the shared algebraic non-claims and excludes both the full
+# zero-divisor classification and the full improper classification.
+_RATIONAL_IMPROPER_TOUCHING_ZERO_NON_CLAIMS: Tuple[str, ...] = (
+    _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS
+    + (
+        'full_zero_divisor_characterization',
+        'full_improper_zero_divisor_characterization',
+    )
+)
+
+
+_RATIONAL_IMPROPER_TOUCHING_ZERO_SPEC: Dict[str, Any] = {
+    'theorem_name': 'improper_touching_zero_zero_divisor',
+    'external_hypotheses': (),
+    'orientation_fields': (
+        'left_improper_touching_holds',
+        'left_proper_contains_zero_holds',
+        'right_improper_touching_holds',
+        'right_proper_contains_zero_holds',
+    ),
+    'checked_facts': (
+        'orientation_holds',
+        'left_nonzero_holds',
+        'right_nonzero_holds',
+        'product_zero_holds',
+        'product_matches',
+        'zero_divisor_holds',
+    ),
+    'excluded_claims': _RATIONAL_IMPROPER_TOUCHING_ZERO_NON_CLAIMS + (
+        'point_value_enclosure',
+        'dag_evaluation_enclosure',
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+    ),
+    'conclusion': (
+        'improper_touching_zero_factor_with_proper_zero_containing_factor'
+        '_yields_exact_kaucher_zero_divisor'
+    ),
+}
+
+
+def improper_touching_zero_divisor_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the touching-zero witness core."""
+    return dict(_RATIONAL_IMPROPER_TOUCHING_ZERO_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -9350,6 +9405,23 @@ def _kaucher_improper_crossing(value: Tuple[Fraction, Fraction]) -> bool:
     return 0 < value[0] and value[1] < 0
 
 
+def _kaucher_improper_touching(value: Tuple[Fraction, Fraction]) -> bool:
+    """Return whether an improper interval has exactly one endpoint at zero."""
+    return (0 < value[0] and value[1] == 0) or (
+        value[0] == 0 and value[1] < 0
+    )
+
+
+def _kaucher_proper_contains_zero(value: Tuple[Fraction, Fraction]) -> bool:
+    """Return whether a nonzero proper interval contains zero."""
+    return (
+        value[0] <= value[1]
+        and value[0] <= 0
+        and 0 <= value[1]
+        and _kaucher_nonzero(value)
+    )
+
+
 def improper_crossing_zero_divisor_facts(inputs: Any) -> Dict[str, Any]:
     """Recompute the Stage 2 improper zero-divisor witness in Python."""
     if not isinstance(inputs, dict):
@@ -9527,6 +9599,114 @@ def check_zero_free_product_nonzero_proof(
             )
     return CertificateCheck(
         not errors, tuple(errors), bool(facts['zero_divisor_absent_holds'])
+    )
+
+
+def improper_touching_zero_divisor_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the Stage 2 touching-zero zero-divisor witness in Python."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': (
+                'improper touching zero-divisor inputs must be a dictionary',
+            )
+        }
+    left = _rational_kaucher_pair(inputs.get('left'))
+    right = _rational_kaucher_pair(inputs.get('right'))
+    product = _rational_kaucher_pair(inputs.get('product'))
+    errors: List[str] = []
+    if left is None:
+        errors.append('left interval has the wrong shape')
+    if right is None:
+        errors.append('right interval has the wrong shape')
+    if product is None:
+        errors.append('product interval has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert left is not None and right is not None and product is not None
+
+    left_improper = _kaucher_improper_touching(left)
+    left_proper = _kaucher_proper_contains_zero(left)
+    right_improper = _kaucher_improper_touching(right)
+    right_proper = _kaucher_proper_contains_zero(right)
+    orientation = (left_improper and right_proper) or (
+        left_proper and right_improper
+    )
+    recomputed = _kaucher_mul(left, right)
+    product_zero = _kaucher_zero(recomputed)
+    product_matches = product == recomputed
+    left_nonzero = _kaucher_nonzero(left)
+    right_nonzero = _kaucher_nonzero(right)
+    return {
+        'errors': (),
+        'left': left,
+        'right': right,
+        'product': product,
+        'recomputed_product': recomputed,
+        'left_improper_touching_holds': left_improper,
+        'left_proper_contains_zero_holds': left_proper,
+        'right_improper_touching_holds': right_improper,
+        'right_proper_contains_zero_holds': right_proper,
+        'orientation_holds': orientation,
+        'left_nonzero_holds': left_nonzero,
+        'right_nonzero_holds': right_nonzero,
+        'product_zero_holds': product_zero,
+        'product_matches': product_matches,
+        'zero_divisor_holds': bool(
+            orientation and product_zero and left_nonzero and right_nonzero
+        ),
+    }
+
+
+def check_improper_touching_zero_divisor_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean touching-zero zero-divisor witness in Python."""
+    envelope = check_certificate(
+        certificate,
+        IMPROPER_TOUCHING_ZERO_DIVISOR_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False,
+            (
+                'improper touching zero-divisor inputs must be a dictionary',
+            ),
+            False,
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _RATIONAL_IMPROPER_TOUCHING_ZERO_SPEC, errors
+    )
+    for field in _RATIONAL_IMPROPER_TOUCHING_ZERO_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the improper touching zero-divisor '
+                'contract'
+            )
+    facts = improper_touching_zero_divisor_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in ('left', 'right', 'product'):
+        if _rational_kaucher_pair(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed endpoints')
+    for field in _RATIONAL_IMPROPER_TOUCHING_ZERO_SPEC['orientation_fields']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed touching orientation'
+            )
+    for field in _RATIONAL_IMPROPER_TOUCHING_ZERO_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed zero-divisor fact'
+            )
+    return CertificateCheck(
+        not errors, tuple(errors), bool(facts['zero_divisor_holds'])
     )
 
 
@@ -9904,6 +10084,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
         check_improper_crossing_zero_divisor_proof
     ),
     ZERO_FREE_PRODUCT_NONZERO_CLAIM: check_zero_free_product_nonzero_proof,
+    IMPROPER_TOUCHING_ZERO_DIVISOR_CLAIM: (
+        check_improper_touching_zero_divisor_proof
+    ),
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,
     KERNEL_ARITHMETIC_CLAIM: check_kernel_arithmetic_proof,

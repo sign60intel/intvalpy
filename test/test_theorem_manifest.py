@@ -135,6 +135,9 @@ EXPECTED_CLAIMS = {
     'kernel.zero_free_product_nonzero.v1': (
         ip.ZERO_FREE_PRODUCT_NONZERO_CLAIM
     ),
+    'kernel.improper_touching_zero_zero_divisor.v1': (
+        ip.IMPROPER_TOUCHING_ZERO_DIVISOR_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -183,6 +186,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/RationalDivisionZeroFree.lean',
     'kernel/ImproperZeroDivisors.lean',
     'kernel/ZeroFreeProductNonzero.lean',
+    'kernel/ImproperTouchingZeroDivisors.lean',
 }
 
 
@@ -567,6 +571,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.ZERO_FREE_PRODUCT_NONZERO_CLAIM: (
                 ip.zero_free_product_nonzero_spec_facts()
+            ),
+            ip.IMPROPER_TOUCHING_ZERO_DIVISOR_CLAIM: (
+                ip.improper_touching_zero_divisor_spec_facts()
             ),
         }
         for claim, specification in specifications.items():
