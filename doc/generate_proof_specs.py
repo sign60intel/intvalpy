@@ -381,6 +381,24 @@ def render() -> str:
         + _json_block(transitive),
     )
 
+    division = dict(ip.rational_division_zero_free_spec_facts())
+    division['claim'] = ip.RATIONAL_DIVISION_ZERO_FREE_CLAIM
+    lines += _section(
+        'Zero-free rational division core contract',
+        '=',
+        [
+            'Source: ``ip.rational_division_zero_free_spec_facts``.',
+            '',
+            '``ip.check_rational_division_zero_free_proof`` recomputes both',
+            'denominator reciprocals and both exact rational divisions. It',
+            'checks inclusion isotonicity only for proper denominators whose',
+            'endpoints are strictly on one side of zero; division by a',
+            'zero-containing or improper denominator is excluded.',
+            '',
+        ]
+        + _json_block(division),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

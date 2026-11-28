@@ -126,6 +126,9 @@ EXPECTED_CLAIMS = {
     'kernel.included_transitive.v1': (
         ip.INCLUDED_TRANSITIVE_CLAIM
     ),
+    'kernel.rational_division_zero_free.v1': (
+        ip.RATIONAL_DIVISION_ZERO_FREE_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -171,6 +174,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/IntervalSubdistributivityRight.lean',
     'kernel/IntervalWidthNegationSubtraction.lean',
     'kernel/RationalMidpointBisection.lean',
+    'kernel/RationalDivisionZeroFree.lean',
 }
 
 
@@ -546,6 +550,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.INCLUDED_TRANSITIVE_CLAIM: (
                 ip.included_transitive_spec_facts()
+            ),
+            ip.RATIONAL_DIVISION_ZERO_FREE_CLAIM: (
+                ip.rational_division_zero_free_spec_facts()
             ),
         }
         for claim, specification in specifications.items():

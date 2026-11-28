@@ -212,6 +212,10 @@ from .proof_carrying import INCLUDED_TRANSITIVE_CLAIM
 from .proof_carrying import included_transitive_spec_facts
 from .proof_carrying import included_transitive_facts
 from .proof_carrying import check_included_transitive_proof
+from .proof_carrying import RATIONAL_DIVISION_ZERO_FREE_CLAIM
+from .proof_carrying import rational_division_zero_free_spec_facts
+from .proof_carrying import rational_division_zero_free_facts
+from .proof_carrying import check_rational_division_zero_free_proof
 from .proof_carrying import END_TO_END_PIPELINE_CLAIM
 from .proof_carrying import REGRESSION_BASELINE_CLAIM
 from .proof_carrying import end_to_end_pipeline_spec_facts

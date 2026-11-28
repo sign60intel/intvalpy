@@ -45,7 +45,8 @@
     "kernel.add_proper.v1",
     "kernel.family_hull_contains_member.v1",
     "kernel.split_boxes_subset_parent.v1",
-    "kernel.included_transitive.v1"
+    "kernel.included_transitive.v1",
+    "kernel.rational_division_zero_free.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",

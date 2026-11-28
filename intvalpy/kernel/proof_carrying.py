@@ -176,6 +176,10 @@ __all__ = [
     'included_transitive_spec_facts',
     'included_transitive_facts',
     'check_included_transitive_proof',
+    'RATIONAL_DIVISION_ZERO_FREE_CLAIM',
+    'rational_division_zero_free_spec_facts',
+    'rational_division_zero_free_facts',
+    'check_rational_division_zero_free_proof',
     'RATIONAL_MIDPOINT_BISECTION_CLAIM',
     'rational_midpoint_bisection_spec_facts',
     'rational_midpoint_bisection_facts',
@@ -389,6 +393,9 @@ SPLIT_BOXES_SUBSET_PARENT_CLAIM = (
 )
 INCLUDED_TRANSITIVE_CLAIM = (
     'kernel.included_transitive.v1'
+)
+RATIONAL_DIVISION_ZERO_FREE_CLAIM = (
+    'kernel.rational_division_zero_free.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -6021,6 +6028,51 @@ def included_transitive_spec_facts() -> Dict[str, Any]:
     return dict(_INCLUDED_TRANSITIVE_SPEC)
 
 
+# This Stage 2 slice provides rational division support, so the shared
+# ``division_support`` exclusion does not apply to this claim. Division by a
+# zero-containing or improper denominator remains outside the slice.
+_RATIONAL_DIVISION_CORE_NON_CLAIMS: Tuple[str, ...] = tuple(
+    item
+    for item in _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS
+    if item != 'division_support'
+) + ('division_by_zero_enclosure', 'improper_denominator_division')
+
+
+_RATIONAL_DIVISION_ZERO_FREE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'included_krDiv_zero_free',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'inner_left_proper_holds',
+        'outer_left_proper_holds',
+        'inner_right_proper_holds',
+        'outer_right_proper_holds',
+        'inner_right_zero_free_holds',
+        'outer_right_zero_free_holds',
+        'left_inclusion_holds',
+        'right_inclusion_holds',
+        'inner_division_recomputed',
+        'outer_division_recomputed',
+        'reciprocal_inclusion_holds',
+        'division_inclusion_recomputed',
+    ),
+    'excluded_claims': _RATIONAL_DIVISION_CORE_NON_CLAIMS + (
+        'point_value_enclosure',
+        'dag_evaluation_enclosure',
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+    ),
+    'conclusion': (
+        'kr_division_is_inclusion_isotone_for_zero_free_rational_denominators'
+    ),
+}
+
+
+def rational_division_zero_free_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the zero-free division core."""
+    return dict(_RATIONAL_DIVISION_ZERO_FREE_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -9057,6 +9109,144 @@ def check_included_transitive_proof(
     )
 
 
+def _rational_zero_free(value: Tuple[Fraction, Fraction]) -> bool:
+    """Return whether both rational endpoints are strictly on one side of zero."""
+    lower, upper = value
+    return (0 < lower and 0 < upper) or (lower < 0 and upper < 0)
+
+
+def _rational_reciprocal(
+    value: Tuple[Fraction, Fraction],
+) -> Optional[Tuple[Fraction, Fraction]]:
+    """Return the exact rational reciprocal endpoints for a zero-free interval."""
+    if not _rational_zero_free(value):
+        return None
+    return Fraction(1) / value[1], Fraction(1) / value[0]
+
+
+def rational_division_zero_free_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the Stage 2 zero-free rational division core in Python."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': ('zero-free division inputs must be a dictionary',)
+        }
+    inner_left = _rational_kaucher_pair(inputs.get('inner_left'))
+    outer_left = _rational_kaucher_pair(inputs.get('outer_left'))
+    inner_right = _rational_kaucher_pair(inputs.get('inner_right'))
+    outer_right = _rational_kaucher_pair(inputs.get('outer_right'))
+    errors: List[str] = []
+    for name, value in (
+        ('inner_left', inner_left),
+        ('outer_left', outer_left),
+        ('inner_right', inner_right),
+        ('outer_right', outer_right),
+    ):
+        if value is None:
+            errors.append(f'{name} interval has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert inner_left is not None and outer_left is not None
+    assert inner_right is not None and outer_right is not None
+    inner_reciprocal = _rational_reciprocal(inner_right)
+    outer_reciprocal = _rational_reciprocal(outer_right)
+    if inner_reciprocal is None:
+        errors.append('inner_right denominator is not zero-free')
+    if outer_reciprocal is None:
+        errors.append('outer_right denominator is not zero-free')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert inner_reciprocal is not None and outer_reciprocal is not None
+    inner_division = _kaucher_mul(inner_left, inner_reciprocal)
+    outer_division = _kaucher_mul(outer_left, outer_reciprocal)
+    return {
+        'errors': (),
+        'inner_left': inner_left,
+        'outer_left': outer_left,
+        'inner_right': inner_right,
+        'outer_right': outer_right,
+        'inner_reciprocal': inner_reciprocal,
+        'outer_reciprocal': outer_reciprocal,
+        'inner_division': inner_division,
+        'outer_division': outer_division,
+        'inner_left_proper_holds': inner_left[0] <= inner_left[1],
+        'outer_left_proper_holds': outer_left[0] <= outer_left[1],
+        'inner_right_proper_holds': inner_right[0] <= inner_right[1],
+        'outer_right_proper_holds': outer_right[0] <= outer_right[1],
+        'inner_right_zero_free_holds': _rational_zero_free(inner_right),
+        'outer_right_zero_free_holds': _rational_zero_free(outer_right),
+        'left_inclusion_holds': _rational_box_included(
+            [inner_left], [outer_left]
+        ),
+        'right_inclusion_holds': _rational_box_included(
+            [inner_right], [outer_right]
+        ),
+        'inner_division_recomputed': (
+            _rational_kaucher_pair(inputs.get('inner_division'))
+            == inner_division
+        ),
+        'outer_division_recomputed': (
+            _rational_kaucher_pair(inputs.get('outer_division'))
+            == outer_division
+        ),
+        'reciprocal_inclusion_holds': _rational_box_included(
+            [inner_reciprocal], [outer_reciprocal]
+        ),
+        'division_inclusion_recomputed': _rational_box_included(
+            [inner_division], [outer_division]
+        ),
+    }
+
+
+def check_rational_division_zero_free_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean zero-free rational division theorem in Python."""
+    envelope = check_certificate(
+        certificate, RATIONAL_DIVISION_ZERO_FREE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('zero-free division inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _RATIONAL_DIVISION_ZERO_FREE_SPEC, errors
+    )
+    for field in _RATIONAL_DIVISION_ZERO_FREE_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the zero-free division contract'
+            )
+    facts = rational_division_zero_free_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in (
+        'inner_left',
+        'outer_left',
+        'inner_right',
+        'outer_right',
+        'inner_division',
+        'outer_division',
+    ):
+        if _rational_kaucher_pair(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed endpoints')
+    for field in _RATIONAL_DIVISION_ZERO_FREE_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed division fact'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['division_inclusion_recomputed']),
+    )
+
+
 _END_TO_END_PIPELINE_SPEC = {
     'stage_claims': (
         EXPRESSION_INCLUSION_CLAIM,
@@ -9424,6 +9614,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
         check_split_boxes_subset_parent_proof
     ),
     INCLUDED_TRANSITIVE_CLAIM: check_included_transitive_proof,
+    RATIONAL_DIVISION_ZERO_FREE_CLAIM: (
+        check_rational_division_zero_free_proof
+    ),
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,
     KERNEL_ARITHMETIC_CLAIM: check_kernel_arithmetic_proof,

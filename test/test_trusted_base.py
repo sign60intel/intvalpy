@@ -64,6 +64,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.FAMILY_HULL_CONTAINS_MEMBER_CLAIM,
             ip.SPLIT_BOXES_SUBSET_PARENT_CLAIM,
             ip.INCLUDED_TRANSITIVE_CLAIM,
+            ip.RATIONAL_DIVISION_ZERO_FREE_CLAIM,
             ip.END_TO_END_PIPELINE_CLAIM,
             ip.REGRESSION_BASELINE_CLAIM,
             ip.KERNEL_ARITHMETIC_CLAIM,

@@ -84,6 +84,7 @@ Registered claims:
      "kernel.operation_endpoint.v1",
      "kernel.outward_rounding_arithmetic.v1",
      "kernel.outward_rounding_elementary.v1",
+     "kernel.rational_division_zero_free.v1",
      "kernel.rational_midpoint_bisection_identity.v1",
      "kernel.rounding_context_restoration.v1",
      "kernel.split_boxes_subset_parent.v1",
@@ -161,6 +162,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/OutwardRounding.lean": "dcee2e8d7923b252c0d4cfd396a88f2eec14d250650d5afa67463190ba473202",
        "kernel/PolynomialDagPointEvaluation.lean": "fbb0135149b9ff25a270a3e7dbc52f30ae5bd89810e654fc580746b89c9780e9",
        "kernel/PolynomialDagWidthMonotonicity.lean": "7674e55e05c39002455959b8b1aa48adabd0bcb5ffc294c6d9f6b87aeb41dd9b",
+       "kernel/RationalDivisionZeroFree.lean": "3241f99cb2906cc9593f6387535cfb329a8afe3cd215d7061518baa2b4dbc4b3",
        "kernel/RationalExpressionCore.lean": "978c08d2b6ae09be393953cd7a0e54ce6ce782914b03803422a1e89d45944e96",
        "kernel/RationalMidpointBisection.lean": "91daf34b562708ab70c0934d50fc707ed25d1d5af4b0282612556504197b00ea",
        "kernel/RemainingIdentityLaws.lean": "2a47fc2f2f2bfdf879c0dcb25132cb142d31f355323594d7da409c839d7467d6",
@@ -1033,6 +1035,39 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.rational_division_zero_free.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "division_by_zero_enclosure",
+           "improper_denominator_division",
+           "point_value_enclosure",
+           "dag_evaluation_enclosure",
+           "solution_set_enclosure",
+           "optimal_or_sharp_enclosure",
+           "global_range_optimality"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "included_krDiv_zero_free: for proper finite rational endpoint pairs, if the inner left interval is included in the outer left interval and both denominators are proper, strictly separated from zero and ordered by inclusion, then krDiv inner_left inner_right is included in krDiv outer_left outer_right. The proof uses reciprocal properness, reciprocal inclusion isotonicity and the already proved Kaucher multiplication isotonicity. The Python checker recomputes both reciprocals, both exact rational divisions and both inclusions. Division by a zero-containing or improper denominator, DAG evaluation, solution-set enclosure, optimality, IEEE-754 rounding and compiled conformance are not claimed.",
+         "proof_file": "kernel/RationalDivisionZeroFree.lean",
+         "proof_sha256": "3241f99cb2906cc9593f6387535cfb329a8afe3cd215d7061518baa2b4dbc4b3",
+         "statement_sha256": "416a3e1d3d70646e1d9fe836eea195367785071214d4ae082e5cbe8e461e5d5f",
+         "theorem_id": "kernel.rational_division_zero_free.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.rational_midpoint_bisection_identity.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -1467,11 +1502,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "53b4d4c8f2d2db9a1411a4c08e86eb0d2674037d6992cff96fcbc91431ed7cd0",
+           "lakefile.toml": "9c7d7182c5b6aae8b49a333af1c7d4f1dff03dfdb57c5b165097ea39510d7bf0",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "99ad0a55b01d35694fd8f3836b762bf6a672d42e285c59193ded4892da1bc61a"
+           "toolchain.json": "71eb54e1c5a01c2ad6da9a85f01e22a496df88c1affcd7fa0b81481badd3ea45"
          },
-         "sha256": "451ad8bfe84bc7e62477c3161fbdd1b5200a157649664b9c070484dfd38b3f71"
+         "sha256": "1ca8982c52e840f0926cc2dd037e988881b522b436fd28f6450da2dfe09a6bd5"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -2501,6 +2536,60 @@ evaluation, solution sets or optimality.
      ],
      "external_hypotheses": [],
      "theorem_name": "included_transitive"
+   }
+
+
+Zero-free rational division core contract
+=========================================
+
+Source: ``ip.rational_division_zero_free_spec_facts``.
+
+``ip.check_rational_division_zero_free_proof`` recomputes both
+denominator reciprocals and both exact rational divisions. It
+checks inclusion isotonicity only for proper denominators whose
+endpoints are strictly on one side of zero; division by a
+zero-containing or improper denominator is excluded.
+
+::
+
+   {
+     "checked_facts": [
+       "inner_left_proper_holds",
+       "outer_left_proper_holds",
+       "inner_right_proper_holds",
+       "outer_right_proper_holds",
+       "inner_right_zero_free_holds",
+       "outer_right_zero_free_holds",
+       "left_inclusion_holds",
+       "right_inclusion_holds",
+       "inner_division_recomputed",
+       "outer_division_recomputed",
+       "reciprocal_inclusion_holds",
+       "division_inclusion_recomputed"
+     ],
+     "claim": "kernel.rational_division_zero_free.v1",
+     "conclusion": "kr_division_is_inclusion_isotone_for_zero_free_rational_denominators",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "integer_power_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "division_by_zero_enclosure",
+       "improper_denominator_division",
+       "point_value_enclosure",
+       "dag_evaluation_enclosure",
+       "solution_set_enclosure",
+       "optimal_or_sharp_enclosure",
+       "global_range_optimality"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "included_krDiv_zero_free"
    }
 
 
