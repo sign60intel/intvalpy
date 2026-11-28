@@ -66,6 +66,7 @@ Registered claims:
      "kernel.family_hull_join_of_two.v1",
      "kernel.family_hull_monotonicity.v1",
      "kernel.inclusion_isotone.v1",
+     "kernel.interval_inclusion_order_laws.v1",
      "kernel.interval_subdistributivity_proper.v1",
      "kernel.interval_width_additivity.v1",
      "kernel.kaucher_identity_law.v1",
@@ -132,6 +133,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/FormalAECore.lean": "98e150226c125235a2b57ba02ecf3be4154ba2bf9c86cd5584857304914656c4",
        "kernel/IdentityLaws.lean": "e339383f34d74f824e7623b24bb47258a4fdaa804cd9b2dbe98e165426882abb",
        "kernel/InclusionMonotonicity.lean": "4d1cd7d70f909722b22783e53ce9526f6a4225f1981c05ff23deaf421c5340cd",
+       "kernel/InclusionOrderLaws.lean": "37aebb42a85cbb5d403e3db020da058ca71b710ffca40f9ec014614a53798313",
        "kernel/IntervalSubdistributivity.lean": "999ec58b375145ab8df17ca6c3738a06e5a381f094537ce794b69b5679e5e083",
        "kernel/IntervalWidthAdditivity.lean": "6d36f2f4e71e11d2c829bf0a325fe5ebde77601c0f313114e2dc4af5956fce0e",
        "kernel/KRMultiplication.lean": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
@@ -511,6 +513,36 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "4d1cd7d70f909722b22783e53ce9526f6a4225f1981c05ff23deaf421c5340cd",
          "statement_sha256": "a124d3bd1fd5597e493e7dd3b87806978206fdca03bd838697efbb8b5130fe29",
          "theorem_id": "kernel.inclusion_isotone.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.interval_inclusion_order_laws.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "solution_set_enclosure",
+           "optimal_or_sharp_enclosure",
+           "global_range_optimality"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "interval_inclusion_order_laws: for all rational endpoint pairs a, b and c, Kaucher inclusion is reflexive and transitive, antisymmetric, and reversed by both Kaucher duality and Kaucher opposite. The proof unfolds the endpoint order and uses le_trans, le_antisymm and neg_le_neg_iff; properness is not required. The Python checker recomputes all seven inclusion relations for concrete endpoints and verifies the five law facts. No solution-set enclosure, optimality, division, powers, transcendental functions or compiled conformance is claimed.",
+         "proof_file": "kernel/InclusionOrderLaws.lean",
+         "proof_sha256": "37aebb42a85cbb5d403e3db020da058ca71b710ffca40f9ec014614a53798313",
+         "statement_sha256": "1c12dcce0d141f506c91352e0a2165ebb294874b2f62fd4515116ffa6aad7ad9",
+         "theorem_id": "kernel.interval_inclusion_order_laws.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -1070,11 +1102,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "45bda877f9df7d9a24628c487296f5b6debc86b33182568d9de9d6d4692d78b7",
+           "lakefile.toml": "8661a658d88ee488dda1c5cdbde71b48d41514a1cb0b041776d0cf967c4a36cd",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "1940b7d08959df86e5c7e6da94a8283e40f0305d0f6b8c2475fe60c10bf2066b"
+           "toolchain.json": "198906ad7fb7cf076f53b698a09df4a20ee7eddcf9a861625edc760bd8845658"
          },
-         "sha256": "3f9a18aa842a894b47800fa20e8996a391e793a53e1378720ae317c00d780cdb"
+         "sha256": "ead429e68f46bab88efd8f64cdacf496279a5bc5a52de6ad6deaa7a32a30ccaa"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -2113,6 +2145,53 @@ transcendental functions or compiled execution.
      ],
      "external_hypotheses": [],
      "theorem_name": "split_tree_hull_equality"
+   }
+
+
+Interval inclusion order laws core contract
+===========================================
+
+Source: ``ip.interval_inclusion_order_laws_spec_facts``.
+
+``ip.check_interval_inclusion_order_laws_proof`` recomputes all
+inclusion relations for three rational endpoint pairs and checks
+reflexivity, transitivity, antisymmetry and order reversal under
+Kaucher duality and opposite. The statements hold for proper and
+improper endpoints; they do not assert solution-set enclosure,
+optimality, division, powers, transcendental functions or
+compiled execution.
+
+::
+
+   {
+     "checked_facts": [
+       "inclusion_reflexive",
+       "inclusion_transitive",
+       "inclusion_antisymmetric",
+       "included_dual_reverses",
+       "included_opp_reverses",
+       "declared_inclusions_recomputed"
+     ],
+     "claim": "kernel.interval_inclusion_order_laws.v1",
+     "conclusion": "kaucher_inclusion_is_reflexive_transitive_antisymmetric_and_reversed_by_dual_and_opp",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "division_support",
+       "integer_power_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "solution_set_enclosure",
+       "optimal_or_sharp_enclosure",
+       "global_range_optimality"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "interval_inclusion_order_laws"
    }
 
 

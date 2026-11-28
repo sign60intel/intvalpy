@@ -126,6 +126,11 @@ binary split tree valid at every node has leaf hull equal to its root box, using
 the one-step split hull equality inductively. The Python checker recursively
 validates the tree and recomputes the leaf hull; no solution-set enclosure,
 optimality, convergence or compiled conformance claim is made.
+A fourteenth post-Stage 6 slice adds `kernel/InclusionOrderLaws.lean`, with bound
+claim `kernel.interval_inclusion_order_laws.v1`. It proves reflexivity,
+transitivity and antisymmetry of Kaucher inclusion and order reversal under
+duality and opposite. The Python checker recomputes all inclusion relations;
+no solution-set, optimality or compiled conformance claim is made.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about

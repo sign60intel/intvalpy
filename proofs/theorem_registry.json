@@ -835,6 +835,34 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "kernel.interval_inclusion_order_laws.v1",
+      "bound_claim": "kernel.interval_inclusion_order_laws.v1",
+      "formal_statement": "interval_inclusion_order_laws: for all rational endpoint pairs a, b and c, Kaucher inclusion is reflexive and transitive, antisymmetric, and reversed by both Kaucher duality and Kaucher opposite. The proof unfolds the endpoint order and uses le_trans, le_antisymm and neg_le_neg_iff; properness is not required. The Python checker recomputes all seven inclusion relations for concrete endpoints and verifies the five law facts. No solution-set enclosure, optimality, division, powers, transcendental functions or compiled conformance is claimed.",
+      "proof_file": "kernel/InclusionOrderLaws.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ]
     }
   ]
 }

@@ -391,6 +391,26 @@ def render() -> str:
         + _json_block(split_tree),
     )
 
+    inclusion_laws = dict(ip.interval_inclusion_order_laws_spec_facts())
+    inclusion_laws['claim'] = ip.INTERVAL_INCLUSION_ORDER_LAWS_CLAIM
+    lines += _section(
+        'Interval inclusion order laws core contract',
+        '=',
+        [
+            'Source: ``ip.interval_inclusion_order_laws_spec_facts``.',
+            '',
+            '``ip.check_interval_inclusion_order_laws_proof`` recomputes all',
+            'inclusion relations for three rational endpoint pairs and checks',
+            'reflexivity, transitivity, antisymmetry and order reversal under',
+            'Kaucher duality and opposite. The statements hold for proper and',
+            'improper endpoints; they do not assert solution-set enclosure,',
+            'optimality, division, powers, transcendental functions or',
+            'compiled execution.',
+            '',
+        ]
+        + _json_block(inclusion_laws),
+    )
+
     split_refinement = dict(ip.split_refinement_enclosure_spec_facts())
     split_refinement['claim'] = ip.SPLIT_REFINEMENT_ENCLOSURE_CLAIM
     lines += _section(

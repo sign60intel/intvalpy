@@ -132,6 +132,10 @@ __all__ = [
     'split_tree_hull_equality_spec_facts',
     'split_tree_hull_equality_facts',
     'check_split_tree_hull_equality_proof',
+    'INTERVAL_INCLUSION_ORDER_LAWS_CLAIM',
+    'interval_inclusion_order_laws_spec_facts',
+    'interval_inclusion_order_laws_facts',
+    'check_interval_inclusion_order_laws_proof',
     'END_TO_END_PIPELINE_CLAIM',
     'REGRESSION_BASELINE_CLAIM',
     'KERNEL_ARITHMETIC_CLAIM',
@@ -305,6 +309,9 @@ FAMILY_HULL_JOIN_OF_TWO_CLAIM = (
 )
 SPLIT_TREE_HULL_EQUALITY_CLAIM = (
     'solver.core.split_tree_hull_equality.v1'
+)
+INTERVAL_INCLUSION_ORDER_LAWS_CLAIM = (
+    'kernel.interval_inclusion_order_laws.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -5624,6 +5631,31 @@ def split_tree_hull_equality_spec_facts() -> Dict[str, Any]:
     return dict(_SPLIT_TREE_HULL_EQUALITY_SPEC)
 
 
+_INTERVAL_INCLUSION_ORDER_LAWS_SPEC: Dict[str, Any] = {
+    'theorem_name': 'interval_inclusion_order_laws',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'inclusion_reflexive',
+        'inclusion_transitive',
+        'inclusion_antisymmetric',
+        'included_dual_reverses',
+        'included_opp_reverses',
+        'declared_inclusions_recomputed',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+    ),
+    'conclusion': 'kaucher_inclusion_is_reflexive_transitive_antisymmetric_and_reversed_by_dual_and_opp',
+}
+
+
+def interval_inclusion_order_laws_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the inclusion order laws core."""
+    return dict(_INTERVAL_INCLUSION_ORDER_LAWS_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -7472,6 +7504,123 @@ def check_split_tree_hull_equality_proof(
     )
 
 
+def _kaucher_included(inner, outer):
+    """Endpointwise Kaucher inclusion of two rational endpoint pairs."""
+    return outer[0] <= inner[0] and inner[1] <= outer[1]
+
+
+def interval_inclusion_order_laws_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute inclusion relations and their order-law facts."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('inclusion order law inputs must be a dictionary',)}
+    left_values = _rational_vector(inputs.get('left'), 2)
+    middle_values = _rational_vector(inputs.get('middle'), 2)
+    right_values = _rational_vector(inputs.get('right'), 2)
+    left = None if left_values is None else (left_values[0], left_values[1])
+    middle = None if middle_values is None else (middle_values[0], middle_values[1])
+    right = None if right_values is None else (right_values[0], right_values[1])
+    errors: List[str] = []
+    if left is None:
+        errors.append('left interval has the wrong shape')
+    if middle is None:
+        errors.append('middle interval has the wrong shape')
+    if right is None:
+        errors.append('right interval has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert left is not None and middle is not None and right is not None
+
+    included_left_left = _kaucher_included(left, left)
+    included_left_middle = _kaucher_included(left, middle)
+    included_middle_right = _kaucher_included(middle, right)
+    included_left_right = _kaucher_included(left, right)
+    included_middle_left = _kaucher_included(middle, left)
+    dual_left = (left[1], left[0])
+    dual_middle = (middle[1], middle[0])
+    opp_left = (-left[0], -left[1])
+    opp_middle = (-middle[0], -middle[1])
+    included_dual = _kaucher_included(dual_left, dual_middle)
+    included_opp = _kaucher_included(opp_left, opp_middle)
+    declared_fields = (
+        'left_included_left',
+        'left_included_middle',
+        'middle_included_right',
+        'left_included_right',
+        'middle_included_left',
+        'dual_left_included_dual_middle',
+        'opp_left_included_opp_middle',
+    )
+    recomputed = {
+        'left_included_left': included_left_left,
+        'left_included_middle': included_left_middle,
+        'middle_included_right': included_middle_right,
+        'left_included_right': included_left_right,
+        'middle_included_left': included_middle_left,
+        'dual_left_included_dual_middle': included_dual,
+        'opp_left_included_opp_middle': included_opp,
+    }
+    return {
+        'errors': (),
+        'declared_fields': declared_fields,
+        **recomputed,
+        'inclusion_reflexive': included_left_left,
+        'inclusion_transitive': (
+            not (included_left_middle and included_middle_right)
+            or included_left_right
+        ),
+        'inclusion_antisymmetric': (
+            not (included_left_middle and included_middle_left)
+            or left == middle
+        ),
+        'included_dual_reverses': included_dual == included_middle_left,
+        'included_opp_reverses': included_opp == included_middle_left,
+        'declared_inclusions_recomputed': all(
+            inputs.get(field) is value
+            for field, value in recomputed.items()
+        ),
+    }
+
+
+def check_interval_inclusion_order_laws_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean inclusion order law core in Python."""
+    envelope = check_certificate(
+        certificate, INTERVAL_INCLUSION_ORDER_LAWS_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _INTERVAL_INCLUSION_ORDER_LAWS_SPEC, errors
+    )
+    for field in _INTERVAL_INCLUSION_ORDER_LAWS_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the inclusion order contract')
+    facts = interval_inclusion_order_laws_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field, value in facts.items():
+        if field in facts['declared_fields'] and inputs.get(field) is not value:
+            errors.append(f'{field} does not match the recomputed inclusion')
+    law_fields = (
+        'inclusion_reflexive',
+        'inclusion_transitive',
+        'inclusion_antisymmetric',
+        'included_dual_reverses',
+        'included_opp_reverses',
+        'declared_inclusions_recomputed',
+    )
+    for field in law_fields:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed relation')
+    claim_holds = all(bool(facts[field]) for field in law_fields)
+    return CertificateCheck(not errors, tuple(errors), claim_holds)
+
+
 _END_TO_END_PIPELINE_SPEC = {
     'stage_claims': (
         EXPRESSION_INCLUSION_CLAIM,
@@ -7809,6 +7958,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     SPLIT_WIDTH_ADDITIVITY_CLAIM: check_split_width_additivity_proof,
     FAMILY_HULL_JOIN_OF_TWO_CLAIM: check_family_hull_join_of_two_proof,
     SPLIT_TREE_HULL_EQUALITY_CLAIM: check_split_tree_hull_equality_proof,
+    INTERVAL_INCLUSION_ORDER_LAWS_CLAIM: (
+        check_interval_inclusion_order_laws_proof
+    ),
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,
     KERNEL_ARITHMETIC_CLAIM: check_kernel_arithmetic_proof,

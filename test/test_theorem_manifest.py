@@ -90,6 +90,9 @@ EXPECTED_CLAIMS = {
     'solver.core.split_width_additivity.v1': ip.SPLIT_WIDTH_ADDITIVITY_CLAIM,
     'kernel.family_hull_join_of_two.v1': ip.FAMILY_HULL_JOIN_OF_TWO_CLAIM,
     'solver.core.split_tree_hull_equality.v1': ip.SPLIT_TREE_HULL_EQUALITY_CLAIM,
+    'kernel.interval_inclusion_order_laws.v1': (
+        ip.INTERVAL_INCLUSION_ORDER_LAWS_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -128,6 +131,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/SplitWidthAdditivity.lean',
     'kernel/FamilyHullJoinOfTwo.lean',
     'kernel/SplitTreeHullEquality.lean',
+    'kernel/InclusionOrderLaws.lean',
 }
 
 
@@ -467,6 +471,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.SPLIT_TREE_HULL_EQUALITY_CLAIM: (
                 ip.split_tree_hull_equality_spec_facts()
+            ),
+            ip.INTERVAL_INCLUSION_ORDER_LAWS_CLAIM: (
+                ip.interval_inclusion_order_laws_spec_facts()
             ),
         }
         for claim, specification in specifications.items():

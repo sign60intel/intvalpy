@@ -39,6 +39,7 @@ roots = [
   "kernel.SplitWidthAdditivity",
   "kernel.FamilyHullJoinOfTwo",
   "kernel.SplitTreeHullEquality",
+  "kernel.InclusionOrderLaws",
 ]
 
 [[require]]
