@@ -132,6 +132,32 @@ class MultiBoxHullEnclosureContracts(unittest.TestCase):
         self.assertEqual(direct.is_valid, trusted.is_valid)
         self.assertEqual(direct.claim_holds, trusted.claim_holds)
 
+    def test_zero_dimensional_constant_dag_is_accepted(self):
+        payload = multi_box_hull_payload()
+        payload['dag'] = {'kind': 'constant', 'endpoints': ['3', '5']}
+        payload['boxes'] = [[], []]
+        payload['point'] = []
+        payload['family_hull'] = []
+        payload['point_value'] = ['3', '5']
+        payload['member_value'] = ['3', '5']
+        payload['hull_value'] = ['3', '5']
+        report = ip.check_certificate_by_trusted_base(
+            multi_box_hull_certificate(payload)
+        )
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+
+    def test_zero_dimensional_variable_dag_is_rejected(self):
+        payload = multi_box_hull_payload()
+        payload['dag'] = {'kind': 'variable', 'index': 0}
+        payload['boxes'] = [[], []]
+        payload['point'] = []
+        payload['family_hull'] = []
+        report = ip.check_certificate_by_trusted_base(
+            multi_box_hull_certificate(payload)
+        )
+        self.assertFalse(report.is_valid)
+
     def test_wrong_family_hull_is_rejected(self):
         certificate = recompute_certificate(
             self.certificate,

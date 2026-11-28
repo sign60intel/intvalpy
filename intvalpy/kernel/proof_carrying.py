@@ -6166,12 +6166,12 @@ def check_split_refinement_enclosure_proof(
 def _rational_box_family(
     value: Any,
 ) -> Optional[List[List[Tuple[Fraction, Fraction]]]]:
-    """Parse a finite family of rational boxes."""
+    """Parse a finite family of rational boxes, accepting zero-dimensional boxes."""
     if not isinstance(value, (list, tuple)):
         return None
     family: List[List[Tuple[Fraction, Fraction]]] = []
     for item in value:
-        parsed = _rational_bounds(item)
+        parsed = _rational_bounds_allowing_empty(item)
         if parsed is None:
             return None
         family.append(parsed)
@@ -6300,7 +6300,10 @@ def check_multi_box_hull_enclosure_proof(
         errors.append('box family does not match the recomputed family')
     if inputs.get('member_index') != facts['member_index']:
         errors.append('family member index does not match the recomputed index')
-    if _rational_bounds(inputs.get('family_hull')) != facts['family_hull']:
+    if (
+        _rational_bounds_allowing_empty(inputs.get('family_hull'))
+        != facts['family_hull']
+    ):
         errors.append('family hull does not match the recomputed hull')
     comparisons = (
         ('point_value', 'point_value'),

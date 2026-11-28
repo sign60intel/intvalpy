@@ -1529,6 +1529,8 @@ hull of a nonempty finite box family, the point/member/hull DAG
 evaluations and both inclusions. The theorem is a rational-point
 enclosure only; it does not assert solution-set enclosure, optimal
 width, division, powers, transcendental functions or compiled execution.
+Zero-dimensional boxes are accepted for DAGs without variables;
+variable DAGs require a nonempty box.
 
 ::
 

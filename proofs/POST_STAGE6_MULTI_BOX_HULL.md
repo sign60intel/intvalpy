@@ -34,7 +34,8 @@ The core proves no theorem about:
 
 The Python checker recomputes the family hull, the point/member/hull DAG
 evaluations and both inclusions from proof inputs. It does not trust declared
-values or flags and invokes no compiled arithmetic.
+values or flags and invokes no compiled arithmetic. Zero-dimensional boxes are
+accepted for DAGs without variables; variable DAGs require a nonempty box.
 
 ## Verification command set
 
