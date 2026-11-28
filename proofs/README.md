@@ -180,6 +180,10 @@ to the existing `split_boxes_subset_parent` helper in
 `kernel/SubdivisionHullCore.lean`. No new Lean theorem is introduced. The Python
 checker recomputes both split halves and checks endpointwise inclusion in the
 parent.
+A twenty-fifth post-Stage 6 promotion binds `kernel.included_transitive.v1` to
+the existing `included_transitive` helper in `kernel/MultiBoxHullEnclosure.lean`.
+No new Lean theorem is introduced. The Python checker recomputes both inclusion
+hypotheses and the direct endpointwise conclusion.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about

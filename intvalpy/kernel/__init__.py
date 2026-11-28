@@ -208,6 +208,10 @@ from .proof_carrying import SPLIT_BOXES_SUBSET_PARENT_CLAIM
 from .proof_carrying import split_boxes_subset_parent_spec_facts
 from .proof_carrying import split_boxes_subset_parent_facts
 from .proof_carrying import check_split_boxes_subset_parent_proof
+from .proof_carrying import INCLUDED_TRANSITIVE_CLAIM
+from .proof_carrying import included_transitive_spec_facts
+from .proof_carrying import included_transitive_facts
+from .proof_carrying import check_included_transitive_proof
 from .proof_carrying import END_TO_END_PIPELINE_CLAIM
 from .proof_carrying import REGRESSION_BASELINE_CLAIM
 from .proof_carrying import end_to_end_pipeline_spec_facts

@@ -172,6 +172,10 @@ __all__ = [
     'split_boxes_subset_parent_spec_facts',
     'split_boxes_subset_parent_facts',
     'check_split_boxes_subset_parent_proof',
+    'INCLUDED_TRANSITIVE_CLAIM',
+    'included_transitive_spec_facts',
+    'included_transitive_facts',
+    'check_included_transitive_proof',
     'RATIONAL_MIDPOINT_BISECTION_CLAIM',
     'rational_midpoint_bisection_spec_facts',
     'rational_midpoint_bisection_facts',
@@ -382,6 +386,9 @@ FAMILY_HULL_CONTAINS_MEMBER_CLAIM = (
 )
 SPLIT_BOXES_SUBSET_PARENT_CLAIM = (
     'kernel.split_boxes_subset_parent.v1'
+)
+INCLUDED_TRANSITIVE_CLAIM = (
+    'kernel.included_transitive.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -5990,6 +5997,30 @@ def split_boxes_subset_parent_spec_facts() -> Dict[str, Any]:
     return dict(_SPLIT_BOXES_SUBSET_PARENT_SPEC)
 
 
+_INCLUDED_TRANSITIVE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'included_transitive',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'inner_middle_holds',
+        'middle_outer_holds',
+        'transitive_inclusion_recomputed',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'point_value_enclosure',
+        'dag_evaluation_enclosure',
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+    ),
+    'conclusion': 'interval_inclusion_is_transitive_for_rational_endpoints',
+}
+
+
+def included_transitive_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the promoted transitivity helper."""
+    return dict(_INCLUDED_TRANSITIVE_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -8956,6 +8987,76 @@ def check_split_boxes_subset_parent_proof(
     )
 
 
+def included_transitive_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the promoted interval inclusion transitivity helper."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('included transitive inputs must be a dictionary',)}
+    inner = _rational_kaucher_pair(inputs.get('inner'))
+    middle = _rational_kaucher_pair(inputs.get('middle'))
+    outer = _rational_kaucher_pair(inputs.get('outer'))
+    errors: List[str] = []
+    if inner is None:
+        errors.append('inner interval has the wrong shape')
+    if middle is None:
+        errors.append('middle interval has the wrong shape')
+    if outer is None:
+        errors.append('outer interval has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert inner is not None and middle is not None and outer is not None
+    inner_middle = _rational_box_included([inner], [middle])
+    middle_outer = _rational_box_included([middle], [outer])
+    inner_outer = _rational_box_included([inner], [outer])
+    return {
+        'errors': (),
+        'inner': inner,
+        'middle': middle,
+        'outer': outer,
+        'inner_middle_holds': inner_middle,
+        'middle_outer_holds': middle_outer,
+        'transitive_inclusion_recomputed': (
+            inner_middle and middle_outer and inner_outer
+        ),
+    }
+
+
+def check_included_transitive_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the promoted Lean inclusion-transitivity helper in Python."""
+    envelope = check_certificate(
+        certificate, INCLUDED_TRANSITIVE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('included transitive inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _INCLUDED_TRANSITIVE_SPEC, errors)
+    for field in _INCLUDED_TRANSITIVE_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the inclusion transitivity contract')
+    facts = included_transitive_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in ('inner', 'middle', 'outer'):
+        if _rational_kaucher_pair(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed endpoints')
+    for field in _INCLUDED_TRANSITIVE_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed helper fact')
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['transitive_inclusion_recomputed']),
+    )
+
+
 _END_TO_END_PIPELINE_SPEC = {
     'stage_claims': (
         EXPRESSION_INCLUSION_CLAIM,
@@ -9322,6 +9423,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     SPLIT_BOXES_SUBSET_PARENT_CLAIM: (
         check_split_boxes_subset_parent_proof
     ),
+    INCLUDED_TRANSITIVE_CLAIM: check_included_transitive_proof,
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,
     KERNEL_ARITHMETIC_CLAIM: check_kernel_arithmetic_proof,

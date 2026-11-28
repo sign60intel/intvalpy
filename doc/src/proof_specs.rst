@@ -67,6 +67,7 @@ Registered claims:
      "kernel.family_hull_contains_member.v1",
      "kernel.family_hull_join_of_two.v1",
      "kernel.family_hull_monotonicity.v1",
+     "kernel.included_transitive.v1",
      "kernel.inclusion_isotone.v1",
      "kernel.interval_inclusion_order_laws.v1",
      "kernel.interval_lattice_associativity.v1",
@@ -573,6 +574,38 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "ebb5eaa66e066a9b91c9aa76f14dfdddc5a9c709c47a790cb53b77e91b68da02",
          "statement_sha256": "329d84d9a81ae509685dba97d14637993333875e70e4ae54e378619cb7e8354c",
          "theorem_id": "kernel.family_hull_monotonicity.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.included_transitive.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "point_value_enclosure",
+           "dag_evaluation_enclosure",
+           "solution_set_enclosure",
+           "optimal_or_sharp_enclosure",
+           "global_range_optimality"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "included_transitive: for rational intervals inner, middle and outer, Included inner middle and Included middle outer imply Included inner outer. This promotes the helper lemma already machine-checked in kernel/MultiBoxHullEnclosure.lean; no new Lean theorem is introduced. The Python checker recomputes both hypotheses and the direct conclusion endpointwise. No DAG evaluation, point-value enclosure, solution-set enclosure, optimality, binary64 or compiled conformance is claimed.",
+         "proof_file": "kernel/MultiBoxHullEnclosure.lean",
+         "proof_sha256": "1f7af5625af11a433f2f7a776d2e36a8c524bfa2b3263672f24d7bd731543e18",
+         "statement_sha256": "7793aa71f546647bead6b167e6670c94a2855d20e4a53c264565dbe7764b154e",
+         "theorem_id": "kernel.included_transitive.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -1436,9 +1469,9 @@ conformance or machine-checked transcendental series remainders.
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
            "lakefile.toml": "53b4d4c8f2d2db9a1411a4c08e86eb0d2674037d6992cff96fcbc91431ed7cd0",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "66f333edcbd8bcb2e8e1cf04b6448663fe3e96463aa8e15fcc448fdbc5cef02a"
+           "toolchain.json": "99ad0a55b01d35694fd8f3836b762bf6a672d42e285c59193ded4892da1bc61a"
          },
-         "sha256": "2cd54843710e0424cfc3fa2d85b105525ceff20d9dc01fd0f4266eda81f95621"
+         "sha256": "451ad8bfe84bc7e62477c3161fbdd1b5200a157649664b9c070484dfd38b3f71"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -2425,6 +2458,49 @@ makes no claim about DAG evaluation, solution sets or optimality.
      ],
      "external_hypotheses": [],
      "theorem_name": "split_boxes_subset_parent"
+   }
+
+
+Inclusion transitivity helper contract
+======================================
+
+Source: ``ip.included_transitive_spec_facts``.
+
+``ip.check_included_transitive_proof`` recomputes both inclusion
+hypotheses and the direct endpointwise conclusion. This promotes an
+already machine-checked helper; it makes no claim about DAG
+evaluation, solution sets or optimality.
+
+::
+
+   {
+     "checked_facts": [
+       "inner_middle_holds",
+       "middle_outer_holds",
+       "transitive_inclusion_recomputed"
+     ],
+     "claim": "kernel.included_transitive.v1",
+     "conclusion": "interval_inclusion_is_transitive_for_rational_endpoints",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "division_support",
+       "integer_power_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "point_value_enclosure",
+       "dag_evaluation_enclosure",
+       "solution_set_enclosure",
+       "optimal_or_sharp_enclosure",
+       "global_range_optimality"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "included_transitive"
    }
 
 

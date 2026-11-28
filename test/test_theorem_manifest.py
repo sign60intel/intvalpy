@@ -123,6 +123,9 @@ EXPECTED_CLAIMS = {
     'kernel.split_boxes_subset_parent.v1': (
         ip.SPLIT_BOXES_SUBSET_PARENT_CLAIM
     ),
+    'kernel.included_transitive.v1': (
+        ip.INCLUDED_TRANSITIVE_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -540,6 +543,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.SPLIT_BOXES_SUBSET_PARENT_CLAIM: (
                 ip.split_boxes_subset_parent_spec_facts()
+            ),
+            ip.INCLUDED_TRANSITIVE_CLAIM: (
+                ip.included_transitive_spec_facts()
             ),
         }
         for claim, specification in specifications.items():

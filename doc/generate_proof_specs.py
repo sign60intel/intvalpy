@@ -364,6 +364,23 @@ def render() -> str:
         + _json_block(split_subset),
     )
 
+    transitive = dict(ip.included_transitive_spec_facts())
+    transitive['claim'] = ip.INCLUDED_TRANSITIVE_CLAIM
+    lines += _section(
+        'Inclusion transitivity helper contract',
+        '=',
+        [
+            'Source: ``ip.included_transitive_spec_facts``.',
+            '',
+            '``ip.check_included_transitive_proof`` recomputes both inclusion',
+            'hypotheses and the direct endpointwise conclusion. This promotes an',
+            'already machine-checked helper; it makes no claim about DAG',
+            'evaluation, solution sets or optimality.',
+            '',
+        ]
+        + _json_block(transitive),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

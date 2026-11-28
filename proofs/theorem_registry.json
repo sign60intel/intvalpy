@@ -1159,6 +1159,36 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "kernel.included_transitive.v1",
+      "bound_claim": "kernel.included_transitive.v1",
+      "formal_statement": "included_transitive: for rational intervals inner, middle and outer, Included inner middle and Included middle outer imply Included inner outer. This promotes the helper lemma already machine-checked in kernel/MultiBoxHullEnclosure.lean; no new Lean theorem is introduced. The Python checker recomputes both hypotheses and the direct conclusion endpointwise. No DAG evaluation, point-value enclosure, solution-set enclosure, optimality, binary64 or compiled conformance is claimed.",
+      "proof_file": "kernel/MultiBoxHullEnclosure.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ]
     }
   ]
 }
