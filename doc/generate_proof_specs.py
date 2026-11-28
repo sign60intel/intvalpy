@@ -133,6 +133,10 @@ def render() -> str:
         'subdivision guarantees about solution sets and widths, or formal AE',
         'solution-set inclusion and maximal inner estimates.',
         '',
+        '``ip.formal_ae_core_inputs_from_formal_ae`` derives the formal AE core',
+        'payload from existing proof inputs by recomputation; it does not carry',
+        'over any analytic theorem claim or solution-set guarantee.',
+        '',
     ]
     for claim in ip.SOLVER_CONTRACT_CORE_CLAIMS:
         specification = _spec_with_claim(

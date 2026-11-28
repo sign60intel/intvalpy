@@ -25,7 +25,10 @@ interior split preserves containment in the parent, and
 `kernel/FormalAECore.lean` proves exact zero-residual/formal-equation equivalence
 and tag soundness for the four algebraic column conditions of Shary §11.4.2.
 All are proved over finite rational data and rechecked by dedicated Python
-checkers. The Collatz--Wielandt theorem, Krawczyk fixed-point
+checkers. On the Python side, `ip.formal_ae_core_inputs_from_formal_ae` can
+derive the formal AE core payload from an existing proof-carrying certificate
+by recomputation only; the bridge does not inherit the analytic theorem claim.
+The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about
 solution sets and widths, formal AE solution-set inclusion, maximal inner

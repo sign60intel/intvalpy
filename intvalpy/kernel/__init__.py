@@ -232,6 +232,10 @@ from .solver_theorem_certificates import subdivision_guarantee_theorem_certifica
 from .solver_theorem_certificates import formal_ae_inner_theorem_certificate
 from .solver_theorem_certificates import formal_ae_maximality_theorem_certificate
 ####################################################################################################
+from .solver_core_bridge import formal_ae_core_inputs_from_formal_ae
+from .solver_core_bridge import proof_carrying_formal_ae_core_certificate
+from .solver_core_bridge import check_formal_ae_core_bridge
+####################################################################################################
 from .interval_norms import VectorNormAxiomResult, MatrixNormAxiomResult
 from .interval_norms import interval_vector_norm, interval_matrix_norm
 from .interval_norms import interval_vector_norm_certificate, interval_matrix_norm_certificate

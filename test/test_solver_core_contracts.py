@@ -2,7 +2,10 @@
 
 import copy
 from dataclasses import replace
+from fractions import Fraction
 import unittest
+
+import numpy as np
 
 import intvalpy as ip
 
@@ -214,6 +217,9 @@ class SolverCoreContractExports(unittest.TestCase):
             ip.check_elimination_trace_core_proof,
             ip.check_subdivision_hull_core_proof,
             ip.check_formal_ae_core_proof,
+            ip.formal_ae_core_inputs_from_formal_ae,
+            ip.proof_carrying_formal_ae_core_certificate,
+            ip.check_formal_ae_core_bridge,
         )
         self.assertTrue(all(item is not None for item in exported))
 
@@ -898,6 +904,175 @@ class FormalAECoreContracts(unittest.TestCase):
         ):
             self.assertIn(non_claim, facts['excluded_claims'])
             self.assertNotIn(non_claim, facts['checked_facts'])
+
+
+def _interval_from_pair(pair):
+    """Build a Kaucher interval from exact rational endpoint text."""
+    lower, upper = (Fraction(item) for item in pair)
+    return ip.Interval(float(lower), float(upper), sortQ=False)
+
+
+def _matrix_from_pairs(rows):
+    """Build a Kaucher matrix from rows of exact rational endpoint pairs."""
+    return ip.asinterval(np.array(
+        [[_interval_from_pair(pair) for pair in row] for row in rows],
+        dtype=object,
+    ))
+
+
+def _vector_from_pairs(pairs):
+    """Build a Kaucher vector from exact rational endpoint pairs."""
+    return ip.asinterval(np.array(
+        [_interval_from_pair(pair) for pair in pairs], dtype=object
+    ))
+
+
+def four_tag_formal_ae_base():
+    """Return a maximality proof whose characteristic columns realize all tags."""
+    characteristic = [
+        [('1', '1'), ('0', '0'), ('0', '0'), ('0', '0')],
+        [('0', '0'), ('0', '2'), ('0', '0'), ('0', '0')],
+        [('0', '0'), ('1', '-1'), ('0', '0'), ('0', '0')],
+        [('0', '0'), ('0', '0'), ('0', '1'), ('0', '0')],
+        [('0', '0'), ('0', '0'), ('0', '0'), ('0', '4')],
+    ]
+    characteristic_rhs = [
+        ('1', '1'), ('0', '6'), ('2', '-2'), ('0', '0'), ('-4', '8')
+    ]
+    solution = [('1', '1'), ('2', '3'), ('0', '0'), ('-1', '2')]
+    dual = lambda pair: (pair[1], pair[0])
+    distribution = ip.ae_distribution_from_matrix_quantifiers(
+        tuple(tuple('exists' for _ in row) for row in characteristic),
+        tuple('forall' for _ in characteristic_rhs),
+    )
+    base = ip.proof_carrying_formal_ae_maximality_certificate(
+        _matrix_from_pairs([[dual(pair) for pair in row] for row in characteristic]),
+        _vector_from_pairs([dual(pair) for pair in characteristic_rhs]),
+        [list(pair) for pair in solution],
+        distribution=distribution,
+    )
+    self_check = base.check()
+    if not self_check.is_valid or not self_check.claim_holds:
+        raise AssertionError('the bridge fixture must be a certified maximality proof')
+    return base
+
+
+def scalar_formal_ae_base(solution=('1/3', '1')):
+    """Return a scalar maximality proof with an optionally wrong solution."""
+    matrix = ip.asinterval(np.array([[ip.Interval(2, 3)]], dtype=object))
+    rhs = ip.asinterval(np.array([ip.Interval(1, 2)], dtype=object))
+    return ip.proof_carrying_formal_ae_maximality_certificate(
+        matrix, rhs, [list(solution)]
+    )
+
+
+def untagged_formal_ae_base():
+    """Return an exact inner proof whose sole characteristic column has no tag."""
+    distribution = ip.ae_distribution_from_matrix_quantifiers(
+        (('exists',),), ('forall',)
+    )
+    return ip.proof_carrying_formal_ae_inner_certificate(
+        _matrix_from_pairs([[('-1', '1')]]),
+        _vector_from_pairs([('0', '0')]),
+        [['0', '0']],
+        distribution=distribution,
+    )
+
+
+class FormalAECoreBridgeContracts(unittest.TestCase):
+    def setUp(self):
+        self.base = four_tag_formal_ae_base()
+
+    def test_four_tags_bridge_to_a_holding_core_certificate(self):
+        core = ip.proof_carrying_formal_ae_core_certificate(self.base)
+        self.assertEqual(core.claim, ip.FORMAL_AE_CORE_CLAIM)
+        report = ip.check_certificate_by_trusted_base(core)
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertEqual(report.errors, ())
+        inputs = core.proof['inputs']
+        self.assertEqual(inputs['column_tags'], ['(i)', '(ii)', '(iii)', '(iv)'])
+        self.assertEqual(inputs['column_maximality_holds'], [True, True, True, True])
+        self.assertTrue(inputs['zero_residual_holds'])
+        self.assertTrue(inputs['row_formal_holds'])
+        self.assertTrue(inputs['column_tag_soundness_holds'])
+
+    def test_bridge_checker_matches_the_trusted_base_decision(self):
+        report = ip.check_formal_ae_core_bridge(self.base)
+        core = ip.proof_carrying_formal_ae_core_certificate(self.base)
+        self.assertEqual(report, ip.check_certificate_by_trusted_base(core))
+        self.assertTrue(report)
+
+    def test_declared_source_flags_are_not_trusted(self):
+        forged = replace(
+            self.base,
+            is_maximal=False,
+            column_conditions=(None, None, None, None),
+        )
+        self.assertEqual(
+            ip.formal_ae_core_inputs_from_formal_ae(forged),
+            ip.formal_ae_core_inputs_from_formal_ae(self.base),
+        )
+        self.assertTrue(ip.check_formal_ae_core_bridge(forged).claim_holds)
+        self.assertFalse(forged.is_certified)
+
+    def test_nonzero_residual_gives_a_non_holding_core_claim(self):
+        base = scalar_formal_ae_base(('1/3', '2/3'))
+        report = ip.check_formal_ae_core_bridge(base)
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertFalse(report.claim_holds)
+        inputs = ip.formal_ae_core_inputs_from_formal_ae(base)
+        self.assertFalse(inputs['zero_residual_holds'])
+        self.assertFalse(inputs['row_formal_holds'])
+
+    def test_untagged_inner_proof_does_not_hold_as_core_claim(self):
+        base = untagged_formal_ae_base()
+        self.assertTrue(base.check().claim_holds)
+        report = ip.check_formal_ae_core_bridge(base)
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertFalse(report.claim_holds)
+        self.assertEqual(
+            ip.formal_ae_core_inputs_from_formal_ae(base)['column_tags'], [None]
+        )
+
+    def test_bridge_rejects_a_non_formal_ae_certificate(self):
+        core = ip.proof_carrying_formal_ae_core_certificate(self.base)
+        with self.assertRaisesRegex(ValueError, 'not a formal AE proof'):
+            ip.formal_ae_core_inputs_from_formal_ae(core)
+
+    def test_bridge_rejects_a_stale_source_hash(self):
+        proof = copy.deepcopy(self.base.proof)
+        proof['inputs']['formal_solution_endpoints'][0] = ['2', '2']
+        stale = replace(self.base, proof=proof)
+        with self.assertRaisesRegex(ValueError, 'inputs hash'):
+            ip.formal_ae_core_inputs_from_formal_ae(stale)
+
+    def test_bridge_rejects_malformed_source_inputs(self):
+        proof = copy.deepcopy(self.base.proof)
+        proof['inputs']['a_quantifier_matrix'][0][0] = 'maybe'
+        malformed = replace(
+            self.base,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        with self.assertRaisesRegex(ValueError, 'quantifier data'):
+            ip.formal_ae_core_inputs_from_formal_ae(malformed)
+
+    def test_bridge_does_not_promote_theorem_guarantees(self):
+        inputs = ip.formal_ae_core_inputs_from_formal_ae(self.base)
+        self.assertEqual(inputs['theorem_name'], 'formal_ae_inner_maximality_core')
+        self.assertEqual(
+            inputs['conclusion'],
+            'zero_residual_formal_equation_and_algebraic_column_tags',
+        )
+        for excluded in (
+            'ae_solution_set_inclusion',
+            'maximal_inner_estimate_of_solution_set',
+            'coefficient_and_rhs_quantifier_semantics',
+            'compiled_kernel_verification',
+        ):
+            self.assertIn(excluded, inputs['excluded_claims'])
+        self.assertNotIn(ip.FORMAL_AE_MAXIMALITY_CLAIM, str(inputs))
 
 
 if __name__ == '__main__':
