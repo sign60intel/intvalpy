@@ -190,6 +190,7 @@ class ImproperCrossingZeroDivisorContracts(unittest.TestCase):
 
     def test_two_improper_crossing_factors_are_rejected(self):
         payload = witness_payload()
+        payload['right'] = ['3', '-1']
         payload.update(
             {
                 'right_improper_crossing_holds': True,

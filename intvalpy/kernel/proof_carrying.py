@@ -6081,13 +6081,12 @@ def rational_division_zero_free_spec_facts() -> Dict[str, Any]:
 
 
 # This Stage 2 slice proves one explicit improper zero-divisor witness class.
-# The broad ``improper_zero_divisors`` exclusion is narrowed for this claim,
-# while the remaining unclassified improper cases stay explicitly excluded.
-_RATIONAL_IMPROPER_ZERO_DIVISOR_NON_CLAIMS: Tuple[str, ...] = tuple(
-    item
-    for item in _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS
-    if item != 'improper_zero_divisors'
-) + ('full_improper_zero_divisor_characterization',)
+# It uses the shared algebraic non-claims plus an explicit exclusion for the
+# remaining unclassified improper cases.
+_RATIONAL_IMPROPER_ZERO_DIVISOR_NON_CLAIMS: Tuple[str, ...] = (
+    _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS
+    + ('full_improper_zero_divisor_characterization',)
+)
 
 
 _RATIONAL_IMPROPER_ZERO_DIVISOR_SPEC: Dict[str, Any] = {
