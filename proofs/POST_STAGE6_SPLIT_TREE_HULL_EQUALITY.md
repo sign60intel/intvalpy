@@ -52,5 +52,7 @@ python manage_theorem_manifest.py --check
 python ../doc/generate_proof_specs.py --check
 ```
 
-The Python suite runs through `python -m unittest discover`; the new tests are in
-`test/test_split_tree_hull_equality_core.py`.
+The Python suite runs through `python -m unittest discover` from outside the
+source tree, for example
+`python -m unittest discover -s /abs/path/to/intvalpy/test -t /abs/path/to/intvalpy/test -p "*.py"`;
+the new tests are in `test/test_split_tree_hull_equality_core.py`.
