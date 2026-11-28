@@ -43,6 +43,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.INTERVAL_SUBDISTRIBUTIVITY_CLAIM,
             ip.POLYNOMIAL_DAG_WIDTH_CLAIM,
             ip.SPLIT_REFINEMENT_ENCLOSURE_CLAIM,
+            ip.MULTI_BOX_HULL_ENCLOSURE_CLAIM,
             ip.END_TO_END_PIPELINE_CLAIM,
             ip.REGRESSION_BASELINE_CLAIM,
             ip.KERNEL_ARITHMETIC_CLAIM,

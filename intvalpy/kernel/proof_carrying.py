@@ -96,6 +96,10 @@ __all__ = [
     'split_refinement_enclosure_spec_facts',
     'split_refinement_enclosure_facts',
     'check_split_refinement_enclosure_proof',
+    'MULTI_BOX_HULL_ENCLOSURE_CLAIM',
+    'multi_box_hull_enclosure_spec_facts',
+    'multi_box_hull_enclosure_facts',
+    'check_multi_box_hull_enclosure_proof',
     'END_TO_END_PIPELINE_CLAIM',
     'REGRESSION_BASELINE_CLAIM',
     'KERNEL_ARITHMETIC_CLAIM',
@@ -242,6 +246,9 @@ POLYNOMIAL_DAG_WIDTH_CLAIM = (
 )
 SPLIT_REFINEMENT_ENCLOSURE_CLAIM = (
     'expression.polynomial_dag_split_refinement_enclosure.v1'
+)
+MULTI_BOX_HULL_ENCLOSURE_CLAIM = (
+    'expression.polynomial_dag_family_hull_enclosure.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -5317,6 +5324,37 @@ def split_refinement_enclosure_spec_facts() -> Dict[str, Any]:
     return dict(_SPLIT_REFINEMENT_ENCLOSURE_SPEC)
 
 
+_MULTI_BOX_HULL_ENCLOSURE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'rational_polynomial_dag_family_hull_enclosure',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'boxes_proper',
+        'family_hull_proper',
+        'point_in_family_recomputed',
+        'member_box_proper',
+        'point_in_member_recomputed',
+        'constant_intervals_proper',
+        'dag_uses_only_polynomial_operations',
+        'point_value_recomputed',
+        'member_value_recomputed',
+        'hull_value_recomputed',
+        'member_value_in_hull_recomputed',
+        'enclosure_recomputed',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+    ),
+    'conclusion': 'point_dag_value_included_in_family_hull_evaluation',
+}
+
+
+def multi_box_hull_enclosure_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the family-hull core."""
+    return dict(_MULTI_BOX_HULL_ENCLOSURE_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -6125,6 +6163,175 @@ def check_split_refinement_enclosure_proof(
     )
 
 
+def _rational_box_family(
+    value: Any,
+) -> Optional[List[List[Tuple[Fraction, Fraction]]]]:
+    """Parse a finite family of rational boxes."""
+    if not isinstance(value, (list, tuple)):
+        return None
+    family: List[List[Tuple[Fraction, Fraction]]] = []
+    for item in value:
+        parsed = _rational_bounds(item)
+        if parsed is None:
+            return None
+        family.append(parsed)
+    return family
+
+
+def multi_box_hull_enclosure_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute a finite-family hull enclosure for a polynomial DAG."""
+    errors: List[str] = []
+    if not isinstance(inputs, dict):
+        return {
+            'errors': (
+                'multi-box hull enclosure inputs must be a dictionary',
+            )
+        }
+    dag = inputs.get('dag')
+    boxes = _rational_box_family(inputs.get('boxes'))
+    point = _rational_point(inputs.get('point'))
+    member_index = inputs.get('member_index')
+    if not isinstance(dag, dict):
+        errors.append('expression DAG must be a dictionary')
+    if boxes is None:
+        errors.append('box family has the wrong shape')
+    if point is None:
+        errors.append('point has the wrong shape')
+    if isinstance(member_index, bool) or not isinstance(member_index, int):
+        errors.append('family member index must be an integer')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert boxes is not None and point is not None
+    if not boxes:
+        errors.append('box family must be nonempty')
+    if member_index < 0 or member_index >= len(boxes):
+        errors.append('family member index is outside the box family')
+    if errors:
+        return {'errors': tuple(errors)}
+    dimension = len(point)
+    for index, box in enumerate(boxes):
+        if len(box) != dimension:
+            errors.append(f'family box {index} has the wrong dimension')
+        for coordinate, (lower, upper) in enumerate(box):
+            if lower > upper:
+                errors.append(
+                    f'family box {index} coordinate {coordinate} is not proper'
+                )
+    if errors:
+        return {'errors': tuple(errors)}
+    member_box = boxes[member_index]
+    point_in_member = all(
+        lower <= value <= upper
+        for (lower, upper), value in zip(member_box, point)
+    )
+    if not point_in_member:
+        errors.append('point is outside the selected family box')
+    if not _validate_polynomial_rational_dag(dag):
+        errors.append('DAG is outside the proper rational polynomial fragment')
+    if errors:
+        return {'errors': tuple(errors)}
+
+    family_hull = [
+        (
+            min(box[coordinate][0] for box in boxes),
+            max(box[coordinate][1] for box in boxes),
+        )
+        for coordinate in range(dimension)
+    ]
+    point_box = [(value, value) for value in point]
+    point_value = _evaluate_rational_expression_dag(dag, point_box)
+    member_value = _evaluate_rational_expression_dag(dag, member_box)
+    hull_value = _evaluate_rational_expression_dag(dag, family_hull)
+    for name, value in (
+        ('point value', point_value),
+        ('member value', member_value),
+        ('hull value', hull_value),
+    ):
+        if value is None:
+            errors.append(f'{name} cannot be recomputed')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert point_value is not None and member_value is not None
+    assert hull_value is not None
+    member_in_hull = bool(
+        hull_value[0] <= member_value[0] and member_value[1] <= hull_value[1]
+    )
+    enclosure_preserved = bool(
+        hull_value[0] <= point_value[0] and point_value[1] <= hull_value[1]
+    )
+    return {
+        'errors': (),
+        'boxes': boxes,
+        'member_index': member_index,
+        'family_hull': family_hull,
+        'point_value': point_value,
+        'member_value': member_value,
+        'hull_value': hull_value,
+        'point_in_family': True,
+        'point_in_member': point_in_member,
+        'member_value_in_hull': member_in_hull,
+        'enclosure_preserved': enclosure_preserved,
+    }
+
+
+def check_multi_box_hull_enclosure_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean family-hull enclosure core in Python."""
+    envelope = check_certificate(
+        certificate, MULTI_BOX_HULL_ENCLOSURE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _MULTI_BOX_HULL_ENCLOSURE_SPEC, errors
+    )
+    for field in _MULTI_BOX_HULL_ENCLOSURE_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the family-hull contract')
+    facts = multi_box_hull_enclosure_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    if _rational_box_family(inputs.get('boxes')) != facts['boxes']:
+        errors.append('box family does not match the recomputed family')
+    if inputs.get('member_index') != facts['member_index']:
+        errors.append('family member index does not match the recomputed index')
+    if _rational_bounds(inputs.get('family_hull')) != facts['family_hull']:
+        errors.append('family hull does not match the recomputed hull')
+    comparisons = (
+        ('point_value', 'point_value'),
+        ('member_value', 'member_value'),
+        ('hull_value', 'hull_value'),
+    )
+    for field, key in comparisons:
+        if _rational_kaucher_pair(inputs.get(field)) != facts[key]:
+            errors.append(f'{field} does not match the recomputed endpoints')
+    if (
+        inputs.get('point_in_family_recomputed')
+        is not facts['point_in_family']
+    ):
+        errors.append('point-in-family flag does not match the recomputed family')
+    if (
+        inputs.get('point_in_member_recomputed')
+        is not facts['point_in_member']
+    ):
+        errors.append('point-in-member flag does not match the recomputed box')
+    if (
+        inputs.get('member_value_in_hull_recomputed')
+        is not facts['member_value_in_hull']
+    ):
+        errors.append('member-value flag does not match the recomputed hull')
+    if inputs.get('enclosure_preserved') is not facts['enclosure_preserved']:
+        errors.append('enclosure flag does not match the recomputed hull')
+    return CertificateCheck(
+        not errors, tuple(errors), bool(facts['enclosure_preserved'])
+    )
+
+
 _END_TO_END_PIPELINE_SPEC = {
     'stage_claims': (
         EXPRESSION_INCLUSION_CLAIM,
@@ -6451,6 +6658,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     INTERVAL_SUBDISTRIBUTIVITY_CLAIM: check_interval_subdistributivity_proof,
     POLYNOMIAL_DAG_WIDTH_CLAIM: check_polynomial_dag_width_proof,
     SPLIT_REFINEMENT_ENCLOSURE_CLAIM: check_split_refinement_enclosure_proof,
+    MULTI_BOX_HULL_ENCLOSURE_CLAIM: check_multi_box_hull_enclosure_proof,
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,
     KERNEL_ARITHMETIC_CLAIM: check_kernel_arithmetic_proof,

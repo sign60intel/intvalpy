@@ -128,6 +128,10 @@ from .proof_carrying import SPLIT_REFINEMENT_ENCLOSURE_CLAIM
 from .proof_carrying import split_refinement_enclosure_spec_facts
 from .proof_carrying import split_refinement_enclosure_facts
 from .proof_carrying import check_split_refinement_enclosure_proof
+from .proof_carrying import MULTI_BOX_HULL_ENCLOSURE_CLAIM
+from .proof_carrying import multi_box_hull_enclosure_spec_facts
+from .proof_carrying import multi_box_hull_enclosure_facts
+from .proof_carrying import check_multi_box_hull_enclosure_proof
 from .proof_carrying import END_TO_END_PIPELINE_CLAIM
 from .proof_carrying import REGRESSION_BASELINE_CLAIM
 from .proof_carrying import end_to_end_pipeline_spec_facts

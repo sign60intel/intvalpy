@@ -253,6 +253,24 @@ def render() -> str:
         + _json_block(split_refinement),
     )
 
+    multi_box_hull = dict(ip.multi_box_hull_enclosure_spec_facts())
+    multi_box_hull['claim'] = ip.MULTI_BOX_HULL_ENCLOSURE_CLAIM
+    lines += _section(
+        'Polynomial DAG family-hull enclosure contract',
+        '=',
+        [
+            'Source: ``ip.multi_box_hull_enclosure_spec_facts``.',
+            '',
+            '``ip.check_multi_box_hull_enclosure_proof`` recomputes the componentwise',
+            'hull of a nonempty finite box family, the point/member/hull DAG',
+            'evaluations and both inclusions. The theorem is a rational-point',
+            'enclosure only; it does not assert solution-set enclosure, optimal',
+            'width, division, powers, transcendental functions or compiled execution.',
+            '',
+        ]
+        + _json_block(multi_box_hull),
+    )
+
     form_lines: List[str] = [
         'Sources: ``ip.expression_form_spec_facts`` for every claim in',
         '``ip.EXPRESSION_FORM_CLAIMS``.',

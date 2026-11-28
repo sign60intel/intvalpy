@@ -30,6 +30,7 @@ roots = [
   "kernel.IntervalSubdistributivity",
   "kernel.PolynomialDagWidthMonotonicity",
   "kernel.SplitRefinementEnclosure",
+  "kernel.MultiBoxHullEnclosure",
 ]
 
 [[require]]

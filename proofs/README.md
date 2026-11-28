@@ -75,6 +75,12 @@ that a rational point in a parent box has its polynomial DAG value included in
 the interval hull of the two evaluations on the boxes obtained by splitting one
 coordinate. The Python checker recomputes the split, all evaluations and the
 hull; no solution-set enclosure or optimality is claimed.
+A fifth post-Stage 6 slice adds `kernel/MultiBoxHullEnclosure.lean`, with bound
+claim `expression.polynomial_dag_family_hull_enclosure.v1`. It proves that a
+rational point in one member of a nonempty finite family of proper boxes has its
+DAG evaluation included in the DAG evaluation on the componentwise family hull.
+The Python checker recomputes the hull, all three evaluations and the enclosure;
+no solution-set enclosure or optimality is claimed.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about

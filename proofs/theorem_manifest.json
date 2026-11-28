@@ -13,6 +13,7 @@
     "kernel/IntervalSubdistributivity.lean": "999ec58b375145ab8df17ca6c3738a06e5a381f094537ce794b69b5679e5e083",
     "kernel/KRMultiplication.lean": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
     "kernel/LatticeLaws.lean": "2bc0efd2153820c9b55111a99a7f02eef63e091851363c7a33bcea7b80bf4dc3",
+    "kernel/MultiBoxHullEnclosure.lean": "1f7af5625af11a433f2f7a776d2e36a8c524bfa2b3263672f24d7bd731543e18",
     "kernel/OettliCore.lean": "2c09d2999b9494be4e9fd6d1106ee97ee2ce206b47291a3ef462bb9bf9390902",
     "kernel/OrthantEliminationCore.lean": "20b3cd9c1aaff2677d3f5736703bb77875123097e5bc27d41a4970470170e963",
     "kernel/OutwardArithmetic.lean": "71ff91ed9995f8148e135dd97fd7806a4a6eac45a9feb80f402a87974a01ef4e",
@@ -33,6 +34,36 @@
   "stage": "stage6",
   "status": "declared",
   "theorems": [
+    {
+      "bound_claim": "expression.polynomial_dag_family_hull_enclosure.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "rational_polynomial_dag_family_hull_enclosure: for a nonempty finite family of proper rational boxes and a finite polynomial expression DAG over proper finite rational endpoint pairs, a rational point in one family box has its DAG evaluation included in the DAG evaluation on the componentwise hull of the family. The proof uses DAG inclusion isotonicity twice and endpointwise hull inclusion. The Python checker recomputes the hull, all three evaluations and the enclosure. No solution-set enclosure, optimal width, division, powers, transcendental functions or compiled conformance is claimed.",
+      "proof_file": "kernel/MultiBoxHullEnclosure.lean",
+      "proof_sha256": "1f7af5625af11a433f2f7a776d2e36a8c524bfa2b3263672f24d7bd731543e18",
+      "statement_sha256": "9dca90205350fd4741edf902e740c9917b95c4b9e3ef0d2034e93802a8225423",
+      "theorem_id": "expression.polynomial_dag_family_hull_enclosure.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
     {
       "bound_claim": "expression.polynomial_dag_split_refinement_enclosure.v1",
       "excluded_claims": [
@@ -664,11 +695,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "fcf617b9202359f71a7abc3951863c8a91a819464eaad0bea9c2bb1d00f08239",
+        "lakefile.toml": "86be683f20eafd285d63984a254ad73c9752e4eb24aeacf22a0195fdf71533b7",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "02e1e3999adf5adb8e8fb2cd4960477d0bd79c8bc80aa13690566d8b23d91bad"
+        "toolchain.json": "90167541069ac4caa7b11837566823b9459301d5fbd146eedd680fae5f557d64"
       },
-      "sha256": "7cd3633699f1615b2f6599b7bf5c49555de4325ae6e159de8de88a1f5dcd48e3"
+      "sha256": "7cc354a6bbb9b5774b9d1ad71ab2690aba6a1d5867d71291aea61012327fd174"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

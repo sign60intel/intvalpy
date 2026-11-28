@@ -575,6 +575,34 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "expression.polynomial_dag_family_hull_enclosure.v1",
+      "bound_claim": "expression.polynomial_dag_family_hull_enclosure.v1",
+      "formal_statement": "rational_polynomial_dag_family_hull_enclosure: for a nonempty finite family of proper rational boxes and a finite polynomial expression DAG over proper finite rational endpoint pairs, a rational point in one family box has its DAG evaluation included in the DAG evaluation on the componentwise hull of the family. The proof uses DAG inclusion isotonicity twice and endpointwise hull inclusion. The Python checker recomputes the hull, all three evaluations and the enclosure. No solution-set enclosure, optimal width, division, powers, transcendental functions or compiled conformance is claimed.",
+      "proof_file": "kernel/MultiBoxHullEnclosure.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ]
     }
   ]
 }

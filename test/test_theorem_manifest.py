@@ -73,6 +73,9 @@ EXPECTED_CLAIMS = {
     'expression.polynomial_dag_split_refinement_enclosure.v1': (
         ip.SPLIT_REFINEMENT_ENCLOSURE_CLAIM
     ),
+    'expression.polynomial_dag_family_hull_enclosure.v1': (
+        ip.MULTI_BOX_HULL_ENCLOSURE_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -102,6 +105,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/IntervalSubdistributivity.lean',
     'kernel/PolynomialDagWidthMonotonicity.lean',
     'kernel/SplitRefinementEnclosure.lean',
+    'kernel/MultiBoxHullEnclosure.lean',
 }
 
 
@@ -418,6 +422,9 @@ class TheoremManifestTests(unittest.TestCase):
             ip.POLYNOMIAL_DAG_WIDTH_CLAIM: ip.polynomial_dag_width_spec_facts(),
             ip.SPLIT_REFINEMENT_ENCLOSURE_CLAIM: (
                 ip.split_refinement_enclosure_spec_facts()
+            ),
+            ip.MULTI_BOX_HULL_ENCLOSURE_CLAIM: (
+                ip.multi_box_hull_enclosure_spec_facts()
             ),
         }
         for claim, specification in specifications.items():
