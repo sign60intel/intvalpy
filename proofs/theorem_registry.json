@@ -486,6 +486,31 @@
         "centered_form_solution_set_inclusion",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.interval_subdistributivity_proper.v1",
+      "bound_claim": "kernel.interval_subdistributivity_proper.v1",
+      "formal_statement": "irMul_add_subdistributive: for proper finite rational endpoint pairs, the classical interval product of a left interval with the endpointwise sum of two right intervals is included in the endpointwise sum of the two classical products. The Python checker recomputes the sum, both products, their endpointwise sum and the enclosure relation. No equality distributivity, division, powers, transcendental functions, solution-set inclusion or compiled conformance is claimed.",
+      "proof_file": "kernel/IntervalSubdistributivity.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "equality_distributivity",
+        "division_support",
+        "integer_power_support",
+        "improper_kaucher_intervals",
+        "machine_checked_mean_value_theorem",
+        "solution_set_inclusion",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

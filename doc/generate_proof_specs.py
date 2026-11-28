@@ -197,6 +197,25 @@ def render() -> str:
         + _json_block(polynomial_core),
     )
 
+    subdistributivity = dict(ip.interval_subdistributivity_spec_facts())
+    subdistributivity['claim'] = ip.INTERVAL_SUBDISTRIBUTIVITY_CLAIM
+    lines += _section(
+        'Rational interval subdistributivity core contract',
+        '=',
+        [
+            'Source: ``ip.interval_subdistributivity_spec_facts``.',
+            '',
+            '``ip.check_interval_subdistributivity_proof`` recomputes the',
+            'endpointwise sum, both products, their sum and the enclosure',
+            'relation from the proof inputs. The theorem proves inclusion only,',
+            'not equality distributivity, and covers proper rational endpoint',
+            'pairs. Division, powers, transcendental functions, solution-set',
+            'claims and compiled execution remain outside this contract.',
+            '',
+        ]
+        + _json_block(subdistributivity),
+    )
+
     form_lines: List[str] = [
         'Sources: ``ip.expression_form_spec_facts`` for every claim in',
         '``ip.EXPRESSION_FORM_CLAIMS``.',

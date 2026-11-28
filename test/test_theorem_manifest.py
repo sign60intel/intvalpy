@@ -64,6 +64,9 @@ EXPECTED_CLAIMS = {
     'expression.rational_polynomial_dag_inclusion.v1': (
         ip.EXPRESSION_POLYNOMIAL_CORE_CLAIM
     ),
+    'kernel.interval_subdistributivity_proper.v1': (
+        ip.INTERVAL_SUBDISTRIBUTIVITY_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -90,6 +93,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/FormalAECore.lean',
     'kernel/BridgeCaseCore.lean',
     'kernel/RationalExpressionCore.lean',
+    'kernel/IntervalSubdistributivity.lean',
 }
 
 

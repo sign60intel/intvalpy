@@ -59,6 +59,7 @@ Registered claims:
      "kernel.bridge_case_rational_enclosure.v1",
      "kernel.cython_conformance_bridge.v1",
      "kernel.inclusion_isotone.v1",
+     "kernel.interval_subdistributivity_proper.v1",
      "kernel.kaucher_identity_law.v1",
      "kernel.kaucher_lattice_law.v1",
      "kernel.kaucher_zero_divisor.v1",
@@ -117,6 +118,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/FormalAECore.lean": "98e150226c125235a2b57ba02ecf3be4154ba2bf9c86cd5584857304914656c4",
        "kernel/IdentityLaws.lean": "e339383f34d74f824e7623b24bb47258a4fdaa804cd9b2dbe98e165426882abb",
        "kernel/InclusionMonotonicity.lean": "4d1cd7d70f909722b22783e53ce9526f6a4225f1981c05ff23deaf421c5340cd",
+       "kernel/IntervalSubdistributivity.lean": "857f99f0542b5430045dd211422d4c83326b0a6b79ceaf50edca58fc298675e7",
        "kernel/KRMultiplication.lean": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
        "kernel/LatticeLaws.lean": "2bc0efd2153820c9b55111a99a7f02eef63e091851363c7a33bcea7b80bf4dc3",
        "kernel/OettliCore.lean": "2c09d2999b9494be4e9fd6d1106ee97ee2ce206b47291a3ef462bb9bf9390902",
@@ -270,6 +272,33 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "4d1cd7d70f909722b22783e53ce9526f6a4225f1981c05ff23deaf421c5340cd",
          "statement_sha256": "a124d3bd1fd5597e493e7dd3b87806978206fdca03bd838697efbb8b5130fe29",
          "theorem_id": "kernel.inclusion_isotone.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.interval_subdistributivity_proper.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "equality_distributivity",
+           "division_support",
+           "integer_power_support",
+           "improper_kaucher_intervals",
+           "machine_checked_mean_value_theorem",
+           "solution_set_inclusion",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "irMul_add_subdistributive: for proper finite rational endpoint pairs, the classical interval product of a left interval with the endpointwise sum of two right intervals is included in the endpointwise sum of the two classical products. The Python checker recomputes the sum, both products, their endpointwise sum and the enclosure relation. No equality distributivity, division, powers, transcendental functions, solution-set inclusion or compiled conformance is claimed.",
+         "proof_file": "kernel/IntervalSubdistributivity.lean",
+         "proof_sha256": "857f99f0542b5430045dd211422d4c83326b0a6b79ceaf50edca58fc298675e7",
+         "statement_sha256": "4280790b6c4f078ee2bccefb09c0f105ee5769f11b5c879423451071318bac4e",
+         "theorem_id": "kernel.interval_subdistributivity_proper.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -673,11 +702,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "0f75bd1c36e6753b4366cc86ab502a9761cded584af797b1cd3c77f9d1d922b7",
+           "lakefile.toml": "7d5b664a9e20ef841be8aec0ac69ac198f4829ca12c71f21c7a8c9e1ee2ab30a",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "8178d94ca4433900ee2699821caf5ab83d173c336d699853d13b02cd70c2ce22"
+           "toolchain.json": "63460752a1ce1ee939767962d34a18bafb1cb116d62fb88e5ac2a098c62d5dd0"
          },
-         "sha256": "157bbf7e01f6ba836948518c35a44b3a62a3b5efb6ab6fa15661039d087ab211"
+         "sha256": "792cb7d9d3533f6beade80d2a3d4cfa23d8c62d77c6ec0cd85a5e3dc7165a9e0"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -1226,6 +1255,48 @@ not prove the centered-form mean-value identity or compiled execution.
      ],
      "external_hypotheses": [],
      "theorem_name": "rational_polynomial_dag_inclusion_core"
+   }
+
+
+Rational interval subdistributivity core contract
+=================================================
+
+Source: ``ip.interval_subdistributivity_spec_facts``.
+
+``ip.check_interval_subdistributivity_proof`` recomputes the
+endpointwise sum, both products, their sum and the enclosure
+relation from the proof inputs. The theorem proves inclusion only,
+not equality distributivity, and covers proper rational endpoint
+pairs. Division, powers, transcendental functions, solution-set
+claims and compiled execution remain outside this contract.
+
+::
+
+   {
+     "checked_facts": [
+       "intervals_proper",
+       "sum_recomputed",
+       "left_product_recomputed",
+       "right_product_recomputed",
+       "product_sum_recomputed",
+       "composite_product_recomputed",
+       "inclusion_recomputed"
+     ],
+     "claim": "kernel.interval_subdistributivity_proper.v1",
+     "conclusion": "proper_interval_product_of_sum_included_in_sum_of_products",
+     "excluded_claims": [
+       "equality_distributivity",
+       "improper_kaucher_intervals",
+       "division_support",
+       "integer_power_support",
+       "transcendental_expression_support",
+       "machine_checked_mean_value_theorem",
+       "solution_set_inclusion",
+       "compiled_kernel_verification",
+       "global_range_optimality"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "irMul_add_subdistributive"
    }
 
 

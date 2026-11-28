@@ -27,6 +27,7 @@ roots = [
   "kernel.FormalAECore",
   "kernel.BridgeCaseCore",
   "kernel.RationalExpressionCore",
+  "kernel.IntervalSubdistributivity",
 ]
 
 [[require]]

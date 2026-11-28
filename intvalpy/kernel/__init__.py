@@ -116,6 +116,10 @@ from .proof_carrying import EXPRESSION_POLYNOMIAL_CORE_CLAIM
 from .proof_carrying import expression_polynomial_core_spec_facts
 from .proof_carrying import expression_polynomial_core_facts
 from .proof_carrying import check_expression_polynomial_core_proof
+from .proof_carrying import INTERVAL_SUBDISTRIBUTIVITY_CLAIM
+from .proof_carrying import interval_subdistributivity_spec_facts
+from .proof_carrying import interval_subdistributivity_core_facts
+from .proof_carrying import check_interval_subdistributivity_proof
 from .proof_carrying import END_TO_END_PIPELINE_CLAIM
 from .proof_carrying import REGRESSION_BASELINE_CLAIM
 from .proof_carrying import end_to_end_pipeline_spec_facts

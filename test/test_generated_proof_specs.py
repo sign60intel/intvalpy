@@ -160,6 +160,15 @@ class GeneratedProofSpecs(unittest.TestCase):
         self.assertIn('post-Stage 6 algebraic slice', self.document)
         self.assertIn('Zero-dimensional boxes', self.document)
 
+    def test_interval_subdistributivity_core_contract_is_documented(self):
+        spec = ip.interval_subdistributivity_spec_facts()
+        self.assertIn('Rational interval subdistributivity core contract', self.document)
+        self.assertIn(ip.INTERVAL_SUBDISTRIBUTIVITY_CLAIM, self.document)
+        self.assertIn(spec['theorem_name'], self.document)
+        self.assertIn('"conclusion": "' + spec['conclusion'] + '"', self.document)
+        for non_claim in spec['excluded_claims']:
+            self.assertIn('"' + non_claim + '"', self.document)
+
     def test_pipeline_and_trusted_base_boundary_are_documented(self):
         pipeline = ip.end_to_end_pipeline_spec_facts()
         boundary = ip.trusted_base_boundary_facts()
