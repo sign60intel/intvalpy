@@ -41,7 +41,8 @@
     "kernel.interval_subdistributivity_right.v1",
     "kernel.interval_width_negation_subtraction.v1",
     "kernel.rational_midpoint_bisection_identity.v1",
-    "kernel.interval_width_mono.v1"
+    "kernel.interval_width_mono.v1",
+    "kernel.add_proper.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",

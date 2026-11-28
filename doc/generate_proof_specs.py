@@ -312,6 +312,23 @@ def render() -> str:
         + _json_block(width_mono),
     )
 
+    add_proper = dict(ip.add_proper_spec_facts())
+    add_proper['claim'] = ip.ADD_PROPER_CLAIM
+    lines += _section(
+        'Addition properness helper contract',
+        '=',
+        [
+            'Source: ``ip.add_proper_spec_facts``.',
+            '',
+            '``ip.check_add_proper_proof`` recomputes the endpointwise sum of two',
+            'proper rational intervals and checks that the sum is proper. This',
+            'promotes an already machine-checked helper; it makes no claim about',
+            'improper intervals, solution sets, optimality or compiled execution.',
+            '',
+        ]
+        + _json_block(add_proper),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

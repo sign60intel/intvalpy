@@ -60,6 +60,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.INTERVAL_WIDTH_NEGATION_SUBTRACTION_CLAIM,
             ip.RATIONAL_MIDPOINT_BISECTION_CLAIM,
             ip.INTERVAL_WIDTH_MONO_CLAIM,
+            ip.ADD_PROPER_CLAIM,
             ip.END_TO_END_PIPELINE_CLAIM,
             ip.REGRESSION_BASELINE_CLAIM,
             ip.KERNEL_ARITHMETIC_CLAIM,

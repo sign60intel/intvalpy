@@ -166,6 +166,10 @@ A twenty-first post-Stage 6 promotion binds `kernel.interval_width_mono.v1` to
 the existing `interval_width_mono` helper in
 `kernel/PolynomialDagWidthMonotonicity.lean`. No new Lean theorem is introduced.
 The Python checker recomputes inclusion and both widths.
+A twenty-second post-Stage 6 promotion binds `kernel.add_proper.v1` to the
+existing `add_proper` helper in `kernel/IntervalWidthAdditivity.lean`. No new Lean
+theorem is introduced. The Python checker recomputes the endpointwise sum and
+checks properness.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about

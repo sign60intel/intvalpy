@@ -160,6 +160,10 @@ __all__ = [
     'interval_width_mono_spec_facts',
     'interval_width_mono_facts',
     'check_interval_width_mono_proof',
+    'ADD_PROPER_CLAIM',
+    'add_proper_spec_facts',
+    'add_proper_facts',
+    'check_add_proper_proof',
     'RATIONAL_MIDPOINT_BISECTION_CLAIM',
     'rational_midpoint_bisection_spec_facts',
     'rational_midpoint_bisection_facts',
@@ -361,6 +365,9 @@ RATIONAL_MIDPOINT_BISECTION_CLAIM = (
 )
 INTERVAL_WIDTH_MONO_CLAIM = (
     'kernel.interval_width_mono.v1'
+)
+ADD_PROPER_CLAIM = (
+    'kernel.add_proper.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -5890,6 +5897,31 @@ def interval_width_mono_spec_facts() -> Dict[str, Any]:
     return dict(_INTERVAL_WIDTH_MONO_SPEC)
 
 
+_ADD_PROPER_SPEC: Dict[str, Any] = {
+    'theorem_name': 'add_proper',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'left_interval_proper',
+        'right_interval_proper',
+        'sum_endpoints_recomputed',
+        'sum_interval_proper',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'improper_kaucher_intervals',
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'point_value_enclosure',
+        'dag_evaluation_enclosure',
+    ),
+    'conclusion': 'endpointwise_sum_of_proper_intervals_is_proper',
+}
+
+
+def add_proper_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the promoted addition-properness helper."""
+    return dict(_ADD_PROPER_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -8575,6 +8607,69 @@ def check_interval_width_mono_proof(
     return CertificateCheck(not errors, tuple(errors), bool(facts['width_monotone']))
 
 
+def add_proper_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the promoted endpointwise addition properness helper."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('addition properness inputs must be a dictionary',)}
+    left = _rational_kaucher_pair(inputs.get('left'))
+    right = _rational_kaucher_pair(inputs.get('right'))
+    errors: List[str] = []
+    if left is None:
+        errors.append('left interval has the wrong shape')
+    if right is None:
+        errors.append('right interval has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert left is not None and right is not None
+    left_proper = left[0] <= left[1]
+    right_proper = right[0] <= right[1]
+    if not (left_proper and right_proper):
+        errors.append('both input intervals must be proper')
+        return {'errors': tuple(errors)}
+    sum_interval = _kaucher_add(left, right)
+    return {
+        'errors': (),
+        'left': left,
+        'right': right,
+        'sum': sum_interval,
+        'left_interval_proper': left_proper,
+        'right_interval_proper': right_proper,
+        'sum_endpoints_recomputed': (
+            _rational_kaucher_pair(inputs.get('sum')) == sum_interval
+        ),
+        'sum_interval_proper': sum_interval[0] <= sum_interval[1],
+    }
+
+
+def check_add_proper_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the promoted Lean addition-properness helper in Python."""
+    envelope = check_certificate(
+        certificate, ADD_PROPER_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _ADD_PROPER_SPEC, errors)
+    for field in _ADD_PROPER_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the addition properness contract')
+    facts = add_proper_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field, key in (('left', 'left'), ('right', 'right')):
+        if _rational_kaucher_pair(inputs.get(field)) != facts[key]:
+            errors.append(f'{field} does not match the recomputed endpoints')
+    for field in _ADD_PROPER_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed helper fact')
+    return CertificateCheck(not errors, tuple(errors), bool(facts['sum_interval_proper']))
+
+
 _END_TO_END_PIPELINE_SPEC = {
     'stage_claims': (
         EXPRESSION_INCLUSION_CLAIM,
@@ -8934,6 +9029,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
         check_rational_midpoint_bisection_proof
     ),
     INTERVAL_WIDTH_MONO_CLAIM: check_interval_width_mono_proof,
+    ADD_PROPER_CLAIM: check_add_proper_proof,
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,
     KERNEL_ARITHMETIC_CLAIM: check_kernel_arithmetic_proof,

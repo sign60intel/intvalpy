@@ -114,6 +114,9 @@ EXPECTED_CLAIMS = {
     'kernel.interval_width_mono.v1': (
         ip.INTERVAL_WIDTH_MONO_CLAIM
     ),
+    'kernel.add_proper.v1': (
+        ip.ADD_PROPER_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -160,6 +163,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/IntervalWidthNegationSubtraction.lean',
     'kernel/RationalMidpointBisection.lean',
     'kernel/PolynomialDagWidthMonotonicity.lean',
+    'kernel/IntervalWidthAdditivity.lean',
 }
 
 
@@ -523,6 +527,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.INTERVAL_WIDTH_MONO_CLAIM: (
                 ip.interval_width_mono_spec_facts()
+            ),
+            ip.ADD_PROPER_CLAIM: (
+                ip.add_proper_spec_facts()
             ),
         }
         for claim, specification in specifications.items():

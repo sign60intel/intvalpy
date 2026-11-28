@@ -1069,6 +1069,36 @@
         "point_value_enclosure",
         "dag_evaluation_enclosure"
       ]
+    },
+    {
+      "theorem_id": "kernel.add_proper.v1",
+      "bound_claim": "kernel.add_proper.v1",
+      "formal_statement": "add_proper: for proper rational intervals left and right, the endpointwise sum is proper. This promotes the helper lemma already machine-checked in kernel/IntervalWidthAdditivity.lean; no new Lean theorem is introduced. The Python checker recomputes the sum and checks properness. No improper Kaucher intervals, solution-set enclosure, optimal enclosure, division, powers, transcendental functions or compiled conformance is claimed.",
+      "proof_file": "kernel/IntervalWidthAdditivity.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "improper_kaucher_intervals",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure"
+      ]
     }
   ]
 }

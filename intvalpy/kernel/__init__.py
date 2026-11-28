@@ -196,6 +196,10 @@ from .proof_carrying import INTERVAL_WIDTH_MONO_CLAIM
 from .proof_carrying import interval_width_mono_spec_facts
 from .proof_carrying import interval_width_mono_facts
 from .proof_carrying import check_interval_width_mono_proof
+from .proof_carrying import ADD_PROPER_CLAIM
+from .proof_carrying import add_proper_spec_facts
+from .proof_carrying import add_proper_facts
+from .proof_carrying import check_add_proper_proof
 from .proof_carrying import END_TO_END_PIPELINE_CLAIM
 from .proof_carrying import REGRESSION_BASELINE_CLAIM
 from .proof_carrying import end_to_end_pipeline_spec_facts

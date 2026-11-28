@@ -60,6 +60,7 @@ Registered claims:
      "expression.widened_centered_form.v1",
      "formal_ae.inner_estimate.v1",
      "formal_ae.inner_maximality.v1",
+     "kernel.add_proper.v1",
      "kernel.box_lattice_laws.v1",
      "kernel.bridge_case_rational_enclosure.v1",
      "kernel.cython_conformance_bridge.v1",
@@ -320,6 +321,38 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "978c08d2b6ae09be393953cd7a0e54ce6ce782914b03803422a1e89d45944e96",
          "statement_sha256": "674e83d60dca65b4cb016da025db31ad7ebfc7ae21261a22bad21e11a6143367",
          "theorem_id": "expression.rational_polynomial_dag_inclusion.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.add_proper.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "improper_kaucher_intervals",
+           "solution_set_enclosure",
+           "optimal_or_sharp_enclosure",
+           "point_value_enclosure",
+           "dag_evaluation_enclosure"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "add_proper: for proper rational intervals left and right, the endpointwise sum is proper. This promotes the helper lemma already machine-checked in kernel/IntervalWidthAdditivity.lean; no new Lean theorem is introduced. The Python checker recomputes the sum and checks properness. No improper Kaucher intervals, solution-set enclosure, optimal enclosure, division, powers, transcendental functions or compiled conformance is claimed.",
+         "proof_file": "kernel/IntervalWidthAdditivity.lean",
+         "proof_sha256": "6d36f2f4e71e11d2c829bf0a325fe5ebde77601c0f313114e2dc4af5956fce0e",
+         "statement_sha256": "9d45f76f6bd74c475b6b828ad3c832d1d0371a1908b8824a0a9e53a07baef8a5",
+         "theorem_id": "kernel.add_proper.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -1337,9 +1370,9 @@ conformance or machine-checked transcendental series remainders.
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
            "lakefile.toml": "53b4d4c8f2d2db9a1411a4c08e86eb0d2674037d6992cff96fcbc91431ed7cd0",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "ce29ab1057c5373e2ae21a8c7ec3f28aac52bf5c02aad7512872e21e7e0047df"
+           "toolchain.json": "90a8a8acbd4078c8c5b57bf2238522fa64d1fc7a18e8ab94cbaf01505274c3f5"
          },
-         "sha256": "694e75f17f7c82d918a454d4c258fa125284c0bbd3801d19c9806537a91b8771"
+         "sha256": "3123351749a542cdbb6ac45ea73650bc2b2c42a7e94f46312380e8104880810d"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -2189,6 +2222,50 @@ only, not a DAG evaluation, solution-set or optimality result.
      ],
      "external_hypotheses": [],
      "theorem_name": "interval_width_mono"
+   }
+
+
+Addition properness helper contract
+===================================
+
+Source: ``ip.add_proper_spec_facts``.
+
+``ip.check_add_proper_proof`` recomputes the endpointwise sum of two
+proper rational intervals and checks that the sum is proper. This
+promotes an already machine-checked helper; it makes no claim about
+improper intervals, solution sets, optimality or compiled execution.
+
+::
+
+   {
+     "checked_facts": [
+       "left_interval_proper",
+       "right_interval_proper",
+       "sum_endpoints_recomputed",
+       "sum_interval_proper"
+     ],
+     "claim": "kernel.add_proper.v1",
+     "conclusion": "endpointwise_sum_of_proper_intervals_is_proper",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "division_support",
+       "integer_power_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "improper_kaucher_intervals",
+       "solution_set_enclosure",
+       "optimal_or_sharp_enclosure",
+       "point_value_enclosure",
+       "dag_evaluation_enclosure"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "add_proper"
    }
 
 
