@@ -174,6 +174,9 @@ EXPECTED_CLAIMS = {
     'kernel.kaucher_zero_divisor_iff.v1': (
         ip.KAUCHER_ZERO_DIVISOR_IFF_CLAIM
     ),
+    'kernel.binary64_positive_normal_decode.v1': (
+        ip.BINARY64_POSITIVE_NORMAL_DECODE_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -235,6 +238,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/ProperZeroInverseBoundary.lean',
     'kernel/TrueZeroIntervalDivision.lean',
     'kernel/KaucherZeroDivisorIff.lean',
+    'kernel/Binary64PositiveNormal.lean',
 }
 
 
@@ -658,6 +662,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.KAUCHER_ZERO_DIVISOR_IFF_CLAIM: (
                 ip.kaucher_zero_divisor_iff_spec_facts()
+            ),
+            ip.BINARY64_POSITIVE_NORMAL_DECODE_CLAIM: (
+                ip.binary64_positive_normal_decode_spec_facts()
             ),
         }
         for claim, specification in specifications.items():

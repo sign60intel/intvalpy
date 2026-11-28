@@ -59,6 +59,7 @@ roots = [
   "kernel.ProperZeroInverseBoundary",
   "kernel.TrueZeroIntervalDivision",
   "kernel.KaucherZeroDivisorIff",
+  "kernel.Binary64PositiveNormal",
   "kernel.PositiveProperNegativePower",
   "kernel.NegativeProperNaturalPower",
   "kernel.ZeroFreeImproperDivision",

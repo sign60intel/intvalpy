@@ -697,6 +697,26 @@ def render() -> str:
         + _json_block(zero_divisor_iff),
     )
 
+    binary64_decode = dict(ip.binary64_positive_normal_decode_spec_facts())
+    binary64_decode['claim'] = ip.BINARY64_POSITIVE_NORMAL_DECODE_CLAIM
+    lines += _section(
+        'Binary64 positive-normal decode contract',
+        '=',
+        [
+            'Source: ``ip.binary64_positive_normal_decode_spec_facts``.',
+            '',
+            '``ip.check_binary64_positive_normal_decode_proof`` recomputes',
+            'positive-normal bit-field validity and the exact rational',
+            '`(2^52 + m) * 2^((e : Z) - 1075)` decode using integer fields.',
+            'It rejects float/string inputs, substituted values, false facts',
+            'and declared flags. It does not claim rounding, arithmetic,',
+            'subnormal, overflow/underflow, NaN/Infinity, fenv or compiled',
+            'conformance.',
+            '',
+        ]
+        + _json_block(binary64_decode),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

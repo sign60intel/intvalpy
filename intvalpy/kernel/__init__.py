@@ -272,6 +272,10 @@ from .proof_carrying import KAUCHER_ZERO_DIVISOR_IFF_CLAIM
 from .proof_carrying import kaucher_zero_divisor_iff_spec_facts
 from .proof_carrying import kaucher_zero_divisor_iff_facts
 from .proof_carrying import check_kaucher_zero_divisor_iff_proof
+from .proof_carrying import BINARY64_POSITIVE_NORMAL_DECODE_CLAIM
+from .proof_carrying import binary64_positive_normal_decode_spec_facts
+from .proof_carrying import binary64_positive_normal_decode_facts
+from .proof_carrying import check_binary64_positive_normal_decode_proof
 from .proof_carrying import DECORATED_MUL_BOUNDARY_POLICY_CLAIM
 from .proof_carrying import decorated_mul_boundary_policy_spec_facts
 from .proof_carrying import decorated_mul_boundary_policy_facts

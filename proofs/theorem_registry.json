@@ -1727,6 +1727,41 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "kernel.binary64_positive_normal_decode.v1",
+      "bound_claim": "kernel.binary64_positive_normal_decode.v1",
+      "formal_statement": "binary64_positive_normal_decode_encode: for the executable bitwise container and every positive normal finite binary64 pattern with sign=false, 1 <= exponent <= 2046 and mantissa < 2^52, decodePositiveNormal(encodePositiveNormal(exponent, mantissa, proofs)) equals the exact rational value (2^52 + mantissa) * 2^((exponent : Z) - 1075). The exponent is computed in Z, so negative exponents are not saturated by Nat subtraction. This is an exact decode/encode round-trip only; it does not claim outward rounding, arithmetic, subnormal, overflow/underflow, NaN/Infinity, fenv, compiled conformance or removal of IEEE_754_rounding from excluded claims.",
+      "proof_file": "kernel/Binary64PositiveNormal.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "full_binary64_conformance",
+        "binary64_arithmetic",
+        "binary64_outward_rounding",
+        "fraction_to_binary64_conversion",
+        "overflow_underflow_subnormal",
+        "NaN_infinity_enclosure",
+        "fenv_state",
+        "observed_endpoints_produced_by_the_declared_binary",
+        "compiler_flags_conformance",
+        "observed_float_inputs"
+      ]
     }
   ]
 }

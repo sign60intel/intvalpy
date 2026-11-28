@@ -61,6 +61,7 @@ Registered claims:
      "formal_ae.inner_estimate.v1",
      "formal_ae.inner_maximality.v1",
      "kernel.add_proper.v1",
+     "kernel.binary64_positive_normal_decode.v1",
      "kernel.box_lattice_laws.v1",
      "kernel.bridge_case_rational_enclosure.v1",
      "kernel.cython_conformance_bridge.v1",
@@ -150,6 +151,7 @@ conformance or machine-checked transcendental series remainders.
      "proof_files": {
        "kernel/ArithmeticLaws.lean": "6b13ba77e37d173fb68bf622aa363b86bf5a5a527d3ba15870faf3f2f4150c91",
        "kernel/Basic.lean": "04f6b0a4a96bbd605e380d9dc5f83962bcac9916459bae4e852cda53f60b07ea",
+       "kernel/Binary64PositiveNormal.lean": "049c034ce48c6c75a28a0b134e76d3360823dc30c914f59f1dd37867b1646d65",
        "kernel/BoundaryStateModel.lean": "fb4396a5305a90066e89d3f7a04a05ee910508531f51d44d376f97d3d88d980a",
        "kernel/BoxLatticeLaws.lean": "cacb4ba5176644acd6a03affda200addaee67ffee225e057ffc10026a43169f1",
        "kernel/BridgeCaseCore.lean": "bd6f4f61b176a6d830acd1982dcf36d978aa97c4c8f6c37d1537c33f8a2551d9",
@@ -389,6 +391,43 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "6d36f2f4e71e11d2c829bf0a325fe5ebde77601c0f313114e2dc4af5956fce0e",
          "statement_sha256": "9d45f76f6bd74c475b6b828ad3c832d1d0371a1908b8824a0a9e53a07baef8a5",
          "theorem_id": "kernel.add_proper.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.binary64_positive_normal_decode.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "full_binary64_conformance",
+           "binary64_arithmetic",
+           "binary64_outward_rounding",
+           "fraction_to_binary64_conversion",
+           "overflow_underflow_subnormal",
+           "NaN_infinity_enclosure",
+           "fenv_state",
+           "observed_endpoints_produced_by_the_declared_binary",
+           "compiler_flags_conformance",
+           "observed_float_inputs"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "binary64_positive_normal_decode_encode: for the executable bitwise container and every positive normal finite binary64 pattern with sign=false, 1 <= exponent <= 2046 and mantissa < 2^52, decodePositiveNormal(encodePositiveNormal(exponent, mantissa, proofs)) equals the exact rational value (2^52 + mantissa) * 2^((exponent : Z) - 1075). The exponent is computed in Z, so negative exponents are not saturated by Nat subtraction. This is an exact decode/encode round-trip only; it does not claim outward rounding, arithmetic, subnormal, overflow/underflow, NaN/Infinity, fenv, compiled conformance or removal of IEEE_754_rounding from excluded claims.",
+         "proof_file": "kernel/Binary64PositiveNormal.lean",
+         "proof_sha256": "049c034ce48c6c75a28a0b134e76d3360823dc30c914f59f1dd37867b1646d65",
+         "statement_sha256": "5059ecc3afa1fdd44980fc0f9c1e62f2059b11b94c852d36df5a2ad2c7196c1b",
+         "theorem_id": "kernel.binary64_positive_normal_decode.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -2070,11 +2109,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "93ca78f3d0f283aa364dd2ed2df4571864043b087232b8c00524c6e6b72d34ed",
+           "lakefile.toml": "9eff6518629f31d67e66c60dc9314837657461faa871733e2f6b96002c6117e6",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "8cce1fb4a68f0c89180b0d82fa3187e2365e90a6bc4930265aa2835cb79c9c37"
+           "toolchain.json": "fc77cbb2481491336ef2aab4198f754b385ea64f98bf184441299f8ea8dc1cd8"
          },
-         "sha256": "36cf5402ff178f36b7fadeb007b20d4c74cb59f47f8148c89336dcc998f0b7e1"
+         "sha256": "fc2b5c3b4ea217fb85bbd44f389aea94bb93295e5124479645fa3564aba25cbe"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -3975,6 +4014,62 @@ division support.
      ],
      "external_hypotheses": [],
      "theorem_name": "kaucher_zero_divisor_iff"
+   }
+
+
+Binary64 positive-normal decode contract
+========================================
+
+Source: ``ip.binary64_positive_normal_decode_spec_facts``.
+
+``ip.check_binary64_positive_normal_decode_proof`` recomputes
+positive-normal bit-field validity and the exact rational
+`(2^52 + m) * 2^((e : Z) - 1075)` decode using integer fields.
+It rejects float/string inputs, substituted values, false facts
+and declared flags. It does not claim rounding, arithmetic,
+subnormal, overflow/underflow, NaN/Infinity, fenv or compiled
+conformance.
+
+::
+
+   {
+     "checked_facts": [
+       "bits_decoded",
+       "sign_positive_holds",
+       "exponent_normal_holds",
+       "mantissa_field_holds",
+       "value_rational_holds",
+       "value_matches_recomputed",
+       "decode_encode_holds",
+       "binary64_positive_normal_decode_holds"
+     ],
+     "claim": "kernel.binary64_positive_normal_decode.v1",
+     "conclusion": "exact_positive_normal_binary64_decode_encode_round_trip",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "division_support",
+       "integer_power_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "full_binary64_conformance",
+       "binary64_arithmetic",
+       "binary64_outward_rounding",
+       "fraction_to_binary64_conversion",
+       "overflow_underflow_subnormal",
+       "NaN_infinity_enclosure",
+       "fenv_state",
+       "observed_endpoints_produced_by_the_declared_binary",
+       "compiler_flags_conformance",
+       "observed_float_inputs"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "binary64_positive_normal_decode_encode"
    }
 
 

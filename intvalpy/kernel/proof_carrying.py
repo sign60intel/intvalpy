@@ -236,6 +236,10 @@ __all__ = [
     'kaucher_zero_divisor_iff_spec_facts',
     'kaucher_zero_divisor_iff_facts',
     'check_kaucher_zero_divisor_iff_proof',
+    'BINARY64_POSITIVE_NORMAL_DECODE_CLAIM',
+    'binary64_positive_normal_decode_spec_facts',
+    'binary64_positive_normal_decode_facts',
+    'check_binary64_positive_normal_decode_proof',
     'DECORATED_MUL_BOUNDARY_POLICY_CLAIM',
     'decorated_mul_boundary_policy_spec_facts',
     'decorated_mul_boundary_policy_facts',
@@ -498,6 +502,9 @@ TRUE_ZERO_INTERVAL_DIVISION_CLAIM = (
 )
 KAUCHER_ZERO_DIVISOR_IFF_CLAIM = (
     'kernel.kaucher_zero_divisor_iff.v1'
+)
+BINARY64_POSITIVE_NORMAL_DECODE_CLAIM = (
+    'kernel.binary64_positive_normal_decode.v1'
 )
 DECORATED_MUL_BOUNDARY_POLICY_CLAIM = (
     'kernel.decorated_mul_boundary_policy.v1'
@@ -6887,6 +6894,51 @@ def kaucher_zero_divisor_iff_spec_facts() -> Dict[str, Any]:
     return dict(_KAUCHER_ZERO_DIVISOR_IFF_SPEC)
 
 
+# WP-3 slice 3a: exact decode of positive normal binary64 bit patterns into a
+# rational number. The bit container is executable; IEEE rounding, arithmetic,
+# subnormal/overflow/NaN classes, fenv and compiled conformance stay excluded.
+_BINARY64_POSITIVE_NORMAL_DECODE_NON_CLAIMS: Tuple[str, ...] = (
+    _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS
+    + (
+        'full_binary64_conformance',
+        'binary64_arithmetic',
+        'binary64_outward_rounding',
+        'fraction_to_binary64_conversion',
+        'overflow_underflow_subnormal',
+        'NaN_infinity_enclosure',
+        'fenv_state',
+        'observed_endpoints_produced_by_the_declared_binary',
+        'compiler_flags_conformance',
+        'observed_float_inputs',
+    )
+)
+
+
+_BINARY64_POSITIVE_NORMAL_DECODE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'binary64_positive_normal_decode_encode',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'bits_decoded',
+        'sign_positive_holds',
+        'exponent_normal_holds',
+        'mantissa_field_holds',
+        'value_rational_holds',
+        'value_matches_recomputed',
+        'decode_encode_holds',
+        'binary64_positive_normal_decode_holds',
+    ),
+    'excluded_claims': _BINARY64_POSITIVE_NORMAL_DECODE_NON_CLAIMS,
+    'conclusion': (
+        'exact_positive_normal_binary64_decode_encode_round_trip'
+    ),
+}
+
+
+def binary64_positive_normal_decode_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the binary64 positive-normal core."""
+    return dict(_BINARY64_POSITIVE_NORMAL_DECODE_SPEC)
+
+
 # This Stage 2 slice adds explicit empty/NaI states and the five-decoration
 # minimum rule for the rational Kaucher product only. Other decorated
 # operations and exception-flag execution remain outside the core.
@@ -11786,6 +11838,146 @@ def check_kaucher_zero_divisor_iff_proof(
     )
 
 
+def _binary64_exact_integer(value: Any) -> Optional[int]:
+    """Parse an exact Python integer; booleans and floats are not integers."""
+    if isinstance(value, bool) or not isinstance(value, int):
+        return None
+    return value
+
+
+def _binary64_fraction_value(value: Any) -> Optional[Fraction]:
+    """Parse the strict rational wire format used by slice 3a."""
+    if not isinstance(value, dict):
+        return None
+    numerator = _binary64_exact_integer(value.get('numerator'))
+    denominator = _binary64_exact_integer(value.get('denominator'))
+    if numerator is None or denominator is None or denominator <= 0:
+        return None
+    return Fraction(numerator, denominator)
+
+
+def binary64_positive_normal_decode_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the exact binary64 positive-normal decode contract in Python."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': (
+                'binary64 positive-normal inputs must be a dictionary',
+            )
+        }
+    sign = inputs.get('sign')
+    exponent = _binary64_exact_integer(inputs.get('exponent'))
+    mantissa = _binary64_exact_integer(inputs.get('mantissa'))
+    value = _binary64_fraction_value(inputs.get('value'))
+    errors: List[str] = []
+    if not isinstance(sign, bool):
+        errors.append('sign must be a boolean')
+    if exponent is None:
+        errors.append('exponent must be an exact integer')
+    if mantissa is None:
+        errors.append('mantissa must be an exact integer')
+    if value is None:
+        errors.append('value must be an exact rational numerator/denominator')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert isinstance(sign, bool)
+    assert exponent is not None and mantissa is not None and value is not None
+    bits_decoded = True
+    sign_positive_holds = sign is False
+    exponent_normal_holds = 1 <= exponent <= 2046
+    mantissa_field_holds = 0 <= mantissa < 2 ** 52
+    value_rational_holds = True
+    recomputed_value = (
+        Fraction(2 ** 52 + mantissa) * Fraction(2) ** (exponent - 1075)
+    )
+    value_matches_recomputed = value == recomputed_value
+    decode_encode_holds = (
+        bits_decoded
+        and sign_positive_holds
+        and exponent_normal_holds
+        and mantissa_field_holds
+        and value_rational_holds
+        and value_matches_recomputed
+    )
+    holds = (
+        decode_encode_holds
+        and value_matches_recomputed
+    )
+    return {
+        'errors': (),
+        'sign': sign,
+        'exponent': exponent,
+        'mantissa': mantissa,
+        'value': value,
+        'recomputed_value': recomputed_value,
+        'bits_decoded': bits_decoded,
+        'sign_positive_holds': sign_positive_holds,
+        'exponent_normal_holds': exponent_normal_holds,
+        'mantissa_field_holds': mantissa_field_holds,
+        'value_rational_holds': value_rational_holds,
+        'value_matches_recomputed': value_matches_recomputed,
+        'decode_encode_holds': decode_encode_holds,
+        'binary64_positive_normal_decode_holds': holds,
+    }
+
+
+def check_binary64_positive_normal_decode_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean binary64 positive-normal decode core in Python."""
+    envelope = check_certificate(
+        certificate,
+        BINARY64_POSITIVE_NORMAL_DECODE_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False,
+            ('binary64 positive-normal inputs must be a dictionary',),
+            False,
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _BINARY64_POSITIVE_NORMAL_DECODE_SPEC, errors
+    )
+    facts = binary64_positive_normal_decode_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    if inputs.get('sign') is not facts['sign']:
+        errors.append('sign does not match the recomputed binary64 field')
+    if _binary64_exact_integer(inputs.get('exponent')) != facts['exponent']:
+        errors.append('exponent does not match the recomputed integer field')
+    if _binary64_exact_integer(inputs.get('mantissa')) != facts['mantissa']:
+        errors.append('mantissa does not match the recomputed integer field')
+    if _binary64_fraction_value(inputs.get('value')) != facts['value']:
+        errors.append('value does not match the recomputed rational value')
+    for field in _BINARY64_POSITIVE_NORMAL_DECODE_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed binary64 fact'
+            )
+    for field in (
+        'bits_decoded',
+        'value_rational_holds',
+        'value_matches_recomputed',
+        'decode_encode_holds',
+        'binary64_positive_normal_decode_holds',
+    ):
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} must be true for a binary64 decode certificate'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['binary64_positive_normal_decode_holds']),
+    )
+
+
 def decorated_mul_boundary_policy_facts(inputs: Any) -> Dict[str, Any]:
     """Recompute the Stage 2 empty/NaI/decoration product policy in Python."""
     if not isinstance(inputs, dict):
@@ -12434,6 +12626,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     KAUCHER_ZERO_DIVISOR_IFF_CLAIM: (
         check_kaucher_zero_divisor_iff_proof
+    ),
+    BINARY64_POSITIVE_NORMAL_DECODE_CLAIM: (
+        check_binary64_positive_normal_decode_proof
     ),
     DECORATED_MUL_BOUNDARY_POLICY_CLAIM: (
         check_decorated_mul_boundary_policy_proof
