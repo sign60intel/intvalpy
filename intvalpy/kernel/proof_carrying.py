@@ -148,6 +148,10 @@ __all__ = [
     'interval_lattice_duality_spec_facts',
     'interval_lattice_duality_facts',
     'check_interval_lattice_duality_proof',
+    'INTERVAL_SUBDISTRIBUTIVITY_RIGHT_CLAIM',
+    'interval_subdistributivity_right_spec_facts',
+    'interval_subdistributivity_right_facts',
+    'check_interval_subdistributivity_right_proof',
     'END_TO_END_PIPELINE_CLAIM',
     'REGRESSION_BASELINE_CLAIM',
     'KERNEL_ARITHMETIC_CLAIM',
@@ -333,6 +337,9 @@ INTERVAL_LATTICE_DISTRIBUTIVITY_CLAIM = (
 )
 INTERVAL_LATTICE_DUALITY_CLAIM = (
     'kernel.interval_lattice_duality.v1'
+)
+INTERVAL_SUBDISTRIBUTIVITY_RIGHT_CLAIM = (
+    'kernel.interval_subdistributivity_right.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -5747,6 +5754,33 @@ def interval_lattice_duality_spec_facts() -> Dict[str, Any]:
     return dict(_INTERVAL_LATTICE_DUALITY_SPEC)
 
 
+_INTERVAL_SUBDISTRIBUTIVITY_RIGHT_SPEC: Dict[str, Any] = {
+    'theorem_name': 'irMul_add_subdistributive_right',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'intervals_proper',
+        'sum_recomputed',
+        'left_product_recomputed',
+        'right_product_recomputed',
+        'product_sum_recomputed',
+        'composite_product_recomputed',
+        'inclusion_recomputed',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'equality_distributivity',
+        'improper_kaucher_intervals',
+        'solution_set_inclusion',
+        'global_range_optimality',
+    ),
+    'conclusion': 'proper_interval_sum_product_included_in_sum_of_products_right',
+}
+
+
+def interval_subdistributivity_right_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the right subdistributivity core."""
+    return dict(_INTERVAL_SUBDISTRIBUTIVITY_RIGHT_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -8074,6 +8108,109 @@ def check_interval_lattice_duality_proof(
     return CertificateCheck(not errors, tuple(errors), claim_holds)
 
 
+def interval_subdistributivity_right_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute right subdistributivity endpoints for proper intervals."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': ('right subdistributivity inputs must be a dictionary',)
+        }
+    left_left = _rational_kaucher_pair(inputs.get('left_left_endpoints'))
+    left_right = _rational_kaucher_pair(inputs.get('left_right_endpoints'))
+    right = _rational_kaucher_pair(inputs.get('right_endpoints'))
+    errors: List[str] = []
+    named = (
+        ('left left', left_left),
+        ('left right', left_right),
+        ('right', right),
+    )
+    for name, pair in named:
+        if pair is None:
+            errors.append(f'{name} endpoints have the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert left_left is not None and left_right is not None and right is not None
+    for name, pair in named:
+        assert pair is not None
+        if pair[0] > pair[1]:
+            errors.append(f'{name} interval is not proper')
+    if errors:
+        return {'errors': tuple(errors)}
+
+    sum_endpoints = (left_left[0] + left_right[0], left_left[1] + left_right[1])
+    composite_product = _ir_binary_result('mul', sum_endpoints, right)
+    left_product = _ir_binary_result('mul', left_left, right)
+    right_product = _ir_binary_result('mul', left_right, right)
+    for name, pair in (
+        ('composite product', composite_product),
+        ('left product', left_product),
+        ('right product', right_product),
+    ):
+        if pair is None:
+            errors.append(f'{name} endpoints cannot be recomputed')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert composite_product is not None
+    assert left_product is not None and right_product is not None
+    product_sum = (
+        left_product[0] + right_product[0],
+        left_product[1] + right_product[1],
+    )
+    return {
+        'errors': (),
+        'sum_endpoints': sum_endpoints,
+        'left_product': left_product,
+        'right_product': right_product,
+        'product_sum': product_sum,
+        'composite_product': composite_product,
+        'inclusion_preserved': _kaucher_subset(composite_product, product_sum),
+    }
+
+
+def check_interval_subdistributivity_right_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean right subdistributivity core in Python."""
+    envelope = check_certificate(
+        certificate,
+        INTERVAL_SUBDISTRIBUTIVITY_RIGHT_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _INTERVAL_SUBDISTRIBUTIVITY_RIGHT_SPEC, errors
+    )
+    for field in _INTERVAL_SUBDISTRIBUTIVITY_RIGHT_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the right subdistributivity contract'
+            )
+    facts = interval_subdistributivity_right_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    comparisons = (
+        ('sum_endpoints', 'sum_endpoints'),
+        ('left_product_endpoints', 'left_product'),
+        ('right_product_endpoints', 'right_product'),
+        ('product_sum_endpoints', 'product_sum'),
+        ('composite_product_endpoints', 'composite_product'),
+    )
+    for field, key in comparisons:
+        if _rational_kaucher_pair(inputs.get(field)) != facts[key]:
+            errors.append(f'{field} does not match the recomputed endpoints')
+    if inputs.get('inclusion_preserved') is not facts['inclusion_preserved']:
+        errors.append(
+            'inclusion flag does not match the recomputed enclosure relation'
+        )
+    return CertificateCheck(
+        not errors, tuple(errors), bool(facts['inclusion_preserved'])
+    )
+
+
 _END_TO_END_PIPELINE_SPEC = {
     'stage_claims': (
         EXPRESSION_INCLUSION_CLAIM,
@@ -8422,6 +8559,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     INTERVAL_LATTICE_DUALITY_CLAIM: (
         check_interval_lattice_duality_proof
+    ),
+    INTERVAL_SUBDISTRIBUTIVITY_RIGHT_CLAIM: (
+        check_interval_subdistributivity_right_proof
     ),
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,

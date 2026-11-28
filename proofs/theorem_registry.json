@@ -947,6 +947,35 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "kernel.interval_subdistributivity_right.v1",
+      "bound_claim": "kernel.interval_subdistributivity_right.v1",
+      "formal_statement": "irMul_add_subdistributive_right: for proper rational intervals left_left, left_right and right, the classical interval product of their endpointwise sum included in the sum of the two classical products. The endpoint proof uses only the defining minima and maxima of the four corner products. The Python checker recomputes the sum, both products, their sum and the inclusion. No equality distributivity, improper Kaucher intervals, solution-set inclusion, optimality, division, powers, transcendental functions or compiled conformance is claimed.",
+      "proof_file": "kernel/IntervalSubdistributivityRight.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "equality_distributivity",
+        "improper_kaucher_intervals",
+        "solution_set_inclusion",
+        "global_range_optimality"
+      ]
     }
   ]
 }

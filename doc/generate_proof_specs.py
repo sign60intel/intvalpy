@@ -469,6 +469,26 @@ def render() -> str:
         + _json_block(lattice_dual),
     )
 
+    subdist_right = dict(ip.interval_subdistributivity_right_spec_facts())
+    subdist_right['claim'] = ip.INTERVAL_SUBDISTRIBUTIVITY_RIGHT_CLAIM
+    lines += _section(
+        'Interval subdistributivity right core contract',
+        '=',
+        [
+            'Source: ``ip.interval_subdistributivity_right_spec_facts``.',
+            '',
+            '``ip.check_interval_subdistributivity_right_proof`` recomputes',
+            'endpointwise addition of two proper rational intervals, their',
+            'products with a third proper interval, and the inclusion of the',
+            'product of the sum in the sum of products. The result is a rational',
+            'endpoint inclusion, not an equality; it does not assert solution-set',
+            'enclosure, optimality, division, powers, transcendental functions',
+            'or compiled execution.',
+            '',
+        ]
+        + _json_block(subdist_right),
+    )
+
     split_refinement = dict(ip.split_refinement_enclosure_spec_facts())
     split_refinement['claim'] = ip.SPLIT_REFINEMENT_ENCLOSURE_CLAIM
     lines += _section(

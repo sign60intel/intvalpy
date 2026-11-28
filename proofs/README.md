@@ -146,6 +146,11 @@ claim `kernel.interval_lattice_duality.v1`. It proves De Morgan laws of Kaucher
 dual and opposite over meet/join and both involutions. The Python checker
 recomputes all six identities; no solution-set, optimality or compiled
 conformance claim is made.
+An eighteenth post-Stage 6 slice adds `kernel/IntervalSubdistributivityRight.lean`,
+with bound claim `kernel.interval_subdistributivity_right.v1`. It proves that the
+classical interval product of a sum is included in the sum of the products. The
+Python checker recomputes all endpoints; no equality, solution-set, optimality
+or compiled conformance claim is made.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about

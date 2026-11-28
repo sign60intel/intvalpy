@@ -71,6 +71,7 @@ Registered claims:
      "kernel.interval_lattice_distributivity.v1",
      "kernel.interval_lattice_duality.v1",
      "kernel.interval_subdistributivity_proper.v1",
+     "kernel.interval_subdistributivity_right.v1",
      "kernel.interval_width_additivity.v1",
      "kernel.kaucher_identity_law.v1",
      "kernel.kaucher_lattice_law.v1",
@@ -138,6 +139,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/InclusionMonotonicity.lean": "4d1cd7d70f909722b22783e53ce9526f6a4225f1981c05ff23deaf421c5340cd",
        "kernel/InclusionOrderLaws.lean": "37aebb42a85cbb5d403e3db020da058ca71b710ffca40f9ec014614a53798313",
        "kernel/IntervalSubdistributivity.lean": "999ec58b375145ab8df17ca6c3738a06e5a381f094537ce794b69b5679e5e083",
+       "kernel/IntervalSubdistributivityRight.lean": "897be9a42e4e2b8f84c293088c8caf0102e214f1827106424521ba68fb71450b",
        "kernel/IntervalWidthAdditivity.lean": "6d36f2f4e71e11d2c829bf0a325fe5ebde77601c0f313114e2dc4af5956fce0e",
        "kernel/KRMultiplication.lean": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
        "kernel/LatticeAssociativity.lean": "d8885e823f34c1aa1d1809fafb7caf747ab04f2ff419d6cc0baa0d5b3fccb869",
@@ -677,6 +679,37 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.interval_subdistributivity_right.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "equality_distributivity",
+           "improper_kaucher_intervals",
+           "solution_set_inclusion",
+           "global_range_optimality"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "irMul_add_subdistributive_right: for proper rational intervals left_left, left_right and right, the classical interval product of their endpointwise sum included in the sum of the two classical products. The endpoint proof uses only the defining minima and maxima of the four corner products. The Python checker recomputes the sum, both products, their sum and the inclusion. No equality distributivity, improper Kaucher intervals, solution-set inclusion, optimality, division, powers, transcendental functions or compiled conformance is claimed.",
+         "proof_file": "kernel/IntervalSubdistributivityRight.lean",
+         "proof_sha256": "897be9a42e4e2b8f84c293088c8caf0102e214f1827106424521ba68fb71450b",
+         "statement_sha256": "012bec00732ddb8ac70b34c3d584d283f0957221448e28c79851d46cd8f1651e",
+         "theorem_id": "kernel.interval_subdistributivity_right.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.interval_width_additivity.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -1198,11 +1231,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "d49a18c51678fcad2d5b765b80b5f18280b096fe7ec2afa8c75cf8073ef40e24",
+           "lakefile.toml": "ebdc838e67b182d640a4024c308dce1285ad49d7e7edb687ec29052364d4fda1",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "6c476cafda19baf2b23a1d443ae114ce5d4f8af710fb3f441f72a73d6ec0dca0"
+           "toolchain.json": "ae5cdc1323bde431feccbd9ac3e97594aeb2d2612744ffed129cb5f7012a70ab"
          },
-         "sha256": "3c9e93fa954602d78ce33b87af28217309e69ea036e2f2fe979c54347f9000df"
+         "sha256": "61693cfbc833d4368f0e5d2669ce8cc518472e6b456ea8cdf07ddbb927f323f8"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -2422,6 +2455,55 @@ transcendental functions or compiled execution.
      ],
      "external_hypotheses": [],
      "theorem_name": "interval_lattice_duality"
+   }
+
+
+Interval subdistributivity right core contract
+==============================================
+
+Source: ``ip.interval_subdistributivity_right_spec_facts``.
+
+``ip.check_interval_subdistributivity_right_proof`` recomputes
+endpointwise addition of two proper rational intervals, their
+products with a third proper interval, and the inclusion of the
+product of the sum in the sum of products. The result is a rational
+endpoint inclusion, not an equality; it does not assert solution-set
+enclosure, optimality, division, powers, transcendental functions
+or compiled execution.
+
+::
+
+   {
+     "checked_facts": [
+       "intervals_proper",
+       "sum_recomputed",
+       "left_product_recomputed",
+       "right_product_recomputed",
+       "product_sum_recomputed",
+       "composite_product_recomputed",
+       "inclusion_recomputed"
+     ],
+     "claim": "kernel.interval_subdistributivity_right.v1",
+     "conclusion": "proper_interval_sum_product_included_in_sum_of_products_right",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "division_support",
+       "integer_power_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "equality_distributivity",
+       "improper_kaucher_intervals",
+       "solution_set_inclusion",
+       "global_range_optimality"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "irMul_add_subdistributive_right"
    }
 
 

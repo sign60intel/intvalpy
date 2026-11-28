@@ -43,6 +43,7 @@ roots = [
   "kernel.LatticeAssociativity",
   "kernel.LatticeDistributivity",
   "kernel.LatticeDuality",
+  "kernel.IntervalSubdistributivityRight",
 ]
 
 [[require]]
