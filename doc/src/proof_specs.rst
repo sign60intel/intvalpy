@@ -1193,6 +1193,10 @@ Source: ``ip.expression_polynomial_core_spec_facts``.
 payload from one expression form proof by recomputation on the
 recorded center and box. It reads neither form claims nor observed
 values and rejects division, integer powers and transcendental nodes.
+This is a post-Stage 6 algebraic slice declared inside the frozen
+``stage6`` manifest; it is not a new formal stage.
+Zero-dimensional boxes are accepted only for DAGs without variable
+nodes, matching the ``n = 0`` case of the Lean theorem.
 The theorem covers rational polynomial DAG inclusion only and does
 not prove the centered-form mean-value identity or compiled execution.
 

@@ -5551,14 +5551,51 @@ def _validate_polynomial_rational_dag(node: Any) -> bool:
     return False
 
 
+def _polynomial_rational_dag_uses_variable(node: Any) -> bool:
+    """Return whether a serialized DAG contains a variable node.
+
+    Malformed nodes are reported conservatively as variable-dependent so that
+    the caller can reject them independently of the box dimension.
+    """
+    if not isinstance(node, dict):
+        return True
+    kind = node.get('kind')
+    if kind == 'constant':
+        return False
+    if kind == 'variable':
+        return True
+    if kind == 'unary':
+        return _polynomial_rational_dag_uses_variable(node.get('operand'))
+    if kind == 'binary':
+        return _polynomial_rational_dag_uses_variable(
+            node.get('left')
+        ) or _polynomial_rational_dag_uses_variable(node.get('right'))
+    return True
+
+
+def _rational_bounds_allowing_empty(
+    value: Any,
+) -> Optional[List[Tuple[Fraction, Fraction]]]:
+    """Parse a rational box, accepting the zero-dimensional empty box."""
+    if not isinstance(value, (list, tuple)):
+        return None
+    bounds: List[Tuple[Fraction, Fraction]] = []
+    for pair in value:
+        parsed = _rational_vector(pair, 2)
+        if parsed is None:
+            return None
+        bounds.append((parsed[0], parsed[1]))
+    return bounds
+
+
 def expression_polynomial_core_facts(inputs: Any) -> Dict[str, Any]:
     """Recompute rational polynomial DAG values on an inner and outer box."""
     errors: List[str] = []
     if not isinstance(inputs, dict):
         return {'errors': ('expression polynomial core inputs must be a dictionary',)}
     dag = inputs.get('dag')
-    inner_box = _rational_bounds(inputs.get('inner_box'))
-    outer_box = _rational_bounds(inputs.get('outer_box'))
+    inner_box = _rational_bounds_allowing_empty(inputs.get('inner_box'))
+    outer_box = _rational_bounds_allowing_empty(inputs.get('outer_box'))
     if not isinstance(dag, dict):
         errors.append('expression DAG must be a dictionary')
     if inner_box is None:
@@ -5568,11 +5605,11 @@ def expression_polynomial_core_facts(inputs: Any) -> Dict[str, Any]:
     if errors:
         return {'errors': tuple(errors)}
     assert inner_box is not None and outer_box is not None
-    if (
-        not inner_box
-        or len(inner_box) != len(outer_box)
-    ):
-        errors.append('boxes must have the same positive dimension')
+    if len(inner_box) != len(outer_box):
+        errors.append('boxes must have the same dimension')
+        return {'errors': tuple(errors)}
+    if not inner_box and _polynomial_rational_dag_uses_variable(dag):
+        errors.append('variable DAG requires a nonempty box')
         return {'errors': tuple(errors)}
     for index, (inner, outer) in enumerate(zip(inner_box, outer_box)):
         if inner[0] > inner[1]:

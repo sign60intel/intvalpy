@@ -48,7 +48,7 @@ payload from one recorded kernel bridge case, and
 `ip.bridge_case_core_inputs_from_kernel_bridge_batch` derives the finite batch
 payload from all recorded cases. Both work by recomputation only, without
 reading declared conformance flags or invoking compiled arithmetic.
-Stage 7 adds `kernel/RationalExpressionCore.lean`, which proves that a finite
+A post-Stage 6 algebraic slice adds `kernel/RationalExpressionCore.lean`, which proves that a finite
 polynomial DAG over proper rational intervals preserves inclusion when evaluated
 on a point box inside an enclosing box. Its bound claim is
 `expression.rational_polynomial_dag_inclusion.v1`, and

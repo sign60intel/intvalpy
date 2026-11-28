@@ -157,6 +157,8 @@ class GeneratedProofSpecs(unittest.TestCase):
         self.assertIn('"conclusion": "' + spec['conclusion'] + '"', self.document)
         for non_claim in spec['excluded_claims']:
             self.assertIn('"' + non_claim + '"', self.document)
+        self.assertIn('post-Stage 6 algebraic slice', self.document)
+        self.assertIn('Zero-dimensional boxes', self.document)
 
     def test_pipeline_and_trusted_base_boundary_are_documented(self):
         pipeline = ip.end_to_end_pipeline_spec_facts()

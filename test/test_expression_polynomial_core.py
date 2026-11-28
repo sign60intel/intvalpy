@@ -123,6 +123,30 @@ class RationalPolynomialCoreContracts(unittest.TestCase):
         self.assertTrue(report.claim_holds)
         self.assertEqual(report.errors, ())
 
+    def test_zero_dimensional_constant_dag_is_accepted(self):
+        payload = polynomial_core_payload()
+        payload['dag'] = {'kind': 'constant', 'endpoints': ['3', '5']}
+        payload['inner_box'] = []
+        payload['outer_box'] = []
+        payload['inner_value'] = ['3', '5']
+        payload['outer_value'] = ['3', '5']
+        report = ip.check_certificate_by_trusted_base(
+            polynomial_core_certificate(payload)
+        )
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+
+    def test_zero_dimensional_variable_dag_is_rejected(self):
+        payload = polynomial_core_payload()
+        payload['dag'] = {'kind': 'variable', 'index': 0}
+        payload['inner_box'] = []
+        payload['outer_box'] = []
+        report = ip.check_certificate_by_trusted_base(
+            polynomial_core_certificate(payload)
+        )
+        self.assertFalse(report.is_valid)
+        self.assertIn('variable DAG requires a nonempty box', ' '.join(report.errors))
+
     def test_wrong_inner_value_is_rejected(self):
         certificate = recompute_core_certificate(
             self.certificate, lambda inputs: inputs.__setitem__('inner_value', ['-3', '-3'])

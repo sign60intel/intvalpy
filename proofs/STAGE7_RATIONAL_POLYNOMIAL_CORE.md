@@ -1,8 +1,12 @@
-# Stage 7 rational polynomial DAG core
+# Post-Stage 6 algebraic slice: rational polynomial DAG core
 
 This document records one narrow algebraic slice added after the frozen Stage 6
-rational boundary. It does not change the `stage6-rational-boundary-freeze` tag,
-the manifest status, the toolchain pin or the oracle non-claims.
+rational boundary. The filename keeps the historical `STAGE7` label, but this is
+not a new formal stage: `proofs/theorem_manifest.json` remains at
+`"stage": "stage6"` and the generated documentation still describes Stage 1
+through Stage 6. The slice does not change the
+`stage6-rational-boundary-freeze` tag, the manifest status, the toolchain pin or
+the oracle non-claims.
 
 ## Claim and theorem
 
@@ -17,6 +21,11 @@ that a polynomial expression DAG built from constants, variables, addition,
 subtraction, multiplication and negation preserves interval inclusion when it is
 evaluated on an inner box contained in an outer box. Properness of every box
 coordinate and every constant node is part of the hypothesis.
+
+Zero-dimensional boxes are accepted by the Python checker only when the DAG has
+no variable node. This matches the `n = 0` case of the Lean theorem: a
+constant-only polynomial DAG evaluates to the same proper interval on both empty
+boxes. A variable DAG still requires a nonempty box with a valid coordinate.
 
 ## Boundary
 
@@ -52,7 +61,7 @@ conclusion. The resulting certificate carries only the algebraic core claim.
 cd proofs
 lake build IntvalpyKernel
 python manage_theorem_manifest.py --check
-python doc/generate_proof_specs.py --check
+python ../doc/generate_proof_specs.py --check
 ```
 
 The Python suite runs through `unittest discover`; the new tests are in
