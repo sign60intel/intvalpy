@@ -29,6 +29,7 @@ roots = [
   "kernel.RationalExpressionCore",
   "kernel.IntervalSubdistributivity",
   "kernel.PolynomialDagWidthMonotonicity",
+  "kernel.SplitRefinementEnclosure",
 ]
 
 [[require]]

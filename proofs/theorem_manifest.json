@@ -22,6 +22,7 @@
     "kernel/RemainingIdentityLaws.lean": "2a47fc2f2f2bfdf879c0dcb25132cb142d31f355323594d7da409c839d7467d6",
     "kernel/RoundingContext.lean": "45ea1943b22caea2debf92cc7fdffaac0a3a95800c949bc8e5c97f3631376b5e",
     "kernel/SolverContractCore.lean": "22ec84bf2ac5e4bca81192d7c65852be352c1c189673cb2b9572f7097e81d526",
+    "kernel/SplitRefinementEnclosure.lean": "2781355f3743beff70eac18dceb6bda010089b9381c9eaa015e1ca585f15c2a0",
     "kernel/SqrtOutward.lean": "e67fd75f5f505ed5560063ff1aa1ec30e5f3d0c4cedcf362e0b8455f972b6b56",
     "kernel/Stage1Scope.lean": "bac6f35774ec68dd1a8cd10430f2fcdfd3e5a1b8055064faa70aaebe5bbecad9",
     "kernel/Stage5Mirror.lean": "92b9eee19652cf01a3e6ae7593e5a40553127a9bebe37e127ba1c224c51630cb",
@@ -32,6 +33,33 @@
   "stage": "stage6",
   "status": "declared",
   "theorems": [
+    {
+      "bound_claim": "expression.polynomial_dag_split_refinement_enclosure.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality",
+        "compiled_kernel_verification"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "split_refinement_polynomial_dag_enclosure: for a finite polynomial expression DAG over proper finite rational endpoint pairs, if a rational point lies in a parent box then evaluating the DAG at that point is included in the interval hull of the DAG evaluations on the two boxes obtained by splitting the parent at one coordinate. The proof uses DAG inclusion isotonicity and endpointwise hull inclusion. The Python checker recomputes the split boxes, all three evaluations and the hull. No solution-set enclosure, optimal width, division, powers, transcendental functions or compiled conformance is claimed.",
+      "proof_file": "kernel/SplitRefinementEnclosure.lean",
+      "proof_sha256": "2781355f3743beff70eac18dceb6bda010089b9381c9eaa015e1ca585f15c2a0",
+      "statement_sha256": "7064ae1bb2c29b430b282597a6a5b84a59bc5e82db2d55e8c5351f1f90294285",
+      "theorem_id": "expression.polynomial_dag_split_refinement_enclosure.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
     {
       "bound_claim": "expression.polynomial_dag_width_monotonicity.v1",
       "excluded_claims": [
@@ -621,11 +649,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "89d0298642a0f0ff3ab592d8d700b860b9b6ca68505141748bf82840cd057a08",
+        "lakefile.toml": "fcf617b9202359f71a7abc3951863c8a91a819464eaad0bea9c2bb1d00f08239",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "a716cfae4bb43ea7d39a86b9e399d24374183b12957c83ac34f45fac1dfae6e9"
+        "toolchain.json": "02e1e3999adf5adb8e8fb2cd4960477d0bd79c8bc80aa13690566d8b23d91bad"
       },
-      "sha256": "cc68e559625b259e8228bd6958c826b4142b5013b5c081f6bd5a19de9c0ac3cc"
+      "sha256": "7cd3633699f1615b2f6599b7bf5c49555de4325ae6e159de8de88a1f5dcd48e3"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

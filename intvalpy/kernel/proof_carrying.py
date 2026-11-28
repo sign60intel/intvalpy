@@ -92,6 +92,10 @@ __all__ = [
     'polynomial_dag_width_spec_facts',
     'polynomial_dag_width_facts',
     'check_polynomial_dag_width_proof',
+    'SPLIT_REFINEMENT_ENCLOSURE_CLAIM',
+    'split_refinement_enclosure_spec_facts',
+    'split_refinement_enclosure_facts',
+    'check_split_refinement_enclosure_proof',
     'END_TO_END_PIPELINE_CLAIM',
     'REGRESSION_BASELINE_CLAIM',
     'KERNEL_ARITHMETIC_CLAIM',
@@ -235,6 +239,9 @@ INTERVAL_SUBDISTRIBUTIVITY_CLAIM = (
 )
 POLYNOMIAL_DAG_WIDTH_CLAIM = (
     'expression.polynomial_dag_width_monotonicity.v1'
+)
+SPLIT_REFINEMENT_ENCLOSURE_CLAIM = (
+    'expression.polynomial_dag_split_refinement_enclosure.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -5275,6 +5282,44 @@ def polynomial_dag_width_spec_facts() -> Dict[str, Any]:
     return dict(_POLYNOMIAL_DAG_WIDTH_SPEC)
 
 
+_SPLIT_REFINEMENT_ENCLOSURE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'split_refinement_polynomial_dag_enclosure',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'parent_box_proper',
+        'cut_in_parent_coordinate',
+        'point_in_parent',
+        'point_in_split_recomputed',
+        'lower_box_proper',
+        'upper_box_proper',
+        'constant_intervals_proper',
+        'dag_uses_only_polynomial_operations',
+        'point_value_recomputed',
+        'lower_value_recomputed',
+        'upper_value_recomputed',
+        'hull_recomputed',
+        'enclosure_recomputed',
+    ),
+    'excluded_claims': (
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+        'division_support',
+        'integer_power_support',
+        'transcendental_expression_support',
+        'machine_checked_mean_value_theorem',
+        'compiled_kernel_verification',
+        'IEEE_754_conformance',
+    ),
+    'conclusion': 'point_dag_value_included_in_split_refinement_hull',
+}
+
+
+def split_refinement_enclosure_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the split refinement core."""
+    return dict(_SPLIT_REFINEMENT_ENCLOSURE_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -5928,6 +5973,161 @@ def check_polynomial_dag_width_proof(
     )
 
 
+def _rational_point(value: Any) -> Optional[List[Fraction]]:
+    """Parse a finite rational point."""
+    if not isinstance(value, (list, tuple)):
+        return None
+    point: List[Fraction] = []
+    for coordinate in value:
+        parsed = _fraction(coordinate)
+        if parsed is None:
+            return None
+        point.append(parsed)
+    return point
+
+
+def split_refinement_enclosure_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute a one-step split refinement enclosure for a polynomial DAG."""
+    errors: List[str] = []
+    if not isinstance(inputs, dict):
+        return {
+            'errors': (
+                'split refinement enclosure inputs must be a dictionary',
+            )
+        }
+    dag = inputs.get('dag')
+    parent = _rational_bounds(inputs.get('parent_box'))
+    point = _rational_point(inputs.get('point'))
+    coordinate = inputs.get('coordinate')
+    cut = _fraction(inputs.get('cut'))
+    if not isinstance(dag, dict):
+        errors.append('expression DAG must be a dictionary')
+    if parent is None:
+        errors.append('parent box has the wrong shape')
+    if point is None:
+        errors.append('point has the wrong shape')
+    if isinstance(coordinate, bool) or not isinstance(coordinate, int):
+        errors.append('split coordinate must be an integer')
+    if cut is None:
+        errors.append('split cut must be a rational value')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert parent is not None and point is not None and cut is not None
+    if coordinate < 0 or coordinate >= len(parent):
+        errors.append('split coordinate is outside the parent box')
+    if len(point) != len(parent):
+        errors.append('point dimension does not match the parent box')
+    if not parent or not isinstance(coordinate, int):
+        return {'errors': tuple(errors)}
+    if errors:
+        return {'errors': tuple(errors)}
+    for index, (lower, upper) in enumerate(parent):
+        if lower > upper:
+            errors.append(f'parent box coordinate {index} is not proper')
+    if not errors and (
+        cut < parent[coordinate][0] or cut > parent[coordinate][1]
+    ):
+        errors.append('split cut is outside the parent coordinate')
+    for index, value in enumerate(point):
+        if index < len(parent) and not (
+            parent[index][0] <= value <= parent[index][1]
+        ):
+            errors.append(f'point is outside parent box coordinate {index}')
+    if not _validate_polynomial_rational_dag(dag):
+        errors.append('DAG is outside the proper rational polynomial fragment')
+    if errors:
+        return {'errors': tuple(errors)}
+
+    lower_box = list(parent)
+    upper_box = list(parent)
+    lower_box[coordinate] = (parent[coordinate][0], cut)
+    upper_box[coordinate] = (cut, parent[coordinate][1])
+    point_box = [(value, value) for value in point]
+    point_value = _evaluate_rational_expression_dag(dag, point_box)
+    lower_value = _evaluate_rational_expression_dag(dag, lower_box)
+    upper_value = _evaluate_rational_expression_dag(dag, upper_box)
+    for name, value in (
+        ('point value', point_value),
+        ('lower value', lower_value),
+        ('upper value', upper_value),
+    ):
+        if value is None:
+            errors.append(f'{name} cannot be recomputed')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert point_value is not None and lower_value is not None
+    assert upper_value is not None
+    hull_value = (
+        min(lower_value[0], upper_value[0]),
+        max(lower_value[1], upper_value[1]),
+    )
+    point_in_lower = point[coordinate] <= cut
+    point_in_upper = cut <= point[coordinate]
+    enclosure_preserved = bool(
+        hull_value[0] <= point_value[0] and point_value[1] <= hull_value[1]
+    )
+    return {
+        'errors': (),
+        'lower_box': lower_box,
+        'upper_box': upper_box,
+        'point_value': point_value,
+        'lower_value': lower_value,
+        'upper_value': upper_value,
+        'hull_value': hull_value,
+        'point_in_lower': point_in_lower,
+        'point_in_upper': point_in_upper,
+        'point_in_split': point_in_lower or point_in_upper,
+        'enclosure_preserved': enclosure_preserved,
+    }
+
+
+def check_split_refinement_enclosure_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean split refinement enclosure core in Python."""
+    envelope = check_certificate(
+        certificate, SPLIT_REFINEMENT_ENCLOSURE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _SPLIT_REFINEMENT_ENCLOSURE_SPEC, errors
+    )
+    for field in _SPLIT_REFINEMENT_ENCLOSURE_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the split refinement contract')
+    facts = split_refinement_enclosure_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    if _rational_bounds(inputs.get('lower_box')) != facts['lower_box']:
+        errors.append('lower box does not match the recomputed split')
+    if _rational_bounds(inputs.get('upper_box')) != facts['upper_box']:
+        errors.append('upper box does not match the recomputed split')
+    comparisons = (
+        ('point_value', 'point_value'),
+        ('lower_value', 'lower_value'),
+        ('upper_value', 'upper_value'),
+        ('hull_value', 'hull_value'),
+    )
+    for field, key in comparisons:
+        if _rational_kaucher_pair(inputs.get(field)) != facts[key]:
+            errors.append(f'{field} does not match the recomputed endpoints')
+    if (
+        inputs.get('point_in_split_recomputed')
+        is not facts['point_in_split']
+    ):
+        errors.append('point-in-split flag does not match the recomputed split')
+    if inputs.get('enclosure_preserved') is not facts['enclosure_preserved']:
+        errors.append('enclosure flag does not match the recomputed hull')
+    return CertificateCheck(
+        not errors, tuple(errors), bool(facts['enclosure_preserved'])
+    )
+
+
 _END_TO_END_PIPELINE_SPEC = {
     'stage_claims': (
         EXPRESSION_INCLUSION_CLAIM,
@@ -6253,6 +6453,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     EXPRESSION_POLYNOMIAL_CORE_CLAIM: check_expression_polynomial_core_proof,
     INTERVAL_SUBDISTRIBUTIVITY_CLAIM: check_interval_subdistributivity_proof,
     POLYNOMIAL_DAG_WIDTH_CLAIM: check_polynomial_dag_width_proof,
+    SPLIT_REFINEMENT_ENCLOSURE_CLAIM: check_split_refinement_enclosure_proof,
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,
     KERNEL_ARITHMETIC_CLAIM: check_kernel_arithmetic_proof,

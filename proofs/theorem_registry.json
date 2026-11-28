@@ -535,6 +535,31 @@
         "optimal_or_sharp_enclosure",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "expression.polynomial_dag_split_refinement_enclosure.v1",
+      "bound_claim": "expression.polynomial_dag_split_refinement_enclosure.v1",
+      "formal_statement": "split_refinement_polynomial_dag_enclosure: for a finite polynomial expression DAG over proper finite rational endpoint pairs, if a rational point lies in a parent box then evaluating the DAG at that point is included in the interval hull of the DAG evaluations on the two boxes obtained by splitting the parent at one coordinate. The proof uses DAG inclusion isotonicity and endpointwise hull inclusion. The Python checker recomputes the split boxes, all three evaluations and the hull. No solution-set enclosure, optimal width, division, powers, transcendental functions or compiled conformance is claimed.",
+      "proof_file": "kernel/SplitRefinementEnclosure.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

@@ -70,6 +70,9 @@ EXPECTED_CLAIMS = {
     'expression.polynomial_dag_width_monotonicity.v1': (
         ip.POLYNOMIAL_DAG_WIDTH_CLAIM
     ),
+    'expression.polynomial_dag_split_refinement_enclosure.v1': (
+        ip.SPLIT_REFINEMENT_ENCLOSURE_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -98,6 +101,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/RationalExpressionCore.lean',
     'kernel/IntervalSubdistributivity.lean',
     'kernel/PolynomialDagWidthMonotonicity.lean',
+    'kernel/SplitRefinementEnclosure.lean',
 }
 
 

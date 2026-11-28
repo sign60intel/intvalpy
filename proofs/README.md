@@ -69,6 +69,12 @@ narrowing the input boxes of a rational polynomial DAG cannot increase the
 endpoint width of the evaluated interval. The Python checker recomputes both
 evaluations and their widths; no solution-set enclosure, optimal width or
 compiled conformance is claimed.
+A fourth post-Stage 6 slice adds `kernel/SplitRefinementEnclosure.lean`, with
+bound claim `expression.polynomial_dag_split_refinement_enclosure.v1`. It proves
+that a rational point in a parent box has its polynomial DAG value included in
+the interval hull of the two evaluations on the boxes obtained by splitting one
+coordinate. The Python checker recomputes the split, all evaluations and the
+hull; no solution-set enclosure or optimality is claimed.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about

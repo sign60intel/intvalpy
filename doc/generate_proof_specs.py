@@ -235,6 +235,24 @@ def render() -> str:
         + _json_block(width_monotonicity),
     )
 
+    split_refinement = dict(ip.split_refinement_enclosure_spec_facts())
+    split_refinement['claim'] = ip.SPLIT_REFINEMENT_ENCLOSURE_CLAIM
+    lines += _section(
+        'Polynomial DAG split refinement enclosure contract',
+        '=',
+        [
+            'Source: ``ip.split_refinement_enclosure_spec_facts``.',
+            '',
+            '``ip.check_split_refinement_enclosure_proof`` recomputes the split',
+            'boxes, all three DAG evaluations and the interval hull of the two',
+            'half evaluations. The theorem enclosure is for rational points only;',
+            'it does not assert solution-set enclosure, optimal width, division,',
+            'powers, transcendental functions or compiled execution.',
+            '',
+        ]
+        + _json_block(split_refinement),
+    )
+
     form_lines: List[str] = [
         'Sources: ``ip.expression_form_spec_facts`` for every claim in',
         '``ip.EXPRESSION_FORM_CLAIMS``.',
