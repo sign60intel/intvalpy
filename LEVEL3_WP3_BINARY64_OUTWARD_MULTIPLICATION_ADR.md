@@ -1,7 +1,7 @@
 # ADR — WP-3 slice 3c3: positive-normal binary64 multiplication enclosure
 
-Status: proposed for independent fresh-context review, before any 3c3 proof
-code is written in the repository. A scratch feasibility prototype
+Status: ADR_ACCEPTED by independent fresh-context review before any 3c3 proof
+code was written in the repository. A scratch feasibility prototype
 `/tmp/opencode/test_multiplication.lean` was created outside the repository to
 validate the zpow/scaled-significand identities; it compiled successfully, was
 deleted after validation and before acceptance, and is not a slice artifact.
