@@ -47,6 +47,7 @@ __all__ = [
     'ORTHANT_ELIMINATION_CORE_CLAIM',
     'ELIMINATION_TRACE_CORE_CLAIM',
     'SUBDIVISION_HULL_CORE_CLAIM',
+    'FORMAL_AE_CORE_CLAIM',
     'SOLVER_CONTRACT_CORE_CLAIMS',
     'preconditioning_core_spec_facts',
     'krawczyk_iteration_core_spec_facts',
@@ -54,6 +55,7 @@ __all__ = [
     'orthant_elimination_core_spec_facts',
     'elimination_trace_core_spec_facts',
     'subdivision_hull_core_spec_facts',
+    'formal_ae_core_spec_facts',
     'solver_core_contract_facts',
     'check_preconditioning_core_proof',
     'check_krawczyk_iteration_core_proof',
@@ -61,6 +63,7 @@ __all__ = [
     'check_orthant_elimination_core_proof',
     'check_elimination_trace_core_proof',
     'check_subdivision_hull_core_proof',
+    'check_formal_ae_core_proof',
     'OETTLI_MEMBERSHIP_CLAIM',
     'ORTHANT_CELL_CLAIM',
     'CELL_ENUMERATION_CLAIM',
@@ -178,6 +181,7 @@ ELIMINATION_TRACE_CORE_CLAIM = (
     'solver.core.elimination_trace_contradiction.v1'
 )
 SUBDIVISION_HULL_CORE_CLAIM = 'solver.core.subdivision_hull_inclusion.v1'
+FORMAL_AE_CORE_CLAIM = 'solver.core.formal_ae_residual_columns.v1'
 SOLVER_CONTRACT_CORE_CLAIMS = (
     PRECONDITIONING_CORE_CLAIM,
     KRAWCZYK_ITERATION_CORE_CLAIM,
@@ -185,6 +189,7 @@ SOLVER_CONTRACT_CORE_CLAIMS = (
     ORTHANT_ELIMINATION_CORE_CLAIM,
     ELIMINATION_TRACE_CORE_CLAIM,
     SUBDIVISION_HULL_CORE_CLAIM,
+    FORMAL_AE_CORE_CLAIM,
 )
 OETTLI_MEMBERSHIP_CLAIM = 'oettli.membership.v1'
 ORTHANT_CELL_CLAIM = 'oettli.section_9_1_orthant_cell_feasibility.v1'
@@ -1214,6 +1219,32 @@ _SUBDIVISION_HULL_CORE_SPEC: Dict[str, Any] = {
 }
 
 
+_FORMAL_AE_CORE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'formal_ae_inner_maximality_core',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'characteristic_matrix_and_rhs_recomputed',
+        'kaucher_product_endpoints_recomputed',
+        'zero_residual_iff_row_formal_equation_checked',
+        'formal_solution_properness_checked',
+        'column_tags_recomputed',
+        'column_maximality_flags_recomputed',
+    ),
+    'excluded_claims': (
+        'ae_solution_set_inclusion',
+        'maximal_inner_estimate_of_solution_set',
+        'shary_theorem_11_2_2',
+        'shary_theorem_11_4_2',
+        'coefficient_and_rhs_quantifier_semantics',
+        'nonzero_residual_tolerance',
+        'lp_solver_verification',
+        'jansson_graph_guarantee',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'zero_residual_formal_equation_and_algebraic_column_tags',
+}
+
+
 def preconditioning_core_spec_facts() -> Dict[str, Any]:
     """Return the public spec of the machine-checked preconditioning core."""
     return dict(_PRECONDITIONING_CORE_SPEC)
@@ -1244,6 +1275,11 @@ def subdivision_hull_core_spec_facts() -> Dict[str, Any]:
     return dict(_SUBDIVISION_HULL_CORE_SPEC)
 
 
+def formal_ae_core_spec_facts() -> Dict[str, Any]:
+    """Return the public spec of the formal AE residual/column core."""
+    return dict(_FORMAL_AE_CORE_SPEC)
+
+
 def solver_core_contract_facts(claim: str) -> Optional[Dict[str, Any]]:
     """Return the public spec of a machine-checked solver core contract."""
     specifications = {
@@ -1253,6 +1289,7 @@ def solver_core_contract_facts(claim: str) -> Optional[Dict[str, Any]]:
         ORTHANT_ELIMINATION_CORE_CLAIM: _ORTHANT_ELIMINATION_CORE_SPEC,
         ELIMINATION_TRACE_CORE_CLAIM: _ELIMINATION_TRACE_CORE_SPEC,
         SUBDIVISION_HULL_CORE_CLAIM: _SUBDIVISION_HULL_CORE_SPEC,
+        FORMAL_AE_CORE_CLAIM: _FORMAL_AE_CORE_SPEC,
     }
     specification = specifications.get(claim)
     return dict(specification) if specification is not None else None
@@ -2993,6 +3030,192 @@ def check_formal_ae_proof(
         claim_holds = bool(facts['is_inner_estimate'])
     else:
         claim_holds = bool(facts['is_inner_estimate'] and facts['is_maximal'])
+    return CertificateCheck(not errors, tuple(errors), claim_holds)
+
+
+def _formal_ae_core_column_tag(
+    characteristic_matrix: Sequence[Tuple[Fraction, Fraction]],
+    solution: Sequence[Tuple[Fraction, Fraction]],
+    solution_is_proper: bool,
+    column: int,
+) -> Tuple[Optional[str], bool]:
+    """Recompute the priority order of the four algebraic column conditions."""
+    zero_free = any(
+        not _kaucher_contains_zero(row[column]) for row in characteristic_matrix
+    )
+    if zero_free:
+        return '(i)', True
+
+    zero_proper_subset = any(
+        _kaucher_zero_is_proper_subset(row[column])
+        for row in characteristic_matrix
+    )
+    proper_subset_of_zero = any(
+        _kaucher_is_proper_subset_of_zero(row[column])
+        for row in characteristic_matrix
+    )
+    column_solution = solution[column]
+    if (
+        solution_is_proper
+        and not _kaucher_contains_zero(column_solution)
+        and zero_proper_subset
+        and proper_subset_of_zero
+    ):
+        return '(ii)', True
+    if (
+        solution_is_proper
+        and column_solution == (0, 0)
+        and zero_proper_subset
+    ):
+        return '(iii)', True
+    if (
+        solution_is_proper
+        and _kaucher_zero_is_proper_subset(column_solution)
+        and zero_proper_subset
+    ):
+        solution_chi = _kaucher_chi(column_solution)
+        if any(
+            _kaucher_chi(row[column]) >= solution_chi
+            for row in characteristic_matrix
+            if _kaucher_zero_is_proper_subset(row[column])
+        ):
+            return '(iv)', True
+    return None, False
+
+
+def check_formal_ae_core_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean formal AE residual and column-classification core.
+
+    The input matrix is already the characteristic matrix of an AE system. This
+    checker proves no quantifier conversion, solution-set inclusion or maximal
+    inner estimate; it only checks exact rational Kaucher equalities and the
+    four algebraic column predicates classified in the Lean core.
+    """
+    envelope = check_certificate(
+        certificate, FORMAL_AE_CORE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _FORMAL_AE_CORE_SPEC, errors)
+
+    matrix = _rational_kaucher_matrix(
+        inputs.get('characteristic_matrix_endpoints')
+    )
+    rhs = _rational_bounds(inputs.get('rhs_endpoints'))
+    solution = _rational_bounds(inputs.get('formal_solution_endpoints'))
+    products = _rational_bounds(inputs.get('product_endpoints'))
+    residuals = _rational_bounds(inputs.get('residual_endpoints'))
+    tolerance = _fraction(inputs.get('tolerance'))
+    if any(item is None for item in (
+        matrix, rhs, solution, products, residuals, tolerance
+    )):
+        errors.append('formal AE core endpoints must be finite rational vectors')
+        return CertificateCheck(False, tuple(errors), False)
+    assert matrix is not None and rhs is not None and solution is not None
+    assert products is not None and residuals is not None and tolerance is not None
+
+    rows = len(matrix)
+    columns = len(matrix[0])
+    if (
+        rows == 0
+        or columns == 0
+        or any(len(row) != columns for row in matrix)
+        or len(rhs) != rows
+        or len(solution) != columns
+        or len(products) != rows
+        or len(residuals) != rows
+    ):
+        errors.append('formal AE core dimensions are inconsistent')
+        return CertificateCheck(False, tuple(errors), False)
+    if tolerance < 0:
+        errors.append('tolerance must be finite and nonnegative')
+    elif tolerance != 0:
+        errors.append('formal AE core requires zero tolerance')
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+
+    expected_products = []
+    for row_index, row in enumerate(matrix):
+        product = (Fraction(0), Fraction(0))
+        for column, coefficient in enumerate(row):
+            product = _kaucher_add(
+                product, _kaucher_mul(coefficient, solution[column])
+            )
+        expected_products.append(product)
+    if products != expected_products:
+        errors.append('product endpoints do not match the exact Kaucher product')
+
+    expected_residuals = [
+        (
+            abs(expected_products[row][0] - rhs[row][0]),
+            abs(expected_products[row][1] - rhs[row][1]),
+        )
+        for row in range(rows)
+    ]
+    if residuals != expected_residuals:
+        errors.append('residual endpoints do not match the exact formal residual')
+
+    zero_residual = all(pair == (0, 0) for pair in expected_residuals)
+    row_formal = all(
+        expected_products[row] == rhs[row] for row in range(rows)
+    )
+    if bool(inputs.get('zero_residual_holds')) is not zero_residual:
+        errors.append('zero residual flag does not match the recomputed residual')
+    if bool(inputs.get('row_formal_holds')) is not row_formal:
+        errors.append('row formal flag does not match the recomputed equations')
+    if zero_residual != row_formal:
+        errors.append('zero residual is not equivalent to the formal row equations')
+
+    solution_is_proper = all(lower <= upper for lower, upper in solution)
+    if bool(inputs.get('formal_solution_is_proper')) is not solution_is_proper:
+        errors.append('formal solution properness flag does not match the endpoints')
+    if not solution_is_proper:
+        errors.append('formal solution is not proper')
+
+    declared_tags = inputs.get('column_tags')
+    declared_flags = inputs.get('column_maximality_holds')
+    if (
+        not isinstance(declared_tags, (list, tuple))
+        or len(declared_tags) != columns
+    ):
+        errors.append('column tags have the wrong shape')
+        return CertificateCheck(False, tuple(errors), False)
+    if (
+        not isinstance(declared_flags, (list, tuple))
+        or len(declared_flags) != columns
+    ):
+        errors.append('column maximality flags have the wrong shape')
+        return CertificateCheck(False, tuple(errors), False)
+
+    computed_tags = []
+    computed_flags = []
+    for column in range(columns):
+        tag, holds = _formal_ae_core_column_tag(
+            matrix, solution, solution_is_proper, column
+        )
+        computed_tags.append(tag)
+        computed_flags.append(holds)
+    if tuple(declared_tags) != tuple(computed_tags):
+        errors.append('column tags do not match the recomputed classification')
+    if tuple(bool(item) for item in declared_flags) != tuple(computed_flags):
+        errors.append(
+            'column maximality flags do not match the recomputed conditions'
+        )
+    if bool(inputs.get('column_tag_soundness_holds')) is not all(computed_flags):
+        errors.append('column tag soundness flag does not match the recomputed tags')
+
+    claim_holds = bool(
+        not errors
+        and zero_residual
+        and row_formal
+        and solution_is_proper
+        and all(computed_flags)
+    )
     return CertificateCheck(not errors, tuple(errors), claim_holds)
 
 
@@ -5420,6 +5643,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ORTHANT_ELIMINATION_CORE_CLAIM: check_orthant_elimination_core_proof,
     ELIMINATION_TRACE_CORE_CLAIM: check_elimination_trace_core_proof,
     SUBDIVISION_HULL_CORE_CLAIM: check_subdivision_hull_core_proof,
+    FORMAL_AE_CORE_CLAIM: check_formal_ae_core_proof,
 }
 for _theorem_claim in SOLVER_THEOREM_CLAIMS:
     _TRUSTED_BASE_CHECKERS[_theorem_claim] = check_solver_theorem_contract_proof

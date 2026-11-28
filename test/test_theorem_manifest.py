@@ -55,6 +55,9 @@ EXPECTED_CLAIMS = {
     'solver.core.subdivision_hull_inclusion.v1': (
         ip.SUBDIVISION_HULL_CORE_CLAIM
     ),
+    'solver.core.formal_ae_residual_columns.v1': (
+        ip.FORMAL_AE_CORE_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -78,6 +81,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/OrthantEliminationCore.lean',
     'kernel/EliminationTraceCore.lean',
     'kernel/SubdivisionHullCore.lean',
+    'kernel/FormalAECore.lean',
 }
 
 
@@ -332,6 +336,19 @@ class TheoremManifestTests(unittest.TestCase):
                     'pss_pps_width_optimality',
                     'convergence_rate',
                     'jansson_graph_guarantee',
+                ),
+            ),
+            'solver.core.formal_ae_residual_columns.v1': (
+                ip.FORMAL_AE_CORE_CLAIM,
+                'formal_ae_inner_maximality_core',
+                'kernel/FormalAECore.lean',
+                (
+                    'ae_solution_set_inclusion',
+                    'maximal_inner_estimate_of_solution_set',
+                    'shary_theorem_11_2_2',
+                    'shary_theorem_11_4_2',
+                    'coefficient_and_rhs_quantifier_semantics',
+                    'nonzero_residual_tolerance',
                 ),
             ),
         }

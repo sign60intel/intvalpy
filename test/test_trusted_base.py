@@ -57,6 +57,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.ORTHANT_ELIMINATION_CORE_CLAIM,
             ip.ELIMINATION_TRACE_CORE_CLAIM,
             ip.SUBDIVISION_HULL_CORE_CLAIM,
+            ip.FORMAL_AE_CORE_CLAIM,
         }
         expected.update(ip.SOLVER_THEOREM_CLAIMS)
         self.assertEqual(set(ip.trusted_base_claims()), expected)

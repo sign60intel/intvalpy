@@ -129,8 +129,9 @@ def render() -> str:
         'These are Stage 6 algebraic cores proved in Lean over finite rational',
         'data. The Python checkers recompute the same rational inequalities;',
         'they do not prove the analytic Collatz--Wielandt or Krawczyk theorems,',
-        'the converse Oettli equivalence, complete orthant enumeration, or',
-        'full subdivision guarantees about solution sets and widths.',
+        'the converse Oettli equivalence, complete orthant enumeration, full',
+        'subdivision guarantees about solution sets and widths, or formal AE',
+        'solution-set inclusion and maximal inner estimates.',
         '',
     ]
     for claim in ip.SOLVER_CONTRACT_CORE_CLAIMS:

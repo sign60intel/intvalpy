@@ -19,14 +19,18 @@ united Oettli residual inequality. `kernel/OrthantEliminationCore.lean` proves
 that one sign-correct Fourier--Motzkin step ending in a zero-row contradiction
 excludes a common point of two rational linear inequalities, and
 `kernel/EliminationTraceCore.lean` composes that step over arbitrary finite
-traces, and `kernel/SubdivisionHullCore.lean` proves that the union of a finite
+traces, `kernel/SubdivisionHullCore.lean` proves that the union of a finite
 family of rational cell boxes lies in their componentwise hull and that an
-interior split preserves containment in the parent. All are proved over finite
-rational data and rechecked by dedicated Python checkers. The Collatz--Wielandt
-theorem, Krawczyk fixed-point existence/uniqueness, full Oettli equivalence,
-perturbed-system witness construction, complete orthant enumeration, full
-subdivision guarantees about solution sets and widths, LP correctness, true
-Jacobian enclosures and compiled execution remain outside these claims. The formal link
+interior split preserves containment in the parent, and
+`kernel/FormalAECore.lean` proves exact zero-residual/formal-equation equivalence
+and tag soundness for the four algebraic column conditions of Shary §11.4.2.
+All are proved over finite rational data and rechecked by dedicated Python
+checkers. The Collatz--Wielandt theorem, Krawczyk fixed-point
+existence/uniqueness, full Oettli equivalence, perturbed-system witness
+construction, complete orthant enumeration, full subdivision guarantees about
+solution sets and widths, formal AE solution-set inclusion, maximal inner
+estimates, LP correctness, true Jacobian enclosures and compiled execution
+remain outside these claims. The formal link
 to the Python checker is the manifest `bound_claim` mapping, tested against
 `ip.trusted_base_checkers()`. The manifest status remains `declared`; it does
 not claim machine-checked series remainders, verified libm, full binary64

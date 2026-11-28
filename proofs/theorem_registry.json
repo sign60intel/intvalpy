@@ -410,6 +410,33 @@
         "jansson_graph_guarantee",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "solver.core.formal_ae_residual_columns.v1",
+      "bound_claim": "solver.core.formal_ae_residual_columns.v1",
+      "formal_statement": "formal_ae_inner_maximality_core: for an already-derived finite rational characteristic matrix and right-hand side, a componentwise zero Kaucher-product residual is equivalent to the exact formal equations, the formal solution components are proper, and every classifier tag implies one of the four algebraic column conditions from Shary section 11.4.2. The Python checker recomputes the endpoint products, residuals and column tags. No claim is made about AE solution-set inclusion, maximal inner estimates of solution sets, quantifier conversion, floating point or compiled execution.",
+      "proof_file": "kernel/FormalAECore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "ae_solution_set_inclusion",
+        "maximal_inner_estimate_of_solution_set",
+        "shary_theorem_11_2_2",
+        "shary_theorem_11_4_2",
+        "coefficient_and_rhs_quantifier_semantics",
+        "nonzero_residual_tolerance",
+        "lp_solver_verification",
+        "jansson_graph_guarantee",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

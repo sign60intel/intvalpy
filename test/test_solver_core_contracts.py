@@ -141,6 +141,53 @@ def subdivision_hull_payload():
     }
 
 
+def formal_ae_residual_payload():
+    """Return an exact formal system whose four columns exercise the four tags."""
+    return {
+        'characteristic_matrix_endpoints': [
+            [['1', '1'], ['0', '0'], ['0', '0'], ['0', '0']],
+            [['0', '0'], ['0', '2'], ['0', '0'], ['0', '0']],
+            [['0', '0'], ['1', '-1'], ['0', '0'], ['0', '0']],
+            [['0', '0'], ['0', '0'], ['0', '1'], ['0', '0']],
+            [['0', '0'], ['0', '0'], ['0', '0'], ['0', '4']],
+        ],
+        'rhs_endpoints': [
+            ['1', '1'],
+            ['0', '6'],
+            ['2', '-2'],
+            ['0', '0'],
+            ['-4', '8'],
+        ],
+        'formal_solution_endpoints': [
+            ['1', '1'],
+            ['2', '3'],
+            ['0', '0'],
+            ['-1', '2'],
+        ],
+        'product_endpoints': [
+            ['1', '1'],
+            ['0', '6'],
+            ['2', '-2'],
+            ['0', '0'],
+            ['-4', '8'],
+        ],
+        'residual_endpoints': [
+            ['0', '0'],
+            ['0', '0'],
+            ['0', '0'],
+            ['0', '0'],
+            ['0', '0'],
+        ],
+        'tolerance': '0',
+        'formal_solution_is_proper': True,
+        'column_tags': ['(i)', '(ii)', '(iii)', '(iv)'],
+        'column_maximality_holds': [True, True, True, True],
+        'zero_residual_holds': True,
+        'row_formal_holds': True,
+        'column_tag_soundness_holds': True,
+    }
+
+
 class SolverCoreContractExports(unittest.TestCase):
     def test_public_symbols_are_exported(self):
         exported = (
@@ -150,6 +197,7 @@ class SolverCoreContractExports(unittest.TestCase):
             ip.ORTHANT_ELIMINATION_CORE_CLAIM,
             ip.ELIMINATION_TRACE_CORE_CLAIM,
             ip.SUBDIVISION_HULL_CORE_CLAIM,
+            ip.FORMAL_AE_CORE_CLAIM,
             ip.SOLVER_CONTRACT_CORE_CLAIMS,
             ip.preconditioning_core_spec_facts,
             ip.krawczyk_iteration_core_spec_facts,
@@ -157,6 +205,7 @@ class SolverCoreContractExports(unittest.TestCase):
             ip.orthant_elimination_core_spec_facts,
             ip.elimination_trace_core_spec_facts,
             ip.subdivision_hull_core_spec_facts,
+            ip.formal_ae_core_spec_facts,
             ip.solver_core_contract_facts,
             ip.check_preconditioning_core_proof,
             ip.check_krawczyk_iteration_core_proof,
@@ -164,6 +213,7 @@ class SolverCoreContractExports(unittest.TestCase):
             ip.check_orthant_elimination_core_proof,
             ip.check_elimination_trace_core_proof,
             ip.check_subdivision_hull_core_proof,
+            ip.check_formal_ae_core_proof,
         )
         self.assertTrue(all(item is not None for item in exported))
 
@@ -177,6 +227,7 @@ class SolverCoreContractExports(unittest.TestCase):
                 ip.ORTHANT_ELIMINATION_CORE_CLAIM,
                 ip.ELIMINATION_TRACE_CORE_CLAIM,
                 ip.SUBDIVISION_HULL_CORE_CLAIM,
+                ip.FORMAL_AE_CORE_CLAIM,
             ),
         )
         for claim in ip.SOLVER_CONTRACT_CORE_CLAIMS:
@@ -719,6 +770,131 @@ class SubdivisionHullCoreContracts(unittest.TestCase):
             'solution_set_soundness_of_cells',
             'pss_pps_width_optimality',
             'convergence_rate',
+        ):
+            self.assertIn(non_claim, facts['excluded_claims'])
+            self.assertNotIn(non_claim, facts['checked_facts'])
+
+
+class FormalAECoreContracts(unittest.TestCase):
+    def setUp(self):
+        self.certificate = solver_core_certificate(
+            ip.FORMAL_AE_CORE_CLAIM, formal_ae_residual_payload()
+        )
+
+    def test_exact_residual_and_all_four_tags_are_accepted(self):
+        report = ip.check_certificate_by_trusted_base(self.certificate)
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertEqual(report.errors, ())
+
+    def test_wrong_product_endpoint_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate,
+            lambda inputs: inputs['product_endpoints'][1].__setitem__(1, '7'),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn(
+            'product endpoints do not match', ' '.join(report.errors)
+        )
+
+    def test_wrong_residual_endpoint_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate,
+            lambda inputs: inputs['residual_endpoints'][0].__setitem__(0, '1/2'),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn(
+            'residual endpoints do not match', ' '.join(report.errors)
+        )
+
+    def test_nonzero_tolerance_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate, lambda inputs: inputs.update(tolerance='1/2')
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('requires zero tolerance', ' '.join(report.errors))
+
+    def test_improper_formal_solution_is_rejected(self):
+        def mutate(inputs):
+            inputs['formal_solution_endpoints'][0] = ['2', '1']
+            inputs['formal_solution_is_proper'] = False
+
+        certificate = recompute_core_certificate(self.certificate, mutate)
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('formal solution is not proper', ' '.join(report.errors))
+
+    def test_wrong_column_tag_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate, lambda inputs: inputs['column_tags'].__setitem__(0, '(ii)')
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('column tags do not match', ' '.join(report.errors))
+
+    def test_false_column_maximality_flag_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate,
+            lambda inputs: inputs['column_maximality_holds'].__setitem__(0, False),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn(
+            'column maximality flags do not match', ' '.join(report.errors)
+        )
+
+    def test_false_zero_residual_flag_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate, lambda inputs: inputs.update(zero_residual_holds=False)
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('zero residual flag does not match', ' '.join(report.errors))
+
+    def test_false_row_formal_flag_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate, lambda inputs: inputs.update(row_formal_holds=False)
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('row formal flag does not match', ' '.join(report.errors))
+
+    def test_tampered_contract_field_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate,
+            lambda inputs: inputs.update(
+                conclusion='formal_ae_solution_set_inclusion'
+            ),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.is_valid)
+        self.assertIn('solver core contract', ' '.join(report.errors))
+
+    def test_changed_inputs_without_hash_update_are_rejected(self):
+        certificate = replace(
+            self.certificate,
+            proof={
+                'inputs': dict(
+                    self.certificate.proof['inputs'],
+                    rhs_endpoints=[['2', '2'], ['0', '6'], ['2', '-2'], ['0', '0'], ['-4', '8']],
+                )
+            },
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.is_valid)
+        self.assertIn('inputs hash', ' '.join(report.errors))
+
+    def test_solution_set_guarantees_are_not_claimed(self):
+        facts = ip.solver_core_contract_facts(ip.FORMAL_AE_CORE_CLAIM)
+        for non_claim in (
+            'ae_solution_set_inclusion',
+            'maximal_inner_estimate_of_solution_set',
+            'shary_theorem_11_2_2',
+            'shary_theorem_11_4_2',
+            'coefficient_and_rhs_quantifier_semantics',
         ):
             self.assertIn(non_claim, facts['excluded_claims'])
             self.assertNotIn(non_claim, facts['checked_facts'])

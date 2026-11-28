@@ -71,6 +71,7 @@ Registered claims:
      "pipeline.expression_solver_contract.v1",
      "preconditioning.section_7_5_applicability.v1",
      "solver.core.elimination_trace_contradiction.v1",
+     "solver.core.formal_ae_residual_columns.v1",
      "solver.core.krawczyk_iteration.v1",
      "solver.core.oettli_united_residual.v1",
      "solver.core.orthant_elimination_contradiction.v1",
@@ -110,6 +111,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/DualityLaws.lean": "ebbb6e84d811c66e9521bc4762b49d43ed4d70d86d71d3fc6cf62cbd6ae98c87",
        "kernel/ElementaryTransfer.lean": "9959df3bc45c71fd3e6096960b0fad223859c4071188ab1037e1932d374b8935",
        "kernel/EliminationTraceCore.lean": "c44f320b22c12e5dfa8a70fd510e8e34266a456eb53685a99d1688c61a329bf2",
+       "kernel/FormalAECore.lean": "98e150226c125235a2b57ba02ecf3be4154ba2bf9c86cd5584857304914656c4",
        "kernel/IdentityLaws.lean": "e339383f34d74f824e7623b24bb47258a4fdaa804cd9b2dbe98e165426882abb",
        "kernel/InclusionMonotonicity.lean": "4d1cd7d70f909722b22783e53ce9526f6a4225f1981c05ff23deaf421c5340cd",
        "kernel/KRMultiplication.lean": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
@@ -457,6 +459,35 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "solver.core.formal_ae_residual_columns.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "ae_solution_set_inclusion",
+           "maximal_inner_estimate_of_solution_set",
+           "shary_theorem_11_2_2",
+           "shary_theorem_11_4_2",
+           "coefficient_and_rhs_quantifier_semantics",
+           "nonzero_residual_tolerance",
+           "lp_solver_verification",
+           "jansson_graph_guarantee",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "formal_ae_inner_maximality_core: for an already-derived finite rational characteristic matrix and right-hand side, a componentwise zero Kaucher-product residual is equivalent to the exact formal equations, the formal solution components are proper, and every classifier tag implies one of the four algebraic column conditions from Shary section 11.4.2. The Python checker recomputes the endpoint products, residuals and column tags. No claim is made about AE solution-set inclusion, maximal inner estimates of solution sets, quantifier conversion, floating point or compiled execution.",
+         "proof_file": "kernel/FormalAECore.lean",
+         "proof_sha256": "98e150226c125235a2b57ba02ecf3be4154ba2bf9c86cd5584857304914656c4",
+         "statement_sha256": "4c4ced15aba77cc21ca39666b3f2a4e083b2ace4d3eec0e19029a764e21f00c2",
+         "theorem_id": "solver.core.formal_ae_residual_columns.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "solver.core.krawczyk_iteration.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -585,11 +616,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "833372b2bcb39a330490140485d323f3af2df5bb0e4da48caaa3e959b959568d",
+           "lakefile.toml": "6af3b713828936f768e0bcbacdf52e6f310150dd3910a61cf2b8e8d72fbba7ee",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "b08befc29e15cec6381c191f69497e84186da79f9dcdb203a3f1dceb80d738fc"
+           "toolchain.json": "5e0d17d97adca6af9f9bac45b81c8227b320214ecdd7feb24a04da7ed288b18f"
          },
-         "sha256": "63a89cce9d13c57f193bf13b858da826e199b428552b9251ae30f707d0b38274"
+         "sha256": "d6f09ce990539735c4769bf8b0ad100213719897394c4641cc4a73d5cfacb8db"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -844,8 +875,9 @@ Sources: ``ip.solver_core_contract_facts`` for every claim in
 These are Stage 6 algebraic cores proved in Lean over finite rational
 data. The Python checkers recompute the same rational inequalities;
 they do not prove the analytic Collatz--Wielandt or Krawczyk theorems,
-the converse Oettli equivalence, complete orthant enumeration, or
-full subdivision guarantees about solution sets and widths.
+the converse Oettli equivalence, complete orthant enumeration, full
+subdivision guarantees about solution sets and widths, or formal AE
+solution-set inclusion and maximal inner estimates.
 
 solver.core.preconditioning_weighted.v1
 ---------------------------------------
@@ -1001,6 +1033,38 @@ solver.core.subdivision_hull_inclusion.v1
      ],
      "external_hypotheses": [],
      "theorem_name": "subdivision_hull_inclusion_core"
+   }
+
+
+solver.core.formal_ae_residual_columns.v1
+-----------------------------------------
+
+::
+
+   {
+     "checked_facts": [
+       "characteristic_matrix_and_rhs_recomputed",
+       "kaucher_product_endpoints_recomputed",
+       "zero_residual_iff_row_formal_equation_checked",
+       "formal_solution_properness_checked",
+       "column_tags_recomputed",
+       "column_maximality_flags_recomputed"
+     ],
+     "claim": "solver.core.formal_ae_residual_columns.v1",
+     "conclusion": "zero_residual_formal_equation_and_algebraic_column_tags",
+     "excluded_claims": [
+       "ae_solution_set_inclusion",
+       "maximal_inner_estimate_of_solution_set",
+       "shary_theorem_11_2_2",
+       "shary_theorem_11_4_2",
+       "coefficient_and_rhs_quantifier_semantics",
+       "nonzero_residual_tolerance",
+       "lp_solver_verification",
+       "jansson_graph_guarantee",
+       "compiled_kernel_verification"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "formal_ae_inner_maximality_core"
    }
 
 
