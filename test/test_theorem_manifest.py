@@ -83,6 +83,9 @@ EXPECTED_CLAIMS = {
         ip.FAMILY_HULL_MONOTONICITY_CLAIM
     ),
     'kernel.box_lattice_laws.v1': ip.BOX_LATTICE_LAWS_CLAIM,
+    'expression.polynomial_dag_point_evaluation_exact.v1': (
+        ip.POLYNOMIAL_DAG_POINT_EVALUATION_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -116,6 +119,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/IntervalWidthAdditivity.lean',
     'kernel/FamilyHullMonotonicity.lean',
     'kernel/BoxLatticeLaws.lean',
+    'kernel/PolynomialDagPointEvaluation.lean',
 }
 
 
@@ -443,6 +447,9 @@ class TheoremManifestTests(unittest.TestCase):
                 ip.family_hull_monotonicity_spec_facts()
             ),
             ip.BOX_LATTICE_LAWS_CLAIM: ip.box_lattice_laws_spec_facts(),
+            ip.POLYNOMIAL_DAG_POINT_EVALUATION_CLAIM: (
+                ip.polynomial_dag_point_evaluation_spec_facts()
+            ),
         }
         for claim, specification in specifications.items():
             with self.subTest(claim=claim):

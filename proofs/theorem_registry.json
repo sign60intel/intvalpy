@@ -686,6 +686,35 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "expression.polynomial_dag_point_evaluation_exact.v1",
+      "bound_claim": "expression.polynomial_dag_point_evaluation_exact.v1",
+      "formal_statement": "polynomial_dag_point_evaluation_exact: for a finite polynomial DAG over rational endpoints whose constant intervals are degenerate, evaluating the DAG on the degenerate box built from a rational point returns the degenerate interval whose endpoint equals the ordinary rational scalar evaluation. The proof uses the interval add, neg and irMul endpoint formulas. The Python checker recomputes both evaluations and their equality. No non-degenerate constants, solution-set enclosure, optimal width, division, powers, transcendental functions or compiled conformance is claimed.",
+      "proof_file": "kernel/PolynomialDagPointEvaluation.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "non_degenerate_constant_support",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ]
     }
   ]
 }

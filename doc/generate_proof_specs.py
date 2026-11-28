@@ -291,6 +291,26 @@ def render() -> str:
         + _json_block(box_lattice),
     )
 
+    point_evaluation = dict(ip.polynomial_dag_point_evaluation_spec_facts())
+    point_evaluation['claim'] = ip.POLYNOMIAL_DAG_POINT_EVALUATION_CLAIM
+    lines += _section(
+        'Polynomial DAG point evaluation core contract',
+        '=',
+        [
+            'Source: ``ip.polynomial_dag_point_evaluation_spec_facts``.',
+            '',
+            '``ip.check_polynomial_dag_point_evaluation_proof`` recomputes both',
+            'the interval evaluation on the degenerate point box and the ordinary',
+            'rational scalar evaluation. The machine-checked result is their',
+            'equality for DAGs with degenerate constants; it does not assert',
+            'non-degenerate constant support, solution-set enclosure, optimal',
+            'width, division, powers, transcendental functions or compiled',
+            'execution.',
+            '',
+        ]
+        + _json_block(point_evaluation),
+    )
+
     split_refinement = dict(ip.split_refinement_enclosure_spec_facts())
     split_refinement['claim'] = ip.SPLIT_REFINEMENT_ENCLOSURE_CLAIM
     lines += _section(

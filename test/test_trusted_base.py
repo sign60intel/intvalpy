@@ -47,6 +47,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.INTERVAL_WIDTH_ADDITIVITY_CLAIM,
             ip.FAMILY_HULL_MONOTONICITY_CLAIM,
             ip.BOX_LATTICE_LAWS_CLAIM,
+            ip.POLYNOMIAL_DAG_POINT_EVALUATION_CLAIM,
             ip.END_TO_END_PIPELINE_CLAIM,
             ip.REGRESSION_BASELINE_CLAIM,
             ip.KERNEL_ARITHMETIC_CLAIM,

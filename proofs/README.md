@@ -97,6 +97,12 @@ An eighth post-Stage 6 slice adds `kernel/BoxLatticeLaws.lean`, with bound claim
 lower bound and endpointwise join is the least upper bound of two rational boxes
 under Kaucher inclusion. The Python checker recomputes the endpointwise bounds
 and all six inclusion relations; no solution-set or optimality claim is made.
+A ninth post-Stage 6 slice adds `kernel/PolynomialDagPointEvaluation.lean`, with
+bound claim `expression.polynomial_dag_point_evaluation_exact.v1`. It proves that
+a polynomial DAG with degenerate rational constants evaluates on a rational
+point box to the degenerate interval equal to its ordinary scalar evaluation.
+The Python checker recomputes both evaluations; no non-degenerate constant,
+solution-set, optimality, division or compiled conformance claim is made.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about

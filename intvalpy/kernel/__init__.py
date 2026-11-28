@@ -144,6 +144,10 @@ from .proof_carrying import BOX_LATTICE_LAWS_CLAIM
 from .proof_carrying import box_lattice_laws_spec_facts
 from .proof_carrying import box_lattice_laws_facts
 from .proof_carrying import check_box_lattice_laws_proof
+from .proof_carrying import POLYNOMIAL_DAG_POINT_EVALUATION_CLAIM
+from .proof_carrying import polynomial_dag_point_evaluation_spec_facts
+from .proof_carrying import polynomial_dag_point_evaluation_facts
+from .proof_carrying import check_polynomial_dag_point_evaluation_proof
 from .proof_carrying import END_TO_END_PIPELINE_CLAIM
 from .proof_carrying import REGRESSION_BASELINE_CLAIM
 from .proof_carrying import end_to_end_pipeline_spec_facts

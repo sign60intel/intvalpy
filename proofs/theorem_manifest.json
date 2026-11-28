@@ -21,6 +21,7 @@
     "kernel/OrthantEliminationCore.lean": "20b3cd9c1aaff2677d3f5736703bb77875123097e5bc27d41a4970470170e963",
     "kernel/OutwardArithmetic.lean": "71ff91ed9995f8148e135dd97fd7806a4a6eac45a9feb80f402a87974a01ef4e",
     "kernel/OutwardRounding.lean": "dcee2e8d7923b252c0d4cfd396a88f2eec14d250650d5afa67463190ba473202",
+    "kernel/PolynomialDagPointEvaluation.lean": "fbb0135149b9ff25a270a3e7dbc52f30ae5bd89810e654fc580746b89c9780e9",
     "kernel/PolynomialDagWidthMonotonicity.lean": "7674e55e05c39002455959b8b1aa48adabd0bcb5ffc294c6d9f6b87aeb41dd9b",
     "kernel/RationalExpressionCore.lean": "978c08d2b6ae09be393953cd7a0e54ce6ce782914b03803422a1e89d45944e96",
     "kernel/RemainingIdentityLaws.lean": "2a47fc2f2f2bfdf879c0dcb25132cb142d31f355323594d7da409c839d7467d6",
@@ -61,6 +62,37 @@
       "proof_sha256": "1f7af5625af11a433f2f7a776d2e36a8c524bfa2b3263672f24d7bd731543e18",
       "statement_sha256": "9dca90205350fd4741edf902e740c9917b95c4b9e3ef0d2034e93802a8225423",
       "theorem_id": "expression.polynomial_dag_family_hull_enclosure.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
+      "bound_claim": "expression.polynomial_dag_point_evaluation_exact.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "non_degenerate_constant_support",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "polynomial_dag_point_evaluation_exact: for a finite polynomial DAG over rational endpoints whose constant intervals are degenerate, evaluating the DAG on the degenerate box built from a rational point returns the degenerate interval whose endpoint equals the ordinary rational scalar evaluation. The proof uses the interval add, neg and irMul endpoint formulas. The Python checker recomputes both evaluations and their equality. No non-degenerate constants, solution-set enclosure, optimal width, division, powers, transcendental functions or compiled conformance is claimed.",
+      "proof_file": "kernel/PolynomialDagPointEvaluation.lean",
+      "proof_sha256": "fbb0135149b9ff25a270a3e7dbc52f30ae5bd89810e654fc580746b89c9780e9",
+      "statement_sha256": "f0137f4ecb6461f784928d2c3251b5ff0a100bc58e75fc824964b239f2f0c273",
+      "theorem_id": "expression.polynomial_dag_point_evaluation_exact.v1",
       "trusted_axioms": [
         "Classical.choice",
         "propext",
@@ -787,11 +819,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "0318754ab992935a04f5e531ef561cafb7600b403dd517346622fe54ae6f3441",
+        "lakefile.toml": "6ebb64794e96b2749e6a2ffcef286cb787f49277621a2f19cdeb3494a7564ccb",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "480c0af456b63309104957e9a6896646900aaf57cb7d258af99eb67eaf207e52"
+        "toolchain.json": "6487729ce44b85907d3d602b492ff253f936459f07247e13277089dd96158155"
       },
-      "sha256": "893cc276fd98bfad71497aa14ea81c48af01a5353460bcd2d77337ac8e0bc549"
+      "sha256": "219beeba20920228cf5fadcfaa0de6556bd0297cc5accd993a2b72c70a326dd5"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

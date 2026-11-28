@@ -112,6 +112,10 @@ __all__ = [
     'box_lattice_laws_spec_facts',
     'box_lattice_laws_facts',
     'check_box_lattice_laws_proof',
+    'POLYNOMIAL_DAG_POINT_EVALUATION_CLAIM',
+    'polynomial_dag_point_evaluation_spec_facts',
+    'polynomial_dag_point_evaluation_facts',
+    'check_polynomial_dag_point_evaluation_proof',
     'END_TO_END_PIPELINE_CLAIM',
     'REGRESSION_BASELINE_CLAIM',
     'KERNEL_ARITHMETIC_CLAIM',
@@ -270,6 +274,9 @@ FAMILY_HULL_MONOTONICITY_CLAIM = (
 )
 BOX_LATTICE_LAWS_CLAIM = (
     'kernel.box_lattice_laws.v1'
+)
+POLYNOMIAL_DAG_POINT_EVALUATION_CLAIM = (
+    'expression.polynomial_dag_point_evaluation_exact.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -5455,6 +5462,32 @@ def box_lattice_laws_spec_facts() -> Dict[str, Any]:
     return dict(_BOX_LATTICE_LAWS_SPEC)
 
 
+_POLYNOMIAL_DAG_POINT_EVALUATION_SPEC: Dict[str, Any] = {
+    'theorem_name': 'polynomial_dag_point_evaluation_exact',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'dag_uses_only_polynomial_operations',
+        'constant_intervals_degenerate',
+        'point_box_proper',
+        'point_evaluation_recomputed',
+        'scalar_evaluation_recomputed',
+        'evaluation_exact',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'non_degenerate_constant_support',
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+    ),
+    'conclusion': 'interval_evaluation_on_point_box_equals_scalar_rational_evaluation',
+}
+
+
+def polynomial_dag_point_evaluation_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the polynomial DAG point core."""
+    return dict(_POLYNOMIAL_DAG_POINT_EVALUATION_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -6750,6 +6783,137 @@ def check_box_lattice_laws_proof(
     )
 
 
+def _rational_point_allowing_empty(value: Any) -> Optional[List[Fraction]]:
+    """Parse a rational point, accepting the zero-dimensional empty point."""
+    if not isinstance(value, (list, tuple)):
+        return None
+    parsed = [_fraction(item) for item in value]
+    if any(item is None for item in parsed):
+        return None
+    return [item for item in parsed if item is not None]
+
+
+def _evaluate_scalar_polynomial_dag(
+    node: Any,
+    point: Sequence[Fraction],
+) -> Optional[Fraction]:
+    """Evaluate a scalar polynomial DAG with degenerate rational constants."""
+    if not isinstance(node, dict):
+        return None
+    kind = node.get('kind')
+    if kind == 'constant':
+        endpoints = _rational_kaucher_pair(node.get('endpoints'))
+        if endpoints is None or endpoints[0] != endpoints[1]:
+            return None
+        return endpoints[0]
+    if kind == 'variable':
+        index = node.get('index')
+        if isinstance(index, bool) or not isinstance(index, int):
+            return None
+        if index < 0 or index >= len(point):
+            return None
+        return point[index]
+    if kind == 'unary':
+        if node.get('operation') != 'negation':
+            return None
+        operand = _evaluate_scalar_polynomial_dag(node.get('operand'), point)
+        return None if operand is None else -operand
+    if kind == 'binary':
+        operation = node.get('operation')
+        if operation not in ('addition', 'subtraction', 'multiplication'):
+            return None
+        left = _evaluate_scalar_polynomial_dag(node.get('left'), point)
+        right = _evaluate_scalar_polynomial_dag(node.get('right'), point)
+        if left is None or right is None:
+            return None
+        if operation == 'addition':
+            return left + right
+        if operation == 'subtraction':
+            return left - right
+        return left * right
+    return None
+
+
+def polynomial_dag_point_evaluation_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute interval and scalar evaluations of a polynomial DAG at a point."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('polynomial point evaluation inputs must be a dictionary',)}
+    dag = inputs.get('dag')
+    point = _rational_point_allowing_empty(inputs.get('point'))
+    errors: List[str] = []
+    if not isinstance(dag, dict):
+        errors.append('expression DAG must be a dictionary')
+    if point is None:
+        errors.append('point has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert point is not None
+    point_box = [(value, value) for value in point]
+    interval_value = _evaluate_rational_expression_dag(dag, point_box)
+    scalar_value = _evaluate_scalar_polynomial_dag(dag, point)
+    if interval_value is None:
+        errors.append('DAG cannot be evaluated exactly on the point box')
+    if scalar_value is None:
+        errors.append('DAG is outside the degenerate-constant scalar polynomial fragment')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert interval_value is not None and scalar_value is not None
+    evaluation_exact = (
+        interval_value[0] == interval_value[1] == scalar_value
+    )
+    return {
+        'errors': (),
+        'point': point,
+        'point_box': point_box,
+        'interval_value': interval_value,
+        'scalar_value': scalar_value,
+        'evaluation_exact': evaluation_exact,
+    }
+
+
+def check_polynomial_dag_point_evaluation_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean polynomial DAG point evaluation core in Python."""
+    envelope = check_certificate(
+        certificate, POLYNOMIAL_DAG_POINT_EVALUATION_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _POLYNOMIAL_DAG_POINT_EVALUATION_SPEC, errors
+    )
+    for field in _POLYNOMIAL_DAG_POINT_EVALUATION_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the point evaluation contract')
+    facts = polynomial_dag_point_evaluation_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    if _rational_point_allowing_empty(inputs.get('point')) != facts['point']:
+        errors.append('point does not match the recomputed point')
+    if (
+        _rational_bounds_allowing_empty(inputs.get('point_box'))
+        != facts['point_box']
+    ):
+        errors.append('point box does not match the recomputed point box')
+    if (
+        _rational_kaucher_pair(inputs.get('point_box_value'))
+        != facts['interval_value']
+    ):
+        errors.append('point box value does not match the recomputed evaluation')
+    if _fraction(inputs.get('scalar_value')) != facts['scalar_value']:
+        errors.append('scalar value does not match the recomputed evaluation')
+    if inputs.get('evaluation_exact') is not facts['evaluation_exact']:
+        errors.append('evaluation exact flag does not match the recomputed values')
+    return CertificateCheck(
+        not errors, tuple(errors), bool(facts['evaluation_exact'])
+    )
+
+
 _END_TO_END_PIPELINE_SPEC = {
     'stage_claims': (
         EXPRESSION_INCLUSION_CLAIM,
@@ -7080,6 +7244,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     INTERVAL_WIDTH_ADDITIVITY_CLAIM: check_interval_width_additivity_proof,
     FAMILY_HULL_MONOTONICITY_CLAIM: check_family_hull_monotonicity_proof,
     BOX_LATTICE_LAWS_CLAIM: check_box_lattice_laws_proof,
+    POLYNOMIAL_DAG_POINT_EVALUATION_CLAIM: (
+        check_polynomial_dag_point_evaluation_proof
+    ),
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,
     KERNEL_ARITHMETIC_CLAIM: check_kernel_arithmetic_proof,
