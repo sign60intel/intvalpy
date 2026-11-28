@@ -715,6 +715,36 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "solver.core.split_hull_equality.v1",
+      "bound_claim": "solver.core.split_hull_equality.v1",
+      "formal_statement": "split_hull_equality: for a proper finite rational box split at one coordinate between its endpoints, the componentwise hull of the two resulting subboxes is exactly the parent box. The proof uses the endpoint identities min lower cut = lower and max cut upper = upper at the selected coordinate, and min/max self elsewhere. The Python checker recomputes the split boxes and their hull and verifies equality. No point-value enclosure, DAG evaluation enclosure, solution-set enclosure, optimal width, division, powers, transcendental functions or compiled conformance is claimed.",
+      "proof_file": "kernel/SplitHullEquality.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ]
     }
   ]
 }

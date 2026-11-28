@@ -148,6 +148,10 @@ from .proof_carrying import POLYNOMIAL_DAG_POINT_EVALUATION_CLAIM
 from .proof_carrying import polynomial_dag_point_evaluation_spec_facts
 from .proof_carrying import polynomial_dag_point_evaluation_facts
 from .proof_carrying import check_polynomial_dag_point_evaluation_proof
+from .proof_carrying import SPLIT_HULL_EQUALITY_CLAIM
+from .proof_carrying import split_hull_equality_spec_facts
+from .proof_carrying import split_hull_equality_facts
+from .proof_carrying import check_split_hull_equality_proof
 from .proof_carrying import END_TO_END_PIPELINE_CLAIM
 from .proof_carrying import REGRESSION_BASELINE_CLAIM
 from .proof_carrying import end_to_end_pipeline_spec_facts

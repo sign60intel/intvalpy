@@ -103,6 +103,12 @@ a polynomial DAG with degenerate rational constants evaluates on a rational
 point box to the degenerate interval equal to its ordinary scalar evaluation.
 The Python checker recomputes both evaluations; no non-degenerate constant,
 solution-set, optimality, division or compiled conformance claim is made.
+A tenth post-Stage 6 slice adds `kernel/SplitHullEquality.lean`, with bound claim
+`solver.core.split_hull_equality.v1`. It proves that splitting a proper rational
+box at a coordinate between its endpoints yields two subboxes whose
+componentwise hull is exactly the parent box. The Python checker recomputes the
+split boxes and their hull; no point-value enclosure, DAG enclosure,
+solution-set or optimality claim is made.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about

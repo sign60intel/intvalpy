@@ -311,6 +311,25 @@ def render() -> str:
         + _json_block(point_evaluation),
     )
 
+    split_hull = dict(ip.split_hull_equality_spec_facts())
+    split_hull['claim'] = ip.SPLIT_HULL_EQUALITY_CLAIM
+    lines += _section(
+        'Split hull equality core contract',
+        '=',
+        [
+            'Source: ``ip.split_hull_equality_spec_facts``.',
+            '',
+            '``ip.check_split_hull_equality_proof`` recomputes the two split',
+            'boxes and their componentwise hull from the proof inputs. The',
+            'machine-checked result is equality with the parent box for a cut',
+            'inside the selected coordinate; it does not assert point-value or',
+            'DAG-evaluation enclosure, solution-set enclosure, optimal width,',
+            'division, powers, transcendental functions or compiled execution.',
+            '',
+        ]
+        + _json_block(split_hull),
+    )
+
     split_refinement = dict(ip.split_refinement_enclosure_spec_facts())
     split_refinement['claim'] = ip.SPLIT_REFINEMENT_ENCLOSURE_CLAIM
     lines += _section(

@@ -35,6 +35,7 @@ roots = [
   "kernel.FamilyHullMonotonicity",
   "kernel.BoxLatticeLaws",
   "kernel.PolynomialDagPointEvaluation",
+  "kernel.SplitHullEquality",
 ]
 
 [[require]]

@@ -86,6 +86,7 @@ Registered claims:
      "solver.core.oettli_united_residual.v1",
      "solver.core.orthant_elimination_contradiction.v1",
      "solver.core.preconditioning_weighted.v1",
+     "solver.core.split_hull_equality.v1",
      "solver.core.subdivision_hull_inclusion.v1",
      "solver.theorem.checked_cell_prefix.v1",
      "solver.theorem.formal_ae_inner.v1",
@@ -142,6 +143,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/RemainingIdentityLaws.lean": "2a47fc2f2f2bfdf879c0dcb25132cb142d31f355323594d7da409c839d7467d6",
        "kernel/RoundingContext.lean": "45ea1943b22caea2debf92cc7fdffaac0a3a95800c949bc8e5c97f3631376b5e",
        "kernel/SolverContractCore.lean": "22ec84bf2ac5e4bca81192d7c65852be352c1c189673cb2b9572f7097e81d526",
+       "kernel/SplitHullEquality.lean": "920894a955796dadbea64082eed9fe3cfb6abc1e6e13cea44cb6bc6026030206",
        "kernel/SplitRefinementEnclosure.lean": "2781355f3743beff70eac18dceb6bda010089b9381c9eaa015e1ca585f15c2a0",
        "kernel/SqrtOutward.lean": "e67fd75f5f505ed5560063ff1aa1ec30e5f3d0c4cedcf362e0b8455f972b6b56",
        "kernel/Stage1Scope.lean": "bac6f35774ec68dd1a8cd10430f2fcdfd3e5a1b8055064faa70aaebe5bbecad9",
@@ -904,6 +906,38 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "solver.core.split_hull_equality.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "point_value_enclosure",
+           "dag_evaluation_enclosure",
+           "solution_set_enclosure",
+           "optimal_or_sharp_enclosure",
+           "global_range_optimality"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "split_hull_equality: for a proper finite rational box split at one coordinate between its endpoints, the componentwise hull of the two resulting subboxes is exactly the parent box. The proof uses the endpoint identities min lower cut = lower and max cut upper = upper at the selected coordinate, and min/max self elsewhere. The Python checker recomputes the split boxes and their hull and verifies equality. No point-value enclosure, DAG evaluation enclosure, solution-set enclosure, optimal width, division, powers, transcendental functions or compiled conformance is claimed.",
+         "proof_file": "kernel/SplitHullEquality.lean",
+         "proof_sha256": "920894a955796dadbea64082eed9fe3cfb6abc1e6e13cea44cb6bc6026030206",
+         "statement_sha256": "ba83216289d1a1ee7550222d3329e578b180fedda940ff55924193150700bb6e",
+         "theorem_id": "solver.core.split_hull_equality.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "solver.core.subdivision_hull_inclusion.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -934,11 +968,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "6ebb64794e96b2749e6a2ffcef286cb787f49277621a2f19cdeb3494a7564ccb",
+           "lakefile.toml": "32242d9875f03eda84057a53acc7f63ac6612d4c85bb4babefce395a7f75e920",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "6487729ce44b85907d3d602b492ff253f936459f07247e13277089dd96158155"
+           "toolchain.json": "a3de25d29812394ab62fcdbe47fcc68e5ae93f2cf11da22e1712e3aaf55ceb2a"
          },
-         "sha256": "219beeba20920228cf5fadcfaa0de6556bd0297cc5accd993a2b72c70a326dd5"
+         "sha256": "c76056cd0981e0db0e8c6e8110e1ba30ea701dc84518a61f19264d19d35199f3"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -1781,6 +1815,55 @@ execution.
      ],
      "external_hypotheses": [],
      "theorem_name": "polynomial_dag_point_evaluation_exact"
+   }
+
+
+Split hull equality core contract
+=================================
+
+Source: ``ip.split_hull_equality_spec_facts``.
+
+``ip.check_split_hull_equality_proof`` recomputes the two split
+boxes and their componentwise hull from the proof inputs. The
+machine-checked result is equality with the parent box for a cut
+inside the selected coordinate; it does not assert point-value or
+DAG-evaluation enclosure, solution-set enclosure, optimal width,
+division, powers, transcendental functions or compiled execution.
+
+::
+
+   {
+     "checked_facts": [
+       "box_proper",
+       "coordinate_in_range",
+       "cut_within_coordinate",
+       "lower_box_recomputed",
+       "upper_box_recomputed",
+       "hull_box_recomputed",
+       "hull_equals_parent_recomputed"
+     ],
+     "claim": "solver.core.split_hull_equality.v1",
+     "conclusion": "componentwise_hull_of_two_split_boxes_equals_parent_box",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "division_support",
+       "integer_power_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "point_value_enclosure",
+       "dag_evaluation_enclosure",
+       "solution_set_enclosure",
+       "optimal_or_sharp_enclosure",
+       "global_range_optimality"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "split_hull_equality"
    }
 
 

@@ -86,6 +86,7 @@ EXPECTED_CLAIMS = {
     'expression.polynomial_dag_point_evaluation_exact.v1': (
         ip.POLYNOMIAL_DAG_POINT_EVALUATION_CLAIM
     ),
+    'solver.core.split_hull_equality.v1': ip.SPLIT_HULL_EQUALITY_CLAIM,
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -120,6 +121,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/FamilyHullMonotonicity.lean',
     'kernel/BoxLatticeLaws.lean',
     'kernel/PolynomialDagPointEvaluation.lean',
+    'kernel/SplitHullEquality.lean',
 }
 
 
@@ -450,6 +452,7 @@ class TheoremManifestTests(unittest.TestCase):
             ip.POLYNOMIAL_DAG_POINT_EVALUATION_CLAIM: (
                 ip.polynomial_dag_point_evaluation_spec_facts()
             ),
+            ip.SPLIT_HULL_EQUALITY_CLAIM: ip.split_hull_equality_spec_facts(),
         }
         for claim, specification in specifications.items():
             with self.subTest(claim=claim):
