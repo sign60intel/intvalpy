@@ -61,6 +61,9 @@ EXPECTED_CLAIMS = {
     'kernel.bridge_case_rational_enclosure.v1': (
         ip.BRIDGE_CASE_CORE_CLAIM
     ),
+    'expression.rational_polynomial_dag_inclusion.v1': (
+        ip.EXPRESSION_POLYNOMIAL_CORE_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -86,6 +89,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/SubdivisionHullCore.lean',
     'kernel/FormalAECore.lean',
     'kernel/BridgeCaseCore.lean',
+    'kernel/RationalExpressionCore.lean',
 }
 
 

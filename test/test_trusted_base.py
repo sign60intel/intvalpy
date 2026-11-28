@@ -39,6 +39,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.EXPRESSION_CENTERED_FORM_CLAIM,
             ip.EXPRESSION_SLOPE_FORM_CLAIM,
             ip.EXPRESSION_BICENTRIC_FORM_CLAIM,
+            ip.EXPRESSION_POLYNOMIAL_CORE_CLAIM,
             ip.END_TO_END_PIPELINE_CLAIM,
             ip.REGRESSION_BASELINE_CLAIM,
             ip.KERNEL_ARITHMETIC_CLAIM,

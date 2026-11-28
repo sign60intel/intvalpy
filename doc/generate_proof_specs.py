@@ -174,6 +174,25 @@ def render() -> str:
         + _json_block(bridge_case),
     )
 
+    polynomial_core = dict(ip.expression_polynomial_core_spec_facts())
+    polynomial_core['claim'] = ip.EXPRESSION_POLYNOMIAL_CORE_CLAIM
+    lines += _section(
+        'Rational polynomial DAG core contract',
+        '=',
+        [
+            'Source: ``ip.expression_polynomial_core_spec_facts``.',
+            '',
+            '``ip.expression_polynomial_core_inputs_from_form`` derives this',
+            'payload from one expression form proof by recomputation on the',
+            'recorded center and box. It reads neither form claims nor observed',
+            'values and rejects division, integer powers and transcendental nodes.',
+            'The theorem covers rational polynomial DAG inclusion only and does',
+            'not prove the centered-form mean-value identity or compiled execution.',
+            '',
+        ]
+        + _json_block(polynomial_core),
+    )
+
     form_lines: List[str] = [
         'Sources: ``ip.expression_form_spec_facts`` for every claim in',
         '``ip.EXPRESSION_FORM_CLAIMS``.',

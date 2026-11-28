@@ -26,6 +26,7 @@ roots = [
   "kernel.SubdivisionHullCore",
   "kernel.FormalAECore",
   "kernel.BridgeCaseCore",
+  "kernel.RationalExpressionCore",
 ]
 
 [[require]]

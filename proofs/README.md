@@ -48,6 +48,15 @@ payload from one recorded kernel bridge case, and
 `ip.bridge_case_core_inputs_from_kernel_bridge_batch` derives the finite batch
 payload from all recorded cases. Both work by recomputation only, without
 reading declared conformance flags or invoking compiled arithmetic.
+Stage 7 adds `kernel/RationalExpressionCore.lean`, which proves that a finite
+polynomial DAG over proper rational intervals preserves inclusion when evaluated
+on a point box inside an enclosing box. Its bound claim is
+`expression.rational_polynomial_dag_inclusion.v1`, and
+`ip.expression_polynomial_core_inputs_from_form` derives the core payload from
+the recorded center and box of an existing expression form proof. That bridge
+reads only the source envelope and proof inputs; it rejects division, powers and
+transcendental nodes and does not inherit the mean-value identity, observed form
+value or any compiled-kernel claim.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about

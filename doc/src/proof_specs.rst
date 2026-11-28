@@ -52,6 +52,7 @@ Registered claims:
      "expression.bicentric_form_evaluation.v1",
      "expression.centered_form_evaluation.v1",
      "expression.dag_inclusion_pair.v1",
+     "expression.rational_polynomial_dag_inclusion.v1",
      "expression.widened_centered_form.v1",
      "formal_ae.inner_estimate.v1",
      "formal_ae.inner_maximality.v1",
@@ -122,6 +123,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/OrthantEliminationCore.lean": "20b3cd9c1aaff2677d3f5736703bb77875123097e5bc27d41a4970470170e963",
        "kernel/OutwardArithmetic.lean": "71ff91ed9995f8148e135dd97fd7806a4a6eac45a9feb80f402a87974a01ef4e",
        "kernel/OutwardRounding.lean": "dcee2e8d7923b252c0d4cfd396a88f2eec14d250650d5afa67463190ba473202",
+       "kernel/RationalExpressionCore.lean": "978c08d2b6ae09be393953cd7a0e54ce6ce782914b03803422a1e89d45944e96",
        "kernel/RemainingIdentityLaws.lean": "2a47fc2f2f2bfdf879c0dcb25132cb142d31f355323594d7da409c839d7467d6",
        "kernel/RoundingContext.lean": "45ea1943b22caea2debf92cc7fdffaac0a3a95800c949bc8e5c97f3631376b5e",
        "kernel/SolverContractCore.lean": "22ec84bf2ac5e4bca81192d7c65852be352c1c189673cb2b9572f7097e81d526",
@@ -135,6 +137,31 @@ conformance or machine-checked transcendental series remainders.
      "stage": "stage6",
      "status": "declared",
      "theorems": [
+       {
+         "bound_claim": "expression.rational_polynomial_dag_inclusion.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "centered_form_solution_set_inclusion",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "rational_polynomial_dag_inclusion_core: for a finite polynomial expression DAG over proper finite rational endpoint pairs, evaluating the DAG on an inner box included in an outer box preserves the rational interval inclusion relation; evaluation is closed under constants, variables, addition, subtraction, multiplication and negation. The Python checker recomputes both evaluations and the enclosure relation. No claim is made about division, integer powers, transcendental functions, centered-form mean-value identities, compiled arithmetic, floating-point execution or conformance.",
+         "proof_file": "kernel/RationalExpressionCore.lean",
+         "proof_sha256": "978c08d2b6ae09be393953cd7a0e54ce6ce782914b03803422a1e89d45944e96",
+         "statement_sha256": "674e83d60dca65b4cb016da025db31ad7ebfc7ae21261a22bad21e11a6143367",
+         "theorem_id": "expression.rational_polynomial_dag_inclusion.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
        {
          "bound_claim": "kernel.bridge_case_rational_enclosure.v1",
          "excluded_claims": [
@@ -646,11 +673,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "fcc2c3238a85a3de82bfe83557f2739e17922acbf9f32c7a573ee2ffb2072c38",
+           "lakefile.toml": "0f75bd1c36e6753b4366cc86ab502a9761cded584af797b1cd3c77f9d1d922b7",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "c7e35371cc2698156df98e05ff7979bb373db267107102f32ec57d8b889ee209"
+           "toolchain.json": "8178d94ca4433900ee2699821caf5ab83d173c336d699853d13b02cd70c2ce22"
          },
-         "sha256": "605351ce8e4ca769bf0338cd0ba08fc1efd5f2d645998a69ce0f53053c7f3afb"
+         "sha256": "157bbf7e01f6ba836948518c35a44b3a62a3b5efb6ab6fa15661039d087ab211"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -1154,6 +1181,47 @@ binary64, libm, fenv, compiler or extracted-C conformance.
      ],
      "external_hypotheses": [],
      "theorem_name": "bridge_case_rational_enclosure_core"
+   }
+
+
+Rational polynomial DAG core contract
+=====================================
+
+Source: ``ip.expression_polynomial_core_spec_facts``.
+
+``ip.expression_polynomial_core_inputs_from_form`` derives this
+payload from one expression form proof by recomputation on the
+recorded center and box. It reads neither form claims nor observed
+values and rejects division, integer powers and transcendental nodes.
+The theorem covers rational polynomial DAG inclusion only and does
+not prove the centered-form mean-value identity or compiled execution.
+
+::
+
+   {
+     "checked_facts": [
+       "inner_box_proper",
+       "outer_box_proper",
+       "inner_box_included_in_outer_box",
+       "constant_intervals_proper",
+       "dag_uses_only_polynomial_operations",
+       "inner_value_recomputed",
+       "outer_value_recomputed",
+       "value_inclusion_recomputed"
+     ],
+     "claim": "expression.rational_polynomial_dag_inclusion.v1",
+     "conclusion": "polynomial_dag_value_on_inner_box_included_in_outer_box",
+     "excluded_claims": [
+       "machine_checked_mean_value_theorem",
+       "division_support",
+       "integer_power_support",
+       "transcendental_expression_support",
+       "compiled_kernel_verification",
+       "global_range_optimality",
+       "exact_slope_enclosure"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "rational_polynomial_dag_inclusion_core"
    }
 
 

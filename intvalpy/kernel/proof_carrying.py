@@ -80,6 +80,10 @@ __all__ = [
     'EXPRESSION_SLOPE_FORM_CLAIM',
     'EXPRESSION_BICENTRIC_FORM_CLAIM',
     'EXPRESSION_FORM_CLAIMS',
+    'EXPRESSION_POLYNOMIAL_CORE_CLAIM',
+    'expression_polynomial_core_spec_facts',
+    'expression_polynomial_core_facts',
+    'check_expression_polynomial_core_proof',
     'END_TO_END_PIPELINE_CLAIM',
     'REGRESSION_BASELINE_CLAIM',
     'KERNEL_ARITHMETIC_CLAIM',
@@ -214,6 +218,9 @@ EXPRESSION_FORM_CLAIMS = (
     EXPRESSION_CENTERED_FORM_CLAIM,
     EXPRESSION_SLOPE_FORM_CLAIM,
     EXPRESSION_BICENTRIC_FORM_CLAIM,
+)
+EXPRESSION_POLYNOMIAL_CORE_CLAIM = (
+    'expression.rational_polynomial_dag_inclusion.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -5156,6 +5163,37 @@ def expression_form_spec_facts(claim: str) -> Optional[Dict[str, Any]]:
     return dict(specification)
 
 
+_EXPRESSION_POLYNOMIAL_CORE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'rational_polynomial_dag_inclusion_core',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'inner_box_proper',
+        'outer_box_proper',
+        'inner_box_included_in_outer_box',
+        'constant_intervals_proper',
+        'dag_uses_only_polynomial_operations',
+        'inner_value_recomputed',
+        'outer_value_recomputed',
+        'value_inclusion_recomputed',
+    ),
+    'excluded_claims': (
+        'machine_checked_mean_value_theorem',
+        'division_support',
+        'integer_power_support',
+        'transcendental_expression_support',
+        'compiled_kernel_verification',
+        'global_range_optimality',
+        'exact_slope_enclosure',
+    ),
+    'conclusion': 'polynomial_dag_value_on_inner_box_included_in_outer_box',
+}
+
+
+def expression_polynomial_core_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the rational polynomial DAG core."""
+    return dict(_EXPRESSION_POLYNOMIAL_CORE_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -5485,6 +5523,131 @@ def check_expression_form_proof(
     return CertificateCheck(not errors, tuple(errors), bool(facts['conforms']))
 
 
+def _validate_polynomial_rational_dag(node: Any) -> bool:
+    """Return whether a serialized DAG uses only proper polynomial nodes."""
+    if not isinstance(node, dict):
+        return False
+    kind = node.get('kind')
+    if kind == 'constant':
+        value = _rational_kaucher_pair(node.get('endpoints'))
+        return value is not None and value[0] <= value[1]
+    if kind == 'variable':
+        index = node.get('index')
+        return isinstance(index, int) and not isinstance(index, bool) and index >= 0
+    if kind == 'unary':
+        return node.get('operation') == 'negation' and _validate_polynomial_rational_dag(
+            node.get('operand')
+        )
+    if kind == 'binary':
+        if node.get('operation') not in (
+            'addition',
+            'subtraction',
+            'multiplication',
+        ):
+            return False
+        return _validate_polynomial_rational_dag(
+            node.get('left')
+        ) and _validate_polynomial_rational_dag(node.get('right'))
+    return False
+
+
+def expression_polynomial_core_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute rational polynomial DAG values on an inner and outer box."""
+    errors: List[str] = []
+    if not isinstance(inputs, dict):
+        return {'errors': ('expression polynomial core inputs must be a dictionary',)}
+    dag = inputs.get('dag')
+    inner_box = _rational_bounds(inputs.get('inner_box'))
+    outer_box = _rational_bounds(inputs.get('outer_box'))
+    if not isinstance(dag, dict):
+        errors.append('expression DAG must be a dictionary')
+    if inner_box is None:
+        errors.append('inner box has the wrong shape')
+    if outer_box is None:
+        errors.append('outer box has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert inner_box is not None and outer_box is not None
+    if (
+        not inner_box
+        or len(inner_box) != len(outer_box)
+    ):
+        errors.append('boxes must have the same positive dimension')
+        return {'errors': tuple(errors)}
+    for index, (inner, outer) in enumerate(zip(inner_box, outer_box)):
+        if inner[0] > inner[1]:
+            errors.append(f'inner box coordinate {index} is not proper')
+        if outer[0] > outer[1]:
+            errors.append(f'outer box coordinate {index} is not proper')
+        elif outer[0] > inner[0] or inner[1] > outer[1]:
+            errors.append(f'inner box is not included in outer box coordinate {index}')
+    if not _validate_polynomial_rational_dag(dag):
+        errors.append('DAG is outside the proper rational polynomial fragment')
+    if errors:
+        return {'errors': tuple(errors)}
+
+    inner_value = _evaluate_rational_expression_dag(dag, inner_box)
+    outer_value = _evaluate_rational_expression_dag(dag, outer_box)
+    if inner_value is None:
+        errors.append('expression DAG cannot be evaluated on the inner box')
+    if outer_value is None:
+        errors.append('expression DAG cannot be evaluated on the outer box')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert inner_value is not None and outer_value is not None
+    inclusion_preserved = bool(
+        outer_value[0] <= inner_value[0] and inner_value[1] <= outer_value[1]
+    )
+    return {
+        'errors': (),
+        'inner_value': inner_value,
+        'outer_value': outer_value,
+        'inclusion_preserved': inclusion_preserved,
+    }
+
+
+def check_expression_polynomial_core_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean rational polynomial DAG inclusion core in Python."""
+    envelope = check_certificate(
+        certificate, EXPRESSION_POLYNOMIAL_CORE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _EXPRESSION_POLYNOMIAL_CORE_SPEC, errors
+    )
+    for field in (
+        'inner_box_proper',
+        'outer_box_proper',
+        'inner_box_included_in_outer_box',
+        'constant_intervals_proper',
+        'dag_uses_only_polynomial_operations',
+        'inner_value_recomputed',
+        'outer_value_recomputed',
+        'value_inclusion_recomputed',
+    ):
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the polynomial core contract')
+    facts = expression_polynomial_core_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    if _rational_kaucher_pair(inputs.get('inner_value')) != facts['inner_value']:
+        errors.append('inner value does not match the recomputed DAG evaluation')
+    if _rational_kaucher_pair(inputs.get('outer_value')) != facts['outer_value']:
+        errors.append('outer value does not match the recomputed DAG evaluation')
+    if inputs.get('inclusion_preserved') is not facts['inclusion_preserved']:
+        errors.append('inclusion flag does not match the recomputed enclosure relation')
+    return CertificateCheck(
+        not errors, tuple(errors), bool(facts['inclusion_preserved'])
+    )
+
+
 _END_TO_END_PIPELINE_SPEC = {
     'stage_claims': (
         EXPRESSION_INCLUSION_CLAIM,
@@ -5807,6 +5970,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     EXPRESSION_CENTERED_FORM_CLAIM: check_expression_form_proof,
     EXPRESSION_SLOPE_FORM_CLAIM: check_expression_form_proof,
     EXPRESSION_BICENTRIC_FORM_CLAIM: check_expression_form_proof,
+    EXPRESSION_POLYNOMIAL_CORE_CLAIM: check_expression_polynomial_core_proof,
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,
     KERNEL_ARITHMETIC_CLAIM: check_kernel_arithmetic_proof,

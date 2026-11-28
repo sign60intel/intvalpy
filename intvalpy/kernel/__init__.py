@@ -112,6 +112,10 @@ from .proof_carrying import check_expression_inclusion_proof
 from .proof_carrying import expression_form_spec_facts
 from .proof_carrying import expression_form_proof_facts
 from .proof_carrying import check_expression_form_proof
+from .proof_carrying import EXPRESSION_POLYNOMIAL_CORE_CLAIM
+from .proof_carrying import expression_polynomial_core_spec_facts
+from .proof_carrying import expression_polynomial_core_facts
+from .proof_carrying import check_expression_polynomial_core_proof
 from .proof_carrying import END_TO_END_PIPELINE_CLAIM
 from .proof_carrying import REGRESSION_BASELINE_CLAIM
 from .proof_carrying import end_to_end_pipeline_spec_facts
@@ -256,6 +260,9 @@ from .solver_core_bridge import (
     proof_carrying_bridge_case_core_batch_from_kernel_bridge
 )
 from .solver_core_bridge import check_bridge_case_core_batch_from_kernel_bridge
+from .solver_core_bridge import expression_polynomial_core_inputs_from_form
+from .solver_core_bridge import proof_carrying_expression_polynomial_core_from_form
+from .solver_core_bridge import check_expression_polynomial_core_from_form
 ####################################################################################################
 from .interval_norms import VectorNormAxiomResult, MatrixNormAxiomResult
 from .interval_norms import interval_vector_norm, interval_matrix_norm

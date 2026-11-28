@@ -463,6 +463,29 @@
         "global_argument_reduction",
         "full_binary64_coverage"
       ]
+    },
+    {
+      "theorem_id": "expression.rational_polynomial_dag_inclusion.v1",
+      "bound_claim": "expression.rational_polynomial_dag_inclusion.v1",
+      "formal_statement": "rational_polynomial_dag_inclusion_core: for a finite polynomial expression DAG over proper finite rational endpoint pairs, evaluating the DAG on an inner box included in an outer box preserves the rational interval inclusion relation; evaluation is closed under constants, variables, addition, subtraction, multiplication and negation. The Python checker recomputes both evaluations and the enclosure relation. No claim is made about division, integer powers, transcendental functions, centered-form mean-value identities, compiled arithmetic, floating-point execution or conformance.",
+      "proof_file": "kernel/RationalExpressionCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "centered_form_solution_set_inclusion",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }
