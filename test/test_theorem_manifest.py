@@ -96,6 +96,9 @@ EXPECTED_CLAIMS = {
     'kernel.interval_lattice_associativity.v1': (
         ip.INTERVAL_LATTICE_ASSOCIATIVITY_CLAIM
     ),
+    'kernel.interval_lattice_distributivity.v1': (
+        ip.INTERVAL_LATTICE_DISTRIBUTIVITY_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -136,6 +139,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/SplitTreeHullEquality.lean',
     'kernel/InclusionOrderLaws.lean',
     'kernel/LatticeAssociativity.lean',
+    'kernel/LatticeDistributivity.lean',
 }
 
 
@@ -481,6 +485,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.INTERVAL_LATTICE_ASSOCIATIVITY_CLAIM: (
                 ip.interval_lattice_associativity_spec_facts()
+            ),
+            ip.INTERVAL_LATTICE_DISTRIBUTIVITY_CLAIM: (
+                ip.interval_lattice_distributivity_spec_facts()
             ),
         }
         for claim, specification in specifications.items():

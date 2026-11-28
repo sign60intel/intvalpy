@@ -430,6 +430,25 @@ def render() -> str:
         + _json_block(lattice_assoc),
     )
 
+    lattice_dist = dict(ip.interval_lattice_distributivity_spec_facts())
+    lattice_dist['claim'] = ip.INTERVAL_LATTICE_DISTRIBUTIVITY_CLAIM
+    lines += _section(
+        'Interval lattice distributivity core contract',
+        '=',
+        [
+            'Source: ``ip.interval_lattice_distributivity_spec_facts``.',
+            '',
+            '``ip.check_interval_lattice_distributivity_proof`` recomputes',
+            'both distributivity identities under endpointwise meet and join',
+            'of three rational endpoint pairs and checks their equality.',
+            'The statements hold for proper and improper endpoints; they do',
+            'not assert solution-set enclosure, optimality, division, powers,',
+            'transcendental functions or compiled execution.',
+            '',
+        ]
+        + _json_block(lattice_dist),
+    )
+
     split_refinement = dict(ip.split_refinement_enclosure_spec_facts())
     split_refinement['claim'] = ip.SPLIT_REFINEMENT_ENCLOSURE_CLAIM
     lines += _section(

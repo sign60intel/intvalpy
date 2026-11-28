@@ -891,6 +891,34 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "kernel.interval_lattice_distributivity.v1",
+      "bound_claim": "kernel.interval_lattice_distributivity.v1",
+      "formal_statement": "interval_lattice_distributivity: for all rational endpoint pairs a, b and c, Kaucher meet distributes over join and join distributes over meet under endpointwise max/min and min/max. The proof unfolds both endpoint operations and applies max_min_distrib_left/min_max_distrib_left. Properness is not required. The Python checker recomputes both distributivity identities for concrete endpoints and compares them with declared endpoints. No solution-set enclosure, optimality, division, powers, transcendental functions or compiled conformance is claimed.",
+      "proof_file": "kernel/LatticeDistributivity.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ]
     }
   ]
 }

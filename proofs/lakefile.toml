@@ -41,6 +41,7 @@ roots = [
   "kernel.SplitTreeHullEquality",
   "kernel.InclusionOrderLaws",
   "kernel.LatticeAssociativity",
+  "kernel.LatticeDistributivity",
 ]
 
 [[require]]

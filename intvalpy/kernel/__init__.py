@@ -172,6 +172,10 @@ from .proof_carrying import INTERVAL_LATTICE_ASSOCIATIVITY_CLAIM
 from .proof_carrying import interval_lattice_associativity_spec_facts
 from .proof_carrying import interval_lattice_associativity_facts
 from .proof_carrying import check_interval_lattice_associativity_proof
+from .proof_carrying import INTERVAL_LATTICE_DISTRIBUTIVITY_CLAIM
+from .proof_carrying import interval_lattice_distributivity_spec_facts
+from .proof_carrying import interval_lattice_distributivity_facts
+from .proof_carrying import check_interval_lattice_distributivity_proof
 from .proof_carrying import END_TO_END_PIPELINE_CLAIM
 from .proof_carrying import REGRESSION_BASELINE_CLAIM
 from .proof_carrying import end_to_end_pipeline_spec_facts

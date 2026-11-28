@@ -18,6 +18,7 @@
     "kernel/IntervalWidthAdditivity.lean": "6d36f2f4e71e11d2c829bf0a325fe5ebde77601c0f313114e2dc4af5956fce0e",
     "kernel/KRMultiplication.lean": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
     "kernel/LatticeAssociativity.lean": "d8885e823f34c1aa1d1809fafb7caf747ab04f2ff419d6cc0baa0d5b3fccb869",
+    "kernel/LatticeDistributivity.lean": "a8f21ec737919b89fd37baf6f423535cdd1227701c6f1e6507e719129ca87dab",
     "kernel/LatticeLaws.lean": "2bc0efd2153820c9b55111a99a7f02eef63e091851363c7a33bcea7b80bf4dc3",
     "kernel/MultiBoxHullEnclosure.lean": "1f7af5625af11a433f2f7a776d2e36a8c524bfa2b3263672f24d7bd731543e18",
     "kernel/OettliCore.lean": "2c09d2999b9494be4e9fd6d1106ee97ee2ce206b47291a3ef462bb9bf9390902",
@@ -454,6 +455,36 @@
       "proof_sha256": "d8885e823f34c1aa1d1809fafb7caf747ab04f2ff419d6cc0baa0d5b3fccb869",
       "statement_sha256": "42a1c041cd15b628f29cc869c29bdce3b1a99f5a76e006c0055e2eeb13094c94",
       "theorem_id": "kernel.interval_lattice_associativity.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
+      "bound_claim": "kernel.interval_lattice_distributivity.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "interval_lattice_distributivity: for all rational endpoint pairs a, b and c, Kaucher meet distributes over join and join distributes over meet under endpointwise max/min and min/max. The proof unfolds both endpoint operations and applies max_min_distrib_left/min_max_distrib_left. Properness is not required. The Python checker recomputes both distributivity identities for concrete endpoints and compares them with declared endpoints. No solution-set enclosure, optimality, division, powers, transcendental functions or compiled conformance is claimed.",
+      "proof_file": "kernel/LatticeDistributivity.lean",
+      "proof_sha256": "a8f21ec737919b89fd37baf6f423535cdd1227701c6f1e6507e719129ca87dab",
+      "statement_sha256": "49dc791e9f3c5cc817ab3a51e32f99475eb02f77537eb9d275972a847d44071d",
+      "theorem_id": "kernel.interval_lattice_distributivity.v1",
       "trusted_axioms": [
         "Classical.choice",
         "propext",
@@ -1013,11 +1044,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "37d3f1ac91fd8f49c08dea01af33bd716bbcc5c899b9cd566d40f26d88647df4",
+        "lakefile.toml": "9873ebeeb126da6c798820de7b42c53df7838208349e17721ce7485c3d18d12e",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "7fc71f4924b16622deadb8805da90035b6c847345f252a101d317254a6a08cd7"
+        "toolchain.json": "65bd0470de533f8230a79eb80bbb6ce5173890d33606159f845f075cab4eb6ee"
       },
-      "sha256": "ece2617bd10cc62c88080b0d06da854cc1137719da47f7faf36d6803298fed6c"
+      "sha256": "7643f3e55f9ce603929bd48f1ce982564e77d3e3071a1aba87aeb10de3975280"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

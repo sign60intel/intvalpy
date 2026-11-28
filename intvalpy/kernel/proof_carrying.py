@@ -140,6 +140,10 @@ __all__ = [
     'interval_lattice_associativity_spec_facts',
     'interval_lattice_associativity_facts',
     'check_interval_lattice_associativity_proof',
+    'INTERVAL_LATTICE_DISTRIBUTIVITY_CLAIM',
+    'interval_lattice_distributivity_spec_facts',
+    'interval_lattice_distributivity_facts',
+    'check_interval_lattice_distributivity_proof',
     'END_TO_END_PIPELINE_CLAIM',
     'REGRESSION_BASELINE_CLAIM',
     'KERNEL_ARITHMETIC_CLAIM',
@@ -319,6 +323,9 @@ INTERVAL_INCLUSION_ORDER_LAWS_CLAIM = (
 )
 INTERVAL_LATTICE_ASSOCIATIVITY_CLAIM = (
     'kernel.interval_lattice_associativity.v1'
+)
+INTERVAL_LATTICE_DISTRIBUTIVITY_CLAIM = (
+    'kernel.interval_lattice_distributivity.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -5685,6 +5692,28 @@ def interval_lattice_associativity_spec_facts() -> Dict[str, Any]:
     return dict(_INTERVAL_LATTICE_ASSOCIATIVITY_SPEC)
 
 
+_INTERVAL_LATTICE_DISTRIBUTIVITY_SPEC: Dict[str, Any] = {
+    'theorem_name': 'interval_lattice_distributivity',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'meet_distributes_over_join',
+        'join_distributes_over_meet',
+        'declared_endpoints_recomputed',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+    ),
+    'conclusion': 'kaucher_meet_and_join_distribute_over_each_other_on_all_rational_endpoint_pairs',
+}
+
+
+def interval_lattice_distributivity_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the lattice distributivity core."""
+    return dict(_INTERVAL_LATTICE_DISTRIBUTIVITY_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -7777,6 +7806,123 @@ def check_interval_lattice_associativity_proof(
     return CertificateCheck(not errors, tuple(errors), claim_holds)
 
 
+def interval_lattice_distributivity_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute meet/join distributivity and their endpoint identities."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('lattice distributivity inputs must be a dictionary',)}
+    a_values = _rational_vector(inputs.get('a'), 2)
+    b_values = _rational_vector(inputs.get('b'), 2)
+    c_values = _rational_vector(inputs.get('c'), 2)
+    errors: List[str] = []
+    if a_values is None:
+        errors.append('a interval has the wrong shape')
+    if b_values is None:
+        errors.append('b interval has the wrong shape')
+    if c_values is None:
+        errors.append('c interval has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert a_values is not None and b_values is not None and c_values is not None
+    a = (a_values[0], a_values[1])
+    b = (b_values[0], b_values[1])
+    c = (c_values[0], c_values[1])
+
+    meet_over_join_left = _kaucher_meet_pair(a, _kaucher_join_pair(b, c))
+    meet_over_join_right = _kaucher_join_pair(
+        _kaucher_meet_pair(a, b), _kaucher_meet_pair(a, c)
+    )
+    join_over_meet_left = _kaucher_join_pair(a, _kaucher_meet_pair(b, c))
+    join_over_meet_right = _kaucher_meet_pair(
+        _kaucher_join_pair(a, b), _kaucher_join_pair(a, c)
+    )
+    declared = {
+        'meet_over_join_left': _rational_vector(
+            inputs.get('meet_over_join_left'), 2
+        ),
+        'meet_over_join_right': _rational_vector(
+            inputs.get('meet_over_join_right'), 2
+        ),
+        'join_over_meet_left': _rational_vector(
+            inputs.get('join_over_meet_left'), 2
+        ),
+        'join_over_meet_right': _rational_vector(
+            inputs.get('join_over_meet_right'), 2
+        ),
+    }
+    recomputed = {
+        'meet_over_join_left': meet_over_join_left,
+        'meet_over_join_right': meet_over_join_right,
+        'join_over_meet_left': join_over_meet_left,
+        'join_over_meet_right': join_over_meet_right,
+    }
+    for field, value in declared.items():
+        if value is None:
+            errors.append(f'{field} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    return {
+        'errors': (),
+        'declared_fields': tuple(declared),
+        **{field: tuple(value) for field, value in declared.items()
+           if value is not None},
+        'recomputed': recomputed,
+        'meet_distributes_over_join': (
+            meet_over_join_left == meet_over_join_right
+        ),
+        'join_distributes_over_meet': (
+            join_over_meet_left == join_over_meet_right
+        ),
+        'declared_endpoints_recomputed': all(
+            tuple(declared[field]) == recomputed[field]
+            for field in declared if declared[field] is not None
+        ),
+    }
+
+
+def check_interval_lattice_distributivity_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean lattice distributivity core in Python."""
+    envelope = check_certificate(
+        certificate,
+        INTERVAL_LATTICE_DISTRIBUTIVITY_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _INTERVAL_LATTICE_DISTRIBUTIVITY_SPEC, errors
+    )
+    for field in _INTERVAL_LATTICE_DISTRIBUTIVITY_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the lattice distributivity contract'
+            )
+    facts = interval_lattice_distributivity_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in facts['declared_fields']:
+        declared_values = _rational_vector(inputs.get(field), 2)
+        if declared_values is None or (
+            tuple(declared_values) != facts['recomputed'][field]
+        ):
+            errors.append(f'{field} does not match the recomputed endpoints')
+    law_fields = (
+        'meet_distributes_over_join',
+        'join_distributes_over_meet',
+        'declared_endpoints_recomputed',
+    )
+    for field in law_fields:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed relation')
+    claim_holds = all(bool(facts[field]) for field in law_fields)
+    return CertificateCheck(not errors, tuple(errors), claim_holds)
+
+
 _END_TO_END_PIPELINE_SPEC = {
     'stage_claims': (
         EXPRESSION_INCLUSION_CLAIM,
@@ -8119,6 +8265,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     INTERVAL_LATTICE_ASSOCIATIVITY_CLAIM: (
         check_interval_lattice_associativity_proof
+    ),
+    INTERVAL_LATTICE_DISTRIBUTIVITY_CLAIM: (
+        check_interval_lattice_distributivity_proof
     ),
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,
