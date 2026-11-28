@@ -5769,7 +5769,10 @@ _INTERVAL_SUBDISTRIBUTIVITY_RIGHT_SPEC: Dict[str, Any] = {
     'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
         'equality_distributivity',
         'improper_kaucher_intervals',
+        'point_value_enclosure',
+        'dag_evaluation_enclosure',
         'solution_set_inclusion',
+        'optimal_or_sharp_enclosure',
         'global_range_optimality',
     ),
     'conclusion': 'proper_interval_sum_product_included_in_sum_of_products_right',

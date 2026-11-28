@@ -32,8 +32,8 @@ The core proves no theorem about:
 - division, integer powers or transcendental functions;
 - compiled arithmetic, IEEE-754, Cython, libm, fenv or binary64 conformance.
 
-Degenerate point intervals are accepted. The Python checker does not trust
-declared intervals, endpoint values or contract flags.
+Degenerate point intervals are accepted. The Python checker validates the
+supplied intervals and does not trust declared derived endpoints or flags.
 
 ## Verification command set
 
