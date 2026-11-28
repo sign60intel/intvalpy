@@ -919,6 +919,34 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "kernel.interval_lattice_duality.v1",
+      "bound_claim": "kernel.interval_lattice_duality.v1",
+      "formal_statement": "interval_lattice_duality: for all rational endpoint pairs a and b, Kaucher dual and opposite satisfy the lattice De Morgan laws over endpointwise meet/join and are involutions. The proof unfolds meet, join, dual and opp, with local lemmas for negation of min/max. Properness is not required. The Python checker recomputes all six identities for concrete endpoints and compares them with declared endpoints. No solution-set enclosure, optimality, division, powers, transcendental functions or compiled conformance is claimed.",
+      "proof_file": "kernel/LatticeDuality.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ]
     }
   ]
 }

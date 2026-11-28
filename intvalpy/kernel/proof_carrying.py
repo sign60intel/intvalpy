@@ -144,6 +144,10 @@ __all__ = [
     'interval_lattice_distributivity_spec_facts',
     'interval_lattice_distributivity_facts',
     'check_interval_lattice_distributivity_proof',
+    'INTERVAL_LATTICE_DUALITY_CLAIM',
+    'interval_lattice_duality_spec_facts',
+    'interval_lattice_duality_facts',
+    'check_interval_lattice_duality_proof',
     'END_TO_END_PIPELINE_CLAIM',
     'REGRESSION_BASELINE_CLAIM',
     'KERNEL_ARITHMETIC_CLAIM',
@@ -326,6 +330,9 @@ INTERVAL_LATTICE_ASSOCIATIVITY_CLAIM = (
 )
 INTERVAL_LATTICE_DISTRIBUTIVITY_CLAIM = (
     'kernel.interval_lattice_distributivity.v1'
+)
+INTERVAL_LATTICE_DUALITY_CLAIM = (
+    'kernel.interval_lattice_duality.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -5714,6 +5721,32 @@ def interval_lattice_distributivity_spec_facts() -> Dict[str, Any]:
     return dict(_INTERVAL_LATTICE_DISTRIBUTIVITY_SPEC)
 
 
+_INTERVAL_LATTICE_DUALITY_SPEC: Dict[str, Any] = {
+    'theorem_name': 'interval_lattice_duality',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'dual_meet_is_join_of_duals',
+        'dual_join_is_meet_of_duals',
+        'opp_meet_is_join_of_opps',
+        'opp_join_is_meet_of_opps',
+        'dual_involution',
+        'opp_involution',
+        'declared_endpoints_recomputed',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+    ),
+    'conclusion': 'kaucher_dual_and_opp_satisfy_lattice_de_morgan_laws_and_are_involutions',
+}
+
+
+def interval_lattice_duality_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the lattice duality core."""
+    return dict(_INTERVAL_LATTICE_DUALITY_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -7923,6 +7956,124 @@ def check_interval_lattice_distributivity_proof(
     return CertificateCheck(not errors, tuple(errors), claim_holds)
 
 
+def _kaucher_dual_pair(interval):
+    """Kaucher dual: swap the two rational endpoints."""
+    return (interval[1], interval[0])
+
+
+def _kaucher_opp_pair(interval):
+    """Kaucher opposite: negate both rational endpoints."""
+    return (-interval[0], -interval[1])
+
+
+def interval_lattice_duality_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute lattice duality identities and involution facts."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('lattice duality inputs must be a dictionary',)}
+    a_values = _rational_vector(inputs.get('a'), 2)
+    b_values = _rational_vector(inputs.get('b'), 2)
+    errors: List[str] = []
+    if a_values is None:
+        errors.append('a interval has the wrong shape')
+    if b_values is None:
+        errors.append('b interval has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert a_values is not None and b_values is not None
+    a = (a_values[0], a_values[1])
+    b = (b_values[0], b_values[1])
+    dual_a = _kaucher_dual_pair(a)
+    dual_b = _kaucher_dual_pair(b)
+    opp_a = _kaucher_opp_pair(a)
+    opp_b = _kaucher_opp_pair(b)
+
+    dual_meet = _kaucher_dual_pair(_kaucher_meet_pair(a, b))
+    join_of_duals = _kaucher_join_pair(dual_a, dual_b)
+    dual_join = _kaucher_dual_pair(_kaucher_join_pair(a, b))
+    meet_of_duals = _kaucher_meet_pair(dual_a, dual_b)
+    opp_meet = _kaucher_opp_pair(_kaucher_meet_pair(a, b))
+    join_of_opps = _kaucher_join_pair(opp_a, opp_b)
+    opp_join = _kaucher_opp_pair(_kaucher_join_pair(a, b))
+    meet_of_opps = _kaucher_meet_pair(opp_a, opp_b)
+    dual_dual_a = _kaucher_dual_pair(dual_a)
+    opp_opp_a = _kaucher_opp_pair(opp_a)
+
+    declared = {
+        'dual_meet': _rational_vector(inputs.get('dual_meet'), 2),
+        'dual_join': _rational_vector(inputs.get('dual_join'), 2),
+        'opp_meet': _rational_vector(inputs.get('opp_meet'), 2),
+        'opp_join': _rational_vector(inputs.get('opp_join'), 2),
+        'dual_dual_a': _rational_vector(inputs.get('dual_dual_a'), 2),
+        'opp_opp_a': _rational_vector(inputs.get('opp_opp_a'), 2),
+    }
+    recomputed = {
+        'dual_meet': dual_meet,
+        'dual_join': dual_join,
+        'opp_meet': opp_meet,
+        'opp_join': opp_join,
+        'dual_dual_a': dual_dual_a,
+        'opp_opp_a': opp_opp_a,
+    }
+    for field, value in declared.items():
+        if value is None:
+            errors.append(f'{field} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    return {
+        'errors': (),
+        'declared_fields': tuple(declared),
+        **{field: tuple(value) for field, value in declared.items()
+           if value is not None},
+        'recomputed': recomputed,
+        'dual_meet_is_join_of_duals': dual_meet == join_of_duals,
+        'dual_join_is_meet_of_duals': dual_join == meet_of_duals,
+        'opp_meet_is_join_of_opps': opp_meet == join_of_opps,
+        'opp_join_is_meet_of_opps': opp_join == meet_of_opps,
+        'dual_involution': dual_dual_a == a,
+        'opp_involution': opp_opp_a == a,
+        'declared_endpoints_recomputed': all(
+            tuple(declared[field]) == recomputed[field]
+            for field in declared if declared[field] is not None
+        ),
+    }
+
+
+def check_interval_lattice_duality_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean lattice duality core in Python."""
+    envelope = check_certificate(
+        certificate, INTERVAL_LATTICE_DUALITY_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _INTERVAL_LATTICE_DUALITY_SPEC, errors
+    )
+    for field in _INTERVAL_LATTICE_DUALITY_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the lattice duality contract')
+    facts = interval_lattice_duality_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in facts['declared_fields']:
+        declared_values = _rational_vector(inputs.get(field), 2)
+        if declared_values is None or (
+            tuple(declared_values) != facts['recomputed'][field]
+        ):
+            errors.append(f'{field} does not match the recomputed endpoints')
+    law_fields = _INTERVAL_LATTICE_DUALITY_SPEC['checked_facts']
+    for field in law_fields:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed relation')
+    claim_holds = all(bool(facts[field]) for field in law_fields)
+    return CertificateCheck(not errors, tuple(errors), claim_holds)
+
+
 _END_TO_END_PIPELINE_SPEC = {
     'stage_claims': (
         EXPRESSION_INCLUSION_CLAIM,
@@ -8268,6 +8419,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     INTERVAL_LATTICE_DISTRIBUTIVITY_CLAIM: (
         check_interval_lattice_distributivity_proof
+    ),
+    INTERVAL_LATTICE_DUALITY_CLAIM: (
+        check_interval_lattice_duality_proof
     ),
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,

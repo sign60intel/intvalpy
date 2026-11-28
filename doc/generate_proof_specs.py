@@ -449,6 +449,26 @@ def render() -> str:
         + _json_block(lattice_dist),
     )
 
+    lattice_dual = dict(ip.interval_lattice_duality_spec_facts())
+    lattice_dual['claim'] = ip.INTERVAL_LATTICE_DUALITY_CLAIM
+    lines += _section(
+        'Interval lattice duality core contract',
+        '=',
+        [
+            'Source: ``ip.interval_lattice_duality_spec_facts``.',
+            '',
+            '``ip.check_interval_lattice_duality_proof`` recomputes the',
+            'De Morgan identities for Kaucher dual and opposite over endpointwise',
+            'meet/join, together with both involutions, for two rational',
+            'endpoint pairs and compares them with declared endpoints. The',
+            'statements hold for proper and improper endpoints; they do not',
+            'assert solution-set enclosure, optimality, division, powers,',
+            'transcendental functions or compiled execution.',
+            '',
+        ]
+        + _json_block(lattice_dual),
+    )
+
     split_refinement = dict(ip.split_refinement_enclosure_spec_facts())
     split_refinement['claim'] = ip.SPLIT_REFINEMENT_ENCLOSURE_CLAIM
     lines += _section(
