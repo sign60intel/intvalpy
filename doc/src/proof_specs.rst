@@ -75,6 +75,7 @@ Registered claims:
      "solver.core.oettli_united_residual.v1",
      "solver.core.orthant_elimination_contradiction.v1",
      "solver.core.preconditioning_weighted.v1",
+     "solver.core.subdivision_hull_inclusion.v1",
      "solver.theorem.checked_cell_prefix.v1",
      "solver.theorem.formal_ae_inner.v1",
      "solver.theorem.formal_ae_maximality.v1",
@@ -124,6 +125,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/Stage1Scope.lean": "bac6f35774ec68dd1a8cd10430f2fcdfd3e5a1b8055064faa70aaebe5bbecad9",
        "kernel/Stage5Mirror.lean": "92b9eee19652cf01a3e6ae7593e5a40553127a9bebe37e127ba1c224c51630cb",
        "kernel/Stage5Reference.lean": "3c42b24dd09910dcb1836a498004c0c6df23aa7a23944710e71ed5026c99dbe6",
+       "kernel/SubdivisionHullCore.lean": "4007dc0b84f14ffc42a6f49afb97f8fcd9a55f9815758ace583e4298cf96328e",
        "kernel/ZeroDivisorLaws.lean": "d193dadf69422649f62f811cbe3ef396e0a4ea644d5cc39d5ff86cda2feae5c0"
      },
      "stage": "stage6",
@@ -551,17 +553,43 @@ conformance or machine-checked transcendental series remainders.
            "propext",
            "quot.sound"
          ]
+       },
+       {
+         "bound_claim": "solver.core.subdivision_hull_inclusion.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "full_subdivision_hull_guarantee",
+           "solution_set_soundness_of_cells",
+           "pss_pps_width_optimality",
+           "convergence_rate",
+           "jansson_graph_guarantee",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "subdivision_hull_inclusion_core: for a nonempty finite family of rational boxes indexed by Fin m, every point in the union of the boxes belongs to their componentwise hull; splitting a selected box at a cut between its endpoints produces two rational boxes whose union is contained in the parent; box inclusion is transitive. The Python checker recomputes these exact rational bounds. No claim is made that the cells enclose any solution set, that PSS/PPS widths are optimal, that subdivision converges, or about floating point and compiled execution.",
+         "proof_file": "kernel/SubdivisionHullCore.lean",
+         "proof_sha256": "4007dc0b84f14ffc42a6f49afb97f8fcd9a55f9815758ace583e4298cf96328e",
+         "statement_sha256": "a3674800de25e9dc5e2c727d8a2bbff77fa7d7b5e866a7717a3f4e9954b614ba",
+         "theorem_id": "solver.core.subdivision_hull_inclusion.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
        }
      ],
      "toolchain": {
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "4826d7745242b6412af91eb4583c82335206a2156204a9fbf38bd664613993df",
+           "lakefile.toml": "833372b2bcb39a330490140485d323f3af2df5bb0e4da48caaa3e959b959568d",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "5ea320c99e820f85ab8b57f65fba238a26ce645d57d0900be7f99e0e67b6a471"
+           "toolchain.json": "b08befc29e15cec6381c191f69497e84186da79f9dcdb203a3f1dceb80d738fc"
          },
-         "sha256": "75d8a19a3a12a6fc65e69cdb672b3785f419487dc54dedf537b58b85d61770d1"
+         "sha256": "63a89cce9d13c57f193bf13b858da826e199b428552b9251ae30f707d0b38274"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -816,8 +844,8 @@ Sources: ``ip.solver_core_contract_facts`` for every claim in
 These are Stage 6 algebraic cores proved in Lean over finite rational
 data. The Python checkers recompute the same rational inequalities;
 they do not prove the analytic Collatz--Wielandt or Krawczyk theorems,
-nor the converse Oettli equivalence, complete orthant enumeration or
-subdivision hull guarantees.
+the converse Oettli equivalence, complete orthant enumeration, or
+full subdivision guarantees about solution sets and widths.
 
 solver.core.preconditioning_weighted.v1
 ---------------------------------------
@@ -945,6 +973,34 @@ solver.core.elimination_trace_contradiction.v1
      ],
      "external_hypotheses": [],
      "theorem_name": "elimination_trace_contradiction_excludes_point"
+   }
+
+
+solver.core.subdivision_hull_inclusion.v1
+-----------------------------------------
+
+::
+
+   {
+     "checked_facts": [
+       "rational_cell_boxes_recomputed",
+       "componentwise_family_hull_recomputed",
+       "cell_union_hull_inclusion_recomputed",
+       "interior_split_subset_recomputed",
+       "split_box_order_recomputed"
+     ],
+     "claim": "solver.core.subdivision_hull_inclusion.v1",
+     "conclusion": "cell_union_included_in_hull_and_split_preserves_inclusion",
+     "excluded_claims": [
+       "full_subdivision_hull_guarantee",
+       "solution_set_soundness_of_cells",
+       "pss_pps_width_optimality",
+       "convergence_rate",
+       "jansson_graph_guarantee",
+       "compiled_kernel_verification"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "subdivision_hull_inclusion_core"
    }
 
 

@@ -45,6 +45,7 @@ from .proof_carrying import KRAWCZYK_ITERATION_CORE_CLAIM
 from .proof_carrying import OETTLI_CORE_CLAIM
 from .proof_carrying import ORTHANT_ELIMINATION_CORE_CLAIM
 from .proof_carrying import ELIMINATION_TRACE_CORE_CLAIM
+from .proof_carrying import SUBDIVISION_HULL_CORE_CLAIM
 from .proof_carrying import SOLVER_CONTRACT_CORE_CLAIMS
 from .proof_carrying import ORTHANT_CELL_CLAIM, ROHN_CELL_CLAIM
 from .proof_carrying import CELL_ENUMERATION_CLAIM, JANSSON_GUARANTEE_CLAIM
@@ -71,11 +72,13 @@ from .proof_carrying import solver_core_contract_facts
 from .proof_carrying import oettli_core_spec_facts
 from .proof_carrying import orthant_elimination_core_spec_facts
 from .proof_carrying import elimination_trace_core_spec_facts
+from .proof_carrying import subdivision_hull_core_spec_facts
 from .proof_carrying import check_preconditioning_core_proof
 from .proof_carrying import check_krawczyk_iteration_core_proof
 from .proof_carrying import check_oettli_core_proof
 from .proof_carrying import check_orthant_elimination_core_proof
 from .proof_carrying import check_elimination_trace_core_proof
+from .proof_carrying import check_subdivision_hull_core_proof
 from .proof_carrying import check_rohn_cell_proof, check_jansson_guarantee_proof
 from .proof_carrying import check_subdivision_proof
 from .proof_carrying import formal_ae_proof_facts, check_formal_ae_proof

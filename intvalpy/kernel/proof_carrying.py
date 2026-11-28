@@ -46,18 +46,21 @@ __all__ = [
     'OETTLI_CORE_CLAIM',
     'ORTHANT_ELIMINATION_CORE_CLAIM',
     'ELIMINATION_TRACE_CORE_CLAIM',
+    'SUBDIVISION_HULL_CORE_CLAIM',
     'SOLVER_CONTRACT_CORE_CLAIMS',
     'preconditioning_core_spec_facts',
     'krawczyk_iteration_core_spec_facts',
     'oettli_core_spec_facts',
     'orthant_elimination_core_spec_facts',
     'elimination_trace_core_spec_facts',
+    'subdivision_hull_core_spec_facts',
     'solver_core_contract_facts',
     'check_preconditioning_core_proof',
     'check_krawczyk_iteration_core_proof',
     'check_oettli_core_proof',
     'check_orthant_elimination_core_proof',
     'check_elimination_trace_core_proof',
+    'check_subdivision_hull_core_proof',
     'OETTLI_MEMBERSHIP_CLAIM',
     'ORTHANT_CELL_CLAIM',
     'CELL_ENUMERATION_CLAIM',
@@ -174,12 +177,14 @@ ORTHANT_ELIMINATION_CORE_CLAIM = (
 ELIMINATION_TRACE_CORE_CLAIM = (
     'solver.core.elimination_trace_contradiction.v1'
 )
+SUBDIVISION_HULL_CORE_CLAIM = 'solver.core.subdivision_hull_inclusion.v1'
 SOLVER_CONTRACT_CORE_CLAIMS = (
     PRECONDITIONING_CORE_CLAIM,
     KRAWCZYK_ITERATION_CORE_CLAIM,
     OETTLI_CORE_CLAIM,
     ORTHANT_ELIMINATION_CORE_CLAIM,
     ELIMINATION_TRACE_CORE_CLAIM,
+    SUBDIVISION_HULL_CORE_CLAIM,
 )
 OETTLI_MEMBERSHIP_CLAIM = 'oettli.membership.v1'
 ORTHANT_CELL_CLAIM = 'oettli.section_9_1_orthant_cell_feasibility.v1'
@@ -1187,6 +1192,27 @@ _ELIMINATION_TRACE_CORE_SPEC: Dict[str, Any] = {
     'conclusion': 'trace_contradiction_excludes_initial_satisfying_point',
 }
 
+_SUBDIVISION_HULL_CORE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'subdivision_hull_inclusion_core',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'rational_cell_boxes_recomputed',
+        'componentwise_family_hull_recomputed',
+        'cell_union_hull_inclusion_recomputed',
+        'interior_split_subset_recomputed',
+        'split_box_order_recomputed',
+    ),
+    'excluded_claims': (
+        'full_subdivision_hull_guarantee',
+        'solution_set_soundness_of_cells',
+        'pss_pps_width_optimality',
+        'convergence_rate',
+        'jansson_graph_guarantee',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'cell_union_included_in_hull_and_split_preserves_inclusion',
+}
+
 
 def preconditioning_core_spec_facts() -> Dict[str, Any]:
     """Return the public spec of the machine-checked preconditioning core."""
@@ -1213,6 +1239,11 @@ def elimination_trace_core_spec_facts() -> Dict[str, Any]:
     return dict(_ELIMINATION_TRACE_CORE_SPEC)
 
 
+def subdivision_hull_core_spec_facts() -> Dict[str, Any]:
+    """Return the public spec of the subdivision hull inclusion core."""
+    return dict(_SUBDIVISION_HULL_CORE_SPEC)
+
+
 def solver_core_contract_facts(claim: str) -> Optional[Dict[str, Any]]:
     """Return the public spec of a machine-checked solver core contract."""
     specifications = {
@@ -1221,6 +1252,7 @@ def solver_core_contract_facts(claim: str) -> Optional[Dict[str, Any]]:
         OETTLI_CORE_CLAIM: _OETTLI_CORE_SPEC,
         ORTHANT_ELIMINATION_CORE_CLAIM: _ORTHANT_ELIMINATION_CORE_SPEC,
         ELIMINATION_TRACE_CORE_CLAIM: _ELIMINATION_TRACE_CORE_SPEC,
+        SUBDIVISION_HULL_CORE_CLAIM: _SUBDIVISION_HULL_CORE_SPEC,
     }
     specification = specifications.get(claim)
     return dict(specification) if specification is not None else None
@@ -1587,6 +1619,133 @@ def check_elimination_trace_core_proof(
     if inputs.get('trace_contradiction_reached') is not True:
         errors.append('trace contradiction flag is not true')
     return CertificateCheck(not errors, tuple(errors), not errors)
+
+
+def check_subdivision_hull_core_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute rational cell-hull inclusion and interior-split refinement.
+
+    This checker verifies finite rational bounds only. It does not assert that
+    cells enclose any solution set, that PSS/PPS widths are optimal, that a
+    subdivision converges, or that compiled floating-point code conforms.
+    """
+    envelope = check_certificate(
+        certificate, SUBDIVISION_HULL_CORE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _SUBDIVISION_HULL_CORE_SPEC, errors
+    )
+
+    raw_boxes = inputs.get('cell_boxes')
+    if not isinstance(raw_boxes, (list, tuple)) or not raw_boxes:
+        errors.append('cell boxes must be a nonempty sequence of rational boxes')
+        return CertificateCheck(False, tuple(errors), False)
+    boxes = [_fraction_interval_vector(item) for item in raw_boxes]
+    if any(item is None for item in boxes):
+        errors.append('cell boxes must be ordered rational boxes')
+        return CertificateCheck(False, tuple(errors), False)
+    assert all(item is not None for item in boxes)
+    rational_boxes = [item for item in boxes if item is not None]
+    dimension = len(rational_boxes[0])
+    if dimension == 0 or any(len(box) != dimension for box in rational_boxes):
+        errors.append('cell boxes have inconsistent dimensions')
+        return CertificateCheck(False, tuple(errors), False)
+
+    declared_hull = _rational_bounds(inputs.get('family_hull'))
+    declared_lower = _rational_bounds(inputs.get('lower_half'))
+    declared_upper = _rational_bounds(inputs.get('upper_half'))
+    if declared_hull is None or declared_lower is None or declared_upper is None:
+        errors.append('declared hull and split boxes must be rational vectors')
+        return CertificateCheck(False, tuple(errors), False)
+    if any(len(bounds) != dimension for bounds in (
+        declared_hull, declared_lower, declared_upper
+    )):
+        errors.append('declared bounds have the wrong dimension')
+        return CertificateCheck(False, tuple(errors), False)
+
+    selected = inputs.get('selected_cell')
+    coordinate = inputs.get('split_coordinate')
+    if (
+        not isinstance(selected, int)
+        or isinstance(selected, bool)
+        or not 0 <= selected < len(rational_boxes)
+    ):
+        errors.append('selected cell index is out of range')
+    if (
+        not isinstance(coordinate, int)
+        or isinstance(coordinate, bool)
+        or not 0 <= coordinate < dimension
+    ):
+        errors.append('split coordinate is out of range')
+    cut = _fraction(inputs.get('split_cut'))
+    if cut is None:
+        errors.append('split cut is not a finite rational')
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    assert isinstance(selected, int) and isinstance(coordinate, int)
+    assert cut is not None
+
+    parent = rational_boxes[selected]
+    if not parent[coordinate][0] <= cut <= parent[coordinate][1]:
+        errors.append('split cut is outside the parent box')
+    expected_hull = [
+        (min(box[index][0] for box in rational_boxes),
+          max(box[index][1] for box in rational_boxes))
+        for index in range(dimension)
+    ]
+    expected_lower = [
+        (parent[index][0], cut) if index == coordinate else parent[index]
+        for index in range(dimension)
+    ]
+    expected_upper = [
+        (cut, parent[index][1]) if index == coordinate else parent[index]
+        for index in range(dimension)
+    ]
+    if declared_hull != expected_hull:
+        errors.append('declared family hull does not match the componentwise hull')
+    if declared_lower != expected_lower:
+        errors.append('declared lower half does not match the split')
+    if declared_upper != expected_upper:
+        errors.append('declared upper half does not match the split')
+
+    union_holds = all(
+        declared_hull[index][0] <= box[index][0]
+        and box[index][1] <= declared_hull[index][1]
+        for box in rational_boxes
+        for index in range(dimension)
+    )
+    lower_subset = all(
+        parent[index][0] <= declared_lower[index][0]
+        and declared_lower[index][1] <= parent[index][1]
+        for index in range(dimension)
+    )
+    upper_subset = all(
+        parent[index][0] <= declared_upper[index][0]
+        and declared_upper[index][1] <= parent[index][1]
+        for index in range(dimension)
+    )
+    split_subset_holds = lower_subset and upper_subset
+    split_ordered = all(
+        declared_lower[index][0] <= declared_lower[index][1]
+        and declared_upper[index][0] <= declared_upper[index][1]
+        for index in range(dimension)
+    )
+    if inputs.get('union_hull_inclusion_holds') is not union_holds:
+        errors.append('union hull inclusion flag does not match the recomputed bounds')
+    if inputs.get('split_subset_holds') is not split_subset_holds:
+        errors.append('split subset flag does not match the recomputed bounds')
+    if inputs.get('split_boxes_ordered') is not split_ordered:
+        errors.append('split box order flag does not match the recomputed bounds')
+    claim_holds = bool(
+        not errors and union_holds and split_subset_holds and split_ordered
+    )
+    return CertificateCheck(not errors, tuple(errors), claim_holds)
 
 
 def _fraction_point(value: Any) -> Optional[List[Fraction]]:
@@ -5260,6 +5419,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     OETTLI_CORE_CLAIM: check_oettli_core_proof,
     ORTHANT_ELIMINATION_CORE_CLAIM: check_orthant_elimination_core_proof,
     ELIMINATION_TRACE_CORE_CLAIM: check_elimination_trace_core_proof,
+    SUBDIVISION_HULL_CORE_CLAIM: check_subdivision_hull_core_proof,
 }
 for _theorem_claim in SOLVER_THEOREM_CLAIMS:
     _TRUSTED_BASE_CHECKERS[_theorem_claim] = check_solver_theorem_contract_proof

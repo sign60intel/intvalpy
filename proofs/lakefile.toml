@@ -23,6 +23,7 @@ roots = [
   "kernel.OettliCore",
   "kernel.OrthantEliminationCore",
   "kernel.EliminationTraceCore",
+  "kernel.SubdivisionHullCore",
 ]
 
 [[require]]

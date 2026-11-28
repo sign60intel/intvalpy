@@ -122,6 +122,25 @@ def elimination_trace_payload():
     }
 
 
+def subdivision_hull_payload():
+    """Return two rational cells, their hull and an interior split of cell one."""
+    return {
+        'cell_boxes': [
+            [['-1', '1'], ['0', '2']],
+            [['-1/2', '3/2'], ['-1', '1/2']],
+        ],
+        'selected_cell': 1,
+        'split_coordinate': 0,
+        'split_cut': '1/2',
+        'family_hull': [['-1', '3/2'], ['-1', '2']],
+        'lower_half': [['-1/2', '1/2'], ['-1', '1/2']],
+        'upper_half': [['1/2', '3/2'], ['-1', '1/2']],
+        'union_hull_inclusion_holds': True,
+        'split_subset_holds': True,
+        'split_boxes_ordered': True,
+    }
+
+
 class SolverCoreContractExports(unittest.TestCase):
     def test_public_symbols_are_exported(self):
         exported = (
@@ -130,18 +149,21 @@ class SolverCoreContractExports(unittest.TestCase):
             ip.OETTLI_CORE_CLAIM,
             ip.ORTHANT_ELIMINATION_CORE_CLAIM,
             ip.ELIMINATION_TRACE_CORE_CLAIM,
+            ip.SUBDIVISION_HULL_CORE_CLAIM,
             ip.SOLVER_CONTRACT_CORE_CLAIMS,
             ip.preconditioning_core_spec_facts,
             ip.krawczyk_iteration_core_spec_facts,
             ip.oettli_core_spec_facts,
             ip.orthant_elimination_core_spec_facts,
             ip.elimination_trace_core_spec_facts,
+            ip.subdivision_hull_core_spec_facts,
             ip.solver_core_contract_facts,
             ip.check_preconditioning_core_proof,
             ip.check_krawczyk_iteration_core_proof,
             ip.check_oettli_core_proof,
             ip.check_orthant_elimination_core_proof,
             ip.check_elimination_trace_core_proof,
+            ip.check_subdivision_hull_core_proof,
         )
         self.assertTrue(all(item is not None for item in exported))
 
@@ -154,6 +176,7 @@ class SolverCoreContractExports(unittest.TestCase):
                 ip.OETTLI_CORE_CLAIM,
                 ip.ORTHANT_ELIMINATION_CORE_CLAIM,
                 ip.ELIMINATION_TRACE_CORE_CLAIM,
+                ip.SUBDIVISION_HULL_CORE_CLAIM,
             ),
         )
         for claim in ip.SOLVER_CONTRACT_CORE_CLAIMS:
@@ -567,6 +590,138 @@ class EliminationTraceCoreContracts(unittest.TestCase):
         facts = ip.solver_core_contract_facts(ip.ELIMINATION_TRACE_CORE_CLAIM)
         self.assertIn('complete_orthant_enumeration', facts['excluded_claims'])
         self.assertNotIn('complete_orthant_enumeration', facts['checked_facts'])
+
+
+class SubdivisionHullCoreContracts(unittest.TestCase):
+    def setUp(self):
+        self.certificate = solver_core_certificate(
+            ip.SUBDIVISION_HULL_CORE_CLAIM, subdivision_hull_payload()
+        )
+
+    def test_exact_hull_and_interior_split_are_accepted(self):
+        report = ip.check_certificate_by_trusted_base(self.certificate)
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertEqual(report.errors, ())
+
+    def test_wrong_hull_endpoint_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate,
+            lambda inputs: inputs['family_hull'][0].__setitem__(1, '1'),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn(
+            'declared family hull does not match', ' '.join(report.errors)
+        )
+
+    def test_unordered_cell_box_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate,
+            lambda inputs: inputs['cell_boxes'][0].__setitem__(0, ['1', '-1']),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('cell boxes must be ordered', ' '.join(report.errors))
+
+    def test_inconsistent_cell_dimensions_are_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate,
+            lambda inputs: inputs['cell_boxes'].__setitem__(1, [['-1/2', '3/2']]),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('cell boxes have inconsistent dimensions', ' '.join(report.errors))
+
+    def test_out_of_range_selected_cell_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate, lambda inputs: inputs.update(selected_cell=5)
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('selected cell index is out of range', ' '.join(report.errors))
+
+    def test_out_of_range_split_coordinate_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate, lambda inputs: inputs.update(split_coordinate=2)
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('split coordinate is out of range', ' '.join(report.errors))
+
+    def test_cut_outside_the_parent_box_is_rejected(self):
+        def mutate(inputs):
+            inputs.update(
+                split_cut='-1',
+                lower_half=[['-1/2', '-1'], ['-1', '1/2']],
+                upper_half=[['-1', '3/2'], ['-1', '1/2']],
+            )
+
+        certificate = recompute_core_certificate(self.certificate, mutate)
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('split cut is outside the parent box', ' '.join(report.errors))
+
+    def test_false_union_hull_flag_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate,
+            lambda inputs: inputs.update(union_hull_inclusion_holds=False),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('union hull inclusion flag does not match', ' '.join(report.errors))
+
+    def test_false_split_subset_flag_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate, lambda inputs: inputs.update(split_subset_holds=False)
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('split subset flag does not match', ' '.join(report.errors))
+
+    def test_false_split_order_flag_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate, lambda inputs: inputs.update(split_boxes_ordered=False)
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('split box order flag does not match', ' '.join(report.errors))
+
+    def test_tampered_contract_field_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.certificate,
+            lambda inputs: inputs.update(
+                conclusion='full_subdivision_hull_guarantee'
+            ),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.is_valid)
+        self.assertIn('solver core contract', ' '.join(report.errors))
+
+    def test_changed_inputs_without_hash_update_are_rejected(self):
+        certificate = replace(
+            self.certificate,
+            proof={
+                'inputs': dict(
+                    self.certificate.proof['inputs'],
+                    family_hull=[['-1', '1'], ['-1', '2']],
+                )
+            },
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.is_valid)
+        self.assertIn('inputs hash', ' '.join(report.errors))
+
+    def test_full_hull_guarantee_is_not_claimed(self):
+        facts = ip.solver_core_contract_facts(ip.SUBDIVISION_HULL_CORE_CLAIM)
+        for non_claim in (
+            'full_subdivision_hull_guarantee',
+            'solution_set_soundness_of_cells',
+            'pss_pps_width_optimality',
+            'convergence_rate',
+        ):
+            self.assertIn(non_claim, facts['excluded_claims'])
+            self.assertNotIn(non_claim, facts['checked_facts'])
 
 
 if __name__ == '__main__':

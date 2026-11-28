@@ -52,6 +52,9 @@ EXPECTED_CLAIMS = {
     'solver.core.elimination_trace_contradiction.v1': (
         ip.ELIMINATION_TRACE_CORE_CLAIM
     ),
+    'solver.core.subdivision_hull_inclusion.v1': (
+        ip.SUBDIVISION_HULL_CORE_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -74,6 +77,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/OettliCore.lean',
     'kernel/OrthantEliminationCore.lean',
     'kernel/EliminationTraceCore.lean',
+    'kernel/SubdivisionHullCore.lean',
 }
 
 
@@ -316,6 +320,18 @@ class TheoremManifestTests(unittest.TestCase):
                     'full_subdivision_hull_guarantee',
                     'jansson_graph_guarantee',
                     'lp_solver_verification',
+                ),
+            ),
+            'solver.core.subdivision_hull_inclusion.v1': (
+                ip.SUBDIVISION_HULL_CORE_CLAIM,
+                'subdivision_hull_inclusion_core',
+                'kernel/SubdivisionHullCore.lean',
+                (
+                    'full_subdivision_hull_guarantee',
+                    'solution_set_soundness_of_cells',
+                    'pss_pps_width_optimality',
+                    'convergence_rate',
+                    'jansson_graph_guarantee',
                 ),
             ),
         }

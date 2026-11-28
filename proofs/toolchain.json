@@ -17,7 +17,8 @@
     "solver.core.krawczyk_iteration.v1",
     "solver.core.oettli_united_residual.v1",
     "solver.core.orthant_elimination_contradiction.v1",
-    "solver.core.elimination_trace_contradiction.v1"
+    "solver.core.elimination_trace_contradiction.v1",
+    "solver.core.subdivision_hull_inclusion.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",

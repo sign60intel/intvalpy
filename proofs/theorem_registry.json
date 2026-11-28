@@ -386,6 +386,30 @@
         "lp_solver_verification",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "solver.core.subdivision_hull_inclusion.v1",
+      "bound_claim": "solver.core.subdivision_hull_inclusion.v1",
+      "formal_statement": "subdivision_hull_inclusion_core: for a nonempty finite family of rational boxes indexed by Fin m, every point in the union of the boxes belongs to their componentwise hull; splitting a selected box at a cut between its endpoints produces two rational boxes whose union is contained in the parent; box inclusion is transitive. The Python checker recomputes these exact rational bounds. No claim is made that the cells enclose any solution set, that PSS/PPS widths are optimal, that subdivision converges, or about floating point and compiled execution.",
+      "proof_file": "kernel/SubdivisionHullCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "full_subdivision_hull_guarantee",
+        "solution_set_soundness_of_cells",
+        "pss_pps_width_optimality",
+        "convergence_rate",
+        "jansson_graph_guarantee",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }
