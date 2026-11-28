@@ -737,6 +737,26 @@ def render() -> str:
         + _json_block(binary64_outward),
     )
 
+    binary64_addition = dict(ip.binary64_positive_normal_addition_spec_facts())
+    binary64_addition['claim'] = ip.BINARY64_POSITIVE_NORMAL_ADDITION_CLAIM
+    lines += _section(
+        'Binary64 positive-normal addition enclosure contract',
+        '=',
+        [
+            'Source: ``ip.binary64_positive_normal_addition_spec_facts``.',
+            '',
+            '``ip.check_binary64_positive_normal_addition_proof`` recomputes',
+            'the exact decodes of two same-binade positive normal patterns,',
+            'their rational sum, the scaled significand and floor/ceil bit',
+            'containers in binade E+1, then verifies down <= sum <= up. This',
+            'is not full binary64 addition, arithmetic, IEEE rounding-mode,',
+            'renormalization, overflow/underflow, subnormal, NaN/Infinity,',
+            'fenv or compiled conformance.',
+            '',
+        ]
+        + _json_block(binary64_addition),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

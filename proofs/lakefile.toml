@@ -61,6 +61,7 @@ roots = [
   "kernel.KaucherZeroDivisorIff",
   "kernel.Binary64PositiveNormal",
   "kernel.Binary64OutwardRounding",
+  "kernel.Binary64PositiveNormalAddition",
   "kernel.PositiveProperNegativePower",
   "kernel.NegativeProperNaturalPower",
   "kernel.ZeroFreeImproperDivision",

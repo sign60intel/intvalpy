@@ -1798,6 +1798,47 @@
         "compiler_flags_conformance",
         "observed_float_inputs"
       ]
+    },
+    {
+      "theorem_id": "kernel.binary64_positive_normal_addition.v1",
+      "bound_claim": "kernel.binary64_positive_normal_addition.v1",
+      "formal_statement": "binary64_positive_normal_addition_outward: for two positive normal binary64 bit patterns with sign=false, common exponent field 1 <= E <= 2044 and mantissas below 2^52, the exact rational sum is enclosed by the canonical positive-normal floor and ceil bit containers in binade E+1. The scaled significand of the sum in E+1 equals (mL+mR)/2 and lies in [0, 2^52-1]. This is a model-level exact-sum enclosure only; it does not claim full binary64 addition, subtraction, multiplication, division, cross-binade renormalization, IEEE rounding-mode conformance, overflow/underflow, subnormal, NaN/Infinity, fenv or compiled conformance.",
+      "proof_file": "kernel/Binary64PositiveNormalAddition.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "full_binary64_conformance",
+        "binary64_arithmetic",
+        "full_binary64_addition",
+        "binary64_subtraction",
+        "binary64_multiplication",
+        "binary64_division",
+        "cross_binade_renormalization",
+        "full_binary64_outward_rounding",
+        "rounding_mode_conformance",
+        "fraction_to_binary64_conversion",
+        "overflow_underflow_subnormal",
+        "NaN_infinity_enclosure",
+        "fenv_state",
+        "observed_endpoints_produced_by_the_declared_binary",
+        "compiler_flags_conformance",
+        "observed_float_inputs"
+      ]
     }
   ]
 }
