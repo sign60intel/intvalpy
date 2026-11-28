@@ -248,6 +248,10 @@ from .proof_carrying import NEGATIVE_PROPER_NATURAL_POWER_CLAIM
 from .proof_carrying import negative_proper_natural_power_spec_facts
 from .proof_carrying import negative_proper_natural_power_facts
 from .proof_carrying import check_negative_proper_natural_power_proof
+from .proof_carrying import ZERO_FREE_IMPROPER_DIVISION_CLAIM
+from .proof_carrying import zero_free_improper_division_spec_facts
+from .proof_carrying import zero_free_improper_division_facts
+from .proof_carrying import check_zero_free_improper_division_proof
 from .proof_carrying import DECORATED_MUL_BOUNDARY_POLICY_CLAIM
 from .proof_carrying import decorated_mul_boundary_policy_spec_facts
 from .proof_carrying import decorated_mul_boundary_policy_facts

@@ -212,6 +212,10 @@ __all__ = [
     'negative_proper_natural_power_spec_facts',
     'negative_proper_natural_power_facts',
     'check_negative_proper_natural_power_proof',
+    'ZERO_FREE_IMPROPER_DIVISION_CLAIM',
+    'zero_free_improper_division_spec_facts',
+    'zero_free_improper_division_facts',
+    'check_zero_free_improper_division_proof',
     'DECORATED_MUL_BOUNDARY_POLICY_CLAIM',
     'decorated_mul_boundary_policy_spec_facts',
     'decorated_mul_boundary_policy_facts',
@@ -456,6 +460,9 @@ POSITIVE_PROPER_NEGATIVE_POWER_CLAIM = (
 )
 NEGATIVE_PROPER_NATURAL_POWER_CLAIM = (
     'kernel.negative_proper_natural_power.v1'
+)
+ZERO_FREE_IMPROPER_DIVISION_CLAIM = (
+    'kernel.zero_free_improper_division.v1'
 )
 DECORATED_MUL_BOUNDARY_POLICY_CLAIM = (
     'kernel.decorated_mul_boundary_policy.v1'
@@ -6503,6 +6510,58 @@ def negative_proper_natural_power_spec_facts() -> Dict[str, Any]:
     return dict(_NEGATIVE_PROPER_NATURAL_POWER_SPEC)
 
 
+# This Stage 2 slice narrows division support to zero-free positive improper
+# denominators and nonnegative proper numerators. Zero-containing denominators,
+# negative improper denominators, improper numerators and full division support
+# remain outside the core.
+_ZERO_FREE_IMPROPER_DIVISION_NON_CLAIMS: Tuple[str, ...] = tuple(
+    item
+    for item in _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS
+    if item != 'division_support'
+) + (
+    'full_division_support',
+    'division_by_zero_enclosure',
+    'zero_containing_denominator_division',
+    'negative_improper_denominator_division',
+    'improper_numerator_division',
+)
+
+
+_ZERO_FREE_IMPROPER_DIVISION_SPEC: Dict[str, Any] = {
+    'theorem_name': 'included_krDiv_zero_free_improper',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'inner_left_nonnegative_proper_holds',
+        'outer_left_nonnegative_proper_holds',
+        'inner_right_positive_improper_holds',
+        'outer_right_positive_improper_holds',
+        'left_inclusion_holds',
+        'right_inclusion_holds',
+        'inner_reciprocal_recomputed',
+        'outer_reciprocal_recomputed',
+        'reciprocal_inclusion_holds',
+        'inner_division_recomputed',
+        'outer_division_recomputed',
+        'division_inclusion_recomputed',
+    ),
+    'excluded_claims': _ZERO_FREE_IMPROPER_DIVISION_NON_CLAIMS + (
+        'point_value_enclosure',
+        'dag_evaluation_enclosure',
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+    ),
+    'conclusion': (
+        'kr_division_is_inclusion_isotone_for_zero_free_positive_improper_denominators'
+    ),
+}
+
+
+def zero_free_improper_division_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the improper-division core."""
+    return dict(_ZERO_FREE_IMPROPER_DIVISION_SPEC)
+
+
 # This Stage 2 slice adds explicit empty/NaI states and the five-decoration
 # minimum rule for the rational Kaucher product only. Other decorated
 # operations and exception-flag execution remain outside the core.
@@ -10533,6 +10592,164 @@ def check_negative_proper_natural_power_proof(
     )
 
 
+def _kaucher_positive_improper(
+    value: Tuple[Fraction, Fraction],
+) -> bool:
+    """Return whether a reversed-order interval has positive endpoints."""
+    return value[1] < value[0] and 0 < value[1]
+
+
+def zero_free_improper_division_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the zero-free improper-denominator division core in Python."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': (
+                'zero-free improper division inputs must be a dictionary',
+            )
+        }
+    inner_left = _rational_kaucher_pair(inputs.get('inner_left'))
+    outer_left = _rational_kaucher_pair(inputs.get('outer_left'))
+    inner_right = _rational_kaucher_pair(inputs.get('inner_right'))
+    outer_right = _rational_kaucher_pair(inputs.get('outer_right'))
+    inner_reciprocal = _rational_kaucher_pair(inputs.get('inner_reciprocal'))
+    outer_reciprocal = _rational_kaucher_pair(inputs.get('outer_reciprocal'))
+    errors: List[str] = []
+    for name, value in (
+        ('inner_left', inner_left),
+        ('outer_left', outer_left),
+        ('inner_right', inner_right),
+        ('outer_right', outer_right),
+        ('inner_reciprocal', inner_reciprocal),
+        ('outer_reciprocal', outer_reciprocal),
+    ):
+        if value is None:
+            errors.append(f'{name} interval has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert inner_left is not None and outer_left is not None
+    assert inner_right is not None and outer_right is not None
+    assert inner_reciprocal is not None and outer_reciprocal is not None
+    computed_inner_reciprocal = _rational_reciprocal(inner_right)
+    computed_outer_reciprocal = _rational_reciprocal(outer_right)
+    if computed_inner_reciprocal is None:
+        errors.append('inner_right denominator is not zero-free')
+    if computed_outer_reciprocal is None:
+        errors.append('outer_right denominator is not zero-free')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert computed_inner_reciprocal is not None
+    assert computed_outer_reciprocal is not None
+    inner_division = _kaucher_mul(inner_left, computed_inner_reciprocal)
+    outer_division = _kaucher_mul(outer_left, computed_outer_reciprocal)
+    return {
+        'errors': (),
+        'inner_left': inner_left,
+        'outer_left': outer_left,
+        'inner_right': inner_right,
+        'outer_right': outer_right,
+        'inner_reciprocal': inner_reciprocal,
+        'outer_reciprocal': outer_reciprocal,
+        'computed_inner_reciprocal': computed_inner_reciprocal,
+        'computed_outer_reciprocal': computed_outer_reciprocal,
+        'inner_division': inner_division,
+        'outer_division': outer_division,
+        'inner_left_nonnegative_proper_holds': _kaucher_nonnegative_proper(
+            inner_left
+        ),
+        'outer_left_nonnegative_proper_holds': _kaucher_nonnegative_proper(
+            outer_left
+        ),
+        'inner_right_positive_improper_holds': _kaucher_positive_improper(
+            inner_right
+        ),
+        'outer_right_positive_improper_holds': _kaucher_positive_improper(
+            outer_right
+        ),
+        'left_inclusion_holds': _rational_box_included(
+            [inner_left], [outer_left]
+        ),
+        'right_inclusion_holds': _rational_box_included(
+            [inner_right], [outer_right]
+        ),
+        'inner_reciprocal_recomputed': (
+            inner_reciprocal == computed_inner_reciprocal
+        ),
+        'outer_reciprocal_recomputed': (
+            outer_reciprocal == computed_outer_reciprocal
+        ),
+        'reciprocal_inclusion_holds': _rational_box_included(
+            [inner_reciprocal], [outer_reciprocal]
+        ),
+        'inner_division_recomputed': (
+            _rational_kaucher_pair(inputs.get('inner_division'))
+            == inner_division
+        ),
+        'outer_division_recomputed': (
+            _rational_kaucher_pair(inputs.get('outer_division'))
+            == outer_division
+        ),
+        'division_inclusion_recomputed': _rational_box_included(
+            [inner_division], [outer_division]
+        ),
+    }
+
+
+def check_zero_free_improper_division_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean improper-denominator division core in Python."""
+    envelope = check_certificate(
+        certificate,
+        ZERO_FREE_IMPROPER_DIVISION_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False,
+            ('zero-free improper division inputs must be a dictionary',),
+            False,
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _ZERO_FREE_IMPROPER_DIVISION_SPEC, errors
+    )
+    for field in _ZERO_FREE_IMPROPER_DIVISION_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the improper-division contract'
+            )
+    facts = zero_free_improper_division_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in (
+        'inner_left',
+        'outer_left',
+        'inner_right',
+        'outer_right',
+        'inner_reciprocal',
+        'outer_reciprocal',
+        'inner_division',
+        'outer_division',
+    ):
+        if _rational_kaucher_pair(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed endpoints')
+    for field in _ZERO_FREE_IMPROPER_DIVISION_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed improper-division fact'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['division_inclusion_recomputed']),
+    )
+
+
 _DECORATION_RANKS = {'ILL': 0, 'TRV': 1, 'DEF': 2, 'DAC': 3, 'COM': 4}
 
 
@@ -11228,6 +11445,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     NEGATIVE_PROPER_NATURAL_POWER_CLAIM: (
         check_negative_proper_natural_power_proof
+    ),
+    ZERO_FREE_IMPROPER_DIVISION_CLAIM: (
+        check_zero_free_improper_division_proof
     ),
     DECORATED_MUL_BOUNDARY_POLICY_CLAIM: (
         check_decorated_mul_boundary_policy_proof

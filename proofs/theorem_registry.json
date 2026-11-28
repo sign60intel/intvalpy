@@ -1515,6 +1515,40 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "kernel.zero_free_improper_division.v1",
+      "bound_claim": "kernel.zero_free_improper_division.v1",
+      "formal_statement": "included_krDiv_zero_free_improper: in the finite rational endpoint model, Kaucher division is inclusion-isotone when both numerators are nonnegative proper intervals and both denominators are zero-free reversed-order intervals with strictly positive endpoints. The theorem recomputes reciprocal endpoints and exact rational Kaucher products and proves the inclusion inequality for the division results. This is not full division support, division by zero, zero-containing or negative improper denominators, improper numerators or floating-point/compiled conformance.",
+      "proof_file": "kernel/ZeroFreeImproperDivision.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "full_division_support",
+        "division_by_zero_enclosure",
+        "zero_containing_denominator_division",
+        "negative_improper_denominator_division",
+        "improper_numerator_division",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ]
     }
   ]
 }

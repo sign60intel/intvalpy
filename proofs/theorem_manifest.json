@@ -54,6 +54,7 @@
     "kernel/Stage5Reference.lean": "3c42b24dd09910dcb1836a498004c0c6df23aa7a23944710e71ed5026c99dbe6",
     "kernel/SubdivisionHullCore.lean": "4007dc0b84f14ffc42a6f49afb97f8fcd9a55f9815758ace583e4298cf96328e",
     "kernel/ZeroDivisorLaws.lean": "d193dadf69422649f62f811cbe3ef396e0a4ea644d5cc39d5ff86cda2feae5c0",
+    "kernel/ZeroFreeImproperDivision.lean": "0128e9be72488a01c517cbc91f08b0ab623aaae7b2323251d15b06a7fa9e696d",
     "kernel/ZeroFreeProductNonzero.lean": "19e41c8325644e37fd3281b3737c0a45ee68f8af2a118412b4b7f77019f4148c"
   },
   "stage": "stage6",
@@ -1381,6 +1382,42 @@
       ]
     },
     {
+      "bound_claim": "kernel.zero_free_improper_division.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "full_division_support",
+        "division_by_zero_enclosure",
+        "zero_containing_denominator_division",
+        "negative_improper_denominator_division",
+        "improper_numerator_division",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "included_krDiv_zero_free_improper: in the finite rational endpoint model, Kaucher division is inclusion-isotone when both numerators are nonnegative proper intervals and both denominators are zero-free reversed-order intervals with strictly positive endpoints. The theorem recomputes reciprocal endpoints and exact rational Kaucher products and proves the inclusion inequality for the division results. This is not full division support, division by zero, zero-containing or negative improper denominators, improper numerators or floating-point/compiled conformance.",
+      "proof_file": "kernel/ZeroFreeImproperDivision.lean",
+      "proof_sha256": "0128e9be72488a01c517cbc91f08b0ab623aaae7b2323251d15b06a7fa9e696d",
+      "statement_sha256": "6660fe4f39368b23f33055c68515fe98f0e4049cc6eefa5f66714200fc8e28d9",
+      "theorem_id": "kernel.zero_free_improper_division.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.zero_free_product_nonzero.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -1692,11 +1729,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "73d1e3a9709166e910f618e92e67782ad258298fd881b30c74597546d5a1c344",
+        "lakefile.toml": "8f3aac4990f09098b28b1ae66d3f7163266df96ae9749f9e6dd45b12fa597ba1",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "5dd9acc333354c6290470d1128788acb7e02466c92d4e911c80e2d2fe6af5ee1"
+        "toolchain.json": "6eb95f01badd9190e2a84efb8e43fbd187ff88b7ec7402bb4ab733a06d8a478a"
       },
-      "sha256": "c77f9d1c8d547bbef9ed433603a92462c6cd79aee1759bc48d6dde3363798431"
+      "sha256": "4ef2b56762049f3ff0d970471c3cc22d12f269411f3414eb477f701602cced4e"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

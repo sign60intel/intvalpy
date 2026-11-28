@@ -572,6 +572,24 @@ def render() -> str:
         + _json_block(negative_base_power),
     )
 
+    improper_division = dict(ip.zero_free_improper_division_spec_facts())
+    improper_division['claim'] = ip.ZERO_FREE_IMPROPER_DIVISION_CLAIM
+    lines += _section(
+        'Zero-free improper-division contract',
+        '=',
+        [
+            'Source: ``ip.zero_free_improper_division_spec_facts``.',
+            '',
+            '``ip.check_zero_free_improper_division_proof`` recomputes the',
+            'reciprocal endpoints, exact rational Kaucher products and the',
+            'division inclusion. This is a bounded inclusion-isotone core for',
+            'zero-free positive improper denominators only, not full division',
+            'support.',
+            '',
+        ]
+        + _json_block(improper_division),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(
