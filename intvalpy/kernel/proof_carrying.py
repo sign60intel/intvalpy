@@ -128,6 +128,10 @@ __all__ = [
     'family_hull_join_of_two_spec_facts',
     'family_hull_join_of_two_facts',
     'check_family_hull_join_of_two_proof',
+    'SPLIT_TREE_HULL_EQUALITY_CLAIM',
+    'split_tree_hull_equality_spec_facts',
+    'split_tree_hull_equality_facts',
+    'check_split_tree_hull_equality_proof',
     'END_TO_END_PIPELINE_CLAIM',
     'REGRESSION_BASELINE_CLAIM',
     'KERNEL_ARITHMETIC_CLAIM',
@@ -298,6 +302,9 @@ SPLIT_WIDTH_ADDITIVITY_CLAIM = (
 )
 FAMILY_HULL_JOIN_OF_TWO_CLAIM = (
     'kernel.family_hull_join_of_two.v1'
+)
+SPLIT_TREE_HULL_EQUALITY_CLAIM = (
+    'solver.core.split_tree_hull_equality.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -5592,6 +5599,31 @@ def family_hull_join_of_two_spec_facts() -> Dict[str, Any]:
     return dict(_FAMILY_HULL_JOIN_OF_TWO_SPEC)
 
 
+_SPLIT_TREE_HULL_EQUALITY_SPEC: Dict[str, Any] = {
+    'theorem_name': 'split_tree_hull_equality',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'root_box_proper',
+        'tree_valid',
+        'tree_hull_recomputed',
+        'hull_equals_root_recomputed',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'point_value_enclosure',
+        'dag_evaluation_enclosure',
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+    ),
+    'conclusion': 'valid_split_tree_leaf_hull_equals_root_box',
+}
+
+
+def split_tree_hull_equality_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the split tree hull core."""
+    return dict(_SPLIT_TREE_HULL_EQUALITY_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -7329,6 +7361,117 @@ def check_family_hull_join_of_two_proof(
     )
 
 
+def _split_tree_leaf_hull(node, expected_parent, errors, path):
+    """Recompute a split-tree node's leaf hull against its expected parent."""
+    if not isinstance(node, dict):
+        errors.append(f'{path} node must be a dictionary')
+        return None
+    kind = node.get('kind')
+    if kind == 'leaf':
+        declared = _rational_bounds_allowing_empty(node.get('box'))
+        if declared is None:
+            errors.append(f'{path} leaf box has the wrong shape')
+            return None
+        if declared != expected_parent:
+            errors.append(f'{path} leaf box does not match its expected parent')
+        return declared
+    if kind == 'node':
+        coordinate = node.get('coordinate')
+        cut = _fraction(node.get('cut'))
+        if isinstance(coordinate, bool) or not isinstance(coordinate, int):
+            errors.append(f'{path} split coordinate must be an integer')
+            return None
+        if cut is None:
+            errors.append(f'{path} split cut must be a rational value')
+            return None
+        if not 0 <= coordinate < len(expected_parent):
+            errors.append(f'{path} split coordinate is outside the parent box')
+            return None
+        lower, upper = expected_parent[coordinate]
+        if not lower <= cut <= upper:
+            errors.append(f'{path} split cut is outside the parent coordinate')
+            return None
+        lower_parent = list(expected_parent)
+        upper_parent = list(expected_parent)
+        lower_parent[coordinate] = (lower, cut)
+        upper_parent[coordinate] = (cut, upper)
+        left_hull = _split_tree_leaf_hull(
+            node.get('left'), lower_parent, errors, path + '.left'
+        )
+        right_hull = _split_tree_leaf_hull(
+            node.get('right'), upper_parent, errors, path + '.right'
+        )
+        if left_hull is None or right_hull is None:
+            return None
+        return [
+            (min(left[0], right[0]), max(left[1], right[1]))
+            for left, right in zip(left_hull, right_hull)
+        ]
+    errors.append(f'{path} has an unknown node kind')
+    return None
+
+
+def split_tree_hull_equality_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute a finite binary split tree, its validity and its leaf hull."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('split tree hull inputs must be a dictionary',)}
+    root_box = _rational_bounds_allowing_empty(inputs.get('root_box'))
+    if root_box is None:
+        return {'errors': ('root box has the wrong shape',)}
+    errors: List[str] = []
+    hull = _split_tree_leaf_hull(inputs.get('tree'), root_box, errors, 'tree')
+    declared_hull = _rational_bounds_allowing_empty(inputs.get('tree_hull'))
+    return {
+        'errors': tuple(errors),
+        'root_box': root_box,
+        'tree_hull': hull,
+        'root_box_proper': all(lower <= upper for lower, upper in root_box),
+        'tree_valid': not errors,
+        'tree_hull_recomputed': hull is not None and declared_hull == hull,
+        'hull_equals_root': hull is not None and hull == root_box,
+    }
+
+
+def check_split_tree_hull_equality_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean split tree hull equality core in Python."""
+    envelope = check_certificate(
+        certificate, SPLIT_TREE_HULL_EQUALITY_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _SPLIT_TREE_HULL_EQUALITY_SPEC, errors
+    )
+    for field in _SPLIT_TREE_HULL_EQUALITY_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the split tree contract')
+    facts = split_tree_hull_equality_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    if _rational_bounds_allowing_empty(inputs.get('root_box')) != facts['root_box']:
+        errors.append('root box does not match the recomputed root box')
+    if _rational_bounds_allowing_empty(inputs.get('tree_hull')) != facts['tree_hull']:
+        errors.append('tree hull does not match the recomputed leaf hull')
+    comparisons = (
+        ('root_box_proper', 'root_box_proper'),
+        ('tree_valid', 'tree_valid'),
+        ('tree_hull_recomputed', 'tree_hull_recomputed'),
+        ('hull_equals_root_recomputed', 'hull_equals_root'),
+    )
+    for field, key in comparisons:
+        if inputs.get(field) is not facts[key]:
+            errors.append(f'{field} does not match the recomputed relation')
+    return CertificateCheck(
+        not errors, tuple(errors), bool(facts['hull_equals_root'])
+    )
+
+
 _END_TO_END_PIPELINE_SPEC = {
     'stage_claims': (
         EXPRESSION_INCLUSION_CLAIM,
@@ -7665,6 +7808,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     SPLIT_HULL_EQUALITY_CLAIM: check_split_hull_equality_proof,
     SPLIT_WIDTH_ADDITIVITY_CLAIM: check_split_width_additivity_proof,
     FAMILY_HULL_JOIN_OF_TWO_CLAIM: check_family_hull_join_of_two_proof,
+    SPLIT_TREE_HULL_EQUALITY_CLAIM: check_split_tree_hull_equality_proof,
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,
     KERNEL_ARITHMETIC_CLAIM: check_kernel_arithmetic_proof,

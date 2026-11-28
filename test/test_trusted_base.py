@@ -51,6 +51,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.SPLIT_HULL_EQUALITY_CLAIM,
             ip.SPLIT_WIDTH_ADDITIVITY_CLAIM,
             ip.FAMILY_HULL_JOIN_OF_TWO_CLAIM,
+            ip.SPLIT_TREE_HULL_EQUALITY_CLAIM,
             ip.END_TO_END_PIPELINE_CLAIM,
             ip.REGRESSION_BASELINE_CLAIM,
             ip.KERNEL_ARITHMETIC_CLAIM,

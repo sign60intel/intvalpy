@@ -805,6 +805,36 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "solver.core.split_tree_hull_equality.v1",
+      "bound_claim": "solver.core.split_tree_hull_equality.v1",
+      "formal_statement": "split_tree_hull_equality: for a proper finite rational box and a finite binary split tree that is valid at every node, the componentwise hull of all leaves equals the root box. Each node cuts its expected parent between the endpoints of one coordinate and validates its children against the two split halves; the root step uses split_hull_equality inductively. The Python checker recursively validates the tree, recomputes the leaf hull and compares it with the root. No solution-set, point-value or DAG enclosure, optimal or sharp width, convergence, division, powers, transcendental functions or compiled conformance is claimed.",
+      "proof_file": "kernel/SplitTreeHullEquality.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ]
     }
   ]
 }

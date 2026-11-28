@@ -120,6 +120,12 @@ claim `kernel.family_hull_join_of_two.v1`. It proves that the componentwise hull
 of a two-member family of rational boxes equals their endpointwise join. The
 Python checker recomputes both the two-member hull and the join; no solution-set,
 point-value, DAG, optimality or compiled conformance claim is made.
+A thirteenth post-Stage 6 slice adds `kernel/SplitTreeHullEquality.lean`, with
+bound claim `solver.core.split_tree_hull_equality.v1`. It proves that a finite
+binary split tree valid at every node has leaf hull equal to its root box, using
+the one-step split hull equality inductively. The Python checker recursively
+validates the tree and recomputes the leaf hull; no solution-set enclosure,
+optimality, convergence or compiled conformance claim is made.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about

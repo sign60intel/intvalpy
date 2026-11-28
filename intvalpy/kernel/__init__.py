@@ -160,6 +160,10 @@ from .proof_carrying import FAMILY_HULL_JOIN_OF_TWO_CLAIM
 from .proof_carrying import family_hull_join_of_two_spec_facts
 from .proof_carrying import family_hull_join_of_two_facts
 from .proof_carrying import check_family_hull_join_of_two_proof
+from .proof_carrying import SPLIT_TREE_HULL_EQUALITY_CLAIM
+from .proof_carrying import split_tree_hull_equality_spec_facts
+from .proof_carrying import split_tree_hull_equality_facts
+from .proof_carrying import check_split_tree_hull_equality_proof
 from .proof_carrying import END_TO_END_PIPELINE_CLAIM
 from .proof_carrying import REGRESSION_BASELINE_CLAIM
 from .proof_carrying import end_to_end_pipeline_spec_facts

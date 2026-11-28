@@ -371,6 +371,26 @@ def render() -> str:
         + _json_block(family_hull_join),
     )
 
+    split_tree = dict(ip.split_tree_hull_equality_spec_facts())
+    split_tree['claim'] = ip.SPLIT_TREE_HULL_EQUALITY_CLAIM
+    lines += _section(
+        'Split tree hull equality core contract',
+        '=',
+        [
+            'Source: ``ip.split_tree_hull_equality_spec_facts``.',
+            '',
+            '``ip.check_split_tree_hull_equality_proof`` recursively validates',
+            'a finite binary split tree, recomputes the componentwise hull of',
+            'its leaves and compares it with the root box. The machine-checked',
+            'result is a rational endpoint identity valid at every split node;',
+            'it does not assert solution-set, point-value or DAG enclosure,',
+            'optimal or sharp width, convergence, division, powers,',
+            'transcendental functions or compiled execution.',
+            '',
+        ]
+        + _json_block(split_tree),
+    )
+
     split_refinement = dict(ip.split_refinement_enclosure_spec_facts())
     split_refinement['claim'] = ip.SPLIT_REFINEMENT_ENCLOSURE_CLAIM
     lines += _section(

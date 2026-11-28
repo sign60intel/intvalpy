@@ -30,6 +30,7 @@
     "kernel/SolverContractCore.lean": "22ec84bf2ac5e4bca81192d7c65852be352c1c189673cb2b9572f7097e81d526",
     "kernel/SplitHullEquality.lean": "920894a955796dadbea64082eed9fe3cfb6abc1e6e13cea44cb6bc6026030206",
     "kernel/SplitRefinementEnclosure.lean": "2781355f3743beff70eac18dceb6bda010089b9381c9eaa015e1ca585f15c2a0",
+    "kernel/SplitTreeHullEquality.lean": "e6e737fbadbbd5641c4937009f87e633f27bb2f53a0a3c64f505b6c83fcabd11",
     "kernel/SplitWidthAdditivity.lean": "f5823d329406f30c7875ba541a76b43c4f75b272e806ac8df3ec4d10aa992e85",
     "kernel/SqrtOutward.lean": "e67fd75f5f505ed5560063ff1aa1ec30e5f3d0c4cedcf362e0b8455f972b6b56",
     "kernel/Stage1Scope.lean": "bac6f35774ec68dd1a8cd10430f2fcdfd3e5a1b8055064faa70aaebe5bbecad9",
@@ -856,6 +857,38 @@
       ]
     },
     {
+      "bound_claim": "solver.core.split_tree_hull_equality.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "split_tree_hull_equality: for a proper finite rational box and a finite binary split tree that is valid at every node, the componentwise hull of all leaves equals the root box. Each node cuts its expected parent between the endpoints of one coordinate and validates its children against the two split halves; the root step uses split_hull_equality inductively. The Python checker recursively validates the tree, recomputes the leaf hull and compares it with the root. No solution-set, point-value or DAG enclosure, optimal or sharp width, convergence, division, powers, transcendental functions or compiled conformance is claimed.",
+      "proof_file": "kernel/SplitTreeHullEquality.lean",
+      "proof_sha256": "e6e737fbadbbd5641c4937009f87e633f27bb2f53a0a3c64f505b6c83fcabd11",
+      "statement_sha256": "d7f7619bab4f800318af4dc2e1a37bb4e30f56237b79bb1716d08c08949ba881",
+      "theorem_id": "solver.core.split_tree_hull_equality.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "solver.core.split_width_additivity.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -918,11 +951,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "484ca70e838a1d4f0ebafc60f0cef6f4a53421ba08ff657c5b3b607555d17caf",
+        "lakefile.toml": "45bda877f9df7d9a24628c487296f5b6debc86b33182568d9de9d6d4692d78b7",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "49483d7f543a1653ab409f6a7ed8bec1907fd1afa45d306fb046320014f5b1b9"
+        "toolchain.json": "1940b7d08959df86e5c7e6da94a8283e40f0305d0f6b8c2475fe60c10bf2066b"
       },
-      "sha256": "2358311ea51b2a7a11e71015082ccde9008dc08a178bfe82220afa830c0b1172"
+      "sha256": "3f9a18aa842a894b47800fa20e8996a391e793a53e1378720ae317c00d780cdb"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",
