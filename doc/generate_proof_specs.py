@@ -273,6 +273,24 @@ def render() -> str:
         + _json_block(hull_monotonicity),
     )
 
+    box_lattice = dict(ip.box_lattice_laws_spec_facts())
+    box_lattice['claim'] = ip.BOX_LATTICE_LAWS_CLAIM
+    lines += _section(
+        'Box lattice laws core contract',
+        '=',
+        [
+            'Source: ``ip.box_lattice_laws_spec_facts``.',
+            '',
+            '``ip.check_box_lattice_laws_proof`` recomputes endpointwise meet,',
+            'join and the four inclusion relations from the proof inputs. The',
+            'machine-checked result is the GLB/LUB property under Kaucher box',
+            'inclusion; it does not assert solution-set enclosure, optimal width,',
+            'division, powers, transcendental functions or compiled execution.',
+            '',
+        ]
+        + _json_block(box_lattice),
+    )
+
     split_refinement = dict(ip.split_refinement_enclosure_spec_facts())
     split_refinement['claim'] = ip.SPLIT_REFINEMENT_ENCLOSURE_CLAIM
     lines += _section(

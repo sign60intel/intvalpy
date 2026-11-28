@@ -59,6 +59,7 @@ Registered claims:
      "expression.widened_centered_form.v1",
      "formal_ae.inner_estimate.v1",
      "formal_ae.inner_maximality.v1",
+     "kernel.box_lattice_laws.v1",
      "kernel.bridge_case_rational_enclosure.v1",
      "kernel.cython_conformance_bridge.v1",
      "kernel.family_hull_monotonicity.v1",
@@ -116,6 +117,7 @@ conformance or machine-checked transcendental series remainders.
      "proof_files": {
        "kernel/ArithmeticLaws.lean": "6b13ba77e37d173fb68bf622aa363b86bf5a5a527d3ba15870faf3f2f4150c91",
        "kernel/Basic.lean": "04f6b0a4a96bbd605e380d9dc5f83962bcac9916459bae4e852cda53f60b07ea",
+       "kernel/BoxLatticeLaws.lean": "cacb4ba5176644acd6a03affda200addaee67ffee225e057ffc10026a43169f1",
        "kernel/BridgeCaseCore.lean": "bd6f4f61b176a6d830acd1982dcf36d978aa97c4c8f6c37d1537c33f8a2551d9",
        "kernel/DualityLaws.lean": "ebbb6e84d811c66e9521bc4762b49d43ed4d70d86d71d3fc6cf62cbd6ae98c87",
        "kernel/ElementaryTransfer.lean": "9959df3bc45c71fd3e6096960b0fad223859c4071188ab1037e1932d374b8935",
@@ -262,6 +264,36 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "978c08d2b6ae09be393953cd7a0e54ce6ce782914b03803422a1e89d45944e96",
          "statement_sha256": "674e83d60dca65b4cb016da025db31ad7ebfc7ae21261a22bad21e11a6143367",
          "theorem_id": "expression.rational_polynomial_dag_inclusion.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.box_lattice_laws.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "solution_set_enclosure",
+           "optimal_or_sharp_enclosure",
+           "global_range_optimality"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "box_lattice_laws: for finite boxes of rational endpoint pairs, endpointwise meet is below both operands and contains every common lower bound, while endpointwise join is above both operands and is contained in every common upper bound under Kaucher inclusion. The proof uses the interval lattice laws and endpointwise max/min order facts. The Python checker recomputes meet, join and all four inclusion relations from proof inputs. No solution-set enclosure, optimal width, division, powers, transcendental functions or compiled conformance is claimed.",
+         "proof_file": "kernel/BoxLatticeLaws.lean",
+         "proof_sha256": "cacb4ba5176644acd6a03affda200addaee67ffee225e057ffc10026a43169f1",
+         "statement_sha256": "c62a97629dd853a4937d147427880b3b4659851f0eb5a401bc556fe326cce304",
+         "theorem_id": "kernel.box_lattice_laws.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -869,11 +901,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "e9b384b68767927236a1e83f8aa69c5ee2a4c6f89f94192d0fe897547ce416fb",
+           "lakefile.toml": "0318754ab992935a04f5e531ef561cafb7600b403dd517346622fe54ae6f3441",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "830914c3749504ae3b6fd489a131e4b58d77f6cce43ad1889a0766211587e068"
+           "toolchain.json": "480c0af456b63309104957e9a6896646900aaf57cb7d258af99eb67eaf207e52"
          },
-         "sha256": "a4376f18a9a9104be9925507347d73521a425e28bd08070ed69b8373ccca7753"
+         "sha256": "893cc276fd98bfad71497aa14ea81c48af01a5353460bcd2d77337ac8e0bc549"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -1620,6 +1652,54 @@ compiled execution.
      ],
      "external_hypotheses": [],
      "theorem_name": "family_hull_monotonicity"
+   }
+
+
+Box lattice laws core contract
+==============================
+
+Source: ``ip.box_lattice_laws_spec_facts``.
+
+``ip.check_box_lattice_laws_proof`` recomputes endpointwise meet,
+join and the four inclusion relations from the proof inputs. The
+machine-checked result is the GLB/LUB property under Kaucher box
+inclusion; it does not assert solution-set enclosure, optimal width,
+division, powers, transcendental functions or compiled execution.
+
+::
+
+   {
+     "checked_facts": [
+       "boxes_same_dimension",
+       "meet_endpoints_recomputed",
+       "join_endpoints_recomputed",
+       "meet_below_left_recomputed",
+       "meet_below_right_recomputed",
+       "lower_below_meet_recomputed",
+       "left_below_join_recomputed",
+       "right_below_join_recomputed",
+       "join_below_upper_recomputed"
+     ],
+     "claim": "kernel.box_lattice_laws.v1",
+     "conclusion": "endpointwise_meet_is_greatest_lower_bound_and_join_is_least_upper_bound",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "division_support",
+       "integer_power_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "solution_set_enclosure",
+       "optimal_or_sharp_enclosure",
+       "global_range_optimality"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "box_lattice_laws"
    }
 
 

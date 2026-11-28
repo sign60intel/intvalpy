@@ -108,6 +108,10 @@ __all__ = [
     'family_hull_monotonicity_spec_facts',
     'family_hull_monotonicity_facts',
     'check_family_hull_monotonicity_proof',
+    'BOX_LATTICE_LAWS_CLAIM',
+    'box_lattice_laws_spec_facts',
+    'box_lattice_laws_facts',
+    'check_box_lattice_laws_proof',
     'END_TO_END_PIPELINE_CLAIM',
     'REGRESSION_BASELINE_CLAIM',
     'KERNEL_ARITHMETIC_CLAIM',
@@ -263,6 +267,9 @@ INTERVAL_WIDTH_ADDITIVITY_CLAIM = (
 )
 FAMILY_HULL_MONOTONICITY_CLAIM = (
     'kernel.family_hull_monotonicity.v1'
+)
+BOX_LATTICE_LAWS_CLAIM = (
+    'kernel.box_lattice_laws.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -5420,6 +5427,34 @@ def family_hull_monotonicity_spec_facts() -> Dict[str, Any]:
     return dict(_FAMILY_HULL_MONOTONICITY_SPEC)
 
 
+_BOX_LATTICE_LAWS_SPEC: Dict[str, Any] = {
+    'theorem_name': 'box_lattice_laws',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'boxes_same_dimension',
+        'meet_endpoints_recomputed',
+        'join_endpoints_recomputed',
+        'meet_below_left_recomputed',
+        'meet_below_right_recomputed',
+        'lower_below_meet_recomputed',
+        'left_below_join_recomputed',
+        'right_below_join_recomputed',
+        'join_below_upper_recomputed',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+    ),
+    'conclusion': 'endpointwise_meet_is_greatest_lower_bound_and_join_is_least_upper_bound',
+}
+
+
+def box_lattice_laws_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the box lattice laws core."""
+    return dict(_BOX_LATTICE_LAWS_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -6598,6 +6633,123 @@ def check_family_hull_monotonicity_proof(
     )
 
 
+def _rational_box_included(
+    inner: Sequence[Tuple[Fraction, Fraction]],
+    outer: Sequence[Tuple[Fraction, Fraction]],
+) -> bool:
+    """Endpointwise Kaucher inclusion of two rational boxes."""
+    if len(inner) != len(outer):
+        return False
+    return all(
+        outer[index][0] <= inner[index][0]
+        and inner[index][1] <= outer[index][1]
+        for index in range(len(inner))
+    )
+
+
+def box_lattice_laws_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute endpointwise meet, join and the four lattice relations."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('box lattice law inputs must be a dictionary',)}
+    fields = (
+        'left_box',
+        'right_box',
+        'lower_box',
+        'upper_box',
+        'meet_box',
+        'join_box',
+    )
+    parsed: Dict[str, List[Tuple[Fraction, Fraction]]] = {}
+    errors: List[str] = []
+    for field in fields:
+        value = _rational_bounds_allowing_empty(inputs.get(field))
+        if value is None:
+            errors.append(f'{field} has the wrong shape')
+        else:
+            parsed[field] = value
+    if errors:
+        return {'errors': tuple(errors)}
+    dimension = len(parsed['left_box'])
+    for field in fields:
+        if len(parsed[field]) != dimension:
+            errors.append(f'{field} has the wrong dimension')
+    if errors:
+        return {'errors': tuple(errors)}
+    left = parsed['left_box']
+    right = parsed['right_box']
+    meet_box = [
+        (max(left[i][0], right[i][0]), min(left[i][1], right[i][1]))
+        for i in range(dimension)
+    ]
+    join_box = [
+        (min(left[i][0], right[i][0]), max(left[i][1], right[i][1]))
+        for i in range(dimension)
+    ]
+    return {
+        'errors': (),
+        'left_box': left,
+        'right_box': right,
+        'lower_box': parsed['lower_box'],
+        'upper_box': parsed['upper_box'],
+        'meet_box': meet_box,
+        'join_box': join_box,
+        'meet_below_left': _rational_box_included(meet_box, left),
+        'meet_below_right': _rational_box_included(meet_box, right),
+        'lower_below_meet': _rational_box_included(parsed['lower_box'], meet_box),
+        'left_below_join': _rational_box_included(left, join_box),
+        'right_below_join': _rational_box_included(right, join_box),
+        'join_below_upper': _rational_box_included(join_box, parsed['upper_box']),
+    }
+
+
+def check_box_lattice_laws_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean box lattice law core in Python."""
+    envelope = check_certificate(
+        certificate, BOX_LATTICE_LAWS_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _BOX_LATTICE_LAWS_SPEC, errors)
+    for field in _BOX_LATTICE_LAWS_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the box lattice contract')
+    facts = box_lattice_laws_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in (
+        'left_box',
+        'right_box',
+        'lower_box',
+        'upper_box',
+        'meet_box',
+        'join_box',
+    ):
+        if _rational_bounds_allowing_empty(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed box')
+    comparisons = (
+        ('meet_below_left_recomputed', 'meet_below_left'),
+        ('meet_below_right_recomputed', 'meet_below_right'),
+        ('lower_below_meet_recomputed', 'lower_below_meet'),
+        ('left_below_join_recomputed', 'left_below_join'),
+        ('right_below_join_recomputed', 'right_below_join'),
+        ('join_below_upper_recomputed', 'join_below_upper'),
+    )
+    for field, key in comparisons:
+        if inputs.get(field) is not facts[key]:
+            errors.append(f'{field} does not match the recomputed relation')
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        all(bool(facts[key]) for _, key in comparisons),
+    )
+
+
 _END_TO_END_PIPELINE_SPEC = {
     'stage_claims': (
         EXPRESSION_INCLUSION_CLAIM,
@@ -6927,6 +7079,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     MULTI_BOX_HULL_ENCLOSURE_CLAIM: check_multi_box_hull_enclosure_proof,
     INTERVAL_WIDTH_ADDITIVITY_CLAIM: check_interval_width_additivity_proof,
     FAMILY_HULL_MONOTONICITY_CLAIM: check_family_hull_monotonicity_proof,
+    BOX_LATTICE_LAWS_CLAIM: check_box_lattice_laws_proof,
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,
     KERNEL_ARITHMETIC_CLAIM: check_kernel_arithmetic_proof,

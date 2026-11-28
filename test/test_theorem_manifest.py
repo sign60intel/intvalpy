@@ -82,6 +82,7 @@ EXPECTED_CLAIMS = {
     'kernel.family_hull_monotonicity.v1': (
         ip.FAMILY_HULL_MONOTONICITY_CLAIM
     ),
+    'kernel.box_lattice_laws.v1': ip.BOX_LATTICE_LAWS_CLAIM,
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -114,6 +115,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/MultiBoxHullEnclosure.lean',
     'kernel/IntervalWidthAdditivity.lean',
     'kernel/FamilyHullMonotonicity.lean',
+    'kernel/BoxLatticeLaws.lean',
 }
 
 
@@ -440,6 +442,7 @@ class TheoremManifestTests(unittest.TestCase):
             ip.FAMILY_HULL_MONOTONICITY_CLAIM: (
                 ip.family_hull_monotonicity_spec_facts()
             ),
+            ip.BOX_LATTICE_LAWS_CLAIM: ip.box_lattice_laws_spec_facts(),
         }
         for claim, specification in specifications.items():
             with self.subTest(claim=claim):

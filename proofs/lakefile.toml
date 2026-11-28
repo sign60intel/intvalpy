@@ -33,6 +33,7 @@ roots = [
   "kernel.MultiBoxHullEnclosure",
   "kernel.IntervalWidthAdditivity",
   "kernel.FamilyHullMonotonicity",
+  "kernel.BoxLatticeLaws",
 ]
 
 [[require]]
