@@ -351,6 +351,26 @@ def render() -> str:
         + _json_block(split_width),
     )
 
+    family_hull_join = dict(ip.family_hull_join_of_two_spec_facts())
+    family_hull_join['claim'] = ip.FAMILY_HULL_JOIN_OF_TWO_CLAIM
+    lines += _section(
+        'Two-member family hull join core contract',
+        '=',
+        [
+            'Source: ``ip.family_hull_join_of_two_spec_facts``.',
+            '',
+            '``ip.check_family_hull_join_of_two_proof`` recomputes the',
+            'componentwise hull of a two-member finite family and the',
+            'endpointwise join of its members from the proof inputs. The',
+            'machine-checked result is equality of the two boxes; it does not',
+            'assert solution-set, point-value or DAG-evaluation enclosure,',
+            'optimal or sharp enclosure, division, powers, transcendental',
+            'functions or compiled execution.',
+            '',
+        ]
+        + _json_block(family_hull_join),
+    )
+
     split_refinement = dict(ip.split_refinement_enclosure_spec_facts())
     split_refinement['claim'] = ip.SPLIT_REFINEMENT_ENCLOSURE_CLAIM
     lines += _section(

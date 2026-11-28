@@ -115,6 +115,11 @@ coordinate the endpoint widths of the two subboxes add to the parent endpoint
 width. The Python checker recomputes both split boxes, all three widths and
 their equality; no solution-set width, optimal width, convergence or compiled
 conformance claim is made.
+A twelfth post-Stage 6 slice adds `kernel/FamilyHullJoinOfTwo.lean`, with bound
+claim `kernel.family_hull_join_of_two.v1`. It proves that the componentwise hull
+of a two-member family of rational boxes equals their endpointwise join. The
+Python checker recomputes both the two-member hull and the join; no solution-set,
+point-value, DAG, optimality or compiled conformance claim is made.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about

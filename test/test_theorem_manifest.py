@@ -88,6 +88,7 @@ EXPECTED_CLAIMS = {
     ),
     'solver.core.split_hull_equality.v1': ip.SPLIT_HULL_EQUALITY_CLAIM,
     'solver.core.split_width_additivity.v1': ip.SPLIT_WIDTH_ADDITIVITY_CLAIM,
+    'kernel.family_hull_join_of_two.v1': ip.FAMILY_HULL_JOIN_OF_TWO_CLAIM,
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -124,6 +125,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/PolynomialDagPointEvaluation.lean',
     'kernel/SplitHullEquality.lean',
     'kernel/SplitWidthAdditivity.lean',
+    'kernel/FamilyHullJoinOfTwo.lean',
 }
 
 
@@ -457,6 +459,9 @@ class TheoremManifestTests(unittest.TestCase):
             ip.SPLIT_HULL_EQUALITY_CLAIM: ip.split_hull_equality_spec_facts(),
             ip.SPLIT_WIDTH_ADDITIVITY_CLAIM: (
                 ip.split_width_additivity_spec_facts()
+            ),
+            ip.FAMILY_HULL_JOIN_OF_TWO_CLAIM: (
+                ip.family_hull_join_of_two_spec_facts()
             ),
         }
         for claim, specification in specifications.items():

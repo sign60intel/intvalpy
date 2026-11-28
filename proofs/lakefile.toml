@@ -37,6 +37,7 @@ roots = [
   "kernel.PolynomialDagPointEvaluation",
   "kernel.SplitHullEquality",
   "kernel.SplitWidthAdditivity",
+  "kernel.FamilyHullJoinOfTwo",
 ]
 
 [[require]]

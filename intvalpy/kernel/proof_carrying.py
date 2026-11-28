@@ -124,6 +124,10 @@ __all__ = [
     'split_width_additivity_spec_facts',
     'split_width_additivity_facts',
     'check_split_width_additivity_proof',
+    'FAMILY_HULL_JOIN_OF_TWO_CLAIM',
+    'family_hull_join_of_two_spec_facts',
+    'family_hull_join_of_two_facts',
+    'check_family_hull_join_of_two_proof',
     'END_TO_END_PIPELINE_CLAIM',
     'REGRESSION_BASELINE_CLAIM',
     'KERNEL_ARITHMETIC_CLAIM',
@@ -291,6 +295,9 @@ SPLIT_HULL_EQUALITY_CLAIM = (
 )
 SPLIT_WIDTH_ADDITIVITY_CLAIM = (
     'solver.core.split_width_additivity.v1'
+)
+FAMILY_HULL_JOIN_OF_TWO_CLAIM = (
+    'kernel.family_hull_join_of_two.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -5560,6 +5567,31 @@ def split_width_additivity_spec_facts() -> Dict[str, Any]:
     return dict(_SPLIT_WIDTH_ADDITIVITY_SPEC)
 
 
+_FAMILY_HULL_JOIN_OF_TWO_SPEC: Dict[str, Any] = {
+    'theorem_name': 'family_hull_join_of_two',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'boxes_same_dimension',
+        'family_hull_recomputed',
+        'join_box_recomputed',
+        'hull_equals_join_recomputed',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'point_value_enclosure',
+        'dag_evaluation_enclosure',
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+    ),
+    'conclusion': 'two_member_componentwise_hull_equals_endpointwise_join',
+}
+
+
+def family_hull_join_of_two_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the two-member hull-join core."""
+    return dict(_FAMILY_HULL_JOIN_OF_TWO_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -7214,6 +7246,89 @@ def check_split_width_additivity_proof(
     )
 
 
+def _family_hull_join_of_two_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the componentwise hull and join of two rational boxes."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('family hull join inputs must be a dictionary',)}
+    left_box = _rational_bounds(inputs.get('left_box'))
+    right_box = _rational_bounds(inputs.get('right_box'))
+    errors: List[str] = []
+    if left_box is None:
+        errors.append('left box has the wrong shape')
+    if right_box is None:
+        errors.append('right box has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert left_box is not None and right_box is not None
+    boxes_same_dimension = len(left_box) == len(right_box)
+    if not boxes_same_dimension:
+        errors.append('the two boxes have different dimensions')
+        return {'errors': tuple(errors)}
+    family_hull = [
+        (
+            min(left[0], right[0]),
+            max(left[1], right[1]),
+        )
+        for left, right in zip(left_box, right_box)
+    ]
+    join_box = list(family_hull)
+    return {
+        'errors': (),
+        'left_box': left_box,
+        'right_box': right_box,
+        'family_hull': family_hull,
+        'join_box': join_box,
+        'boxes_same_dimension': boxes_same_dimension,
+        'family_hull_recomputed': True,
+        'join_box_recomputed': True,
+        'hull_equals_join': family_hull == join_box,
+    }
+
+
+def family_hull_join_of_two_facts(inputs: Any) -> Dict[str, Any]:
+    """Public alias for recomputed two-member hull-join facts."""
+    return _family_hull_join_of_two_facts(inputs)
+
+
+def check_family_hull_join_of_two_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean two-member hull-join core in Python."""
+    envelope = check_certificate(
+        certificate, FAMILY_HULL_JOIN_OF_TWO_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _FAMILY_HULL_JOIN_OF_TWO_SPEC, errors
+    )
+    for field in _FAMILY_HULL_JOIN_OF_TWO_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the hull-join contract')
+    facts = family_hull_join_of_two_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in ('left_box', 'right_box', 'family_hull', 'join_box'):
+        if _rational_bounds(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed box')
+    comparisons = (
+        ('boxes_same_dimension', 'boxes_same_dimension'),
+        ('family_hull_recomputed', 'family_hull_recomputed'),
+        ('join_box_recomputed', 'join_box_recomputed'),
+        ('hull_equals_join_recomputed', 'hull_equals_join'),
+    )
+    for field, key in comparisons:
+        if inputs.get(field) is not facts[key]:
+            errors.append(f'{field} does not match the recomputed relation')
+    return CertificateCheck(
+        not errors, tuple(errors), bool(facts['hull_equals_join'])
+    )
+
+
 _END_TO_END_PIPELINE_SPEC = {
     'stage_claims': (
         EXPRESSION_INCLUSION_CLAIM,
@@ -7549,6 +7664,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     SPLIT_HULL_EQUALITY_CLAIM: check_split_hull_equality_proof,
     SPLIT_WIDTH_ADDITIVITY_CLAIM: check_split_width_additivity_proof,
+    FAMILY_HULL_JOIN_OF_TWO_CLAIM: check_family_hull_join_of_two_proof,
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,
     KERNEL_ARITHMETIC_CLAIM: check_kernel_arithmetic_proof,

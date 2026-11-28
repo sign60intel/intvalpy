@@ -775,6 +775,36 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "kernel.family_hull_join_of_two.v1",
+      "bound_claim": "kernel.family_hull_join_of_two.v1",
+      "formal_statement": "family_hull_join_of_two: the componentwise hull of the two-member family [left, right] of rational boxes equals the endpointwise join of left and right. The proof compares endpointwise minima and maxima over Fin 2 with the corresponding min and max of the two member endpoints. The Python checker recomputes both boxes, the two-member hull and the endpointwise join. No point-value enclosure, DAG evaluation enclosure, solution-set enclosure, optimal or sharp enclosure, division, powers, transcendental functions or compiled conformance is claimed.",
+      "proof_file": "kernel/FamilyHullJoinOfTwo.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ]
     }
   ]
 }

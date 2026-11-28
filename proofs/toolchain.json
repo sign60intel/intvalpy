@@ -31,7 +31,8 @@
     "kernel.box_lattice_laws.v1",
     "expression.polynomial_dag_point_evaluation_exact.v1",
     "solver.core.split_hull_equality.v1",
-    "solver.core.split_width_additivity.v1"
+    "solver.core.split_width_additivity.v1",
+    "kernel.family_hull_join_of_two.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",
