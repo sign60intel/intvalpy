@@ -459,6 +459,24 @@ def render() -> str:
         + _json_block(improper_touching_zero),
     )
 
+    natural_power = dict(ip.nonnegative_proper_natural_power_spec_facts())
+    natural_power['claim'] = ip.NONNEGATIVE_PROPER_NATURAL_POWER_CLAIM
+    lines += _section(
+        'Nonnegative proper natural-power core contract',
+        '=',
+        [
+            'Source: ``ip.nonnegative_proper_natural_power_spec_facts``.',
+            '',
+            '``ip.check_nonnegative_proper_natural_power_proof`` recomputes the',
+            'bounded exponent, nonnegative proper base, exact rational Kaucher',
+            'power and both endpoint powers. It proves natural powers of',
+            'nonnegative proper bases only; negative exponents, zero-crossing or',
+            'improper bases and full integer power support are not claimed.',
+            '',
+        ]
+        + _json_block(natural_power),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

@@ -26,6 +26,7 @@
     "kernel/LatticeDuality.lean": "836b0932c0b38cc5789915c40816e9de657f55bc8e7cb609a9b0bc6d658c0e7c",
     "kernel/LatticeLaws.lean": "2bc0efd2153820c9b55111a99a7f02eef63e091851363c7a33bcea7b80bf4dc3",
     "kernel/MultiBoxHullEnclosure.lean": "1f7af5625af11a433f2f7a776d2e36a8c524bfa2b3263672f24d7bd731543e18",
+    "kernel/NonnegativeProperNaturalPower.lean": "cb85de9818f79309a4574005754b9f0d4bdc84d42519676d63f6db65982dd47e",
     "kernel/OettliCore.lean": "2c09d2999b9494be4e9fd6d1106ee97ee2ce206b47291a3ef462bb9bf9390902",
     "kernel/OrthantEliminationCore.lean": "20b3cd9c1aaff2677d3f5736703bb77875123097e5bc27d41a4970470170e963",
     "kernel/OutwardArithmetic.lean": "71ff91ed9995f8148e135dd97fd7806a4a6eac45a9feb80f402a87974a01ef4e",
@@ -950,6 +951,42 @@
       ]
     },
     {
+      "bound_claim": "kernel.nonnegative_proper_natural_power.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "full_integer_power_support",
+        "negative_integer_power_support",
+        "zero_crossing_base_power_support",
+        "improper_base_power_support",
+        "unbounded_exponent_certificates",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "krNatPow_nonnegative_proper: for a finite rational endpoint pair with 0 <= lower <= upper and a natural exponent n, repeated Kaucher multiplication stays nonnegative proper and its endpoints are lower ^ n and upper ^ n. The Python checker recomputes the bounded exponent, base condition, exact rational Kaucher power and both endpoint powers. This provides one finite rational natural-power core, not full integer power support: negative exponents, zero-crossing or improper bases and unbounded certificate exponents are outside the claim. Division, DAG evaluation, solution-set enclosure, optimality, IEEE-754 rounding and compiled conformance are not claimed.",
+      "proof_file": "kernel/NonnegativeProperNaturalPower.lean",
+      "proof_sha256": "cb85de9818f79309a4574005754b9f0d4bdc84d42519676d63f6db65982dd47e",
+      "statement_sha256": "0ab2cd188c0f1be16fb9c4c28ffbf3cd2987bbfd3d0c92b1913e69a2bd4727fa",
+      "theorem_id": "kernel.nonnegative_proper_natural_power.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.outward_rounding_arithmetic.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -1473,11 +1510,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "03f1898b97b2564e48d35b37528a0052325b70376beb374c5e8e19dd7400f904",
+        "lakefile.toml": "2ddf8619e38a2f901b6598b8a9d05455fe47b71888645f63860b9407b5edba10",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "410f00c29320d541f155244d7d919efcd8609ac6aa67dd6a67514e3a43b51efe"
+        "toolchain.json": "8db782825690d167904b6fb4d24161e42fc66dddc63b1f5560ee48aec431dbec"
       },
-      "sha256": "2ad9c3e4a2de4d1acb9fef42b59ffed38e40dfb579303e2af0667dcff465dab3"
+      "sha256": "e4d7cc89f4c097185337b27733098f49d6fe641ee8ee39ce6cce3576cf5040fe"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

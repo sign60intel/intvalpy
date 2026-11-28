@@ -206,6 +206,13 @@ A twenty-ninth post-Stage 6 algebraic core binds
 `kernel/ImproperTouchingZeroDivisors.lean`. The Python checker recomputes the
 touching orientation, both nonzero factors and the exact Kaucher product. It
 proves one improper touching-zero witness class, not a full classification.
+A thirtieth post-Stage 6 algebraic core binds
+`kernel.nonnegative_proper_natural_power.v1` to the new Lean theorem
+`krNatPow_nonnegative_proper` in
+`kernel/NonnegativeProperNaturalPower.lean`. The Python checker recomputes the
+bounded exponent, nonnegative proper base, exact rational Kaucher power and both
+endpoint powers. It proves natural powers of nonnegative proper bases only, not
+full integer power support.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about

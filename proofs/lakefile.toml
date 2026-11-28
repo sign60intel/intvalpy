@@ -50,6 +50,7 @@ roots = [
   "kernel.ImproperZeroDivisors",
   "kernel.ZeroFreeProductNonzero",
   "kernel.ImproperTouchingZeroDivisors",
+  "kernel.NonnegativeProperNaturalPower",
 ]
 
 [[require]]

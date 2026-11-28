@@ -1314,6 +1314,40 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "kernel.nonnegative_proper_natural_power.v1",
+      "bound_claim": "kernel.nonnegative_proper_natural_power.v1",
+      "formal_statement": "krNatPow_nonnegative_proper: for a finite rational endpoint pair with 0 <= lower <= upper and a natural exponent n, repeated Kaucher multiplication stays nonnegative proper and its endpoints are lower ^ n and upper ^ n. The Python checker recomputes the bounded exponent, base condition, exact rational Kaucher power and both endpoint powers. This provides one finite rational natural-power core, not full integer power support: negative exponents, zero-crossing or improper bases and unbounded certificate exponents are outside the claim. Division, DAG evaluation, solution-set enclosure, optimality, IEEE-754 rounding and compiled conformance are not claimed.",
+      "proof_file": "kernel/NonnegativeProperNaturalPower.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "full_integer_power_support",
+        "negative_integer_power_support",
+        "zero_crossing_base_power_support",
+        "improper_base_power_support",
+        "unbounded_exponent_certificates",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ]
     }
   ]
 }

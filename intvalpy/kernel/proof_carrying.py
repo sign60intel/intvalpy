@@ -192,6 +192,10 @@ __all__ = [
     'improper_touching_zero_divisor_spec_facts',
     'improper_touching_zero_divisor_facts',
     'check_improper_touching_zero_divisor_proof',
+    'NONNEGATIVE_PROPER_NATURAL_POWER_CLAIM',
+    'nonnegative_proper_natural_power_spec_facts',
+    'nonnegative_proper_natural_power_facts',
+    'check_nonnegative_proper_natural_power_proof',
     'RATIONAL_MIDPOINT_BISECTION_CLAIM',
     'rational_midpoint_bisection_spec_facts',
     'rational_midpoint_bisection_facts',
@@ -417,6 +421,9 @@ ZERO_FREE_PRODUCT_NONZERO_CLAIM = (
 )
 IMPROPER_TOUCHING_ZERO_DIVISOR_CLAIM = (
     'kernel.improper_touching_zero_zero_divisor.v1'
+)
+NONNEGATIVE_PROPER_NATURAL_POWER_CLAIM = (
+    'kernel.nonnegative_proper_natural_power.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -6221,6 +6228,55 @@ def improper_touching_zero_divisor_spec_facts() -> Dict[str, Any]:
     return dict(_RATIONAL_IMPROPER_TOUCHING_ZERO_SPEC)
 
 
+# This Stage 2 slice provides exact finite rational powers for nonnegative
+# proper bases, so ``integer_power_support`` is narrowed rather than excluded.
+# Negative exponents, zero-crossing or improper bases and unbounded certificate
+# exponents remain outside this core.
+_NONNEGATIVE_PROPER_NATURAL_POWER_MAX_EXPONENT = 32
+_NONNEGATIVE_PROPER_NATURAL_POWER_NON_CLAIMS: Tuple[str, ...] = tuple(
+    item
+    for item in _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS
+    if item != 'integer_power_support'
+) + (
+    'full_integer_power_support',
+    'negative_integer_power_support',
+    'zero_crossing_base_power_support',
+    'improper_base_power_support',
+    'unbounded_exponent_certificates',
+)
+
+
+_NONNEGATIVE_PROPER_NATURAL_POWER_SPEC: Dict[str, Any] = {
+    'theorem_name': 'krNatPow_nonnegative_proper',
+    'external_hypotheses': (),
+    'max_exponent': _NONNEGATIVE_PROPER_NATURAL_POWER_MAX_EXPONENT,
+    'checked_facts': (
+        'base_nonnegative_proper_holds',
+        'exponent_in_range_holds',
+        'result_nonnegative_proper_holds',
+        'lower_endpoint_power_holds',
+        'upper_endpoint_power_holds',
+        'power_result_matches',
+        'natural_power_holds',
+    ),
+    'excluded_claims': _NONNEGATIVE_PROPER_NATURAL_POWER_NON_CLAIMS + (
+        'point_value_enclosure',
+        'dag_evaluation_enclosure',
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+    ),
+    'conclusion': (
+        'nonnegative_proper_rational_base_has_exact_natural_power_endpoints'
+    ),
+}
+
+
+def nonnegative_proper_natural_power_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the natural-power core."""
+    return dict(_NONNEGATIVE_PROPER_NATURAL_POWER_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -9710,6 +9766,123 @@ def check_improper_touching_zero_divisor_proof(
     )
 
 
+def _bounded_nonnegative_integer(value: Any, upper_bound: int) -> Optional[int]:
+    """Parse a bounded nonnegative integer proof input."""
+    parsed = _outward_integer(value)
+    if parsed is None or parsed < 0 or parsed > upper_bound:
+        return None
+    return parsed
+
+
+def _kaucher_nonnegative_proper(value: Tuple[Fraction, Fraction]) -> bool:
+    """Return whether a proper interval has a nonnegative lower endpoint."""
+    return value[0] >= 0 and value[0] <= value[1]
+
+
+def nonnegative_proper_natural_power_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the Stage 2 natural-power core in Python."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': (
+                'natural power inputs must be a dictionary',
+            )
+        }
+    base = _rational_kaucher_pair(inputs.get('base'))
+    result = _rational_kaucher_pair(inputs.get('result'))
+    exponent = _bounded_nonnegative_integer(
+        inputs.get('exponent'),
+        _NONNEGATIVE_PROPER_NATURAL_POWER_MAX_EXPONENT,
+    )
+    errors: List[str] = []
+    if base is None:
+        errors.append('base interval has the wrong shape')
+    if result is None:
+        errors.append('result interval has the wrong shape')
+    if exponent is None:
+        errors.append('exponent must be a bounded nonnegative integer')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert base is not None and result is not None and exponent is not None
+
+    base_nonnegative = _kaucher_nonnegative_proper(base)
+    recomputed = (Fraction(1), Fraction(1))
+    for _ in range(exponent):
+        recomputed = _kaucher_mul(recomputed, base)
+    expected_lower = base[0] ** exponent
+    expected_upper = base[1] ** exponent
+    result_nonnegative = _kaucher_nonnegative_proper(result)
+    lower_holds = result[0] == expected_lower
+    upper_holds = result[1] == expected_upper
+    result_matches = result == recomputed
+    return {
+        'errors': (),
+        'base': base,
+        'exponent': exponent,
+        'result': result,
+        'recomputed_power': recomputed,
+        'expected_lower': expected_lower,
+        'expected_upper': expected_upper,
+        'base_nonnegative_proper_holds': base_nonnegative,
+        'exponent_in_range_holds': True,
+        'result_nonnegative_proper_holds': result_nonnegative,
+        'lower_endpoint_power_holds': lower_holds,
+        'upper_endpoint_power_holds': upper_holds,
+        'power_result_matches': result_matches,
+        'natural_power_holds': bool(
+            base_nonnegative
+            and result_nonnegative
+            and lower_holds
+            and upper_holds
+            and result_matches
+        ),
+    }
+
+
+def check_nonnegative_proper_natural_power_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean natural-power core in Python."""
+    envelope = check_certificate(
+        certificate,
+        NONNEGATIVE_PROPER_NATURAL_POWER_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('natural power inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _NONNEGATIVE_PROPER_NATURAL_POWER_SPEC, errors
+    )
+    for field in _NONNEGATIVE_PROPER_NATURAL_POWER_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the natural-power contract'
+            )
+    facts = nonnegative_proper_natural_power_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    if inputs.get('exponent') != facts['exponent']:
+        errors.append('exponent does not match the recomputed power input')
+    for field in ('base', 'result'):
+        if _rational_kaucher_pair(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed endpoints')
+    for field in _NONNEGATIVE_PROPER_NATURAL_POWER_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed natural-power fact'
+            )
+    return CertificateCheck(
+        not errors, tuple(errors), bool(facts['natural_power_holds'])
+    )
+
+
 _END_TO_END_PIPELINE_SPEC = {
     'stage_claims': (
         EXPRESSION_INCLUSION_CLAIM,
@@ -10086,6 +10259,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ZERO_FREE_PRODUCT_NONZERO_CLAIM: check_zero_free_product_nonzero_proof,
     IMPROPER_TOUCHING_ZERO_DIVISOR_CLAIM: (
         check_improper_touching_zero_divisor_proof
+    ),
+    NONNEGATIVE_PROPER_NATURAL_POWER_CLAIM: (
+        check_nonnegative_proper_natural_power_proof
     ),
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,

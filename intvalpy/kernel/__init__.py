@@ -228,6 +228,10 @@ from .proof_carrying import IMPROPER_TOUCHING_ZERO_DIVISOR_CLAIM
 from .proof_carrying import improper_touching_zero_divisor_spec_facts
 from .proof_carrying import improper_touching_zero_divisor_facts
 from .proof_carrying import check_improper_touching_zero_divisor_proof
+from .proof_carrying import NONNEGATIVE_PROPER_NATURAL_POWER_CLAIM
+from .proof_carrying import nonnegative_proper_natural_power_spec_facts
+from .proof_carrying import nonnegative_proper_natural_power_facts
+from .proof_carrying import check_nonnegative_proper_natural_power_proof
 from .proof_carrying import END_TO_END_PIPELINE_CLAIM
 from .proof_carrying import REGRESSION_BASELINE_CLAIM
 from .proof_carrying import end_to_end_pipeline_spec_facts
