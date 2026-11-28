@@ -717,6 +717,26 @@ def render() -> str:
         + _json_block(binary64_decode),
     )
 
+    binary64_outward = dict(ip.binary64_normal_outward_rounding_spec_facts())
+    binary64_outward['claim'] = ip.BINARY64_NORMAL_OUTWARD_ROUNDING_CLAIM
+    lines += _section(
+        'Binary64 positive-normal outward rounding contract',
+        '=',
+        [
+            'Source: ``ip.binary64_normal_outward_rounding_spec_facts``.',
+            '',
+            '``ip.check_binary64_normal_outward_rounding_proof`` recomputes',
+            'the exact rational step, scaled significand, floor/ceil bit',
+            'patterns and decoded endpoints, then verifies down <= value <=',
+            'up. This is a model-level enclosure in one declared positive',
+            'normal binade; it is not IEEE rounding-mode, arithmetic,',
+            'subnormal, overflow/underflow, NaN/Infinity, fenv or compiled',
+            'conformance.',
+            '',
+        ]
+        + _json_block(binary64_outward),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

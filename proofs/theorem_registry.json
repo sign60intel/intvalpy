@@ -1762,6 +1762,42 @@
         "compiler_flags_conformance",
         "observed_float_inputs"
       ]
+    },
+    {
+      "theorem_id": "kernel.binary64_normal_outward_rounding.v1",
+      "bound_claim": "kernel.binary64_normal_outward_rounding.v1",
+      "formal_statement": "binary64_positive_normal_outward_rounding: for an exact rational value with exponent field 1 <= E <= 2045, sign=false and scaled significand 0 <= x / 2^((E : Z) - 1075) - 2^52 <= 2^52 - 1, the canonical positive-normal bit patterns obtained by floor and ceil of the scaled significand decode to endpoints down and up with down <= x <= up. This is a model-level outward enclosure in one declared positive-normal binade. It does not claim full binary64 outward rounding, IEEE rounding-mode conformance, arithmetic, division, subnormal, overflow/underflow, NaN/Infinity, fenv or compiled conformance.",
+      "proof_file": "kernel/Binary64OutwardRounding.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "full_binary64_conformance",
+        "binary64_arithmetic",
+        "full_binary64_outward_rounding",
+        "fraction_to_binary64_conversion",
+        "overflow_underflow_subnormal",
+        "NaN_infinity_enclosure",
+        "fenv_state",
+        "rounding_mode_conformance",
+        "observed_endpoints_produced_by_the_declared_binary",
+        "compiler_flags_conformance",
+        "observed_float_inputs"
+      ]
     }
   ]
 }

@@ -61,6 +61,7 @@ Registered claims:
      "formal_ae.inner_estimate.v1",
      "formal_ae.inner_maximality.v1",
      "kernel.add_proper.v1",
+     "kernel.binary64_normal_outward_rounding.v1",
      "kernel.binary64_positive_normal_decode.v1",
      "kernel.box_lattice_laws.v1",
      "kernel.bridge_case_rational_enclosure.v1",
@@ -151,6 +152,7 @@ conformance or machine-checked transcendental series remainders.
      "proof_files": {
        "kernel/ArithmeticLaws.lean": "6b13ba77e37d173fb68bf622aa363b86bf5a5a527d3ba15870faf3f2f4150c91",
        "kernel/Basic.lean": "04f6b0a4a96bbd605e380d9dc5f83962bcac9916459bae4e852cda53f60b07ea",
+       "kernel/Binary64OutwardRounding.lean": "1b20c6103c7161e80e249861f49f66598c7b5cdd4f5dc878ec1a8b09a2ce4b81",
        "kernel/Binary64PositiveNormal.lean": "049c034ce48c6c75a28a0b134e76d3360823dc30c914f59f1dd37867b1646d65",
        "kernel/BoundaryStateModel.lean": "fb4396a5305a90066e89d3f7a04a05ee910508531f51d44d376f97d3d88d980a",
        "kernel/BoxLatticeLaws.lean": "cacb4ba5176644acd6a03affda200addaee67ffee225e057ffc10026a43169f1",
@@ -391,6 +393,44 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "6d36f2f4e71e11d2c829bf0a325fe5ebde77601c0f313114e2dc4af5956fce0e",
          "statement_sha256": "9d45f76f6bd74c475b6b828ad3c832d1d0371a1908b8824a0a9e53a07baef8a5",
          "theorem_id": "kernel.add_proper.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.binary64_normal_outward_rounding.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "full_binary64_conformance",
+           "binary64_arithmetic",
+           "full_binary64_outward_rounding",
+           "fraction_to_binary64_conversion",
+           "overflow_underflow_subnormal",
+           "NaN_infinity_enclosure",
+           "fenv_state",
+           "rounding_mode_conformance",
+           "observed_endpoints_produced_by_the_declared_binary",
+           "compiler_flags_conformance",
+           "observed_float_inputs"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "binary64_positive_normal_outward_rounding: for an exact rational value with exponent field 1 <= E <= 2045, sign=false and scaled significand 0 <= x / 2^((E : Z) - 1075) - 2^52 <= 2^52 - 1, the canonical positive-normal bit patterns obtained by floor and ceil of the scaled significand decode to endpoints down and up with down <= x <= up. This is a model-level outward enclosure in one declared positive-normal binade. It does not claim full binary64 outward rounding, IEEE rounding-mode conformance, arithmetic, division, subnormal, overflow/underflow, NaN/Infinity, fenv or compiled conformance.",
+         "proof_file": "kernel/Binary64OutwardRounding.lean",
+         "proof_sha256": "1b20c6103c7161e80e249861f49f66598c7b5cdd4f5dc878ec1a8b09a2ce4b81",
+         "statement_sha256": "8e1d8f03b07cce65d2a8a4a046548f9016f570e222231f27327ea83cce84249c",
+         "theorem_id": "kernel.binary64_normal_outward_rounding.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -2109,11 +2149,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "9eff6518629f31d67e66c60dc9314837657461faa871733e2f6b96002c6117e6",
+           "lakefile.toml": "acd980e6cdeac03d9c22c5c1798f8731abb71c4abac2b160f60ae47ae71ffc95",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "fc77cbb2481491336ef2aab4198f754b385ea64f98bf184441299f8ea8dc1cd8"
+           "toolchain.json": "9a763f625a3ebfbb090447fed763003344737716835dba8ce994bf8c612f6d83"
          },
-         "sha256": "fc2b5c3b4ea217fb85bbd44f389aea94bb93295e5124479645fa3564aba25cbe"
+         "sha256": "a9fc6a16a95630464a9e5e7d3663e9726b5c7fd3e1c9f4ef3cdfb898053a6600"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -4070,6 +4110,66 @@ conformance.
      ],
      "external_hypotheses": [],
      "theorem_name": "binary64_positive_normal_decode_encode"
+   }
+
+
+Binary64 positive-normal outward rounding contract
+==================================================
+
+Source: ``ip.binary64_normal_outward_rounding_spec_facts``.
+
+``ip.check_binary64_normal_outward_rounding_proof`` recomputes
+the exact rational step, scaled significand, floor/ceil bit
+patterns and decoded endpoints, then verifies down <= value <=
+up. This is a model-level enclosure in one declared positive
+normal binade; it is not IEEE rounding-mode, arithmetic,
+subnormal, overflow/underflow, NaN/Infinity, fenv or compiled
+conformance.
+
+::
+
+   {
+     "checked_facts": [
+       "bits_encoded",
+       "exponent_normal_holds",
+       "value_rational_holds",
+       "scaled_in_range",
+       "down_mantissa_valid",
+       "up_mantissa_valid",
+       "down_decodes",
+       "up_decodes",
+       "down_le_value",
+       "value_le_up",
+       "outward_rounding_holds"
+     ],
+     "claim": "kernel.binary64_normal_outward_rounding.v1",
+     "conclusion": "exact_rational_value_enclosed_by_binary64_positive_normal_floor_ceil",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "division_support",
+       "integer_power_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "full_binary64_conformance",
+       "binary64_arithmetic",
+       "full_binary64_outward_rounding",
+       "fraction_to_binary64_conversion",
+       "overflow_underflow_subnormal",
+       "NaN_infinity_enclosure",
+       "fenv_state",
+       "rounding_mode_conformance",
+       "observed_endpoints_produced_by_the_declared_binary",
+       "compiler_flags_conformance",
+       "observed_float_inputs"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "binary64_positive_normal_outward_rounding"
    }
 
 

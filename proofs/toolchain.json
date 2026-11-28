@@ -62,7 +62,8 @@
     "kernel.proper_zero_inverse_boundary.v1",
     "kernel.true_zero_interval_division.v1",
     "kernel.kaucher_zero_divisor_iff.v1",
-    "kernel.binary64_positive_normal_decode.v1"
+    "kernel.binary64_positive_normal_decode.v1",
+    "kernel.binary64_normal_outward_rounding.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",

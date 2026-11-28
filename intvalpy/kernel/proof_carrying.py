@@ -17,6 +17,7 @@ vertex-witness checks and never follow from the spectral bound alone.
 
 from dataclasses import dataclass
 from fractions import Fraction
+import math
 from hashlib import sha256
 from itertools import product
 import json
@@ -240,6 +241,10 @@ __all__ = [
     'binary64_positive_normal_decode_spec_facts',
     'binary64_positive_normal_decode_facts',
     'check_binary64_positive_normal_decode_proof',
+    'BINARY64_NORMAL_OUTWARD_ROUNDING_CLAIM',
+    'binary64_normal_outward_rounding_spec_facts',
+    'binary64_normal_outward_rounding_facts',
+    'check_binary64_normal_outward_rounding_proof',
     'DECORATED_MUL_BOUNDARY_POLICY_CLAIM',
     'decorated_mul_boundary_policy_spec_facts',
     'decorated_mul_boundary_policy_facts',
@@ -505,6 +510,9 @@ KAUCHER_ZERO_DIVISOR_IFF_CLAIM = (
 )
 BINARY64_POSITIVE_NORMAL_DECODE_CLAIM = (
     'kernel.binary64_positive_normal_decode.v1'
+)
+BINARY64_NORMAL_OUTWARD_ROUNDING_CLAIM = (
+    'kernel.binary64_normal_outward_rounding.v1'
 )
 DECORATED_MUL_BOUNDARY_POLICY_CLAIM = (
     'kernel.decorated_mul_boundary_policy.v1'
@@ -6939,6 +6947,55 @@ def binary64_positive_normal_decode_spec_facts() -> Dict[str, Any]:
     return dict(_BINARY64_POSITIVE_NORMAL_DECODE_SPEC)
 
 
+# WP-3 slice 3b: outward binary64 enclosures for rational values whose scaled
+# significand is inside the positive normal range. This is a model-level floor
+# and ceiling enclosure, not IEEE rounding-mode or compiled conformance.
+_BINARY64_NORMAL_OUTWARD_ROUNDING_NON_CLAIMS: Tuple[str, ...] = (
+    _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS
+    + (
+        'full_binary64_conformance',
+        'binary64_arithmetic',
+        'full_binary64_outward_rounding',
+        'fraction_to_binary64_conversion',
+        'overflow_underflow_subnormal',
+        'NaN_infinity_enclosure',
+        'fenv_state',
+        'rounding_mode_conformance',
+        'observed_endpoints_produced_by_the_declared_binary',
+        'compiler_flags_conformance',
+        'observed_float_inputs',
+    )
+)
+
+
+_BINARY64_NORMAL_OUTWARD_ROUNDING_SPEC: Dict[str, Any] = {
+    'theorem_name': 'binary64_positive_normal_outward_rounding',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'bits_encoded',
+        'exponent_normal_holds',
+        'value_rational_holds',
+        'scaled_in_range',
+        'down_mantissa_valid',
+        'up_mantissa_valid',
+        'down_decodes',
+        'up_decodes',
+        'down_le_value',
+        'value_le_up',
+        'outward_rounding_holds',
+    ),
+    'excluded_claims': _BINARY64_NORMAL_OUTWARD_ROUNDING_NON_CLAIMS,
+    'conclusion': (
+        'exact_rational_value_enclosed_by_binary64_positive_normal_floor_ceil'
+    ),
+}
+
+
+def binary64_normal_outward_rounding_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the binary64 outward core."""
+    return dict(_BINARY64_NORMAL_OUTWARD_ROUNDING_SPEC)
+
+
 # This Stage 2 slice adds explicit empty/NaI states and the five-decoration
 # minimum rule for the rational Kaucher product only. Other decorated
 # operations and exception-flag execution remain outside the core.
@@ -11978,6 +12035,171 @@ def check_binary64_positive_normal_decode_proof(
     )
 
 
+def _binary64_bits_shape(value: Any) -> Optional[Tuple[int, int]]:
+    """Parse the strict positive-normal bit container wire shape."""
+    if not isinstance(value, dict):
+        return None
+    if value.get('sign') is not False:
+        return None
+    exponent = _binary64_exact_integer(value.get('exponent'))
+    mantissa = _binary64_exact_integer(value.get('mantissa'))
+    if exponent is None or mantissa is None:
+        return None
+    return exponent, mantissa
+
+
+def _binary64_rounding_components(
+    exponent: int, value: Fraction
+) -> Tuple[Fraction, Fraction, int, int]:
+    """Return step, scaled significand and floor/ceil significand offsets."""
+    step = Fraction(2) ** (exponent - 1075)
+    scaled = value / step - Fraction(2 ** 52)
+    return step, scaled, math.floor(scaled), math.ceil(scaled)
+
+
+def binary64_normal_outward_rounding_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the model-level outward binary64 rounding contract."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': (
+                'binary64 outward-rounding inputs must be a dictionary',
+            )
+        }
+    exponent = _binary64_exact_integer(inputs.get('exponent'))
+    value = _binary64_fraction_value(inputs.get('value'))
+    down_bits = _binary64_bits_shape(inputs.get('down_bits'))
+    up_bits = _binary64_bits_shape(inputs.get('up_bits'))
+    down_value = _binary64_fraction_value(inputs.get('down_value'))
+    up_value = _binary64_fraction_value(inputs.get('up_value'))
+    errors: List[str] = []
+    if exponent is None:
+        errors.append('exponent must be an exact integer')
+    if value is None:
+        errors.append('value must be an exact rational numerator/denominator')
+    if down_bits is None:
+        errors.append('down_bits has the wrong binary64 bit shape')
+    if up_bits is None:
+        errors.append('up_bits has the wrong binary64 bit shape')
+    if down_value is None:
+        errors.append('down_value must be an exact rational value')
+    if up_value is None:
+        errors.append('up_value must be an exact rational value')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert exponent is not None and value is not None
+    assert down_bits is not None and up_bits is not None
+    assert down_value is not None and up_value is not None
+    exponent_normal_holds = 1 <= exponent <= 2045
+    step, scaled, down_mantissa, up_mantissa = (
+        _binary64_rounding_components(exponent, value)
+    )
+    scaled_in_range = Fraction(0) <= scaled <= Fraction(2 ** 52 - 1)
+    down_mantissa_valid = 0 <= down_mantissa < 2 ** 52
+    up_mantissa_valid = 0 <= up_mantissa < 2 ** 52
+    bits_encoded = (
+        down_bits == (exponent, down_mantissa)
+        and up_bits == (exponent, up_mantissa)
+    )
+    down_decoded = Fraction(2 ** 52 + down_mantissa) * step
+    up_decoded = Fraction(2 ** 52 + up_mantissa) * step
+    down_decodes = down_value == down_decoded
+    up_decodes = up_value == up_decoded
+    down_le_value = down_decoded <= value
+    value_le_up = value <= up_decoded
+    holds = all(
+        (
+            bits_encoded,
+            exponent_normal_holds,
+            scaled_in_range,
+            down_mantissa_valid,
+            up_mantissa_valid,
+            down_decodes,
+            up_decodes,
+            down_le_value,
+            value_le_up,
+        )
+    )
+    return {
+        'errors': (),
+        'exponent': exponent,
+        'value': value,
+        'down_bits': down_bits,
+        'up_bits': up_bits,
+        'step': step,
+        'scaled': scaled,
+        'down_mantissa': down_mantissa,
+        'up_mantissa': up_mantissa,
+        'down_decoded': down_decoded,
+        'up_decoded': up_decoded,
+        'bits_encoded': bits_encoded,
+        'exponent_normal_holds': exponent_normal_holds,
+        'value_rational_holds': True,
+        'scaled_in_range': scaled_in_range,
+        'down_mantissa_valid': down_mantissa_valid,
+        'up_mantissa_valid': up_mantissa_valid,
+        'down_decodes': down_decodes,
+        'up_decodes': up_decodes,
+        'down_le_value': down_le_value,
+        'value_le_up': value_le_up,
+        'outward_rounding_holds': holds,
+    }
+
+
+def check_binary64_normal_outward_rounding_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean binary64 outward-rounding core in Python."""
+    envelope = check_certificate(
+        certificate,
+        BINARY64_NORMAL_OUTWARD_ROUNDING_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False,
+            ('binary64 outward-rounding inputs must be a dictionary',),
+            False,
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _BINARY64_NORMAL_OUTWARD_ROUNDING_SPEC, errors
+    )
+    facts = binary64_normal_outward_rounding_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    if _binary64_exact_integer(inputs.get('exponent')) != facts['exponent']:
+        errors.append('exponent does not match the recomputed integer field')
+    if _binary64_fraction_value(inputs.get('value')) != facts['value']:
+        errors.append('value does not match the recomputed rational value')
+    for field in ('down_bits', 'up_bits'):
+        if _binary64_bits_shape(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed bit pattern')
+    for field in ('down_value', 'up_value'):
+        if _binary64_fraction_value(inputs.get(field)) != facts[
+            field.replace('_value', '_decoded')
+        ]:
+            errors.append(f'{field} does not match the recomputed endpoint')
+    for field in _BINARY64_NORMAL_OUTWARD_ROUNDING_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed outward fact'
+            )
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} must be true for a binary64 outward certificate'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['outward_rounding_holds']),
+    )
+
+
 def decorated_mul_boundary_policy_facts(inputs: Any) -> Dict[str, Any]:
     """Recompute the Stage 2 empty/NaI/decoration product policy in Python."""
     if not isinstance(inputs, dict):
@@ -12629,6 +12851,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     BINARY64_POSITIVE_NORMAL_DECODE_CLAIM: (
         check_binary64_positive_normal_decode_proof
+    ),
+    BINARY64_NORMAL_OUTWARD_ROUNDING_CLAIM: (
+        check_binary64_normal_outward_rounding_proof
     ),
     DECORATED_MUL_BOUNDARY_POLICY_CLAIM: (
         check_decorated_mul_boundary_policy_proof

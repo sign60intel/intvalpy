@@ -177,6 +177,9 @@ EXPECTED_CLAIMS = {
     'kernel.binary64_positive_normal_decode.v1': (
         ip.BINARY64_POSITIVE_NORMAL_DECODE_CLAIM
     ),
+    'kernel.binary64_normal_outward_rounding.v1': (
+        ip.BINARY64_NORMAL_OUTWARD_ROUNDING_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -239,6 +242,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/TrueZeroIntervalDivision.lean',
     'kernel/KaucherZeroDivisorIff.lean',
     'kernel/Binary64PositiveNormal.lean',
+    'kernel/Binary64OutwardRounding.lean',
 }
 
 
@@ -665,6 +669,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.BINARY64_POSITIVE_NORMAL_DECODE_CLAIM: (
                 ip.binary64_positive_normal_decode_spec_facts()
+            ),
+            ip.BINARY64_NORMAL_OUTWARD_ROUNDING_CLAIM: (
+                ip.binary64_normal_outward_rounding_spec_facts()
             ),
         }
         for claim, specification in specifications.items():
