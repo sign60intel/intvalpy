@@ -81,6 +81,12 @@ rational point in one member of a nonempty finite family of proper boxes has its
 DAG evaluation included in the DAG evaluation on the componentwise family hull.
 The Python checker recomputes the hull, all three evaluations and the enclosure;
 no solution-set enclosure or optimality is claimed.
+A sixth post-Stage 6 slice adds `kernel/IntervalWidthAdditivity.lean`, with bound
+claim `kernel.interval_width_additivity.v1`. It proves that the endpoint width of
+the endpointwise sum of two proper rational intervals equals the sum of their
+widths, and that the sum remains proper. The Python checker recomputes the
+intervals, the sum, all three widths and the equality; no solution-set width,
+optimality or compiled conformance is claimed.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about

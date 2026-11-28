@@ -63,6 +63,7 @@ Registered claims:
      "kernel.cython_conformance_bridge.v1",
      "kernel.inclusion_isotone.v1",
      "kernel.interval_subdistributivity_proper.v1",
+     "kernel.interval_width_additivity.v1",
      "kernel.kaucher_identity_law.v1",
      "kernel.kaucher_lattice_law.v1",
      "kernel.kaucher_zero_divisor.v1",
@@ -122,6 +123,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/IdentityLaws.lean": "e339383f34d74f824e7623b24bb47258a4fdaa804cd9b2dbe98e165426882abb",
        "kernel/InclusionMonotonicity.lean": "4d1cd7d70f909722b22783e53ce9526f6a4225f1981c05ff23deaf421c5340cd",
        "kernel/IntervalSubdistributivity.lean": "999ec58b375145ab8df17ca6c3738a06e5a381f094537ce794b69b5679e5e083",
+       "kernel/IntervalWidthAdditivity.lean": "6d36f2f4e71e11d2c829bf0a325fe5ebde77601c0f313114e2dc4af5956fce0e",
        "kernel/KRMultiplication.lean": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
        "kernel/LatticeLaws.lean": "2bc0efd2153820c9b55111a99a7f02eef63e091851363c7a33bcea7b80bf4dc3",
        "kernel/MultiBoxHullEnclosure.lean": "1f7af5625af11a433f2f7a776d2e36a8c524bfa2b3263672f24d7bd731543e18",
@@ -403,6 +405,35 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "999ec58b375145ab8df17ca6c3738a06e5a381f094537ce794b69b5679e5e083",
          "statement_sha256": "4280790b6c4f078ee2bccefb09c0f105ee5769f11b5c879423451071318bac4e",
          "theorem_id": "kernel.interval_subdistributivity_proper.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.interval_width_additivity.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "solution_set_width_inclusion",
+           "optimal_or_sharp_enclosure"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "interval_width_additivity: for two proper finite rational endpoint pairs, the endpointwise sum is proper and its endpoint width equals the sum of the endpoint widths. The proof is an exact rational ring identity with properness preserved by endpoint addition. The Python checker recomputes both input intervals, the endpointwise sum, all three widths and the equality. No solution-set width inclusion, optimal or sharp enclosure, division, powers, transcendental functions or compiled conformance is claimed.",
+         "proof_file": "kernel/IntervalWidthAdditivity.lean",
+         "proof_sha256": "6d36f2f4e71e11d2c829bf0a325fe5ebde77601c0f313114e2dc4af5956fce0e",
+         "statement_sha256": "7e23b3b04998524578c66e58df5382cb6b1b357a472bbbeb5cdc290e2920879b",
+         "theorem_id": "kernel.interval_width_additivity.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -806,11 +837,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "86be683f20eafd285d63984a254ad73c9752e4eb24aeacf22a0195fdf71533b7",
+           "lakefile.toml": "3ed49941b45f88544ceb6af8f99ac75064c765fec7b70b5c92ef62c4191d05e4",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "90167541069ac4caa7b11837566823b9459301d5fbd146eedd680fae5f557d64"
+           "toolchain.json": "f00f60945c2213adb69abe305a793c37863616ae944c4d53a8b88161ed193936"
          },
-         "sha256": "7cc354a6bbb9b5774b9d1ad71ab2690aba6a1d5867d71291aea61012327fd174"
+         "sha256": "1a2caac6e0d9c3f362ca92d6cc543fe5834bf2b4080059b4d010bbad9125acab"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -1464,6 +1495,53 @@ execution.
      ],
      "external_hypotheses": [],
      "theorem_name": "rational_polynomial_dag_width_monotonicity"
+   }
+
+
+Interval width additivity core contract
+=======================================
+
+Source: ``ip.interval_width_additivity_spec_facts``.
+
+``ip.check_interval_width_additivity_proof`` recomputes the input
+intervals, their endpointwise sum, all three widths and the equality
+from the proof inputs. The machine-checked result is an exact rational
+identity for proper intervals; it does not assert solution-set widths,
+optimal enclosures, division, powers, transcendental functions or
+compiled execution.
+
+::
+
+   {
+     "checked_facts": [
+       "left_interval_proper",
+       "right_interval_proper",
+       "sum_interval_proper_recomputed",
+       "sum_endpoints_recomputed",
+       "left_width_recomputed",
+       "right_width_recomputed",
+       "sum_width_recomputed",
+       "width_additivity_recomputed"
+     ],
+     "claim": "kernel.interval_width_additivity.v1",
+     "conclusion": "sum_interval_width_equals_sum_of_input_widths",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "division_support",
+       "integer_power_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "solution_set_width_inclusion",
+       "optimal_or_sharp_enclosure"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "interval_width_additivity"
    }
 
 

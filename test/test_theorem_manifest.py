@@ -76,6 +76,9 @@ EXPECTED_CLAIMS = {
     'expression.polynomial_dag_family_hull_enclosure.v1': (
         ip.MULTI_BOX_HULL_ENCLOSURE_CLAIM
     ),
+    'kernel.interval_width_additivity.v1': (
+        ip.INTERVAL_WIDTH_ADDITIVITY_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -106,6 +109,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/PolynomialDagWidthMonotonicity.lean',
     'kernel/SplitRefinementEnclosure.lean',
     'kernel/MultiBoxHullEnclosure.lean',
+    'kernel/IntervalWidthAdditivity.lean',
 }
 
 
@@ -425,6 +429,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.MULTI_BOX_HULL_ENCLOSURE_CLAIM: (
                 ip.multi_box_hull_enclosure_spec_facts()
+            ),
+            ip.INTERVAL_WIDTH_ADDITIVITY_CLAIM: (
+                ip.interval_width_additivity_spec_facts()
             ),
         }
         for claim, specification in specifications.items():

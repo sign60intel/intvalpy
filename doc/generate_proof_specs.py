@@ -235,6 +235,25 @@ def render() -> str:
         + _json_block(width_monotonicity),
     )
 
+    width_additivity = dict(ip.interval_width_additivity_spec_facts())
+    width_additivity['claim'] = ip.INTERVAL_WIDTH_ADDITIVITY_CLAIM
+    lines += _section(
+        'Interval width additivity core contract',
+        '=',
+        [
+            'Source: ``ip.interval_width_additivity_spec_facts``.',
+            '',
+            '``ip.check_interval_width_additivity_proof`` recomputes the input',
+            'intervals, their endpointwise sum, all three widths and the equality',
+            'from the proof inputs. The machine-checked result is an exact rational',
+            'identity for proper intervals; it does not assert solution-set widths,',
+            'optimal enclosures, division, powers, transcendental functions or',
+            'compiled execution.',
+            '',
+        ]
+        + _json_block(width_additivity),
+    )
+
     split_refinement = dict(ip.split_refinement_enclosure_spec_facts())
     split_refinement['claim'] = ip.SPLIT_REFINEMENT_ENCLOSURE_CLAIM
     lines += _section(

@@ -603,6 +603,33 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "kernel.interval_width_additivity.v1",
+      "bound_claim": "kernel.interval_width_additivity.v1",
+      "formal_statement": "interval_width_additivity: for two proper finite rational endpoint pairs, the endpointwise sum is proper and its endpoint width equals the sum of the endpoint widths. The proof is an exact rational ring identity with properness preserved by endpoint addition. The Python checker recomputes both input intervals, the endpointwise sum, all three widths and the equality. No solution-set width inclusion, optimal or sharp enclosure, division, powers, transcendental functions or compiled conformance is claimed.",
+      "proof_file": "kernel/IntervalWidthAdditivity.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "solution_set_width_inclusion",
+        "optimal_or_sharp_enclosure"
+      ]
     }
   ]
 }

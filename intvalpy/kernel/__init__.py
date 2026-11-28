@@ -132,6 +132,10 @@ from .proof_carrying import MULTI_BOX_HULL_ENCLOSURE_CLAIM
 from .proof_carrying import multi_box_hull_enclosure_spec_facts
 from .proof_carrying import multi_box_hull_enclosure_facts
 from .proof_carrying import check_multi_box_hull_enclosure_proof
+from .proof_carrying import INTERVAL_WIDTH_ADDITIVITY_CLAIM
+from .proof_carrying import interval_width_additivity_spec_facts
+from .proof_carrying import interval_width_additivity_facts
+from .proof_carrying import check_interval_width_additivity_proof
 from .proof_carrying import END_TO_END_PIPELINE_CLAIM
 from .proof_carrying import REGRESSION_BASELINE_CLAIM
 from .proof_carrying import end_to_end_pipeline_spec_facts
