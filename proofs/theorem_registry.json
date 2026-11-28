@@ -1693,6 +1693,40 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "kernel.kaucher_zero_divisor_iff.v1",
+      "bound_claim": "kernel.kaucher_zero_divisor_iff.v1",
+      "formal_statement": "kaucher_zero_divisor_iff: for every pair of finite rational endpoint intervals, krMul left right = zeroInterval iff the lower and upper posPart/negPart/max endpoint equations both hold. No properness hypothesis is used; proper, improper, crossing, touching and zero-interval operands are covered. Nontrivial zero divisors are the same characterization with left != zeroInterval and right != zeroInterval, checked as certificate facts rather than a second theorem. This is an exact endpoint classification, not a semantic sign taxonomy, full division or inverse support, unbounded results, IEEE flavors, binary64 or compiled conformance.",
+      "proof_file": "kernel/KaucherZeroDivisorIff.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "division_support",
+        "full_division_support",
+        "full_inverse_support",
+        "semantic_sign_taxonomy",
+        "unbounded_zero_divisor_results",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ]
     }
   ]
 }

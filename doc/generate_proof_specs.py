@@ -677,6 +677,26 @@ def render() -> str:
         + _json_block(true_zero_division),
     )
 
+    zero_divisor_iff = dict(ip.kaucher_zero_divisor_iff_spec_facts())
+    zero_divisor_iff['claim'] = ip.KAUCHER_ZERO_DIVISOR_IFF_CLAIM
+    lines += _section(
+        'Kaucher zero-divisor iff contract',
+        '=',
+        [
+            'Source: ``ip.kaucher_zero_divisor_iff_spec_facts``.',
+            '',
+            '``ip.check_kaucher_zero_divisor_iff_proof`` recomputes both',
+            'posPart/negPart/max endpoint equations, the exact rational',
+            'Kaucher product, the iff value and the two nonzero facts. It',
+            'accepts both zero-product and nonzero-product certificates when',
+            'the iff holds, so the full unrestricted classification is checked',
+            'in both directions. This is not a semantic sign taxonomy or full',
+            'division support.',
+            '',
+        ]
+        + _json_block(zero_divisor_iff),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

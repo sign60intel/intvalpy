@@ -268,6 +268,10 @@ from .proof_carrying import TRUE_ZERO_INTERVAL_DIVISION_CLAIM
 from .proof_carrying import true_zero_interval_division_spec_facts
 from .proof_carrying import true_zero_interval_division_facts
 from .proof_carrying import check_true_zero_interval_division_proof
+from .proof_carrying import KAUCHER_ZERO_DIVISOR_IFF_CLAIM
+from .proof_carrying import kaucher_zero_divisor_iff_spec_facts
+from .proof_carrying import kaucher_zero_divisor_iff_facts
+from .proof_carrying import check_kaucher_zero_divisor_iff_proof
 from .proof_carrying import DECORATED_MUL_BOUNDARY_POLICY_CLAIM
 from .proof_carrying import decorated_mul_boundary_policy_spec_facts
 from .proof_carrying import decorated_mul_boundary_policy_facts

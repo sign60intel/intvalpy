@@ -232,6 +232,10 @@ __all__ = [
     'true_zero_interval_division_spec_facts',
     'true_zero_interval_division_facts',
     'check_true_zero_interval_division_proof',
+    'KAUCHER_ZERO_DIVISOR_IFF_CLAIM',
+    'kaucher_zero_divisor_iff_spec_facts',
+    'kaucher_zero_divisor_iff_facts',
+    'check_kaucher_zero_divisor_iff_proof',
     'DECORATED_MUL_BOUNDARY_POLICY_CLAIM',
     'decorated_mul_boundary_policy_spec_facts',
     'decorated_mul_boundary_policy_facts',
@@ -491,6 +495,9 @@ PROPER_ZERO_INVERSE_BOUNDARY_CLAIM = (
 )
 TRUE_ZERO_INTERVAL_DIVISION_CLAIM = (
     'kernel.true_zero_interval_division.v1'
+)
+KAUCHER_ZERO_DIVISOR_IFF_CLAIM = (
+    'kernel.kaucher_zero_divisor_iff.v1'
 )
 DECORATED_MUL_BOUNDARY_POLICY_CLAIM = (
     'kernel.decorated_mul_boundary_policy.v1'
@@ -3071,6 +3078,38 @@ def _rational_reciprocal_total(
     lower = Fraction(0) if value[1] == 0 else Fraction(1) / value[1]
     upper = Fraction(0) if value[0] == 0 else Fraction(1) / value[0]
     return lower, upper
+
+
+def _kaucher_zero_divisor_endpoint_equations(
+    left: Tuple[Fraction, Fraction],
+    right: Tuple[Fraction, Fraction],
+) -> Tuple[bool, bool]:
+    """Recompute the two endpoint equalities from the Lean iff statement."""
+    left_lower_positive = max(left[0], Fraction(0))
+    left_upper_positive = max(left[1], Fraction(0))
+    left_lower_negative = max(-left[0], Fraction(0))
+    left_upper_negative = max(-left[1], Fraction(0))
+    right_lower_positive = max(right[0], Fraction(0))
+    right_upper_positive = max(right[1], Fraction(0))
+    right_lower_negative = max(-right[0], Fraction(0))
+    right_upper_negative = max(-right[1], Fraction(0))
+    lower_left = max(
+        left_lower_positive * right_lower_positive,
+        left_upper_negative * right_upper_negative,
+    )
+    lower_right = max(
+        left_upper_positive * right_lower_negative,
+        left_lower_negative * right_upper_positive,
+    )
+    upper_left = max(
+        left_upper_positive * right_upper_positive,
+        left_lower_negative * right_lower_negative,
+    )
+    upper_right = max(
+        left_lower_positive * right_upper_negative,
+        left_upper_negative * right_lower_positive,
+    )
+    return lower_left == lower_right, upper_left == upper_right
 
 
 def _kaucher_contains_zero(value: Tuple[Fraction, Fraction]) -> bool:
@@ -6799,6 +6838,53 @@ _TRUE_ZERO_INTERVAL_DIVISION_SPEC: Dict[str, Any] = {
 def true_zero_interval_division_spec_facts() -> Dict[str, Any]:
     """Return the public specification of the algebraic zero-division core."""
     return dict(_TRUE_ZERO_INTERVAL_DIVISION_SPEC)
+
+
+# WP-2 step 2, classification slice: a full iff for exact Kaucher zero
+# products in the finite rational endpoint model. The shared algebraic
+# non-claims are retained; the endpoints are not a semantic sign taxonomy.
+_KAUCHER_ZERO_DIVISOR_IFF_NON_CLAIMS: Tuple[str, ...] = (
+    _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS
+    + (
+        'full_division_support',
+        'full_inverse_support',
+        'semantic_sign_taxonomy',
+        'unbounded_zero_divisor_results',
+        'point_value_enclosure',
+        'dag_evaluation_enclosure',
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+    )
+)
+
+
+_KAUCHER_ZERO_DIVISOR_IFF_SPEC: Dict[str, Any] = {
+    'theorem_name': 'kaucher_zero_divisor_iff',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'left_decoded',
+        'right_decoded',
+        'product_decoded',
+        'lower_endpoint_equation_holds',
+        'upper_endpoint_equation_holds',
+        'endpoint_classification_holds',
+        'product_matches_recomputed',
+        'kaucher_zero_divisor_iff_holds',
+        'left_nonzero',
+        'right_nonzero',
+    ),
+    'excluded_claims': _KAUCHER_ZERO_DIVISOR_IFF_NON_CLAIMS,
+    'conclusion': (
+        'exact_kaucher_zero_product_iff_endpoint_equations_for_all_finite_'
+        'rational_pairs'
+    ),
+}
+
+
+def kaucher_zero_divisor_iff_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the Kaucher zero-divisor iff core."""
+    return dict(_KAUCHER_ZERO_DIVISOR_IFF_SPEC)
 
 
 # This Stage 2 slice adds explicit empty/NaI states and the five-decoration
@@ -11603,6 +11689,103 @@ def check_true_zero_interval_division_proof(
     )
 
 
+def kaucher_zero_divisor_iff_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the unrestricted finite-rational zero-product iff in Python."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': ('Kaucher zero-divisor inputs must be a dictionary',)
+        }
+    left = _rational_kaucher_pair(inputs.get('left'))
+    right = _rational_kaucher_pair(inputs.get('right'))
+    product = _rational_kaucher_pair(inputs.get('product'))
+    errors: List[str] = []
+    if left is None:
+        errors.append('left endpoint pair has the wrong shape')
+    if right is None:
+        errors.append('right endpoint pair has the wrong shape')
+    if product is None:
+        errors.append('product endpoint pair has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert left is not None and right is not None and product is not None
+    lower_equation, upper_equation = (
+        _kaucher_zero_divisor_endpoint_equations(left, right)
+    )
+    classification_holds = lower_equation and upper_equation
+    recomputed_product = _kaucher_mul(left, right)
+    product_matches = product == recomputed_product
+    zero_interval = (Fraction(0), Fraction(0))
+    zero_product = recomputed_product == zero_interval
+    left_nonzero = left != zero_interval
+    right_nonzero = right != zero_interval
+    return {
+        'errors': (),
+        'left': left,
+        'right': right,
+        'product': product,
+        'recomputed_product': recomputed_product,
+        'left_decoded': True,
+        'right_decoded': True,
+        'product_decoded': True,
+        'lower_endpoint_equation_holds': lower_equation,
+        'upper_endpoint_equation_holds': upper_equation,
+        'endpoint_classification_holds': classification_holds,
+        'product_matches_recomputed': product_matches,
+        'kaucher_zero_divisor_iff_holds': zero_product == classification_holds,
+        'left_nonzero': left_nonzero,
+        'right_nonzero': right_nonzero,
+    }
+
+
+def check_kaucher_zero_divisor_iff_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean Kaucher zero-divisor iff core in Python."""
+    envelope = check_certificate(
+        certificate,
+        KAUCHER_ZERO_DIVISOR_IFF_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False,
+            ('Kaucher zero-divisor inputs must be a dictionary',),
+            False,
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _KAUCHER_ZERO_DIVISOR_IFF_SPEC, errors
+    )
+    facts = kaucher_zero_divisor_iff_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in ('left', 'right', 'product'):
+        if _rational_kaucher_pair(inputs.get(field)) != facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed rational endpoints'
+            )
+    for field in _KAUCHER_ZERO_DIVISOR_IFF_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed zero-divisor fact'
+            )
+    if inputs.get('product_matches_recomputed') is not True:
+        errors.append(
+            'product_matches_recomputed must be true for a Kaucher '
+            'zero-divisor certificate'
+        )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['kaucher_zero_divisor_iff_holds']),
+    )
+
+
 def decorated_mul_boundary_policy_facts(inputs: Any) -> Dict[str, Any]:
     """Recompute the Stage 2 empty/NaI/decoration product policy in Python."""
     if not isinstance(inputs, dict):
@@ -12248,6 +12431,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     TRUE_ZERO_INTERVAL_DIVISION_CLAIM: (
         check_true_zero_interval_division_proof
+    ),
+    KAUCHER_ZERO_DIVISOR_IFF_CLAIM: (
+        check_kaucher_zero_divisor_iff_proof
     ),
     DECORATED_MUL_BOUNDARY_POLICY_CLAIM: (
         check_decorated_mul_boundary_policy_proof

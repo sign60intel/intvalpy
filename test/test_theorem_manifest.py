@@ -171,6 +171,9 @@ EXPECTED_CLAIMS = {
     'kernel.true_zero_interval_division.v1': (
         ip.TRUE_ZERO_INTERVAL_DIVISION_CLAIM
     ),
+    'kernel.kaucher_zero_divisor_iff.v1': (
+        ip.KAUCHER_ZERO_DIVISOR_IFF_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -231,6 +234,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/ProperZeroDivisorBoundary.lean',
     'kernel/ProperZeroInverseBoundary.lean',
     'kernel/TrueZeroIntervalDivision.lean',
+    'kernel/KaucherZeroDivisorIff.lean',
 }
 
 
@@ -651,6 +655,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.TRUE_ZERO_INTERVAL_DIVISION_CLAIM: (
                 ip.true_zero_interval_division_spec_facts()
+            ),
+            ip.KAUCHER_ZERO_DIVISOR_IFF_CLAIM: (
+                ip.kaucher_zero_divisor_iff_spec_facts()
             ),
         }
         for claim, specification in specifications.items():

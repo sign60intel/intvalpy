@@ -25,6 +25,7 @@
     "kernel/IntervalWidthAdditivity.lean": "6d36f2f4e71e11d2c829bf0a325fe5ebde77601c0f313114e2dc4af5956fce0e",
     "kernel/IntervalWidthNegationSubtraction.lean": "c543df889e1bee5be93f1f66705baa54efdc1147e3c12ff917d071133aa726e6",
     "kernel/KRMultiplication.lean": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
+    "kernel/KaucherZeroDivisorIff.lean": "6e4763e1a31380c60d856e8c9208ab403c619f77c0cd1568c927c5c4092e93ca",
     "kernel/LatticeAssociativity.lean": "d8885e823f34c1aa1d1809fafb7caf747ab04f2ff419d6cc0baa0d5b3fccb869",
     "kernel/LatticeDistributivity.lean": "a8f21ec737919b89fd37baf6f423535cdd1227701c6f1e6507e719129ca87dab",
     "kernel/LatticeDuality.lean": "836b0932c0b38cc5789915c40816e9de657f55bc8e7cb609a9b0bc6d658c0e7c",
@@ -1026,6 +1027,42 @@
       ]
     },
     {
+      "bound_claim": "kernel.kaucher_zero_divisor_iff.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "division_support",
+        "full_division_support",
+        "full_inverse_support",
+        "semantic_sign_taxonomy",
+        "unbounded_zero_divisor_results",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "kaucher_zero_divisor_iff: for every pair of finite rational endpoint intervals, krMul left right = zeroInterval iff the lower and upper posPart/negPart/max endpoint equations both hold. No properness hypothesis is used; proper, improper, crossing, touching and zero-interval operands are covered. Nontrivial zero divisors are the same characterization with left != zeroInterval and right != zeroInterval, checked as certificate facts rather than a second theorem. This is an exact endpoint classification, not a semantic sign taxonomy, full division or inverse support, unbounded results, IEEE flavors, binary64 or compiled conformance.",
+      "proof_file": "kernel/KaucherZeroDivisorIff.lean",
+      "proof_sha256": "6e4763e1a31380c60d856e8c9208ab403c619f77c0cd1568c927c5c4092e93ca",
+      "statement_sha256": "5bd13f13470a7688ee9c1c77fa63fae28f4070346cb2f9eb55e8b440232bb3cd",
+      "theorem_id": "kernel.kaucher_zero_divisor_iff.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.operation_endpoint.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -1886,11 +1923,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "6de7a61cfd5e3f90a6845e73d08eb92d0f893228c3be52f25fde02dae4d01d9a",
+        "lakefile.toml": "93ca78f3d0f283aa364dd2ed2df4571864043b087232b8c00524c6e6b72d34ed",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "456e6f00c4e15541635329bd45abe4ef4093bff47e65e1aa8b0d2436719e3dd2"
+        "toolchain.json": "8cce1fb4a68f0c89180b0d82fa3187e2365e90a6bc4930265aa2835cb79c9c37"
       },
-      "sha256": "dbeffc3486ea1f5dfb21dae89a133b182ae079af0a5f11e19c7645b69acc88c6"
+      "sha256": "36cf5402ff178f36b7fadeb007b20d4c74cb59f47f8148c89336dcc998f0b7e1"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",
