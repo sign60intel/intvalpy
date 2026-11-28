@@ -19,7 +19,7 @@ is `[a, 0]` with `a > 0` or `[0, b]` with `b < 0`. The other factor is
 `properContainsZero`: it is proper, contains zero and is not the exact zero
 interval. In either order the exact Kaucher product is `[0, 0]` and both factors
 are nonzero. The Lean proof unfolds the positive/negative endpoint formula and
-contradicts both recomputed endpoints in all four touching orientations.
+reduces both recomputed endpoints to zero in all four touching orientations.
 
 The Python checker recomputes the four descriptive touching/containment flags,
 the accepted orientation, both nonzero factors and the exact rational Kaucher
