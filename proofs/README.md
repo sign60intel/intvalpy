@@ -292,6 +292,12 @@ python ../doc/generate_proof_specs.py --check
 ./build_stage5_reference.sh        # optional extracted reference library
 ```
 
+Run `generate_proof_specs.py --check` after installing the wheel and from a
+directory other than the repository root (for example `proofs/` or an isolated
+temp directory). Running it from the checkout root shadows the installed
+`intvalpy` package with the unbuilt source tree. The proof CI job performs the
+check from `$RUNNER_TEMP` for the same reason.
+
 `theorem_registry.json` declares the Stage 1, Stage 2, Stage 3, Stage 4 and
 Stage 5 theorems. The Stage 5 shared library is built from the core-only mirror
 module, so its generated C depends only on the standard Lean runtime and loads
