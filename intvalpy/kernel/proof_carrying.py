@@ -7250,8 +7250,8 @@ def _family_hull_join_of_two_facts(inputs: Any) -> Dict[str, Any]:
     """Recompute the componentwise hull and join of two rational boxes."""
     if not isinstance(inputs, dict):
         return {'errors': ('family hull join inputs must be a dictionary',)}
-    left_box = _rational_bounds(inputs.get('left_box'))
-    right_box = _rational_bounds(inputs.get('right_box'))
+    left_box = _rational_bounds_allowing_empty(inputs.get('left_box'))
+    right_box = _rational_bounds_allowing_empty(inputs.get('right_box'))
     errors: List[str] = []
     if left_box is None:
         errors.append('left box has the wrong shape')
@@ -7313,7 +7313,7 @@ def check_family_hull_join_of_two_proof(
     if errors:
         return CertificateCheck(False, tuple(errors), False)
     for field in ('left_box', 'right_box', 'family_hull', 'join_box'):
-        if _rational_bounds(inputs.get(field)) != facts[field]:
+        if _rational_bounds_allowing_empty(inputs.get(field)) != facts[field]:
             errors.append(f'{field} does not match the recomputed box')
     comparisons = (
         ('boxes_same_dimension', 'boxes_same_dimension'),

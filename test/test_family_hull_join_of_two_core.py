@@ -125,6 +125,23 @@ class FamilyHullJoinOfTwoContracts(unittest.TestCase):
         self.assertTrue(report.is_valid, report.errors)
         self.assertTrue(report.claim_holds)
 
+    def test_zero_dimensional_boxes_are_accepted(self):
+        payload = {
+            'left_box': [],
+            'right_box': [],
+            'family_hull': [],
+            'join_box': [],
+            'boxes_same_dimension': True,
+            'family_hull_recomputed': True,
+            'join_box_recomputed': True,
+            'hull_equals_join_recomputed': True,
+        }
+        report = ip.check_certificate_by_trusted_base(
+            hull_join_certificate(payload)
+        )
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+
     def test_different_dimensions_are_rejected(self):
         payload = hull_join_payload()
         payload['right_box'] = [['-3', '1']]
