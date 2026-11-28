@@ -260,6 +260,10 @@ from .proof_carrying import PROPER_ZERO_DIVISOR_BOUNDARY_CLAIM
 from .proof_carrying import proper_zero_divisor_boundary_spec_facts
 from .proof_carrying import proper_zero_divisor_boundary_facts
 from .proof_carrying import check_proper_zero_divisor_boundary_proof
+from .proof_carrying import PROPER_ZERO_INVERSE_BOUNDARY_CLAIM
+from .proof_carrying import proper_zero_inverse_boundary_spec_facts
+from .proof_carrying import proper_zero_inverse_boundary_facts
+from .proof_carrying import check_proper_zero_inverse_boundary_proof
 from .proof_carrying import DECORATED_MUL_BOUNDARY_POLICY_CLAIM
 from .proof_carrying import decorated_mul_boundary_policy_spec_facts
 from .proof_carrying import decorated_mul_boundary_policy_facts

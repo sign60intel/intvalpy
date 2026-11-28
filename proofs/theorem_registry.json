@@ -1619,6 +1619,44 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "kernel.proper_zero_inverse_boundary.v1",
+      "bound_claim": "kernel.proper_zero_inverse_boundary.v1",
+      "formal_statement": "proper_zero_inverse_boundary_laws: in the finite rational endpoint model with a proper operand and a non-ILL decoration, inverse of the exact point [0,0] is NaI, inverse of a nondegenerate zero-containing proper operand is unsupported Option.none, and inverse of a zero-free proper operand is the exact Kaucher inverse with the same decoration. None is not an interval result, not empty and not an assertion about 1/0. The zero-free checker recomputes (1/lower, 1/upper), not reciprocal. This is not full inverse or division support, unbounded or infinite results, improper zero divisors, IEEE-1788 flavor conformance, IEEE-754 flags, binary64 or compiled conformance.",
+      "proof_file": "kernel/ProperZeroInverseBoundary.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "division_support",
+        "full_division_support",
+        "full_inverse_support",
+        "inverse_by_zero_enclosure",
+        "zero_containing_inverse",
+        "nondegenerate_zero_divisor_inverse",
+        "unbounded_inverse_results",
+        "improper_zero_divisor_inverse",
+        "IEEE_1788_inverse_conformance",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ]
     }
   ]
 }

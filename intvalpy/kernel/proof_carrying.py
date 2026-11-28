@@ -224,6 +224,10 @@ __all__ = [
     'proper_zero_divisor_boundary_spec_facts',
     'proper_zero_divisor_boundary_facts',
     'check_proper_zero_divisor_boundary_proof',
+    'PROPER_ZERO_INVERSE_BOUNDARY_CLAIM',
+    'proper_zero_inverse_boundary_spec_facts',
+    'proper_zero_inverse_boundary_facts',
+    'check_proper_zero_inverse_boundary_proof',
     'DECORATED_MUL_BOUNDARY_POLICY_CLAIM',
     'decorated_mul_boundary_policy_spec_facts',
     'decorated_mul_boundary_policy_facts',
@@ -477,6 +481,9 @@ NEGATIVE_PROPER_NEGATIVE_POWER_CLAIM = (
 )
 PROPER_ZERO_DIVISOR_BOUNDARY_CLAIM = (
     'kernel.proper_zero_divisor_boundary.v1'
+)
+PROPER_ZERO_INVERSE_BOUNDARY_CLAIM = (
+    'kernel.proper_zero_inverse_boundary.v1'
 )
 DECORATED_MUL_BOUNDARY_POLICY_CLAIM = (
     'kernel.decorated_mul_boundary_policy.v1'
@@ -6680,6 +6687,57 @@ def proper_zero_divisor_boundary_spec_facts() -> Dict[str, Any]:
     return dict(_PROPER_ZERO_DIVISOR_SPEC)
 
 
+# This WP-2 slice adds NaI/unsupported boundary results for the inverse of a
+# proper zero divisor. The base rational non-claims are kept in full; the new
+# tokens are scoped to this claim only.
+_PROPER_ZERO_INVERSE_NON_CLAIMS: Tuple[str, ...] = (
+    _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS
+    + (
+        'full_division_support',
+        'full_inverse_support',
+        'inverse_by_zero_enclosure',
+        'zero_containing_inverse',
+        'nondegenerate_zero_divisor_inverse',
+        'unbounded_inverse_results',
+        'improper_zero_divisor_inverse',
+        'IEEE_1788_inverse_conformance',
+    )
+)
+
+
+_PROPER_ZERO_INVERSE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'proper_zero_inverse_boundary_laws',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'operand_state_decoded',
+        'result_state_decoded',
+        'operand_finite_holds',
+        'operand_proper_holds',
+        'decoration_not_ill_holds',
+        'point_zero_law_holds',
+        'zero_divisor_law_holds',
+        'zero_free_law_holds',
+        'result_matches_recomputed',
+        'proper_zero_inverse_boundary_holds',
+    ),
+    'excluded_claims': _PROPER_ZERO_INVERSE_NON_CLAIMS + (
+        'point_value_enclosure',
+        'dag_evaluation_enclosure',
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+    ),
+    'conclusion': (
+        'proper_zero_inverse_boundary_returns_nai_or_unsupported_none'
+    ),
+}
+
+
+def proper_zero_inverse_boundary_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the proper zero-inverse core."""
+    return dict(_PROPER_ZERO_INVERSE_SPEC)
+
+
 # This Stage 2 slice adds explicit empty/NaI states and the five-decoration
 # minimum rule for the rational Kaucher product only. Other decorated
 # operations and exception-flag execution remain outside the core.
@@ -11240,6 +11298,157 @@ def check_proper_zero_divisor_boundary_proof(
     )
 
 
+def _rational_inv(
+    value: Tuple[Fraction, Fraction],
+) -> Optional[Tuple[Fraction, Fraction]]:
+    """Return exact Kaucher inverse endpoints ``(1/lower, 1/upper)``.
+
+    This is deliberately not ``_rational_reciprocal``, which reverses the
+    endpoints and belongs to ``krDiv``.
+    """
+    if not _rational_zero_free(value):
+        return None
+    return Fraction(1) / value[0], Fraction(1) / value[1]
+
+
+def _decorated_inv_proper_zero_boundary(
+    state: Tuple[Any, ...],
+) -> Optional[Tuple[Any, ...]]:
+    """Apply the WP-2 proper zero-inverse boundary policy."""
+    if state[0] != 'finite':
+        return None
+    if _kaucher_projection_contains_zero(state[1]):
+        if _kaucher_is_point_zero(state[1]):
+            return ('nai',)
+        return ('none',)
+    inverse = _rational_inv(state[1])
+    if inverse is None:
+        return None
+    return ('finite', inverse, state[2])
+
+
+def proper_zero_inverse_boundary_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the WP-2 proper zero-inverse boundary policy in Python."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': ('proper zero-inverse inputs must be a dictionary',)
+        }
+    operand = _parse_decorated_interval(inputs.get('operand'))
+    result = _parse_option_decorated_interval(inputs.get('result'))
+    errors: List[str] = []
+    if operand is None:
+        errors.append('operand decorated interval has the wrong shape')
+    if result is None:
+        errors.append('result decorated option has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert operand is not None and result is not None
+    operand_finite = operand[0] == 'finite'
+    operand_proper = not operand_finite or operand[1][0] <= operand[1][1]
+    decoration_not_ill = not _decorated_has_ill(operand)
+    point_zero = operand_finite and _kaucher_is_point_zero(operand[1])
+    operand_zero = operand_finite and _kaucher_projection_contains_zero(
+        operand[1]
+    )
+    recomputed = (
+        _decorated_inv_proper_zero_boundary(operand)
+        if operand_finite
+        else None
+    )
+    if operand_finite and recomputed is None:
+        errors.append('proper zero-inverse operand cannot be recomputed')
+        return {'errors': tuple(errors)}
+    expected_finite = (
+        recomputed
+        if recomputed is not None and recomputed[0] == 'finite'
+        else None
+    )
+    point_zero_law = not point_zero or result == ('nai',)
+    zero_divisor_law = not (
+        operand_zero and not point_zero
+    ) or result == ('none',)
+    zero_free_law = not (
+        operand_finite and not operand_zero
+    ) or (expected_finite is not None and result == expected_finite)
+    result_matches = operand_finite and result == recomputed
+    return {
+        'errors': (),
+        'operand_state': operand,
+        'result_state': result,
+        'recomputed_state': recomputed,
+        'operand_state_decoded': True,
+        'result_state_decoded': True,
+        'operand_finite_holds': operand_finite,
+        'operand_proper_holds': operand_proper,
+        'decoration_not_ill_holds': decoration_not_ill,
+        'point_zero_law_holds': point_zero_law,
+        'zero_divisor_law_holds': zero_divisor_law,
+        'zero_free_law_holds': zero_free_law,
+        'result_matches_recomputed': result_matches,
+        'proper_zero_inverse_boundary_holds': bool(
+            operand_finite
+            and operand_proper
+            and decoration_not_ill
+            and point_zero_law
+            and zero_divisor_law
+            and zero_free_law
+            and result_matches
+        ),
+    }
+
+
+def check_proper_zero_inverse_boundary_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean proper zero-inverse boundary core in Python."""
+    envelope = check_certificate(
+        certificate,
+        PROPER_ZERO_INVERSE_BOUNDARY_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False,
+            ('proper zero-inverse inputs must be a dictionary',),
+            False,
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _PROPER_ZERO_INVERSE_SPEC, errors
+    )
+    for field in _PROPER_ZERO_INVERSE_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the proper zero-inverse contract'
+            )
+    facts = proper_zero_inverse_boundary_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field, parser in (
+        ('operand', _parse_decorated_interval),
+        ('result', _parse_option_decorated_interval),
+    ):
+        if parser(inputs.get(field)) != facts[field + '_state']:
+            errors.append(
+                f'{field} does not match the recomputed inverse boundary state'
+            )
+    for field in _PROPER_ZERO_INVERSE_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed zero-inverse fact'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['proper_zero_inverse_boundary_holds']),
+    )
+
+
 def decorated_mul_boundary_policy_facts(inputs: Any) -> Dict[str, Any]:
     """Recompute the Stage 2 empty/NaI/decoration product policy in Python."""
     if not isinstance(inputs, dict):
@@ -11879,6 +12088,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     PROPER_ZERO_DIVISOR_BOUNDARY_CLAIM: (
         check_proper_zero_divisor_boundary_proof
+    ),
+    PROPER_ZERO_INVERSE_BOUNDARY_CLAIM: (
+        check_proper_zero_inverse_boundary_proof
     ),
     DECORATED_MUL_BOUNDARY_POLICY_CLAIM: (
         check_decorated_mul_boundary_policy_proof

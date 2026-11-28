@@ -634,6 +634,31 @@ def render() -> str:
         + _json_block(zero_divisor_boundary),
     )
 
+    zero_inverse_boundary = dict(
+        ip.proper_zero_inverse_boundary_spec_facts()
+    )
+    zero_inverse_boundary['claim'] = (
+        ip.PROPER_ZERO_INVERSE_BOUNDARY_CLAIM
+    )
+    lines += _section(
+        'Proper zero-inverse boundary contract',
+        '=',
+        [
+            'Source: ``ip.proper_zero_inverse_boundary_spec_facts``.',
+            '',
+            '``ip.check_proper_zero_inverse_boundary_proof`` recomputes the',
+            'Option state for a proper zero divisor: inverse of ``[0,0]`` is',
+            'NaI, a nondegenerate zero divisor is unsupported none, and a',
+            'zero-free operand gets the exact Kaucher inverse',
+            '``(1/lower, 1/upper)`` with the same decoration. The reciprocal',
+            'endpoints used by division are not used here. This is not full',
+            'inverse or division support, unbounded results or IEEE flavor',
+            'conformance.',
+            '',
+        ]
+        + _json_block(zero_inverse_boundary),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(
