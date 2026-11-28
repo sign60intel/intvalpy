@@ -17,6 +17,7 @@
     "kernel/IntervalSubdistributivity.lean": "999ec58b375145ab8df17ca6c3738a06e5a381f094537ce794b69b5679e5e083",
     "kernel/IntervalWidthAdditivity.lean": "6d36f2f4e71e11d2c829bf0a325fe5ebde77601c0f313114e2dc4af5956fce0e",
     "kernel/KRMultiplication.lean": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
+    "kernel/LatticeAssociativity.lean": "d8885e823f34c1aa1d1809fafb7caf747ab04f2ff419d6cc0baa0d5b3fccb869",
     "kernel/LatticeLaws.lean": "2bc0efd2153820c9b55111a99a7f02eef63e091851363c7a33bcea7b80bf4dc3",
     "kernel/MultiBoxHullEnclosure.lean": "1f7af5625af11a433f2f7a776d2e36a8c524bfa2b3263672f24d7bd731543e18",
     "kernel/OettliCore.lean": "2c09d2999b9494be4e9fd6d1106ee97ee2ce206b47291a3ef462bb9bf9390902",
@@ -423,6 +424,36 @@
       "proof_sha256": "37aebb42a85cbb5d403e3db020da058ca71b710ffca40f9ec014614a53798313",
       "statement_sha256": "1c12dcce0d141f506c91352e0a2165ebb294874b2f62fd4515116ffa6aad7ad9",
       "theorem_id": "kernel.interval_inclusion_order_laws.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
+      "bound_claim": "kernel.interval_lattice_associativity.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "interval_lattice_associativity: for all rational endpoint pairs left, middle and right, Kaucher meet and join are associative. The proof unfolds both endpoint operations and applies max_assoc/min_assoc. Properness is not required. The Python checker recomputes both parenthesisations for concrete endpoints and compares them with declared endpoints. No solution-set enclosure, optimality, division, powers, transcendental functions or compiled conformance is claimed.",
+      "proof_file": "kernel/LatticeAssociativity.lean",
+      "proof_sha256": "d8885e823f34c1aa1d1809fafb7caf747ab04f2ff419d6cc0baa0d5b3fccb869",
+      "statement_sha256": "42a1c041cd15b628f29cc869c29bdce3b1a99f5a76e006c0055e2eeb13094c94",
+      "theorem_id": "kernel.interval_lattice_associativity.v1",
       "trusted_axioms": [
         "Classical.choice",
         "propext",
@@ -982,11 +1013,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "8661a658d88ee488dda1c5cdbde71b48d41514a1cb0b041776d0cf967c4a36cd",
+        "lakefile.toml": "37d3f1ac91fd8f49c08dea01af33bd716bbcc5c899b9cd566d40f26d88647df4",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "198906ad7fb7cf076f53b698a09df4a20ee7eddcf9a861625edc760bd8845658"
+        "toolchain.json": "7fc71f4924b16622deadb8805da90035b6c847345f252a101d317254a6a08cd7"
       },
-      "sha256": "ead429e68f46bab88efd8f64cdacf496279a5bc5a52de6ad6deaa7a32a30ccaa"
+      "sha256": "ece2617bd10cc62c88080b0d06da854cc1137719da47f7faf36d6803298fed6c"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

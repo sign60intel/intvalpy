@@ -136,6 +136,10 @@ __all__ = [
     'interval_inclusion_order_laws_spec_facts',
     'interval_inclusion_order_laws_facts',
     'check_interval_inclusion_order_laws_proof',
+    'INTERVAL_LATTICE_ASSOCIATIVITY_CLAIM',
+    'interval_lattice_associativity_spec_facts',
+    'interval_lattice_associativity_facts',
+    'check_interval_lattice_associativity_proof',
     'END_TO_END_PIPELINE_CLAIM',
     'REGRESSION_BASELINE_CLAIM',
     'KERNEL_ARITHMETIC_CLAIM',
@@ -312,6 +316,9 @@ SPLIT_TREE_HULL_EQUALITY_CLAIM = (
 )
 INTERVAL_INCLUSION_ORDER_LAWS_CLAIM = (
     'kernel.interval_inclusion_order_laws.v1'
+)
+INTERVAL_LATTICE_ASSOCIATIVITY_CLAIM = (
+    'kernel.interval_lattice_associativity.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -5656,6 +5663,28 @@ def interval_inclusion_order_laws_spec_facts() -> Dict[str, Any]:
     return dict(_INTERVAL_INCLUSION_ORDER_LAWS_SPEC)
 
 
+_INTERVAL_LATTICE_ASSOCIATIVITY_SPEC: Dict[str, Any] = {
+    'theorem_name': 'interval_lattice_associativity',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'meet_associative',
+        'join_associative',
+        'declared_endpoints_recomputed',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+    ),
+    'conclusion': 'kaucher_meet_and_join_are_associative_on_all_rational_endpoint_pairs',
+}
+
+
+def interval_lattice_associativity_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the lattice associativity core."""
+    return dict(_INTERVAL_LATTICE_ASSOCIATIVITY_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -7621,6 +7650,133 @@ def check_interval_inclusion_order_laws_proof(
     return CertificateCheck(not errors, tuple(errors), claim_holds)
 
 
+def _kaucher_meet_pair(left, right):
+    """Endpointwise Kaucher meet of two rational endpoint pairs."""
+    return (max(left[0], right[0]), min(left[1], right[1]))
+
+
+def _kaucher_join_pair(left, right):
+    """Endpointwise Kaucher join of two rational endpoint pairs."""
+    return (min(left[0], right[0]), max(left[1], right[1]))
+
+
+def interval_lattice_associativity_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute meet/join parenthesisations and their equality."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('lattice associativity inputs must be a dictionary',)}
+    left_values = _rational_vector(inputs.get('left'), 2)
+    middle_values = _rational_vector(inputs.get('middle'), 2)
+    right_values = _rational_vector(inputs.get('right'), 2)
+    errors: List[str] = []
+    if left_values is None:
+        errors.append('left interval has the wrong shape')
+    if middle_values is None:
+        errors.append('middle interval has the wrong shape')
+    if right_values is None:
+        errors.append('right interval has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert left_values is not None
+    assert middle_values is not None
+    assert right_values is not None
+    left = (left_values[0], left_values[1])
+    middle = (middle_values[0], middle_values[1])
+    right = (right_values[0], right_values[1])
+
+    meet_left_assoc = _kaucher_meet_pair(
+        _kaucher_meet_pair(left, middle), right
+    )
+    meet_right_assoc = _kaucher_meet_pair(
+        left, _kaucher_meet_pair(middle, right)
+    )
+    join_left_assoc = _kaucher_join_pair(
+        _kaucher_join_pair(left, middle), right
+    )
+    join_right_assoc = _kaucher_join_pair(
+        left, _kaucher_join_pair(middle, right)
+    )
+    declared = {
+        'meet_left_assoc': _rational_vector(
+            inputs.get('meet_left_assoc'), 2
+        ),
+        'meet_right_assoc': _rational_vector(
+            inputs.get('meet_right_assoc'), 2
+        ),
+        'join_left_assoc': _rational_vector(
+            inputs.get('join_left_assoc'), 2
+        ),
+        'join_right_assoc': _rational_vector(
+            inputs.get('join_right_assoc'), 2
+        ),
+    }
+    recomputed = {
+        'meet_left_assoc': meet_left_assoc,
+        'meet_right_assoc': meet_right_assoc,
+        'join_left_assoc': join_left_assoc,
+        'join_right_assoc': join_right_assoc,
+    }
+    for field, value in declared.items():
+        if value is None:
+            errors.append(f'{field} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    return {
+        'errors': (),
+        'declared_fields': tuple(declared),
+        **{field: tuple(value) for field, value in declared.items()
+           if value is not None},
+        'recomputed': recomputed,
+        'meet_associative': meet_left_assoc == meet_right_assoc,
+        'join_associative': join_left_assoc == join_right_assoc,
+        'declared_endpoints_recomputed': all(
+            tuple(declared[field]) == recomputed[field]
+            for field in declared if declared[field] is not None
+        ),
+    }
+
+
+def check_interval_lattice_associativity_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean lattice associativity core in Python."""
+    envelope = check_certificate(
+        certificate, INTERVAL_LATTICE_ASSOCIATIVITY_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _INTERVAL_LATTICE_ASSOCIATIVITY_SPEC, errors
+    )
+    for field in _INTERVAL_LATTICE_ASSOCIATIVITY_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the lattice associativity contract'
+            )
+    facts = interval_lattice_associativity_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in facts['declared_fields']:
+        declared_values = _rational_vector(inputs.get(field), 2)
+        if declared_values is None or (
+            tuple(declared_values) != facts['recomputed'][field]
+        ):
+            errors.append(f'{field} does not match the recomputed endpoints')
+    law_fields = (
+        'meet_associative',
+        'join_associative',
+        'declared_endpoints_recomputed',
+    )
+    for field in law_fields:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed relation')
+    claim_holds = all(bool(facts[field]) for field in law_fields)
+    return CertificateCheck(not errors, tuple(errors), claim_holds)
+
+
 _END_TO_END_PIPELINE_SPEC = {
     'stage_claims': (
         EXPRESSION_INCLUSION_CLAIM,
@@ -7960,6 +8116,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     SPLIT_TREE_HULL_EQUALITY_CLAIM: check_split_tree_hull_equality_proof,
     INTERVAL_INCLUSION_ORDER_LAWS_CLAIM: (
         check_interval_inclusion_order_laws_proof
+    ),
+    INTERVAL_LATTICE_ASSOCIATIVITY_CLAIM: (
+        check_interval_lattice_associativity_proof
     ),
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,

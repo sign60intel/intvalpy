@@ -411,6 +411,25 @@ def render() -> str:
         + _json_block(inclusion_laws),
     )
 
+    lattice_assoc = dict(ip.interval_lattice_associativity_spec_facts())
+    lattice_assoc['claim'] = ip.INTERVAL_LATTICE_ASSOCIATIVITY_CLAIM
+    lines += _section(
+        'Interval lattice associativity core contract',
+        '=',
+        [
+            'Source: ``ip.interval_lattice_associativity_spec_facts``.',
+            '',
+            '``ip.check_interval_lattice_associativity_proof`` recomputes',
+            'endpointwise meet and join of three rational endpoint pairs in',
+            'both parenthesisations and checks their equality. The statements',
+            'hold for proper and improper endpoints; they do not assert',
+            'solution-set enclosure, optimality, division, powers,',
+            'transcendental functions or compiled execution.',
+            '',
+        ]
+        + _json_block(lattice_assoc),
+    )
+
     split_refinement = dict(ip.split_refinement_enclosure_spec_facts())
     split_refinement['claim'] = ip.SPLIT_REFINEMENT_ENCLOSURE_CLAIM
     lines += _section(

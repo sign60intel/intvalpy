@@ -131,6 +131,11 @@ claim `kernel.interval_inclusion_order_laws.v1`. It proves reflexivity,
 transitivity and antisymmetry of Kaucher inclusion and order reversal under
 duality and opposite. The Python checker recomputes all inclusion relations;
 no solution-set, optimality or compiled conformance claim is made.
+A fifteenth post-Stage 6 slice adds `kernel/LatticeAssociativity.lean`, with bound
+claim `kernel.interval_lattice_associativity.v1`. It proves associativity of
+Kaucher meet and join for all rational endpoint pairs. The Python checker
+recomputes both parenthesisations; no solution-set, optimality or compiled
+conformance claim is made.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about
