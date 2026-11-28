@@ -3,6 +3,7 @@
   "proof_files": {
     "kernel/ArithmeticLaws.lean": "6b13ba77e37d173fb68bf622aa363b86bf5a5a527d3ba15870faf3f2f4150c91",
     "kernel/Basic.lean": "04f6b0a4a96bbd605e380d9dc5f83962bcac9916459bae4e852cda53f60b07ea",
+    "kernel/BridgeCaseCore.lean": "7fbb0992784a57743fd225fcfd2aa8979efbfd853a1655b36316ba0d98baccc5",
     "kernel/DualityLaws.lean": "ebbb6e84d811c66e9521bc4762b49d43ed4d70d86d71d3fc6cf62cbd6ae98c87",
     "kernel/ElementaryTransfer.lean": "9959df3bc45c71fd3e6096960b0fad223859c4071188ab1037e1932d374b8935",
     "kernel/EliminationTraceCore.lean": "c44f320b22c12e5dfa8a70fd510e8e34266a456eb53685a99d1688c61a329bf2",
@@ -28,6 +29,34 @@
   "stage": "stage6",
   "status": "declared",
   "theorems": [
+    {
+      "bound_claim": "kernel.bridge_case_rational_enclosure.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "compiled_binary64_conformance",
+        "extracted_c_binary_conformance",
+        "compiled_fenv_conformance",
+        "verified_libm_conformance",
+        "compiler_flags_conformance",
+        "observed_endpoints_produced_by_the_declared_binary",
+        "machine_checked_series_remainders",
+        "global_argument_reduction",
+        "full_binary64_coverage"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "bridge_case_rational_enclosure_core: for finite rational endpoint pairs, equality between declared and recomputed exact endpoints preserves the rational enclosure relation, valid binary tags restrict arithmetic kind to IR or KR, valid elementary-function tags restrict the function to the known five names, and a recorded boolean flag agreeing with the declared enclosure is equivalent to the recomputed rational enclosure. No claim is made about IEEE-754 arithmetic, Cython or compiled execution, binary64 conformance, libm, fenv, compiler flags, extracted C or the provenance of recorded observations.",
+      "proof_file": "kernel/BridgeCaseCore.lean",
+      "proof_sha256": "7fbb0992784a57743fd225fcfd2aa8979efbfd853a1655b36316ba0d98baccc5",
+      "statement_sha256": "ffcbc3888d583f935d1afc1ae43a13dad65c6dadd177f1086cdc84a3b57b01b5",
+      "theorem_id": "kernel.bridge_case_rational_enclosure.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
     {
       "bound_claim": "kernel.outward_rounding_arithmetic.v1",
       "excluded_claims": [
@@ -511,11 +540,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "6af3b713828936f768e0bcbacdf52e6f310150dd3910a61cf2b8e8d72fbba7ee",
+        "lakefile.toml": "fcc2c3238a85a3de82bfe83557f2739e17922acbf9f32c7a573ee2ffb2072c38",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "5e0d17d97adca6af9f9bac45b81c8227b320214ecdd7feb24a04da7ed288b18f"
+        "toolchain.json": "c7e35371cc2698156df98e05ff7979bb373db267107102f32ec57d8b889ee209"
       },
-      "sha256": "d6f09ce990539735c4769bf8b0ad100213719897394c4641cc4a73d5cfacb8db"
+      "sha256": "605351ce8e4ca769bf0338cd0ba08fc1efd5f2d645998a69ce0f53053c7f3afb"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

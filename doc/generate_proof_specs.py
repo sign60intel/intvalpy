@@ -154,6 +154,25 @@ def render() -> str:
         'Machine-checked solver core contracts', '=', core_lines
     )
 
+    bridge_case = dict(ip.bridge_case_core_spec_facts())
+    bridge_case['claim'] = ip.BRIDGE_CASE_CORE_CLAIM
+    lines += _section(
+        'Recorded bridge-case core contract',
+        '=',
+        [
+            'Source: ``ip.bridge_case_core_spec_facts``.',
+            '',
+            '``ip.bridge_case_core_inputs_from_kernel_bridge`` derives this',
+            'payload from recorded kernel bridge cases by recomputation; it does',
+            'not read the source certificate conformance flags or invoke compiled',
+            'arithmetic. The contract checks rational endpoint enclosure only and',
+            'does not assert IEEE-754, Cython, binary64, libm, fenv, compiler or',
+            'extracted-C conformance.',
+            '',
+        ]
+        + _json_block(bridge_case),
+    )
+
     form_lines: List[str] = [
         'Sources: ``ip.expression_form_spec_facts`` for every claim in',
         '``ip.EXPRESSION_FORM_CLAIMS``.',

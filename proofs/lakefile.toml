@@ -25,6 +25,7 @@ roots = [
   "kernel.EliminationTraceCore",
   "kernel.SubdivisionHullCore",
   "kernel.FormalAECore",
+  "kernel.BridgeCaseCore",
 ]
 
 [[require]]

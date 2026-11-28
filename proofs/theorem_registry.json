@@ -437,6 +437,32 @@
         "jansson_graph_guarantee",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.bridge_case_rational_enclosure.v1",
+      "bound_claim": "kernel.bridge_case_rational_enclosure.v1",
+      "formal_statement": "bridge_case_rational_enclosure_core: for finite rational endpoint pairs, equality between declared and recomputed exact endpoints preserves the rational enclosure relation, valid binary tags restrict arithmetic kind to IR or KR, valid elementary-function tags restrict the function to the known five names, and a recorded boolean flag agreeing with the declared enclosure is equivalent to the recomputed rational enclosure. No claim is made about IEEE-754 arithmetic, Cython or compiled execution, binary64 conformance, libm, fenv, compiler flags, extracted C or the provenance of recorded observations.",
+      "proof_file": "kernel/BridgeCaseCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "compiled_binary64_conformance",
+        "extracted_c_binary_conformance",
+        "compiled_fenv_conformance",
+        "verified_libm_conformance",
+        "compiler_flags_conformance",
+        "observed_endpoints_produced_by_the_declared_binary",
+        "machine_checked_series_remainders",
+        "global_argument_reduction",
+        "full_binary64_coverage"
+      ]
     }
   ]
 }

@@ -24,20 +24,30 @@ family of rational cell boxes lies in their componentwise hull and that an
 interior split preserves containment in the parent, and
 `kernel/FormalAECore.lean` proves exact zero-residual/formal-equation equivalence
 and tag soundness for the four algebraic column conditions of Shary §11.4.2.
-All are proved over finite rational data and rechecked by dedicated Python
-checkers. On the Python side, `ip.formal_ae_core_inputs_from_formal_ae` can
-derive the formal AE core payload from an existing proof-carrying certificate
-by recomputation only; the bridge does not inherit the analytic theorem claim.
-Likewise, `ip.oettli_core_inputs_from_membership` and
+`kernel/BridgeCaseCore.lean` proves that equality of declared and recomputed
+rational endpoints preserves the enclosure relation, finite case tags restrict
+the allowed operations, and an agreeing recorded boolean flag is equivalent to
+the recomputed rational enclosure. All are proved over finite rational data and
+rechecked by dedicated Python checkers. On the Python side,
+`ip.formal_ae_core_inputs_from_formal_ae` can derive the formal AE core payload
+from an existing proof-carrying certificate by recomputation only; the bridge
+does not inherit the analytic theorem claim. Likewise,
+`ip.oettli_core_inputs_from_membership` and
 `ip.oettli_core_inputs_from_cell_point` derive the Oettli core payload from
 membership or cell-point proof inputs without inheriting full Oettli
 equivalence or cell feasibility guarantees.
+`ip.bridge_case_core_inputs_from_kernel_bridge` derives a rational enclosure
+payload from recorded kernel bridge cases without reading declared conformance
+flags or invoking compiled arithmetic.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about
 solution sets and widths, formal AE solution-set inclusion, maximal inner
 estimates, LP correctness, true Jacobian enclosures and compiled execution
-remain outside these claims. The formal link
+remain outside these claims. The rational bridge-case core additionally does
+not claim IEEE-754 semantics, Cython or compiled-kernel conformance, libm or
+fenv verification, compiler flags, extracted C conformance, or that recorded
+observations were produced by the declared binary. The formal link
 to the Python checker is the manifest `bound_claim` mapping, tested against
 `ip.trusted_base_checkers()`. The manifest status remains `declared`; it does
 not claim machine-checked series remainders, verified libm, full binary64

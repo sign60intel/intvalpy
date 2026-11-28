@@ -58,6 +58,9 @@ EXPECTED_CLAIMS = {
     'solver.core.formal_ae_residual_columns.v1': (
         ip.FORMAL_AE_CORE_CLAIM
     ),
+    'kernel.bridge_case_rational_enclosure.v1': (
+        ip.BRIDGE_CASE_CORE_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -82,6 +85,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/EliminationTraceCore.lean',
     'kernel/SubdivisionHullCore.lean',
     'kernel/FormalAECore.lean',
+    'kernel/BridgeCaseCore.lean',
 }
 
 
@@ -349,6 +353,24 @@ class TheoremManifestTests(unittest.TestCase):
                     'shary_theorem_11_4_2',
                     'coefficient_and_rhs_quantifier_semantics',
                     'nonzero_residual_tolerance',
+                ),
+            ),
+            'kernel.bridge_case_rational_enclosure.v1': (
+                ip.BRIDGE_CASE_CORE_CLAIM,
+                'bridge_case_rational_enclosure_core',
+                'kernel/BridgeCaseCore.lean',
+                (
+                    'IEEE_754_rounding',
+                    'Cython_extension_conformance',
+                    'compiled_binary64_conformance',
+                    'extracted_c_binary_conformance',
+                    'compiled_fenv_conformance',
+                    'verified_libm_conformance',
+                    'compiler_flags_conformance',
+                    'observed_endpoints_produced_by_the_declared_binary',
+                    'machine_checked_series_remainders',
+                    'global_argument_reduction',
+                    'full_binary64_coverage',
                 ),
             ),
         }

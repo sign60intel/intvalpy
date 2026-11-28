@@ -95,6 +95,8 @@ __all__ = [
     'KERNEL_STAGE5_REFERENCE_CLAIM',
     'KERNEL_BRIDGE_CLAIM',
     'KERNEL_BRIDGE_PROTOCOL_VERSION',
+    'BRIDGE_CASE_CORE_CLAIM',
+    'BRIDGE_CASE_CORE_PROTOCOL',
     'CERTIFICATE_CHECK_TOLERANCE',
     'Certificate',
     'CertificateCheck',
@@ -137,6 +139,8 @@ __all__ = [
     'check_rounding_context_proof',
     'kernel_bridge_case_facts',
     'check_kernel_bridge_proof',
+    'bridge_case_core_spec_facts',
+    'check_bridge_case_core_proof',
 ]
 
 
@@ -229,6 +233,8 @@ KERNEL_OUTWARD_ARITHMETIC_CLAIM = 'kernel.outward_rounding_arithmetic.v1'
 KERNEL_ROUNDING_CONTEXT_CLAIM = 'kernel.rounding_context_restoration.v1'
 KERNEL_STAGE5_REFERENCE_CLAIM = 'kernel.stage5_reference_rounding.v1'
 KERNEL_BRIDGE_CLAIM = 'kernel.cython_conformance_bridge.v1'
+BRIDGE_CASE_CORE_CLAIM = 'kernel.bridge_case_rational_enclosure.v1'
+BRIDGE_CASE_CORE_PROTOCOL = 'bridge_case_rational_enclosure.v1'
 KERNEL_BRIDGE_PROTOCOL_VERSION = '1.0.0'
 CERTIFICATE_CHECK_TOLERANCE = 1e-12
 
@@ -1245,6 +1251,38 @@ _FORMAL_AE_CORE_SPEC: Dict[str, Any] = {
 }
 
 
+_BRIDGE_CASE_CORE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'bridge_case_rational_enclosure_core',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'bridge_case_tag_recomputed',
+        'rational_endpoint_shapes_recomputed',
+        'exact_endpoints_recomputed_from_rational_rule',
+        'declared_exact_endpoints_match_recomputed',
+        'observed_endpoints_finite_and_ordered',
+        'rational_enclosure_recomputed',
+        'enclosure_flag_recomputed',
+    ),
+    'excluded_claims': (
+        'verified_compiled_kernel',
+        'IEEE_754_rounding',
+        'Cython_extension_conformance',
+        'compiled_binary64_conformance',
+        'extracted_c_binary_conformance',
+        'compiled_fenv_conformance',
+        'verified_libm_conformance',
+        'compiler_flags_conformance',
+        'observed_endpoints_produced_by_the_declared_binary',
+        'machine_checked_series_remainders',
+        'global_argument_reduction',
+        'full_binary64_coverage',
+    ),
+    'conclusion': (
+        'recorded_rational_case_endpoints_enclose_the_recomputed_exact_endpoints'
+    ),
+}
+
+
 def preconditioning_core_spec_facts() -> Dict[str, Any]:
     """Return the public spec of the machine-checked preconditioning core."""
     return dict(_PRECONDITIONING_CORE_SPEC)
@@ -1278,6 +1316,11 @@ def subdivision_hull_core_spec_facts() -> Dict[str, Any]:
 def formal_ae_core_spec_facts() -> Dict[str, Any]:
     """Return the public spec of the formal AE residual/column core."""
     return dict(_FORMAL_AE_CORE_SPEC)
+
+
+def bridge_case_core_spec_facts() -> Dict[str, Any]:
+    """Return the public spec of the recorded bridge-case enclosure core."""
+    return dict(_BRIDGE_CASE_CORE_SPEC)
 
 
 def solver_core_contract_facts(claim: str) -> Optional[Dict[str, Any]]:
@@ -3215,6 +3258,106 @@ def check_formal_ae_core_proof(
         and row_formal
         and solution_is_proper
         and all(computed_flags)
+    )
+    return CertificateCheck(not errors, tuple(errors), claim_holds)
+
+
+def check_bridge_case_core_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the rational enclosure of one recorded kernel bridge case.
+
+    Only the rational endpoints and discrete case tags are used. No compiled
+    arithmetic is invoked and no claim is made that the recorded observations
+    were produced by the declared binary or by IEEE-754/Cython execution.
+    """
+    envelope = check_certificate(
+        certificate, BRIDGE_CASE_CORE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _BRIDGE_CASE_CORE_SPEC, errors)
+
+    if inputs.get('protocol') != BRIDGE_CASE_CORE_PROTOCOL:
+        errors.append('bridge case protocol tag is incompatible')
+    tolerance = _fraction(inputs.get('tolerance'))
+    if tolerance is None or tolerance < 0:
+        errors.append('tolerance must be finite and nonnegative')
+    elif tolerance != 0:
+        errors.append('bridge case core requires zero tolerance')
+
+    observed = _single_kernel_interval(inputs.get('observed_endpoints'))
+    declared_exact = _single_kernel_interval(inputs.get('exact_endpoints'))
+    if observed is None or declared_exact is None:
+        errors.append('bridge case endpoints must be rational pairs')
+        return CertificateCheck(False, tuple(errors), False)
+    observed_ordered = observed[0] <= observed[1]
+    if bool(inputs.get('observed_endpoints_ordered')) is not observed_ordered:
+        errors.append('observed endpoint order flag does not match the endpoints')
+    if not observed_ordered:
+        errors.append('observed endpoints are not ordered')
+
+    case_kind = inputs.get('case_kind')
+    operation = inputs.get('operation_tag')
+    arithmetic_kind = inputs.get('arithmetic_kind')
+    exact: Optional[Tuple[Fraction, Fraction]] = None
+    if case_kind == 'binary':
+        if arithmetic_kind not in _KERNEL_ARITHMETIC_KINDS:
+            errors.append('unknown arithmetic kind')
+        if operation not in _KERNEL_BINARY_OPERATIONS:
+            errors.append('unknown bridge operation tag')
+        left = _single_kernel_interval(inputs.get('left_endpoints'))
+        right = _single_kernel_interval(inputs.get('right_endpoints'))
+        if left is None or right is None:
+            errors.append('binary bridge operands must be rational pairs')
+        elif not errors:
+            exact = _kernel_binary_result(str(arithmetic_kind), str(operation), left, right)
+            if exact is None:
+                errors.append('binary operation is undefined for these operands')
+    elif case_kind == 'elementary_function':
+        if arithmetic_kind != '':
+            errors.append('elementary bridge cases do not declare arithmetic kind')
+        if operation not in _OUTWARD_FUNCTION_NAMES:
+            errors.append('unknown bridge function tag')
+        order = _outward_integer(inputs.get('order'))
+        dyadic_exponent = _outward_integer(inputs.get('dyadic_exponent'))
+        if order is None or order < 1:
+            errors.append('series order must be a positive integer')
+        if dyadic_exponent is None:
+            errors.append('dyadic exponent must be an integer')
+        if not errors:
+            facts = outward_function_proof_facts(
+                {
+                    'function': operation,
+                    'argument': inputs.get('argument'),
+                    'lower': observed[0],
+                    'upper': observed[1],
+                    'order': order,
+                    'dyadic_exponent': dyadic_exponent,
+                }
+            )
+            errors.extend(str(item) for item in facts['errors'])
+            if not facts['errors']:
+                exact = (
+                    facts['recomputed_lower'],
+                    facts['recomputed_upper'],
+                )
+    else:
+        errors.append('unknown bridge case kind')
+
+    if errors or exact is None:
+        return CertificateCheck(False, tuple(errors), False)
+    exact_matches = declared_exact == exact
+    if bool(inputs.get('exact_endpoints_match_rule')) is not exact_matches:
+        errors.append('exact endpoint match flag does not match recomputation')
+    enclosure = observed[0] <= exact[0] and exact[1] <= observed[1]
+    if bool(inputs.get('enclosure_holds')) is not enclosure:
+        errors.append('enclosure flag does not match the rational recomputation')
+    claim_holds = bool(
+        not errors and exact_matches and observed_ordered and enclosure
     )
     return CertificateCheck(not errors, tuple(errors), claim_holds)
 
@@ -5613,6 +5756,7 @@ def check_regression_baseline_proof(
 
 
 _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
+    BRIDGE_CASE_CORE_CLAIM: check_bridge_case_core_proof,
     PRECONDITIONING_CLAIM: check_preconditioning_proof,
     EXISTENCE_UNIQUENESS_CLAIM: check_existence_proof,
     OETTLI_MEMBERSHIP_CLAIM: check_oettli_proof,

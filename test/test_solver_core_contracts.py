@@ -191,6 +191,97 @@ def formal_ae_residual_payload():
     }
 
 
+def bridge_case_core_payload(case_kind='binary'):
+    """Return one exact recorded case whose observed endpoints enclose exact ones."""
+    if case_kind == 'binary':
+        return {
+            'protocol': ip.BRIDGE_CASE_CORE_PROTOCOL,
+            'case_kind': 'binary',
+            'arithmetic_kind': 'IR',
+            'operation_tag': 'add',
+            'left_endpoints': ['1', '2'],
+            'right_endpoints': ['3', '4'],
+            'observed_endpoints': ['3', '7'],
+            'exact_endpoints': ['4', '6'],
+            'tolerance': '0',
+            'observed_endpoints_ordered': True,
+            'exact_endpoints_match_rule': True,
+            'enclosure_holds': True,
+        }
+    return {
+        'protocol': ip.BRIDGE_CASE_CORE_PROTOCOL,
+        'case_kind': 'elementary_function',
+        'arithmetic_kind': '',
+        'operation_tag': 'sqrt',
+        'argument': '4',
+        'observed_endpoints': ['0', '4'],
+        'exact_endpoints': ['0', '4'],
+        'order': 16,
+        'dyadic_exponent': 0,
+        'tolerance': '0',
+        'observed_endpoints_ordered': True,
+        'exact_endpoints_match_rule': True,
+        'enclosure_holds': True,
+    }
+
+
+def bridge_case_core_certificate(payload):
+    """Attach the bridge-case core contract fields and hash them into a certificate."""
+    specification = ip.bridge_case_core_spec_facts()
+    inputs = dict(payload)
+    inputs.update(
+        {
+            'theorem_name': specification['theorem_name'],
+            'external_hypotheses': list(specification['external_hypotheses']),
+            'checked_facts': list(specification['checked_facts']),
+            'excluded_claims': list(specification['excluded_claims']),
+            'conclusion': specification['conclusion'],
+        }
+    )
+    return ip.Certificate(
+        claim=ip.BRIDGE_CASE_CORE_CLAIM,
+        proof={'inputs': inputs},
+        checker_version=ip.CERTIFICATE_CHECKER_VERSION,
+        inputs_hash=ip.canonical_digest(inputs),
+    )
+
+
+def recorded_kernel_bridge_certificate(case_kind='binary', observed=None):
+    """Return a recorded-observation fixture without invoking compiled arithmetic."""
+    if case_kind == 'binary':
+        case = {
+            'case_kind': 'binary',
+            'arithmetic_kind': 'IR',
+            'operation': 'add',
+            'left_endpoints': ['1', '2'],
+            'right_endpoints': ['3', '4'],
+            'observed_endpoints': list(observed or ['3', '7']),
+            'exact_endpoints': ['4', '6'],
+        }
+    else:
+        case = {
+            'case_kind': 'elementary_function',
+            'function': 'sqrt',
+            'argument': '4',
+            'observed_endpoints': list(observed or ['0', '4']),
+            'exact_endpoints': ['0', '4'],
+            'order': 16,
+            'dyadic_exponent': 0,
+        }
+    inputs = {
+        'build': {'protocol_version': ip.KERNEL_BRIDGE_PROTOCOL_VERSION},
+        'cases': [case],
+    }
+    return ip.ProofCarryingKernelBridgeCertificate(
+        claim=ip.KERNEL_BRIDGE_CLAIM,
+        proof={'inputs': inputs},
+        checker_version=ip.CERTIFICATE_CHECKER_VERSION,
+        inputs_hash=ip.canonical_digest(inputs),
+        all_cases_conform=False,
+        conforming_case_count=0,
+    )
+
+
 class SolverCoreContractExports(unittest.TestCase):
     def test_public_symbols_are_exported(self):
         exported = (
@@ -201,6 +292,8 @@ class SolverCoreContractExports(unittest.TestCase):
             ip.ELIMINATION_TRACE_CORE_CLAIM,
             ip.SUBDIVISION_HULL_CORE_CLAIM,
             ip.FORMAL_AE_CORE_CLAIM,
+            ip.BRIDGE_CASE_CORE_CLAIM,
+            ip.BRIDGE_CASE_CORE_PROTOCOL,
             ip.SOLVER_CONTRACT_CORE_CLAIMS,
             ip.preconditioning_core_spec_facts,
             ip.krawczyk_iteration_core_spec_facts,
@@ -209,6 +302,7 @@ class SolverCoreContractExports(unittest.TestCase):
             ip.elimination_trace_core_spec_facts,
             ip.subdivision_hull_core_spec_facts,
             ip.formal_ae_core_spec_facts,
+            ip.bridge_case_core_spec_facts,
             ip.solver_core_contract_facts,
             ip.check_preconditioning_core_proof,
             ip.check_krawczyk_iteration_core_proof,
@@ -217,6 +311,7 @@ class SolverCoreContractExports(unittest.TestCase):
             ip.check_elimination_trace_core_proof,
             ip.check_subdivision_hull_core_proof,
             ip.check_formal_ae_core_proof,
+            ip.check_bridge_case_core_proof,
             ip.formal_ae_core_inputs_from_formal_ae,
             ip.proof_carrying_formal_ae_core_certificate,
             ip.check_formal_ae_core_bridge,
@@ -226,6 +321,9 @@ class SolverCoreContractExports(unittest.TestCase):
             ip.oettli_core_inputs_from_cell_point,
             ip.proof_carrying_oettli_core_from_cell_point,
             ip.check_oettli_core_from_cell_point,
+            ip.bridge_case_core_inputs_from_kernel_bridge,
+            ip.proof_carrying_bridge_case_core_from_kernel_bridge,
+            ip.check_bridge_case_core_from_kernel_bridge,
         )
         self.assertTrue(all(item is not None for item in exported))
 
@@ -1235,6 +1333,191 @@ class OettliCoreBridgeContracts(unittest.TestCase):
         ):
             self.assertIn(excluded, inputs['excluded_claims'])
         self.assertNotIn(ip.OETTLI_THEOREM_CLAIM, str(inputs))
+
+
+class BridgeCaseCoreContracts(unittest.TestCase):
+    def setUp(self):
+        self.binary = bridge_case_core_certificate(bridge_case_core_payload())
+        self.function = bridge_case_core_certificate(
+            bridge_case_core_payload('elementary_function')
+        )
+
+    def test_recorded_binary_case_enclosure_is_recomputed(self):
+        report = ip.check_certificate_by_trusted_base(self.binary)
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertEqual(report.errors, ())
+
+    def test_recorded_function_case_enclosure_is_recomputed(self):
+        report = ip.check_certificate_by_trusted_base(self.function)
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+
+    def test_false_enclosure_flag_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.binary, lambda inputs: inputs.update(enclosure_holds=False)
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.is_valid)
+        self.assertIn('enclosure flag does not match', ' '.join(report.errors))
+
+    def test_wrong_operation_tag_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.binary, lambda inputs: inputs.update(operation_tag='div')
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.is_valid)
+        self.assertIn(
+            'exact endpoint match flag does not match', ' '.join(report.errors)
+        )
+
+    def test_unknown_case_kind_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.binary, lambda inputs: inputs.update(case_kind='compiled')
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('unknown bridge case kind', ' '.join(report.errors))
+
+    def test_tampered_contract_field_is_rejected(self):
+        certificate = recompute_core_certificate(
+            self.binary,
+            lambda inputs: inputs.update(excluded_claims=['verified_compiled_kernel']),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.is_valid)
+        self.assertIn('core contract', ' '.join(report.errors))
+
+    def test_spec_declares_no_external_hypotheses(self):
+        spec = ip.bridge_case_core_spec_facts()
+        self.assertEqual(spec['external_hypotheses'], ())
+        self.assertIn('bridge_case_rational_enclosure_core', spec['theorem_name'])
+        for excluded in (
+            'IEEE_754_rounding',
+            'Cython_extension_conformance',
+            'compiled_binary64_conformance',
+            'observed_endpoints_produced_by_the_declared_binary',
+        ):
+            self.assertIn(excluded, spec['excluded_claims'])
+
+
+class BridgeCaseCoreBridgeContracts(unittest.TestCase):
+    def setUp(self):
+        self.binary_source = recorded_kernel_bridge_certificate()
+        self.function_source = recorded_kernel_bridge_certificate('elementary_function')
+
+    def test_binary_case_bridge_recomputes_rational_core_payload(self):
+        inputs = ip.bridge_case_core_inputs_from_kernel_bridge(self.binary_source)
+        core = ip.proof_carrying_bridge_case_core_from_kernel_bridge(
+            self.binary_source
+        )
+        self.assertEqual(core.claim, ip.BRIDGE_CASE_CORE_CLAIM)
+        self.assertEqual(inputs['protocol'], ip.BRIDGE_CASE_CORE_PROTOCOL)
+        self.assertEqual(inputs['operation_tag'], 'add')
+        self.assertEqual(inputs['left_endpoints'], ['1', '2'])
+        self.assertEqual(inputs['right_endpoints'], ['3', '4'])
+        self.assertEqual(inputs['observed_endpoints'], ['3', '7'])
+        self.assertEqual(inputs['exact_endpoints'], ['4', '6'])
+        self.assertTrue(inputs['observed_endpoints_ordered'])
+        self.assertTrue(inputs['exact_endpoints_match_rule'])
+        self.assertTrue(inputs['enclosure_holds'])
+        report = ip.check_certificate_by_trusted_base(core)
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertEqual(
+            report,
+            ip.check_bridge_case_core_from_kernel_bridge(self.binary_source),
+        )
+
+    def test_function_case_bridge_recomputes_rational_core_payload(self):
+        inputs = ip.bridge_case_core_inputs_from_kernel_bridge(
+            self.function_source
+        )
+        self.assertEqual(inputs['operation_tag'], 'sqrt')
+        self.assertEqual(inputs['arithmetic_kind'], '')
+        self.assertEqual(inputs['argument'], '4')
+        self.assertEqual(inputs['order'], 16)
+        self.assertEqual(inputs['dyadic_exponent'], 0)
+        self.assertTrue(ip.check_bridge_case_core_from_kernel_bridge(
+            self.function_source
+        ).claim_holds)
+
+    def test_source_declared_flags_are_ignored(self):
+        forged = replace(
+            self.binary_source,
+            all_cases_conform=True,
+            conforming_case_count=1,
+        )
+        self.assertEqual(
+            ip.bridge_case_core_inputs_from_kernel_bridge(forged),
+            ip.bridge_case_core_inputs_from_kernel_bridge(self.binary_source),
+        )
+        self.assertTrue(
+            ip.check_bridge_case_core_from_kernel_bridge(forged).claim_holds
+        )
+        self.assertTrue(forged.all_cases_conform)
+
+    def test_outside_observation_does_not_hold_as_core_claim(self):
+        source = recorded_kernel_bridge_certificate(observed=['3', '5'])
+        inputs = ip.bridge_case_core_inputs_from_kernel_bridge(source)
+        self.assertFalse(inputs['enclosure_holds'])
+        report = ip.check_bridge_case_core_from_kernel_bridge(source)
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertFalse(report.claim_holds)
+
+    def test_bridge_rejects_wrong_claim_stale_hash_and_bad_protocol(self):
+        with self.assertRaisesRegex(ValueError, 'not a kernel bridge proof'):
+            ip.bridge_case_core_inputs_from_kernel_bridge(
+                bridge_case_core_certificate(bridge_case_core_payload())
+            )
+        stale_proof = copy.deepcopy(self.binary_source.proof)
+        stale_proof['inputs']['cases'][0]['observed_endpoints'] = ['2', '8']
+        stale = replace(self.binary_source, proof=stale_proof)
+        with self.assertRaisesRegex(ValueError, 'inputs hash'):
+            ip.bridge_case_core_inputs_from_kernel_bridge(stale)
+
+        bad_protocol = copy.deepcopy(self.binary_source.proof)
+        bad_protocol['inputs']['build']['protocol_version'] = '0.0.0'
+        protected = replace(
+            self.binary_source,
+            proof=bad_protocol,
+            inputs_hash=ip.canonical_digest(bad_protocol['inputs']),
+        )
+        with self.assertRaisesRegex(ValueError, 'protocol version'):
+            ip.bridge_case_core_inputs_from_kernel_bridge(protected)
+
+    def test_bridge_rejects_invalid_case_index_and_malformed_case(self):
+        with self.assertRaisesRegex(ValueError, 'out of range'):
+            ip.bridge_case_core_inputs_from_kernel_bridge(
+                self.binary_source, case_index=1
+            )
+        malformed_proof = copy.deepcopy(self.binary_source.proof)
+        malformed_proof['inputs']['cases'][0]['left_endpoints'] = 'not-a-pair'
+        malformed = replace(
+            self.binary_source,
+            proof=malformed_proof,
+            inputs_hash=ip.canonical_digest(malformed_proof['inputs']),
+        )
+        with self.assertRaisesRegex(ValueError, 'left endpoints have the wrong shape'):
+            ip.bridge_case_core_inputs_from_kernel_bridge(malformed)
+
+    def test_bridge_does_not_promote_compiled_kernel_claims(self):
+        inputs = ip.bridge_case_core_inputs_from_kernel_bridge(self.binary_source)
+        self.assertEqual(inputs['theorem_name'], 'bridge_case_rational_enclosure_core')
+        self.assertEqual(
+            inputs['conclusion'],
+            'recorded_rational_case_endpoints_enclose_the_recomputed_exact_endpoints',
+        )
+        self.assertNotIn(ip.KERNEL_BRIDGE_CLAIM, str(inputs))
+        self.assertNotIn('verified', ip.BRIDGE_CASE_CORE_CLAIM)
+        self.assertNotIn('verified', inputs['theorem_name'])
+        for excluded in (
+            'compiled_binary64_conformance',
+            'Cython_extension_conformance',
+            'compiler_flags_conformance',
+            'observed_endpoints_produced_by_the_declared_binary',
+        ):
+            self.assertIn(excluded, inputs['excluded_claims'])
 
 
 if __name__ == '__main__':

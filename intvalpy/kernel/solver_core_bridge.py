@@ -1,26 +1,41 @@
-"""Bridge checked AE and Oettli proofs to Stage 6 algebraic core certificates.
+"""Bridge checked proofs to rational algebraic core certificates.
 
 Every bridge derives a rational core payload only from the proof inputs of an
 existing certificate. It recomputes the characteristic system, Kaucher products
-and column conditions for formal AE proofs, or the midpoint/radius data and
-residual for Oettli membership and cell-point proofs. Declared flags of the
-source certificate, including ``is_certified``, ``is_member`` and
-``is_feasible``, are never read. The resulting payload carries only the relevant
-algebraic core claim; it does not inherit an analytic theorem contract.
+and column conditions for formal AE proofs, the midpoint/radius data and
+residual for Oettli membership and cell-point proofs, or the rational endpoints
+of one recorded kernel bridge case. Declared flags of the source certificate,
+including ``is_certified``, ``is_member``, ``is_feasible``,
+``all_cases_conform`` and ``conforming_case_count``, are never read. The
+resulting payload carries only the relevant algebraic core claim; it does not
+inherit an analytic theorem contract, compiled-kernel observation claim or
+binary64 conformance claim.
 """
 
 from fractions import Fraction
 from typing import Any, Dict, List, Sequence, Tuple
 
 from .proof_carrying import CERTIFICATE_CHECKER_VERSION
+from .proof_carrying import (
+    BRIDGE_CASE_CORE_CLAIM,
+    BRIDGE_CASE_CORE_PROTOCOL,
+    KERNEL_BRIDGE_CLAIM,
+    KERNEL_BRIDGE_PROTOCOL_VERSION,
+)
 from .proof_carrying import FORMAL_AE_CLAIMS, FORMAL_AE_CORE_CLAIM
 from .proof_carrying import OETTLI_CORE_CLAIM, OETTLI_MEMBERSHIP_CLAIM
 from .proof_carrying import ORTHANT_CELL_CLAIM
 from .proof_carrying import Certificate, CertificateCheck
-from .proof_carrying import _fraction, canonical_digest, check_certificate
+from .proof_carrying import (
+    _fraction,
+    _outward_integer,
+    canonical_digest,
+    check_certificate,
+    kernel_bridge_case_facts,
+)
 from .proof_carrying import check_certificate_by_trusted_base
 from .proof_carrying import formal_ae_core_spec_facts, formal_ae_proof_facts
-from .proof_carrying import oettli_core_spec_facts
+from .proof_carrying import bridge_case_core_spec_facts, oettli_core_spec_facts
 
 
 __all__ = [
@@ -33,6 +48,9 @@ __all__ = [
     'oettli_core_inputs_from_cell_point',
     'proof_carrying_oettli_core_from_cell_point',
     'check_oettli_core_from_cell_point',
+    'bridge_case_core_inputs_from_kernel_bridge',
+    'proof_carrying_bridge_case_core_from_kernel_bridge',
+    'check_bridge_case_core_from_kernel_bridge',
 ]
 
 
@@ -367,4 +385,139 @@ def check_oettli_core_from_cell_point(
     """Decide the cell-point-bridged core through the registered trusted base."""
     return check_certificate_by_trusted_base(
         proof_carrying_oettli_core_from_cell_point(base_certificate)
+    )
+
+
+def _core_rational_pair(value: Any, name: str) -> List[str]:
+    """Serialize one source endpoint pair as canonical rational strings."""
+    if not isinstance(value, (list, tuple)) or len(value) != 2:
+        raise ValueError(f'{name} must be an endpoint pair')
+    return [_core_rational_text(value[0]), _core_rational_text(value[1])]
+
+
+def _attach_bridge_case_core_contract_fields(inputs: Dict[str, Any]) -> None:
+    """Attach the declared fields required by the bridge-case core checker."""
+    specification = bridge_case_core_spec_facts()
+    inputs.update(
+        {
+            'theorem_name': specification['theorem_name'],
+            'external_hypotheses': list(specification['external_hypotheses']),
+            'checked_facts': list(specification['checked_facts']),
+            'excluded_claims': list(specification['excluded_claims']),
+            'conclusion': specification['conclusion'],
+        }
+    )
+
+
+def bridge_case_core_inputs_from_kernel_bridge(
+    base_certificate: Any, case_index: int = 0
+) -> Dict[str, Any]:
+    """Derive one rational enclosure case from a recorded kernel bridge proof.
+
+    Only the source envelope, the protocol tag in its proof inputs and the
+    chosen case's rational endpoint data are read. The source certificate's
+    declared ``all_cases_conform``, ``conforming_case_count``, build hashes and
+    ``is_certified`` flag are ignored. No compiled arithmetic is invoked. The
+    returned payload may fail the core checker; that failure is not replaced by
+    the source certificate's conformance decision.
+    """
+    if isinstance(case_index, bool) or not isinstance(case_index, int):
+        raise ValueError('bridge case index must be an integer')
+    if case_index < 0:
+        raise ValueError('bridge case index cannot be negative')
+    claim = getattr(base_certificate, 'claim', None)
+    if claim != KERNEL_BRIDGE_CLAIM:
+        raise ValueError('base certificate is not a kernel bridge proof')
+    envelope = check_certificate(base_certificate, claim)
+    if not envelope.is_valid:
+        raise ValueError('; '.join(envelope.errors) or 'invalid kernel bridge envelope')
+
+    proof = getattr(base_certificate, 'proof', None)
+    if not isinstance(proof, dict) or 'inputs' not in proof:
+        raise ValueError('kernel bridge proof has no inputs')
+    source_inputs = proof['inputs']
+    if not isinstance(source_inputs, dict):
+        raise ValueError('kernel bridge proof inputs are malformed')
+    build = source_inputs.get('build')
+    if not isinstance(build, dict):
+        raise ValueError('kernel bridge build metadata must be a dictionary')
+    if build.get('protocol_version') != KERNEL_BRIDGE_PROTOCOL_VERSION:
+        raise ValueError('source kernel bridge protocol version is incompatible')
+    cases = source_inputs.get('cases')
+    if not isinstance(cases, list) or not cases:
+        raise ValueError('kernel bridge proof has no cases')
+    if case_index >= len(cases):
+        raise ValueError('bridge case index is out of range')
+    case = cases[case_index]
+    if not isinstance(case, dict):
+        raise ValueError('bridge case must be a dictionary')
+
+    facts = kernel_bridge_case_facts(case)
+    if facts['errors']:
+        raise ValueError('; '.join(str(item) for item in facts['errors']))
+    observed_text = _core_rational_pair(
+        case.get('observed_endpoints'), 'observed endpoints'
+    )
+    exact_text = _core_rational_pair(case.get('exact_endpoints'), 'exact endpoints')
+    observed = tuple(Fraction(item) for item in observed_text)
+    declared_exact = tuple(Fraction(item) for item in exact_text)
+
+    core_inputs: Dict[str, Any] = {
+        'protocol': BRIDGE_CASE_CORE_PROTOCOL,
+        'case_kind': case.get('case_kind'),
+        'observed_endpoints': observed_text,
+        'exact_endpoints': exact_text,
+        'tolerance': '0',
+        'observed_endpoints_ordered': observed[0] <= observed[1],
+        'exact_endpoints_match_rule': declared_exact == facts['exact'],
+        'enclosure_holds': bool(facts['conforms']),
+    }
+    if case.get('case_kind') == 'binary':
+        core_inputs['arithmetic_kind'] = case.get('arithmetic_kind')
+        core_inputs['operation_tag'] = case.get('operation')
+        core_inputs['left_endpoints'] = _core_rational_pair(
+            case.get('left_endpoints'), 'left endpoints'
+        )
+        core_inputs['right_endpoints'] = _core_rational_pair(
+            case.get('right_endpoints'), 'right endpoints'
+        )
+    elif case.get('case_kind') == 'elementary_function':
+        core_inputs['arithmetic_kind'] = ''
+        core_inputs['operation_tag'] = case.get('function')
+        core_inputs['argument'] = _core_rational_text(case.get('argument'))
+        order = _outward_integer(case.get('order'))
+        dyadic_exponent = _outward_integer(case.get('dyadic_exponent'))
+        if order is None or dyadic_exponent is None:
+            raise ValueError('bridge case order and dyadic exponent must be integers')
+        core_inputs['order'] = order
+        core_inputs['dyadic_exponent'] = dyadic_exponent
+    else:
+        raise ValueError('unknown bridge case kind')
+    _attach_bridge_case_core_contract_fields(core_inputs)
+    return core_inputs
+
+
+def proof_carrying_bridge_case_core_from_kernel_bridge(
+    base_certificate: Any, case_index: int = 0
+) -> Certificate:
+    """Wrap one recorded case as a rational bridge-case core certificate."""
+    inputs = bridge_case_core_inputs_from_kernel_bridge(
+        base_certificate, case_index
+    )
+    return Certificate(
+        claim=BRIDGE_CASE_CORE_CLAIM,
+        proof={'inputs': inputs},
+        checker_version=CERTIFICATE_CHECKER_VERSION,
+        inputs_hash=canonical_digest(inputs),
+    )
+
+
+def check_bridge_case_core_from_kernel_bridge(
+    base_certificate: Any, case_index: int = 0
+) -> CertificateCheck:
+    """Decide the bridged rational enclosure through the registered trusted base."""
+    return check_certificate_by_trusted_base(
+        proof_carrying_bridge_case_core_from_kernel_bridge(
+            base_certificate, case_index
+        )
     )

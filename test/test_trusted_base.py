@@ -51,6 +51,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.KERNEL_ROUNDING_CONTEXT_CLAIM,
             ip.KERNEL_STAGE5_REFERENCE_CLAIM,
             ip.KERNEL_BRIDGE_CLAIM,
+            ip.BRIDGE_CASE_CORE_CLAIM,
             ip.PRECONDITIONING_CORE_CLAIM,
             ip.KRAWCZYK_ITERATION_CORE_CLAIM,
             ip.OETTLI_CORE_CLAIM,

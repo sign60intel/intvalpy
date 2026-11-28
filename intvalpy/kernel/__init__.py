@@ -61,6 +61,7 @@ from .proof_carrying import KERNEL_OUTWARD_ARITHMETIC_CLAIM
 from .proof_carrying import KERNEL_ROUNDING_CONTEXT_CLAIM
 from .proof_carrying import KERNEL_STAGE5_REFERENCE_CLAIM
 from .proof_carrying import KERNEL_BRIDGE_CLAIM, KERNEL_BRIDGE_PROTOCOL_VERSION
+from .proof_carrying import BRIDGE_CASE_CORE_CLAIM, BRIDGE_CASE_CORE_PROTOCOL
 from .proof_carrying import CERTIFICATE_CHECK_TOLERANCE
 from .proof_carrying import Certificate, CertificateCheck, canonical_digest
 from .proof_carrying import check_certificate, check_preconditioning_proof
@@ -75,6 +76,7 @@ from .proof_carrying import orthant_elimination_core_spec_facts
 from .proof_carrying import elimination_trace_core_spec_facts
 from .proof_carrying import subdivision_hull_core_spec_facts
 from .proof_carrying import formal_ae_core_spec_facts
+from .proof_carrying import bridge_case_core_spec_facts
 from .proof_carrying import check_preconditioning_core_proof
 from .proof_carrying import check_krawczyk_iteration_core_proof
 from .proof_carrying import check_oettli_core_proof
@@ -82,6 +84,7 @@ from .proof_carrying import check_orthant_elimination_core_proof
 from .proof_carrying import check_elimination_trace_core_proof
 from .proof_carrying import check_subdivision_hull_core_proof
 from .proof_carrying import check_formal_ae_core_proof
+from .proof_carrying import check_bridge_case_core_proof
 from .proof_carrying import check_rohn_cell_proof, check_jansson_guarantee_proof
 from .proof_carrying import check_subdivision_proof
 from .proof_carrying import formal_ae_proof_facts, check_formal_ae_proof
@@ -241,6 +244,11 @@ from .solver_core_bridge import check_oettli_core_from_membership
 from .solver_core_bridge import oettli_core_inputs_from_cell_point
 from .solver_core_bridge import proof_carrying_oettli_core_from_cell_point
 from .solver_core_bridge import check_oettli_core_from_cell_point
+from .solver_core_bridge import bridge_case_core_inputs_from_kernel_bridge
+from .solver_core_bridge import (
+    proof_carrying_bridge_case_core_from_kernel_bridge
+)
+from .solver_core_bridge import check_bridge_case_core_from_kernel_bridge
 ####################################################################################################
 from .interval_norms import VectorNormAxiomResult, MatrixNormAxiomResult
 from .interval_norms import interval_vector_norm, interval_matrix_norm
