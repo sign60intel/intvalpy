@@ -29,7 +29,8 @@ The core is scalar-ℚ only. It proves no theorem about:
 - solution-set enclosure or global range optimality;
 - optimal or sharp enclosures;
 - point-value or polynomial DAG evaluation enclosure;
-- division, integer powers or transcendental functions.
+- interval division or general division support (only exact halving by 2 in ℚ is
+  used), integer powers or transcendental functions.
 
 Unordered endpoints are rejected. The Python checker validates the supplied
 endpoints and does not trust declared derived values or contract flags.

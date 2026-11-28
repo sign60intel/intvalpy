@@ -1012,7 +1012,7 @@
     {
       "theorem_id": "kernel.rational_midpoint_bisection_identity.v1",
       "bound_claim": "kernel.rational_midpoint_bisection_identity.v1",
-      "formal_statement": "rational_midpoint_bisection_identity: for rational lower and upper with lower ≤ upper, the scalar rational midpoint (lower + upper) / 2 lies between them, each endpoint distance equals (upper - lower) / 2, and the two distances sum to upper - lower. The proof uses linarith for the inequalities and ring for the equalities. The Python checker recomputes the midpoint, both distances, their sum and every contract flag. No binary64 or floating-point .mid, interval solution set, optimal enclosure, division, powers, transcendental function or compiled conformance is claimed.",
+      "formal_statement": "rational_midpoint_bisection_identity: for rational lower and upper with lower ≤ upper, the scalar rational midpoint (lower + upper) / 2 lies between them, each endpoint distance equals (upper - lower) / 2, and the two distances sum to upper - lower. The proof uses linarith for the inequalities and ring for the equalities. The Python checker recomputes the midpoint, both distances, their sum and every contract flag. No binary64 or floating-point .mid, interval solution set, optimal enclosure, interval or general division support (only exact halving by 2 in ℚ is used), powers, transcendental function or compiled conformance is claimed.",
       "proof_file": "kernel/RationalMidpointBisection.lean",
       "trusted_axioms": [
         "Classical.choice",

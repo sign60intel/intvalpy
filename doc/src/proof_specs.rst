@@ -923,10 +923,10 @@ conformance or machine-checked transcendental series remainders.
            "dag_evaluation_enclosure"
          ],
          "external_hypotheses": [],
-         "formal_statement": "rational_midpoint_bisection_identity: for rational lower and upper with lower ≤ upper, the scalar rational midpoint (lower + upper) / 2 lies between them, each endpoint distance equals (upper - lower) / 2, and the two distances sum to upper - lower. The proof uses linarith for the inequalities and ring for the equalities. The Python checker recomputes the midpoint, both distances, their sum and every contract flag. No binary64 or floating-point .mid, interval solution set, optimal enclosure, division, powers, transcendental function or compiled conformance is claimed.",
+         "formal_statement": "rational_midpoint_bisection_identity: for rational lower and upper with lower ≤ upper, the scalar rational midpoint (lower + upper) / 2 lies between them, each endpoint distance equals (upper - lower) / 2, and the two distances sum to upper - lower. The proof uses linarith for the inequalities and ring for the equalities. The Python checker recomputes the midpoint, both distances, their sum and every contract flag. No binary64 or floating-point .mid, interval solution set, optimal enclosure, interval or general division support (only exact halving by 2 in ℚ is used), powers, transcendental function or compiled conformance is claimed.",
          "proof_file": "kernel/RationalMidpointBisection.lean",
          "proof_sha256": "91daf34b562708ab70c0934d50fc707ed25d1d5af4b0282612556504197b00ea",
-         "statement_sha256": "c2ab4e22a05306595f61cbbea1b935e333bc4f27ac06754cd678a51ba18bcb46",
+         "statement_sha256": "a7b8d5ec7b5ae50167038f64d24a2e5a40cdf79a7f5efa6589c72758280dda84",
          "theorem_id": "kernel.rational_midpoint_bisection_identity.v1",
          "trusted_axioms": [
            "Classical.choice",
@@ -2067,11 +2067,12 @@ Scalar rational midpoint bisection core contract
 Source: ``ip.rational_midpoint_bisection_spec_facts``.
 
 ``ip.check_rational_midpoint_bisection_proof`` recomputes
-`(lower + upper) / 2`, both endpoint distances and their sum from
+``(lower + upper) / 2``, both endpoint distances and their sum from
 rational proof inputs. The machine-checked identities hold for
 ordered rational endpoints; they are scalar-ℚ identities only and
-do not assert binary64 or floating-point `.mid`, interval solution
-sets, optimal enclosures, division, powers, transcendental
+do not assert binary64 or floating-point ``.mid``, interval solution
+sets, optimal enclosures, interval or general division support
+(only exact halving by 2 in ℚ is used), powers, transcendental
 functions or compiled execution.
 
 ::
