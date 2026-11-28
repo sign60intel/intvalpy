@@ -226,6 +226,12 @@ A thirty-second post-Stage 6 algebraic core binds
 crossing improper and proper touching-zero orientations, both nonzero factors and
 the exact Kaucher product. It proves one witness class, not a zero-divisor
 classification.
+A thirty-third post-Stage 6 algebraic core binds
+`kernel.decorated_add_boundary_policy.v1` to the new Lean theorem
+`decorated_add_boundary_policy` in `kernel/DecoratedAddBoundary.lean`. The Python
+checker decodes finite, empty and NaI states and recomputes the empty, NaI and
+decoration-minimum rules for the rational Kaucher sum. It proves addition only,
+not a full decorated kernel.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about

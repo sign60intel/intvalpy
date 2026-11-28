@@ -1413,6 +1413,39 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "kernel.decorated_add_boundary_policy.v1",
+      "bound_claim": "kernel.decorated_add_boundary_policy.v1",
+      "formal_statement": "decorated_add_boundary_policy: in the finite rational DecoratedInterval model, an ILL decoration or NaI operand makes the Kaucher sum NaI; otherwise an empty operand makes the sum empty; otherwise the result is the exact rational add with the minimum of the two input decorations. The Python checker decodes states and recomputes every boundary flag. This covers addition only, not other decorated operations, exception flags, floating-point rounding or compiled conformance.",
+      "proof_file": "kernel/DecoratedAddBoundary.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "full_decorated_kernel_support",
+        "decorated_non_addition_operations",
+        "exception_flag_execution",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ]
     }
   ]
 }

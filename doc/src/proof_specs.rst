@@ -64,6 +64,7 @@ Registered claims:
      "kernel.box_lattice_laws.v1",
      "kernel.bridge_case_rational_enclosure.v1",
      "kernel.cython_conformance_bridge.v1",
+     "kernel.decorated_add_boundary_policy.v1",
      "kernel.decorated_mul_boundary_policy.v1",
      "kernel.family_hull_contains_member.v1",
      "kernel.family_hull_join_of_two.v1",
@@ -143,6 +144,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/Basic.lean": "04f6b0a4a96bbd605e380d9dc5f83962bcac9916459bae4e852cda53f60b07ea",
        "kernel/BoxLatticeLaws.lean": "cacb4ba5176644acd6a03affda200addaee67ffee225e057ffc10026a43169f1",
        "kernel/BridgeCaseCore.lean": "bd6f4f61b176a6d830acd1982dcf36d978aa97c4c8f6c37d1537c33f8a2551d9",
+       "kernel/DecoratedAddBoundary.lean": "51062fd6b51d2949b1f18b37427fab4db6c35e23bfcd84562d533921367d221f",
        "kernel/DecoratedMulBoundary.lean": "9f04edd1f3b8ee1e863d48e1dd80241c4b5956b71903bf45bef52956899d9858",
        "kernel/DualityLaws.lean": "ebbb6e84d811c66e9521bc4762b49d43ed4d70d86d71d3fc6cf62cbd6ae98c87",
        "kernel/ElementaryTransfer.lean": "9959df3bc45c71fd3e6096960b0fad223859c4071188ab1037e1932d374b8935",
@@ -428,6 +430,41 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "bd6f4f61b176a6d830acd1982dcf36d978aa97c4c8f6c37d1537c33f8a2551d9",
          "statement_sha256": "06104903898313eb52dee39c10c08fd8035700c4089abcdd7726fbb5af9207d9",
          "theorem_id": "kernel.bridge_case_rational_enclosure.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.decorated_add_boundary_policy.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "full_decorated_kernel_support",
+           "decorated_non_addition_operations",
+           "exception_flag_execution",
+           "point_value_enclosure",
+           "dag_evaluation_enclosure",
+           "solution_set_enclosure",
+           "optimal_or_sharp_enclosure",
+           "global_range_optimality"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "decorated_add_boundary_policy: in the finite rational DecoratedInterval model, an ILL decoration or NaI operand makes the Kaucher sum NaI; otherwise an empty operand makes the sum empty; otherwise the result is the exact rational add with the minimum of the two input decorations. The Python checker decodes states and recomputes every boundary flag. This covers addition only, not other decorated operations, exception flags, floating-point rounding or compiled conformance.",
+         "proof_file": "kernel/DecoratedAddBoundary.lean",
+         "proof_sha256": "51062fd6b51d2949b1f18b37427fab4db6c35e23bfcd84562d533921367d221f",
+         "statement_sha256": "14e01eaca9008032c5fdc77d51a8ac5da3c5db68de92d8561ad3bebbc47d6eab",
+         "theorem_id": "kernel.decorated_add_boundary_policy.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -1719,11 +1756,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "36158c43acdb6b3e397427f9a7e8a3f995bd2a07bf762676bd2234f96c61f489",
+           "lakefile.toml": "7e39282a5f8fb26a7399ce2d992bb4f266a9bd5c7a33ed0d5250b532a0d23a08",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "bdc0aea539b92d6a848f9d7c0c27c5848fb34408c31aa475d19f06843b871606"
+           "toolchain.json": "14963afb48db5a13b6d6a9a3dfae7de9feae68aa8757c435b2762d0a89d4dfbf"
          },
-         "sha256": "292e6914bae31cad46b22309eb05f752c128001dce4390cdf924a66b5150c038"
+         "sha256": "bebf1bc5d6bffb4bec8be2a0f22bd39abf2a91222d23fe2888a8bd617ac5d820"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -3121,6 +3158,58 @@ product. This is one witness class, not a zero-divisor classification.
        "right_proper_touching_zero_holds"
      ],
      "theorem_name": "improper_crossing_touching_zero_divisor"
+   }
+
+
+Decorated addition boundary contract
+====================================
+
+Source: ``ip.decorated_add_boundary_policy_spec_facts``.
+
+``ip.check_decorated_add_boundary_policy_proof`` decodes finite,
+empty and NaI states and recomputes the ILL, empty-absorption,
+NaI-absorption and decoration-minimum rules for the rational
+Kaucher sum. It proves addition only; other decorated operations,
+exception flags and floating-point execution are not claimed.
+
+::
+
+   {
+     "checked_facts": [
+       "left_state_decoded",
+       "right_state_decoded",
+       "empty_absorbing_holds",
+       "nai_absorbing_holds",
+       "ill_decoration_holds",
+       "decoration_min_rule_holds",
+       "sum_result_matches",
+       "decorated_add_boundary_policy_holds"
+     ],
+     "claim": "kernel.decorated_add_boundary_policy.v1",
+     "conclusion": "empty_nai_and_decoration_boundary_policy_for_rational_kaucher_sum",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "division_support",
+       "integer_power_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "full_decorated_kernel_support",
+       "decorated_non_addition_operations",
+       "exception_flag_execution",
+       "point_value_enclosure",
+       "dag_evaluation_enclosure",
+       "solution_set_enclosure",
+       "optimal_or_sharp_enclosure",
+       "global_range_optimality"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "decorated_add_boundary_policy"
    }
 
 

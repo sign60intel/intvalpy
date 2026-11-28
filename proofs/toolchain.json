@@ -52,7 +52,8 @@
     "kernel.improper_touching_zero_zero_divisor.v1",
     "kernel.nonnegative_proper_natural_power.v1",
     "kernel.decorated_mul_boundary_policy.v1",
-    "kernel.improper_crossing_touching_zero_divisor.v1"
+    "kernel.improper_crossing_touching_zero_divisor.v1",
+    "kernel.decorated_add_boundary_policy.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",

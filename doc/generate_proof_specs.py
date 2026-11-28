@@ -518,6 +518,24 @@ def render() -> str:
         + _json_block(crossing_touching),
     )
 
+    decorated_add = dict(ip.decorated_add_boundary_policy_spec_facts())
+    decorated_add['claim'] = ip.DECORATED_ADD_BOUNDARY_POLICY_CLAIM
+    lines += _section(
+        'Decorated addition boundary contract',
+        '=',
+        [
+            'Source: ``ip.decorated_add_boundary_policy_spec_facts``.',
+            '',
+            '``ip.check_decorated_add_boundary_policy_proof`` decodes finite,',
+            'empty and NaI states and recomputes the ILL, empty-absorption,',
+            'NaI-absorption and decoration-minimum rules for the rational',
+            'Kaucher sum. It proves addition only; other decorated operations,',
+            'exception flags and floating-point execution are not claimed.',
+            '',
+        ]
+        + _json_block(decorated_add),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(
