@@ -8652,6 +8652,10 @@ def check_add_proper_proof(
     if not envelope.is_valid:
         return CertificateCheck(False, envelope.errors, False)
     inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('addition properness inputs must be a dictionary',), False
+        )
     errors: List[str] = []
     _check_declared_core_contract_fields(inputs, _ADD_PROPER_SPEC, errors)
     for field in _ADD_PROPER_SPEC['checked_facts']:

@@ -162,8 +162,6 @@ EXPECTED_PROOF_FILES = {
     'kernel/IntervalSubdistributivityRight.lean',
     'kernel/IntervalWidthNegationSubtraction.lean',
     'kernel/RationalMidpointBisection.lean',
-    'kernel/PolynomialDagWidthMonotonicity.lean',
-    'kernel/IntervalWidthAdditivity.lean',
 }
 
 

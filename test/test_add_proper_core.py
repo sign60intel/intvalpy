@@ -139,6 +139,21 @@ class AddProperContracts(unittest.TestCase):
                     ' '.join(report.errors),
                 )
 
+    def test_non_dictionary_inputs_are_rejected(self):
+        inputs = 'not-a-dict'
+        certificate = ip.Certificate(
+            claim=ip.ADD_PROPER_CLAIM,
+            proof={'inputs': inputs},
+            checker_version=ip.CERTIFICATE_CHECKER_VERSION,
+            inputs_hash=ip.canonical_digest(inputs),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.is_valid)
+        self.assertIn(
+            'addition properness inputs must be a dictionary',
+            ' '.join(report.errors),
+        )
+
     def test_stale_inputs_hash_is_rejected(self):
         certificate = replace(self.certificate, inputs_hash='stale-hash')
         report = ip.check_certificate_by_trusted_base(certificate)
