@@ -946,6 +946,38 @@
       ]
     },
     {
+      "bound_claim": "kernel.split_boxes_subset_parent.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "split_boxes_subset_parent: for a rational box, a coordinate and a cut between that coordinate's endpoints, both halves produced by the split are endpointwise subsets of the parent box. This promotes the helper lemma already machine-checked in kernel/SubdivisionHullCore.lean; no new Lean theorem is introduced. The Python checker recomputes both halves, the cut range and both inclusions. No DAG evaluation, point-value enclosure, solution-set enclosure, optimality, binary64 or compiled conformance is claimed.",
+      "proof_file": "kernel/SubdivisionHullCore.lean",
+      "proof_sha256": "4007dc0b84f14ffc42a6f49afb97f8fcd9a55f9815758ace583e4298cf96328e",
+      "statement_sha256": "93fe68df4d515816f3b5f83ec9c1d7d9f557f43e58d20f27be5cf9e247aec631",
+      "theorem_id": "kernel.split_boxes_subset_parent.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.outward_rounding_elementary.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -1274,9 +1306,9 @@
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
         "lakefile.toml": "53b4d4c8f2d2db9a1411a4c08e86eb0d2674037d6992cff96fcbc91431ed7cd0",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "be337d5b90fc38eb31cc75372984f599f2058cf74a47d490fa261c5d017c1a2d"
+        "toolchain.json": "66f333edcbd8bcb2e8e1cf04b6448663fe3e96463aa8e15fcc448fdbc5cef02a"
       },
-      "sha256": "014d07f2567b7ef391dd7973e9d2221bf13644f8a5df3db0a4115f44e2be813f"
+      "sha256": "2cd54843710e0424cfc3fa2d85b105525ceff20d9dc01fd0f4266eda81f95621"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

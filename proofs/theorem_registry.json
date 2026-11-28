@@ -1129,6 +1129,36 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "kernel.split_boxes_subset_parent.v1",
+      "bound_claim": "kernel.split_boxes_subset_parent.v1",
+      "formal_statement": "split_boxes_subset_parent: for a rational box, a coordinate and a cut between that coordinate's endpoints, both halves produced by the split are endpointwise subsets of the parent box. This promotes the helper lemma already machine-checked in kernel/SubdivisionHullCore.lean; no new Lean theorem is introduced. The Python checker recomputes both halves, the cut range and both inclusions. No DAG evaluation, point-value enclosure, solution-set enclosure, optimality, binary64 or compiled conformance is claimed.",
+      "proof_file": "kernel/SubdivisionHullCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ]
     }
   ]
 }

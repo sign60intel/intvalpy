@@ -347,6 +347,23 @@ def render() -> str:
         + _json_block(hull_member),
     )
 
+    split_subset = dict(ip.split_boxes_subset_parent_spec_facts())
+    split_subset['claim'] = ip.SPLIT_BOXES_SUBSET_PARENT_CLAIM
+    lines += _section(
+        'Split boxes subset parent helper contract',
+        '=',
+        [
+            'Source: ``ip.split_boxes_subset_parent_spec_facts``.',
+            '',
+            '``ip.check_split_boxes_subset_parent_proof`` recomputes both halves',
+            'of an interior rational box split and checks endpointwise inclusion',
+            'in the parent. This promotes an already machine-checked helper; it',
+            'makes no claim about DAG evaluation, solution sets or optimality.',
+            '',
+        ]
+        + _json_block(split_subset),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

@@ -168,6 +168,10 @@ __all__ = [
     'family_hull_contains_member_spec_facts',
     'family_hull_contains_member_facts',
     'check_family_hull_contains_member_proof',
+    'SPLIT_BOXES_SUBSET_PARENT_CLAIM',
+    'split_boxes_subset_parent_spec_facts',
+    'split_boxes_subset_parent_facts',
+    'check_split_boxes_subset_parent_proof',
     'RATIONAL_MIDPOINT_BISECTION_CLAIM',
     'rational_midpoint_bisection_spec_facts',
     'rational_midpoint_bisection_facts',
@@ -375,6 +379,9 @@ ADD_PROPER_CLAIM = (
 )
 FAMILY_HULL_CONTAINS_MEMBER_CLAIM = (
     'kernel.family_hull_contains_member.v1'
+)
+SPLIT_BOXES_SUBSET_PARENT_CLAIM = (
+    'kernel.split_boxes_subset_parent.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -5956,6 +5963,33 @@ def family_hull_contains_member_spec_facts() -> Dict[str, Any]:
     return dict(_FAMILY_HULL_CONTAINS_MEMBER_SPEC)
 
 
+_SPLIT_BOXES_SUBSET_PARENT_SPEC: Dict[str, Any] = {
+    'theorem_name': 'split_boxes_subset_parent',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'coordinate_valid',
+        'cut_in_range',
+        'lower_half_recomputed',
+        'upper_half_recomputed',
+        'lower_subset_parent_recomputed',
+        'upper_subset_parent_recomputed',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'point_value_enclosure',
+        'dag_evaluation_enclosure',
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+    ),
+    'conclusion': 'both_halves_of_an_interior_split_are_subsets_of_the_parent',
+}
+
+
+def split_boxes_subset_parent_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the promoted split-subset helper."""
+    return dict(_SPLIT_BOXES_SUBSET_PARENT_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -8809,6 +8843,119 @@ def check_family_hull_contains_member_proof(
     )
 
 
+def split_boxes_subset_parent_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the promoted split-subset helper."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('split subset inputs must be a dictionary',)}
+    box = _rational_bounds_allowing_empty(inputs.get('box'))
+    errors: List[str] = []
+    if box is None:
+        errors.append('box has the wrong shape')
+        return {'errors': tuple(errors)}
+    if not box:
+        errors.append('box must be nonempty to select a coordinate')
+        return {'errors': tuple(errors)}
+    coordinate = inputs.get('coordinate')
+    coordinate_valid = (
+        isinstance(coordinate, int)
+        and not isinstance(coordinate, bool)
+        and 0 <= coordinate < len(box)
+    )
+    if not coordinate_valid:
+        errors.append('coordinate is not a valid box coordinate')
+        return {'errors': tuple(errors)}
+    assert isinstance(coordinate, int)
+    cut = _fraction(inputs.get('cut'))
+    if cut is None:
+        errors.append('cut is not a rational number')
+        return {'errors': tuple(errors)}
+    cut_in_range = box[coordinate][0] <= cut <= box[coordinate][1]
+    if not cut_in_range:
+        errors.append('cut is not inside the selected coordinate')
+        return {'errors': tuple(errors)}
+    lower_half = [
+        (box[index][0], cut) if index == coordinate else box[index]
+        for index in range(len(box))
+    ]
+    upper_half = [
+        (cut, box[index][1]) if index == coordinate else box[index]
+        for index in range(len(box))
+    ]
+    lower_subset = _rational_box_included(lower_half, box)
+    upper_subset = _rational_box_included(upper_half, box)
+    return {
+        'errors': (),
+        'box': box,
+        'coordinate': coordinate,
+        'cut': cut,
+        'lower_half': lower_half,
+        'upper_half': upper_half,
+        'coordinate_valid': coordinate_valid,
+        'cut_in_range': cut_in_range,
+        'lower_half_recomputed': (
+            _rational_bounds_allowing_empty(inputs.get('lower_half'))
+            == lower_half
+        ),
+        'upper_half_recomputed': (
+            _rational_bounds_allowing_empty(inputs.get('upper_half'))
+            == upper_half
+        ),
+        'lower_subset_parent_recomputed': lower_subset,
+        'upper_subset_parent_recomputed': upper_subset,
+    }
+
+
+def check_split_boxes_subset_parent_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the promoted Lean split-subset helper in Python."""
+    envelope = check_certificate(
+        certificate, SPLIT_BOXES_SUBSET_PARENT_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('split subset inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _SPLIT_BOXES_SUBSET_PARENT_SPEC, errors
+    )
+    for field in _SPLIT_BOXES_SUBSET_PARENT_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the split subset contract')
+    facts = split_boxes_subset_parent_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    if _rational_bounds_allowing_empty(inputs.get('box')) != facts['box']:
+        errors.append('box does not match the recomputed parent')
+    if inputs.get('coordinate') != facts['coordinate']:
+        errors.append('coordinate does not match the recomputed coordinate')
+    if _fraction(inputs.get('cut')) != facts['cut']:
+        errors.append('cut does not match the recomputed rational cut')
+    for field in ('lower_half', 'upper_half'):
+        if (
+            _rational_bounds_allowing_empty(inputs.get(field))
+            != facts[field]
+        ):
+            errors.append(f'{field} does not match the recomputed half')
+    for field in _SPLIT_BOXES_SUBSET_PARENT_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed helper fact')
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(
+            facts['lower_subset_parent_recomputed']
+            and facts['upper_subset_parent_recomputed']
+        ),
+    )
+
+
 _END_TO_END_PIPELINE_SPEC = {
     'stage_claims': (
         EXPRESSION_INCLUSION_CLAIM,
@@ -9171,6 +9318,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ADD_PROPER_CLAIM: check_add_proper_proof,
     FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
         check_family_hull_contains_member_proof
+    ),
+    SPLIT_BOXES_SUBSET_PARENT_CLAIM: (
+        check_split_boxes_subset_parent_proof
     ),
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,

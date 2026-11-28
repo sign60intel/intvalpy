@@ -62,6 +62,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.INTERVAL_WIDTH_MONO_CLAIM,
             ip.ADD_PROPER_CLAIM,
             ip.FAMILY_HULL_CONTAINS_MEMBER_CLAIM,
+            ip.SPLIT_BOXES_SUBSET_PARENT_CLAIM,
             ip.END_TO_END_PIPELINE_CLAIM,
             ip.REGRESSION_BASELINE_CLAIM,
             ip.KERNEL_ARITHMETIC_CLAIM,

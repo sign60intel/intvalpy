@@ -120,6 +120,9 @@ EXPECTED_CLAIMS = {
     'kernel.family_hull_contains_member.v1': (
         ip.FAMILY_HULL_CONTAINS_MEMBER_CLAIM
     ),
+    'kernel.split_boxes_subset_parent.v1': (
+        ip.SPLIT_BOXES_SUBSET_PARENT_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -534,6 +537,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
                 ip.family_hull_contains_member_spec_facts()
+            ),
+            ip.SPLIT_BOXES_SUBSET_PARENT_CLAIM: (
+                ip.split_boxes_subset_parent_spec_facts()
             ),
         }
         for claim, specification in specifications.items():
