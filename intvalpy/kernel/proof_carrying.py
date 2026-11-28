@@ -156,6 +156,10 @@ __all__ = [
     'interval_width_negation_subtraction_spec_facts',
     'interval_width_negation_subtraction_facts',
     'check_interval_width_negation_subtraction_proof',
+    'INTERVAL_WIDTH_MONO_CLAIM',
+    'interval_width_mono_spec_facts',
+    'interval_width_mono_facts',
+    'check_interval_width_mono_proof',
     'RATIONAL_MIDPOINT_BISECTION_CLAIM',
     'rational_midpoint_bisection_spec_facts',
     'rational_midpoint_bisection_facts',
@@ -354,6 +358,9 @@ INTERVAL_WIDTH_NEGATION_SUBTRACTION_CLAIM = (
 )
 RATIONAL_MIDPOINT_BISECTION_CLAIM = (
     'kernel.rational_midpoint_bisection_identity.v1'
+)
+INTERVAL_WIDTH_MONO_CLAIM = (
+    'kernel.interval_width_mono.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -5859,6 +5866,30 @@ def rational_midpoint_bisection_spec_facts() -> Dict[str, Any]:
     return dict(_RATIONAL_MIDPOINT_BISECTION_SPEC)
 
 
+_INTERVAL_WIDTH_MONO_SPEC: Dict[str, Any] = {
+    'theorem_name': 'interval_width_mono',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'inclusion_holds',
+        'inner_width_recomputed',
+        'outer_width_recomputed',
+        'width_monotone',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'solution_set_width_inclusion',
+        'optimal_or_sharp_enclosure',
+        'point_value_enclosure',
+        'dag_evaluation_enclosure',
+    ),
+    'conclusion': 'inclusion_of_rational_intervals_implies_width_monotonicity',
+}
+
+
+def interval_width_mono_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the promoted width-monotonicity helper."""
+    return dict(_INTERVAL_WIDTH_MONO_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -8474,6 +8505,76 @@ def check_rational_midpoint_bisection_proof(
     return CertificateCheck(not errors, tuple(errors), claim_holds)
 
 
+def interval_width_mono_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the promoted interval width monotonicity helper."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': ('interval width monotonicity inputs must be a dictionary',)
+        }
+    inner = _rational_kaucher_pair(inputs.get('inner'))
+    outer = _rational_kaucher_pair(inputs.get('outer'))
+    errors: List[str] = []
+    if inner is None:
+        errors.append('inner interval has the wrong shape')
+    if outer is None:
+        errors.append('outer interval has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert inner is not None and outer is not None
+    inclusion = outer[0] <= inner[0] and inner[1] <= outer[1]
+    inner_width = inner[1] - inner[0]
+    outer_width = outer[1] - outer[0]
+    return {
+        'errors': (),
+        'inner': inner,
+        'outer': outer,
+        'inner_width': inner_width,
+        'outer_width': outer_width,
+        'inclusion_holds': inclusion,
+        'inner_width_recomputed': (
+            _fraction(inputs.get('inner_width')) == inner_width
+        ),
+        'outer_width_recomputed': (
+            _fraction(inputs.get('outer_width')) == outer_width
+        ),
+        'width_monotone': inclusion and inner_width <= outer_width,
+    }
+
+
+def check_interval_width_mono_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the promoted Lean width-monotonicity helper in Python."""
+    envelope = check_certificate(
+        certificate, INTERVAL_WIDTH_MONO_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _INTERVAL_WIDTH_MONO_SPEC, errors
+    )
+    for field in _INTERVAL_WIDTH_MONO_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the width monotonicity contract')
+    facts = interval_width_mono_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field, key in (
+        ('inner', 'inner'),
+        ('outer', 'outer'),
+    ):
+        if _rational_kaucher_pair(inputs.get(field)) != facts[key]:
+            errors.append(f'{field} does not match the recomputed endpoints')
+    for field in _INTERVAL_WIDTH_MONO_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed helper fact')
+    return CertificateCheck(not errors, tuple(errors), bool(facts['width_monotone']))
+
+
 _END_TO_END_PIPELINE_SPEC = {
     'stage_claims': (
         EXPRESSION_INCLUSION_CLAIM,
@@ -8832,6 +8933,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     RATIONAL_MIDPOINT_BISECTION_CLAIM: (
         check_rational_midpoint_bisection_proof
     ),
+    INTERVAL_WIDTH_MONO_CLAIM: check_interval_width_mono_proof,
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,
     KERNEL_ARITHMETIC_CLAIM: check_kernel_arithmetic_proof,

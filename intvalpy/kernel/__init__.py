@@ -192,6 +192,10 @@ from .proof_carrying import RATIONAL_MIDPOINT_BISECTION_CLAIM
 from .proof_carrying import rational_midpoint_bisection_spec_facts
 from .proof_carrying import rational_midpoint_bisection_facts
 from .proof_carrying import check_rational_midpoint_bisection_proof
+from .proof_carrying import INTERVAL_WIDTH_MONO_CLAIM
+from .proof_carrying import interval_width_mono_spec_facts
+from .proof_carrying import interval_width_mono_facts
+from .proof_carrying import check_interval_width_mono_proof
 from .proof_carrying import END_TO_END_PIPELINE_CLAIM
 from .proof_carrying import REGRESSION_BASELINE_CLAIM
 from .proof_carrying import end_to_end_pipeline_spec_facts

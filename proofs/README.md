@@ -162,6 +162,10 @@ bound claim `kernel.rational_midpoint_bisection_identity.v1`. It proves the exac
 scalar-ℚ midpoint bisection identities for ordered rational endpoints. The Python
 checker recomputes the midpoint and both distances; no binary64 `.mid`, solution
 set, optimality or compiled conformance claim is made.
+A twenty-first post-Stage 6 promotion binds `kernel.interval_width_mono.v1` to
+the existing `interval_width_mono` helper in
+`kernel/PolynomialDagWidthMonotonicity.lean`. No new Lean theorem is introduced.
+The Python checker recomputes inclusion and both widths.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about

@@ -295,6 +295,23 @@ def render() -> str:
         + _json_block(midpoint_bisection),
     )
 
+    width_mono = dict(ip.interval_width_mono_spec_facts())
+    width_mono['claim'] = ip.INTERVAL_WIDTH_MONO_CLAIM
+    lines += _section(
+        'Interval width monotonicity helper contract',
+        '=',
+        [
+            'Source: ``ip.interval_width_mono_spec_facts``.',
+            '',
+            '``ip.check_interval_width_mono_proof`` recomputes endpoint inclusion',
+            'and both rational widths from the proof inputs. This promotes the',
+            'already machine-checked helper lemma; it is an interval inequality',
+            'only, not a DAG evaluation, solution-set or optimality result.',
+            '',
+        ]
+        + _json_block(width_mono),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

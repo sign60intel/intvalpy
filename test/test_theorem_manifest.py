@@ -111,6 +111,9 @@ EXPECTED_CLAIMS = {
     'kernel.rational_midpoint_bisection_identity.v1': (
         ip.RATIONAL_MIDPOINT_BISECTION_CLAIM
     ),
+    'kernel.interval_width_mono.v1': (
+        ip.INTERVAL_WIDTH_MONO_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -156,6 +159,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/IntervalSubdistributivityRight.lean',
     'kernel/IntervalWidthNegationSubtraction.lean',
     'kernel/RationalMidpointBisection.lean',
+    'kernel/PolynomialDagWidthMonotonicity.lean',
 }
 
 
@@ -516,6 +520,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.RATIONAL_MIDPOINT_BISECTION_CLAIM: (
                 ip.rational_midpoint_bisection_spec_facts()
+            ),
+            ip.INTERVAL_WIDTH_MONO_CLAIM: (
+                ip.interval_width_mono_spec_facts()
             ),
         }
         for claim, specification in specifications.items():

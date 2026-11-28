@@ -73,6 +73,7 @@ Registered claims:
      "kernel.interval_subdistributivity_proper.v1",
      "kernel.interval_subdistributivity_right.v1",
      "kernel.interval_width_additivity.v1",
+     "kernel.interval_width_mono.v1",
      "kernel.interval_width_negation_subtraction.v1",
      "kernel.kaucher_identity_law.v1",
      "kernel.kaucher_lattice_law.v1",
@@ -746,6 +747,37 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.interval_width_mono.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "solution_set_width_inclusion",
+           "optimal_or_sharp_enclosure",
+           "point_value_enclosure",
+           "dag_evaluation_enclosure"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "interval_width_mono: for rational intervals inner and outer with Included inner outer, endpoint width inner ≤ endpoint width outer. This promotes the helper lemma already machine-checked in kernel/PolynomialDagWidthMonotonicity.lean; no new Lean theorem is introduced. The Python checker recomputes inclusion and both widths. No DAG evaluation, solution-set width, optimal enclosure, binary64 or compiled conformance is claimed.",
+         "proof_file": "kernel/PolynomialDagWidthMonotonicity.lean",
+         "proof_sha256": "7674e55e05c39002455959b8b1aa48adabd0bcb5ffc294c6d9f6b87aeb41dd9b",
+         "statement_sha256": "c739d67d09402e92886bef07487f64f541de02d158418250e6bb481a83031fda",
+         "theorem_id": "kernel.interval_width_mono.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.interval_width_negation_subtraction.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -1305,9 +1337,9 @@ conformance or machine-checked transcendental series remainders.
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
            "lakefile.toml": "53b4d4c8f2d2db9a1411a4c08e86eb0d2674037d6992cff96fcbc91431ed7cd0",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "844fb91265089833009e69f288ae947eb6dfd69685fb3fa0b8f723a781c51e68"
+           "toolchain.json": "ce29ab1057c5373e2ae21a8c7ec3f28aac52bf5c02aad7512872e21e7e0047df"
          },
-         "sha256": "5e70d2ee60a113ef2ec1ddc788e41a14316732d1d97738e041a1328253d9f7ef"
+         "sha256": "694e75f17f7c82d918a454d4c258fa125284c0bbd3801d19c9806537a91b8771"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -2114,6 +2146,49 @@ functions or compiled execution.
      ],
      "external_hypotheses": [],
      "theorem_name": "rational_midpoint_bisection_identity"
+   }
+
+
+Interval width monotonicity helper contract
+===========================================
+
+Source: ``ip.interval_width_mono_spec_facts``.
+
+``ip.check_interval_width_mono_proof`` recomputes endpoint inclusion
+and both rational widths from the proof inputs. This promotes the
+already machine-checked helper lemma; it is an interval inequality
+only, not a DAG evaluation, solution-set or optimality result.
+
+::
+
+   {
+     "checked_facts": [
+       "inclusion_holds",
+       "inner_width_recomputed",
+       "outer_width_recomputed",
+       "width_monotone"
+     ],
+     "claim": "kernel.interval_width_mono.v1",
+     "conclusion": "inclusion_of_rational_intervals_implies_width_monotonicity",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "division_support",
+       "integer_power_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "solution_set_width_inclusion",
+       "optimal_or_sharp_enclosure",
+       "point_value_enclosure",
+       "dag_evaluation_enclosure"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "interval_width_mono"
    }
 
 

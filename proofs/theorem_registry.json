@@ -1040,6 +1040,35 @@
         "point_value_enclosure",
         "dag_evaluation_enclosure"
       ]
+    },
+    {
+      "theorem_id": "kernel.interval_width_mono.v1",
+      "bound_claim": "kernel.interval_width_mono.v1",
+      "formal_statement": "interval_width_mono: for rational intervals inner and outer with Included inner outer, endpoint width inner ≤ endpoint width outer. This promotes the helper lemma already machine-checked in kernel/PolynomialDagWidthMonotonicity.lean; no new Lean theorem is introduced. The Python checker recomputes inclusion and both widths. No DAG evaluation, solution-set width, optimal enclosure, binary64 or compiled conformance is claimed.",
+      "proof_file": "kernel/PolynomialDagWidthMonotonicity.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "solution_set_width_inclusion",
+        "optimal_or_sharp_enclosure",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure"
+      ]
     }
   ]
 }
