@@ -662,7 +662,7 @@
     {
       "theorem_id": "kernel.box_lattice_laws.v1",
       "bound_claim": "kernel.box_lattice_laws.v1",
-      "formal_statement": "box_lattice_laws: for finite boxes of rational endpoint pairs, endpointwise meet is below both operands and contains every common lower bound, while endpointwise join is above both operands and is contained in every common upper bound under Kaucher inclusion. The proof uses the interval lattice laws and endpointwise max/min order facts. The Python checker recomputes meet, join and all four inclusion relations from proof inputs. No solution-set enclosure, optimal width, division, powers, transcendental functions or compiled conformance is claimed.",
+      "formal_statement": "box_lattice_laws: for finite boxes of rational endpoint pairs, endpointwise meet is below both operands and contains every common lower bound, while endpointwise join is above both operands and is contained in every common upper bound under Kaucher inclusion. The proof uses the interval lattice laws and endpointwise max/min order facts. The Python checker recomputes meet, join and all six inclusion relations from proof inputs. No solution-set enclosure, optimal width, division, powers, transcendental functions or compiled conformance is claimed.",
       "proof_file": "kernel/BoxLatticeLaws.lean",
       "trusted_axioms": [
         "Classical.choice",

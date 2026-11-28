@@ -96,7 +96,7 @@ An eighth post-Stage 6 slice adds `kernel/BoxLatticeLaws.lean`, with bound claim
 `kernel.box_lattice_laws.v1`. It proves that endpointwise meet is the greatest
 lower bound and endpointwise join is the least upper bound of two rational boxes
 under Kaucher inclusion. The Python checker recomputes the endpointwise bounds
-and all four inclusion relations; no solution-set or optimality claim is made.
+and all six inclusion relations; no solution-set or optimality claim is made.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about

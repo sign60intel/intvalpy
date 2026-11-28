@@ -6648,7 +6648,7 @@ def _rational_box_included(
 
 
 def box_lattice_laws_facts(inputs: Any) -> Dict[str, Any]:
-    """Recompute endpointwise meet, join and the four lattice relations."""
+    """Recompute endpointwise meet, join and the six lattice relations."""
     if not isinstance(inputs, dict):
         return {'errors': ('box lattice law inputs must be a dictionary',)}
     fields = (

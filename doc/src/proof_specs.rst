@@ -289,10 +289,10 @@ conformance or machine-checked transcendental series remainders.
            "global_range_optimality"
          ],
          "external_hypotheses": [],
-         "formal_statement": "box_lattice_laws: for finite boxes of rational endpoint pairs, endpointwise meet is below both operands and contains every common lower bound, while endpointwise join is above both operands and is contained in every common upper bound under Kaucher inclusion. The proof uses the interval lattice laws and endpointwise max/min order facts. The Python checker recomputes meet, join and all four inclusion relations from proof inputs. No solution-set enclosure, optimal width, division, powers, transcendental functions or compiled conformance is claimed.",
+         "formal_statement": "box_lattice_laws: for finite boxes of rational endpoint pairs, endpointwise meet is below both operands and contains every common lower bound, while endpointwise join is above both operands and is contained in every common upper bound under Kaucher inclusion. The proof uses the interval lattice laws and endpointwise max/min order facts. The Python checker recomputes meet, join and all six inclusion relations from proof inputs. No solution-set enclosure, optimal width, division, powers, transcendental functions or compiled conformance is claimed.",
          "proof_file": "kernel/BoxLatticeLaws.lean",
          "proof_sha256": "cacb4ba5176644acd6a03affda200addaee67ffee225e057ffc10026a43169f1",
-         "statement_sha256": "c62a97629dd853a4937d147427880b3b4659851f0eb5a401bc556fe326cce304",
+         "statement_sha256": "5ccabcc8ab1bc00db02516835bc0181c9581c3435eb1f34ae2c251c2686fae3a",
          "theorem_id": "kernel.box_lattice_laws.v1",
          "trusted_axioms": [
            "Classical.choice",
@@ -1661,7 +1661,7 @@ Box lattice laws core contract
 Source: ``ip.box_lattice_laws_spec_facts``.
 
 ``ip.check_box_lattice_laws_proof`` recomputes endpointwise meet,
-join and the four inclusion relations from the proof inputs. The
+join and the six inclusion relations from the proof inputs. The
 machine-checked result is the GLB/LUB property under Kaucher box
 inclusion; it does not assert solution-set enclosure, optimal width,
 division, powers, transcendental functions or compiled execution.

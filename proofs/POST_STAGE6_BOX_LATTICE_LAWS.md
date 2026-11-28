@@ -33,7 +33,7 @@ The core proves no theorem about:
 
 Properness of endpoint pairs is not required: the laws are endpoint identities
 and order facts for arbitrary rational endpoint pairs. The Python checker
-recomputes meet, join and all four inclusion relations from proof inputs and
+recomputes meet, join and all six inclusion relations from proof inputs and
 does not trust declared boxes or flags. Zero-dimensional boxes are accepted.
 
 ## Verification command set

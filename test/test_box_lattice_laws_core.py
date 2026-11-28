@@ -137,6 +137,20 @@ class BoxLatticeLawsContracts(unittest.TestCase):
         self.assertTrue(report.is_valid, report.errors)
         self.assertTrue(report.claim_holds)
 
+    def test_degenerate_fractional_endpoints_are_accepted(self):
+        payload = box_lattice_payload()
+        payload['left_box'] = [['1/2', '1/2'], ['-3/2', '2']]
+        payload['right_box'] = [['1/2', '3/2'], ['1/2', '1/2']]
+        payload['meet_box'] = [['1/2', '1/2'], ['1/2', '1/2']]
+        payload['join_box'] = [['1/2', '3/2'], ['-3/2', '2']]
+        payload['lower_box'] = copy.deepcopy(payload['meet_box'])
+        payload['upper_box'] = copy.deepcopy(payload['join_box'])
+        report = ip.check_certificate_by_trusted_base(
+            box_lattice_certificate(payload)
+        )
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+
     def test_wrong_meet_box_is_rejected(self):
         certificate = recompute_certificate(
             self.certificate,
@@ -180,6 +194,25 @@ class BoxLatticeLawsContracts(unittest.TestCase):
         self.assertIn(
             'does not match the box lattice contract', ' '.join(report.errors)
         )
+
+    def test_false_remaining_inclusion_flags_are_rejected(self):
+        for field in (
+            'meet_below_right_recomputed',
+            'lower_below_meet_recomputed',
+            'left_below_join_recomputed',
+            'right_below_join_recomputed',
+        ):
+            with self.subTest(field=field):
+                certificate = recompute_certificate(
+                    self.certificate,
+                    lambda inputs, field=field: inputs.__setitem__(field, False),
+                )
+                report = ip.check_certificate_by_trusted_base(certificate)
+                self.assertFalse(report.is_valid)
+                self.assertIn(
+                    'does not match the box lattice contract',
+                    ' '.join(report.errors),
+                )
 
     def test_different_dimensions_are_rejected(self):
         payload = box_lattice_payload()

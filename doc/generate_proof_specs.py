@@ -282,7 +282,7 @@ def render() -> str:
             'Source: ``ip.box_lattice_laws_spec_facts``.',
             '',
             '``ip.check_box_lattice_laws_proof`` recomputes endpointwise meet,',
-            'join and the four inclusion relations from the proof inputs. The',
+            'join and the six inclusion relations from the proof inputs. The',
             'machine-checked result is the GLB/LUB property under Kaucher box',
             'inclusion; it does not assert solution-set enclosure, optimal width,',
             'division, powers, transcendental functions or compiled execution.',
