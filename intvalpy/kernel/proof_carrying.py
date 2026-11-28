@@ -208,6 +208,10 @@ __all__ = [
     'positive_proper_negative_power_spec_facts',
     'positive_proper_negative_power_facts',
     'check_positive_proper_negative_power_proof',
+    'NEGATIVE_PROPER_NATURAL_POWER_CLAIM',
+    'negative_proper_natural_power_spec_facts',
+    'negative_proper_natural_power_facts',
+    'check_negative_proper_natural_power_proof',
     'DECORATED_MUL_BOUNDARY_POLICY_CLAIM',
     'decorated_mul_boundary_policy_spec_facts',
     'decorated_mul_boundary_policy_facts',
@@ -449,6 +453,9 @@ NONNEGATIVE_PROPER_NATURAL_POWER_CLAIM = (
 )
 POSITIVE_PROPER_NEGATIVE_POWER_CLAIM = (
     'kernel.positive_proper_negative_power.v1'
+)
+NEGATIVE_PROPER_NATURAL_POWER_CLAIM = (
+    'kernel.negative_proper_natural_power.v1'
 )
 DECORATED_MUL_BOUNDARY_POLICY_CLAIM = (
     'kernel.decorated_mul_boundary_policy.v1'
@@ -6446,6 +6453,56 @@ def positive_proper_negative_power_spec_facts() -> Dict[str, Any]:
     return dict(_POSITIVE_PROPER_NEGATIVE_POWER_SPEC)
 
 
+# This Stage 2 slice narrows integer powers to bounded natural exponents of
+# strictly negative proper bases. Full integer-power support, negative
+# exponents, unbounded exponent certificates and other base classes remain
+# outside this core.
+_NEGATIVE_PROPER_NATURAL_POWER_MAX_EXPONENT = 32
+_NEGATIVE_PROPER_NATURAL_POWER_NON_CLAIMS: Tuple[str, ...] = tuple(
+    item
+    for item in _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS
+    if item != 'integer_power_support'
+) + (
+    'full_integer_power_support',
+    'negative_integer_power_support',
+    'positive_base_power_support',
+    'zero_crossing_base_power_support',
+    'improper_base_power_support',
+    'unbounded_exponent_certificates',
+)
+
+
+_NEGATIVE_PROPER_NATURAL_POWER_SPEC: Dict[str, Any] = {
+    'theorem_name': 'negative_proper_natural_power',
+    'external_hypotheses': (),
+    'max_exponent': _NEGATIVE_PROPER_NATURAL_POWER_MAX_EXPONENT,
+    'checked_facts': (
+        'base_strictly_negative_proper_holds',
+        'exponent_in_range_holds',
+        'result_sign_matches_parity_holds',
+        'lower_endpoint_power_holds',
+        'upper_endpoint_power_holds',
+        'power_result_matches',
+        'negative_proper_natural_power_holds',
+    ),
+    'excluded_claims': _NEGATIVE_PROPER_NATURAL_POWER_NON_CLAIMS + (
+        'point_value_enclosure',
+        'dag_evaluation_enclosure',
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+    ),
+    'conclusion': (
+        'strictly_negative_proper_rational_base_has_exact_bounded_natural_power_endpoints'
+    ),
+}
+
+
+def negative_proper_natural_power_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the negative-base power core."""
+    return dict(_NEGATIVE_PROPER_NATURAL_POWER_SPEC)
+
+
 # This Stage 2 slice adds explicit empty/NaI states and the five-decoration
 # minimum rule for the rational Kaucher product only. Other decorated
 # operations and exception-flag execution remain outside the core.
@@ -10354,6 +10411,128 @@ def check_positive_proper_negative_power_proof(
     )
 
 
+def _kaucher_strictly_negative_proper(
+    value: Tuple[Fraction, Fraction],
+) -> bool:
+    """Return whether a proper interval has a strictly negative upper endpoint."""
+    return value[0] <= value[1] and value[1] < 0
+
+
+def negative_proper_natural_power_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the negative-base natural-power core in Python."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': (
+                'negative proper natural power inputs must be a dictionary',
+            )
+        }
+    base = _rational_kaucher_pair(inputs.get('base'))
+    result = _rational_kaucher_pair(inputs.get('result'))
+    exponent = _bounded_nonnegative_integer(
+        inputs.get('exponent'),
+        _NEGATIVE_PROPER_NATURAL_POWER_MAX_EXPONENT,
+    )
+    errors: List[str] = []
+    if base is None:
+        errors.append('base interval has the wrong shape')
+    if result is None:
+        errors.append('result interval has the wrong shape')
+    if exponent is None:
+        errors.append('exponent must be a bounded nonnegative integer')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert base is not None and result is not None and exponent is not None
+
+    base_negative = _kaucher_strictly_negative_proper(base)
+    recomputed = (Fraction(1), Fraction(1))
+    for _ in range(exponent):
+        recomputed = _kaucher_mul(recomputed, base)
+    even = exponent % 2 == 0
+    if even:
+        expected_lower = base[1] ** exponent
+        expected_upper = base[0] ** exponent
+        result_sign = _kaucher_strictly_positive_proper(result)
+    else:
+        expected_lower = base[0] ** exponent
+        expected_upper = base[1] ** exponent
+        result_sign = _kaucher_strictly_negative_proper(result)
+    lower_holds = result[0] == expected_lower
+    upper_holds = result[1] == expected_upper
+    result_matches = result == recomputed
+    return {
+        'errors': (),
+        'base': base,
+        'exponent': exponent,
+        'result': result,
+        'recomputed_power': recomputed,
+        'expected_lower': expected_lower,
+        'expected_upper': expected_upper,
+        'exponent_even': even,
+        'base_strictly_negative_proper_holds': base_negative,
+        'exponent_in_range_holds': True,
+        'result_sign_matches_parity_holds': result_sign,
+        'lower_endpoint_power_holds': lower_holds,
+        'upper_endpoint_power_holds': upper_holds,
+        'power_result_matches': result_matches,
+        'negative_proper_natural_power_holds': bool(
+            base_negative
+            and result_sign
+            and lower_holds
+            and upper_holds
+            and result_matches
+        ),
+    }
+
+
+def check_negative_proper_natural_power_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean negative-base natural-power core in Python."""
+    envelope = check_certificate(
+        certificate,
+        NEGATIVE_PROPER_NATURAL_POWER_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False,
+            ('negative proper natural power inputs must be a dictionary',),
+            False,
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _NEGATIVE_PROPER_NATURAL_POWER_SPEC, errors
+    )
+    for field in _NEGATIVE_PROPER_NATURAL_POWER_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the negative-power contract'
+            )
+    facts = negative_proper_natural_power_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    if inputs.get('exponent') != facts['exponent']:
+        errors.append('exponent does not match the recomputed power input')
+    for field in ('base', 'result'):
+        if _rational_kaucher_pair(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed endpoints')
+    for field in _NEGATIVE_PROPER_NATURAL_POWER_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed negative-power fact'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['negative_proper_natural_power_holds']),
+    )
+
+
 _DECORATION_RANKS = {'ILL': 0, 'TRV': 1, 'DEF': 2, 'DAC': 3, 'COM': 4}
 
 
@@ -11046,6 +11225,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     POSITIVE_PROPER_NEGATIVE_POWER_CLAIM: (
         check_positive_proper_negative_power_proof
+    ),
+    NEGATIVE_PROPER_NATURAL_POWER_CLAIM: (
+        check_negative_proper_natural_power_proof
     ),
     DECORATED_MUL_BOUNDARY_POLICY_CLAIM: (
         check_decorated_mul_boundary_policy_proof

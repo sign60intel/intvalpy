@@ -476,6 +476,15 @@ class GeneratedProofSpecs(unittest.TestCase):
         for non_claim in spec['excluded_claims']:
             self.assertIn('"' + non_claim + '"', self.document)
 
+    def test_negative_proper_natural_power_contract_is_documented(self):
+        spec = ip.negative_proper_natural_power_spec_facts()
+        self.assertIn('Negative proper natural-power contract', self.document)
+        self.assertIn(ip.NEGATIVE_PROPER_NATURAL_POWER_CLAIM, self.document)
+        self.assertIn(spec['theorem_name'], self.document)
+        self.assertIn('"conclusion": "' + spec['conclusion'] + '"', self.document)
+        for non_claim in spec['excluded_claims']:
+            self.assertIn('"' + non_claim + '"', self.document)
+
     def test_pipeline_and_trusted_base_boundary_are_documented(self):
         pipeline = ip.end_to_end_pipeline_spec_facts()
         boundary = ip.trusted_base_boundary_facts()

@@ -244,6 +244,10 @@ from .proof_carrying import POSITIVE_PROPER_NEGATIVE_POWER_CLAIM
 from .proof_carrying import positive_proper_negative_power_spec_facts
 from .proof_carrying import positive_proper_negative_power_facts
 from .proof_carrying import check_positive_proper_negative_power_proof
+from .proof_carrying import NEGATIVE_PROPER_NATURAL_POWER_CLAIM
+from .proof_carrying import negative_proper_natural_power_spec_facts
+from .proof_carrying import negative_proper_natural_power_facts
+from .proof_carrying import check_negative_proper_natural_power_proof
 from .proof_carrying import DECORATED_MUL_BOUNDARY_POLICY_CLAIM
 from .proof_carrying import decorated_mul_boundary_policy_spec_facts
 from .proof_carrying import decorated_mul_boundary_policy_facts

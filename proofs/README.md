@@ -239,6 +239,12 @@ A thirty-fourth post-Stage 6 algebraic core binds
 magnitude to 1..32 and recomputes the reciprocal and exact rational power. It
 proves bounded negative powers of strictly positive proper bases only, not full
 integer-power or division support.
+A thirty-fifth post-Stage 6 algebraic core binds
+`kernel.negative_proper_natural_power.v1` to the new Lean theorem
+`negative_proper_natural_power` in `kernel/NegativeProperNaturalPower.lean`. The
+Python checker bounds the exponent to 0..32 and recomputes the parity-dependent
+endpoints of the exact rational power. It proves natural powers of strictly
+negative proper bases only, not full integer-power or division support.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about

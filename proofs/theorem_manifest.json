@@ -29,6 +29,7 @@
     "kernel/LatticeDuality.lean": "836b0932c0b38cc5789915c40816e9de657f55bc8e7cb609a9b0bc6d658c0e7c",
     "kernel/LatticeLaws.lean": "2bc0efd2153820c9b55111a99a7f02eef63e091851363c7a33bcea7b80bf4dc3",
     "kernel/MultiBoxHullEnclosure.lean": "1f7af5625af11a433f2f7a776d2e36a8c524bfa2b3263672f24d7bd731543e18",
+    "kernel/NegativeProperNaturalPower.lean": "4bc5666ebf1b932fbae9de9ecd767f55de3f1e04820cdb4490ab2592785f9a35",
     "kernel/NonnegativeProperNaturalPower.lean": "cb85de9818f79309a4574005754b9f0d4bdc84d42519676d63f6db65982dd47e",
     "kernel/OettliCore.lean": "2c09d2999b9494be4e9fd6d1106ee97ee2ce206b47291a3ef462bb9bf9390902",
     "kernel/OrthantEliminationCore.lean": "20b3cd9c1aaff2677d3f5736703bb77875123097e5bc27d41a4970470170e963",
@@ -1059,6 +1060,43 @@
       ]
     },
     {
+      "bound_claim": "kernel.negative_proper_natural_power.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "full_integer_power_support",
+        "negative_integer_power_support",
+        "positive_base_power_support",
+        "zero_crossing_base_power_support",
+        "improper_base_power_support",
+        "unbounded_exponent_certificates",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "negative_proper_natural_power: in the finite rational endpoint model, a strictly negative proper interval [lower, upper] with lower <= upper < 0 has exact bounded natural power endpoints. Even exponents 2*m give a strictly positive proper result with endpoints (upper)^(2*m) and (lower)^(2*m); odd exponents 2*m+1 give a strictly negative proper result with endpoints (lower)^(2*m+1) and (upper)^(2*m+1). The Python checker bounds the exponent to 0..32. This is not full integer-power support, negative exponents, support for positive, zero-crossing or improper bases, unbounded exponents or division support; no IEEE-754 rounding or compiled conformance is claimed.",
+      "proof_file": "kernel/NegativeProperNaturalPower.lean",
+      "proof_sha256": "4bc5666ebf1b932fbae9de9ecd767f55de3f1e04820cdb4490ab2592785f9a35",
+      "statement_sha256": "92ff43b13d7c5a743661140ac0795bf948d4ce899c49a840fab808176e11da87",
+      "theorem_id": "kernel.negative_proper_natural_power.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.nonnegative_proper_natural_power.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -1654,11 +1692,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "716e19d49f0a1222ecf1615fe762d447fe56f226e9b3b87d7d9d5eb7403b29c9",
+        "lakefile.toml": "73d1e3a9709166e910f618e92e67782ad258298fd881b30c74597546d5a1c344",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "ea48af16debcaa5ad8530e7c535c1f42e5766d7cfb645b9b8c50d8ddf7c20489"
+        "toolchain.json": "5dd9acc333354c6290470d1128788acb7e02466c92d4e911c80e2d2fe6af5ee1"
       },
-      "sha256": "279ce2a0fc37157a87316dd5e8b043a0009fb58c8c5d382b60ec5281e87cb5a8"
+      "sha256": "c77f9d1c8d547bbef9ed433603a92462c6cd79aee1759bc48d6dde3363798431"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",
