@@ -745,6 +745,36 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "solver.core.split_width_additivity.v1",
+      "bound_claim": "solver.core.split_width_additivity.v1",
+      "formal_statement": "split_width_additivity: for a proper finite rational box split at one coordinate between its endpoints, the endpoint width of the lower half plus the endpoint width of the upper half at that coordinate equals the endpoint width of the parent box. The proof reduces both split endpoints with simp, which closes the rational identity. The Python checker recomputes both split boxes, all three widths and their equality. No solution-set width, optimal or sharp width, convergence, point-value enclosure, DAG evaluation enclosure, division, powers, transcendental functions or compiled conformance is claimed.",
+      "proof_file": "kernel/SplitWidthAdditivity.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ]
     }
   ]
 }

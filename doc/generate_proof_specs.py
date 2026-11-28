@@ -330,6 +330,27 @@ def render() -> str:
         + _json_block(split_hull),
     )
 
+    split_width = dict(ip.split_width_additivity_spec_facts())
+    split_width['claim'] = ip.SPLIT_WIDTH_ADDITIVITY_CLAIM
+    lines += _section(
+        'Split width additivity core contract',
+        '=',
+        [
+            'Source: ``ip.split_width_additivity_spec_facts``.',
+            '',
+            '``ip.check_split_width_additivity_proof`` recomputes the two split',
+            'boxes, the lower, upper and parent endpoint widths at the selected',
+            'coordinate, and their additivity from the proof inputs. The',
+            'machine-checked result is a rational endpoint identity for a cut',
+            'inside the selected coordinate; it does not assert solution-set',
+            'width, optimal or sharp width, convergence, point-value or',
+            'DAG-evaluation enclosure, division, powers, transcendental',
+            'functions or compiled execution.',
+            '',
+        ]
+        + _json_block(split_width),
+    )
+
     split_refinement = dict(ip.split_refinement_enclosure_spec_facts())
     split_refinement['claim'] = ip.SPLIT_REFINEMENT_ENCLOSURE_CLAIM
     lines += _section(

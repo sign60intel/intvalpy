@@ -120,6 +120,10 @@ __all__ = [
     'split_hull_equality_spec_facts',
     'split_hull_equality_facts',
     'check_split_hull_equality_proof',
+    'SPLIT_WIDTH_ADDITIVITY_CLAIM',
+    'split_width_additivity_spec_facts',
+    'split_width_additivity_facts',
+    'check_split_width_additivity_proof',
     'END_TO_END_PIPELINE_CLAIM',
     'REGRESSION_BASELINE_CLAIM',
     'KERNEL_ARITHMETIC_CLAIM',
@@ -284,6 +288,9 @@ POLYNOMIAL_DAG_POINT_EVALUATION_CLAIM = (
 )
 SPLIT_HULL_EQUALITY_CLAIM = (
     'solver.core.split_hull_equality.v1'
+)
+SPLIT_WIDTH_ADDITIVITY_CLAIM = (
+    'solver.core.split_width_additivity.v1'
 )
 END_TO_END_PIPELINE_CLAIM = 'pipeline.expression_solver_contract.v1'
 REGRESSION_BASELINE_CLAIM = 'oracle.regression_baseline_audit.v1'
@@ -5523,6 +5530,36 @@ def split_hull_equality_spec_facts() -> Dict[str, Any]:
     return dict(_SPLIT_HULL_EQUALITY_SPEC)
 
 
+_SPLIT_WIDTH_ADDITIVITY_SPEC: Dict[str, Any] = {
+    'theorem_name': 'split_width_additivity',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'box_proper',
+        'coordinate_in_range',
+        'cut_within_coordinate',
+        'lower_box_recomputed',
+        'upper_box_recomputed',
+        'lower_width_recomputed',
+        'upper_width_recomputed',
+        'parent_width_recomputed',
+        'width_additivity_recomputed',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'point_value_enclosure',
+        'dag_evaluation_enclosure',
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+    ),
+    'conclusion': 'split_child_widths_add_to_parent_width',
+}
+
+
+def split_width_additivity_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the split width additivity core."""
+    return dict(_SPLIT_WIDTH_ADDITIVITY_SPEC)
+
+
 def _is_dyadic(value: Fraction) -> bool:
     """Return whether a rational has a power-of-two denominator."""
     denominator = value.denominator
@@ -7050,6 +7087,133 @@ def check_split_hull_equality_proof(
     )
 
 
+def _split_width_additivity_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute a one-step split and its selected-coordinate endpoint widths."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('split width additivity inputs must be a dictionary',)}
+    parent = _rational_bounds(inputs.get('parent_box'))
+    coordinate = inputs.get('coordinate')
+    cut = _fraction(inputs.get('cut'))
+    errors: List[str] = []
+    if parent is None:
+        errors.append('parent box has the wrong shape')
+    if isinstance(coordinate, bool) or not isinstance(coordinate, int):
+        errors.append('split coordinate must be an integer')
+    if cut is None:
+        errors.append('split cut must be a rational value')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert parent is not None and cut is not None
+    coordinate_in_range = 0 <= coordinate < len(parent)
+    if not coordinate_in_range:
+        errors.append('split coordinate is outside the parent box')
+    box_proper = all(lower <= upper for lower, upper in parent)
+    if not box_proper:
+        errors.append('parent box is not proper')
+    cut_within_coordinate = (
+        coordinate_in_range
+        and parent[coordinate][0] <= cut <= parent[coordinate][1]
+    )
+    if not cut_within_coordinate:
+        errors.append('split cut is outside the parent coordinate')
+    if errors:
+        return {'errors': tuple(errors)}
+
+    lower_box = list(parent)
+    upper_box = list(parent)
+    lower_box[coordinate] = (parent[coordinate][0], cut)
+    upper_box[coordinate] = (cut, parent[coordinate][1])
+    lower_width = cut - parent[coordinate][0]
+    upper_width = parent[coordinate][1] - cut
+    parent_width = parent[coordinate][1] - parent[coordinate][0]
+    return {
+        'errors': (),
+        'parent_box': parent,
+        'coordinate': coordinate,
+        'cut': cut,
+        'lower_box': lower_box,
+        'upper_box': upper_box,
+        'lower_width': lower_width,
+        'upper_width': upper_width,
+        'parent_width': parent_width,
+        'box_proper': box_proper,
+        'coordinate_in_range': coordinate_in_range,
+        'cut_within_coordinate': cut_within_coordinate,
+        'lower_width_recomputed': (
+            lower_width == lower_box[coordinate][1] - lower_box[coordinate][0]
+        ),
+        'upper_width_recomputed': (
+            upper_width == upper_box[coordinate][1] - upper_box[coordinate][0]
+        ),
+        'parent_width_recomputed': (
+            parent_width == parent[coordinate][1] - parent[coordinate][0]
+        ),
+        'width_additivity': lower_width + upper_width == parent_width,
+    }
+
+
+def split_width_additivity_facts(inputs: Any) -> Dict[str, Any]:
+    """Public alias for recomputed split width additivity facts."""
+    return _split_width_additivity_facts(inputs)
+
+
+def check_split_width_additivity_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean split width additivity core in Python."""
+    envelope = check_certificate(
+        certificate, SPLIT_WIDTH_ADDITIVITY_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _SPLIT_WIDTH_ADDITIVITY_SPEC, errors
+    )
+    for field in _SPLIT_WIDTH_ADDITIVITY_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the split width contract')
+    facts = split_width_additivity_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+
+    if _rational_bounds(inputs.get('parent_box')) != facts['parent_box']:
+        errors.append('parent box does not match the recomputed box')
+    if inputs.get('coordinate') != facts['coordinate']:
+        errors.append('coordinate does not match the recomputed split')
+    if _fraction(inputs.get('cut')) != facts['cut']:
+        errors.append('split cut does not match the recomputed split')
+    for field in ('lower_box', 'upper_box'):
+        if _rational_bounds(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed box')
+    width_labels = {
+        'lower_width': 'lower width',
+        'upper_width': 'upper width',
+        'parent_width': 'parent width',
+    }
+    for field, label in width_labels.items():
+        if _fraction(inputs.get(field)) != facts[field]:
+            errors.append(f'{label} does not match the recomputed split')
+    comparisons = (
+        ('box_proper', 'box_proper'),
+        ('coordinate_in_range', 'coordinate_in_range'),
+        ('cut_within_coordinate', 'cut_within_coordinate'),
+        ('lower_width_recomputed', 'lower_width_recomputed'),
+        ('upper_width_recomputed', 'upper_width_recomputed'),
+        ('parent_width_recomputed', 'parent_width_recomputed'),
+        ('width_additivity_recomputed', 'width_additivity'),
+    )
+    for field, key in comparisons:
+        if inputs.get(field) is not facts[key]:
+            errors.append(f'{field} does not match the recomputed relation')
+    return CertificateCheck(
+        not errors, tuple(errors), bool(facts['width_additivity'])
+    )
+
+
 _END_TO_END_PIPELINE_SPEC = {
     'stage_claims': (
         EXPRESSION_INCLUSION_CLAIM,
@@ -7384,6 +7548,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
         check_polynomial_dag_point_evaluation_proof
     ),
     SPLIT_HULL_EQUALITY_CLAIM: check_split_hull_equality_proof,
+    SPLIT_WIDTH_ADDITIVITY_CLAIM: check_split_width_additivity_proof,
     END_TO_END_PIPELINE_CLAIM: check_end_to_end_pipeline_proof,
     REGRESSION_BASELINE_CLAIM: check_regression_baseline_proof,
     KERNEL_ARITHMETIC_CLAIM: check_kernel_arithmetic_proof,

@@ -29,6 +29,7 @@
     "kernel/SolverContractCore.lean": "22ec84bf2ac5e4bca81192d7c65852be352c1c189673cb2b9572f7097e81d526",
     "kernel/SplitHullEquality.lean": "920894a955796dadbea64082eed9fe3cfb6abc1e6e13cea44cb6bc6026030206",
     "kernel/SplitRefinementEnclosure.lean": "2781355f3743beff70eac18dceb6bda010089b9381c9eaa015e1ca585f15c2a0",
+    "kernel/SplitWidthAdditivity.lean": "f5823d329406f30c7875ba541a76b43c4f75b272e806ac8df3ec4d10aa992e85",
     "kernel/SqrtOutward.lean": "e67fd75f5f505ed5560063ff1aa1ec30e5f3d0c4cedcf362e0b8455f972b6b56",
     "kernel/Stage1Scope.lean": "bac6f35774ec68dd1a8cd10430f2fcdfd3e5a1b8055064faa70aaebe5bbecad9",
     "kernel/Stage5Mirror.lean": "92b9eee19652cf01a3e6ae7593e5a40553127a9bebe37e127ba1c224c51630cb",
@@ -822,6 +823,38 @@
       ]
     },
     {
+      "bound_claim": "solver.core.split_width_additivity.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "split_width_additivity: for a proper finite rational box split at one coordinate between its endpoints, the endpoint width of the lower half plus the endpoint width of the upper half at that coordinate equals the endpoint width of the parent box. The proof reduces both split endpoints with simp, which closes the rational identity. The Python checker recomputes both split boxes, all three widths and their equality. No solution-set width, optimal or sharp width, convergence, point-value enclosure, DAG evaluation enclosure, division, powers, transcendental functions or compiled conformance is claimed.",
+      "proof_file": "kernel/SplitWidthAdditivity.lean",
+      "proof_sha256": "f5823d329406f30c7875ba541a76b43c4f75b272e806ac8df3ec4d10aa992e85",
+      "statement_sha256": "169665c3ef5278f77fbaea9b27749cda719c39f14cb1deec699ce29e08242413",
+      "theorem_id": "solver.core.split_width_additivity.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "solver.core.subdivision_hull_inclusion.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -852,11 +885,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "32242d9875f03eda84057a53acc7f63ac6612d4c85bb4babefce395a7f75e920",
+        "lakefile.toml": "93094e844ca081dca59f067d042b556a53478e7be76c4489f138b219cd7609ab",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "a3de25d29812394ab62fcdbe47fcc68e5ae93f2cf11da22e1712e3aaf55ceb2a"
+        "toolchain.json": "761a0e34645112f26e93b3ae2d1a248a240f30df1ab0683c1c02ce699d96c34d"
       },
-      "sha256": "c76056cd0981e0db0e8c6e8110e1ba30ea701dc84518a61f19264d19d35199f3"
+      "sha256": "614d45938af025c697b173337e83e727da8836285da51f0f1c15cd4fd22f32cd"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

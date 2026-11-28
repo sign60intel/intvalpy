@@ -36,6 +36,7 @@ roots = [
   "kernel.BoxLatticeLaws",
   "kernel.PolynomialDagPointEvaluation",
   "kernel.SplitHullEquality",
+  "kernel.SplitWidthAdditivity",
 ]
 
 [[require]]

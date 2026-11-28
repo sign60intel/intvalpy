@@ -109,6 +109,12 @@ box at a coordinate between its endpoints yields two subboxes whose
 componentwise hull is exactly the parent box. The Python checker recomputes the
 split boxes and their hull; no point-value enclosure, DAG enclosure,
 solution-set or optimality claim is made.
+An eleventh post-Stage 6 slice adds `kernel/SplitWidthAdditivity.lean`, with
+bound claim `solver.core.split_width_additivity.v1`. It proves that at the split
+coordinate the endpoint widths of the two subboxes add to the parent endpoint
+width. The Python checker recomputes both split boxes, all three widths and
+their equality; no solution-set width, optimal width, convergence or compiled
+conformance claim is made.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about
