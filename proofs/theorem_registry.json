@@ -1549,6 +1549,41 @@
         "optimal_or_sharp_enclosure",
         "global_range_optimality"
       ]
+    },
+    {
+      "theorem_id": "kernel.negative_proper_negative_power.v1",
+      "bound_claim": "kernel.negative_proper_negative_power.v1",
+      "formal_statement": "negative_proper_negative_power: in the finite rational endpoint model, a strictly negative proper interval [lower, upper] with lower <= upper < 0 has exact bounded negative power endpoints. A negative exponent -n is the natural power of the reciprocal interval, which is again strictly negative proper. Even magnitudes 2*m give a strictly positive proper result with endpoints (1/lower)^(2*m) and (1/upper)^(2*m); odd magnitudes 2*m+1 give a strictly negative proper result with endpoints (1/upper)^(2*m+1) and (1/lower)^(2*m+1). The Python checker bounds the magnitude to 1..32. This is not full integer-power support, natural powers of negative bases, support for positive, zero-crossing or improper bases, unbounded exponents or division support; no IEEE-754 rounding or compiled conformance is claimed.",
+      "proof_file": "kernel/NegativeProperNegativePower.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "full_integer_power_support",
+        "natural_power_support",
+        "positive_base_power_support",
+        "zero_crossing_base_power_support",
+        "improper_base_power_support",
+        "unbounded_exponent_certificates",
+        "point_value_enclosure",
+        "dag_evaluation_enclosure",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality"
+      ]
     }
   ]
 }

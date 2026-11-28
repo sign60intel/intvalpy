@@ -590,6 +590,28 @@ def render() -> str:
         + _json_block(improper_division),
     )
 
+    negative_base_negative_power = dict(
+        ip.negative_proper_negative_power_spec_facts()
+    )
+    negative_base_negative_power['claim'] = (
+        ip.NEGATIVE_PROPER_NEGATIVE_POWER_CLAIM
+    )
+    lines += _section(
+        'Negative proper negative-power contract',
+        '=',
+        [
+            'Source: ``ip.negative_proper_negative_power_spec_facts``.',
+            '',
+            '``ip.check_negative_proper_negative_power_proof`` recomputes the',
+            'strictly negative base, bounded negative exponent, reciprocal',
+            'endpoints, parity and exact rational power endpoints. This is a',
+            'bounded negative-power core for negative proper bases only, not',
+            'full integer-power support or division support.',
+            '',
+        ]
+        + _json_block(negative_base_negative_power),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

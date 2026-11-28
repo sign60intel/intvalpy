@@ -251,6 +251,13 @@ A thirty-sixth post-Stage 6 algebraic core binds
 The Python checker recomputes reciprocal endpoints, exact rational Kaucher
 products and the division inclusion. It proves inclusion-isotone division for
 zero-free positive improper denominators only, not full division support.
+A thirty-seventh post-Stage 6 algebraic core binds
+`kernel.negative_proper_negative_power.v1` to the new Lean theorem
+`negative_proper_negative_power` in `kernel/NegativeProperNegativePower.lean`.
+The Python checker bounds exponent magnitude to 1..32 and recomputes the
+reciprocal, parity-dependent endpoints and exact rational power. It proves
+bounded negative powers of strictly negative proper bases only, not full
+integer-power or division support.
 The Collatz--Wielandt theorem, Krawczyk fixed-point
 existence/uniqueness, full Oettli equivalence, perturbed-system witness
 construction, complete orthant enumeration, full subdivision guarantees about

@@ -75,6 +75,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.POSITIVE_PROPER_NEGATIVE_POWER_CLAIM,
             ip.NEGATIVE_PROPER_NATURAL_POWER_CLAIM,
             ip.ZERO_FREE_IMPROPER_DIVISION_CLAIM,
+            ip.NEGATIVE_PROPER_NEGATIVE_POWER_CLAIM,
             ip.END_TO_END_PIPELINE_CLAIM,
             ip.REGRESSION_BASELINE_CLAIM,
             ip.KERNEL_ARITHMETIC_CLAIM,

@@ -57,6 +57,7 @@ roots = [
   "kernel.PositiveProperNegativePower",
   "kernel.NegativeProperNaturalPower",
   "kernel.ZeroFreeImproperDivision",
+  "kernel.NegativeProperNegativePower",
 ]
 
 [[require]]

@@ -87,6 +87,7 @@ Registered claims:
      "kernel.kaucher_lattice_law.v1",
      "kernel.kaucher_zero_divisor.v1",
      "kernel.negative_proper_natural_power.v1",
+     "kernel.negative_proper_negative_power.v1",
      "kernel.nonnegative_proper_natural_power.v1",
      "kernel.operation_endpoint.v1",
      "kernel.outward_rounding_arithmetic.v1",
@@ -172,6 +173,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/LatticeLaws.lean": "2bc0efd2153820c9b55111a99a7f02eef63e091851363c7a33bcea7b80bf4dc3",
        "kernel/MultiBoxHullEnclosure.lean": "1f7af5625af11a433f2f7a776d2e36a8c524bfa2b3263672f24d7bd731543e18",
        "kernel/NegativeProperNaturalPower.lean": "4bc5666ebf1b932fbae9de9ecd767f55de3f1e04820cdb4490ab2592785f9a35",
+       "kernel/NegativeProperNegativePower.lean": "ce1fe9b49dac7d5f2f6891ab5080797331f4cdc12e8ee756763df4364d75c0a8",
        "kernel/NonnegativeProperNaturalPower.lean": "cb85de9818f79309a4574005754b9f0d4bdc84d42519676d63f6db65982dd47e",
        "kernel/OettliCore.lean": "2c09d2999b9494be4e9fd6d1106ee97ee2ce206b47291a3ef462bb9bf9390902",
        "kernel/OrthantEliminationCore.lean": "20b3cd9c1aaff2677d3f5736703bb77875123097e5bc27d41a4970470170e963",
@@ -1240,6 +1242,43 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.negative_proper_negative_power.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "full_integer_power_support",
+           "natural_power_support",
+           "positive_base_power_support",
+           "zero_crossing_base_power_support",
+           "improper_base_power_support",
+           "unbounded_exponent_certificates",
+           "point_value_enclosure",
+           "dag_evaluation_enclosure",
+           "solution_set_enclosure",
+           "optimal_or_sharp_enclosure",
+           "global_range_optimality"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "negative_proper_negative_power: in the finite rational endpoint model, a strictly negative proper interval [lower, upper] with lower <= upper < 0 has exact bounded negative power endpoints. A negative exponent -n is the natural power of the reciprocal interval, which is again strictly negative proper. Even magnitudes 2*m give a strictly positive proper result with endpoints (1/lower)^(2*m) and (1/upper)^(2*m); odd magnitudes 2*m+1 give a strictly negative proper result with endpoints (1/upper)^(2*m+1) and (1/lower)^(2*m+1). The Python checker bounds the magnitude to 1..32. This is not full integer-power support, natural powers of negative bases, support for positive, zero-crossing or improper bases, unbounded exponents or division support; no IEEE-754 rounding or compiled conformance is claimed.",
+         "proof_file": "kernel/NegativeProperNegativePower.lean",
+         "proof_sha256": "ce1fe9b49dac7d5f2f6891ab5080797331f4cdc12e8ee756763df4364d75c0a8",
+         "statement_sha256": "fbcc85a25a1830499a2c7414a5ead9fa9319197752cce2aba032a824688df82b",
+         "theorem_id": "kernel.negative_proper_negative_power.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.nonnegative_proper_natural_power.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -1871,11 +1910,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "8f3aac4990f09098b28b1ae66d3f7163266df96ae9749f9e6dd45b12fa597ba1",
+           "lakefile.toml": "86182fbe87b0116d3bc91e24f7c8855b9a957d81fdb6e115f67ecbb29f7a0b32",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "6eb95f01badd9190e2a84efb8e43fbd187ff88b7ec7402bb4ab733a06d8a478a"
+           "toolchain.json": "af7b3b93afab1a607d7fbb60d6d34f1765a683906c4f5ea55ea11f50193b7643"
          },
-         "sha256": "4ef2b56762049f3ff0d970471c3cc22d12f269411f3414eb477f701602cced4e"
+         "sha256": "b9a4cd451aa3ea354cb9aa9a5d09724f725ab5a415182a3f1d1653e82c4f846b"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -3490,6 +3529,61 @@ support.
      ],
      "external_hypotheses": [],
      "theorem_name": "included_krDiv_zero_free_improper"
+   }
+
+
+Negative proper negative-power contract
+=======================================
+
+Source: ``ip.negative_proper_negative_power_spec_facts``.
+
+``ip.check_negative_proper_negative_power_proof`` recomputes the
+strictly negative base, bounded negative exponent, reciprocal
+endpoints, parity and exact rational power endpoints. This is a
+bounded negative-power core for negative proper bases only, not
+full integer-power support or division support.
+
+::
+
+   {
+     "checked_facts": [
+       "base_strictly_negative_proper_holds",
+       "exponent_in_range_holds",
+       "reciprocal_matches",
+       "result_sign_matches_parity_holds",
+       "lower_endpoint_power_holds",
+       "upper_endpoint_power_holds",
+       "negative_power_result_matches",
+       "negative_proper_negative_power_holds"
+     ],
+     "claim": "kernel.negative_proper_negative_power.v1",
+     "conclusion": "strictly_negative_proper_rational_base_has_exact_bounded_negative_power_endpoints",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "division_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "full_integer_power_support",
+       "natural_power_support",
+       "positive_base_power_support",
+       "zero_crossing_base_power_support",
+       "improper_base_power_support",
+       "unbounded_exponent_certificates",
+       "point_value_enclosure",
+       "dag_evaluation_enclosure",
+       "solution_set_enclosure",
+       "optimal_or_sharp_enclosure",
+       "global_range_optimality"
+     ],
+     "external_hypotheses": [],
+     "max_exponent_magnitude": 32,
+     "theorem_name": "negative_proper_negative_power"
    }
 
 
