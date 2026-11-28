@@ -4,8 +4,9 @@
 reviewer. This document is a review entry point, not a new claim, theorem,
 manifest status, or conformance statement.
 
-**Freeze tag (local only):** `stage6-rational-boundary-freeze`.
-The tag points to this handoff commit. No push is performed.
+**Freeze tag (local only):** `stage6-rational-boundary-freeze`, pointing to commit
+`4b6293e17b9005c225f89e5e79f1535b8a6f8f0d`. No push is performed. The post-freeze
+review-closure commit below does not rewrite this tag.
 
 ## 1. Review target
 
@@ -21,13 +22,15 @@ files for the machine-checkable core boundary are:
   `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`, mathlib revision
   `6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9`
 - `proofs/STAGE6_RATIONAL_BOUNDARY.md`
-  - SHA-256: `588c06f453a0a49e97a7cb5abf71f374bdeede3e7764da1d9de908d49b548fad`
-  - compact inventory and common non-claims boundary
+  - SHA-256: `a8f3addfdd2c7ec470ae52b0f8dab5ca72d99a6801dca2b01d3e316ef1f11445`
+  - compact inventory and common non-claims boundary; this hash is for the
+    post-freeze closure tree, while the frozen value remains in the tag
 - `doc/src/proof_specs.rst` — regenerated public spec document
 
 The bridge-case claim `kernel.bridge_case_rational_enclosure.v1` remains a single
 claim with two Lean theorems: `bridge_case_rational_enclosure_core` and
-`bridge_case_rational_enclosure_batch_core`.
+`bridge_case_rational_enclosure_batch_core`. The second theorem name is inside this
+existing claim and is not a new claim ID.
 
 ## 2. Checks recorded for the frozen tree
 
@@ -67,7 +70,9 @@ INTVALPY_STAGE5_REFERENCE_LIBRARY=/tmp/opencode/stage5a_extract/libstage5_refere
 2. Confirm the manifest proof-file hashes match the checked-out Lean files and
    that the registry formal statements match the registered theorem names.
 3. Confirm the generated spec document is reproducible from the spec generator.
-4. Confirm all core statements stay inside finite rational or integer data.
+4. Confirm all core statements stay inside finite rational inputs and explicit
+   rational bounds, or integer data; real-valued transfer theorems make no
+   compiled floating-point conformance claim.
 5. Confirm the bridge-case batch checker recomputes endpoint inclusion directly
    from rational endpoints and does not inherit source `conforms`,
    `all_cases_conform`, build hashes, or `is_certified`.
@@ -76,9 +81,19 @@ INTVALPY_STAGE5_REFERENCE_LIBRARY=/tmp/opencode/stage5a_extract/libstage5_refere
 
 ## 4. Boundary note
 
-This handoff covers only algebraic/relational cores over finite rational data
+This handoff covers only algebraic/relational cores over finite rational inputs
+and explicit rational bounds, real-valued transfer theorems with rational bounds,
 and the optional integer reference/extraction binding. It does not claim
 verification of compiled binary64 arithmetic, IEEE-754 rounding, Cython glue,
 fenv, libm, compiler flags, extracted C, analytic Collatz–Wielandt/Krawczyk/
 Oettli-converse theorems, quantifier semantics, or conformance of any compiled
 artifact. Those remain external hypotheses or excluded claims.
+
+## 5. Review closure
+
+The static review produced `CLEAN` with two INFO findings. Both are resolved in this
+post-freeze tree without changing the freeze tag, manifest status, claim IDs, toolchain
+pin, trusted base, or `ORACLE_NON_CLAIMS`: the boundary summary and this handoff now
+distinguish finite rational inputs/bounds from real-valued transfer values, and the
+batch theorem is explicitly inside the existing bridge-case claim. The audit reports
+remain historical artifacts; they were not rewritten.
