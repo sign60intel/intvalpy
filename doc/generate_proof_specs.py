@@ -757,6 +757,32 @@ def render() -> str:
         + _json_block(binary64_addition),
     )
 
+    binary64_subtraction = dict(
+        ip.binary64_positive_normal_subtraction_spec_facts()
+    )
+    binary64_subtraction['claim'] = (
+        ip.BINARY64_POSITIVE_NORMAL_SUBTRACTION_CLAIM
+    )
+    lines += _section(
+        'Binary64 positive-normal subtraction enclosure contract',
+        '=',
+        [
+            'Source: ``ip.binary64_positive_normal_subtraction_spec_facts``.',
+            '',
+            '``ip.check_binary64_positive_normal_subtraction_proof``',
+            'recomputes the exact decodes of two same-binade positive normal',
+            'patterns, their rational difference, the checked output-binade',
+            'witness E = F + k, the shifted integer difference range, the',
+            'scaled significand and floor/ceil bit containers in binade F,',
+            'then verifies down <= difference <= up. This is not full binary64',
+            'subtraction, negative or zero differences, arithmetic, IEEE',
+            'rounding-mode, general renormalization, overflow/underflow,',
+            'subnormal, NaN/Infinity, fenv or compiled conformance.',
+            '',
+        ]
+        + _json_block(binary64_subtraction),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

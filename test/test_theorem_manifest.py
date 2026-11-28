@@ -183,6 +183,9 @@ EXPECTED_CLAIMS = {
     'kernel.binary64_positive_normal_addition.v1': (
         ip.BINARY64_POSITIVE_NORMAL_ADDITION_CLAIM
     ),
+    'kernel.binary64_positive_normal_subtraction.v1': (
+        ip.BINARY64_POSITIVE_NORMAL_SUBTRACTION_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -247,6 +250,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/Binary64PositiveNormal.lean',
     'kernel/Binary64OutwardRounding.lean',
     'kernel/Binary64PositiveNormalAddition.lean',
+    'kernel/Binary64PositiveNormalSubtraction.lean',
 }
 
 
@@ -679,6 +683,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.BINARY64_POSITIVE_NORMAL_ADDITION_CLAIM: (
                 ip.binary64_positive_normal_addition_spec_facts()
+            ),
+            ip.BINARY64_POSITIVE_NORMAL_SUBTRACTION_CLAIM: (
+                ip.binary64_positive_normal_subtraction_spec_facts()
             ),
         }
         for claim, specification in specifications.items():
