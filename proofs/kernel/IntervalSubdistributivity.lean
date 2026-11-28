@@ -20,7 +20,10 @@ set_option maxHeartbeats 800000
 
 /-- For proper rational intervals, `left * (right_left + right_right)` is
 included in `left * right_left + left * right_right`. This is subdistributivity,
-not an equality claim. -/
+not an equality claim. The properness hypotheses keep the Lean statement aligned
+with the Python checker's rational-interval contract; the endpoint inequality is
+in fact proved below for arbitrary endpoints, so those hypotheses are retained
+but deliberately not consumed. -/
 theorem irMul_add_subdistributive
     (left right_left right_right : Interval)
     (left_proper : IsProper left)

@@ -39,6 +39,11 @@ trust declared endpoint values or flags.
 
 ## Verification command set
 
+The Python commands assume the package (including its Cython extension) has
+already been built and installed into the active interpreter; the Lean build
+builds only the proofs. From the repository root, run `python -m pip install .`
+once before the documentation check.
+
 ```bash
 cd proofs
 lake build IntvalpyKernel

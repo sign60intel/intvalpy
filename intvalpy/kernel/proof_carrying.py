@@ -5184,6 +5184,24 @@ def expression_form_spec_facts(claim: str) -> Optional[Dict[str, Any]]:
     return dict(specification)
 
 
+# Non-claims shared by the post-Stage 6 rational algebraic cores. Keeping one
+# canonical token set here and in ``theorem_registry.json`` prevents the public
+# spec, the generated documentation and the formal manifest from drifting apart.
+_RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS: Tuple[str, ...] = (
+    'verified_compiled_kernel',
+    'IEEE_754_rounding',
+    'Cython_extension_conformance',
+    'verified_libm_conformance',
+    'compiled_fenv_conformance',
+    'compiled_binary64_conformance',
+    'transcendental_operations',
+    'division_support',
+    'integer_power_support',
+    'machine_checked_mean_value_theorem',
+    'compiled_kernel_verification',
+)
+
+
 _EXPRESSION_POLYNOMIAL_CORE_SPEC: Dict[str, Any] = {
     'theorem_name': 'rational_polynomial_dag_inclusion_core',
     'external_hypotheses': (),
@@ -5197,14 +5215,10 @@ _EXPRESSION_POLYNOMIAL_CORE_SPEC: Dict[str, Any] = {
         'outer_value_recomputed',
         'value_inclusion_recomputed',
     ),
-    'excluded_claims': (
-        'machine_checked_mean_value_theorem',
-        'division_support',
-        'integer_power_support',
-        'transcendental_expression_support',
-        'compiled_kernel_verification',
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
         'global_range_optimality',
         'exact_slope_enclosure',
+        'centered_form_solution_set_inclusion',
     ),
     'conclusion': 'polynomial_dag_value_on_inner_box_included_in_outer_box',
 }
@@ -5227,15 +5241,10 @@ _INTERVAL_SUBDISTRIBUTIVITY_SPEC: Dict[str, Any] = {
         'composite_product_recomputed',
         'inclusion_recomputed',
     ),
-    'excluded_claims': (
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
         'equality_distributivity',
         'improper_kaucher_intervals',
-        'division_support',
-        'integer_power_support',
-        'transcendental_expression_support',
-        'machine_checked_mean_value_theorem',
         'solution_set_inclusion',
-        'compiled_kernel_verification',
         'global_range_optimality',
     ),
     'conclusion': 'proper_interval_product_of_sum_included_in_sum_of_products',
@@ -5263,15 +5272,9 @@ _POLYNOMIAL_DAG_WIDTH_SPEC: Dict[str, Any] = {
         'outer_width_recomputed',
         'width_monotonicity_recomputed',
     ),
-    'excluded_claims': (
-        'machine_checked_mean_value_theorem',
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
         'solution_set_width_inclusion',
         'optimal_or_sharp_enclosure',
-        'division_support',
-        'integer_power_support',
-        'transcendental_expression_support',
-        'compiled_kernel_verification',
-        'IEEE_754_conformance',
     ),
     'conclusion': 'polynomial_dag_width_on_inner_box_not_greater_than_outer_width',
 }
@@ -5300,16 +5303,10 @@ _SPLIT_REFINEMENT_ENCLOSURE_SPEC: Dict[str, Any] = {
         'hull_recomputed',
         'enclosure_recomputed',
     ),
-    'excluded_claims': (
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
         'solution_set_enclosure',
         'optimal_or_sharp_enclosure',
         'global_range_optimality',
-        'division_support',
-        'integer_power_support',
-        'transcendental_expression_support',
-        'machine_checked_mean_value_theorem',
-        'compiled_kernel_verification',
-        'IEEE_754_conformance',
     ),
     'conclusion': 'point_dag_value_included_in_split_refinement_hull',
 }

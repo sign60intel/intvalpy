@@ -404,6 +404,29 @@ class TheoremManifestTests(unittest.TestCase):
                 for excluded in non_claims + ('verified_compiled_kernel',):
                     self.assertIn(excluded, theorem['excluded_claims'])
 
+    def test_algebraic_core_spec_non_claims_match_registry(self):
+        by_claim = {
+            theorem['bound_claim']: theorem for theorem in self.registry['theorems']
+        }
+        specifications = {
+            ip.EXPRESSION_POLYNOMIAL_CORE_CLAIM: (
+                ip.expression_polynomial_core_spec_facts()
+            ),
+            ip.INTERVAL_SUBDISTRIBUTIVITY_CLAIM: (
+                ip.interval_subdistributivity_spec_facts()
+            ),
+            ip.POLYNOMIAL_DAG_WIDTH_CLAIM: ip.polynomial_dag_width_spec_facts(),
+            ip.SPLIT_REFINEMENT_ENCLOSURE_CLAIM: (
+                ip.split_refinement_enclosure_spec_facts()
+            ),
+        }
+        for claim, specification in specifications.items():
+            with self.subTest(claim=claim):
+                self.assertEqual(
+                    set(specification['excluded_claims']),
+                    set(by_claim[claim]['excluded_claims']),
+                )
+
     def test_bridge_case_batch_theorem_is_registered(self):
         theorem = next(
             item

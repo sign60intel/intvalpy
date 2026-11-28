@@ -479,12 +479,17 @@
         "verified_compiled_kernel",
         "IEEE_754_rounding",
         "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
         "transcendental_operations",
         "division_support",
         "integer_power_support",
         "machine_checked_mean_value_theorem",
-        "centered_form_solution_set_inclusion",
-        "compiled_kernel_verification"
+        "compiled_kernel_verification",
+        "global_range_optimality",
+        "exact_slope_enclosure",
+        "centered_form_solution_set_inclusion"
       ]
     },
     {
@@ -502,14 +507,18 @@
         "verified_compiled_kernel",
         "IEEE_754_rounding",
         "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
         "transcendental_operations",
-        "equality_distributivity",
         "division_support",
         "integer_power_support",
-        "improper_kaucher_intervals",
         "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "equality_distributivity",
+        "improper_kaucher_intervals",
         "solution_set_inclusion",
-        "compiled_kernel_verification"
+        "global_range_optimality"
       ]
     },
     {
@@ -527,13 +536,16 @@
         "verified_compiled_kernel",
         "IEEE_754_rounding",
         "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
         "transcendental_operations",
         "division_support",
         "integer_power_support",
         "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
         "solution_set_width_inclusion",
-        "optimal_or_sharp_enclosure",
-        "compiled_kernel_verification"
+        "optimal_or_sharp_enclosure"
       ]
     },
     {
@@ -551,14 +563,17 @@
         "verified_compiled_kernel",
         "IEEE_754_rounding",
         "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
         "transcendental_operations",
         "division_support",
         "integer_power_support",
         "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
         "solution_set_enclosure",
         "optimal_or_sharp_enclosure",
-        "global_range_optimality",
-        "compiled_kernel_verification"
+        "global_range_optimality"
       ]
     }
   ]
