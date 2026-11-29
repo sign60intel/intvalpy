@@ -97,6 +97,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.SIN_RATIONAL_WITNESS_ENCLOSURE_CLAIM,
             ip.KERNEL_STAGE5_BRIDGE_ROLE_CLAIM,
             ip.KERNEL_STAGE5_WIRE_SERIALIZATION_CLAIM,
+            ip.KERNEL_RATIONAL_WITNESS_ROLE_CLAIM,
             ip.KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM,
             ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM,
             ip.END_TO_END_PIPELINE_CLAIM,
@@ -193,6 +194,10 @@ class TrustedBaseRegistry(unittest.TestCase):
         self.assertIn('check_certificate_by_trusted_base', boundary['decision_rule'])
         self.assertTrue(boundary['external_hypotheses'])
         self.assertIn(
+            'other_transcendental_paths_are_outside_machine_checked_kernel_scope',
+            boundary['external_hypotheses'],
+        )
+        self.assertNotIn(
             'rational_enclosures_for_exp_log_sin_and_cos_are_sound',
             boundary['external_hypotheses'],
         )
@@ -200,7 +205,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             boundary['external_hypotheses'],
             (
                 'legacy_non_stage5_proof_inputs_are_outside_stage5_kernel_decision_path',
-                'rational_enclosures_for_exp_log_sin_and_cos_are_sound',
+                'other_transcendental_paths_are_outside_machine_checked_kernel_scope',
             ),
         )
         self.assertNotIn(

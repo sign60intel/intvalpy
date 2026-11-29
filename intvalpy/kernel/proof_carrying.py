@@ -334,6 +334,10 @@ __all__ = [
     'stage5_wire_serialization_spec_facts',
     'stage5_wire_serialization_facts',
     'check_stage5_wire_serialization_proof',
+    'KERNEL_RATIONAL_WITNESS_ROLE_CLAIM',
+    'rational_witness_role_spec_facts',
+    'rational_witness_role_facts',
+    'check_rational_witness_role_proof',
     'KERNEL_OUTWARD_ARITHMETIC_CLAIM',
     'KERNEL_ROUNDING_CONTEXT_CLAIM',
     'KERNEL_STAGE5_REFERENCE_CLAIM',
@@ -651,6 +655,7 @@ KERNEL_STAGE5_BRIDGE_ROLE_CLAIM = 'kernel.stage5_bridge_role.v1'
 KERNEL_STAGE5_WIRE_SERIALIZATION_CLAIM = (
     'kernel.stage5_wire_serialization.v1'
 )
+KERNEL_RATIONAL_WITNESS_ROLE_CLAIM = 'kernel.rational_witness_role.v1'
 KERNEL_OUTWARD_ARITHMETIC_CLAIM = 'kernel.outward_rounding_arithmetic.v1'
 KERNEL_ROUNDING_CONTEXT_CLAIM = 'kernel.rounding_context_restoration.v1'
 KERNEL_STAGE5_REFERENCE_CLAIM = 'kernel.stage5_reference_rounding.v1'
@@ -7303,6 +7308,260 @@ def check_stage5_wire_serialization_proof(
         not errors,
         tuple(errors),
         bool(facts['stage5_serialization_scope_holds']),
+    )
+
+
+# WP-6: the broad transcendental hypothesis is replaced by an explicit scope
+# declaration and a bounded role check over the four accepted WP-4 claims. The
+# finite Lean theorem is only a finite role classification; the soundness of
+# each enclosure lives in the independent WP-4 theorems already accepted.
+_RATIONAL_WITNESS_KEY_ERROR = (
+    'rational witness role wire keys must be plain strings'
+)
+_RATIONAL_WITNESS_VALUE_ERROR = (
+    'rational witness role inputs must use plain built-in wire values'
+)
+_RATIONAL_WITNESS_SUBJECT_CLAIMS: Tuple[str, ...] = (
+    EXP_RATIONAL_WITNESS_ENCLOSURE_CLAIM,
+    LOG_ARTANH_TAIL_WITNESS_ENCLOSURE_CLAIM,
+    COS_RATIONAL_WITNESS_ENCLOSURE_CLAIM,
+    SIN_RATIONAL_WITNESS_ENCLOSURE_CLAIM,
+)
+_RATIONAL_WITNESS_DECLARED_CHECKERS: Tuple[str, ...] = (
+    'check_exp_rational_witness_enclosure_proof',
+    'check_log_artanh_tail_witness_enclosure_proof',
+    'check_cos_rational_witness_enclosure_proof',
+    'check_sin_rational_witness_enclosure_proof',
+)
+_RATIONAL_WITNESS_ROLES: Tuple[str, ...] = (
+    'exp_mathlib_bound',
+    'log_artanh_tail',
+    'cos_alternating_tail',
+    'sin_alternating_tail',
+)
+_RATIONAL_WITNESS_FORBIDDEN_ROLE = 'unproved_transcendental_enclosure'
+_RATIONAL_WITNESS_NARROWED_HYPOTHESIS = (
+    'other_transcendental_paths_are_outside_machine_checked_kernel_scope'
+)
+_RATIONAL_WITNESS_BROAD_HYPOTHESIS = (
+    'rational_enclosures_for_exp_log_sin_and_cos_are_sound'
+)
+_RATIONAL_WITNESS_BOUNDARY_EXCLUSIONS: Tuple[str, ...] = (
+    'machine_checked_transcendental_theorems',
+    'verified_compiled_kernel',
+    'solver_decides_its_own_acceptance',
+    'full_binary64_conformance',
+    'compiled_fenv_conformance',
+    'machine_checked_series_remainders',
+    'verified_libm_conformance',
+    'global_argument_reduction',
+    'stage5_extracted_kernel_implementation',
+    'extracted_c_binary_conformance',
+)
+_RATIONAL_WITNESS_FACTS: Tuple[str, ...] = (
+    'subject_claims_parsed',
+    'declared_checkers_parsed',
+    'registered_checkers_match_claims',
+    'declared_roles_match_recomputation',
+    'boundary_scope_narrowed',
+    'transcendental_exclusions_preserved',
+    'exact_wire_normalized',
+    'canonical_digest_recomputed',
+    'rational_witness_role_holds',
+)
+_RATIONAL_WITNESS_SPEC: Dict[str, Any] = {
+    'theorem_name': (
+        'wp4_rational_witness_claims_are_not_'
+        'unproved_transcendental_enclosures'
+    ),
+    'external_hypotheses': (),
+    'checked_facts': _RATIONAL_WITNESS_FACTS,
+    'excluded_claims': _STAGE5_EXPORTED_NON_CLAIMS,
+    'conclusion': (
+        'wp4_rational_witness_claims_are_not_'
+        'unproved_transcendental_enclosures'
+    ),
+}
+
+
+def rational_witness_role_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the WP-6 rational-witness role slice."""
+    return dict(_RATIONAL_WITNESS_SPEC)
+
+
+def rational_witness_role_facts(
+    inputs: Any,
+    expected_inputs_hash: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Recompute the WP-6 role facts from the live trusted base."""
+    result: Dict[str, Any] = {
+        'errors': (),
+        **{field: False for field in _RATIONAL_WITNESS_FACTS},
+    }
+    if type(inputs) is not dict:
+        result['errors'] = (
+            'rational witness role inputs must be a dictionary',
+        )
+        return result
+    try:
+        plain = _plain_exact_builtin_wire(
+            inputs,
+            _RATIONAL_WITNESS_KEY_ERROR,
+            _RATIONAL_WITNESS_VALUE_ERROR,
+        )
+    except ValueError as error:
+        result['errors'] = (str(error),)
+        return result
+    if type(plain) is not dict:
+        result['errors'] = (
+            'rational witness role inputs must be a dictionary',
+        )
+        return result
+    result['exact_wire_normalized'] = bool(plain == inputs)
+    errors: List[str] = []
+
+    def _string_quad(value: Any) -> bool:
+        return (
+            type(value) is list
+            and len(value) == 4
+            and all(type(item) is str for item in value)
+        )
+
+    subject = dict.get(plain, 'subject_claims')
+    declared = dict.get(plain, 'declared_checkers')
+    roles = dict.get(plain, 'declared_roles')
+    subject_ok = _string_quad(subject)
+    if not subject_ok:
+        errors.append('subject_claims must be a plain list of four strings')
+    elif tuple(subject) != _RATIONAL_WITNESS_SUBJECT_CLAIMS:
+        errors.append('subject_claims must name the four exact WP-4 claims')
+    else:
+        result['subject_claims_parsed'] = True
+    if not _string_quad(declared):
+        errors.append('declared_checkers must be a plain list of four strings')
+    elif tuple(declared) != _RATIONAL_WITNESS_DECLARED_CHECKERS:
+        errors.append('declared_checkers must name the exact registered checkers')
+    else:
+        result['declared_checkers_parsed'] = True
+    roles_ok = (
+        subject_ok
+        and tuple(subject) == _RATIONAL_WITNESS_SUBJECT_CLAIMS
+        and _string_quad(roles)
+        and tuple(roles) == _RATIONAL_WITNESS_ROLES
+        and _RATIONAL_WITNESS_FORBIDDEN_ROLE not in roles
+    )
+    result['declared_roles_match_recomputation'] = bool(roles_ok)
+    if not roles_ok:
+        errors.append('declared roles do not match the finite WP-4 recomputation')
+
+    expected_callables = (
+        check_exp_rational_witness_enclosure_proof,
+        check_log_artanh_tail_witness_enclosure_proof,
+        check_cos_rational_witness_enclosure_proof,
+        check_sin_rational_witness_enclosure_proof,
+    )
+    registered_ok = all(
+        _TRUSTED_BASE_CHECKERS.get(claim) is expected
+        for claim, expected in zip(
+            _RATIONAL_WITNESS_SUBJECT_CLAIMS, expected_callables
+        )
+    )
+    result['registered_checkers_match_claims'] = bool(registered_ok)
+    if not registered_ok:
+        errors.append('registered checkers do not match the subject claims')
+
+    boundary = trusted_base_boundary_facts()
+    hypotheses = tuple(boundary['external_hypotheses'])
+    boundary_ok = (
+        _RATIONAL_WITNESS_NARROWED_HYPOTHESIS in hypotheses
+        and _RATIONAL_WITNESS_BROAD_HYPOTHESIS not in hypotheses
+    )
+    result['boundary_scope_narrowed'] = bool(boundary_ok)
+    if not boundary_ok:
+        errors.append('the WP-6 transcendental boundary scope is not declared')
+    exclusions = tuple(boundary['excluded_claims'])
+    exclusions_ok = all(
+        token in exclusions for token in _RATIONAL_WITNESS_BOUNDARY_EXCLUSIONS
+    )
+    result['transcendental_exclusions_preserved'] = bool(exclusions_ok)
+    if not exclusions_ok:
+        errors.append('a preserved transcendental non-claim is no longer excluded')
+
+    if type(expected_inputs_hash) is not str:
+        errors.append('expected inputs hash must be a plain built-in string')
+    elif expected_inputs_hash != canonical_digest(plain):
+        errors.append('inputs hash does not match the canonical wire digest')
+    else:
+        result['canonical_digest_recomputed'] = True
+
+    result['rational_witness_role_holds'] = all(
+        result[field] is True for field in _RATIONAL_WITNESS_FACTS[:-1]
+    )
+    result['errors'] = tuple(errors)
+    return result
+
+
+def check_rational_witness_role_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Decide the WP-6 rational-witness role contract through the trusted base."""
+    if type(certificate) is not Certificate:
+        return CertificateCheck(
+            False, ('certificate must be a built-in Certificate instance',), False
+        )
+    clean, expected, errors = _plain_exact_builtin_envelope(
+        certificate, expected_inputs_hash
+    )
+    if errors:
+        return CertificateCheck(False, errors, False)
+    assert clean is not None
+    try:
+        raw_inputs = dict.__getitem__(clean.proof, 'inputs')
+    except KeyError:
+        return CertificateCheck(False, ('proof has no inputs',), False)
+    try:
+        plain_inputs = _plain_exact_builtin_wire(
+            raw_inputs,
+            _RATIONAL_WITNESS_KEY_ERROR,
+            _RATIONAL_WITNESS_VALUE_ERROR,
+        )
+    except ValueError as error:
+        return CertificateCheck(False, (str(error),), False)
+    if type(plain_inputs) is not dict:
+        return CertificateCheck(
+            False, ('rational witness role inputs must be a dictionary',), False
+        )
+    clean = Certificate(
+        claim=clean.claim,
+        proof={'inputs': plain_inputs},
+        checker_version=clean.checker_version,
+        inputs_hash=clean.inputs_hash,
+    )
+    envelope = check_certificate(
+        clean, KERNEL_RATIONAL_WITNESS_ROLE_CLAIM, expected
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    errors = []
+    _check_declared_core_contract_fields(
+        plain_inputs, _RATIONAL_WITNESS_SPEC, errors
+    )
+    facts = rational_witness_role_facts(plain_inputs, clean.inputs_hash)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _RATIONAL_WITNESS_SPEC['checked_facts']:
+        if plain_inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed rational-witness fact'
+            )
+        if plain_inputs.get(field) is not True:
+            errors.append(f'{field} must be true for a rational-witness certificate')
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['rational_witness_role_holds']),
     )
 
 
@@ -17357,6 +17616,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     KERNEL_STAGE5_WIRE_SERIALIZATION_CLAIM: (
         check_stage5_wire_serialization_proof
     ),
+    KERNEL_RATIONAL_WITNESS_ROLE_CLAIM: check_rational_witness_role_proof,
     KERNEL_BRIDGE_CLAIM: check_kernel_bridge_proof,
     PRECONDITIONING_CORE_CLAIM: check_preconditioning_core_proof,
     KRAWCZYK_ITERATION_CORE_CLAIM: check_krawczyk_iteration_core_proof,
@@ -17377,7 +17637,7 @@ _TRUSTED_BASE_BOUNDARY = {
     ),
     'external_hypotheses': (
         'legacy_non_stage5_proof_inputs_are_outside_stage5_kernel_decision_path',
-        'rational_enclosures_for_exp_log_sin_and_cos_are_sound',
+        'other_transcendental_paths_are_outside_machine_checked_kernel_scope',
     ),
     'excluded_claims': (
         'machine_checked_transcendental_theorems',

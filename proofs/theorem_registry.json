@@ -446,6 +446,27 @@
       ]
     },
     {
+      "theorem_id": "kernel.rational_witness_role.v1",
+      "bound_claim": "kernel.rational_witness_role.v1",
+      "formal_statement": "wp4_rational_witness_claims_are_not_unproved_transcendental_enclosures: for each of the four finite tags of the accepted WP-4 exp, log, cos and sin rational-witness claims, the finite role classifier never returns unprovedTranscendentalEnclosure. This is a finite role classification only; the soundness of each enclosure is proved by the four independent WP-4 theorems. No property of Real.exp, Real.log, Real.sin or Real.cos, no series-remainder generality, libm, compiled binary, Cython, LLVM, IEEE-754, fenv, hardware path or global argument reduction is claimed here.",
+      "proof_file": "kernel/RationalWitnessRole.lean",
+      "trusted_axioms": [
+        "propext"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "full_binary64_conformance",
+        "compiled_fenv_conformance",
+        "out_of_range_overflow_enclosure",
+        "stage5_extracted_kernel_implementation",
+        "extracted_c_binary_conformance"
+      ]
+    },
+    {
       "theorem_id": "kernel.stage5_extracted_endpoint_order.v1",
       "bound_claim": "kernel.stage5_extracted_endpoint_order.v1",
       "formal_statement": "For positive quantum denominator, steps and denominator and any integer numerator, the Stage 5 integer mirror roundDownScaled never exceeds roundUpScaled, including when both endpoints are saturated outside the symmetric range. The proof uses monotonicity of clampScaled, floor_scaled_refines, ceil_scaled_refines and Int.floor_le_ceil. No claim is made about generated C, compiler flags, compiled or extracted binaries, Cython, IEEE-754 rounding, fenv, real double or out-of-range enclosure of an exact value.",

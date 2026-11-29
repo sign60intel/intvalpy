@@ -1147,6 +1147,31 @@ def render() -> str:
         + _json_block(stage5_wire_serialization),
     )
 
+    rational_witness_role = dict(ip.rational_witness_role_spec_facts())
+    rational_witness_role['claim'] = ip.KERNEL_RATIONAL_WITNESS_ROLE_CLAIM
+    lines += _section(
+        'WP-6 rational-witness role contract',
+        '=',
+        [
+            'Source: ``ip.rational_witness_role_spec_facts``.',
+            '',
+            '``ip.check_rational_witness_role_proof`` requires the exact '
+            'accepted WP-4 exp, log, cos and sin rational-witness claim IDs, '
+            'verifies their live trusted-base checker mappings and finite '
+            'roles, checks that the narrowed transcendental scope token is '
+            'present while the broad soundness token is absent, and confirms '
+            'that the inherited non-claims remain excluded. It also verifies '
+            'canonical digest binding from exact built-in wire. The finite '
+            'Lean theorem is a role classification only; the enclosure '
+            'soundness lives in the four independent WP-4 theorems. No claim '
+            'is made about libm, compiled conformance, Cython, LLVM, '
+            'IEEE-754, fenv or global argument reduction; C3/C4/C5/C9 remain '
+            'open.',
+            '',
+        ]
+        + _json_block(rational_witness_role),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

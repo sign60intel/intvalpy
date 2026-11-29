@@ -134,8 +134,12 @@ class Stage5IntegrationTests(unittest.TestCase):
             boundary['external_hypotheses'],
             (
                 'legacy_non_stage5_proof_inputs_are_outside_stage5_kernel_decision_path',
-                'rational_enclosures_for_exp_log_sin_and_cos_are_sound',
+                'other_transcendental_paths_are_outside_machine_checked_kernel_scope',
             ),
+        )
+        self.assertNotIn(
+            'rational_enclosures_for_exp_log_sin_and_cos_are_sound',
+            boundary['external_hypotheses'],
         )
         self.assertNotIn(
             'proof_inputs_faithfully_serialize_the_mathematical_objects',

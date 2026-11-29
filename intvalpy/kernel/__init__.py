@@ -95,6 +95,10 @@ from .proof_carrying import KERNEL_STAGE5_WIRE_SERIALIZATION_CLAIM
 from .proof_carrying import stage5_wire_serialization_spec_facts
 from .proof_carrying import stage5_wire_serialization_facts
 from .proof_carrying import check_stage5_wire_serialization_proof
+from .proof_carrying import KERNEL_RATIONAL_WITNESS_ROLE_CLAIM
+from .proof_carrying import rational_witness_role_spec_facts
+from .proof_carrying import rational_witness_role_facts
+from .proof_carrying import check_rational_witness_role_proof
 from .proof_carrying import KERNEL_OUTWARD_ARITHMETIC_CLAIM
 from .proof_carrying import KERNEL_ROUNDING_CONTEXT_CLAIM
 from .proof_carrying import KERNEL_STAGE5_REFERENCE_CLAIM

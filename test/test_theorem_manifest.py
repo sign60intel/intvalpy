@@ -231,6 +231,9 @@ EXPECTED_CLAIMS = {
     'kernel.stage5_wire_serialization.v1': (
         ip.KERNEL_STAGE5_WIRE_SERIALIZATION_CLAIM
     ),
+    'kernel.rational_witness_role.v1': (
+        ip.KERNEL_RATIONAL_WITNESS_ROLE_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -258,6 +261,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/Stage5ExportedOrder.lean',
     'kernel/Stage5BridgeRole.lean',
     'kernel/Stage5WireSerialization.lean',
+    'kernel/RationalWitnessRole.lean',
     'kernel/SolverContractCore.lean',
     'kernel/OettliCore.lean',
     'kernel/OrthantEliminationCore.lean',
@@ -570,6 +574,20 @@ class TheoremManifestTests(unittest.TestCase):
                 ip.stage5_wire_serialization_spec_facts()['excluded_claims']
             ),
         )
+        rational_theorem = by_id['kernel.rational_witness_role.v1']
+        self.assertEqual(
+            rational_theorem['bound_claim'],
+            ip.KERNEL_RATIONAL_WITNESS_ROLE_CLAIM,
+        )
+        self.assertEqual(rational_theorem['external_hypotheses'], [])
+        self.assertEqual(rational_theorem['trusted_axioms'], ['propext'])
+        self.assertEqual(
+            rational_theorem['proof_file'], 'kernel/RationalWitnessRole.lean'
+        )
+        self.assertEqual(
+            tuple(rational_theorem['excluded_claims']),
+            tuple(ip.rational_witness_role_spec_facts()['excluded_claims']),
+        )
         boundary = ip.trusted_base_boundary_facts()
         self.assertNotIn(
             'cython_conformance_is_a_regression_bridge_not_a_kernel_proof',
@@ -875,6 +893,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.KERNEL_STAGE5_WIRE_SERIALIZATION_CLAIM: (
                 ip.stage5_wire_serialization_spec_facts()
+            ),
+            ip.KERNEL_RATIONAL_WITNESS_ROLE_CLAIM: (
+                ip.rational_witness_role_spec_facts()
             ),
         }
         for claim, specification in specifications.items():

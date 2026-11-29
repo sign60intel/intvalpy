@@ -28,6 +28,7 @@ roots = [
   "kernel.Stage5ExportedOrder",
   "kernel.Stage5BridgeRole",
   "kernel.Stage5WireSerialization",
+  "kernel.RationalWitnessRole",
   "kernel.SolverContractCore",
   "kernel.OettliCore",
   "kernel.OrthantEliminationCore",

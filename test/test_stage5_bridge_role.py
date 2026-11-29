@@ -35,7 +35,7 @@ REMOVED_HYPOTHESIS = (
 )
 BOUNDARY_HYPOTHESES = (
     'legacy_non_stage5_proof_inputs_are_outside_stage5_kernel_decision_path',
-    'rational_enclosures_for_exp_log_sin_and_cos_are_sound',
+    'other_transcendental_paths_are_outside_machine_checked_kernel_scope',
 )
 WIRE_VALUE_ERROR = (
     'stage5 bridge role checker inputs must use plain built-in wire values'

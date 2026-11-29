@@ -37,7 +37,7 @@ Sources: ``ip.trusted_base_boundary_facts`` and
      ],
      "external_hypotheses": [
        "legacy_non_stage5_proof_inputs_are_outside_stage5_kernel_decision_path",
-       "rational_enclosures_for_exp_log_sin_and_cos_are_sound"
+       "other_transcendental_paths_are_outside_machine_checked_kernel_scope"
      ],
      "stage5_native_attestation": {
        "channel": "trusted harness observation outside proof.inputs",
@@ -117,6 +117,7 @@ Registered claims:
      "kernel.proper_zero_inverse_boundary.v1",
      "kernel.rational_division_zero_free.v1",
      "kernel.rational_midpoint_bisection_identity.v1",
+     "kernel.rational_witness_role.v1",
      "kernel.rounding_context_restoration.v1",
      "kernel.sin_rational_witness_enclosure.v1",
      "kernel.split_boxes_subset_parent.v1",
@@ -231,6 +232,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/RationalDivisionZeroFree.lean": "3241f99cb2906cc9593f6387535cfb329a8afe3cd215d7061518baa2b4dbc4b3",
        "kernel/RationalExpressionCore.lean": "978c08d2b6ae09be393953cd7a0e54ce6ce782914b03803422a1e89d45944e96",
        "kernel/RationalMidpointBisection.lean": "91daf34b562708ab70c0934d50fc707ed25d1d5af4b0282612556504197b00ea",
+       "kernel/RationalWitnessRole.lean": "a85fe011927fd3d336a4396c448e50c4403cf9751da3346062f1b7f779735f93",
        "kernel/RemainingIdentityLaws.lean": "2a47fc2f2f2bfdf879c0dcb25132cb142d31f355323594d7da409c839d7467d6",
        "kernel/RoundingContext.lean": "45ea1943b22caea2debf92cc7fdffaac0a3a95800c949bc8e5c97f3631376b5e",
        "kernel/SinRationalWitness.lean": "f018b94b5dd54e6c5a6edbf6b7a2fcf09c55deb5cef0e9085b14c118d2a0c4c9",
@@ -2142,6 +2144,29 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.rational_witness_role.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "full_binary64_conformance",
+           "compiled_fenv_conformance",
+           "out_of_range_overflow_enclosure",
+           "stage5_extracted_kernel_implementation",
+           "extracted_c_binary_conformance"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "wp4_rational_witness_claims_are_not_unproved_transcendental_enclosures: for each of the four finite tags of the accepted WP-4 exp, log, cos and sin rational-witness claims, the finite role classifier never returns unprovedTranscendentalEnclosure. This is a finite role classification only; the soundness of each enclosure is proved by the four independent WP-4 theorems. No property of Real.exp, Real.log, Real.sin or Real.cos, no series-remainder generality, libm, compiled binary, Cython, LLVM, IEEE-754, fenv, hardware path or global argument reduction is claimed here.",
+         "proof_file": "kernel/RationalWitnessRole.lean",
+         "proof_sha256": "a85fe011927fd3d336a4396c448e50c4403cf9751da3346062f1b7f779735f93",
+         "statement_sha256": "5601f17b14d3cd6eac68306c480a543d6957a7b1031cb47bd35e951bde84d90d",
+         "theorem_id": "kernel.rational_witness_role.v1",
+         "trusted_axioms": [
+           "propext"
+         ]
+       },
+       {
          "bound_claim": "kernel.kaucher_identity_law.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -2792,11 +2817,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "81b0f4c3ed6c886d0e3e0afee468138f93a53de4a835cb12f34b457bcee7ddd6",
+           "lakefile.toml": "8fa5316d9ec22e8461ae354e81e508ddfb59f8e4668158c9a467439368a0bfe1",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "c1ac87d223c30c2931590646c10df1d35c57acba80ac44d846b305c5e3b0a620"
+           "toolchain.json": "d127b8f2fe1162c72cc9fdf181e0b5b3975d5ae9266db755d2e7ad18f36582b2"
          },
-         "sha256": "a6574faa28876ce61f76c00c83a5213bf2ada6ce9fe08978f6957612430bb5c1"
+         "sha256": "04da84aa22d365dc5fdd453f95180e606b604f86a9ed0c4ee19f751eb5fd5031"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -5822,6 +5847,45 @@ Source: ``ip.stage5_wire_serialization_spec_facts``.
      ],
      "external_hypotheses": [],
      "theorem_name": "canonical_record_serialization_preserves_multiset"
+   }
+
+
+WP-6 rational-witness role contract
+===================================
+
+Source: ``ip.rational_witness_role_spec_facts``.
+
+``ip.check_rational_witness_role_proof`` requires the exact accepted WP-4 exp, log, cos and sin rational-witness claim IDs, verifies their live trusted-base checker mappings and finite roles, checks that the narrowed transcendental scope token is present while the broad soundness token is absent, and confirms that the inherited non-claims remain excluded. It also verifies canonical digest binding from exact built-in wire. The finite Lean theorem is a role classification only; the enclosure soundness lives in the four independent WP-4 theorems. No claim is made about libm, compiled conformance, Cython, LLVM, IEEE-754, fenv or global argument reduction; C3/C4/C5/C9 remain open.
+
+::
+
+   {
+     "checked_facts": [
+       "subject_claims_parsed",
+       "declared_checkers_parsed",
+       "registered_checkers_match_claims",
+       "declared_roles_match_recomputation",
+       "boundary_scope_narrowed",
+       "transcendental_exclusions_preserved",
+       "exact_wire_normalized",
+       "canonical_digest_recomputed",
+       "rational_witness_role_holds"
+     ],
+     "claim": "kernel.rational_witness_role.v1",
+     "conclusion": "wp4_rational_witness_claims_are_not_unproved_transcendental_enclosures",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "transcendental_operations",
+       "full_binary64_conformance",
+       "compiled_fenv_conformance",
+       "out_of_range_overflow_enclosure",
+       "stage5_extracted_kernel_implementation",
+       "extracted_c_binary_conformance"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "wp4_rational_witness_claims_are_not_unproved_transcendental_enclosures"
    }
 
 
