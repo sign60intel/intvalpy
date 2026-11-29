@@ -61,6 +61,7 @@
     "kernel/RationalMidpointBisection.lean": "91daf34b562708ab70c0934d50fc707ed25d1d5af4b0282612556504197b00ea",
     "kernel/RemainingIdentityLaws.lean": "2a47fc2f2f2bfdf879c0dcb25132cb142d31f355323594d7da409c839d7467d6",
     "kernel/RoundingContext.lean": "45ea1943b22caea2debf92cc7fdffaac0a3a95800c949bc8e5c97f3631376b5e",
+    "kernel/SinRationalWitness.lean": "f018b94b5dd54e6c5a6edbf6b7a2fcf09c55deb5cef0e9085b14c118d2a0c4c9",
     "kernel/SolverContractCore.lean": "22ec84bf2ac5e4bca81192d7c65852be352c1c189673cb2b9572f7097e81d526",
     "kernel/SplitHullEquality.lean": "920894a955796dadbea64082eed9fe3cfb6abc1e6e13cea44cb6bc6026030206",
     "kernel/SplitRefinementEnclosure.lean": "2781355f3743beff70eac18dceb6bda010089b9381c9eaa015e1ca585f15c2a0",
@@ -2007,6 +2008,29 @@
       ]
     },
     {
+      "bound_claim": "kernel.sin_rational_witness_enclosure.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "machine_checked_series_remainders",
+        "verified_libm_conformance",
+        "global_argument_reduction"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "For rational argument with |argument| <= 1, positive natural order, magnitude m = |argument| and rational endpoints lo hi satisfying lo <= S_n - R_n and S_n + R_n <= hi when argument >= 0, or lo <= -(S_n + R_n) and -(S_n - R_n) <= hi when argument < 0, where S_n = sum_{i<n} (-1)^i*m^(2i+1)/(2i+1)! and R_n = m^(2*n+1)/(2*n+1)!, Mathlib's sin_eq_tsum, alternating_series_error_bound and sin_neg prove lo <= Real.sin argument <= hi. The nonnegative-magnitude alternating terms are nonnegative, antitone and summable on [0, 1]. This is a sign-oriented unit-ball witness, not periodic or pi reduction, a dyadic exponent, a parity-aware endpoint, a compiled sine, IEEE-754 rounding, fenv or a general sine operator.",
+      "proof_file": "kernel/SinRationalWitness.lean",
+      "proof_sha256": "f018b94b5dd54e6c5a6edbf6b7a2fcf09c55deb5cef0e9085b14c118d2a0c4c9",
+      "statement_sha256": "64c4f296c3a968a6c1dcbb548e70137886e035ef25fe3c8fa9ea5f06962366b0",
+      "theorem_id": "kernel.sin_rational_witness_enclosure.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.split_boxes_subset_parent.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -2495,11 +2519,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "0cc7a1c18a165d4a2fa2fa85de05928b2ba9849bd5d911e1582327d973122fbc",
+        "lakefile.toml": "bd9f95279f16145369ac54c431d4333034afe38af95fe5773ddc287d9c67feb5",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "4f624d6d3efeab5a89bfacfa3005e2b8b86a8b400567cf0dd5f099602a96349c"
+        "toolchain.json": "6efa07970999dec0010f74b3d395fadef6f4e066c8168eb24d2069fbb226de0e"
       },
-      "sha256": "787ae12c28a90e9d804a61c5dbce275436d530302b7f2d644dc2909af4a1c6e8"
+      "sha256": "f6d763da69c5009d8e878a476d85851b12195f640eafd97c921c4a8b2f660717"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

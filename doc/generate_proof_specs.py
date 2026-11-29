@@ -1030,6 +1030,29 @@ def render() -> str:
         + _json_block(cos_rational_witness),
     )
 
+    sin_rational_witness = dict(
+        ip.sin_rational_witness_enclosure_spec_facts()
+    )
+    sin_rational_witness['claim'] = ip.SIN_RATIONAL_WITNESS_ENCLOSURE_CLAIM
+    lines += _section(
+        'Sin rational witness enclosure contract',
+        '=',
+        [
+            'Source: ``ip.sin_rational_witness_enclosure_spec_facts``.',
+            '',
+            '``ip.check_sin_rational_witness_enclosure_proof`` recomputes',
+            'the magnitude, alternating finite sum and Mathlib remainder from',
+            'exact built-in integer wire values, then verifies the sign-oriented',
+            'rational witness bracket on ``|argument| <= 1``. The theorem uses',
+            '``Real.sin_eq_tsum``, ``alternating_series_error_bound`` and',
+            '``Real.sin_neg``; it is not periodic or pi reduction, a dyadic',
+            'exponent, a parity-aware endpoint, a compiled sine, IEEE-754',
+            'rounding, fenv, libm or a general sine-operator claim.',
+            '',
+        ]
+        + _json_block(sin_rational_witness),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

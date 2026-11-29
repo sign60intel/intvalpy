@@ -73,6 +73,10 @@ from .proof_carrying import COS_RATIONAL_WITNESS_ENCLOSURE_CLAIM
 from .proof_carrying import cos_rational_witness_enclosure_spec_facts
 from .proof_carrying import cos_rational_witness_enclosure_facts
 from .proof_carrying import check_cos_rational_witness_enclosure_proof
+from .proof_carrying import SIN_RATIONAL_WITNESS_ENCLOSURE_CLAIM
+from .proof_carrying import sin_rational_witness_enclosure_spec_facts
+from .proof_carrying import sin_rational_witness_enclosure_facts
+from .proof_carrying import check_sin_rational_witness_enclosure_proof
 from .proof_carrying import KERNEL_OUTWARD_ARITHMETIC_CLAIM
 from .proof_carrying import KERNEL_ROUNDING_CONTEXT_CLAIM
 from .proof_carrying import KERNEL_STAGE5_REFERENCE_CLAIM

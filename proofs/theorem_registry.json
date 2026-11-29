@@ -315,6 +315,27 @@
       ]
     },
     {
+      "theorem_id": "kernel.sin_rational_witness_enclosure.v1",
+      "bound_claim": "kernel.sin_rational_witness_enclosure.v1",
+      "formal_statement": "For rational argument with |argument| <= 1, positive natural order, magnitude m = |argument| and rational endpoints lo hi satisfying lo <= S_n - R_n and S_n + R_n <= hi when argument >= 0, or lo <= -(S_n + R_n) and -(S_n - R_n) <= hi when argument < 0, where S_n = sum_{i<n} (-1)^i*m^(2i+1)/(2i+1)! and R_n = m^(2*n+1)/(2*n+1)!, Mathlib's sin_eq_tsum, alternating_series_error_bound and sin_neg prove lo <= Real.sin argument <= hi. The nonnegative-magnitude alternating terms are nonnegative, antitone and summable on [0, 1]. This is a sign-oriented unit-ball witness, not periodic or pi reduction, a dyadic exponent, a parity-aware endpoint, a compiled sine, IEEE-754 rounding, fenv or a general sine operator.",
+      "proof_file": "kernel/SinRationalWitness.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "machine_checked_series_remainders",
+        "verified_libm_conformance",
+        "global_argument_reduction"
+      ]
+    },
+    {
       "theorem_id": "kernel.elementary_bound_transfer.v1",
       "bound_claim": "kernel.outward_rounding_elementary.v1",
       "formal_statement": "For exp and log, explicit rational bounds are transferred through Stage 3 directed rounding; for sin and cos, Mathlib sign-reduction identities are proved and magnitude bounds are flipped or preserved; for dyadic log reduction, an explicit affine equality plus component enclosures is transferred. Series remainders and the dyadic reduction equality remain explicit theorem hypotheses, not machine-checked analytic proofs.",

@@ -724,6 +724,20 @@ class GeneratedProofSpecs(unittest.TestCase):
         for non_claim in spec['excluded_claims']:
             self.assertIn('"' + non_claim + '"', self.document)
 
+    def test_sin_rational_witness_contract_is_documented(self):
+        spec = ip.sin_rational_witness_enclosure_spec_facts()
+        self.assertIn(
+            'Sin rational witness enclosure contract',
+            self.document,
+        )
+        self.assertIn(
+            ip.SIN_RATIONAL_WITNESS_ENCLOSURE_CLAIM, self.document
+        )
+        self.assertIn(spec['theorem_name'], self.document)
+        self.assertIn('"conclusion": "' + spec['conclusion'] + '"', self.document)
+        for non_claim in spec['excluded_claims']:
+            self.assertIn('"' + non_claim + '"', self.document)
+
     def test_pipeline_and_trusted_base_boundary_are_documented(self):
         pipeline = ip.end_to_end_pipeline_spec_facts()
         boundary = ip.trusted_base_boundary_facts()
