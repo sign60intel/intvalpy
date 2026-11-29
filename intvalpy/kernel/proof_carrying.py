@@ -17,6 +17,7 @@ vertex-witness checks and never follow from the spectral bound alone.
 
 from dataclasses import dataclass
 from fractions import Fraction
+from functools import wraps
 import math
 from hashlib import sha256
 from itertools import product
@@ -7565,19 +7566,20 @@ def binary64_infinity_nan_exclusion_spec_facts() -> Dict[str, Any]:
 
 
 def _plain_binary64_checker_wire(value: Any) -> Any:
-    """Normalize 3e wire data to exact built-ins before any comparison.
+    """Normalize binary64 certificate wire data to exact built-ins.
 
-    Subclasses of ``dict``, ``list``, ``tuple``, ``str``, ``int`` or ``bool``
-    can override containment, equality and comparison operators. They are
-    rejected here so the checker cannot be spoofed by a mutable view whose
-    canonical digest agrees with the hidden values.
+    Used by every binary64 checker. Subclasses of ``dict``, ``list``, ``tuple``,
+    ``str``, ``int`` or ``bool`` can override containment, equality and
+    comparison operators; a mutable view whose canonical digest agrees with
+    hidden values must never decide acceptance. Unknown fields keep their
+    plain built-in values and are ignored by each slice's fact recomputation.
     """
     if type(value) is dict:
         plain: Dict[str, Any] = {}
         for key in dict.keys(value):
             if type(key) is not str:
                 raise ValueError(
-                    'binary64 checker wire keys must be plain strings'
+                    'binary64 wire keys must be plain strings'
                 )
             plain[key] = _plain_binary64_checker_wire(
                 dict.__getitem__(value, key)
@@ -7593,7 +7595,7 @@ def _plain_binary64_checker_wire(value: Any) -> Any:
             _plain_binary64_checker_wire(tuple.__getitem__(value, index))
             for index in range(len(value))
         )
-    if type(value) in (bool, int, str, type(None)):
+    if type(value) in (bool, int, float, str, type(None)):
         return value
     raise ValueError(
         'binary64 checker inputs must use plain built-in wire values'
@@ -7715,32 +7717,83 @@ def _plain_binary64_checker_envelope(
     certificate: Any,
     expected_inputs_hash: Optional[str],
 ) -> Tuple[Optional[Certificate], Optional[str], Tuple[str, ...]]:
-    """Require exact built-in strings on the certificate envelope fields.
+    """Require exact built-in envelope fields on any binary64 certificate.
 
     A ``str`` subclass with overridden equality can make the shared envelope
-    checker accept a foreign checker version or a stale hash. The 3e checker
-    validates these fields here, before delegating to ``check_certificate``.
+    checker accept a foreign checker version or a stale hash, and a mapping
+    subclass can hide the real proof inputs. All binary64 checkers validate
+    these fields before delegating to ``check_certificate``.
     """
+    claim = getattr(certificate, 'claim', None)
+    checker_version = getattr(certificate, 'checker_version', None)
+    inputs_hash = getattr(certificate, 'inputs_hash', None)
+    proof = getattr(certificate, 'proof', None)
+    expected = expected_inputs_hash
     errors: List[str] = []
-    for field in ('claim', 'checker_version', 'inputs_hash'):
-        if type(getattr(certificate, field, None)) is not str:
+    for field, value in (
+        ('claim', claim),
+        ('checker_version', checker_version),
+        ('inputs_hash', inputs_hash),
+    ):
+        if type(value) is not str:
             errors.append(
                 f'certificate {field} must be a plain built-in string'
             )
-    if (
-        expected_inputs_hash is not None and
-        type(expected_inputs_hash) is not str
-    ):
+    if type(proof) is not dict:
+        errors.append('certificate proof must be a plain built-in dictionary')
+    if expected is not None and type(expected) is not str:
         errors.append('expected_inputs_hash must be a plain built-in string')
     if errors:
         return None, None, tuple(errors)
     clean = Certificate(
-        claim=certificate.claim,
-        proof=certificate.proof,
-        checker_version=certificate.checker_version,
-        inputs_hash=certificate.inputs_hash,
+        claim=claim,
+        proof=proof,
+        checker_version=checker_version,
+        inputs_hash=inputs_hash,
     )
-    return clean, expected_inputs_hash, ()
+    return clean, expected, ()
+
+
+def _binary64_normalized_facts(function):
+    """Recompute binary64 facts only from exact built-in wire values."""
+    @wraps(function)
+    def normalized(inputs):
+        try:
+            plain_inputs = _plain_binary64_checker_wire(inputs)
+        except ValueError as error:
+            return {'errors': (str(error),)}
+        return function(plain_inputs)
+    del normalized.__wrapped__
+    return normalized
+
+
+def _binary64_normalized_checker(function):
+    """Validate envelope and wire types before any binary64 checker runs."""
+    @wraps(function)
+    def normalized(certificate, expected_inputs_hash=None):
+        clean, expected, errors = _plain_binary64_checker_envelope(
+            certificate, expected_inputs_hash
+        )
+        if errors:
+            return CertificateCheck(False, errors, False)
+        assert clean is not None
+        try:
+            plain_inputs = _plain_binary64_checker_wire(
+                dict.__getitem__(clean.proof, 'inputs')
+            )
+        except (KeyError, ValueError) as error:
+            return CertificateCheck(False, (str(error),), False)
+        plain_proof = dict(clean.proof)
+        plain_proof['inputs'] = plain_inputs
+        clean = Certificate(
+            claim=clean.claim,
+            proof=plain_proof,
+            checker_version=clean.checker_version,
+            inputs_hash=clean.inputs_hash,
+        )
+        return function(clean, expected)
+    del normalized.__wrapped__
+    return normalized
 
 
 # This Stage 2 slice adds explicit empty/NaI states and the five-decoration
@@ -12660,6 +12713,7 @@ def _binary64_fraction_value(value: Any) -> Optional[Fraction]:
     return Fraction(numerator, denominator)
 
 
+@_binary64_normalized_facts
 def binary64_positive_normal_decode_facts(inputs: Any) -> Dict[str, Any]:
     """Recompute the exact binary64 positive-normal decode contract in Python."""
     if not isinstance(inputs, dict):
@@ -12724,6 +12778,7 @@ def binary64_positive_normal_decode_facts(inputs: Any) -> Dict[str, Any]:
     }
 
 
+@_binary64_normalized_checker
 def check_binary64_positive_normal_decode_proof(
     certificate: Certificate,
     expected_inputs_hash: Optional[str] = None,
@@ -12804,6 +12859,7 @@ def _binary64_rounding_components(
     return step, scaled, math.floor(scaled), math.ceil(scaled)
 
 
+@_binary64_normalized_facts
 def binary64_normal_outward_rounding_facts(inputs: Any) -> Dict[str, Any]:
     """Recompute the model-level outward binary64 rounding contract."""
     if not isinstance(inputs, dict):
@@ -12892,6 +12948,7 @@ def binary64_normal_outward_rounding_facts(inputs: Any) -> Dict[str, Any]:
     }
 
 
+@_binary64_normalized_checker
 def check_binary64_normal_outward_rounding_proof(
     certificate: Certificate,
     expected_inputs_hash: Optional[str] = None,
@@ -12955,6 +13012,7 @@ def _binary64_decode_from_fields(
     return step, Fraction(2 ** 52 + mantissa) * step
 
 
+@_binary64_normalized_facts
 def binary64_positive_normal_addition_facts(inputs: Any) -> Dict[str, Any]:
     """Recompute the same-binade positive-normal addition enclosure contract."""
     if not isinstance(inputs, dict):
@@ -13097,6 +13155,7 @@ def binary64_positive_normal_addition_facts(inputs: Any) -> Dict[str, Any]:
     }
 
 
+@_binary64_normalized_checker
 def check_binary64_positive_normal_addition_proof(
     certificate: Certificate,
     expected_inputs_hash: Optional[str] = None,
@@ -13154,6 +13213,7 @@ def check_binary64_positive_normal_addition_proof(
     )
 
 
+@_binary64_normalized_facts
 def binary64_positive_normal_subtraction_facts(inputs: Any) -> Dict[str, Any]:
     """Recompute the same-binade positive-normal subtraction enclosure contract."""
     if not isinstance(inputs, dict):
@@ -13333,6 +13393,7 @@ def binary64_positive_normal_subtraction_facts(inputs: Any) -> Dict[str, Any]:
     }
 
 
+@_binary64_normalized_checker
 def check_binary64_positive_normal_subtraction_proof(
     certificate: Certificate,
     expected_inputs_hash: Optional[str] = None,
@@ -13391,6 +13452,7 @@ def check_binary64_positive_normal_subtraction_proof(
     )
 
 
+@_binary64_normalized_facts
 def binary64_positive_normal_multiplication_facts(inputs: Any) -> Dict[str, Any]:
     """Recompute the same-binade positive-normal multiplication enclosure contract."""
     if not isinstance(inputs, dict):
@@ -13570,6 +13632,7 @@ def binary64_positive_normal_multiplication_facts(inputs: Any) -> Dict[str, Any]
     }
 
 
+@_binary64_normalized_checker
 def check_binary64_positive_normal_multiplication_proof(
     certificate: Certificate,
     expected_inputs_hash: Optional[str] = None,
@@ -13628,6 +13691,7 @@ def check_binary64_positive_normal_multiplication_proof(
     )
 
 
+@_binary64_normalized_facts
 def binary64_positive_normal_division_facts(inputs: Any) -> Dict[str, Any]:
     """Recompute the same-binade positive-normal division enclosure contract."""
     if not isinstance(inputs, dict):
@@ -13816,6 +13880,7 @@ def binary64_positive_normal_division_facts(inputs: Any) -> Dict[str, Any]:
     }
 
 
+@_binary64_normalized_checker
 def check_binary64_positive_normal_division_proof(
     certificate: Certificate,
     expected_inputs_hash: Optional[str] = None,
@@ -13874,6 +13939,7 @@ def check_binary64_positive_normal_division_proof(
     )
 
 
+@_binary64_normalized_facts
 def binary64_zero_subnormal_facts(inputs: Any) -> Dict[str, Any]:
     """Recompute the positive zero/subnormal enclosure contract in Python."""
     if not isinstance(inputs, dict):
@@ -13980,6 +14046,7 @@ def binary64_zero_subnormal_facts(inputs: Any) -> Dict[str, Any]:
     }
 
 
+@_binary64_normalized_checker
 def check_binary64_zero_subnormal_proof(
     certificate: Certificate,
     expected_inputs_hash: Optional[str] = None,
@@ -14039,6 +14106,7 @@ def check_binary64_zero_subnormal_proof(
     )
 
 
+@_binary64_normalized_facts
 def binary64_out_of_range_boundary_facts(inputs: Any) -> Dict[str, Any]:
     """Recompute the binary64 finite-range boundary contract in Python."""
     if not isinstance(inputs, dict):
@@ -14174,6 +14242,7 @@ def binary64_out_of_range_boundary_facts(inputs: Any) -> Dict[str, Any]:
     }
 
 
+@_binary64_normalized_checker
 def check_binary64_out_of_range_boundary_proof(
     certificate: Certificate,
     expected_inputs_hash: Optional[str] = None,
@@ -14234,6 +14303,7 @@ def check_binary64_out_of_range_boundary_proof(
     )
 
 
+@_binary64_normalized_facts
 def binary64_infinity_nan_exclusion_facts(inputs: Any) -> Dict[str, Any]:
     """Recompute the binary64 reserved-pattern exclusion contract in Python."""
     if not isinstance(inputs, dict):
@@ -14318,6 +14388,7 @@ def binary64_infinity_nan_exclusion_facts(inputs: Any) -> Dict[str, Any]:
     }
 
 
+@_binary64_normalized_checker
 def check_binary64_infinity_nan_exclusion_proof(
     certificate: Certificate,
     expected_inputs_hash: Optional[str] = None,
@@ -14496,7 +14567,7 @@ def check_binary64_checker_fenv_independence_proof(
     )
     if not envelope.is_valid:
         return CertificateCheck(False, envelope.errors, False)
-    inputs = certificate.proof['inputs']
+    inputs = clean_certificate.proof['inputs']
     try:
         inputs = _plain_binary64_checker_inputs(inputs)
     except ValueError as error:
