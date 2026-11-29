@@ -134,7 +134,13 @@ class Stage5IntegrationTests(unittest.TestCase):
             claim for claim in ip.trusted_base_claims()
             if 'stage5' in claim.lower()
         ]
-        self.assertEqual(stage5_claims, [ip.KERNEL_STAGE5_REFERENCE_CLAIM])
+        self.assertEqual(
+            stage5_claims,
+            [
+                ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM,
+                ip.KERNEL_STAGE5_REFERENCE_CLAIM,
+            ],
+        )
 
 
 if __name__ == '__main__':

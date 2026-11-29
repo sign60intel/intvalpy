@@ -115,6 +115,7 @@ Registered claims:
      "kernel.sin_rational_witness_enclosure.v1",
      "kernel.split_boxes_subset_parent.v1",
      "kernel.sqrt_rational_witness_enclosure.v1",
+     "kernel.stage5_extracted_endpoint_order.v1",
      "kernel.stage5_reference_rounding.v1",
      "kernel.true_zero_interval_division.v1",
      "kernel.zero_free_improper_division.v1",
@@ -232,6 +233,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/SqrtOutward.lean": "e67fd75f5f505ed5560063ff1aa1ec30e5f3d0c4cedcf362e0b8455f972b6b56",
        "kernel/SqrtRationalWitness.lean": "722c576b731e175e218823ec2513a896891aad2c3787cc2f63ed319ba5847a7d",
        "kernel/Stage1Scope.lean": "bac6f35774ec68dd1a8cd10430f2fcdfd3e5a1b8055064faa70aaebe5bbecad9",
+       "kernel/Stage5EndpointOrder.lean": "b1cfc240095477badeb405ff992adf985181869e7bbc5956ed0b3a9126881ee1",
        "kernel/Stage5Mirror.lean": "92b9eee19652cf01a3e6ae7593e5a40553127a9bebe37e127ba1c224c51630cb",
        "kernel/Stage5Reference.lean": "3c42b24dd09910dcb1836a498004c0c6df23aa7a23944710e71ed5026c99dbe6",
        "kernel/SubdivisionHullCore.lean": "4007dc0b84f14ffc42a6f49afb97f8fcd9a55f9815758ace583e4298cf96328e",
@@ -2271,6 +2273,31 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.stage5_extracted_endpoint_order.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "full_binary64_conformance",
+           "compiled_fenv_conformance",
+           "out_of_range_overflow_enclosure",
+           "stage5_extracted_kernel_implementation",
+           "extracted_c_binary_conformance"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "For positive quantum denominator, steps and denominator and any integer numerator, the Stage 5 integer mirror roundDownScaled never exceeds roundUpScaled, including when both endpoints are saturated outside the symmetric range. The proof uses monotonicity of clampScaled, floor_scaled_refines, ceil_scaled_refines and Int.floor_le_ceil. No claim is made about generated C, compiler flags, compiled or extracted binaries, Cython, IEEE-754 rounding, fenv, real double or out-of-range enclosure of an exact value.",
+         "proof_file": "kernel/Stage5EndpointOrder.lean",
+         "proof_sha256": "b1cfc240095477badeb405ff992adf985181869e7bbc5956ed0b3a9126881ee1",
+         "statement_sha256": "4253186a47625d69837151761404d10287afd5454ebea6a5b34b9176deb45c87",
+         "theorem_id": "kernel.stage5_extracted_endpoint_order.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.stage5_reference_rounding.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -2681,11 +2708,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "bd9f95279f16145369ac54c431d4333034afe38af95fe5773ddc287d9c67feb5",
+           "lakefile.toml": "6b4ff6c90210520b36851af7f23789f5c670e849d5d3f3d0fd3a1886cfc03644",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "6efa07970999dec0010f74b3d395fadef6f4e066c8168eb24d2069fbb226de0e"
+           "toolchain.json": "e405360575ef05d66c1d60d248a039d7c9d467833652161af7d58823b938bc5e"
          },
-         "sha256": "f6d763da69c5009d8e878a476d85851b12195f640eafd97c921c4a8b2f660717"
+         "sha256": "2f1e4b577f2f2b9947d445e73b6acbbb3b4f71df3c74e34b060a36a0d4bbebb1"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -5549,6 +5576,48 @@ rounding, fenv, libm or a general sine-operator claim.
      ],
      "external_hypotheses": [],
      "theorem_name": "sin_rational_witness_enclosure"
+   }
+
+
+Stage 5 extracted endpoint order contract
+=========================================
+
+Source: ``ip.stage5_extracted_endpoint_order_spec_facts``.
+
+``ip.check_stage5_extracted_endpoint_order_proof`` recomputes
+the exact integer-mirror endpoints from built-in integer wire
+values and verifies that down <= up, including for saturated
+out-of-range values. The theorem uses clamp monotonicity,
+``Int.floor_le_ceil`` and the Stage 5 refines lemmas; it is not
+generated C, compiler flags, a compiled or extracted binary,
+Cython, IEEE-754 rounding, fenv or real ``double`` conformance.
+
+::
+
+   {
+     "checked_facts": [
+       "rational_wire_parsed",
+       "positive_format_parameters",
+       "endpoints_recomputed",
+       "endpoints_ordered",
+       "endpoint_order_witness_recomputed",
+       "stage5_extracted_endpoint_order_holds"
+     ],
+     "claim": "kernel.stage5_extracted_endpoint_order.v1",
+     "conclusion": "stage5_extracted_endpoints_ordered",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "transcendental_operations",
+       "full_binary64_conformance",
+       "compiled_fenv_conformance",
+       "out_of_range_overflow_enclosure",
+       "stage5_extracted_kernel_implementation",
+       "extracted_c_binary_conformance"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "stage5_extracted_endpoints_ordered"
    }
 
 

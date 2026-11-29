@@ -341,7 +341,13 @@ class NonClaimTests(unittest.TestCase):
             claim for claim in ip.trusted_base_claims()
             if 'stage5' in claim.lower()
         ]
-        self.assertEqual(stage5_claims, [ip.KERNEL_STAGE5_REFERENCE_CLAIM])
+        self.assertEqual(
+            stage5_claims,
+            [
+                ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM,
+                ip.KERNEL_STAGE5_REFERENCE_CLAIM,
+            ],
+        )
         registry = json.loads(
             (Path(__file__).resolve().parents[1] / 'proofs'
              / 'theorem_registry.json').read_text(encoding='utf-8')

@@ -106,7 +106,13 @@ class Stage5ClaimGuardMutationTests(unittest.TestCase):
         stage5_claims = [
             claim for claim in trusted_claims if 'stage5' in claim.lower()
         ]
-        self.assertEqual(stage5_claims, [ip.KERNEL_STAGE5_REFERENCE_CLAIM])
+        self.assertEqual(
+            stage5_claims,
+            [
+                ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM,
+                ip.KERNEL_STAGE5_REFERENCE_CLAIM,
+            ],
+        )
         if registry is None:
             registry = json.loads(REGISTRY_PATH.read_text(encoding='utf-8'))
         for theorem in registry['theorems']:

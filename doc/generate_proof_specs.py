@@ -1053,6 +1053,28 @@ def render() -> str:
         + _json_block(sin_rational_witness),
     )
 
+    stage5_endpoint_order = dict(
+        ip.stage5_extracted_endpoint_order_spec_facts()
+    )
+    stage5_endpoint_order['claim'] = ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM
+    lines += _section(
+        'Stage 5 extracted endpoint order contract',
+        '=',
+        [
+            'Source: ``ip.stage5_extracted_endpoint_order_spec_facts``.',
+            '',
+            '``ip.check_stage5_extracted_endpoint_order_proof`` recomputes',
+            'the exact integer-mirror endpoints from built-in integer wire',
+            'values and verifies that down <= up, including for saturated',
+            'out-of-range values. The theorem uses clamp monotonicity,',
+            '``Int.floor_le_ceil`` and the Stage 5 refines lemmas; it is not',
+            'generated C, compiler flags, a compiled or extracted binary,',
+            'Cython, IEEE-754 rounding, fenv or real ``double`` conformance.',
+            '',
+        ]
+        + _json_block(stage5_endpoint_order),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

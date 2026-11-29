@@ -219,6 +219,9 @@ EXPECTED_CLAIMS = {
     'kernel.sin_rational_witness_enclosure.v1': (
         ip.SIN_RATIONAL_WITNESS_ENCLOSURE_CLAIM
     ),
+    'kernel.stage5_extracted_endpoint_order.v1': (
+        ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -242,6 +245,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/ElementaryTransfer.lean',
     'kernel/Stage5Mirror.lean',
     'kernel/Stage5Reference.lean',
+    'kernel/Stage5EndpointOrder.lean',
     'kernel/SolverContractCore.lean',
     'kernel/OettliCore.lean',
     'kernel/OrthantEliminationCore.lean',
@@ -474,6 +478,28 @@ class TheoremManifestTests(unittest.TestCase):
             'extracted_c_binary_conformance',
         ):
             self.assertIn(excluded, theorem['excluded_claims'])
+        order_theorem = by_id['kernel.stage5_extracted_endpoint_order.v1']
+        self.assertEqual(
+            order_theorem['bound_claim'],
+            ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM,
+        )
+        self.assertEqual(order_theorem['external_hypotheses'], [])
+        self.assertEqual(
+            order_theorem['trusted_axioms'],
+            ['Classical.choice', 'propext', 'quot.sound'],
+        )
+        self.assertEqual(
+            tuple(order_theorem['excluded_claims']),
+            tuple(
+                ip.stage5_extracted_endpoint_order_spec_facts()[
+                    'excluded_claims'
+                ]
+            ),
+        )
+        self.assertEqual(
+            tuple(order_theorem['excluded_claims']),
+            tuple(theorem['excluded_claims']),
+        )
         boundary = ip.trusted_base_boundary_facts()
         for excluded in (
             'stage5_extracted_kernel_implementation',
@@ -763,6 +789,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.SIN_RATIONAL_WITNESS_ENCLOSURE_CLAIM: (
                 ip.sin_rational_witness_enclosure_spec_facts()
+            ),
+            ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM: (
+                ip.stage5_extracted_endpoint_order_spec_facts()
             ),
         }
         for claim, specification in specifications.items():

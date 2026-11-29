@@ -24,6 +24,7 @@ roots = [
   "kernel.ElementaryTransfer",
   "kernel.Stage5Mirror",
   "kernel.Stage5Reference",
+  "kernel.Stage5EndpointOrder",
   "kernel.SolverContractCore",
   "kernel.OettliCore",
   "kernel.OrthantEliminationCore",

@@ -316,6 +316,10 @@ __all__ = [
     'sin_rational_witness_enclosure_spec_facts',
     'sin_rational_witness_enclosure_facts',
     'check_sin_rational_witness_enclosure_proof',
+    'KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM',
+    'stage5_extracted_endpoint_order_spec_facts',
+    'stage5_extracted_endpoint_order_facts',
+    'check_stage5_extracted_endpoint_order_proof',
     'KERNEL_OUTWARD_ARITHMETIC_CLAIM',
     'KERNEL_ROUNDING_CONTEXT_CLAIM',
     'KERNEL_STAGE5_REFERENCE_CLAIM',
@@ -622,6 +626,9 @@ COS_RATIONAL_WITNESS_ENCLOSURE_CLAIM = (
 )
 SIN_RATIONAL_WITNESS_ENCLOSURE_CLAIM = (
     'kernel.sin_rational_witness_enclosure.v1'
+)
+KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM = (
+    'kernel.stage5_extracted_endpoint_order.v1'
 )
 KERNEL_OUTWARD_ARITHMETIC_CLAIM = 'kernel.outward_rounding_arithmetic.v1'
 KERNEL_ROUNDING_CONTEXT_CLAIM = 'kernel.rounding_context_restoration.v1'
@@ -5904,6 +5911,192 @@ def check_sin_rational_witness_enclosure_proof(
         not errors,
         tuple(errors),
         bool(facts['sin_rational_witness_enclosure_holds']),
+    )
+
+
+# WP-5 scoped slice: the extracted integer mirror has ordered endpoints for
+# every positive format and denominator, including saturated out-of-range
+# values. This is a theorem about the integer mirror only; no generated C,
+# compiler flags, .so, native witness, Cython, double, fenv or IEEE-754
+# conformance is claimed.
+_STAGE5_ENDPOINT_ORDER_WIRE_KEY_ERROR = (
+    'stage5 endpoint order wire keys must be plain strings'
+)
+_STAGE5_ENDPOINT_ORDER_WIRE_VALUE_ERROR = (
+    'stage5 endpoint order checker inputs must use plain built-in wire values'
+)
+_STAGE5_ENDPOINT_ORDER_NON_CLAIMS: Tuple[str, ...] = (
+    'verified_compiled_kernel',
+    'IEEE_754_rounding',
+    'Cython_extension_conformance',
+    'transcendental_operations',
+    'full_binary64_conformance',
+    'compiled_fenv_conformance',
+    'out_of_range_overflow_enclosure',
+    'stage5_extracted_kernel_implementation',
+    'extracted_c_binary_conformance',
+)
+_STAGE5_ENDPOINT_ORDER_SPEC: Dict[str, Any] = {
+    'theorem_name': 'stage5_extracted_endpoints_ordered',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'rational_wire_parsed',
+        'positive_format_parameters',
+        'endpoints_recomputed',
+        'endpoints_ordered',
+        'endpoint_order_witness_recomputed',
+        'stage5_extracted_endpoint_order_holds',
+    ),
+    'excluded_claims': _STAGE5_ENDPOINT_ORDER_NON_CLAIMS,
+    'conclusion': 'stage5_extracted_endpoints_ordered',
+}
+
+
+def stage5_extracted_endpoint_order_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the extracted endpoint-order slice."""
+    return dict(_STAGE5_ENDPOINT_ORDER_SPEC)
+
+
+def stage5_extracted_endpoint_order_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the exact integer-mirror endpoints and their order."""
+    result: Dict[str, Any] = {
+        'errors': (),
+        'rational_wire_parsed': False,
+        'positive_format_parameters': False,
+        'endpoints_recomputed': False,
+        'endpoints_ordered': False,
+        'endpoint_order_witness_recomputed': False,
+        'stage5_extracted_endpoint_order_holds': False,
+    }
+    if type(inputs) is not dict:
+        result['errors'] = (
+            'stage5 extracted endpoint order inputs must be a dictionary',
+        )
+        return result
+
+    fields = {}
+    errors = []
+    for name in (
+        'unit_den',
+        'steps',
+        'numerator',
+        'denominator',
+        'down_scaled',
+        'up_scaled',
+    ):
+        value = dict.get(inputs, name)
+        if type(value) is not int:
+            errors.append(f'{name} must be an exact built-in integer')
+        else:
+            fields[name] = value
+    if errors:
+        result['errors'] = tuple(errors)
+        return result
+
+    result['rational_wire_parsed'] = True
+    positive = (
+        fields['unit_den'] > 0
+        and fields['steps'] > 0
+        and fields['denominator'] > 0
+    )
+    result['positive_format_parameters'] = bool(positive)
+    if not positive:
+        result['errors'] = (
+            'quantum denominator, steps and denominator must be positive',
+        )
+        return result
+
+    scaled = Fraction(fields['numerator'], fields['denominator']) * fields[
+        'unit_den'
+    ]
+    expected_down = int(_floor_fraction(scaled))
+    expected_up = int(_ceil_fraction(scaled))
+    steps = fields['steps']
+    expected_down = max(-steps, min(steps, expected_down))
+    expected_up = max(-steps, min(steps, expected_up))
+    result['endpoints_recomputed'] = True
+    result['endpoints_ordered'] = bool(
+        fields['down_scaled'] == expected_down
+        and fields['up_scaled'] == expected_up
+        and expected_down <= expected_up
+    )
+    result['endpoint_order_witness_recomputed'] = bool(
+        result['rational_wire_parsed']
+        and result['positive_format_parameters']
+        and result['endpoints_recomputed']
+        and result['endpoints_ordered']
+    )
+    result['stage5_extracted_endpoint_order_holds'] = bool(
+        result['endpoint_order_witness_recomputed']
+    )
+    return result
+
+
+def check_stage5_extracted_endpoint_order_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Decide the extracted endpoint-order contract from exact integers."""
+    if type(certificate) is not Certificate:
+        return CertificateCheck(
+            False, ('certificate must be a built-in Certificate instance',), False
+        )
+    clean, expected, errors = _plain_exact_builtin_envelope(
+        certificate, expected_inputs_hash
+    )
+    if errors:
+        return CertificateCheck(False, errors, False)
+    assert clean is not None
+    try:
+        raw_inputs = dict.__getitem__(clean.proof, 'inputs')
+    except KeyError:
+        return CertificateCheck(False, ('proof has no inputs',), False)
+    try:
+        plain_inputs = _plain_exact_builtin_wire(
+            raw_inputs,
+            _STAGE5_ENDPOINT_ORDER_WIRE_KEY_ERROR,
+            _STAGE5_ENDPOINT_ORDER_WIRE_VALUE_ERROR,
+        )
+    except ValueError as error:
+        return CertificateCheck(False, (str(error),), False)
+    if type(plain_inputs) is not dict:
+        return CertificateCheck(
+            False,
+            ('stage5 endpoint order inputs must be a dictionary',),
+            False,
+        )
+    clean = Certificate(
+        claim=clean.claim,
+        proof={'inputs': plain_inputs},
+        checker_version=clean.checker_version,
+        inputs_hash=clean.inputs_hash,
+    )
+    envelope = check_certificate(
+        clean, KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM, expected
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    errors = []
+    _check_declared_core_contract_fields(
+        plain_inputs, _STAGE5_ENDPOINT_ORDER_SPEC, errors
+    )
+    facts = stage5_extracted_endpoint_order_facts(plain_inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _STAGE5_ENDPOINT_ORDER_SPEC['checked_facts']:
+        if plain_inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed endpoint-order fact'
+            )
+        if plain_inputs.get(field) is not True:
+            errors.append(
+                f'{field} must be true for an endpoint-order certificate'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['stage5_extracted_endpoint_order_holds']),
     )
 
 
@@ -16404,6 +16597,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     KERNEL_OUTWARD_ARITHMETIC_CLAIM: check_outward_arithmetic_proof,
     KERNEL_ROUNDING_CONTEXT_CLAIM: check_rounding_context_proof,
     KERNEL_STAGE5_REFERENCE_CLAIM: check_stage5_reference_proof,
+    KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM: (
+        check_stage5_extracted_endpoint_order_proof
+    ),
     KERNEL_BRIDGE_CLAIM: check_kernel_bridge_proof,
     PRECONDITIONING_CORE_CLAIM: check_preconditioning_core_proof,
     KRAWCZYK_ITERATION_CORE_CLAIM: check_krawczyk_iteration_core_proof,
