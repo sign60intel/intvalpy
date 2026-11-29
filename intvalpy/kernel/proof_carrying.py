@@ -273,6 +273,10 @@ __all__ = [
     'binary64_infinity_nan_exclusion_spec_facts',
     'binary64_infinity_nan_exclusion_facts',
     'check_binary64_infinity_nan_exclusion_proof',
+    'BINARY64_CHECKER_FENV_INDEPENDENCE_CLAIM',
+    'binary64_checker_fenv_independence_spec_facts',
+    'binary64_checker_fenv_independence_facts',
+    'check_binary64_checker_fenv_independence_proof',
     'DECORATED_MUL_BOUNDARY_POLICY_CLAIM',
     'decorated_mul_boundary_policy_spec_facts',
     'decorated_mul_boundary_policy_facts',
@@ -562,6 +566,9 @@ BINARY64_OUT_OF_RANGE_BOUNDARY_CLAIM = (
 )
 BINARY64_INFINITY_NAN_EXCLUSION_CLAIM = (
     'kernel.binary64_infinity_nan_exclusion.v1'
+)
+BINARY64_CHECKER_FENV_INDEPENDENCE_CLAIM = (
+    'kernel.binary64_checker_fenv_independence.v1'
 )
 DECORATED_MUL_BOUNDARY_POLICY_CLAIM = (
     'kernel.decorated_mul_boundary_policy.v1'
@@ -7550,6 +7557,192 @@ def binary64_infinity_nan_exclusion_spec_facts() -> Dict[str, Any]:
     return dict(_BINARY64_INFINITY_NAN_EXCLUSION_SPEC)
 
 
+# WP-3 slice 3e: machine-checked independence of the declared checker from an
+# abstract compiled context. The accepted 3d3 non-claims are retained and six
+# fenv/compiled-interface non-claims are appended. The theorem models finite
+# tags only; it does not verify, observe or implement a process fenv, an
+# exception flag model, LLVM/Cython code or a concrete double link.
+
+
+def _plain_binary64_checker_wire(value: Any) -> Any:
+    """Normalize 3e wire data to exact built-ins before any comparison.
+
+    Subclasses of ``dict``, ``list``, ``tuple``, ``str``, ``int`` or ``bool``
+    can override containment, equality and comparison operators. They are
+    rejected here so the checker cannot be spoofed by a mutable view whose
+    canonical digest agrees with the hidden values.
+    """
+    if type(value) is dict:
+        plain: Dict[str, Any] = {}
+        for key in dict.keys(value):
+            if type(key) is not str:
+                raise ValueError(
+                    'binary64 checker wire keys must be plain strings'
+                )
+            plain[key] = _plain_binary64_checker_wire(
+                dict.__getitem__(value, key)
+            )
+        return plain
+    if type(value) is list:
+        return [
+            _plain_binary64_checker_wire(list.__getitem__(value, index))
+            for index in range(len(value))
+        ]
+    if type(value) is tuple:
+        return tuple(
+            _plain_binary64_checker_wire(tuple.__getitem__(value, index))
+            for index in range(len(value))
+        )
+    if type(value) in (bool, int, str, type(None)):
+        return value
+    raise ValueError(
+        'binary64 checker inputs must use plain built-in wire values'
+    )
+
+
+_BINARY64_CHECKER_FENV_FORBIDDEN_FIELDS: Tuple[str, ...] = (
+    'fenv',
+    'rounding_mode',
+    'roundingMode',
+    'exception_flags',
+    'exception_flag',
+    'exceptionFlags',
+    'compiled_context',
+    'llvm_context',
+    'cython_context',
+    'interfaceTag',
+    'value',
+    'finite_value',
+    'rational_value',
+    'decode',
+    'real_double',
+    'float_value',
+)
+_BINARY64_CHECKER_FENV_SIDE_FIELDS = frozenset(
+    ('fenv', 'rounding_mode', 'roundingMode', 'exception_flags',
+     'exception_flag', 'exceptionFlags')
+)
+_BINARY64_CHECKER_COMPILED_FIELDS = frozenset(
+    ('compiled_context', 'llvm_context', 'cython_context', 'interfaceTag')
+)
+_BINARY64_CHECKER_NUMERIC_DECODE_FIELDS = frozenset(
+    ('value', 'finite_value', 'rational_value', 'decode', 'real_double',
+     'float_value')
+)
+_BINARY64_CHECKER_FENV_INDEPENDENCE_NON_CLAIMS: Tuple[str, ...] = (
+    _BINARY64_INFINITY_NAN_EXCLUSION_NON_CLAIMS
+    + (
+        'verified_process_fenv_independence',
+        'LLVM_Cython_implementation_contract',
+        'observed_exception_flags',
+        'observed_process_rounding_mode',
+        'real_double_link',
+        'compiled_interface_conformance',
+    )
+)
+
+_BINARY64_CHECKER_FENV_INDEPENDENCE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'binary64_checker_fenv_independence',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'bits_parsed',
+        'declared_verdict_parsed',
+        'pure_wire_fields_only',
+        'reserved_pattern_verdict_recomputed',
+        'declared_verdict_matches',
+        'no_fenv_fields',
+        'no_compiled_context_fields',
+        'no_numeric_decode_fields',
+        'context_independence_recorded',
+        'binary64_checker_fenv_independence_holds',
+    ),
+    'excluded_claims': _BINARY64_CHECKER_FENV_INDEPENDENCE_NON_CLAIMS,
+    'conclusion': 'binary64_checker_fenv_independence',
+}
+
+
+def binary64_checker_fenv_independence_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of checker fenv independence."""
+    return dict(_BINARY64_CHECKER_FENV_INDEPENDENCE_SPEC)
+
+
+_BINARY64_CHECKER_KNOWN_INPUT_KEYS = frozenset(
+    tuple(_BINARY64_CHECKER_FENV_INDEPENDENCE_SPEC)
+    + ('bits', 'declared_verdict')
+    + tuple(_BINARY64_CHECKER_FENV_INDEPENDENCE_SPEC['checked_facts'])
+    + tuple(_BINARY64_CHECKER_FENV_FORBIDDEN_FIELDS)
+)
+_BINARY64_CHECKER_KNOWN_BIT_KEYS = frozenset(
+    ('sign', 'exponent', 'mantissa')
+    + tuple(_BINARY64_CHECKER_FENV_FORBIDDEN_FIELDS)
+)
+
+
+def _plain_binary64_checker_bits(value: Any) -> Any:
+    """Normalize only the declared bit fields; ignore unknown bit keys."""
+    if type(value) is not dict:
+        return _plain_binary64_checker_wire(value)
+    plain: Dict[str, Any] = {}
+    for key in dict.keys(value):
+        if type(key) is not str or key not in _BINARY64_CHECKER_KNOWN_BIT_KEYS:
+            continue
+        plain[key] = _plain_binary64_checker_wire(
+            dict.__getitem__(value, key)
+        )
+    return plain
+
+
+def _plain_binary64_checker_inputs(value: Any) -> Any:
+    """Normalize only contract and forbidden fields; ignore unknown fields."""
+    if type(value) is not dict:
+        return _plain_binary64_checker_wire(value)
+    plain: Dict[str, Any] = {}
+    for key in dict.keys(value):
+        if (
+            type(key) is not str or
+            key not in _BINARY64_CHECKER_KNOWN_INPUT_KEYS
+        ):
+            continue
+        item = dict.__getitem__(value, key)
+        if key == 'bits':
+            plain[key] = _plain_binary64_checker_bits(item)
+        else:
+            plain[key] = _plain_binary64_checker_wire(item)
+    return plain
+
+
+def _plain_binary64_checker_envelope(
+    certificate: Any,
+    expected_inputs_hash: Optional[str],
+) -> Tuple[Optional[Certificate], Optional[str], Tuple[str, ...]]:
+    """Require exact built-in strings on the certificate envelope fields.
+
+    A ``str`` subclass with overridden equality can make the shared envelope
+    checker accept a foreign checker version or a stale hash. The 3e checker
+    validates these fields here, before delegating to ``check_certificate``.
+    """
+    errors: List[str] = []
+    for field in ('claim', 'checker_version', 'inputs_hash'):
+        if type(getattr(certificate, field, None)) is not str:
+            errors.append(
+                f'certificate {field} must be a plain built-in string'
+            )
+    if (
+        expected_inputs_hash is not None and
+        type(expected_inputs_hash) is not str
+    ):
+        errors.append('expected_inputs_hash must be a plain built-in string')
+    if errors:
+        return None, None, tuple(errors)
+    clean = Certificate(
+        claim=certificate.claim,
+        proof=certificate.proof,
+        checker_version=certificate.checker_version,
+        inputs_hash=certificate.inputs_hash,
+    )
+    return clean, expected_inputs_hash, ()
+
+
 # This Stage 2 slice adds explicit empty/NaI states and the five-decoration
 # minimum rule for the rational Kaucher product only. Other decorated
 # operations and exception-flag execution remain outside the core.
@@ -14172,6 +14365,180 @@ def check_binary64_infinity_nan_exclusion_proof(
     )
 
 
+def binary64_checker_fenv_independence_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the abstract checker-context independence contract."""
+    try:
+        inputs = _plain_binary64_checker_inputs(inputs)
+    except ValueError as error:
+        return {'errors': (str(error),)}
+    if not isinstance(inputs, dict):
+        return {
+            'errors': (
+                'binary64 checker fenv independence inputs must be a dictionary',
+            )
+        }
+    bits_container = inputs.get('bits')
+    parsed_bits = _binary64_bits_shape(bits_container)
+    declared_verdict = inputs.get('declared_verdict')
+    errors: List[str] = []
+    if parsed_bits is None:
+        errors.append(
+            'bits must be a strict binary64 container with Nat exponent '
+            'and 52-bit mantissa'
+        )
+    else:
+        exponent, mantissa = parsed_bits
+        if exponent < 0 or not 0 <= mantissa < 2 ** 52:
+            errors.append(
+                'bits must be a strict binary64 container with Nat exponent '
+                'and 52-bit mantissa'
+            )
+    if (
+        not isinstance(declared_verdict, str) or
+        declared_verdict not in ('accept', 'reject')
+    ):
+        errors.append('declared_verdict must be an exact accept/reject string')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert parsed_bits is not None
+    assert isinstance(declared_verdict, str)
+    exponent, mantissa = parsed_bits
+
+    def forbidden_present(allowed: frozenset) -> Tuple[str, ...]:
+        found: List[str] = []
+        for field in _BINARY64_CHECKER_FENV_FORBIDDEN_FIELDS:
+            if field not in allowed:
+                continue
+            if field in inputs:
+                found.append(field)
+            if isinstance(bits_container, dict) and field in bits_container:
+                found.append('bits.' + field)
+        return tuple(found)
+
+    fenv_fields = forbidden_present(_BINARY64_CHECKER_FENV_SIDE_FIELDS)
+    compiled_context_fields = forbidden_present(
+        _BINARY64_CHECKER_COMPILED_FIELDS
+    )
+    numeric_decode_fields = forbidden_present(
+        _BINARY64_CHECKER_NUMERIC_DECODE_FIELDS
+    )
+    forbidden_fields = (
+        fenv_fields + compiled_context_fields + numeric_decode_fields
+    )
+    expected_verdict = (
+        'accept' if exponent == 2047 and mantissa < 2 ** 52 else 'reject'
+    )
+    bits_parsed = True
+    declared_verdict_parsed = True
+    pure_wire_fields_only = not forbidden_fields
+    reserved_pattern_verdict_recomputed = True
+    declared_verdict_matches = declared_verdict == expected_verdict
+    no_fenv_fields = not fenv_fields
+    no_compiled_context_fields = not compiled_context_fields
+    no_numeric_decode_fields = not numeric_decode_fields
+    context_independence_recorded = (
+        pure_wire_fields_only and declared_verdict_matches
+    )
+    holds = all(
+        (
+            bits_parsed,
+            declared_verdict_parsed,
+            pure_wire_fields_only,
+            reserved_pattern_verdict_recomputed,
+            declared_verdict_matches,
+            no_fenv_fields,
+            no_compiled_context_fields,
+            no_numeric_decode_fields,
+            context_independence_recorded,
+        )
+    )
+    return {
+        'errors': (),
+        'bits': parsed_bits,
+        'declared_verdict': declared_verdict,
+        'expected_verdict': expected_verdict,
+        'forbidden_fields': forbidden_fields,
+        'fenv_fields': fenv_fields,
+        'compiled_context_fields': compiled_context_fields,
+        'numeric_decode_fields': numeric_decode_fields,
+        'bits_parsed': bits_parsed,
+        'declared_verdict_parsed': declared_verdict_parsed,
+        'pure_wire_fields_only': pure_wire_fields_only,
+        'reserved_pattern_verdict_recomputed': (
+            reserved_pattern_verdict_recomputed
+        ),
+        'declared_verdict_matches': declared_verdict_matches,
+        'no_fenv_fields': no_fenv_fields,
+        'no_compiled_context_fields': no_compiled_context_fields,
+        'no_numeric_decode_fields': no_numeric_decode_fields,
+        'context_independence_recorded': context_independence_recorded,
+        'binary64_checker_fenv_independence_holds': holds,
+    }
+
+
+def check_binary64_checker_fenv_independence_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean checker-context independence core in Python."""
+    (
+        clean_certificate,
+        clean_expected_hash,
+        envelope_errors,
+    ) = _plain_binary64_checker_envelope(certificate, expected_inputs_hash)
+    if envelope_errors:
+        return CertificateCheck(False, envelope_errors, False)
+    assert clean_certificate is not None
+    envelope = check_certificate(
+        clean_certificate,
+        BINARY64_CHECKER_FENV_INDEPENDENCE_CLAIM,
+        clean_expected_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    try:
+        inputs = _plain_binary64_checker_inputs(inputs)
+    except ValueError as error:
+        return CertificateCheck(False, (str(error),), False)
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False,
+            (
+                'binary64 checker fenv independence inputs must be a '
+                'dictionary',
+            ),
+            False,
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _BINARY64_CHECKER_FENV_INDEPENDENCE_SPEC, errors
+    )
+    facts = binary64_checker_fenv_independence_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    if _binary64_bits_shape(inputs.get('bits')) != facts['bits']:
+        errors.append('bits does not match the recomputed checker input')
+    if inputs.get('declared_verdict') != facts['declared_verdict']:
+        errors.append('declared_verdict does not match the recomputed verdict')
+    for field in _BINARY64_CHECKER_FENV_INDEPENDENCE_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed independence fact'
+            )
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} must be true for a binary64 independence '
+                'certificate'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['binary64_checker_fenv_independence_holds']),
+    )
+
+
 def decorated_mul_boundary_policy_facts(inputs: Any) -> Dict[str, Any]:
     """Recompute the Stage 2 empty/NaI/decoration product policy in Python."""
     if not isinstance(inputs, dict):
@@ -14847,6 +15214,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     BINARY64_INFINITY_NAN_EXCLUSION_CLAIM: (
         check_binary64_infinity_nan_exclusion_proof
+    ),
+    BINARY64_CHECKER_FENV_INDEPENDENCE_CLAIM: (
+        check_binary64_checker_fenv_independence_proof
     ),
     DECORATED_MUL_BOUNDARY_POLICY_CLAIM: (
         check_decorated_mul_boundary_policy_proof

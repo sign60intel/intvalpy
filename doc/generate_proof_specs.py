@@ -910,6 +910,32 @@ def render() -> str:
         + _json_block(binary64_infinity_nan_exclusion),
     )
 
+    binary64_checker_fenv_independence = dict(
+        ip.binary64_checker_fenv_independence_spec_facts()
+    )
+    binary64_checker_fenv_independence['claim'] = (
+        ip.BINARY64_CHECKER_FENV_INDEPENDENCE_CLAIM
+    )
+    lines += _section(
+        'Binary64 checker fenv independence contract',
+        '=',
+        [
+            'Source: ``ip.binary64_checker_fenv_independence_spec_facts``.',
+            '',
+            '``ip.check_binary64_checker_fenv_independence_proof``',
+            'recomputes the reserved-pattern verdict from strict Nat/Bool bit',
+            'fields (exponent>=0 and 0<=mantissa<2^52), compares it with the',
+            "exact 'accept'/'reject' tag, and rejects fenv, rounding-mode,",
+            'exception-flag, compiled-context and numeric-decode fields at',
+            'both the top level and inside `bits`. Context independence is',
+            'the Lean theorem consequence for all abstract contexts; it is',
+            'not a process-fenv, LLVM/Cython, real-double or compiled',
+            'conformance claim.',
+            '',
+        ]
+        + _json_block(binary64_checker_fenv_independence),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

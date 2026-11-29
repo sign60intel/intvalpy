@@ -61,6 +61,7 @@ Registered claims:
      "formal_ae.inner_estimate.v1",
      "formal_ae.inner_maximality.v1",
      "kernel.add_proper.v1",
+     "kernel.binary64_checker_fenv_independence.v1",
      "kernel.binary64_infinity_nan_exclusion.v1",
      "kernel.binary64_normal_outward_rounding.v1",
      "kernel.binary64_out_of_range_boundary.v1",
@@ -159,6 +160,7 @@ conformance or machine-checked transcendental series remainders.
      "proof_files": {
        "kernel/ArithmeticLaws.lean": "6b13ba77e37d173fb68bf622aa363b86bf5a5a527d3ba15870faf3f2f4150c91",
        "kernel/Basic.lean": "04f6b0a4a96bbd605e380d9dc5f83962bcac9916459bae4e852cda53f60b07ea",
+       "kernel/Binary64CheckerFenvIndependence.lean": "7941f278e802f27fc7147249375d97c747968e1c906831b17d4637f537acb2e9",
        "kernel/Binary64InfinityNanExclusion.lean": "9f1a17d8bcc2b723bff62ad16ae804b4e5c7eac2c3c918b81005dc753da7b7fd",
        "kernel/Binary64OutOfRangeBoundary.lean": "f487a796b02012d55282e2aad11f29a2ba9a33a86a3ce1b49ecd2160b0607fca",
        "kernel/Binary64OutwardRounding.lean": "1b20c6103c7161e80e249861f49f66598c7b5cdd4f5dc878ec1a8b09a2ce4b81",
@@ -407,6 +409,67 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "6d36f2f4e71e11d2c829bf0a325fe5ebde77601c0f313114e2dc4af5956fce0e",
          "statement_sha256": "9d45f76f6bd74c475b6b828ad3c832d1d0371a1908b8824a0a9e53a07baef8a5",
          "theorem_id": "kernel.add_proper.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.binary64_checker_fenv_independence.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "full_binary64_conformance",
+           "binary64_arithmetic",
+           "full_binary64_addition",
+           "full_binary64_subtraction",
+           "full_binary64_multiplication",
+           "full_binary64_division",
+           "cross_binade_renormalization",
+           "binary64_exact_product",
+           "binary64_exact_quotient",
+           "binary64_exact_subnormal",
+           "normal_subnormal_transition",
+           "overflow_underflow_policy",
+           "overflow_exception_model",
+           "underflow_exception_model",
+           "infinity_substitution",
+           "NaN_infinity_enclosure",
+           "full_binary64_outward_rounding",
+           "rounding_mode_conformance",
+           "fraction_to_binary64_conversion",
+           "fenv_state",
+           "observed_endpoints_produced_by_the_declared_binary",
+           "compiler_flags_conformance",
+           "observed_float_inputs",
+           "IEEE_754_infinity_nan_conformance",
+           "signed_infinity_semantics",
+           "quiet_signaling_nan_distinction",
+           "nan_payload_semantics",
+           "invalid_operation_exception",
+           "nan_comparison_semantics",
+           "verified_process_fenv_independence",
+           "LLVM_Cython_implementation_contract",
+           "observed_exception_flags",
+           "observed_process_rounding_mode",
+           "real_double_link",
+           "compiled_interface_conformance"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "binary64_checker_fenv_independence: for every Bits and any two abstract CheckerContext values with a finite RoundingMode tag and syntactic Nat side-channel fields for exception flags and interface tag, checkerInterface gives the same CheckerVerdict, and acceptance is equivalent to reservedPositivePattern from 3d3. RoundingMode and CheckerVerdict are finite tags; CheckerContext carries a finite rounding-mode tag plus unbounded Nat fields that are discarded by the checker. There is no Float, Real, LLVM, Cython, concrete double, process fenv, exception flag, IEEE rounding-mode, arithmetic, compiled-conformance or Level 3 claim.",
+         "proof_file": "kernel/Binary64CheckerFenvIndependence.lean",
+         "proof_sha256": "7941f278e802f27fc7147249375d97c747968e1c906831b17d4637f537acb2e9",
+         "statement_sha256": "79901834a2aebb533978247dadcd4deed2c6524120954d7946a65852551bb514",
+         "theorem_id": "kernel.binary64_checker_fenv_independence.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -2493,11 +2556,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "0bba8e2cb50ee4ce80a02bfa5982bd4427700ab471dadaa7bc281c7b97cbbbf8",
+           "lakefile.toml": "90f6cbae4de1696a8a257e4f455fe11c8c85407f5fd49e9447542a7a219f3a33",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "ac15497e1034f810928a4dc38a8027838e6f61825ec85c4787f684a8256923b1"
+           "toolchain.json": "f0b10b33b3bf13fb9470c97889971a9b37af05c65af894b8a93bc34adff8fb2a"
          },
-         "sha256": "70286d1b19803b07efd8eadb6c61fa243b6c85af2697f1b1726019730b5a0393"
+         "sha256": "1d76b4b2fbfde209ed5c6ecd5bde968feae5ed03135f7249b25def525066d78e"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -5062,6 +5125,90 @@ arithmetic, rounding-mode, fenv or compiled-conformance claim.
      ],
      "external_hypotheses": [],
      "theorem_name": "binary64_infinity_nan_exclusion"
+   }
+
+
+Binary64 checker fenv independence contract
+===========================================
+
+Source: ``ip.binary64_checker_fenv_independence_spec_facts``.
+
+``ip.check_binary64_checker_fenv_independence_proof``
+recomputes the reserved-pattern verdict from strict Nat/Bool bit
+fields (exponent>=0 and 0<=mantissa<2^52), compares it with the
+exact 'accept'/'reject' tag, and rejects fenv, rounding-mode,
+exception-flag, compiled-context and numeric-decode fields at
+both the top level and inside `bits`. Context independence is
+the Lean theorem consequence for all abstract contexts; it is
+not a process-fenv, LLVM/Cython, real-double or compiled
+conformance claim.
+
+::
+
+   {
+     "checked_facts": [
+       "bits_parsed",
+       "declared_verdict_parsed",
+       "pure_wire_fields_only",
+       "reserved_pattern_verdict_recomputed",
+       "declared_verdict_matches",
+       "no_fenv_fields",
+       "no_compiled_context_fields",
+       "no_numeric_decode_fields",
+       "context_independence_recorded",
+       "binary64_checker_fenv_independence_holds"
+     ],
+     "claim": "kernel.binary64_checker_fenv_independence.v1",
+     "conclusion": "binary64_checker_fenv_independence",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "integer_power_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "full_binary64_conformance",
+       "binary64_arithmetic",
+       "full_binary64_addition",
+       "full_binary64_subtraction",
+       "full_binary64_multiplication",
+       "full_binary64_division",
+       "cross_binade_renormalization",
+       "binary64_exact_product",
+       "binary64_exact_quotient",
+       "binary64_exact_subnormal",
+       "normal_subnormal_transition",
+       "overflow_underflow_policy",
+       "overflow_exception_model",
+       "underflow_exception_model",
+       "infinity_substitution",
+       "NaN_infinity_enclosure",
+       "full_binary64_outward_rounding",
+       "rounding_mode_conformance",
+       "fraction_to_binary64_conversion",
+       "fenv_state",
+       "observed_endpoints_produced_by_the_declared_binary",
+       "compiler_flags_conformance",
+       "observed_float_inputs",
+       "IEEE_754_infinity_nan_conformance",
+       "signed_infinity_semantics",
+       "quiet_signaling_nan_distinction",
+       "nan_payload_semantics",
+       "invalid_operation_exception",
+       "nan_comparison_semantics",
+       "verified_process_fenv_independence",
+       "LLVM_Cython_implementation_contract",
+       "observed_exception_flags",
+       "observed_process_rounding_mode",
+       "real_double_link",
+       "compiled_interface_conformance"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "binary64_checker_fenv_independence"
    }
 
 

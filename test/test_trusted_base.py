@@ -89,6 +89,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.BINARY64_ZERO_SUBNORMAL_CLAIM,
             ip.BINARY64_OUT_OF_RANGE_BOUNDARY_CLAIM,
             ip.BINARY64_INFINITY_NAN_EXCLUSION_CLAIM,
+            ip.BINARY64_CHECKER_FENV_INDEPENDENCE_CLAIM,
             ip.END_TO_END_PIPELINE_CLAIM,
             ip.REGRESSION_BASELINE_CLAIM,
             ip.KERNEL_ARITHMETIC_CLAIM,

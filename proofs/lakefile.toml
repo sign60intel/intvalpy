@@ -68,6 +68,7 @@ roots = [
   "kernel.Binary64ZeroSubnormal",
   "kernel.Binary64OutOfRangeBoundary",
   "kernel.Binary64InfinityNanExclusion",
+  "kernel.Binary64CheckerFenvIndependence",
   "kernel.PositiveProperNegativePower",
   "kernel.NegativeProperNaturalPower",
   "kernel.ZeroFreeImproperDivision",

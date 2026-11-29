@@ -201,6 +201,9 @@ EXPECTED_CLAIMS = {
     'kernel.binary64_infinity_nan_exclusion.v1': (
         ip.BINARY64_INFINITY_NAN_EXCLUSION_CLAIM
     ),
+    'kernel.binary64_checker_fenv_independence.v1': (
+        ip.BINARY64_CHECKER_FENV_INDEPENDENCE_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -271,6 +274,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/Binary64ZeroSubnormal.lean',
     'kernel/Binary64OutOfRangeBoundary.lean',
     'kernel/Binary64InfinityNanExclusion.lean',
+    'kernel/Binary64CheckerFenvIndependence.lean',
 }
 
 
@@ -721,6 +725,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.BINARY64_INFINITY_NAN_EXCLUSION_CLAIM: (
                 ip.binary64_infinity_nan_exclusion_spec_facts()
+            ),
+            ip.BINARY64_CHECKER_FENV_INDEPENDENCE_CLAIM: (
+                ip.binary64_checker_fenv_independence_spec_facts()
             ),
         }
         for claim, specification in specifications.items():
