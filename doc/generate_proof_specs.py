@@ -811,6 +811,31 @@ def render() -> str:
         + _json_block(binary64_multiplication),
     )
 
+    binary64_division = dict(ip.binary64_positive_normal_division_spec_facts())
+    binary64_division['claim'] = ip.BINARY64_POSITIVE_NORMAL_DIVISION_CLAIM
+    lines += _section(
+        'Binary64 positive-normal division enclosure contract',
+        '=',
+        [
+            'Source: ``ip.binary64_positive_normal_division_spec_facts``.',
+            '',
+            '``ip.check_binary64_positive_normal_division_proof``',
+            'recomputes the exact decodes of two same-binade positive normal',
+            'patterns, their rational quotient, the checked output-binade',
+            'witness F + k = 1023, the exact shifted quotient',
+            '2^(52 + k) * (s + mL) / (s + mR) and its rational range, the',
+            'scaled significand and floor/ceil bit containers in binade F,',
+            'then verifies down <= quotient <= up. The quotient need not be',
+            'an integer. This is not full binary64 division, arithmetic,',
+            'division by zero, exact quotient representability, addition,',
+            'subtraction, multiplication, IEEE rounding-mode, general',
+            'renormalization, overflow/underflow, subnormal, NaN/Infinity,',
+            'fenv or compiled conformance.',
+            '',
+        ]
+        + _json_block(binary64_division),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(
