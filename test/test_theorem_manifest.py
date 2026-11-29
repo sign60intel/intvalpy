@@ -198,6 +198,9 @@ EXPECTED_CLAIMS = {
     'kernel.binary64_out_of_range_boundary.v1': (
         ip.BINARY64_OUT_OF_RANGE_BOUNDARY_CLAIM
     ),
+    'kernel.binary64_infinity_nan_exclusion.v1': (
+        ip.BINARY64_INFINITY_NAN_EXCLUSION_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -267,6 +270,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/Binary64PositiveNormalDivision.lean',
     'kernel/Binary64ZeroSubnormal.lean',
     'kernel/Binary64OutOfRangeBoundary.lean',
+    'kernel/Binary64InfinityNanExclusion.lean',
 }
 
 
@@ -714,6 +718,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.BINARY64_OUT_OF_RANGE_BOUNDARY_CLAIM: (
                 ip.binary64_out_of_range_boundary_spec_facts()
+            ),
+            ip.BINARY64_INFINITY_NAN_EXCLUSION_CLAIM: (
+                ip.binary64_infinity_nan_exclusion_spec_facts()
             ),
         }
         for claim, specification in specifications.items():

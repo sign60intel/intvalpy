@@ -69,7 +69,8 @@
     "kernel.binary64_positive_normal_multiplication.v1",
     "kernel.binary64_positive_normal_division.v1",
     "kernel.binary64_zero_subnormal.v1",
-    "kernel.binary64_out_of_range_boundary.v1"
+    "kernel.binary64_out_of_range_boundary.v1",
+    "kernel.binary64_infinity_nan_exclusion.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",

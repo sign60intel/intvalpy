@@ -885,6 +885,31 @@ def render() -> str:
         + _json_block(binary64_out_of_range_boundary),
     )
 
+    binary64_infinity_nan_exclusion = dict(
+        ip.binary64_infinity_nan_exclusion_spec_facts()
+    )
+    binary64_infinity_nan_exclusion['claim'] = (
+        ip.BINARY64_INFINITY_NAN_EXCLUSION_CLAIM
+    )
+    lines += _section(
+        'Binary64 infinity/NaN exclusion contract',
+        '=',
+        [
+            'Source: ``ip.binary64_infinity_nan_exclusion_spec_facts``.',
+            '',
+            '``ip.check_binary64_infinity_nan_exclusion_proof``',
+            'recomputes the reserved positive bit pattern with sign=false,',
+            'exponent=2047 and 0<=mantissa<2^52, verifies the syntactic',
+            "'infinity'/'nan' tag from zero versus nonzero mantissa, records",
+            'the 3d2 theorem-level finite-domain exclusion and rejects any',
+            'numeric decode fields. The tags carry no rational value, IEEE',
+            'payload semantics, quiet/signaling distinction, exception,',
+            'arithmetic, rounding-mode, fenv or compiled-conformance claim.',
+            '',
+        ]
+        + _json_block(binary64_infinity_nan_exclusion),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

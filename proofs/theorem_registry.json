@@ -2061,6 +2061,59 @@
         "compiler_flags_conformance",
         "observed_float_inputs"
       ]
+    },
+    {
+      "theorem_id": "kernel.binary64_infinity_nan_exclusion.v1",
+      "bound_claim": "kernel.binary64_infinity_nan_exclusion.v1",
+      "formal_statement": "binary64_infinity_nan_exclusion: for a positive reserved bit pattern with sign=false, exponent=2047 and mantissa<2^52, the pattern is excluded from the 3d2 validPositiveFinite domain because finite patterns require exponent=0 or 1<=exponent<=2046. A syntactic NonFiniteTag classifies mantissa=0 as infinity and nonzero mantissa as nan. The tag has no rational, Float, IEEE value or payload semantics; this is not an infinity/NaN substitution, enclosure, exception, arithmetic, rounding-mode, fenv, compiled-conformance or Level 3 claim.",
+      "proof_file": "kernel/Binary64InfinityNanExclusion.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "full_binary64_conformance",
+        "binary64_arithmetic",
+        "full_binary64_addition",
+        "full_binary64_subtraction",
+        "full_binary64_multiplication",
+        "full_binary64_division",
+        "cross_binade_renormalization",
+        "binary64_exact_product",
+        "binary64_exact_quotient",
+        "binary64_exact_subnormal",
+        "normal_subnormal_transition",
+        "overflow_underflow_policy",
+        "overflow_exception_model",
+        "underflow_exception_model",
+        "infinity_substitution",
+        "NaN_infinity_enclosure",
+        "full_binary64_outward_rounding",
+        "rounding_mode_conformance",
+        "fraction_to_binary64_conversion",
+        "fenv_state",
+        "observed_endpoints_produced_by_the_declared_binary",
+        "compiler_flags_conformance",
+        "observed_float_inputs",
+        "IEEE_754_infinity_nan_conformance",
+        "signed_infinity_semantics",
+        "quiet_signaling_nan_distinction",
+        "nan_payload_semantics",
+        "invalid_operation_exception",
+        "nan_comparison_semantics"
+      ]
     }
   ]
 }

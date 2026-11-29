@@ -61,6 +61,7 @@ Registered claims:
      "formal_ae.inner_estimate.v1",
      "formal_ae.inner_maximality.v1",
      "kernel.add_proper.v1",
+     "kernel.binary64_infinity_nan_exclusion.v1",
      "kernel.binary64_normal_outward_rounding.v1",
      "kernel.binary64_out_of_range_boundary.v1",
      "kernel.binary64_positive_normal_addition.v1",
@@ -158,6 +159,7 @@ conformance or machine-checked transcendental series remainders.
      "proof_files": {
        "kernel/ArithmeticLaws.lean": "6b13ba77e37d173fb68bf622aa363b86bf5a5a527d3ba15870faf3f2f4150c91",
        "kernel/Basic.lean": "04f6b0a4a96bbd605e380d9dc5f83962bcac9916459bae4e852cda53f60b07ea",
+       "kernel/Binary64InfinityNanExclusion.lean": "9f1a17d8bcc2b723bff62ad16ae804b4e5c7eac2c3c918b81005dc753da7b7fd",
        "kernel/Binary64OutOfRangeBoundary.lean": "f487a796b02012d55282e2aad11f29a2ba9a33a86a3ce1b49ecd2160b0607fca",
        "kernel/Binary64OutwardRounding.lean": "1b20c6103c7161e80e249861f49f66598c7b5cdd4f5dc878ec1a8b09a2ce4b81",
        "kernel/Binary64PositiveNormal.lean": "049c034ce48c6c75a28a0b134e76d3360823dc30c914f59f1dd37867b1646d65",
@@ -405,6 +407,61 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "6d36f2f4e71e11d2c829bf0a325fe5ebde77601c0f313114e2dc4af5956fce0e",
          "statement_sha256": "9d45f76f6bd74c475b6b828ad3c832d1d0371a1908b8824a0a9e53a07baef8a5",
          "theorem_id": "kernel.add_proper.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.binary64_infinity_nan_exclusion.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "full_binary64_conformance",
+           "binary64_arithmetic",
+           "full_binary64_addition",
+           "full_binary64_subtraction",
+           "full_binary64_multiplication",
+           "full_binary64_division",
+           "cross_binade_renormalization",
+           "binary64_exact_product",
+           "binary64_exact_quotient",
+           "binary64_exact_subnormal",
+           "normal_subnormal_transition",
+           "overflow_underflow_policy",
+           "overflow_exception_model",
+           "underflow_exception_model",
+           "infinity_substitution",
+           "NaN_infinity_enclosure",
+           "full_binary64_outward_rounding",
+           "rounding_mode_conformance",
+           "fraction_to_binary64_conversion",
+           "fenv_state",
+           "observed_endpoints_produced_by_the_declared_binary",
+           "compiler_flags_conformance",
+           "observed_float_inputs",
+           "IEEE_754_infinity_nan_conformance",
+           "signed_infinity_semantics",
+           "quiet_signaling_nan_distinction",
+           "nan_payload_semantics",
+           "invalid_operation_exception",
+           "nan_comparison_semantics"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "binary64_infinity_nan_exclusion: for a positive reserved bit pattern with sign=false, exponent=2047 and mantissa<2^52, the pattern is excluded from the 3d2 validPositiveFinite domain because finite patterns require exponent=0 or 1<=exponent<=2046. A syntactic NonFiniteTag classifies mantissa=0 as infinity and nonzero mantissa as nan. The tag has no rational, Float, IEEE value or payload semantics; this is not an infinity/NaN substitution, enclosure, exception, arithmetic, rounding-mode, fenv, compiled-conformance or Level 3 claim.",
+         "proof_file": "kernel/Binary64InfinityNanExclusion.lean",
+         "proof_sha256": "9f1a17d8bcc2b723bff62ad16ae804b4e5c7eac2c3c918b81005dc753da7b7fd",
+         "statement_sha256": "14b892d3555be11f12bc0b8348a5c144fc750c4f134c5da945947d31bcad02ea",
+         "theorem_id": "kernel.binary64_infinity_nan_exclusion.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -2436,11 +2493,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "f1f8b6c1e7c4dccba0dd4c196a10a07ce53f50f6aea8380ae8b97ee26ba29e1f",
+           "lakefile.toml": "0bba8e2cb50ee4ce80a02bfa5982bd4427700ab471dadaa7bc281c7b97cbbbf8",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "58253192a6b17816819f3f695aacfe4fc1a6e55f44d70b9422edd10eef8e6a3d"
+           "toolchain.json": "ac15497e1034f810928a4dc38a8027838e6f61825ec85c4787f684a8256923b1"
          },
-         "sha256": "dae3b2b7ba3eb18a1b48b8f8929eb54bf8fe9630fa22484eee3613219d2174ad"
+         "sha256": "70286d1b19803b07efd8eadb6c61fa243b6c85af2697f1b1726019730b5a0393"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -4928,6 +4985,83 @@ fenv or compiled conformance.
      ],
      "external_hypotheses": [],
      "theorem_name": "binary64_out_of_range_boundary"
+   }
+
+
+Binary64 infinity/NaN exclusion contract
+========================================
+
+Source: ``ip.binary64_infinity_nan_exclusion_spec_facts``.
+
+``ip.check_binary64_infinity_nan_exclusion_proof``
+recomputes the reserved positive bit pattern with sign=false,
+exponent=2047 and 0<=mantissa<2^52, verifies the syntactic
+'infinity'/'nan' tag from zero versus nonzero mantissa, records
+the 3d2 theorem-level finite-domain exclusion and rejects any
+numeric decode fields. The tags carry no rational value, IEEE
+payload semantics, quiet/signaling distinction, exception,
+arithmetic, rounding-mode, fenv or compiled-conformance claim.
+
+::
+
+   {
+     "checked_facts": [
+       "reserved_bits_parsed",
+       "sign_positive_holds",
+       "exponent_reserved_holds",
+       "mantissa_field_holds",
+       "non_finite_tag_matches",
+       "finite_domain_excluded",
+       "infinity_classification_holds",
+       "nan_classification_holds",
+       "no_rational_decode_claim_holds",
+       "binary64_infinity_nan_exclusion_holds"
+     ],
+     "claim": "kernel.binary64_infinity_nan_exclusion.v1",
+     "conclusion": "binary64_infinity_nan_reserved_pattern_exclusion",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "integer_power_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "full_binary64_conformance",
+       "binary64_arithmetic",
+       "full_binary64_addition",
+       "full_binary64_subtraction",
+       "full_binary64_multiplication",
+       "full_binary64_division",
+       "cross_binade_renormalization",
+       "binary64_exact_product",
+       "binary64_exact_quotient",
+       "binary64_exact_subnormal",
+       "normal_subnormal_transition",
+       "overflow_underflow_policy",
+       "overflow_exception_model",
+       "underflow_exception_model",
+       "infinity_substitution",
+       "NaN_infinity_enclosure",
+       "full_binary64_outward_rounding",
+       "rounding_mode_conformance",
+       "fraction_to_binary64_conversion",
+       "fenv_state",
+       "observed_endpoints_produced_by_the_declared_binary",
+       "compiler_flags_conformance",
+       "observed_float_inputs",
+       "IEEE_754_infinity_nan_conformance",
+       "signed_infinity_semantics",
+       "quiet_signaling_nan_distinction",
+       "nan_payload_semantics",
+       "invalid_operation_exception",
+       "nan_comparison_semantics"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "binary64_infinity_nan_exclusion"
    }
 
 

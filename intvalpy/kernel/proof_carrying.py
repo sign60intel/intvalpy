@@ -269,6 +269,10 @@ __all__ = [
     'binary64_out_of_range_boundary_spec_facts',
     'binary64_out_of_range_boundary_facts',
     'check_binary64_out_of_range_boundary_proof',
+    'BINARY64_INFINITY_NAN_EXCLUSION_CLAIM',
+    'binary64_infinity_nan_exclusion_spec_facts',
+    'binary64_infinity_nan_exclusion_facts',
+    'check_binary64_infinity_nan_exclusion_proof',
     'DECORATED_MUL_BOUNDARY_POLICY_CLAIM',
     'decorated_mul_boundary_policy_spec_facts',
     'decorated_mul_boundary_policy_facts',
@@ -555,6 +559,9 @@ BINARY64_ZERO_SUBNORMAL_CLAIM = (
 )
 BINARY64_OUT_OF_RANGE_BOUNDARY_CLAIM = (
     'kernel.binary64_out_of_range_boundary.v1'
+)
+BINARY64_INFINITY_NAN_EXCLUSION_CLAIM = (
+    'kernel.binary64_infinity_nan_exclusion.v1'
 )
 DECORATED_MUL_BOUNDARY_POLICY_CLAIM = (
     'kernel.decorated_mul_boundary_policy.v1'
@@ -7465,6 +7472,84 @@ def binary64_out_of_range_boundary_spec_facts() -> Dict[str, Any]:
     return dict(_BINARY64_OUT_OF_RANGE_BOUNDARY_SPEC)
 
 
+# WP-3 slice 3d3: confirmed exclusion of exponent=2047 from the positive
+# finite decode domain and a syntactic zero/nonzero reserved-pattern tag.
+# The retained base is ``_RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS`` minus
+# ``division_support``, as in the accepted 3c4, 3d1 and 3d2 slices. The 3d2
+# slice-specific tokens are retained and four IEEE infinity/NaN semantics
+# tokens are added; no previous non-claim is removed or restored.
+_BINARY64_INFINITY_NAN_EXCLUSION_NON_CLAIMS: Tuple[str, ...] = (
+    (
+        'verified_compiled_kernel',
+        'IEEE_754_rounding',
+        'Cython_extension_conformance',
+        'verified_libm_conformance',
+        'compiled_fenv_conformance',
+        'compiled_binary64_conformance',
+        'transcendental_operations',
+        'integer_power_support',
+        'machine_checked_mean_value_theorem',
+        'compiled_kernel_verification',
+    )
+    + (
+        'full_binary64_conformance',
+        'binary64_arithmetic',
+        'full_binary64_addition',
+        'full_binary64_subtraction',
+        'full_binary64_multiplication',
+        'full_binary64_division',
+        'cross_binade_renormalization',
+        'binary64_exact_product',
+        'binary64_exact_quotient',
+        'binary64_exact_subnormal',
+        'normal_subnormal_transition',
+        'overflow_underflow_policy',
+        'overflow_exception_model',
+        'underflow_exception_model',
+        'infinity_substitution',
+        'NaN_infinity_enclosure',
+        'full_binary64_outward_rounding',
+        'rounding_mode_conformance',
+        'fraction_to_binary64_conversion',
+        'fenv_state',
+        'observed_endpoints_produced_by_the_declared_binary',
+        'compiler_flags_conformance',
+        'observed_float_inputs',
+        'IEEE_754_infinity_nan_conformance',
+        'signed_infinity_semantics',
+        'quiet_signaling_nan_distinction',
+        'nan_payload_semantics',
+        'invalid_operation_exception',
+        'nan_comparison_semantics',
+    )
+)
+
+
+_BINARY64_INFINITY_NAN_EXCLUSION_SPEC: Dict[str, Any] = {
+    'theorem_name': 'binary64_infinity_nan_exclusion',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'reserved_bits_parsed',
+        'sign_positive_holds',
+        'exponent_reserved_holds',
+        'mantissa_field_holds',
+        'non_finite_tag_matches',
+        'finite_domain_excluded',
+        'infinity_classification_holds',
+        'nan_classification_holds',
+        'no_rational_decode_claim_holds',
+        'binary64_infinity_nan_exclusion_holds',
+    ),
+    'excluded_claims': _BINARY64_INFINITY_NAN_EXCLUSION_NON_CLAIMS,
+    'conclusion': 'binary64_infinity_nan_reserved_pattern_exclusion',
+}
+
+
+def binary64_infinity_nan_exclusion_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the reserved-pattern exclusion."""
+    return dict(_BINARY64_INFINITY_NAN_EXCLUSION_SPEC)
+
+
 # This Stage 2 slice adds explicit empty/NaI states and the five-decoration
 # minimum rule for the rational Kaucher product only. Other decorated
 # operations and exception-flag execution remain outside the core.
@@ -13956,6 +14041,137 @@ def check_binary64_out_of_range_boundary_proof(
     )
 
 
+def binary64_infinity_nan_exclusion_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the binary64 reserved-pattern exclusion contract in Python."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': (
+                'binary64 infinity/NaN exclusion inputs must be a dictionary',
+            )
+        }
+    bits_container = inputs.get('bits')
+    reserved_bits = _binary64_bits_shape(bits_container)
+    declared_tag = inputs.get('declared_tag')
+    errors: List[str] = []
+    if reserved_bits is None:
+        errors.append('bits has the wrong binary64 bit shape')
+    if not isinstance(declared_tag, str):
+        errors.append('declared_tag must be an exact string')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert reserved_bits is not None and isinstance(declared_tag, str)
+    exponent, mantissa = reserved_bits
+    forbidden_decode_fields = (
+        'value',
+        'finite_value',
+        'rational_value',
+        'decode',
+    )
+    numeric_decode_fields = tuple(
+        field for field in forbidden_decode_fields if field in inputs
+    ) + tuple(
+        'bits.' + field
+        for field in forbidden_decode_fields
+        if isinstance(bits_container, dict) and field in bits_container
+    )
+    reserved_bits_parsed = True
+    sign_positive_holds = True
+    exponent_reserved_holds = exponent == 2047
+    mantissa_field_holds = 0 <= mantissa < 2 ** 52
+    expected_tag = 'infinity' if mantissa == 0 else 'nan'
+    non_finite_tag_matches = declared_tag == expected_tag
+    finite_domain_excluded = (
+        sign_positive_holds and exponent_reserved_holds and
+        mantissa_field_holds
+    )
+    infinity_classification_holds = (
+        (mantissa == 0) == (declared_tag == 'infinity')
+    )
+    nan_classification_holds = (
+        (mantissa != 0) == (declared_tag == 'nan')
+    )
+    no_rational_decode_claim_holds = not numeric_decode_fields
+    holds = all(
+        (
+            reserved_bits_parsed,
+            sign_positive_holds,
+            exponent_reserved_holds,
+            mantissa_field_holds,
+            non_finite_tag_matches,
+            finite_domain_excluded,
+            infinity_classification_holds,
+            nan_classification_holds,
+            no_rational_decode_claim_holds,
+        )
+    )
+    return {
+        'errors': (),
+        'bits': reserved_bits,
+        'declared_tag': declared_tag,
+        'exponent': exponent,
+        'mantissa': mantissa,
+        'expected_tag': expected_tag,
+        'numeric_decode_fields': numeric_decode_fields,
+        'reserved_bits_parsed': reserved_bits_parsed,
+        'sign_positive_holds': sign_positive_holds,
+        'exponent_reserved_holds': exponent_reserved_holds,
+        'mantissa_field_holds': mantissa_field_holds,
+        'non_finite_tag_matches': non_finite_tag_matches,
+        'finite_domain_excluded': finite_domain_excluded,
+        'infinity_classification_holds': infinity_classification_holds,
+        'nan_classification_holds': nan_classification_holds,
+        'no_rational_decode_claim_holds': no_rational_decode_claim_holds,
+        'binary64_infinity_nan_exclusion_holds': holds,
+    }
+
+
+def check_binary64_infinity_nan_exclusion_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean binary64 reserved-pattern core in Python."""
+    envelope = check_certificate(
+        certificate,
+        BINARY64_INFINITY_NAN_EXCLUSION_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False,
+            ('binary64 infinity/NaN exclusion inputs must be a dictionary',),
+            False,
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _BINARY64_INFINITY_NAN_EXCLUSION_SPEC, errors
+    )
+    facts = binary64_infinity_nan_exclusion_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    if _binary64_bits_shape(inputs.get('bits')) != facts['bits']:
+        errors.append('bits does not match the recomputed reserved pattern')
+    if inputs.get('declared_tag') != facts['declared_tag']:
+        errors.append('declared_tag does not match the recomputed tag')
+    for field in _BINARY64_INFINITY_NAN_EXCLUSION_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed exclusion fact'
+            )
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} must be true for a binary64 exclusion certificate'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['binary64_infinity_nan_exclusion_holds']),
+    )
+
+
 def decorated_mul_boundary_policy_facts(inputs: Any) -> Dict[str, Any]:
     """Recompute the Stage 2 empty/NaI/decoration product policy in Python."""
     if not isinstance(inputs, dict):
@@ -14628,6 +14844,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     BINARY64_OUT_OF_RANGE_BOUNDARY_CLAIM: (
         check_binary64_out_of_range_boundary_proof
+    ),
+    BINARY64_INFINITY_NAN_EXCLUSION_CLAIM: (
+        check_binary64_infinity_nan_exclusion_proof
     ),
     DECORATED_MUL_BOUNDARY_POLICY_CLAIM: (
         check_decorated_mul_boundary_policy_proof
