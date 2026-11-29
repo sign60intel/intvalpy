@@ -265,16 +265,17 @@ class EndpointOrderFacts(unittest.TestCase):
 
     def test_non_positive_parameters_fail_before_recomputation(self):
         for field in ('unit_den', 'steps', 'denominator'):
-            with self.subTest(field=field):
-                payload = endpoint_payload()
-                payload[field] = 0
-                facts = ip.stage5_extracted_endpoint_order_facts(
-                    contract_inputs(payload)
-                )
-                self.assertIs(facts['rational_wire_parsed'], True)
-                self.assertIs(facts['positive_format_parameters'], False)
-                self.assertIs(facts['endpoints_recomputed'], False)
-                self.assertTrue(facts['errors'])
+            for invalid in (0, -1):
+                with self.subTest(field=field, invalid=invalid):
+                    payload = endpoint_payload()
+                    payload[field] = invalid
+                    facts = ip.stage5_extracted_endpoint_order_facts(
+                        contract_inputs(payload)
+                    )
+                    self.assertIs(facts['rational_wire_parsed'], True)
+                    self.assertIs(facts['positive_format_parameters'], False)
+                    self.assertIs(facts['endpoints_recomputed'], False)
+                    self.assertTrue(facts['errors'])
 
     def test_integer_fields_must_be_exact_builtin_ints(self):
         for value in (True, 1.0, '1', Fraction(1, 1), SpoofInt(4)):
@@ -370,6 +371,23 @@ class EndpointOrderCertificates(unittest.TestCase):
         report = ip.check_certificate_by_trusted_base(certificate)
         self.assertTrue(report.is_valid, report.errors)
         self.assertTrue(report.claim_holds, report.errors)
+
+    def test_unknown_non_plain_fields_are_rejected_before_digest(self):
+        for value in (SpoofInt(7), SpoofVerdict('x'), SpoofDict({})):
+            with self.subTest(value=type(value).__name__):
+                inputs = contract_inputs(endpoint_payload())
+                for field in CHECKED_FACTS:
+                    inputs[field] = True
+                inputs['unknown'] = value
+                certificate = ip.Certificate(
+                    claim=ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM,
+                    proof={'inputs': inputs},
+                    checker_version=ip.CERTIFICATE_CHECKER_VERSION,
+                    inputs_hash='dummy-hash',
+                )
+                report = ip.check_certificate_by_trusted_base(certificate)
+                self.assertFalse(report.is_valid)
+                self.assertIn(WIRE_VALUE_ERROR, ' '.join(report.errors))
 
     def test_non_plain_wire_values_are_rejected_before_digest(self):
         certificate = recompute_certificate(
