@@ -39,7 +39,14 @@ Sources: ``ip.trusted_base_boundary_facts`` and
        "proof_inputs_faithfully_serialize_the_mathematical_objects",
        "rational_enclosures_for_exp_log_sin_and_cos_are_sound",
        "cython_conformance_is_a_regression_bridge_not_a_kernel_proof"
-     ]
+     ],
+     "stage5_native_attestation": {
+       "channel": "trusted harness observation outside proof.inputs",
+       "claim": "kernel.stage5_exported_endpoint_order.v1",
+       "observation": "SHA-256 of the loaded library before and after calling both exported Int64 endpoints, with exact symbol and input/output binding",
+       "pin": "STAGE5_NATIVE_BUILD_PIN",
+       "source": "intvalpy.kernel.stage5_reference.stage5_native_attestation"
+     }
    }
 
 Registered claims:
@@ -115,6 +122,7 @@ Registered claims:
      "kernel.sin_rational_witness_enclosure.v1",
      "kernel.split_boxes_subset_parent.v1",
      "kernel.sqrt_rational_witness_enclosure.v1",
+     "kernel.stage5_exported_endpoint_order.v1",
      "kernel.stage5_extracted_endpoint_order.v1",
      "kernel.stage5_reference_rounding.v1",
      "kernel.true_zero_interval_division.v1",
@@ -234,6 +242,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/SqrtRationalWitness.lean": "722c576b731e175e218823ec2513a896891aad2c3787cc2f63ed319ba5847a7d",
        "kernel/Stage1Scope.lean": "bac6f35774ec68dd1a8cd10430f2fcdfd3e5a1b8055064faa70aaebe5bbecad9",
        "kernel/Stage5EndpointOrder.lean": "b1cfc240095477badeb405ff992adf985181869e7bbc5956ed0b3a9126881ee1",
+       "kernel/Stage5ExportedOrder.lean": "85afce16bf74b6dc3fe4aee3252cb561b81cddc4a07028f3f234f618d121b608",
        "kernel/Stage5Mirror.lean": "92b9eee19652cf01a3e6ae7593e5a40553127a9bebe37e127ba1c224c51630cb",
        "kernel/Stage5Reference.lean": "3c42b24dd09910dcb1836a498004c0c6df23aa7a23944710e71ed5026c99dbe6",
        "kernel/SubdivisionHullCore.lean": "4007dc0b84f14ffc42a6f49afb97f8fcd9a55f9815758ace583e4298cf96328e",
@@ -2273,6 +2282,31 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.stage5_exported_endpoint_order.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "full_binary64_conformance",
+           "compiled_fenv_conformance",
+           "out_of_range_overflow_enclosure",
+           "stage5_extracted_kernel_implementation",
+           "extracted_c_binary_conformance"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "For positive quantum denominator, steps and denominator and any integer numerator bit pattern, the exported Int64 entry points exportedRoundDownScaled and exportedRoundUpScaled are ordered. The proof rewrites both exports to the proved integer mirror through exported_round_down_scaled_toInt and exported_round_up_scaled_toInt, then applies stage5_extracted_endpoints_ordered, including for saturated out-of-range values. No claim is made about generated C, compiler flags, a compiled or loaded binary, a shared-library digest, Cython, LLVM, IEEE-754 rounding, fenv, real double or out-of-range enclosure of an exact value.",
+         "proof_file": "kernel/Stage5ExportedOrder.lean",
+         "proof_sha256": "85afce16bf74b6dc3fe4aee3252cb561b81cddc4a07028f3f234f618d121b608",
+         "statement_sha256": "15846e278557f845ee044a7580472ac67d136d993686c983c574e10e7857cdd2",
+         "theorem_id": "kernel.stage5_exported_endpoint_order.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.stage5_extracted_endpoint_order.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -2708,11 +2742,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "6b4ff6c90210520b36851af7f23789f5c670e849d5d3f3d0fd3a1886cfc03644",
+           "lakefile.toml": "a370c1369dd733ae63eaab74c61f0f3b97e520d4783b9fd59d100e9bfdba02e1",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "e405360575ef05d66c1d60d248a039d7c9d467833652161af7d58823b938bc5e"
+           "toolchain.json": "4b65e889e8c57d26b7136f2a98801e2a567e30d72c963fe1016fc600862abd6e"
          },
-         "sha256": "2f1e4b577f2f2b9947d445e73b6acbbb3b4f71df3c74e34b060a36a0d4bbebb1"
+         "sha256": "59948174a3b3a7be4053a4798d1cc8218e031d45191f3fbf90b1bdee52b1dba7"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -5618,6 +5652,53 @@ Cython, IEEE-754 rounding, fenv or real ``double`` conformance.
      ],
      "external_hypotheses": [],
      "theorem_name": "stage5_extracted_endpoints_ordered"
+   }
+
+
+Stage 5 exported endpoint order contract
+========================================
+
+Source: ``ip.stage5_exported_endpoint_order_spec_facts``.
+
+``ip.check_stage5_exported_endpoint_order_proof`` recomputes
+the exact integer-mirror endpoints from built-in integer wire
+values and verifies that down <= up. It accepts a native result
+only when a trusted harness attestation produced outside
+``proof.inputs`` matches the pinned library digest, the exported
+symbol tuple and the wire inputs and outputs. Without that
+attestation the checker rejects even an otherwise valid
+certificate. The theorem composes the two exported ``Int64``
+refinement lemmas with the proved mirror endpoint order; it is
+not generated C, compiler flags, a compiled or loaded binary,
+Cython, IEEE-754 rounding, fenv or real ``double`` conformance.
+
+::
+
+   {
+     "checked_facts": [
+       "native_attestation_matches_pin",
+       "native_wire_parsed",
+       "positive_format_parameters",
+       "attestation_inputs_match_wire",
+       "native_endpoints_match_mirror",
+       "native_endpoints_ordered",
+       "stage5_exported_endpoint_order_holds"
+     ],
+     "claim": "kernel.stage5_exported_endpoint_order.v1",
+     "conclusion": "stage5_exported_endpoints_ordered",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "transcendental_operations",
+       "full_binary64_conformance",
+       "compiled_fenv_conformance",
+       "out_of_range_overflow_enclosure",
+       "stage5_extracted_kernel_implementation",
+       "extracted_c_binary_conformance"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "stage5_exported_endpoints_ordered"
    }
 
 

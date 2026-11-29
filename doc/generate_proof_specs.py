@@ -1075,6 +1075,32 @@ def render() -> str:
         + _json_block(stage5_endpoint_order),
     )
 
+    stage5_exported_order = dict(
+        ip.stage5_exported_endpoint_order_spec_facts()
+    )
+    stage5_exported_order['claim'] = ip.KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM
+    lines += _section(
+        'Stage 5 exported endpoint order contract',
+        '=',
+        [
+            'Source: ``ip.stage5_exported_endpoint_order_spec_facts``.',
+            '',
+            '``ip.check_stage5_exported_endpoint_order_proof`` recomputes',
+            'the exact integer-mirror endpoints from built-in integer wire',
+            'values and verifies that down <= up. It accepts a native result',
+            'only when a trusted harness attestation produced outside',
+            '``proof.inputs`` matches the pinned library digest, the exported',
+            'symbol tuple and the wire inputs and outputs. Without that',
+            'attestation the checker rejects even an otherwise valid',
+            'certificate. The theorem composes the two exported ``Int64``',
+            'refinement lemmas with the proved mirror endpoint order; it is',
+            'not generated C, compiler flags, a compiled or loaded binary,',
+            'Cython, IEEE-754 rounding, fenv or real ``double`` conformance.',
+            '',
+        ]
+        + _json_block(stage5_exported_order),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

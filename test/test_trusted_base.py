@@ -95,6 +95,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.LOG_ARTANH_TAIL_WITNESS_ENCLOSURE_CLAIM,
             ip.COS_RATIONAL_WITNESS_ENCLOSURE_CLAIM,
             ip.SIN_RATIONAL_WITNESS_ENCLOSURE_CLAIM,
+            ip.KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM,
             ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM,
             ip.END_TO_END_PIPELINE_CLAIM,
             ip.REGRESSION_BASELINE_CLAIM,
@@ -211,6 +212,10 @@ class TrustedBaseRegistry(unittest.TestCase):
         self.assertIn(
             'solver_decides_its_own_acceptance', boundary['excluded_claims']
         )
+        attestation = boundary['stage5_native_attestation']
+        self.assertEqual(attestation['claim'], ip.KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM)
+        self.assertEqual(attestation['pin'], 'STAGE5_NATIVE_BUILD_PIN')
+        self.assertIn('proof.inputs', attestation['channel'])
 
     def test_boundary_snapshot_does_not_mutate_the_specification(self):
         boundary = ip.trusted_base_boundary_facts()

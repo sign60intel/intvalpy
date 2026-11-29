@@ -12,7 +12,9 @@ from pathlib import Path
 import intvalpy as ip
 
 
-WORKSPACE = os.environ.get('GITHUB_WORKSPACE')
+WORKSPACE = os.environ.get(
+    'GITHUB_WORKSPACE', os.environ.get('INTVALPY_SOURCE_ROOT')
+)
 ROOT = Path(WORKSPACE) if WORKSPACE else Path(__file__).resolve().parents[1]
 GENERATOR_PATH = ROOT / 'doc' / 'generate_proof_specs.py'
 DOCUMENT_PATH = ROOT / 'doc' / 'src' / 'proof_specs.rst'
@@ -745,6 +747,21 @@ class GeneratedProofSpecs(unittest.TestCase):
             self.document,
         )
         self.assertIn(ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM, self.document)
+        self.assertIn(spec['theorem_name'], self.document)
+        self.assertIn('"conclusion": "' + spec['conclusion'] + '"', self.document)
+        for non_claim in spec['excluded_claims']:
+            self.assertIn('"' + non_claim + '"', self.document)
+
+    def test_stage5_exported_endpoint_order_contract_is_documented(self):
+        spec = ip.stage5_exported_endpoint_order_spec_facts()
+        self.assertIn(
+            'Stage 5 exported endpoint order contract',
+            self.document,
+        )
+        self.assertIn(
+            ip.KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM,
+            self.document,
+        )
         self.assertIn(spec['theorem_name'], self.document)
         self.assertIn('"conclusion": "' + spec['conclusion'] + '"', self.document)
         for non_claim in spec['excluded_claims']:

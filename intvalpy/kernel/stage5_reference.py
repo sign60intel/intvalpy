@@ -19,12 +19,15 @@ artifact; importing this module never builds or downloads anything.
 import ctypes
 from dataclasses import dataclass
 from fractions import Fraction
+from hashlib import sha256
 import math
 import os
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
 from .proof_carrying import KERNEL_STAGE5_REFERENCE_CLAIM
+from .proof_carrying import STAGE5_NATIVE_BUILD_PIN
+from .proof_carrying import Stage5NativeAttestation
 from .proof_carrying import check_stage5_reference_proof
 from .proof_carrying import stage5_reference_proof_facts
 
@@ -42,6 +45,9 @@ __all__ = [
     'stage5_certificate_inputs',
     'stage5_reference_proof_facts',
     'check_stage5_reference_proof',
+    'STAGE5_NATIVE_BUILD_PIN',
+    'Stage5NativeAttestation',
+    'stage5_native_attestation',
 ]
 
 
@@ -173,6 +179,44 @@ def load_default_library() -> Optional[Stage5ReferenceBinding]:
         if candidate.is_file():
             return bind_library(candidate)
     return None
+
+
+def stage5_native_attestation(
+    binding: Stage5ReferenceBinding,
+    format: ReferenceFormat,
+    numerator: int,
+    denominator: int,
+) -> Stage5NativeAttestation:
+    """Observe one loaded native call as an out-of-band trusted attestation.
+
+    The library bytes are hashed immediately before and immediately after the
+    call so a file replaced between ``dlopen`` and execution cannot be reported
+    as the loaded image. The binding must be an exact ``Stage5ReferenceBinding``
+    created by ``bind_library``; importing this module never loads a library.
+    """
+    if type(binding) is not Stage5ReferenceBinding:
+        raise TypeError('binding must be an exact Stage5ReferenceBinding')
+    library_path = binding.library_path
+    if type(library_path) is not str or not library_path:
+        raise ValueError('binding has no observable library path')
+    before = sha256(Path(library_path).read_bytes()).hexdigest()
+    unit_den, steps, parsed_num, parsed_den = _validated_arguments(
+        format, numerator, denominator
+    )
+    downward, upward = binding.round_scaled(format, numerator, denominator)
+    after = sha256(Path(library_path).read_bytes()).hexdigest()
+    if before != after:
+        raise ValueError('native library changed during the attested call')
+    return Stage5NativeAttestation(
+        library_sha256=before,
+        exported_symbols=tuple(_EXPORTED_NAMES),
+        unit_den=unit_den,
+        steps=steps,
+        numerator=parsed_num,
+        denominator=parsed_den,
+        native_down_scaled=downward,
+        native_up_scaled=upward,
+    )
 
 
 def stage5_certificate_inputs(

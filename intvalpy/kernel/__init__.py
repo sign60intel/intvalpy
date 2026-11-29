@@ -81,6 +81,12 @@ from .proof_carrying import KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM
 from .proof_carrying import stage5_extracted_endpoint_order_spec_facts
 from .proof_carrying import stage5_extracted_endpoint_order_facts
 from .proof_carrying import check_stage5_extracted_endpoint_order_proof
+from .proof_carrying import KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM
+from .proof_carrying import STAGE5_NATIVE_BUILD_PIN
+from .proof_carrying import Stage5NativeAttestation
+from .proof_carrying import stage5_exported_endpoint_order_spec_facts
+from .proof_carrying import stage5_exported_endpoint_order_facts
+from .proof_carrying import check_stage5_exported_endpoint_order_proof
 from .proof_carrying import KERNEL_OUTWARD_ARITHMETIC_CLAIM
 from .proof_carrying import KERNEL_ROUNDING_CONTEXT_CLAIM
 from .proof_carrying import KERNEL_STAGE5_REFERENCE_CLAIM
@@ -352,6 +358,7 @@ from .proof_carrying import check_certificate_by_trusted_base
 from .stage5_reference import ReferenceFormat, reference_rounding
 from .stage5_reference import Stage5ReferenceBinding, bind_library
 from .stage5_reference import load_default_library, stage5_certificate_inputs
+from .stage5_reference import stage5_native_attestation
 from .stage5_regression_oracle import ORACLE_NON_CLAIMS
 from .stage5_regression_oracle import Stage5RegressionCase, Stage5RegressionReport
 from .stage5_regression_oracle import compare_cython_point_addition

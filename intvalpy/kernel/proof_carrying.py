@@ -320,6 +320,12 @@ __all__ = [
     'stage5_extracted_endpoint_order_spec_facts',
     'stage5_extracted_endpoint_order_facts',
     'check_stage5_extracted_endpoint_order_proof',
+    'KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM',
+    'STAGE5_NATIVE_BUILD_PIN',
+    'Stage5NativeAttestation',
+    'stage5_exported_endpoint_order_spec_facts',
+    'stage5_exported_endpoint_order_facts',
+    'check_stage5_exported_endpoint_order_proof',
     'KERNEL_OUTWARD_ARITHMETIC_CLAIM',
     'KERNEL_ROUNDING_CONTEXT_CLAIM',
     'KERNEL_STAGE5_REFERENCE_CLAIM',
@@ -629,6 +635,9 @@ SIN_RATIONAL_WITNESS_ENCLOSURE_CLAIM = (
 )
 KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM = (
     'kernel.stage5_extracted_endpoint_order.v1'
+)
+KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM = (
+    'kernel.stage5_exported_endpoint_order.v1'
 )
 KERNEL_OUTWARD_ARITHMETIC_CLAIM = 'kernel.outward_rounding_arithmetic.v1'
 KERNEL_ROUNDING_CONTEXT_CLAIM = 'kernel.rounding_context_restoration.v1'
@@ -6097,6 +6106,311 @@ def check_stage5_extracted_endpoint_order_proof(
         not errors,
         tuple(errors),
         bool(facts['stage5_extracted_endpoint_order_holds']),
+    )
+
+
+# WP-5 slice 2: the exported Int64 entry points are ordered, and a native
+# result is accepted only through a trusted harness attestation produced
+# outside proof.inputs. The checker stays stdlib-only; the ctypes binding
+# lives in stage5_reference.py and re-exports the attestation type from here.
+@dataclass(frozen=True)
+class Stage5NativeAttestation:
+    """Trusted observation of one loaded Stage 5 native library call."""
+
+    library_sha256: str
+    exported_symbols: Tuple[str, ...]
+    unit_den: int
+    steps: int
+    numerator: int
+    denominator: int
+    native_down_scaled: int
+    native_up_scaled: int
+
+
+@dataclass(frozen=True)
+class _Stage5NativeBuildPin:
+    compiler_version: str
+    cc_flags: Tuple[str, ...]
+    generated_c_sha256: str
+    library_sha256: str
+    exported_symbols: Tuple[str, ...]
+
+
+STAGE5_NATIVE_BUILD_PIN = _Stage5NativeBuildPin(
+    compiler_version=(
+        'Ubuntu clang version 22.1.8 '
+        '(++20260613092327+e80beda6e255-1~exp1~20260613092437.81)'
+    ),
+    cc_flags=(
+        '-shared', '-fPIC', '-fno-fast-math', '-ffp-contract=off',
+        '-fno-associative-math',
+    ),
+    generated_c_sha256=(
+        '926f501e848ad9b81aaefd03c3df89cb2711e962f8639e62d8f14e88675393d6'
+    ),
+    library_sha256=(
+        'c4b4a2dddb9abd8fec158cfae37ee0f53e0fc6027832fbff2024ef7595bb5ba0'
+    ),
+    exported_symbols=(
+        'stage5a_round_down_scaled_i64',
+        'stage5a_round_up_scaled_i64',
+    ),
+)
+
+_STAGE5_EXPORTED_WIRE_KEY_ERROR = (
+    'stage5 exported endpoint order wire keys must be plain strings'
+)
+_STAGE5_EXPORTED_WIRE_VALUE_ERROR = (
+    'stage5 exported endpoint order checker inputs must use plain built-in '
+    'wire values'
+)
+_STAGE5_EXPORTED_ATTESTATION_ERROR = (
+    'stage5 native attestation fields must use plain built-in values'
+)
+_STAGE5_INT64_MIN = -(1 << 63)
+_STAGE5_INT64_LIMIT = 1 << 63
+_STAGE5_EXPORTED_NON_CLAIMS: Tuple[str, ...] = (
+    'verified_compiled_kernel',
+    'IEEE_754_rounding',
+    'Cython_extension_conformance',
+    'transcendental_operations',
+    'full_binary64_conformance',
+    'compiled_fenv_conformance',
+    'out_of_range_overflow_enclosure',
+    'stage5_extracted_kernel_implementation',
+    'extracted_c_binary_conformance',
+)
+_STAGE5_EXPORTED_FACTS: Tuple[str, ...] = (
+    'native_attestation_matches_pin',
+    'native_wire_parsed',
+    'positive_format_parameters',
+    'attestation_inputs_match_wire',
+    'native_endpoints_match_mirror',
+    'native_endpoints_ordered',
+    'stage5_exported_endpoint_order_holds',
+)
+_STAGE5_EXPORTED_SPEC: Dict[str, Any] = {
+    'theorem_name': 'stage5_exported_endpoints_ordered',
+    'external_hypotheses': (),
+    'checked_facts': _STAGE5_EXPORTED_FACTS,
+    'excluded_claims': _STAGE5_EXPORTED_NON_CLAIMS,
+    'conclusion': 'stage5_exported_endpoints_ordered',
+}
+
+
+def stage5_exported_endpoint_order_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the attested native-endpoint slice."""
+    return dict(_STAGE5_EXPORTED_SPEC)
+
+
+def _plain_stage5_native_attestation(
+    attestation: Any, errors: List[str]
+) -> Optional[Dict[str, Any]]:
+    """Normalize a trusted attestation's fields to exact built-in values."""
+    if type(attestation) is not Stage5NativeAttestation:
+        errors.append(
+            'stage5 native attestation must be an exact Stage5NativeAttestation'
+        )
+        return None
+    raw = {
+        'library_sha256': attestation.library_sha256,
+        'exported_symbols': attestation.exported_symbols,
+        'unit_den': attestation.unit_den,
+        'steps': attestation.steps,
+        'numerator': attestation.numerator,
+        'denominator': attestation.denominator,
+        'native_down_scaled': attestation.native_down_scaled,
+        'native_up_scaled': attestation.native_up_scaled,
+    }
+    try:
+        plain = _plain_exact_builtin_wire(
+            raw,
+            _STAGE5_EXPORTED_WIRE_KEY_ERROR,
+            _STAGE5_EXPORTED_ATTESTATION_ERROR,
+        )
+    except ValueError as error:
+        errors.append(str(error))
+        return None
+    if type(plain['library_sha256']) is not str:
+        errors.append('attestation library_sha256 must be an exact string')
+    if type(plain['exported_symbols']) is not tuple or any(
+        type(name) is not str for name in plain['exported_symbols']
+    ):
+        errors.append('attestation exported_symbols must be exact strings')
+    for field in (
+        'unit_den', 'steps', 'numerator', 'denominator',
+        'native_down_scaled', 'native_up_scaled',
+    ):
+        if type(plain[field]) is not int:
+            errors.append('attestation ' + field + ' must be an exact integer')
+    if errors:
+        return None
+    return plain
+
+
+def stage5_exported_endpoint_order_facts(
+    inputs: Any, attestation: Any = None
+) -> Dict[str, Any]:
+    """Recompute the attested native-endpoint contract from exact values."""
+    result: Dict[str, Any] = {
+        'errors': (),
+        **{field: False for field in _STAGE5_EXPORTED_FACTS},
+    }
+    errors: List[str] = []
+    plain_attestation = _plain_stage5_native_attestation(attestation, errors)
+    if plain_attestation is None:
+        if not errors:
+            errors.append('stage5 native attestation is required')
+        result['errors'] = tuple(errors)
+        return result
+    if (
+        plain_attestation['library_sha256']
+        != STAGE5_NATIVE_BUILD_PIN.library_sha256
+    ):
+        errors.append('attestation library digest does not match the pin')
+    if (
+        plain_attestation['exported_symbols']
+        != STAGE5_NATIVE_BUILD_PIN.exported_symbols
+    ):
+        errors.append('attestation exported symbols do not match the pin')
+    if errors:
+        result['errors'] = tuple(errors)
+        return result
+    result['native_attestation_matches_pin'] = True
+
+    if type(inputs) is not dict:
+        result['errors'] = (
+            'stage5 exported endpoint order inputs must be a dictionary',
+        )
+        return result
+    fields: Dict[str, int] = {}
+    for name in (
+        'unit_den', 'steps', 'numerator', 'denominator',
+        'down_scaled', 'up_scaled',
+    ):
+        value = dict.get(inputs, name)
+        if type(value) is not int:
+            errors.append(f'{name} must be an exact built-in integer')
+        elif not _STAGE5_INT64_MIN <= value < _STAGE5_INT64_LIMIT:
+            errors.append(f'{name} must fit in signed Int64')
+        else:
+            fields[name] = value
+    if errors:
+        result['errors'] = tuple(errors)
+        return result
+    result['native_wire_parsed'] = True
+
+    positive = (
+        fields['unit_den'] > 0
+        and fields['steps'] > 0
+        and fields['denominator'] > 0
+    )
+    result['positive_format_parameters'] = bool(positive)
+    if not positive:
+        result['errors'] = (
+            'quantum denominator, steps and denominator must be positive',
+        )
+        return result
+
+    matches = all(
+        fields[name] == plain_attestation[name]
+        for name in ('unit_den', 'steps', 'numerator', 'denominator')
+    )
+    result['attestation_inputs_match_wire'] = bool(matches)
+    if not matches:
+        result['errors'] = ('attestation inputs do not match the wire',)
+        return result
+
+    scaled = Fraction(fields['numerator'], fields['denominator']) * fields[
+        'unit_den'
+    ]
+    steps = fields['steps']
+    expected_down = max(-steps, min(steps, int(_floor_fraction(scaled))))
+    expected_up = max(-steps, min(steps, int(_ceil_fraction(scaled))))
+    endpoints_match = (
+        plain_attestation['native_down_scaled'] == expected_down
+        and plain_attestation['native_up_scaled'] == expected_up
+        and fields['down_scaled'] == expected_down
+        and fields['up_scaled'] == expected_up
+    )
+    result['native_endpoints_match_mirror'] = bool(endpoints_match)
+    result['native_endpoints_ordered'] = bool(
+        endpoints_match and expected_down <= expected_up
+    )
+    result['stage5_exported_endpoint_order_holds'] = all(
+        result[field] is True for field in _STAGE5_EXPORTED_FACTS[:-1]
+    )
+    return result
+
+
+def check_stage5_exported_endpoint_order_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+    native_attestation: Optional[Stage5NativeAttestation] = None,
+) -> CertificateCheck:
+    """Decide the attested native-endpoint contract from exact integers."""
+    if type(certificate) is not Certificate:
+        return CertificateCheck(
+            False, ('certificate must be a built-in Certificate instance',), False
+        )
+    clean, expected, errors = _plain_exact_builtin_envelope(
+        certificate, expected_inputs_hash
+    )
+    if errors:
+        return CertificateCheck(False, errors, False)
+    assert clean is not None
+    try:
+        raw_inputs = dict.__getitem__(clean.proof, 'inputs')
+    except KeyError:
+        return CertificateCheck(False, ('proof has no inputs',), False)
+    try:
+        plain_inputs = _plain_exact_builtin_wire(
+            raw_inputs,
+            _STAGE5_EXPORTED_WIRE_KEY_ERROR,
+            _STAGE5_EXPORTED_WIRE_VALUE_ERROR,
+        )
+    except ValueError as error:
+        return CertificateCheck(False, (str(error),), False)
+    if type(plain_inputs) is not dict:
+        return CertificateCheck(
+            False,
+            ('stage5 exported endpoint order inputs must be a dictionary',),
+            False,
+        )
+    clean = Certificate(
+        claim=clean.claim,
+        proof={'inputs': plain_inputs},
+        checker_version=clean.checker_version,
+        inputs_hash=clean.inputs_hash,
+    )
+    envelope = check_certificate(
+        clean, KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM, expected
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    errors = []
+    _check_declared_core_contract_fields(
+        plain_inputs, _STAGE5_EXPORTED_SPEC, errors
+    )
+    facts = stage5_exported_endpoint_order_facts(
+        plain_inputs, native_attestation
+    )
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _STAGE5_EXPORTED_SPEC['checked_facts']:
+        if plain_inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed native-endpoint fact'
+            )
+        if plain_inputs.get(field) is not True:
+            errors.append(
+                f'{field} must be true for an attested endpoint certificate'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['stage5_exported_endpoint_order_holds']),
     )
 
 
@@ -16600,6 +16914,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM: (
         check_stage5_extracted_endpoint_order_proof
     ),
+    KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM: (
+        check_stage5_exported_endpoint_order_proof
+    ),
     KERNEL_BRIDGE_CLAIM: check_kernel_bridge_proof,
     PRECONDITIONING_CORE_CLAIM: check_preconditioning_core_proof,
     KRAWCZYK_ITERATION_CORE_CLAIM: check_krawczyk_iteration_core_proof,
@@ -16635,6 +16952,19 @@ _TRUSTED_BASE_BOUNDARY = {
         'stage5_extracted_kernel_implementation',
         'extracted_c_binary_conformance',
     ),
+    'stage5_native_attestation': {
+        'source': (
+            'intvalpy.kernel.stage5_reference.stage5_native_attestation'
+        ),
+        'channel': 'trusted harness observation outside proof.inputs',
+        'observation': (
+            'SHA-256 of the loaded library before and after calling both '
+            'exported Int64 endpoints, with exact symbol and input/output '
+            'binding'
+        ),
+        'pin': 'STAGE5_NATIVE_BUILD_PIN',
+        'claim': KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM,
+    },
 }
 
 
@@ -16656,6 +16986,8 @@ def trusted_base_boundary_facts() -> Dict[str, Any]:
 def check_certificate_by_trusted_base(
     certificate: Certificate,
     expected_inputs_hash: Optional[str] = None,
+    *,
+    native_attestation: Optional[Stage5NativeAttestation] = None,
 ) -> CertificateCheck:
     """Decide a certificate only through the registered independent checker."""
     claim = getattr(certificate, 'claim', None)
@@ -16663,6 +16995,16 @@ def check_certificate_by_trusted_base(
     if checker is None:
         return CertificateCheck(
             False, ('claim has no trusted-base checker',), False
+        )
+    if (
+        type(claim) is str
+        and claim == KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM
+    ):
+        if expected_inputs_hash is None:
+            return checker(certificate, native_attestation=native_attestation)
+        return checker(
+            certificate, expected_inputs_hash,
+            native_attestation=native_attestation,
         )
     if expected_inputs_hash is None:
         return checker(certificate)

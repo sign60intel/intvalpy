@@ -71,6 +71,7 @@
     "kernel/SqrtRationalWitness.lean": "722c576b731e175e218823ec2513a896891aad2c3787cc2f63ed319ba5847a7d",
     "kernel/Stage1Scope.lean": "bac6f35774ec68dd1a8cd10430f2fcdfd3e5a1b8055064faa70aaebe5bbecad9",
     "kernel/Stage5EndpointOrder.lean": "b1cfc240095477badeb405ff992adf985181869e7bbc5956ed0b3a9126881ee1",
+    "kernel/Stage5ExportedOrder.lean": "85afce16bf74b6dc3fe4aee3252cb561b81cddc4a07028f3f234f618d121b608",
     "kernel/Stage5Mirror.lean": "92b9eee19652cf01a3e6ae7593e5a40553127a9bebe37e127ba1c224c51630cb",
     "kernel/Stage5Reference.lean": "3c42b24dd09910dcb1836a498004c0c6df23aa7a23944710e71ed5026c99dbe6",
     "kernel/SubdivisionHullCore.lean": "4007dc0b84f14ffc42a6f49afb97f8fcd9a55f9815758ace583e4298cf96328e",
@@ -2110,6 +2111,31 @@
       ]
     },
     {
+      "bound_claim": "kernel.stage5_exported_endpoint_order.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "full_binary64_conformance",
+        "compiled_fenv_conformance",
+        "out_of_range_overflow_enclosure",
+        "stage5_extracted_kernel_implementation",
+        "extracted_c_binary_conformance"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "For positive quantum denominator, steps and denominator and any integer numerator bit pattern, the exported Int64 entry points exportedRoundDownScaled and exportedRoundUpScaled are ordered. The proof rewrites both exports to the proved integer mirror through exported_round_down_scaled_toInt and exported_round_up_scaled_toInt, then applies stage5_extracted_endpoints_ordered, including for saturated out-of-range values. No claim is made about generated C, compiler flags, a compiled or loaded binary, a shared-library digest, Cython, LLVM, IEEE-754 rounding, fenv, real double or out-of-range enclosure of an exact value.",
+      "proof_file": "kernel/Stage5ExportedOrder.lean",
+      "proof_sha256": "85afce16bf74b6dc3fe4aee3252cb561b81cddc4a07028f3f234f618d121b608",
+      "statement_sha256": "15846e278557f845ee044a7580472ac67d136d993686c983c574e10e7857cdd2",
+      "theorem_id": "kernel.stage5_exported_endpoint_order.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.stage5_extracted_endpoint_order.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -2545,11 +2571,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "6b4ff6c90210520b36851af7f23789f5c670e849d5d3f3d0fd3a1886cfc03644",
+        "lakefile.toml": "a370c1369dd733ae63eaab74c61f0f3b97e520d4783b9fd59d100e9bfdba02e1",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "e405360575ef05d66c1d60d248a039d7c9d467833652161af7d58823b938bc5e"
+        "toolchain.json": "4b65e889e8c57d26b7136f2a98801e2a567e30d72c963fe1016fc600862abd6e"
       },
-      "sha256": "2f1e4b577f2f2b9947d445e73b6acbbb3b4f71df3c74e34b060a36a0d4bbebb1"
+      "sha256": "59948174a3b3a7be4053a4798d1cc8218e031d45191f3fbf90b1bdee52b1dba7"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

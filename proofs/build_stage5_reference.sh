@@ -8,6 +8,24 @@ BUILD_DIR="$SCRIPT_DIR/.lake/build/stage5"
 OUTPUT=${1:-"$BUILD_DIR/libstage5_reference.so"}
 mkdir -p "$BUILD_DIR" "$(dirname "$OUTPUT")"
 
+# WP-5 slice 2 build contract: compiler identity and reassociation-safe flags
+# are pinned. Reassociation is irrelevant for the integer-only extraction but
+# is forbidden explicitly so a future floating-point extension cannot silently
+# change proof-relevant behaviour.
+PINNED_CC='Ubuntu clang version 22.1.8 (++20260613092327+e80beda6e255-1~exp1~20260613092437.81)'
+PINNED_FLAGS='-shared -fPIC -fno-fast-math -ffp-contract=off -fno-associative-math'
+CC_VERSION=$(cc --version | head -n 1)
+if [ "$CC_VERSION" != "$PINNED_CC" ]; then
+  echo "unsupported cc version: $CC_VERSION" >&2
+  exit 1
+fi
+case " $PINNED_FLAGS " in
+  *-ffast-math*|*-fassociative-math*|*-funsafe-math-optimizations*|*-ffp-contract=fast*|*-Ofast*|*-fno-signed-zeros*|*-fno-trapping-math*)
+    echo "pinned flags contain a forbidden reassociation flag" >&2
+    exit 1
+    ;;
+esac
+
 cd "$SCRIPT_DIR"
 LEAN_PREFIX=$(lake env lean --print-prefix)
 # The exported functions live in a core-only module, so the generated C has
@@ -19,8 +37,10 @@ lake env lean -c "$LEAN_C" kernel/Stage5Mirror.lean
 # libleanshared.so supplies the cold-path runtime helpers (for example
 # lean_uint64_once_cold) that are not present as PIC code in the static
 # archives. No handwritten runtime stub is needed.
-cc -shared -fPIC -I"$LEAN_PREFIX/include" -o "$OUTPUT" "$LEAN_C" \
+cc $PINNED_FLAGS -I"$LEAN_PREFIX/include" -o "$OUTPUT" "$LEAN_C" \
   -L"$LEAN_PREFIX/lib/lean" -Wl,-rpath,"$LEAN_PREFIX/lib/lean" \
   -lLean -lLeanc -l:libleanshared.so -lm -ldl -lpthread
 
+echo "generated-c-sha256 $(sha256sum "$LEAN_C" | cut -d' ' -f1)"
+echo "library-sha256 $(sha256sum "$OUTPUT" | cut -d' ' -f1)"
 echo "$OUTPUT"

@@ -12,7 +12,9 @@ from pathlib import Path
 
 import intvalpy as ip
 
-WORKSPACE = os.environ.get('GITHUB_WORKSPACE')
+WORKSPACE = os.environ.get(
+    'GITHUB_WORKSPACE', os.environ.get('INTVALPY_SOURCE_ROOT')
+)
 ROOT = Path(WORKSPACE) if WORKSPACE else Path(__file__).resolve().parents[1]
 PROOFS_DIR = ROOT / 'proofs'
 GENERATOR_PATH = PROOFS_DIR / 'manage_theorem_manifest.py'
@@ -222,6 +224,9 @@ EXPECTED_CLAIMS = {
     'kernel.stage5_extracted_endpoint_order.v1': (
         ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM
     ),
+    'kernel.stage5_exported_endpoint_order.v1': (
+        ip.KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -246,6 +251,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/Stage5Mirror.lean',
     'kernel/Stage5Reference.lean',
     'kernel/Stage5EndpointOrder.lean',
+    'kernel/Stage5ExportedOrder.lean',
     'kernel/SolverContractCore.lean',
     'kernel/OettliCore.lean',
     'kernel/OrthantEliminationCore.lean',
@@ -498,6 +504,32 @@ class TheoremManifestTests(unittest.TestCase):
         )
         self.assertEqual(
             tuple(order_theorem['excluded_claims']),
+            tuple(theorem['excluded_claims']),
+        )
+        exported_theorem = by_id['kernel.stage5_exported_endpoint_order.v1']
+        self.assertEqual(
+            exported_theorem['bound_claim'],
+            ip.KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM,
+        )
+        self.assertEqual(exported_theorem['external_hypotheses'], [])
+        self.assertEqual(
+            exported_theorem['trusted_axioms'],
+            ['Classical.choice', 'propext', 'quot.sound'],
+        )
+        self.assertEqual(
+            exported_theorem['proof_file'],
+            'kernel/Stage5ExportedOrder.lean',
+        )
+        self.assertEqual(
+            tuple(exported_theorem['excluded_claims']),
+            tuple(
+                ip.stage5_exported_endpoint_order_spec_facts()[
+                    'excluded_claims'
+                ]
+            ),
+        )
+        self.assertEqual(
+            tuple(exported_theorem['excluded_claims']),
             tuple(theorem['excluded_claims']),
         )
         boundary = ip.trusted_base_boundary_facts()
@@ -792,6 +824,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM: (
                 ip.stage5_extracted_endpoint_order_spec_facts()
+            ),
+            ip.KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM: (
+                ip.stage5_exported_endpoint_order_spec_facts()
             ),
         }
         for claim, specification in specifications.items():

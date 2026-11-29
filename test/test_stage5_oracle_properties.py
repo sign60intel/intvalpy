@@ -1,6 +1,7 @@
 """Deterministic property-style checks and claim-guard mutations for Stage 6."""
 
 import json
+import os
 from pathlib import Path
 import random
 from fractions import Fraction
@@ -14,7 +15,13 @@ from intvalpy.kernel import stage5_regression_oracle as oracle
 PROPERTY_SEED = 20261127
 PROPERTY_CASE_COUNT = 48
 REGISTRY_PATH = (
-    Path(__file__).resolve().parents[1] / 'proofs' / 'theorem_registry.json'
+    Path(
+        os.environ.get(
+            'INTVALPY_SOURCE_ROOT', str(Path(__file__).resolve().parents[1])
+        )
+    )
+    / 'proofs'
+    / 'theorem_registry.json'
 )
 
 
@@ -109,6 +116,7 @@ class Stage5ClaimGuardMutationTests(unittest.TestCase):
         self.assertEqual(
             stage5_claims,
             [
+                ip.KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM,
                 ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM,
                 ip.KERNEL_STAGE5_REFERENCE_CLAIM,
             ],

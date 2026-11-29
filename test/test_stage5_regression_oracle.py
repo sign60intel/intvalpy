@@ -1,6 +1,7 @@
 """Contracts for the Stage 5 Cython regression oracle."""
 
 import json
+import os
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
@@ -344,13 +345,21 @@ class NonClaimTests(unittest.TestCase):
         self.assertEqual(
             stage5_claims,
             [
+                ip.KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM,
                 ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM,
                 ip.KERNEL_STAGE5_REFERENCE_CLAIM,
             ],
         )
+        source_root = Path(
+            os.environ.get(
+                'INTVALPY_SOURCE_ROOT',
+                str(Path(__file__).resolve().parents[1]),
+            )
+        )
         registry = json.loads(
-            (Path(__file__).resolve().parents[1] / 'proofs'
-             / 'theorem_registry.json').read_text(encoding='utf-8')
+            (source_root / 'proofs' / 'theorem_registry.json').read_text(
+                encoding='utf-8'
+            )
         )
         for theorem in registry['theorems']:
             for identifier in (theorem['theorem_id'], theorem['bound_claim']):

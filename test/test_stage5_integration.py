@@ -137,6 +137,7 @@ class Stage5IntegrationTests(unittest.TestCase):
         self.assertEqual(
             stage5_claims,
             [
+                ip.KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM,
                 ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM,
                 ip.KERNEL_STAGE5_REFERENCE_CLAIM,
             ],
