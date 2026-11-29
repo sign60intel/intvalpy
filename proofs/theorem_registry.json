@@ -1969,6 +1969,51 @@
         "compiler_flags_conformance",
         "observed_float_inputs"
       ]
+    },
+    {
+      "theorem_id": "kernel.binary64_zero_subnormal.v1",
+      "bound_claim": "kernel.binary64_zero_subnormal.v1",
+      "formal_statement": "binary64_zero_subnormal_outward: for an exact rational x whose subnormal scaling s = x / 2^-1074 satisfies 0 <= s <= 2^52 - 1, the canonical exponent-zero bit patterns with significands floor(s) and ceil(s) enclose x under decode m * 2^-1074. Significand zero is positive zero and significands 1..2^52-1 are positive subnormal values; decode = 0 iff the significand is zero. This is a model-level positive zero/subnormal enclosure only; it does not claim the normal/subnormal transition, overflow/underflow policy, NaN/Infinity, arithmetic, exact representability, IEEE rounding-mode conformance, fenv or compiled conformance.",
+      "proof_file": "kernel/Binary64ZeroSubnormal.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "full_binary64_conformance",
+        "binary64_arithmetic",
+        "full_binary64_addition",
+        "full_binary64_subtraction",
+        "full_binary64_multiplication",
+        "full_binary64_division",
+        "cross_binade_renormalization",
+        "binary64_exact_product",
+        "binary64_exact_quotient",
+        "binary64_exact_subnormal",
+        "normal_subnormal_transition",
+        "overflow_underflow_policy",
+        "underflow_exception_model",
+        "full_binary64_outward_rounding",
+        "rounding_mode_conformance",
+        "fraction_to_binary64_conversion",
+        "NaN_infinity_enclosure",
+        "fenv_state",
+        "observed_endpoints_produced_by_the_declared_binary",
+        "compiler_flags_conformance",
+        "observed_float_inputs"
+      ]
     }
   ]
 }

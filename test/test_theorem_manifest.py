@@ -192,6 +192,9 @@ EXPECTED_CLAIMS = {
     'kernel.binary64_positive_normal_division.v1': (
         ip.BINARY64_POSITIVE_NORMAL_DIVISION_CLAIM
     ),
+    'kernel.binary64_zero_subnormal.v1': (
+        ip.BINARY64_ZERO_SUBNORMAL_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -259,6 +262,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/Binary64PositiveNormalSubtraction.lean',
     'kernel/Binary64PositiveNormalMultiplication.lean',
     'kernel/Binary64PositiveNormalDivision.lean',
+    'kernel/Binary64ZeroSubnormal.lean',
 }
 
 
@@ -700,6 +704,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.BINARY64_POSITIVE_NORMAL_DIVISION_CLAIM: (
                 ip.binary64_positive_normal_division_spec_facts()
+            ),
+            ip.BINARY64_ZERO_SUBNORMAL_CLAIM: (
+                ip.binary64_zero_subnormal_spec_facts()
             ),
         }
         for claim, specification in specifications.items():

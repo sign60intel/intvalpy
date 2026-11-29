@@ -9,6 +9,7 @@
     "kernel/Binary64PositiveNormalDivision.lean": "450c3a615fbd4fbdcbc5939c7664ff9159c04f5bfc78a12bc04ce951569ff018",
     "kernel/Binary64PositiveNormalMultiplication.lean": "995db8b59ec37da79f7076ba5d737ec96fe831b634c3b7078df8ad38e90d8376",
     "kernel/Binary64PositiveNormalSubtraction.lean": "9e5239f9954c0c7a283c606d0705d7e215d801ec2e17d0817a45fc9fca56ba0b",
+    "kernel/Binary64ZeroSubnormal.lean": "c841a07fc710d0f6591a86cba8dc080ad7a09e96fec3c14e3b7803833fa0a9b0",
     "kernel/BoundaryStateModel.lean": "fb4396a5305a90066e89d3f7a04a05ee910508531f51d44d376f97d3d88d980a",
     "kernel/BoxLatticeLaws.lean": "cacb4ba5176644acd6a03affda200addaee67ffee225e057ffc10026a43169f1",
     "kernel/BridgeCaseCore.lean": "bd6f4f61b176a6d830acd1982dcf36d978aa97c4c8f6c37d1537c33f8a2551d9",
@@ -502,6 +503,53 @@
       "proof_sha256": "9e5239f9954c0c7a283c606d0705d7e215d801ec2e17d0817a45fc9fca56ba0b",
       "statement_sha256": "2b37c6cb0b1d6342d5a29df4285bc15f02845e72235356b2799045f8025a8136",
       "theorem_id": "kernel.binary64_positive_normal_subtraction.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
+      "bound_claim": "kernel.binary64_zero_subnormal.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "full_binary64_conformance",
+        "binary64_arithmetic",
+        "full_binary64_addition",
+        "full_binary64_subtraction",
+        "full_binary64_multiplication",
+        "full_binary64_division",
+        "cross_binade_renormalization",
+        "binary64_exact_product",
+        "binary64_exact_quotient",
+        "binary64_exact_subnormal",
+        "normal_subnormal_transition",
+        "overflow_underflow_policy",
+        "underflow_exception_model",
+        "full_binary64_outward_rounding",
+        "rounding_mode_conformance",
+        "fraction_to_binary64_conversion",
+        "NaN_infinity_enclosure",
+        "fenv_state",
+        "observed_endpoints_produced_by_the_declared_binary",
+        "compiler_flags_conformance",
+        "observed_float_inputs"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "binary64_zero_subnormal_outward: for an exact rational x whose subnormal scaling s = x / 2^-1074 satisfies 0 <= s <= 2^52 - 1, the canonical exponent-zero bit patterns with significands floor(s) and ceil(s) enclose x under decode m * 2^-1074. Significand zero is positive zero and significands 1..2^52-1 are positive subnormal values; decode = 0 iff the significand is zero. This is a model-level positive zero/subnormal enclosure only; it does not claim the normal/subnormal transition, overflow/underflow policy, NaN/Infinity, arithmetic, exact representability, IEEE rounding-mode conformance, fenv or compiled conformance.",
+      "proof_file": "kernel/Binary64ZeroSubnormal.lean",
+      "proof_sha256": "c841a07fc710d0f6591a86cba8dc080ad7a09e96fec3c14e3b7803833fa0a9b0",
+      "statement_sha256": "3d274f15f70a019a146fbbc9b9f0a32b7bdc361d3c7ae38905837bc73c443994",
+      "theorem_id": "kernel.binary64_zero_subnormal.v1",
       "trusted_axioms": [
         "Classical.choice",
         "propext",
@@ -2183,11 +2231,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "17281eebe905b88d14da810f3d32b1fe1a367ceef44d126428222ce7cfa6290a",
+        "lakefile.toml": "99ccc3d10cdb75d06d5616f46253ae61a6ca02aa646c3d1d4401fc05187ee82d",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "3f2d59fe0d020852dfd96952e416f94a54b96f66e1e5fb6fc4ad6fbff33e5e13"
+        "toolchain.json": "5a057ad498fb21f8d2e243aca77ebbe93e3ae33133eda10a72f500c06f43e449"
       },
-      "sha256": "6c554003e8d956e12b39d3b9c32e55416988d87a2285d9ad33c4019d03c068f5"
+      "sha256": "24d7392d897231b02e25d5d5754bd8bd4616b76505db9879f7cabf590ca96e12"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

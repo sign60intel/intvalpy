@@ -836,6 +836,28 @@ def render() -> str:
         + _json_block(binary64_division),
     )
 
+    binary64_zero_subnormal = dict(ip.binary64_zero_subnormal_spec_facts())
+    binary64_zero_subnormal['claim'] = ip.BINARY64_ZERO_SUBNORMAL_CLAIM
+    lines += _section(
+        'Binary64 zero/subnormal enclosure contract',
+        '=',
+        [
+            'Source: ``ip.binary64_zero_subnormal_spec_facts``.',
+            '',
+            '``ip.check_binary64_zero_subnormal_proof``',
+            'recomputes the exact subnormal step 2^-1074, the scaling',
+            's = value / step, its declared range [0, 2^52 - 1], the',
+            'floor/ceil significands, canonical exponent-zero bit patterns,',
+            "the explicit 'zero'/'subnormal' classifications, both endpoint",
+            'decodes and the enclosure inequalities. This is not full binary64',
+            'outward rounding, normal/subnormal transition, overflow/underflow',
+            'policy, arithmetic, IEEE rounding-mode, NaN/Infinity, fenv or',
+            'compiled conformance.',
+            '',
+        ]
+        + _json_block(binary64_zero_subnormal),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

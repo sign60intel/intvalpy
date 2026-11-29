@@ -261,6 +261,10 @@ __all__ = [
     'binary64_positive_normal_division_spec_facts',
     'binary64_positive_normal_division_facts',
     'check_binary64_positive_normal_division_proof',
+    'BINARY64_ZERO_SUBNORMAL_CLAIM',
+    'binary64_zero_subnormal_spec_facts',
+    'binary64_zero_subnormal_facts',
+    'check_binary64_zero_subnormal_proof',
     'DECORATED_MUL_BOUNDARY_POLICY_CLAIM',
     'decorated_mul_boundary_policy_spec_facts',
     'decorated_mul_boundary_policy_facts',
@@ -541,6 +545,9 @@ BINARY64_POSITIVE_NORMAL_MULTIPLICATION_CLAIM = (
 )
 BINARY64_POSITIVE_NORMAL_DIVISION_CLAIM = (
     'kernel.binary64_positive_normal_division.v1'
+)
+BINARY64_ZERO_SUBNORMAL_CLAIM = (
+    'kernel.binary64_zero_subnormal.v1'
 )
 DECORATED_MUL_BOUNDARY_POLICY_CLAIM = (
     'kernel.decorated_mul_boundary_policy.v1'
@@ -7295,6 +7302,80 @@ def binary64_positive_normal_division_spec_facts() -> Dict[str, Any]:
     return dict(_BINARY64_POSITIVE_NORMAL_DIVISION_SPEC)
 
 
+# WP-3 slice 3d1: outward enclosure for exact rational values on the positive
+# zero/subnormal grid. The compound ``overflow_underflow_subnormal`` and generic
+# ``binary64_outward_rounding`` non-claims are omitted only for this narrow
+# claim and replaced by more precise boundaries.
+_BINARY64_ZERO_SUBNORMAL_NON_CLAIMS: Tuple[str, ...] = (
+    (
+        'verified_compiled_kernel',
+        'IEEE_754_rounding',
+        'Cython_extension_conformance',
+        'verified_libm_conformance',
+        'compiled_fenv_conformance',
+        'compiled_binary64_conformance',
+        'transcendental_operations',
+        'integer_power_support',
+        'machine_checked_mean_value_theorem',
+        'compiled_kernel_verification',
+    )
+    + (
+        'full_binary64_conformance',
+        'binary64_arithmetic',
+        'full_binary64_addition',
+        'full_binary64_subtraction',
+        'full_binary64_multiplication',
+        'full_binary64_division',
+        'cross_binade_renormalization',
+        'binary64_exact_product',
+        'binary64_exact_quotient',
+        'binary64_exact_subnormal',
+        'normal_subnormal_transition',
+        'overflow_underflow_policy',
+        'underflow_exception_model',
+        'full_binary64_outward_rounding',
+        'rounding_mode_conformance',
+        'fraction_to_binary64_conversion',
+        'NaN_infinity_enclosure',
+        'fenv_state',
+        'observed_endpoints_produced_by_the_declared_binary',
+        'compiler_flags_conformance',
+        'observed_float_inputs',
+    )
+)
+
+
+_BINARY64_ZERO_SUBNORMAL_SPEC: Dict[str, Any] = {
+    'theorem_name': 'binary64_zero_subnormal_outward',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'down_exponent_zero_holds',
+        'up_exponent_zero_holds',
+        'value_rational_holds',
+        'scaled_in_range',
+        'down_mantissa_valid',
+        'up_mantissa_valid',
+        'bits_encoded',
+        'down_kind_matches',
+        'up_kind_matches',
+        'down_decodes',
+        'up_decodes',
+        'down_le_value',
+        'value_le_up',
+        'outward_zero_subnormal_holds',
+    ),
+    'excluded_claims': _BINARY64_ZERO_SUBNORMAL_NON_CLAIMS,
+    'conclusion': (
+        'exact_rational_value_enclosed_by_binary64_zero_subnormal_floor_ceil'
+    ),
+}
+
+
+def binary64_zero_subnormal_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the binary64 zero/subnormal core."""
+    return dict(_BINARY64_ZERO_SUBNORMAL_SPEC)
+
+
 # This Stage 2 slice adds explicit empty/NaI states and the five-decoration
 # minimum rule for the rational Kaucher product only. Other decorated
 # operations and exception-flag execution remain outside the core.
@@ -13426,6 +13507,171 @@ def check_binary64_positive_normal_division_proof(
     )
 
 
+def binary64_zero_subnormal_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the positive zero/subnormal enclosure contract in Python."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': (
+                'binary64 zero/subnormal inputs must be a dictionary',
+            )
+        }
+    value = _binary64_fraction_value(inputs.get('value'))
+    down_bits = _binary64_bits_shape(inputs.get('down_bits'))
+    up_bits = _binary64_bits_shape(inputs.get('up_bits'))
+    down_value = _binary64_fraction_value(inputs.get('down_value'))
+    up_value = _binary64_fraction_value(inputs.get('up_value'))
+    down_kind = inputs.get('down_kind')
+    up_kind = inputs.get('up_kind')
+    errors: List[str] = []
+    if value is None:
+        errors.append('value must be an exact rational value')
+    for name, bits in (('down_bits', down_bits), ('up_bits', up_bits)):
+        if bits is None:
+            errors.append(f'{name} has the wrong binary64 bit shape')
+    for name, parsed in (
+        ('down_value', down_value),
+        ('up_value', up_value),
+    ):
+        if parsed is None:
+            errors.append(f'{name} must be an exact rational value')
+    for name, kind in (('down_kind', down_kind), ('up_kind', up_kind)):
+        if not isinstance(kind, str):
+            errors.append(f'{name} must be an exact string')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert value is not None
+    assert down_bits is not None and up_bits is not None
+    assert down_value is not None and up_value is not None
+    assert isinstance(down_kind, str) and isinstance(up_kind, str)
+    step0 = Fraction(1, 2 ** 1074)
+    scaled = value / step0
+    value_rational_holds = True
+    scaled_in_range = Fraction(0) <= scaled <= Fraction(2 ** 52 - 1)
+    down_mantissa = math.floor(scaled)
+    up_mantissa = math.ceil(scaled)
+    down_exponent_zero_holds = down_bits[0] == 0
+    up_exponent_zero_holds = up_bits[0] == 0
+    down_mantissa_valid = 0 <= down_bits[1] < 2 ** 52
+    up_mantissa_valid = 0 <= up_bits[1] < 2 ** 52
+    bits_encoded = (
+        down_bits == (0, down_mantissa) and up_bits == (0, up_mantissa)
+    )
+    down_kind_expected = 'zero' if down_bits[1] == 0 else 'subnormal'
+    up_kind_expected = 'zero' if up_bits[1] == 0 else 'subnormal'
+    down_kind_matches = down_kind == down_kind_expected
+    up_kind_matches = up_kind == up_kind_expected
+    down_decoded = Fraction(down_bits[1]) * step0
+    up_decoded = Fraction(up_bits[1]) * step0
+    down_decodes = down_value == down_decoded
+    up_decodes = up_value == up_decoded
+    down_le_value = down_decoded <= value
+    value_le_up = value <= up_decoded
+    holds = all(
+        (
+            down_exponent_zero_holds,
+            up_exponent_zero_holds,
+            value_rational_holds,
+            scaled_in_range,
+            down_mantissa_valid,
+            up_mantissa_valid,
+            bits_encoded,
+            down_kind_matches,
+            up_kind_matches,
+            down_decodes,
+            up_decodes,
+            down_le_value,
+            value_le_up,
+        )
+    )
+    return {
+        'errors': (),
+        'value': value,
+        'down_bits': down_bits,
+        'up_bits': up_bits,
+        'step0': step0,
+        'scaled': scaled,
+        'down_mantissa': down_mantissa,
+        'up_mantissa': up_mantissa,
+        'down_decoded': down_decoded,
+        'up_decoded': up_decoded,
+        'down_kind': down_kind,
+        'up_kind': up_kind,
+        'down_exponent_zero_holds': down_exponent_zero_holds,
+        'up_exponent_zero_holds': up_exponent_zero_holds,
+        'value_rational_holds': value_rational_holds,
+        'scaled_in_range': scaled_in_range,
+        'down_mantissa_valid': down_mantissa_valid,
+        'up_mantissa_valid': up_mantissa_valid,
+        'bits_encoded': bits_encoded,
+        'down_kind_matches': down_kind_matches,
+        'up_kind_matches': up_kind_matches,
+        'down_decodes': down_decodes,
+        'up_decodes': up_decodes,
+        'down_le_value': down_le_value,
+        'value_le_up': value_le_up,
+        'outward_zero_subnormal_holds': holds,
+    }
+
+
+def check_binary64_zero_subnormal_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean positive zero/subnormal core in Python."""
+    envelope = check_certificate(
+        certificate,
+        BINARY64_ZERO_SUBNORMAL_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False,
+            ('binary64 zero/subnormal inputs must be a dictionary',),
+            False,
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _BINARY64_ZERO_SUBNORMAL_SPEC, errors
+    )
+    facts = binary64_zero_subnormal_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    if _binary64_fraction_value(inputs.get('value')) != facts['value']:
+        errors.append('value does not match the recomputed rational')
+    for field in ('down_bits', 'up_bits'):
+        if _binary64_bits_shape(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed bit pattern')
+    for field, recomputed in (
+        ('down_value', 'down_decoded'),
+        ('up_value', 'up_decoded'),
+    ):
+        if _binary64_fraction_value(inputs.get(field)) != facts[recomputed]:
+            errors.append(f'{field} does not match the recomputed rational')
+    for field in ('down_kind', 'up_kind'):
+        if not isinstance(inputs.get(field), str):
+            errors.append(f'{field} must be an exact string')
+        elif inputs.get(field) != facts[field]:
+            errors.append(f'{field} does not match the recomputed classification')
+    for field in _BINARY64_ZERO_SUBNORMAL_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed zero/subnormal fact'
+            )
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} must be true for a binary64 zero/subnormal certificate'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['outward_zero_subnormal_holds']),
+    )
+
+
 def decorated_mul_boundary_policy_facts(inputs: Any) -> Dict[str, Any]:
     """Recompute the Stage 2 empty/NaI/decoration product policy in Python."""
     if not isinstance(inputs, dict):
@@ -14092,6 +14338,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     BINARY64_POSITIVE_NORMAL_DIVISION_CLAIM: (
         check_binary64_positive_normal_division_proof
+    ),
+    BINARY64_ZERO_SUBNORMAL_CLAIM: (
+        check_binary64_zero_subnormal_proof
     ),
     DECORATED_MUL_BOUNDARY_POLICY_CLAIM: (
         check_decorated_mul_boundary_policy_proof
