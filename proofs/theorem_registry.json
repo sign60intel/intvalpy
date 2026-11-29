@@ -403,6 +403,27 @@
       ]
     },
     {
+      "theorem_id": "kernel.stage5_bridge_role.v1",
+      "bound_claim": "kernel.stage5_bridge_role.v1",
+      "formal_statement": "stage5_bridge_claims_are_not_kernel_conformance_proofs: for the finite tags of the registered Cython conformance bridge claim and the Stage 5 reference rounding claim, the role classifier never returns kernelConformanceProof. The theorem is a finite role classification; the Python checker binds these tags to the real registered claim IDs, requires their checkers to be check_kernel_bridge_proof and check_stage5_reference_proof, and requires compiled-conformance tokens to remain excluded from the trusted base. No claim is made about Cython, C, LLVM, generated C, compiler flags, a loaded binary, IEEE-754 rounding, fenv, real double, libm or universal compiled conformance.",
+      "proof_file": "kernel/Stage5BridgeRole.lean",
+      "trusted_axioms": [
+        "propext"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "full_binary64_conformance",
+        "compiled_fenv_conformance",
+        "out_of_range_overflow_enclosure",
+        "stage5_extracted_kernel_implementation",
+        "extracted_c_binary_conformance"
+      ]
+    },
+    {
       "theorem_id": "kernel.stage5_extracted_endpoint_order.v1",
       "bound_claim": "kernel.stage5_extracted_endpoint_order.v1",
       "formal_statement": "For positive quantum denominator, steps and denominator and any integer numerator, the Stage 5 integer mirror roundDownScaled never exceeds roundUpScaled, including when both endpoints are saturated outside the symmetric range. The proof uses monotonicity of clampScaled, floor_scaled_refines, ceil_scaled_refines and Int.floor_le_ceil. No claim is made about generated C, compiler flags, compiled or extracted binaries, Cython, IEEE-754 rounding, fenv, real double or out-of-range enclosure of an exact value.",

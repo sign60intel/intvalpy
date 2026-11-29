@@ -126,9 +126,16 @@ class Stage5IntegrationTests(unittest.TestCase):
             'verified_compiled_kernel',
         ):
             self.assertIn(excluded, boundary['excluded_claims'])
-        self.assertIn(
+        self.assertNotIn(
             'cython_conformance_is_a_regression_bridge_not_a_kernel_proof',
             boundary['external_hypotheses'],
+        )
+        self.assertEqual(
+            boundary['external_hypotheses'],
+            (
+                'proof_inputs_faithfully_serialize_the_mathematical_objects',
+                'rational_enclosures_for_exp_log_sin_and_cos_are_sound',
+            ),
         )
         stage5_claims = [
             claim for claim in ip.trusted_base_claims()
@@ -137,6 +144,7 @@ class Stage5IntegrationTests(unittest.TestCase):
         self.assertEqual(
             stage5_claims,
             [
+                ip.KERNEL_STAGE5_BRIDGE_ROLE_CLAIM,
                 ip.KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM,
                 ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM,
                 ip.KERNEL_STAGE5_REFERENCE_CLAIM,

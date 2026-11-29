@@ -70,6 +70,7 @@
     "kernel/SqrtOutward.lean": "e67fd75f5f505ed5560063ff1aa1ec30e5f3d0c4cedcf362e0b8455f972b6b56",
     "kernel/SqrtRationalWitness.lean": "722c576b731e175e218823ec2513a896891aad2c3787cc2f63ed319ba5847a7d",
     "kernel/Stage1Scope.lean": "bac6f35774ec68dd1a8cd10430f2fcdfd3e5a1b8055064faa70aaebe5bbecad9",
+    "kernel/Stage5BridgeRole.lean": "4b4ef8c4a951029cee4d1a5ed69cfb4354d3a002b8ee4311628625764a9270c7",
     "kernel/Stage5EndpointOrder.lean": "b1cfc240095477badeb405ff992adf985181869e7bbc5956ed0b3a9126881ee1",
     "kernel/Stage5ExportedOrder.lean": "85afce16bf74b6dc3fe4aee3252cb561b81cddc4a07028f3f234f618d121b608",
     "kernel/Stage5Mirror.lean": "92b9eee19652cf01a3e6ae7593e5a40553127a9bebe37e127ba1c224c51630cb",
@@ -2111,6 +2112,29 @@
       ]
     },
     {
+      "bound_claim": "kernel.stage5_bridge_role.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "full_binary64_conformance",
+        "compiled_fenv_conformance",
+        "out_of_range_overflow_enclosure",
+        "stage5_extracted_kernel_implementation",
+        "extracted_c_binary_conformance"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "stage5_bridge_claims_are_not_kernel_conformance_proofs: for the finite tags of the registered Cython conformance bridge claim and the Stage 5 reference rounding claim, the role classifier never returns kernelConformanceProof. The theorem is a finite role classification; the Python checker binds these tags to the real registered claim IDs, requires their checkers to be check_kernel_bridge_proof and check_stage5_reference_proof, and requires compiled-conformance tokens to remain excluded from the trusted base. No claim is made about Cython, C, LLVM, generated C, compiler flags, a loaded binary, IEEE-754 rounding, fenv, real double, libm or universal compiled conformance.",
+      "proof_file": "kernel/Stage5BridgeRole.lean",
+      "proof_sha256": "4b4ef8c4a951029cee4d1a5ed69cfb4354d3a002b8ee4311628625764a9270c7",
+      "statement_sha256": "4905100c493a1cb495b3e1c5e80f527bd195fa050e420fa76494e1d8298b2948",
+      "theorem_id": "kernel.stage5_bridge_role.v1",
+      "trusted_axioms": [
+        "propext"
+      ]
+    },
+    {
       "bound_claim": "kernel.stage5_exported_endpoint_order.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -2571,11 +2595,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "a370c1369dd733ae63eaab74c61f0f3b97e520d4783b9fd59d100e9bfdba02e1",
+        "lakefile.toml": "a890f686b26609593e706585a52f4ef417914aa5f7a48d8b60dbc7655626f0d7",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "4b65e889e8c57d26b7136f2a98801e2a567e30d72c963fe1016fc600862abd6e"
+        "toolchain.json": "abcf9206dee27fba978ba9b934453e91314ee720f372f378bb48cad7af207883"
       },
-      "sha256": "59948174a3b3a7be4053a4798d1cc8218e031d45191f3fbf90b1bdee52b1dba7"
+      "sha256": "3286ba7551e1dee47697b707323e8596f40afe6fc92690beecadabf63bdacf4c"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

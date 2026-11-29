@@ -116,6 +116,7 @@ class Stage5ClaimGuardMutationTests(unittest.TestCase):
         self.assertEqual(
             stage5_claims,
             [
+                ip.KERNEL_STAGE5_BRIDGE_ROLE_CLAIM,
                 ip.KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM,
                 ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM,
                 ip.KERNEL_STAGE5_REFERENCE_CLAIM,

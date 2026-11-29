@@ -1101,6 +1101,27 @@ def render() -> str:
         + _json_block(stage5_exported_order),
     )
 
+    stage5_bridge_role = dict(ip.stage5_bridge_role_spec_facts())
+    stage5_bridge_role['claim'] = ip.KERNEL_STAGE5_BRIDGE_ROLE_CLAIM
+    lines += _section(
+        'Stage 5 bridge role boundary contract',
+        '=',
+        [
+            'Source: ``ip.stage5_bridge_role_spec_facts``.',
+            '',
+            '``ip.check_stage5_bridge_role_proof`` requires the exact '
+            'registered claim IDs for the Cython conformance bridge and the '
+            'Stage 5 reference oracle, verifies their live trusted-base '
+            'checker mappings and confirms that compiled-conformance tokens '
+            'remain excluded. It replaces the former broad external '
+            'hypothesis about the regression bridge with a checked boundary '
+            'invariant; it does not prove Cython, C, LLVM, IEEE-754, fenv or '
+            'compiled conformance, and C5 remains open.',
+            '',
+        ]
+        + _json_block(stage5_bridge_role),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

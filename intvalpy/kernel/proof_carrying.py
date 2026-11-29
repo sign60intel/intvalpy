@@ -326,6 +326,10 @@ __all__ = [
     'stage5_exported_endpoint_order_spec_facts',
     'stage5_exported_endpoint_order_facts',
     'check_stage5_exported_endpoint_order_proof',
+    'KERNEL_STAGE5_BRIDGE_ROLE_CLAIM',
+    'stage5_bridge_role_spec_facts',
+    'stage5_bridge_role_facts',
+    'check_stage5_bridge_role_proof',
     'KERNEL_OUTWARD_ARITHMETIC_CLAIM',
     'KERNEL_ROUNDING_CONTEXT_CLAIM',
     'KERNEL_STAGE5_REFERENCE_CLAIM',
@@ -639,6 +643,7 @@ KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM = (
 KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM = (
     'kernel.stage5_exported_endpoint_order.v1'
 )
+KERNEL_STAGE5_BRIDGE_ROLE_CLAIM = 'kernel.stage5_bridge_role.v1'
 KERNEL_OUTWARD_ARITHMETIC_CLAIM = 'kernel.outward_rounding_arithmetic.v1'
 KERNEL_ROUNDING_CONTEXT_CLAIM = 'kernel.rounding_context_restoration.v1'
 KERNEL_STAGE5_REFERENCE_CLAIM = 'kernel.stage5_reference_rounding.v1'
@@ -6868,6 +6873,211 @@ def check_kernel_bridge_proof(
         errors.append('bridge conformance flag does not match the recomputation')
 
     return CertificateCheck(not errors, tuple(errors), bool(all_cases_conform))
+
+
+# WP-5 step 3: the broad Cython regression-bridge hypothesis is replaced by a
+# checker that verifies the live trusted-base registry and boundary. The finite
+# Lean theorem classifies tags; this checker binds those tags to the real
+# registered claim IDs and refuses any conformance promotion.
+_STAGE5_BRIDGE_WIRE_KEY_ERROR = (
+    'stage5 bridge role wire keys must be plain strings'
+)
+_STAGE5_BRIDGE_WIRE_VALUE_ERROR = (
+    'stage5 bridge role checker inputs must use plain built-in wire values'
+)
+_STAGE5_BRIDGE_SUBJECT_CLAIMS: Tuple[str, ...] = (
+    KERNEL_BRIDGE_CLAIM,
+    KERNEL_STAGE5_REFERENCE_CLAIM,
+)
+_STAGE5_BRIDGE_ROLES: Tuple[str, ...] = (
+    'regression_bridge',
+    'reference_oracle',
+)
+_STAGE5_BRIDGE_ROLE_BY_CLAIM: Dict[str, str] = {
+    KERNEL_BRIDGE_CLAIM: 'regression_bridge',
+    KERNEL_STAGE5_REFERENCE_CLAIM: 'reference_oracle',
+    KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM: 'extracted_mirror',
+    KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM: 'exported_witness',
+}
+_STAGE5_BRIDGE_CHECKER_BY_CLAIM: Dict[str, Any] = {
+    KERNEL_BRIDGE_CLAIM: check_kernel_bridge_proof,
+    KERNEL_STAGE5_REFERENCE_CLAIM: check_stage5_reference_proof,
+}
+_STAGE5_BRIDGE_COMPILED_EXCLUSIONS: Tuple[str, ...] = (
+    'verified_compiled_kernel',
+    'full_binary64_conformance',
+    'compiled_fenv_conformance',
+    'stage5_extracted_kernel_implementation',
+    'extracted_c_binary_conformance',
+)
+_STAGE5_BRIDGE_ROLE_FACTS: Tuple[str, ...] = (
+    'subject_claims_parsed',
+    'declared_roles_parsed',
+    'registered_checkers_match_roles',
+    'compiled_conformance_excluded',
+    'declared_roles_match_recomputation',
+    'stage5_bridge_role_holds',
+)
+_STAGE5_BRIDGE_ROLE_SPEC: Dict[str, Any] = {
+    'theorem_name': (
+        'stage5_bridge_claims_are_not_kernel_conformance_proofs'
+    ),
+    'external_hypotheses': (),
+    'checked_facts': _STAGE5_BRIDGE_ROLE_FACTS,
+    'excluded_claims': _STAGE5_EXPORTED_NON_CLAIMS,
+    'conclusion': (
+        'stage5_bridge_claims_are_not_kernel_conformance_proofs'
+    ),
+}
+
+
+def stage5_bridge_role_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the bounded bridge-role slice."""
+    return dict(_STAGE5_BRIDGE_ROLE_SPEC)
+
+
+def stage5_bridge_role_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the bridge-role contract from the live trusted base."""
+    result: Dict[str, Any] = {
+        'errors': (),
+        **{field: False for field in _STAGE5_BRIDGE_ROLE_FACTS},
+    }
+    if type(inputs) is not dict:
+        result['errors'] = (
+            'stage5 bridge role inputs must be a dictionary',
+        )
+        return result
+    errors: List[str] = []
+    subject = dict.get(inputs, 'subject_claims')
+    declared = dict.get(inputs, 'declared_roles')
+    if (
+        type(subject) is not list
+        or len(subject) != 2
+        or any(type(claim) is not str for claim in subject)
+    ):
+        errors.append('subject_claims must be a plain list of two strings')
+    elif tuple(subject) != _STAGE5_BRIDGE_SUBJECT_CLAIMS:
+        errors.append(
+            'subject_claims must name the exact registered bridge and '
+            'reference claims'
+        )
+    else:
+        result['subject_claims_parsed'] = True
+    if (
+        type(declared) is not list
+        or len(declared) != 2
+        or any(type(role) is not str for role in declared)
+    ):
+        errors.append('declared_roles must be a plain list of two strings')
+    elif tuple(declared) != _STAGE5_BRIDGE_ROLES:
+        errors.append(
+            'declared_roles must name the exact regression bridge and '
+            'reference oracle roles'
+        )
+    else:
+        result['declared_roles_parsed'] = True
+    if errors:
+        result['errors'] = tuple(errors)
+        return result
+
+    checkers_ok = all(
+        _TRUSTED_BASE_CHECKERS.get(claim) is expected
+        for claim, expected in _STAGE5_BRIDGE_CHECKER_BY_CLAIM.items()
+    )
+    result['registered_checkers_match_roles'] = bool(checkers_ok)
+    if not checkers_ok:
+        errors.append('registered checkers do not match the declared roles')
+
+    boundary_exclusions = tuple(
+        trusted_base_boundary_facts()['excluded_claims']
+    )
+    exclusions_ok = all(
+        token in boundary_exclusions
+        for token in _STAGE5_BRIDGE_COMPILED_EXCLUSIONS
+    )
+    result['compiled_conformance_excluded'] = bool(exclusions_ok)
+    if not exclusions_ok:
+        errors.append('a compiled-conformance token is no longer excluded')
+
+    recomputed = tuple(
+        _STAGE5_BRIDGE_ROLE_BY_CLAIM[claim] for claim in subject
+    )
+    roles_ok = (
+        tuple(declared) == recomputed
+        and 'kernel_conformance_proof' not in recomputed
+    )
+    result['declared_roles_match_recomputation'] = bool(roles_ok)
+    if not roles_ok:
+        errors.append('declared roles do not match the recomputed roles')
+    result['stage5_bridge_role_holds'] = all(
+        result[field] is True for field in _STAGE5_BRIDGE_ROLE_FACTS[:-1]
+    )
+    result['errors'] = tuple(errors)
+    return result
+
+
+def check_stage5_bridge_role_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Decide the bounded bridge-role contract through the live trusted base."""
+    if type(certificate) is not Certificate:
+        return CertificateCheck(
+            False, ('certificate must be a built-in Certificate instance',), False
+        )
+    clean, expected, errors = _plain_exact_builtin_envelope(
+        certificate, expected_inputs_hash
+    )
+    if errors:
+        return CertificateCheck(False, errors, False)
+    assert clean is not None
+    try:
+        raw_inputs = dict.__getitem__(clean.proof, 'inputs')
+    except KeyError:
+        return CertificateCheck(False, ('proof has no inputs',), False)
+    try:
+        plain_inputs = _plain_exact_builtin_wire(
+            raw_inputs,
+            _STAGE5_BRIDGE_WIRE_KEY_ERROR,
+            _STAGE5_BRIDGE_WIRE_VALUE_ERROR,
+        )
+    except ValueError as error:
+        return CertificateCheck(False, (str(error),), False)
+    if type(plain_inputs) is not dict:
+        return CertificateCheck(
+            False, ('stage5 bridge role inputs must be a dictionary',), False
+        )
+    clean = Certificate(
+        claim=clean.claim,
+        proof={'inputs': plain_inputs},
+        checker_version=clean.checker_version,
+        inputs_hash=clean.inputs_hash,
+    )
+    envelope = check_certificate(
+        clean, KERNEL_STAGE5_BRIDGE_ROLE_CLAIM, expected
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    errors = []
+    _check_declared_core_contract_fields(
+        plain_inputs, _STAGE5_BRIDGE_ROLE_SPEC, errors
+    )
+    facts = stage5_bridge_role_facts(plain_inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _STAGE5_BRIDGE_ROLE_SPEC['checked_facts']:
+        if plain_inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed bridge-role fact'
+            )
+        if plain_inputs.get(field) is not True:
+            errors.append(f'{field} must be true for a bridge-role certificate')
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['stage5_bridge_role_holds']),
+    )
 
 
 _EXPRESSION_BINARY_OPERATIONS = frozenset(
@@ -16917,6 +17127,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM: (
         check_stage5_exported_endpoint_order_proof
     ),
+    KERNEL_STAGE5_BRIDGE_ROLE_CLAIM: check_stage5_bridge_role_proof,
     KERNEL_BRIDGE_CLAIM: check_kernel_bridge_proof,
     PRECONDITIONING_CORE_CLAIM: check_preconditioning_core_proof,
     KRAWCZYK_ITERATION_CORE_CLAIM: check_krawczyk_iteration_core_proof,
@@ -16938,7 +17149,6 @@ _TRUSTED_BASE_BOUNDARY = {
     'external_hypotheses': (
         'proof_inputs_faithfully_serialize_the_mathematical_objects',
         'rational_enclosures_for_exp_log_sin_and_cos_are_sound',
-        'cython_conformance_is_a_regression_bridge_not_a_kernel_proof',
     ),
     'excluded_claims': (
         'machine_checked_transcendental_theorems',

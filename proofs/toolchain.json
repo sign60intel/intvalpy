@@ -78,7 +78,8 @@
     "kernel.cos_rational_witness_enclosure.v1",
     "kernel.sin_rational_witness_enclosure.v1",
     "kernel.stage5_extracted_endpoint_order.v1",
-    "kernel.stage5_exported_endpoint_order.v1"
+    "kernel.stage5_exported_endpoint_order.v1",
+    "kernel.stage5_bridge_role.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",

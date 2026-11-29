@@ -95,6 +95,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.LOG_ARTANH_TAIL_WITNESS_ENCLOSURE_CLAIM,
             ip.COS_RATIONAL_WITNESS_ENCLOSURE_CLAIM,
             ip.SIN_RATIONAL_WITNESS_ENCLOSURE_CLAIM,
+            ip.KERNEL_STAGE5_BRIDGE_ROLE_CLAIM,
             ip.KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM,
             ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM,
             ip.END_TO_END_PIPELINE_CLAIM,
@@ -194,7 +195,14 @@ class TrustedBaseRegistry(unittest.TestCase):
             'rational_enclosures_for_exp_log_sin_and_cos_are_sound',
             boundary['external_hypotheses'],
         )
-        self.assertIn(
+        self.assertEqual(
+            boundary['external_hypotheses'],
+            (
+                'proof_inputs_faithfully_serialize_the_mathematical_objects',
+                'rational_enclosures_for_exp_log_sin_and_cos_are_sound',
+            ),
+        )
+        self.assertNotIn(
             'cython_conformance_is_a_regression_bridge_not_a_kernel_proof',
             boundary['external_hypotheses'],
         )

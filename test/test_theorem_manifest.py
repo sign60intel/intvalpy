@@ -227,6 +227,7 @@ EXPECTED_CLAIMS = {
     'kernel.stage5_exported_endpoint_order.v1': (
         ip.KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM
     ),
+    'kernel.stage5_bridge_role.v1': ip.KERNEL_STAGE5_BRIDGE_ROLE_CLAIM,
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -252,6 +253,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/Stage5Reference.lean',
     'kernel/Stage5EndpointOrder.lean',
     'kernel/Stage5ExportedOrder.lean',
+    'kernel/Stage5BridgeRole.lean',
     'kernel/SolverContractCore.lean',
     'kernel/OettliCore.lean',
     'kernel/OrthantEliminationCore.lean',
@@ -532,7 +534,25 @@ class TheoremManifestTests(unittest.TestCase):
             tuple(exported_theorem['excluded_claims']),
             tuple(theorem['excluded_claims']),
         )
+        bridge_theorem = by_id['kernel.stage5_bridge_role.v1']
+        self.assertEqual(
+            bridge_theorem['bound_claim'],
+            ip.KERNEL_STAGE5_BRIDGE_ROLE_CLAIM,
+        )
+        self.assertEqual(bridge_theorem['external_hypotheses'], [])
+        self.assertEqual(bridge_theorem['trusted_axioms'], ['propext'])
+        self.assertEqual(
+            bridge_theorem['proof_file'], 'kernel/Stage5BridgeRole.lean'
+        )
+        self.assertEqual(
+            tuple(bridge_theorem['excluded_claims']),
+            tuple(ip.stage5_bridge_role_spec_facts()['excluded_claims']),
+        )
         boundary = ip.trusted_base_boundary_facts()
+        self.assertNotIn(
+            'cython_conformance_is_a_regression_bridge_not_a_kernel_proof',
+            boundary['external_hypotheses'],
+        )
         for excluded in (
             'stage5_extracted_kernel_implementation',
             'extracted_c_binary_conformance',
@@ -827,6 +847,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM: (
                 ip.stage5_exported_endpoint_order_spec_facts()
+            ),
+            ip.KERNEL_STAGE5_BRIDGE_ROLE_CLAIM: (
+                ip.stage5_bridge_role_spec_facts()
             ),
         }
         for claim, specification in specifications.items():

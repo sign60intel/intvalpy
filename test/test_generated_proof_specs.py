@@ -767,6 +767,15 @@ class GeneratedProofSpecs(unittest.TestCase):
         for non_claim in spec['excluded_claims']:
             self.assertIn('"' + non_claim + '"', self.document)
 
+    def test_stage5_bridge_role_contract_is_documented(self):
+        spec = ip.stage5_bridge_role_spec_facts()
+        self.assertIn('Stage 5 bridge role boundary contract', self.document)
+        self.assertIn(ip.KERNEL_STAGE5_BRIDGE_ROLE_CLAIM, self.document)
+        self.assertIn(spec['theorem_name'], self.document)
+        self.assertIn('"conclusion": "' + spec['conclusion'] + '"', self.document)
+        for non_claim in spec['excluded_claims']:
+            self.assertIn('"' + non_claim + '"', self.document)
+
     def test_pipeline_and_trusted_base_boundary_are_documented(self):
         pipeline = ip.end_to_end_pipeline_spec_facts()
         boundary = ip.trusted_base_boundary_facts()
@@ -774,6 +783,10 @@ class GeneratedProofSpecs(unittest.TestCase):
             self.assertIn(claim, self.document)
         for hypothesis in boundary['external_hypotheses']:
             self.assertIn(hypothesis, self.document)
+        self.assertNotIn(
+            'cython_conformance_is_a_regression_bridge_not_a_kernel_proof',
+            self.document,
+        )
         for excluded in boundary['excluded_claims']:
             self.assertIn(excluded, self.document)
         self.assertIn(ip.CERTIFICATE_CHECKER_VERSION, self.document)
