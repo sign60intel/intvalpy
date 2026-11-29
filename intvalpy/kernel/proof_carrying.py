@@ -296,6 +296,10 @@ __all__ = [
     'KERNEL_LATTICE_LAW_CLAIM',
     'KERNEL_KAUCHER_ALGEBRA_CLAIMS',
     'KERNEL_OUTWARD_FUNCTION_CLAIM',
+    'SQRT_RATIONAL_WITNESS_ENCLOSURE_CLAIM',
+    'sqrt_rational_witness_enclosure_spec_facts',
+    'sqrt_rational_witness_enclosure_facts',
+    'check_sqrt_rational_witness_enclosure_proof',
     'KERNEL_OUTWARD_ARITHMETIC_CLAIM',
     'KERNEL_ROUNDING_CONTEXT_CLAIM',
     'KERNEL_STAGE5_REFERENCE_CLAIM',
@@ -588,6 +592,9 @@ KERNEL_KAUCHER_ALGEBRA_CLAIMS = (
     KERNEL_LATTICE_LAW_CLAIM,
 )
 KERNEL_OUTWARD_FUNCTION_CLAIM = 'kernel.outward_rounding_elementary.v1'
+SQRT_RATIONAL_WITNESS_ENCLOSURE_CLAIM = (
+    'kernel.sqrt_rational_witness_enclosure.v1'
+)
 KERNEL_OUTWARD_ARITHMETIC_CLAIM = 'kernel.outward_rounding_arithmetic.v1'
 KERNEL_ROUNDING_CONTEXT_CLAIM = 'kernel.rounding_context_restoration.v1'
 KERNEL_STAGE5_REFERENCE_CLAIM = 'kernel.stage5_reference_rounding.v1'
@@ -4854,6 +4861,180 @@ def check_outward_function_proof(
     return CertificateCheck(not errors, tuple(errors), bool(facts['is_enclosed']))
 
 
+# WP-4 scoped slice: a machine-checked rational witness for the real square
+# root. This is not a compiled, IEEE-754, libm or series-remainder claim.
+
+
+_SQRT_RATIONAL_WITNESS_WIRE_KEY_ERROR = (
+    'sqrt rational witness wire keys must be plain strings'
+)
+_SQRT_RATIONAL_WITNESS_WIRE_VALUE_ERROR = (
+    'sqrt rational witness checker inputs must use plain built-in wire values'
+)
+_SQRT_RATIONAL_WITNESS_NON_CLAIMS: Tuple[str, ...] = (
+    'verified_compiled_kernel',
+    'IEEE_754_rounding',
+    'Cython_extension_conformance',
+    'transcendental_operations',
+    'machine_checked_series_remainders',
+    'verified_libm_conformance',
+    'global_argument_reduction',
+)
+_SQRT_RATIONAL_WITNESS_SPEC: Dict[str, Any] = {
+    'theorem_name': 'sqrt_rational_witness_enclosure',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'rational_wire_parsed',
+        'argument_nonnegative',
+        'endpoints_nonnegative',
+        'endpoint_order',
+        'lower_square_bound',
+        'upper_square_bound',
+        'sqrt_witness_recomputed',
+        'sqrt_rational_witness_enclosure_holds',
+    ),
+    'excluded_claims': _SQRT_RATIONAL_WITNESS_NON_CLAIMS,
+    'conclusion': 'sqrt_rational_witness_enclosure',
+}
+
+
+def sqrt_rational_witness_enclosure_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the rational sqrt witness slice."""
+    return dict(_SQRT_RATIONAL_WITNESS_SPEC)
+
+
+def _sqrt_witness_rational(value: Any) -> Optional[Fraction]:
+    """Parse one exact rational wire value without accepting built-in subclasses."""
+    if type(value) is not dict:
+        return None
+    keys = dict.keys(value)
+    if len(keys) != 2 or 'numerator' not in keys or 'denominator' not in keys:
+        return None
+    numerator = dict.__getitem__(value, 'numerator')
+    denominator = dict.__getitem__(value, 'denominator')
+    if type(numerator) is not int or type(denominator) is not int:
+        return None
+    if denominator <= 0:
+        return None
+    return Fraction(numerator, denominator)
+
+
+def sqrt_rational_witness_enclosure_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the rational square-root witness facts without float trust."""
+    result: Dict[str, Any] = {
+        'errors': (),
+        'rational_wire_parsed': False,
+        'argument_nonnegative': False,
+        'endpoints_nonnegative': False,
+        'endpoint_order': False,
+        'lower_square_bound': False,
+        'upper_square_bound': False,
+        'sqrt_witness_recomputed': False,
+        'sqrt_rational_witness_enclosure_holds': False,
+    }
+    if type(inputs) is not dict:
+        result['errors'] = ('sqrt rational witness inputs must be a dictionary',)
+        return result
+    argument = _sqrt_witness_rational(dict.get(inputs, 'argument'))
+    lower = _sqrt_witness_rational(dict.get(inputs, 'lo'))
+    upper = _sqrt_witness_rational(dict.get(inputs, 'hi'))
+    if argument is None or lower is None or upper is None:
+        errors = []
+        if argument is None:
+            errors.append('argument must be an exact rational wire value')
+        if lower is None:
+            errors.append('lo must be an exact rational wire value')
+        if upper is None:
+            errors.append('hi must be an exact rational wire value')
+        result['errors'] = tuple(errors)
+        return result
+
+    result['rational_wire_parsed'] = True
+    result['argument_nonnegative'] = bool(argument >= 0)
+    result['endpoints_nonnegative'] = bool(lower >= 0 and upper >= 0)
+    result['endpoint_order'] = bool(lower <= upper)
+    result['lower_square_bound'] = bool(lower * lower <= argument)
+    result['upper_square_bound'] = bool(argument <= upper * upper)
+    result['sqrt_witness_recomputed'] = bool(
+        result['rational_wire_parsed']
+        and result['argument_nonnegative']
+        and result['endpoints_nonnegative']
+        and result['endpoint_order']
+        and result['lower_square_bound']
+        and result['upper_square_bound']
+    )
+    result['sqrt_rational_witness_enclosure_holds'] = bool(
+        result['sqrt_witness_recomputed']
+    )
+    return result
+
+
+def check_sqrt_rational_witness_enclosure_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the machine-checked rational sqrt witness core in Python."""
+    if type(certificate) is not Certificate:
+        return CertificateCheck(
+            False, ('certificate must be a built-in Certificate instance',), False
+        )
+    clean, expected, errors = _plain_exact_builtin_envelope(
+        certificate, expected_inputs_hash
+    )
+    if errors:
+        return CertificateCheck(False, errors, False)
+    assert clean is not None
+    try:
+        raw_inputs = dict.__getitem__(clean.proof, 'inputs')
+    except KeyError:
+        return CertificateCheck(False, ('proof has no inputs',), False)
+    try:
+        plain_inputs = _plain_exact_builtin_wire(
+            raw_inputs,
+            _SQRT_RATIONAL_WITNESS_WIRE_KEY_ERROR,
+            _SQRT_RATIONAL_WITNESS_WIRE_VALUE_ERROR,
+        )
+    except ValueError as error:
+        return CertificateCheck(False, (str(error),), False)
+    if type(plain_inputs) is not dict:
+        return CertificateCheck(
+            False,
+            ('sqrt rational witness inputs must be a dictionary',),
+            False,
+        )
+    clean = Certificate(
+        claim=clean.claim,
+        proof={'inputs': plain_inputs},
+        checker_version=clean.checker_version,
+        inputs_hash=clean.inputs_hash,
+    )
+    envelope = check_certificate(
+        clean, SQRT_RATIONAL_WITNESS_ENCLOSURE_CLAIM, expected
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    errors = []
+    _check_declared_core_contract_fields(
+        plain_inputs, _SQRT_RATIONAL_WITNESS_SPEC, errors
+    )
+    facts = sqrt_rational_witness_enclosure_facts(plain_inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _SQRT_RATIONAL_WITNESS_SPEC['checked_facts']:
+        if plain_inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed sqrt witness fact'
+            )
+        if plain_inputs.get(field) is not True:
+            errors.append(f'{field} must be true for a sqrt witness certificate')
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['sqrt_rational_witness_enclosure_holds']),
+    )
+
+
 def directed_rounding_value(
     unit: Any,
     steps: Any,
@@ -7565,6 +7746,48 @@ def binary64_infinity_nan_exclusion_spec_facts() -> Dict[str, Any]:
 # exception flag model, LLVM/Cython code or a concrete double link.
 
 
+def _plain_exact_builtin_wire(
+    value: Any,
+    key_error: str,
+    value_error: str,
+) -> Any:
+    """Normalize certificate wire data to exact built-in Python values.
+
+    Subclasses of ``dict``, ``list``, ``tuple``, ``str``, ``int``, ``bool`` or
+    ``float`` can override containment, equality and comparison operators; a
+    mutable view whose canonical digest agrees with hidden values must never
+    decide acceptance. Unknown fields keep their plain built-in values and are
+    ignored by each slice's fact recomputation. This is the normalizer
+    introduced by the GATE-3 checker-wire remediation.
+    """
+    if type(value) is dict:
+        plain: Dict[str, Any] = {}
+        for key in dict.keys(value):
+            if type(key) is not str:
+                raise ValueError(key_error)
+            plain[key] = _plain_exact_builtin_wire(
+                dict.__getitem__(value, key), key_error, value_error
+            )
+        return plain
+    if type(value) is list:
+        return [
+            _plain_exact_builtin_wire(
+                list.__getitem__(value, index), key_error, value_error
+            )
+            for index in range(len(value))
+        ]
+    if type(value) is tuple:
+        return tuple(
+            _plain_exact_builtin_wire(
+                tuple.__getitem__(value, index), key_error, value_error
+            )
+            for index in range(len(value))
+        )
+    if type(value) in (bool, int, float, str, type(None)):
+        return value
+    raise ValueError(value_error)
+
+
 def _plain_binary64_checker_wire(value: Any) -> Any:
     """Normalize binary64 certificate wire data to exact built-ins.
 
@@ -7574,31 +7797,10 @@ def _plain_binary64_checker_wire(value: Any) -> Any:
     hidden values must never decide acceptance. Unknown fields keep their
     plain built-in values and are ignored by each slice's fact recomputation.
     """
-    if type(value) is dict:
-        plain: Dict[str, Any] = {}
-        for key in dict.keys(value):
-            if type(key) is not str:
-                raise ValueError(
-                    'binary64 wire keys must be plain strings'
-                )
-            plain[key] = _plain_binary64_checker_wire(
-                dict.__getitem__(value, key)
-            )
-        return plain
-    if type(value) is list:
-        return [
-            _plain_binary64_checker_wire(list.__getitem__(value, index))
-            for index in range(len(value))
-        ]
-    if type(value) is tuple:
-        return tuple(
-            _plain_binary64_checker_wire(tuple.__getitem__(value, index))
-            for index in range(len(value))
-        )
-    if type(value) in (bool, int, float, str, type(None)):
-        return value
-    raise ValueError(
-        'binary64 checker inputs must use plain built-in wire values'
+    return _plain_exact_builtin_wire(
+        value,
+        'binary64 wire keys must be plain strings',
+        'binary64 checker inputs must use plain built-in wire values',
     )
 
 
@@ -7713,16 +7915,17 @@ def _plain_binary64_checker_inputs(value: Any) -> Any:
     return plain
 
 
-def _plain_binary64_checker_envelope(
+def _plain_exact_builtin_envelope(
     certificate: Any,
     expected_inputs_hash: Optional[str],
 ) -> Tuple[Optional[Certificate], Optional[str], Tuple[str, ...]]:
-    """Require exact built-in envelope fields on any binary64 certificate.
+    """Read envelope fields once and require exact built-in types.
 
     A ``str`` subclass with overridden equality can make the shared envelope
     checker accept a foreign checker version or a stale hash, and a mapping
-    subclass can hide the real proof inputs. All binary64 checkers validate
-    these fields before delegating to ``check_certificate``.
+    subclass can hide the real proof inputs. Every checker hardened after the
+    GATE-3 finding validates these fields before delegating to
+    ``check_certificate``.
     """
     claim = getattr(certificate, 'claim', None)
     checker_version = getattr(certificate, 'checker_version', None)
@@ -7752,6 +7955,14 @@ def _plain_binary64_checker_envelope(
         inputs_hash=inputs_hash,
     )
     return clean, expected, ()
+
+
+def _plain_binary64_checker_envelope(
+    certificate: Any,
+    expected_inputs_hash: Optional[str],
+) -> Tuple[Optional[Certificate], Optional[str], Tuple[str, ...]]:
+    """Require exact built-in envelope fields on any binary64 certificate."""
+    return _plain_exact_builtin_envelope(certificate, expected_inputs_hash)
 
 
 def _binary64_normalized_facts(function):
@@ -15303,6 +15514,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     KERNEL_ZERO_DIVISOR_CLAIM: check_kernel_kaucher_algebra_proof,
     KERNEL_LATTICE_LAW_CLAIM: check_kernel_kaucher_algebra_proof,
     KERNEL_OUTWARD_FUNCTION_CLAIM: check_outward_function_proof,
+    SQRT_RATIONAL_WITNESS_ENCLOSURE_CLAIM: (
+        check_sqrt_rational_witness_enclosure_proof
+    ),
     KERNEL_OUTWARD_ARITHMETIC_CLAIM: check_outward_arithmetic_proof,
     KERNEL_ROUNDING_CONTEXT_CLAIM: check_rounding_context_proof,
     KERNEL_STAGE5_REFERENCE_CLAIM: check_stage5_reference_proof,

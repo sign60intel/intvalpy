@@ -936,6 +936,30 @@ def render() -> str:
         + _json_block(binary64_checker_fenv_independence),
     )
 
+    sqrt_rational_witness = dict(
+        ip.sqrt_rational_witness_enclosure_spec_facts()
+    )
+    sqrt_rational_witness['claim'] = (
+        ip.SQRT_RATIONAL_WITNESS_ENCLOSURE_CLAIM
+    )
+    lines += _section(
+        'Sqrt rational witness enclosure contract',
+        '=',
+        [
+            'Source: ``ip.sqrt_rational_witness_enclosure_spec_facts``.',
+            '',
+            '``ip.check_sqrt_rational_witness_enclosure_proof`` recomputes',
+            'the rational square bracket from exact built-in integer wire',
+            'values and requires every declared checked fact to match.',
+            'The Lean theorem proves the real square-root enclosure from',
+            '`lo^2 <= argument <= hi^2`; it is not a dyadic generator,',
+            'compiled sqrt, IEEE-754 rounding, fenv, libm, series remainder',
+            'or global argument-reduction claim.',
+            '',
+        ]
+        + _json_block(sqrt_rational_witness),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

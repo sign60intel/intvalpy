@@ -204,6 +204,9 @@ EXPECTED_CLAIMS = {
     'kernel.binary64_checker_fenv_independence.v1': (
         ip.BINARY64_CHECKER_FENV_INDEPENDENCE_CLAIM
     ),
+    'kernel.sqrt_rational_witness_enclosure.v1': (
+        ip.SQRT_RATIONAL_WITNESS_ENCLOSURE_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -219,6 +222,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/OutwardArithmetic.lean',
     'kernel/RoundingContext.lean',
     'kernel/SqrtOutward.lean',
+    'kernel/SqrtRationalWitness.lean',
     'kernel/ElementaryTransfer.lean',
     'kernel/Stage5Mirror.lean',
     'kernel/Stage5Reference.lean',
@@ -728,6 +732,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.BINARY64_CHECKER_FENV_INDEPENDENCE_CLAIM: (
                 ip.binary64_checker_fenv_independence_spec_facts()
+            ),
+            ip.SQRT_RATIONAL_WITNESS_ENCLOSURE_CLAIM: (
+                ip.sqrt_rational_witness_enclosure_spec_facts()
             ),
         }
         for claim, specification in specifications.items():

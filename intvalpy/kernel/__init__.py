@@ -57,6 +57,10 @@ from .proof_carrying import KERNEL_ARITHMETIC_CLAIMS
 from .proof_carrying import KERNEL_KAUCHER_LAW_CLAIM, KERNEL_ZERO_DIVISOR_CLAIM
 from .proof_carrying import KERNEL_LATTICE_LAW_CLAIM, KERNEL_KAUCHER_ALGEBRA_CLAIMS
 from .proof_carrying import KERNEL_OUTWARD_FUNCTION_CLAIM
+from .proof_carrying import SQRT_RATIONAL_WITNESS_ENCLOSURE_CLAIM
+from .proof_carrying import sqrt_rational_witness_enclosure_spec_facts
+from .proof_carrying import sqrt_rational_witness_enclosure_facts
+from .proof_carrying import check_sqrt_rational_witness_enclosure_proof
 from .proof_carrying import KERNEL_OUTWARD_ARITHMETIC_CLAIM
 from .proof_carrying import KERNEL_ROUNDING_CONTEXT_CLAIM
 from .proof_carrying import KERNEL_STAGE5_REFERENCE_CLAIM

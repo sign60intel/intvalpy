@@ -110,6 +110,7 @@ Registered claims:
      "kernel.rational_midpoint_bisection_identity.v1",
      "kernel.rounding_context_restoration.v1",
      "kernel.split_boxes_subset_parent.v1",
+     "kernel.sqrt_rational_witness_enclosure.v1",
      "kernel.stage5_reference_rounding.v1",
      "kernel.true_zero_interval_division.v1",
      "kernel.zero_free_improper_division.v1",
@@ -221,6 +222,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/SplitTreeHullEquality.lean": "e6e737fbadbbd5641c4937009f87e633f27bb2f53a0a3c64f505b6c83fcabd11",
        "kernel/SplitWidthAdditivity.lean": "f5823d329406f30c7875ba541a76b43c4f75b272e806ac8df3ec4d10aa992e85",
        "kernel/SqrtOutward.lean": "e67fd75f5f505ed5560063ff1aa1ec30e5f3d0c4cedcf362e0b8455f972b6b56",
+       "kernel/SqrtRationalWitness.lean": "722c576b731e175e218823ec2513a896891aad2c3787cc2f63ed319ba5847a7d",
        "kernel/Stage1Scope.lean": "bac6f35774ec68dd1a8cd10430f2fcdfd3e5a1b8055064faa70aaebe5bbecad9",
        "kernel/Stage5Mirror.lean": "92b9eee19652cf01a3e6ae7593e5a40553127a9bebe37e127ba1c224c51630cb",
        "kernel/Stage5Reference.lean": "3c42b24dd09910dcb1836a498004c0c6df23aa7a23944710e71ed5026c99dbe6",
@@ -2146,6 +2148,29 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.sqrt_rational_witness_enclosure.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "machine_checked_series_remainders",
+           "verified_libm_conformance",
+           "global_argument_reduction"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "For nonnegative rational argument and rational endpoints lo hi with 0 <= lo, 0 <= hi, lo^2 <= argument and argument <= hi^2, Mathlib proves lo <= Real.sqrt argument <= hi. The endpoints are rational witnesses, not a generated dyadic enclosure, a compiled sqrt, IEEE-754 rounding, fenv or a series remainder theorem.",
+         "proof_file": "kernel/SqrtRationalWitness.lean",
+         "proof_sha256": "722c576b731e175e218823ec2513a896891aad2c3787cc2f63ed319ba5847a7d",
+         "statement_sha256": "73ac919939f0852d142bef4fd897e906bebd58750724df30a0904eb16a12bbe8",
+         "theorem_id": "kernel.sqrt_rational_witness_enclosure.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.stage5_reference_rounding.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -2556,11 +2581,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "90f6cbae4de1696a8a257e4f455fe11c8c85407f5fd49e9447542a7a219f3a33",
+           "lakefile.toml": "12bf5b601c3d9284b4812db94bb7f3083db8a9eed0ddd224bc19a89974f7e0ea",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "f0b10b33b3bf13fb9470c97889971a9b37af05c65af894b8a93bc34adff8fb2a"
+           "toolchain.json": "2fbe39338ef6e7e2529a09e1abdd38da3e3aae0a9eb959181dd4c6149be8eaec"
          },
-         "sha256": "1d76b4b2fbfde209ed5c6ecd5bde968feae5ed03135f7249b25def525066d78e"
+         "sha256": "c3199274c999030b9b56b3ec2ee9cc31b8381e6c814494d854934b590f59d0c5"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -5209,6 +5234,48 @@ conformance claim.
      ],
      "external_hypotheses": [],
      "theorem_name": "binary64_checker_fenv_independence"
+   }
+
+
+Sqrt rational witness enclosure contract
+========================================
+
+Source: ``ip.sqrt_rational_witness_enclosure_spec_facts``.
+
+``ip.check_sqrt_rational_witness_enclosure_proof`` recomputes
+the rational square bracket from exact built-in integer wire
+values and requires every declared checked fact to match.
+The Lean theorem proves the real square-root enclosure from
+`lo^2 <= argument <= hi^2`; it is not a dyadic generator,
+compiled sqrt, IEEE-754 rounding, fenv, libm, series remainder
+or global argument-reduction claim.
+
+::
+
+   {
+     "checked_facts": [
+       "rational_wire_parsed",
+       "argument_nonnegative",
+       "endpoints_nonnegative",
+       "endpoint_order",
+       "lower_square_bound",
+       "upper_square_bound",
+       "sqrt_witness_recomputed",
+       "sqrt_rational_witness_enclosure_holds"
+     ],
+     "claim": "kernel.sqrt_rational_witness_enclosure.v1",
+     "conclusion": "sqrt_rational_witness_enclosure",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "transcendental_operations",
+       "machine_checked_series_remainders",
+       "verified_libm_conformance",
+       "global_argument_reduction"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "sqrt_rational_witness_enclosure"
    }
 
 
