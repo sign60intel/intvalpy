@@ -228,6 +228,9 @@ EXPECTED_CLAIMS = {
         ip.KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM
     ),
     'kernel.stage5_bridge_role.v1': ip.KERNEL_STAGE5_BRIDGE_ROLE_CLAIM,
+    'kernel.stage5_wire_serialization.v1': (
+        ip.KERNEL_STAGE5_WIRE_SERIALIZATION_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -254,6 +257,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/Stage5EndpointOrder.lean',
     'kernel/Stage5ExportedOrder.lean',
     'kernel/Stage5BridgeRole.lean',
+    'kernel/Stage5WireSerialization.lean',
     'kernel/SolverContractCore.lean',
     'kernel/OettliCore.lean',
     'kernel/OrthantEliminationCore.lean',
@@ -547,6 +551,24 @@ class TheoremManifestTests(unittest.TestCase):
         self.assertEqual(
             tuple(bridge_theorem['excluded_claims']),
             tuple(ip.stage5_bridge_role_spec_facts()['excluded_claims']),
+        )
+        wire_theorem = by_id['kernel.stage5_wire_serialization.v1']
+        self.assertEqual(
+            wire_theorem['bound_claim'],
+            ip.KERNEL_STAGE5_WIRE_SERIALIZATION_CLAIM,
+        )
+        self.assertEqual(wire_theorem['external_hypotheses'], [])
+        self.assertEqual(
+            wire_theorem['trusted_axioms'], ['propext', 'quot.sound']
+        )
+        self.assertEqual(
+            wire_theorem['proof_file'], 'kernel/Stage5WireSerialization.lean'
+        )
+        self.assertEqual(
+            tuple(wire_theorem['excluded_claims']),
+            tuple(
+                ip.stage5_wire_serialization_spec_facts()['excluded_claims']
+            ),
         )
         boundary = ip.trusted_base_boundary_facts()
         self.assertNotIn(
@@ -850,6 +872,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.KERNEL_STAGE5_BRIDGE_ROLE_CLAIM: (
                 ip.stage5_bridge_role_spec_facts()
+            ),
+            ip.KERNEL_STAGE5_WIRE_SERIALIZATION_CLAIM: (
+                ip.stage5_wire_serialization_spec_facts()
             ),
         }
         for claim, specification in specifications.items():

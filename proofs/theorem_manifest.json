@@ -75,6 +75,7 @@
     "kernel/Stage5ExportedOrder.lean": "85afce16bf74b6dc3fe4aee3252cb561b81cddc4a07028f3f234f618d121b608",
     "kernel/Stage5Mirror.lean": "92b9eee19652cf01a3e6ae7593e5a40553127a9bebe37e127ba1c224c51630cb",
     "kernel/Stage5Reference.lean": "3c42b24dd09910dcb1836a498004c0c6df23aa7a23944710e71ed5026c99dbe6",
+    "kernel/Stage5WireSerialization.lean": "712930dab78c0216e06655455d25f6294349ca5b9d5beb4baba86f4f2da1acce",
     "kernel/SubdivisionHullCore.lean": "4007dc0b84f14ffc42a6f49afb97f8fcd9a55f9815758ace583e4298cf96328e",
     "kernel/TrueZeroIntervalDivision.lean": "f4abcbde87d0223317a7c01f8f5febef7ce6d360cdd8674aec7cf079f3b93774",
     "kernel/ZeroDivisorLaws.lean": "d193dadf69422649f62f811cbe3ef396e0a4ea644d5cc39d5ff86cda2feae5c0",
@@ -2210,6 +2211,30 @@
       ]
     },
     {
+      "bound_claim": "kernel.stage5_wire_serialization.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "full_binary64_conformance",
+        "compiled_fenv_conformance",
+        "out_of_range_overflow_enclosure",
+        "stage5_extracted_kernel_implementation",
+        "extracted_c_binary_conformance"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "canonical_record_serialization_preserves_multiset: for finite records xs ys of Nat field/value pairs, equality of their canonical mergeSort-by-key representations implies xs.Perm ys. This is an illustrative finite analogue only; no encoding, decoding, extraction or checker fact links it to canonical_digest, JSON sort_keys=True, SHA-256 or Python wire. The Python checker supplies the live Stage 5 registry, boundary and digest facts. No claim is made about arbitrary Python objects, SHA-256 collision resistance, Cython, C, LLVM, IEEE-754, fenv, libm or compiled conformance.",
+      "proof_file": "kernel/Stage5WireSerialization.lean",
+      "proof_sha256": "712930dab78c0216e06655455d25f6294349ca5b9d5beb4baba86f4f2da1acce",
+      "statement_sha256": "d6debab294371fa279b86d97af860ef3bac6d5e27a5da0f9bc26fc24a8fcdabb",
+      "theorem_id": "kernel.stage5_wire_serialization.v1",
+      "trusted_axioms": [
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.true_zero_interval_division.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -2595,11 +2620,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "a890f686b26609593e706585a52f4ef417914aa5f7a48d8b60dbc7655626f0d7",
+        "lakefile.toml": "81b0f4c3ed6c886d0e3e0afee468138f93a53de4a835cb12f34b457bcee7ddd6",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "abcf9206dee27fba978ba9b934453e91314ee720f372f378bb48cad7af207883"
+        "toolchain.json": "c1ac87d223c30c2931590646c10df1d35c57acba80ac44d846b305c5e3b0a620"
       },
-      "sha256": "3286ba7551e1dee47697b707323e8596f40afe6fc92690beecadabf63bdacf4c"
+      "sha256": "a6574faa28876ce61f76c00c83a5213bf2ada6ce9fe08978f6957612430bb5c1"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

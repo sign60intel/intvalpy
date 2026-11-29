@@ -349,6 +349,7 @@ class NonClaimTests(unittest.TestCase):
                 ip.KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM,
                 ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM,
                 ip.KERNEL_STAGE5_REFERENCE_CLAIM,
+                ip.KERNEL_STAGE5_WIRE_SERIALIZATION_CLAIM,
             ],
         )
         source_root = Path(

@@ -133,9 +133,13 @@ class Stage5IntegrationTests(unittest.TestCase):
         self.assertEqual(
             boundary['external_hypotheses'],
             (
-                'proof_inputs_faithfully_serialize_the_mathematical_objects',
+                'legacy_non_stage5_proof_inputs_are_outside_stage5_kernel_decision_path',
                 'rational_enclosures_for_exp_log_sin_and_cos_are_sound',
             ),
+        )
+        self.assertNotIn(
+            'proof_inputs_faithfully_serialize_the_mathematical_objects',
+            boundary['external_hypotheses'],
         )
         stage5_claims = [
             claim for claim in ip.trusted_base_claims()
@@ -148,6 +152,7 @@ class Stage5IntegrationTests(unittest.TestCase):
                 ip.KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM,
                 ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM,
                 ip.KERNEL_STAGE5_REFERENCE_CLAIM,
+                ip.KERNEL_STAGE5_WIRE_SERIALIZATION_CLAIM,
             ],
         )
 

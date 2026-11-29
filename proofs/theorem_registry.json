@@ -424,6 +424,28 @@
       ]
     },
     {
+      "theorem_id": "kernel.stage5_wire_serialization.v1",
+      "bound_claim": "kernel.stage5_wire_serialization.v1",
+      "formal_statement": "canonical_record_serialization_preserves_multiset: for finite records xs ys of Nat field/value pairs, equality of their canonical mergeSort-by-key representations implies xs.Perm ys. This is an illustrative finite analogue only; no encoding, decoding, extraction or checker fact links it to canonical_digest, JSON sort_keys=True, SHA-256 or Python wire. The Python checker supplies the live Stage 5 registry, boundary and digest facts. No claim is made about arbitrary Python objects, SHA-256 collision resistance, Cython, C, LLVM, IEEE-754, fenv, libm or compiled conformance.",
+      "proof_file": "kernel/Stage5WireSerialization.lean",
+      "trusted_axioms": [
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "full_binary64_conformance",
+        "compiled_fenv_conformance",
+        "out_of_range_overflow_enclosure",
+        "stage5_extracted_kernel_implementation",
+        "extracted_c_binary_conformance"
+      ]
+    },
+    {
       "theorem_id": "kernel.stage5_extracted_endpoint_order.v1",
       "bound_claim": "kernel.stage5_extracted_endpoint_order.v1",
       "formal_statement": "For positive quantum denominator, steps and denominator and any integer numerator, the Stage 5 integer mirror roundDownScaled never exceeds roundUpScaled, including when both endpoints are saturated outside the symmetric range. The proof uses monotonicity of clampScaled, floor_scaled_refines, ceil_scaled_refines and Int.floor_le_ceil. No claim is made about generated C, compiler flags, compiled or extracted binaries, Cython, IEEE-754 rounding, fenv, real double or out-of-range enclosure of an exact value.",

@@ -34,7 +34,7 @@ REMOVED_HYPOTHESIS = (
     'cython_conformance_is_a_regression_bridge_not_a_kernel_proof'
 )
 BOUNDARY_HYPOTHESES = (
-    'proof_inputs_faithfully_serialize_the_mathematical_objects',
+    'legacy_non_stage5_proof_inputs_are_outside_stage5_kernel_decision_path',
     'rational_enclosures_for_exp_log_sin_and_cos_are_sound',
 )
 WIRE_VALUE_ERROR = (

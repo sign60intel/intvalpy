@@ -1122,6 +1122,31 @@ def render() -> str:
         + _json_block(stage5_bridge_role),
     )
 
+    stage5_wire_serialization = dict(ip.stage5_wire_serialization_spec_facts())
+    stage5_wire_serialization['claim'] = (
+        ip.KERNEL_STAGE5_WIRE_SERIALIZATION_CLAIM
+    )
+    lines += _section(
+        'Stage 5 wire serialization boundary contract',
+        '=',
+        [
+            'Source: ``ip.stage5_wire_serialization_spec_facts``.',
+            '',
+            '``ip.check_stage5_wire_serialization_proof`` requires the exact '
+            'Stage 5 extracted, exported and bridge-role claim IDs, verifies '
+            'their live trusted-base checker mappings and checks that the '
+            'narrowed boundary scope token is present while the broad proof-'
+            'input fidelity token is absent. It also verifies canonical digest '
+            'binding from exact built-in wire. The finite Lean theorem is an '
+            'illustrative list-record analogue only; no link to Python '
+            '``canonical_digest`` is proved. No claim is made about arbitrary '
+            'Python objects, SHA-256 collision resistance, Cython, C, LLVM, '
+            'IEEE-754, fenv, libm or compiled conformance; C5 remains open.',
+            '',
+        ]
+        + _json_block(stage5_wire_serialization),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

@@ -330,6 +330,10 @@ __all__ = [
     'stage5_bridge_role_spec_facts',
     'stage5_bridge_role_facts',
     'check_stage5_bridge_role_proof',
+    'KERNEL_STAGE5_WIRE_SERIALIZATION_CLAIM',
+    'stage5_wire_serialization_spec_facts',
+    'stage5_wire_serialization_facts',
+    'check_stage5_wire_serialization_proof',
     'KERNEL_OUTWARD_ARITHMETIC_CLAIM',
     'KERNEL_ROUNDING_CONTEXT_CLAIM',
     'KERNEL_STAGE5_REFERENCE_CLAIM',
@@ -644,6 +648,9 @@ KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM = (
     'kernel.stage5_exported_endpoint_order.v1'
 )
 KERNEL_STAGE5_BRIDGE_ROLE_CLAIM = 'kernel.stage5_bridge_role.v1'
+KERNEL_STAGE5_WIRE_SERIALIZATION_CLAIM = (
+    'kernel.stage5_wire_serialization.v1'
+)
 KERNEL_OUTWARD_ARITHMETIC_CLAIM = 'kernel.outward_rounding_arithmetic.v1'
 KERNEL_ROUNDING_CONTEXT_CLAIM = 'kernel.rounding_context_restoration.v1'
 KERNEL_STAGE5_REFERENCE_CLAIM = 'kernel.stage5_reference_rounding.v1'
@@ -7077,6 +7084,225 @@ def check_stage5_bridge_role_proof(
         not errors,
         tuple(errors),
         bool(facts['stage5_bridge_role_holds']),
+    )
+
+
+# WP-5 step 4: the broad proof-input serialization hypothesis is replaced by a
+# scoped boundary declaration and a checker over the live Stage 5 exact-wire
+# registry. The Lean theorem is only an illustrative finite analogue; it is
+# deliberately not connected to `canonical_digest` by a proved encoding.
+_STAGE5_WIRE_SERIALIZATION_KEY_ERROR = (
+    'stage5 wire serialization wire keys must be plain strings'
+)
+_STAGE5_WIRE_SERIALIZATION_VALUE_ERROR = (
+    'stage5 wire serialization inputs must use plain built-in wire values'
+)
+_STAGE5_WIRE_SUBJECT_CLAIMS: Tuple[str, ...] = (
+    KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM,
+    KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM,
+    KERNEL_STAGE5_BRIDGE_ROLE_CLAIM,
+)
+_STAGE5_WIRE_DECLARED_CHECKERS: Tuple[str, ...] = (
+    'check_stage5_extracted_endpoint_order_proof',
+    'check_stage5_exported_endpoint_order_proof',
+    'check_stage5_bridge_role_proof',
+)
+_STAGE5_WIRE_SERIALIZATION_TAGS: Tuple[str, ...] = (
+    'exact_builtin_wire',
+    'canonical_json_digest',
+    'recomputed_facts',
+)
+_STAGE5_WIRE_NARROWED_HYPOTHESIS = (
+    'legacy_non_stage5_proof_inputs_are_outside_stage5_kernel_decision_path'
+)
+_STAGE5_WIRE_BROAD_HYPOTHESIS = (
+    'proof_inputs_faithfully_serialize_the_mathematical_objects'
+)
+_STAGE5_WIRE_FACTS: Tuple[str, ...] = (
+    'subject_claims_parsed',
+    'declared_checkers_parsed',
+    'registered_checkers_match_claims',
+    'boundary_scope_narrowed',
+    'exact_wire_normalized',
+    'canonical_digest_recomputed',
+    'stage5_serialization_scope_holds',
+)
+_STAGE5_WIRE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'canonical_record_serialization_preserves_multiset',
+    'external_hypotheses': (),
+    'checked_facts': _STAGE5_WIRE_FACTS,
+    'excluded_claims': _STAGE5_EXPORTED_NON_CLAIMS,
+    'conclusion': 'canonical_record_serialization_preserves_multiset',
+}
+
+
+def stage5_wire_serialization_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the bounded wire-serialization slice."""
+    return dict(_STAGE5_WIRE_SPEC)
+
+
+def stage5_wire_serialization_facts(
+    inputs: Any,
+    expected_inputs_hash: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Recompute the Stage 5 wire boundary facts from the live trusted base."""
+    result: Dict[str, Any] = {
+        'errors': (),
+        **{field: False for field in _STAGE5_WIRE_FACTS},
+    }
+    if type(inputs) is not dict:
+        result['errors'] = (
+            'stage5 wire serialization inputs must be a dictionary',
+        )
+        return result
+    try:
+        plain = _plain_exact_builtin_wire(
+            inputs,
+            _STAGE5_WIRE_SERIALIZATION_KEY_ERROR,
+            _STAGE5_WIRE_SERIALIZATION_VALUE_ERROR,
+        )
+    except ValueError as error:
+        result['errors'] = (str(error),)
+        return result
+    if type(plain) is not dict:
+        result['errors'] = (
+            'stage5 wire serialization inputs must be a dictionary',
+        )
+        return result
+    errors: List[str] = []
+
+    def _string_triple(value: Any) -> bool:
+        return (
+            type(value) is list
+            and len(value) == 3
+            and all(type(item) is str for item in value)
+        )
+
+    subject = dict.get(plain, 'subject_claims')
+    declared = dict.get(plain, 'declared_checkers')
+    serialization = dict.get(plain, 'declared_serialization')
+    if not _string_triple(subject):
+        errors.append('subject_claims must be a plain list of three strings')
+    elif tuple(subject) != _STAGE5_WIRE_SUBJECT_CLAIMS:
+        errors.append('subject_claims must name the three exact Stage 5 claims')
+    else:
+        result['subject_claims_parsed'] = True
+    if not _string_triple(declared):
+        errors.append('declared_checkers must be a plain list of three strings')
+    elif tuple(declared) != _STAGE5_WIRE_DECLARED_CHECKERS:
+        errors.append('declared_checkers must name the exact registered checkers')
+    else:
+        result['declared_checkers_parsed'] = True
+    serialization_ok = _string_triple(serialization) and tuple(
+        serialization
+    ) == _STAGE5_WIRE_SERIALIZATION_TAGS
+    if not serialization_ok:
+        errors.append(
+            'declared_serialization must name the exact wire contract tags'
+        )
+
+    expected_callables = (
+        check_stage5_extracted_endpoint_order_proof,
+        check_stage5_exported_endpoint_order_proof,
+        check_stage5_bridge_role_proof,
+    )
+    registered_ok = all(
+        _TRUSTED_BASE_CHECKERS.get(claim) is expected
+        for claim, expected in zip(
+            _STAGE5_WIRE_SUBJECT_CLAIMS, expected_callables
+        )
+    )
+    result['registered_checkers_match_claims'] = bool(registered_ok)
+    if not registered_ok:
+        errors.append('registered checkers do not match the subject claims')
+
+    hypotheses = tuple(
+        trusted_base_boundary_facts()['external_hypotheses']
+    )
+    boundary_ok = (
+        _STAGE5_WIRE_NARROWED_HYPOTHESIS in hypotheses
+        and _STAGE5_WIRE_BROAD_HYPOTHESIS not in hypotheses
+    )
+    result['boundary_scope_narrowed'] = bool(boundary_ok)
+    if not boundary_ok:
+        errors.append('the Stage 5 wire boundary scope is no longer declared')
+
+    result['exact_wire_normalized'] = bool(serialization_ok)
+    if type(expected_inputs_hash) is not str:
+        errors.append('expected inputs hash must be a plain built-in string')
+    elif expected_inputs_hash != canonical_digest(plain):
+        errors.append('inputs hash does not match the canonical wire digest')
+    else:
+        result['canonical_digest_recomputed'] = True
+
+    result['stage5_serialization_scope_holds'] = all(
+        result[field] is True for field in _STAGE5_WIRE_FACTS[:-1]
+    )
+    result['errors'] = tuple(errors)
+    return result
+
+
+def check_stage5_wire_serialization_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Decide the Stage 5 wire boundary contract through the live trusted base."""
+    if type(certificate) is not Certificate:
+        return CertificateCheck(
+            False, ('certificate must be a built-in Certificate instance',), False
+        )
+    clean, expected, errors = _plain_exact_builtin_envelope(
+        certificate, expected_inputs_hash
+    )
+    if errors:
+        return CertificateCheck(False, errors, False)
+    assert clean is not None
+    try:
+        raw_inputs = dict.__getitem__(clean.proof, 'inputs')
+    except KeyError:
+        return CertificateCheck(False, ('proof has no inputs',), False)
+    try:
+        plain_inputs = _plain_exact_builtin_wire(
+            raw_inputs,
+            _STAGE5_WIRE_SERIALIZATION_KEY_ERROR,
+            _STAGE5_WIRE_SERIALIZATION_VALUE_ERROR,
+        )
+    except ValueError as error:
+        return CertificateCheck(False, (str(error),), False)
+    if type(plain_inputs) is not dict:
+        return CertificateCheck(
+            False, ('stage5 wire serialization inputs must be a dictionary',), False
+        )
+    clean = Certificate(
+        claim=clean.claim,
+        proof={'inputs': plain_inputs},
+        checker_version=clean.checker_version,
+        inputs_hash=clean.inputs_hash,
+    )
+    envelope = check_certificate(
+        clean, KERNEL_STAGE5_WIRE_SERIALIZATION_CLAIM, expected
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    errors = []
+    _check_declared_core_contract_fields(
+        plain_inputs, _STAGE5_WIRE_SPEC, errors
+    )
+    facts = stage5_wire_serialization_facts(plain_inputs, clean.inputs_hash)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _STAGE5_WIRE_SPEC['checked_facts']:
+        if plain_inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed wire-serialization fact'
+            )
+        if plain_inputs.get(field) is not True:
+            errors.append(f'{field} must be true for a wire-serialization certificate')
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['stage5_serialization_scope_holds']),
     )
 
 
@@ -17128,6 +17354,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
         check_stage5_exported_endpoint_order_proof
     ),
     KERNEL_STAGE5_BRIDGE_ROLE_CLAIM: check_stage5_bridge_role_proof,
+    KERNEL_STAGE5_WIRE_SERIALIZATION_CLAIM: (
+        check_stage5_wire_serialization_proof
+    ),
     KERNEL_BRIDGE_CLAIM: check_kernel_bridge_proof,
     PRECONDITIONING_CORE_CLAIM: check_preconditioning_core_proof,
     KRAWCZYK_ITERATION_CORE_CLAIM: check_krawczyk_iteration_core_proof,
@@ -17147,7 +17376,7 @@ _TRUSTED_BASE_BOUNDARY = {
         'check_certificate_by_trusted_base'
     ),
     'external_hypotheses': (
-        'proof_inputs_faithfully_serialize_the_mathematical_objects',
+        'legacy_non_stage5_proof_inputs_are_outside_stage5_kernel_decision_path',
         'rational_enclosures_for_exp_log_sin_and_cos_are_sound',
     ),
     'excluded_claims': (
