@@ -304,6 +304,10 @@ __all__ = [
     'exp_rational_witness_enclosure_spec_facts',
     'exp_rational_witness_enclosure_facts',
     'check_exp_rational_witness_enclosure_proof',
+    'LOG_ARTANH_TAIL_WITNESS_ENCLOSURE_CLAIM',
+    'log_artanh_tail_witness_enclosure_spec_facts',
+    'log_artanh_tail_witness_enclosure_facts',
+    'check_log_artanh_tail_witness_enclosure_proof',
     'KERNEL_OUTWARD_ARITHMETIC_CLAIM',
     'KERNEL_ROUNDING_CONTEXT_CLAIM',
     'KERNEL_STAGE5_REFERENCE_CLAIM',
@@ -601,6 +605,9 @@ SQRT_RATIONAL_WITNESS_ENCLOSURE_CLAIM = (
 )
 EXP_RATIONAL_WITNESS_ENCLOSURE_CLAIM = (
     'kernel.exp_rational_witness_enclosure.v1'
+)
+LOG_ARTANH_TAIL_WITNESS_ENCLOSURE_CLAIM = (
+    'kernel.log_artanh_tail_rational_witness_enclosure.v1'
 )
 KERNEL_OUTWARD_ARITHMETIC_CLAIM = 'kernel.outward_rounding_arithmetic.v1'
 KERNEL_ROUNDING_CONTEXT_CLAIM = 'kernel.rounding_context_restoration.v1'
@@ -5245,6 +5252,204 @@ def check_exp_rational_witness_enclosure_proof(
         not errors,
         tuple(errors),
         bool(facts['exp_rational_witness_enclosure_holds']),
+    )
+
+
+# WP-4 scoped slice: Mathlib's ready artanh-tail bound gives a rational log
+# witness on [1, 2]. This is not dyadic argument reduction, a log-2
+# recombination, a compiled log, IEEE-754 rounding, fenv, libm or a general
+# arbitrary-precision log operator claim.
+
+
+_LOG_ARTANH_TAIL_WIRE_KEY_ERROR = (
+    'log artanh tail witness wire keys must be plain strings'
+)
+_LOG_ARTANH_TAIL_WIRE_VALUE_ERROR = (
+    'log artanh tail witness checker inputs must use plain built-in wire values'
+)
+_LOG_ARTANH_TAIL_NON_CLAIMS: Tuple[str, ...] = (
+    'verified_compiled_kernel',
+    'IEEE_754_rounding',
+    'Cython_extension_conformance',
+    'transcendental_operations',
+    'machine_checked_series_remainders',
+    'verified_libm_conformance',
+    'global_argument_reduction',
+)
+_LOG_ARTANH_TAIL_SPEC: Dict[str, Any] = {
+    'theorem_name': 'log_artanh_tail_rational_witness_enclosure',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'rational_wire_parsed',
+        'order_positive',
+        'argument_in_bracket',
+        'z_nonneg',
+        'z_lt_one',
+        'lower_witness_recomputed',
+        'upper_witness_recomputed',
+        'log_witness_recomputed',
+        'log_artanh_tail_rational_witness_enclosure_holds',
+    ),
+    'excluded_claims': _LOG_ARTANH_TAIL_NON_CLAIMS,
+    'conclusion': 'log_artanh_tail_rational_witness_enclosure',
+}
+
+
+def log_artanh_tail_witness_enclosure_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the artanh-tail log slice."""
+    return dict(_LOG_ARTANH_TAIL_SPEC)
+
+
+def _log_artanh_tail_witness_rational(value: Any) -> Optional[Fraction]:
+    """Parse an exact rational wire value using the shared strict shape."""
+    return _sqrt_witness_rational(value)
+
+
+def _log_artanh_tail_witness_order(value: Any) -> Optional[int]:
+    """Parse a positive series order without accepting numeric subclasses."""
+    return _exp_witness_order(value)
+
+
+def log_artanh_tail_witness_enclosure_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the unit-interval log witness facts without float trust."""
+    result: Dict[str, Any] = {
+        'errors': (),
+        'rational_wire_parsed': False,
+        'order_positive': False,
+        'argument_in_bracket': False,
+        'z_nonneg': False,
+        'z_lt_one': False,
+        'lower_witness_recomputed': False,
+        'upper_witness_recomputed': False,
+        'log_witness_recomputed': False,
+        'log_artanh_tail_rational_witness_enclosure_holds': False,
+    }
+    if type(inputs) is not dict:
+        result['errors'] = (
+            'log artanh tail witness inputs must be a dictionary',
+        )
+        return result
+    argument = _log_artanh_tail_witness_rational(
+        dict.get(inputs, 'argument')
+    )
+    lower = _log_artanh_tail_witness_rational(dict.get(inputs, 'lo'))
+    upper = _log_artanh_tail_witness_rational(dict.get(inputs, 'hi'))
+    order = _log_artanh_tail_witness_order(dict.get(inputs, 'order'))
+    if argument is None or lower is None or upper is None or order is None:
+        errors = []
+        if argument is None:
+            errors.append('argument must be an exact rational wire value')
+        if lower is None:
+            errors.append('lo must be an exact rational wire value')
+        if upper is None:
+            errors.append('hi must be an exact rational wire value')
+        if order is None:
+            errors.append('order must be an exact built-in positive integer')
+        result['errors'] = tuple(errors)
+        return result
+
+    result['rational_wire_parsed'] = True
+    result['order_positive'] = bool(order > 0)
+    result['argument_in_bracket'] = bool(1 <= argument <= 2)
+    if not result['argument_in_bracket']:
+        result['errors'] = ('argument must lie in [1, 2]',)
+        return result
+
+    z_value = (argument - 1) / (argument + 1)
+    result['z_nonneg'] = bool(z_value >= 0)
+    result['z_lt_one'] = bool(z_value < 1)
+    if not (result['z_nonneg'] and result['z_lt_one']):
+        result['errors'] = ('artanh argument must lie in [0, 1)',)
+        return result
+
+    partial_sum = Fraction(0)
+    power = z_value
+    for index in range(order):
+        partial_sum += power / (2 * index + 1)
+        power *= z_value * z_value
+    remainder = power / (1 - z_value * z_value)
+    lower_bound = 2 * partial_sum
+    upper_bound = lower_bound + 2 * remainder
+    result['lower_witness_recomputed'] = bool(lower <= lower_bound)
+    result['upper_witness_recomputed'] = bool(upper_bound <= upper)
+    result['log_witness_recomputed'] = bool(
+        result['rational_wire_parsed']
+        and result['order_positive']
+        and result['argument_in_bracket']
+        and result['z_nonneg']
+        and result['z_lt_one']
+        and result['lower_witness_recomputed']
+        and result['upper_witness_recomputed']
+    )
+    result['log_artanh_tail_rational_witness_enclosure_holds'] = bool(
+        result['log_witness_recomputed']
+    )
+    return result
+
+
+def check_log_artanh_tail_witness_enclosure_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Mathlib-backed log witness contract in Python."""
+    if type(certificate) is not Certificate:
+        return CertificateCheck(
+            False, ('certificate must be a built-in Certificate instance',), False
+        )
+    clean, expected, errors = _plain_exact_builtin_envelope(
+        certificate, expected_inputs_hash
+    )
+    if errors:
+        return CertificateCheck(False, errors, False)
+    assert clean is not None
+    try:
+        raw_inputs = dict.__getitem__(clean.proof, 'inputs')
+    except KeyError:
+        return CertificateCheck(False, ('proof has no inputs',), False)
+    try:
+        plain_inputs = _plain_exact_builtin_wire(
+            raw_inputs,
+            _LOG_ARTANH_TAIL_WIRE_KEY_ERROR,
+            _LOG_ARTANH_TAIL_WIRE_VALUE_ERROR,
+        )
+    except ValueError as error:
+        return CertificateCheck(False, (str(error),), False)
+    if type(plain_inputs) is not dict:
+        return CertificateCheck(
+            False,
+            ('log artanh tail witness inputs must be a dictionary',),
+            False,
+        )
+    clean = Certificate(
+        claim=clean.claim,
+        proof={'inputs': plain_inputs},
+        checker_version=clean.checker_version,
+        inputs_hash=clean.inputs_hash,
+    )
+    envelope = check_certificate(
+        clean, LOG_ARTANH_TAIL_WITNESS_ENCLOSURE_CLAIM, expected
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    errors = []
+    _check_declared_core_contract_fields(
+        plain_inputs, _LOG_ARTANH_TAIL_SPEC, errors
+    )
+    facts = log_artanh_tail_witness_enclosure_facts(plain_inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _LOG_ARTANH_TAIL_SPEC['checked_facts']:
+        if plain_inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed log witness fact'
+            )
+        if plain_inputs.get(field) is not True:
+            errors.append(f'{field} must be true for a log witness certificate')
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['log_artanh_tail_rational_witness_enclosure_holds']),
     )
 
 
@@ -15732,6 +15937,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     EXP_RATIONAL_WITNESS_ENCLOSURE_CLAIM: (
         check_exp_rational_witness_enclosure_proof
+    ),
+    LOG_ARTANH_TAIL_WITNESS_ENCLOSURE_CLAIM: (
+        check_log_artanh_tail_witness_enclosure_proof
     ),
     KERNEL_OUTWARD_ARITHMETIC_CLAIM: check_outward_arithmetic_proof,
     KERNEL_ROUNDING_CONTEXT_CLAIM: check_rounding_context_proof,

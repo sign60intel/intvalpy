@@ -98,6 +98,7 @@ Registered claims:
      "kernel.kaucher_lattice_law.v1",
      "kernel.kaucher_zero_divisor.v1",
      "kernel.kaucher_zero_divisor_iff.v1",
+     "kernel.log_artanh_tail_rational_witness_enclosure.v1",
      "kernel.negative_proper_natural_power.v1",
      "kernel.negative_proper_negative_power.v1",
      "kernel.nonnegative_proper_natural_power.v1",
@@ -200,6 +201,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/LatticeDistributivity.lean": "a8f21ec737919b89fd37baf6f423535cdd1227701c6f1e6507e719129ca87dab",
        "kernel/LatticeDuality.lean": "836b0932c0b38cc5789915c40816e9de657f55bc8e7cb609a9b0bc6d658c0e7c",
        "kernel/LatticeLaws.lean": "2bc0efd2153820c9b55111a99a7f02eef63e091851363c7a33bcea7b80bf4dc3",
+       "kernel/LogArtanhTailWitness.lean": "df68b24a2859104a4d5464bf18407d4e0109628861050b45698481b26bf8a105",
        "kernel/MultiBoxHullEnclosure.lean": "1f7af5625af11a433f2f7a776d2e36a8c524bfa2b3263672f24d7bd731543e18",
        "kernel/NegativeProperNaturalPower.lean": "4bc5666ebf1b932fbae9de9ecd767f55de3f1e04820cdb4490ab2592785f9a35",
        "kernel/NegativeProperNegativePower.lean": "ce1fe9b49dac7d5f2f6891ab5080797331f4cdc12e8ee756763df4364d75c0a8",
@@ -1763,6 +1765,29 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.log_artanh_tail_rational_witness_enclosure.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "machine_checked_series_remainders",
+           "verified_libm_conformance",
+           "global_argument_reduction"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "For rational argument in [1, 2], positive natural order, and rational endpoints lo hi satisfying lo <= 2*S_n(z) and 2*S_n(z) + 2*R_n(z) <= hi where z = (argument-1)/(argument+1), S_n = sum_{i<n} z^(2i+1)/(2i+1) and R_n = z^(2n+1)/(1-z^2), Mathlib's log_eq_two_mul_artanh and artanh tail bounds prove lo <= Real.log argument <= hi. This is a conditional artanh-tail witness, not dyadic argument reduction, a log-2 recombination, a compiled log, IEEE-754 rounding, fenv or a general log operator.",
+         "proof_file": "kernel/LogArtanhTailWitness.lean",
+         "proof_sha256": "df68b24a2859104a4d5464bf18407d4e0109628861050b45698481b26bf8a105",
+         "statement_sha256": "740644ac5c53f4f1f9164d159f7021425a4d86f5abdb07e8107b3bc87de3f6fd",
+         "theorem_id": "kernel.log_artanh_tail_rational_witness_enclosure.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.negative_proper_natural_power.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -2606,11 +2631,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "867c3a02b18cf0c1aab9ef1137bbc9a9b7fe2f6c60360db661e157b4c7ce1ee0",
+           "lakefile.toml": "e465b62248595f7a8d9992a4a6634cee129e7baaf9d0e5508e9eafbbf4cce1e7",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "e089bfff82cc64a269410a01b275cc1b7670c3d30def99bc7b07c405e26bf6da"
+           "toolchain.json": "34bcd69ad6ab62dc49c5fbf3776b4aa4b05c1574d20e089554f47cdc299c0e79"
          },
-         "sha256": "43751d2563a55c9b4f759995ae0c2242ddef805ab4fefe7a77ad654e0aaa4adf"
+         "sha256": "08c3db5ecba00377acf9a0afb25722806298680d6782382fd52261546bc2179d"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -5344,6 +5369,49 @@ generality or general exp-operator claim.
      ],
      "external_hypotheses": [],
      "theorem_name": "exp_rational_witness_enclosure"
+   }
+
+
+Log artanh-tail rational witness enclosure contract
+===================================================
+
+Source: ``ip.log_artanh_tail_witness_enclosure_spec_facts``.
+
+``ip.check_log_artanh_tail_witness_enclosure_proof`` recomputes
+z, the finite artanh sum and the Mathlib tail from exact built-in
+integer wire values, then verifies the supplied rational witness
+bracket on [1, 2]. The theorem uses ``Real.log_eq_two_mul_artanh``
+and the ready-made artanh tail bounds; it is not dyadic argument
+reduction, a log-2 recombination, a compiled log, IEEE-754
+rounding, fenv, libm or a general log-operator claim.
+
+::
+
+   {
+     "checked_facts": [
+       "rational_wire_parsed",
+       "order_positive",
+       "argument_in_bracket",
+       "z_nonneg",
+       "z_lt_one",
+       "lower_witness_recomputed",
+       "upper_witness_recomputed",
+       "log_witness_recomputed",
+       "log_artanh_tail_rational_witness_enclosure_holds"
+     ],
+     "claim": "kernel.log_artanh_tail_rational_witness_enclosure.v1",
+     "conclusion": "log_artanh_tail_rational_witness_enclosure",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "transcendental_operations",
+       "machine_checked_series_remainders",
+       "verified_libm_conformance",
+       "global_argument_reduction"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "log_artanh_tail_rational_witness_enclosure"
    }
 
 

@@ -984,6 +984,30 @@ def render() -> str:
         + _json_block(exp_rational_witness),
     )
 
+    log_artanh_tail = dict(
+        ip.log_artanh_tail_witness_enclosure_spec_facts()
+    )
+    log_artanh_tail['claim'] = (
+        ip.LOG_ARTANH_TAIL_WITNESS_ENCLOSURE_CLAIM
+    )
+    lines += _section(
+        'Log artanh-tail rational witness enclosure contract',
+        '=',
+        [
+            'Source: ``ip.log_artanh_tail_witness_enclosure_spec_facts``.',
+            '',
+            '``ip.check_log_artanh_tail_witness_enclosure_proof`` recomputes',
+            'z, the finite artanh sum and the Mathlib tail from exact built-in',
+            'integer wire values, then verifies the supplied rational witness',
+            'bracket on [1, 2]. The theorem uses ``Real.log_eq_two_mul_artanh``',
+            'and the ready-made artanh tail bounds; it is not dyadic argument',
+            'reduction, a log-2 recombination, a compiled log, IEEE-754',
+            'rounding, fenv, libm or a general log-operator claim.',
+            '',
+        ]
+        + _json_block(log_artanh_tail),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(
