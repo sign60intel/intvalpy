@@ -207,6 +207,9 @@ EXPECTED_CLAIMS = {
     'kernel.sqrt_rational_witness_enclosure.v1': (
         ip.SQRT_RATIONAL_WITNESS_ENCLOSURE_CLAIM
     ),
+    'kernel.exp_rational_witness_enclosure.v1': (
+        ip.EXP_RATIONAL_WITNESS_ENCLOSURE_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -223,6 +226,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/RoundingContext.lean',
     'kernel/SqrtOutward.lean',
     'kernel/SqrtRationalWitness.lean',
+    'kernel/ExpRationalWitness.lean',
     'kernel/ElementaryTransfer.lean',
     'kernel/Stage5Mirror.lean',
     'kernel/Stage5Reference.lean',
@@ -735,6 +739,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.SQRT_RATIONAL_WITNESS_ENCLOSURE_CLAIM: (
                 ip.sqrt_rational_witness_enclosure_spec_facts()
+            ),
+            ip.EXP_RATIONAL_WITNESS_ENCLOSURE_CLAIM: (
+                ip.exp_rational_witness_enclosure_spec_facts()
             ),
         }
         for claim, specification in specifications.items():

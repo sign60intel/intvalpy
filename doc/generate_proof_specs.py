@@ -960,6 +960,30 @@ def render() -> str:
         + _json_block(sqrt_rational_witness),
     )
 
+    exp_rational_witness = dict(
+        ip.exp_rational_witness_enclosure_spec_facts()
+    )
+    exp_rational_witness['claim'] = (
+        ip.EXP_RATIONAL_WITNESS_ENCLOSURE_CLAIM
+    )
+    lines += _section(
+        'Exp rational witness enclosure contract',
+        '=',
+        [
+            'Source: ``ip.exp_rational_witness_enclosure_spec_facts``.',
+            '',
+            '``ip.check_exp_rational_witness_enclosure_proof`` recomputes',
+            'the rational Taylor partial sum and Mathlib remainder from exact',
+            'built-in integer wire values, then verifies the supplied witness',
+            'bracket. The Lean theorem uses ``Real.exp_bound`` on the unit',
+            'ball; it is not a global argument reduction, dyadic generator,',
+            'compiled exp, IEEE-754 rounding, fenv, libm, series-remainder',
+            'generality or general exp-operator claim.',
+            '',
+        ]
+        + _json_block(exp_rational_witness),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(
