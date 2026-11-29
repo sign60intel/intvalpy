@@ -195,6 +195,9 @@ EXPECTED_CLAIMS = {
     'kernel.binary64_zero_subnormal.v1': (
         ip.BINARY64_ZERO_SUBNORMAL_CLAIM
     ),
+    'kernel.binary64_out_of_range_boundary.v1': (
+        ip.BINARY64_OUT_OF_RANGE_BOUNDARY_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -263,6 +266,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/Binary64PositiveNormalMultiplication.lean',
     'kernel/Binary64PositiveNormalDivision.lean',
     'kernel/Binary64ZeroSubnormal.lean',
+    'kernel/Binary64OutOfRangeBoundary.lean',
 }
 
 
@@ -707,6 +711,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.BINARY64_ZERO_SUBNORMAL_CLAIM: (
                 ip.binary64_zero_subnormal_spec_facts()
+            ),
+            ip.BINARY64_OUT_OF_RANGE_BOUNDARY_CLAIM: (
+                ip.binary64_out_of_range_boundary_spec_facts()
             ),
         }
         for claim, specification in specifications.items():

@@ -265,6 +265,10 @@ __all__ = [
     'binary64_zero_subnormal_spec_facts',
     'binary64_zero_subnormal_facts',
     'check_binary64_zero_subnormal_proof',
+    'BINARY64_OUT_OF_RANGE_BOUNDARY_CLAIM',
+    'binary64_out_of_range_boundary_spec_facts',
+    'binary64_out_of_range_boundary_facts',
+    'check_binary64_out_of_range_boundary_proof',
     'DECORATED_MUL_BOUNDARY_POLICY_CLAIM',
     'decorated_mul_boundary_policy_spec_facts',
     'decorated_mul_boundary_policy_facts',
@@ -548,6 +552,9 @@ BINARY64_POSITIVE_NORMAL_DIVISION_CLAIM = (
 )
 BINARY64_ZERO_SUBNORMAL_CLAIM = (
     'kernel.binary64_zero_subnormal.v1'
+)
+BINARY64_OUT_OF_RANGE_BOUNDARY_CLAIM = (
+    'kernel.binary64_out_of_range_boundary.v1'
 )
 DECORATED_MUL_BOUNDARY_POLICY_CLAIM = (
     'kernel.decorated_mul_boundary_policy.v1'
@@ -7376,6 +7383,88 @@ def binary64_zero_subnormal_spec_facts() -> Dict[str, Any]:
     return dict(_BINARY64_ZERO_SUBNORMAL_SPEC)
 
 
+# WP-3 slice 3d2: finite-range boundary policy for the positive binary64 model.
+# The retained base is ``_RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS`` minus
+# ``division_support``, as in the accepted 3c4 and 3d1 slices. The compound
+# ``overflow_underflow_subnormal`` and generic ``binary64_outward_rounding``
+# non-claims are replaced by precise boundaries.
+_BINARY64_OUT_OF_RANGE_BOUNDARY_NON_CLAIMS: Tuple[str, ...] = (
+    (
+        'verified_compiled_kernel',
+        'IEEE_754_rounding',
+        'Cython_extension_conformance',
+        'verified_libm_conformance',
+        'compiled_fenv_conformance',
+        'compiled_binary64_conformance',
+        'transcendental_operations',
+        'integer_power_support',
+        'machine_checked_mean_value_theorem',
+        'compiled_kernel_verification',
+    )
+    + (
+        'full_binary64_conformance',
+        'binary64_arithmetic',
+        'full_binary64_addition',
+        'full_binary64_subtraction',
+        'full_binary64_multiplication',
+        'full_binary64_division',
+        'cross_binade_renormalization',
+        'binary64_exact_product',
+        'binary64_exact_quotient',
+        'binary64_exact_subnormal',
+        'normal_subnormal_transition',
+        'overflow_underflow_policy',
+        'overflow_exception_model',
+        'underflow_exception_model',
+        'infinity_substitution',
+        'NaN_infinity_enclosure',
+        'full_binary64_outward_rounding',
+        'rounding_mode_conformance',
+        'fraction_to_binary64_conversion',
+        'fenv_state',
+        'observed_endpoints_produced_by_the_declared_binary',
+        'compiler_flags_conformance',
+        'observed_float_inputs',
+    )
+)
+
+
+_BINARY64_OUT_OF_RANGE_BOUNDARY_SPEC: Dict[str, Any] = {
+    'theorem_name': 'binary64_out_of_range_boundary',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'overflow_value_rational_holds',
+        'finite_upper_bound_computed',
+        'overflow_condition_holds',
+        'no_finite_enclosure_holds',
+        'underflow_value_rational_holds',
+        'subnormal_step_computed',
+        'underflow_scaled_positive',
+        'underflow_scaled_lt_one',
+        'underflow_down_exponent_zero_holds',
+        'underflow_up_exponent_zero_holds',
+        'underflow_down_mantissa_zero',
+        'underflow_up_mantissa_one',
+        'underflow_bits_encoded',
+        'underflow_down_kind_matches',
+        'underflow_up_kind_matches',
+        'underflow_endpoints_decode',
+        'underflow_down_le_value',
+        'underflow_value_le_up',
+        'out_of_range_boundary_policy_holds',
+    ),
+    'excluded_claims': _BINARY64_OUT_OF_RANGE_BOUNDARY_NON_CLAIMS,
+    'conclusion': (
+        'binary64_out_of_range_finite_boundary_and_subnormal_underflow_bracket'
+    ),
+}
+
+
+def binary64_out_of_range_boundary_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the binary64 finite-boundary core."""
+    return dict(_BINARY64_OUT_OF_RANGE_BOUNDARY_SPEC)
+
+
 # This Stage 2 slice adds explicit empty/NaI states and the five-decoration
 # minimum rule for the rational Kaucher product only. Other decorated
 # operations and exception-flag execution remain outside the core.
@@ -13672,6 +13761,201 @@ def check_binary64_zero_subnormal_proof(
     )
 
 
+def binary64_out_of_range_boundary_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the binary64 finite-range boundary contract in Python."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': (
+                'binary64 out-of-range boundary inputs must be a dictionary',
+            )
+        }
+    overflow_value = _binary64_fraction_value(inputs.get('overflow_value'))
+    underflow_value = _binary64_fraction_value(inputs.get('underflow_value'))
+    down_bits = _binary64_bits_shape(inputs.get('underflow_down_bits'))
+    up_bits = _binary64_bits_shape(inputs.get('underflow_up_bits'))
+    down_value = _binary64_fraction_value(inputs.get('underflow_down_value'))
+    up_value = _binary64_fraction_value(inputs.get('underflow_up_value'))
+    down_kind = inputs.get('underflow_down_kind')
+    up_kind = inputs.get('underflow_up_kind')
+    errors: List[str] = []
+    for name, parsed in (
+        ('overflow_value', overflow_value),
+        ('underflow_value', underflow_value),
+        ('underflow_down_value', down_value),
+        ('underflow_up_value', up_value),
+    ):
+        if parsed is None:
+            errors.append(f'{name} must be an exact rational value')
+    for name, parsed in (
+        ('underflow_down_bits', down_bits),
+        ('underflow_up_bits', up_bits),
+    ):
+        if parsed is None:
+            errors.append(f'{name} has the wrong binary64 bit shape')
+    for name, kind in (
+        ('underflow_down_kind', down_kind),
+        ('underflow_up_kind', up_kind),
+    ):
+        if not isinstance(kind, str):
+            errors.append(f'{name} must be an exact string')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert overflow_value is not None and underflow_value is not None
+    assert down_bits is not None and up_bits is not None
+    assert down_value is not None and up_value is not None
+    assert isinstance(down_kind, str) and isinstance(up_kind, str)
+    finite_upper_bound = Fraction(2) ** 1024
+    step0 = Fraction(1, 2 ** 1074)
+    scaled = underflow_value / step0
+    overflow_value_rational_holds = True
+    finite_upper_bound_computed = True
+    overflow_condition_holds = finite_upper_bound <= overflow_value
+    no_finite_enclosure_holds = overflow_condition_holds
+    underflow_value_rational_holds = True
+    subnormal_step_computed = True
+    underflow_scaled_positive = Fraction(0) < scaled
+    underflow_scaled_lt_one = scaled < Fraction(1)
+    down_mantissa = math.floor(scaled)
+    up_mantissa = math.ceil(scaled)
+    underflow_down_exponent_zero_holds = down_bits[0] == 0
+    underflow_up_exponent_zero_holds = up_bits[0] == 0
+    underflow_down_mantissa_zero = down_bits[1] == 0
+    underflow_up_mantissa_one = up_bits[1] == 1
+    underflow_bits_encoded = (
+        down_bits == (0, 0) and up_bits == (0, 1)
+    )
+    down_kind_expected = 'zero'
+    up_kind_expected = 'subnormal'
+    underflow_down_kind_matches = down_kind == down_kind_expected
+    underflow_up_kind_matches = up_kind == up_kind_expected
+    down_decoded = Fraction(0)
+    up_decoded = step0
+    underflow_endpoints_decode = (
+        down_value == down_decoded and up_value == up_decoded
+    )
+    underflow_down_le_value = down_decoded <= underflow_value
+    underflow_value_le_up = underflow_value <= up_decoded
+    holds = all(
+        (
+            overflow_value_rational_holds,
+            finite_upper_bound_computed,
+            overflow_condition_holds,
+            no_finite_enclosure_holds,
+            underflow_value_rational_holds,
+            subnormal_step_computed,
+            underflow_scaled_positive,
+            underflow_scaled_lt_one,
+            underflow_down_exponent_zero_holds,
+            underflow_up_exponent_zero_holds,
+            underflow_down_mantissa_zero,
+            underflow_up_mantissa_one,
+            underflow_bits_encoded,
+            underflow_down_kind_matches,
+            underflow_up_kind_matches,
+            underflow_endpoints_decode,
+            underflow_down_le_value,
+            underflow_value_le_up,
+        )
+    )
+    return {
+        'errors': (),
+        'overflow_value': overflow_value,
+        'underflow_value': underflow_value,
+        'underflow_down_bits': down_bits,
+        'underflow_up_bits': up_bits,
+        'underflow_down_value': down_value,
+        'underflow_up_value': up_value,
+        'underflow_down_kind': down_kind,
+        'underflow_up_kind': up_kind,
+        'finite_upper_bound': finite_upper_bound,
+        'step0': step0,
+        'scaled': scaled,
+        'down_mantissa': down_mantissa,
+        'up_mantissa': up_mantissa,
+        'down_decoded': down_decoded,
+        'up_decoded': up_decoded,
+        'overflow_value_rational_holds': overflow_value_rational_holds,
+        'finite_upper_bound_computed': finite_upper_bound_computed,
+        'overflow_condition_holds': overflow_condition_holds,
+        'no_finite_enclosure_holds': no_finite_enclosure_holds,
+        'underflow_value_rational_holds': underflow_value_rational_holds,
+        'subnormal_step_computed': subnormal_step_computed,
+        'underflow_scaled_positive': underflow_scaled_positive,
+        'underflow_scaled_lt_one': underflow_scaled_lt_one,
+        'underflow_down_exponent_zero_holds': underflow_down_exponent_zero_holds,
+        'underflow_up_exponent_zero_holds': underflow_up_exponent_zero_holds,
+        'underflow_down_mantissa_zero': underflow_down_mantissa_zero,
+        'underflow_up_mantissa_one': underflow_up_mantissa_one,
+        'underflow_bits_encoded': underflow_bits_encoded,
+        'underflow_down_kind_matches': underflow_down_kind_matches,
+        'underflow_up_kind_matches': underflow_up_kind_matches,
+        'underflow_endpoints_decode': underflow_endpoints_decode,
+        'underflow_down_le_value': underflow_down_le_value,
+        'underflow_value_le_up': underflow_value_le_up,
+        'out_of_range_boundary_policy_holds': holds,
+    }
+
+
+def check_binary64_out_of_range_boundary_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean binary64 finite-boundary core in Python."""
+    envelope = check_certificate(
+        certificate,
+        BINARY64_OUT_OF_RANGE_BOUNDARY_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False,
+            ('binary64 out-of-range boundary inputs must be a dictionary',),
+            False,
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _BINARY64_OUT_OF_RANGE_BOUNDARY_SPEC, errors
+    )
+    facts = binary64_out_of_range_boundary_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in ('overflow_value', 'underflow_value'):
+        if _binary64_fraction_value(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed rational')
+    for field in ('underflow_down_bits', 'underflow_up_bits'):
+        if _binary64_bits_shape(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed bit pattern')
+    for field, recomputed in (
+        ('underflow_down_value', 'down_decoded'),
+        ('underflow_up_value', 'up_decoded'),
+    ):
+        if _binary64_fraction_value(inputs.get(field)) != facts[recomputed]:
+            errors.append(f'{field} does not match the recomputed rational')
+    for field in ('underflow_down_kind', 'underflow_up_kind'):
+        if not isinstance(inputs.get(field), str):
+            errors.append(f'{field} must be an exact string')
+        elif inputs.get(field) != facts[field]:
+            errors.append(f'{field} does not match the recomputed classification')
+    for field in _BINARY64_OUT_OF_RANGE_BOUNDARY_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed boundary fact'
+            )
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} must be true for a binary64 boundary certificate'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['out_of_range_boundary_policy_holds']),
+    )
+
+
 def decorated_mul_boundary_policy_facts(inputs: Any) -> Dict[str, Any]:
     """Recompute the Stage 2 empty/NaI/decoration product policy in Python."""
     if not isinstance(inputs, dict):
@@ -14341,6 +14625,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     BINARY64_ZERO_SUBNORMAL_CLAIM: (
         check_binary64_zero_subnormal_proof
+    ),
+    BINARY64_OUT_OF_RANGE_BOUNDARY_CLAIM: (
+        check_binary64_out_of_range_boundary_proof
     ),
     DECORATED_MUL_BOUNDARY_POLICY_CLAIM: (
         check_decorated_mul_boundary_policy_proof

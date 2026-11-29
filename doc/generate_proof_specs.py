@@ -858,6 +858,33 @@ def render() -> str:
         + _json_block(binary64_zero_subnormal),
     )
 
+    binary64_out_of_range_boundary = dict(
+        ip.binary64_out_of_range_boundary_spec_facts()
+    )
+    binary64_out_of_range_boundary['claim'] = (
+        ip.BINARY64_OUT_OF_RANGE_BOUNDARY_CLAIM
+    )
+    lines += _section(
+        'Binary64 out-of-range boundary contract',
+        '=',
+        [
+            'Source: ``ip.binary64_out_of_range_boundary_spec_facts``.',
+            '',
+            '``ip.check_binary64_out_of_range_boundary_proof``',
+            'recomputes the declared finite upper bound 2^1024, the strict',
+            'overflow-side boundary condition, the exact subnormal step',
+            '2^-1074, the underflow scaling in (0, 1), canonical exponent-zero',
+            "significands 0 and 1, the 'zero'/'subnormal' classifications,",
+            'endpoint decodes 0 and 2^-1074 and the enclosure inequalities.',
+            '2^1024 is a strict finite bound, not an overflow threshold; this',
+            'is not overflow/underflow exception policy, infinity/NaN,',
+            'normal/subnormal transition, arithmetic, IEEE rounding-mode,',
+            'fenv or compiled conformance.',
+            '',
+        ]
+        + _json_block(binary64_out_of_range_boundary),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

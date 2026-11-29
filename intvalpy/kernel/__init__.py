@@ -300,6 +300,10 @@ from .proof_carrying import BINARY64_ZERO_SUBNORMAL_CLAIM
 from .proof_carrying import binary64_zero_subnormal_spec_facts
 from .proof_carrying import binary64_zero_subnormal_facts
 from .proof_carrying import check_binary64_zero_subnormal_proof
+from .proof_carrying import BINARY64_OUT_OF_RANGE_BOUNDARY_CLAIM
+from .proof_carrying import binary64_out_of_range_boundary_spec_facts
+from .proof_carrying import binary64_out_of_range_boundary_facts
+from .proof_carrying import check_binary64_out_of_range_boundary_proof
 from .proof_carrying import DECORATED_MUL_BOUNDARY_POLICY_CLAIM
 from .proof_carrying import decorated_mul_boundary_policy_spec_facts
 from .proof_carrying import decorated_mul_boundary_policy_facts

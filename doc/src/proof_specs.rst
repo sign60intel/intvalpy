@@ -62,6 +62,7 @@ Registered claims:
      "formal_ae.inner_maximality.v1",
      "kernel.add_proper.v1",
      "kernel.binary64_normal_outward_rounding.v1",
+     "kernel.binary64_out_of_range_boundary.v1",
      "kernel.binary64_positive_normal_addition.v1",
      "kernel.binary64_positive_normal_decode.v1",
      "kernel.binary64_positive_normal_division.v1",
@@ -157,6 +158,7 @@ conformance or machine-checked transcendental series remainders.
      "proof_files": {
        "kernel/ArithmeticLaws.lean": "6b13ba77e37d173fb68bf622aa363b86bf5a5a527d3ba15870faf3f2f4150c91",
        "kernel/Basic.lean": "04f6b0a4a96bbd605e380d9dc5f83962bcac9916459bae4e852cda53f60b07ea",
+       "kernel/Binary64OutOfRangeBoundary.lean": "f487a796b02012d55282e2aad11f29a2ba9a33a86a3ce1b49ecd2160b0607fca",
        "kernel/Binary64OutwardRounding.lean": "1b20c6103c7161e80e249861f49f66598c7b5cdd4f5dc878ec1a8b09a2ce4b81",
        "kernel/Binary64PositiveNormal.lean": "049c034ce48c6c75a28a0b134e76d3360823dc30c914f59f1dd37867b1646d65",
        "kernel/Binary64PositiveNormalAddition.lean": "3d5d970d1c547d81275f8c1bfe9804db90b606969f8713a6190fd832b6af2744",
@@ -441,6 +443,55 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "1b20c6103c7161e80e249861f49f66598c7b5cdd4f5dc878ec1a8b09a2ce4b81",
          "statement_sha256": "8e1d8f03b07cce65d2a8a4a046548f9016f570e222231f27327ea83cce84249c",
          "theorem_id": "kernel.binary64_normal_outward_rounding.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.binary64_out_of_range_boundary.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "full_binary64_conformance",
+           "binary64_arithmetic",
+           "full_binary64_addition",
+           "full_binary64_subtraction",
+           "full_binary64_multiplication",
+           "full_binary64_division",
+           "cross_binade_renormalization",
+           "binary64_exact_product",
+           "binary64_exact_quotient",
+           "binary64_exact_subnormal",
+           "normal_subnormal_transition",
+           "overflow_underflow_policy",
+           "overflow_exception_model",
+           "underflow_exception_model",
+           "infinity_substitution",
+           "NaN_infinity_enclosure",
+           "full_binary64_outward_rounding",
+           "rounding_mode_conformance",
+           "fraction_to_binary64_conversion",
+           "fenv_state",
+           "observed_endpoints_produced_by_the_declared_binary",
+           "compiler_flags_conformance",
+           "observed_float_inputs"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "binary64_out_of_range_boundary: for the declared strict finite upper bound 2^1024, every valid positive finite bit pattern with sign=false and either exponent=0, mantissa<2^52 or 1<=exponent<=2046, mantissa<2^52 decodes below that bound; hence no such finite container encloses an exact rational x with 2^1024 <= x. For 0 < x < 2^-1074 the canonical 3d1 floor/ceil containers have significands 0 and 1, decode to positive zero and 2^-1074, and enclose x. 2^1024 is not the largest finite binary64 value and not an overflow threshold; no claim is made for maxFinite <= x < 2^1024. This is a model-level boundary fact only; it does not claim overflow/underflow exception policy, infinity/NaN substitution, saturation, normal/subnormal transition, arithmetic, IEEE rounding-mode conformance, fenv or compiled conformance.",
+         "proof_file": "kernel/Binary64OutOfRangeBoundary.lean",
+         "proof_sha256": "f487a796b02012d55282e2aad11f29a2ba9a33a86a3ce1b49ecd2160b0607fca",
+         "statement_sha256": "58a82989eb33623e3de700f017135870a0f0b91ebfde1c09f92ac49d943a5410",
+         "theorem_id": "kernel.binary64_out_of_range_boundary.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -2385,11 +2436,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "99ccc3d10cdb75d06d5616f46253ae61a6ca02aa646c3d1d4401fc05187ee82d",
+           "lakefile.toml": "f1f8b6c1e7c4dccba0dd4c196a10a07ce53f50f6aea8380ae8b97ee26ba29e1f",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "5a057ad498fb21f8d2e243aca77ebbe93e3ae33133eda10a72f500c06f43e449"
+           "toolchain.json": "58253192a6b17816819f3f695aacfe4fc1a6e55f44d70b9422edd10eef8e6a3d"
          },
-         "sha256": "24d7392d897231b02e25d5d5754bd8bd4616b76505db9879f7cabf590ca96e12"
+         "sha256": "dae3b2b7ba3eb18a1b48b8f8929eb54bf8fe9630fa22484eee3613219d2174ad"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -4795,6 +4846,88 @@ compiled conformance.
      ],
      "external_hypotheses": [],
      "theorem_name": "binary64_zero_subnormal_outward"
+   }
+
+
+Binary64 out-of-range boundary contract
+=======================================
+
+Source: ``ip.binary64_out_of_range_boundary_spec_facts``.
+
+``ip.check_binary64_out_of_range_boundary_proof``
+recomputes the declared finite upper bound 2^1024, the strict
+overflow-side boundary condition, the exact subnormal step
+2^-1074, the underflow scaling in (0, 1), canonical exponent-zero
+significands 0 and 1, the 'zero'/'subnormal' classifications,
+endpoint decodes 0 and 2^-1074 and the enclosure inequalities.
+2^1024 is a strict finite bound, not an overflow threshold; this
+is not overflow/underflow exception policy, infinity/NaN,
+normal/subnormal transition, arithmetic, IEEE rounding-mode,
+fenv or compiled conformance.
+
+::
+
+   {
+     "checked_facts": [
+       "overflow_value_rational_holds",
+       "finite_upper_bound_computed",
+       "overflow_condition_holds",
+       "no_finite_enclosure_holds",
+       "underflow_value_rational_holds",
+       "subnormal_step_computed",
+       "underflow_scaled_positive",
+       "underflow_scaled_lt_one",
+       "underflow_down_exponent_zero_holds",
+       "underflow_up_exponent_zero_holds",
+       "underflow_down_mantissa_zero",
+       "underflow_up_mantissa_one",
+       "underflow_bits_encoded",
+       "underflow_down_kind_matches",
+       "underflow_up_kind_matches",
+       "underflow_endpoints_decode",
+       "underflow_down_le_value",
+       "underflow_value_le_up",
+       "out_of_range_boundary_policy_holds"
+     ],
+     "claim": "kernel.binary64_out_of_range_boundary.v1",
+     "conclusion": "binary64_out_of_range_finite_boundary_and_subnormal_underflow_bracket",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "integer_power_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "full_binary64_conformance",
+       "binary64_arithmetic",
+       "full_binary64_addition",
+       "full_binary64_subtraction",
+       "full_binary64_multiplication",
+       "full_binary64_division",
+       "cross_binade_renormalization",
+       "binary64_exact_product",
+       "binary64_exact_quotient",
+       "binary64_exact_subnormal",
+       "normal_subnormal_transition",
+       "overflow_underflow_policy",
+       "overflow_exception_model",
+       "underflow_exception_model",
+       "infinity_substitution",
+       "NaN_infinity_enclosure",
+       "full_binary64_outward_rounding",
+       "rounding_mode_conformance",
+       "fraction_to_binary64_conversion",
+       "fenv_state",
+       "observed_endpoints_produced_by_the_declared_binary",
+       "compiler_flags_conformance",
+       "observed_float_inputs"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "binary64_out_of_range_boundary"
    }
 
 
