@@ -1008,6 +1008,28 @@ def render() -> str:
         + _json_block(log_artanh_tail),
     )
 
+    cos_rational_witness = dict(
+        ip.cos_rational_witness_enclosure_spec_facts()
+    )
+    cos_rational_witness['claim'] = ip.COS_RATIONAL_WITNESS_ENCLOSURE_CLAIM
+    lines += _section(
+        'Cos rational witness enclosure contract',
+        '=',
+        [
+            'Source: ``ip.cos_rational_witness_enclosure_spec_facts``.',
+            '',
+            '``ip.check_cos_rational_witness_enclosure_proof`` recomputes',
+            'the alternating finite sum and Mathlib remainder from exact',
+            'built-in integer wire values, then verifies the supplied rational',
+            'witness bracket on [0, 1]. The theorem uses ``Real.cos_eq_tsum``',
+            'and ``alternating_series_error_bound``; it is not sign or periodic',
+            'reduction, a parity-aware endpoint, a compiled cosine, IEEE-754',
+            'rounding, fenv, libm or a general cosine-operator claim.',
+            '',
+        ]
+        + _json_block(cos_rational_witness),
+    )
+
     hull_monotonicity = dict(ip.family_hull_monotonicity_spec_facts())
     hull_monotonicity['claim'] = ip.FAMILY_HULL_MONOTONICITY_CLAIM
     lines += _section(

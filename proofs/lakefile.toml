@@ -19,6 +19,7 @@ roots = [
   "kernel.SqrtRationalWitness",
   "kernel.ExpRationalWitness",
   "kernel.LogArtanhTailWitness",
+  "kernel.CosRationalWitness",
   "kernel.ElementaryTransfer",
   "kernel.Stage5Mirror",
   "kernel.Stage5Reference",

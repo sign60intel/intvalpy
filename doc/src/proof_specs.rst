@@ -73,6 +73,7 @@ Registered claims:
      "kernel.binary64_zero_subnormal.v1",
      "kernel.box_lattice_laws.v1",
      "kernel.bridge_case_rational_enclosure.v1",
+     "kernel.cos_rational_witness_enclosure.v1",
      "kernel.cython_conformance_bridge.v1",
      "kernel.decorated_add_boundary_policy.v1",
      "kernel.decorated_mul_boundary_policy.v1",
@@ -176,6 +177,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/BoundaryStateModel.lean": "fb4396a5305a90066e89d3f7a04a05ee910508531f51d44d376f97d3d88d980a",
        "kernel/BoxLatticeLaws.lean": "cacb4ba5176644acd6a03affda200addaee67ffee225e057ffc10026a43169f1",
        "kernel/BridgeCaseCore.lean": "bd6f4f61b176a6d830acd1982dcf36d978aa97c4c8f6c37d1537c33f8a2551d9",
+       "kernel/CosRationalWitness.lean": "f094b65e5193ee5cbf5290ed23bead1d25cabde4df1ad637251061bc7212987b",
        "kernel/DecoratedAddBoundary.lean": "51062fd6b51d2949b1f18b37427fab4db6c35e23bfcd84562d533921367d221f",
        "kernel/DecoratedMulBoundary.lean": "9f04edd1f3b8ee1e863d48e1dd80241c4b5956b71903bf45bef52956899d9858",
        "kernel/DualityLaws.lean": "ebbb6e84d811c66e9521bc4762b49d43ed4d70d86d71d3fc6cf62cbd6ae98c87",
@@ -939,6 +941,29 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "bd6f4f61b176a6d830acd1982dcf36d978aa97c4c8f6c37d1537c33f8a2551d9",
          "statement_sha256": "06104903898313eb52dee39c10c08fd8035700c4089abcdd7726fbb5af9207d9",
          "theorem_id": "kernel.bridge_case_rational_enclosure.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.cos_rational_witness_enclosure.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "machine_checked_series_remainders",
+           "verified_libm_conformance",
+           "global_argument_reduction"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "For rational argument in [0, 1], positive natural order, and rational endpoints lo hi satisfying lo <= S_n - R_n and S_n + R_n <= hi where S_n = sum_{m<n} (-1)^m*argument^(2m)/(2m)! and R_n = argument^(2n)/(2n)!, Mathlib's cos_eq_tsum and alternating_series_error_bound prove lo <= Real.cos argument <= hi. The alternating terms are nonnegative, antitone and summable on [0, 1]. This is a symmetric unit-interval witness, not sign reduction, periodic reduction, a parity-aware endpoint, a compiled cosine, IEEE-754 rounding, fenv or a general cosine operator.",
+         "proof_file": "kernel/CosRationalWitness.lean",
+         "proof_sha256": "f094b65e5193ee5cbf5290ed23bead1d25cabde4df1ad637251061bc7212987b",
+         "statement_sha256": "c1f303e14e55c44f538e34961d4d6e0291b57cbc48155ae6b4f96b91f4ffc9d5",
+         "theorem_id": "kernel.cos_rational_witness_enclosure.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -2631,11 +2656,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "e465b62248595f7a8d9992a4a6634cee129e7baaf9d0e5508e9eafbbf4cce1e7",
+           "lakefile.toml": "0cc7a1c18a165d4a2fa2fa85de05928b2ba9849bd5d911e1582327d973122fbc",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "34bcd69ad6ab62dc49c5fbf3776b4aa4b05c1574d20e089554f47cdc299c0e79"
+           "toolchain.json": "4f624d6d3efeab5a89bfacfa3005e2b8b86a8b400567cf0dd5f099602a96349c"
          },
-         "sha256": "08c3db5ecba00377acf9a0afb25722806298680d6782382fd52261546bc2179d"
+         "sha256": "787ae12c28a90e9d804a61c5dbce275436d530302b7f2d644dc2909af4a1c6e8"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -5412,6 +5437,49 @@ rounding, fenv, libm or a general log-operator claim.
      ],
      "external_hypotheses": [],
      "theorem_name": "log_artanh_tail_rational_witness_enclosure"
+   }
+
+
+Cos rational witness enclosure contract
+=======================================
+
+Source: ``ip.cos_rational_witness_enclosure_spec_facts``.
+
+``ip.check_cos_rational_witness_enclosure_proof`` recomputes
+the alternating finite sum and Mathlib remainder from exact
+built-in integer wire values, then verifies the supplied rational
+witness bracket on [0, 1]. The theorem uses ``Real.cos_eq_tsum``
+and ``alternating_series_error_bound``; it is not sign or periodic
+reduction, a parity-aware endpoint, a compiled cosine, IEEE-754
+rounding, fenv, libm or a general cosine-operator claim.
+
+::
+
+   {
+     "checked_facts": [
+       "rational_wire_parsed",
+       "order_positive",
+       "argument_in_unit_interval",
+       "partial_sum_recomputed",
+       "remainder_recomputed",
+       "lower_witness_recomputed",
+       "upper_witness_recomputed",
+       "cos_witness_recomputed",
+       "cos_rational_witness_enclosure_holds"
+     ],
+     "claim": "kernel.cos_rational_witness_enclosure.v1",
+     "conclusion": "cos_rational_witness_enclosure",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "transcendental_operations",
+       "machine_checked_series_remainders",
+       "verified_libm_conformance",
+       "global_argument_reduction"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "cos_rational_witness_enclosure"
    }
 
 

@@ -213,6 +213,9 @@ EXPECTED_CLAIMS = {
     'kernel.log_artanh_tail_rational_witness_enclosure.v1': (
         ip.LOG_ARTANH_TAIL_WITNESS_ENCLOSURE_CLAIM
     ),
+    'kernel.cos_rational_witness_enclosure.v1': (
+        ip.COS_RATIONAL_WITNESS_ENCLOSURE_CLAIM
+    ),
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
@@ -231,6 +234,7 @@ EXPECTED_PROOF_FILES = {
     'kernel/SqrtRationalWitness.lean',
     'kernel/ExpRationalWitness.lean',
     'kernel/LogArtanhTailWitness.lean',
+    'kernel/CosRationalWitness.lean',
     'kernel/ElementaryTransfer.lean',
     'kernel/Stage5Mirror.lean',
     'kernel/Stage5Reference.lean',
@@ -749,6 +753,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.LOG_ARTANH_TAIL_WITNESS_ENCLOSURE_CLAIM: (
                 ip.log_artanh_tail_witness_enclosure_spec_facts()
+            ),
+            ip.COS_RATIONAL_WITNESS_ENCLOSURE_CLAIM: (
+                ip.cos_rational_witness_enclosure_spec_facts()
             ),
         }
         for claim, specification in specifications.items():
