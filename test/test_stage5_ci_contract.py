@@ -68,6 +68,7 @@ class Stage5CIContractTests(unittest.TestCase):
         core_step = workflow[start:end]
         self.assertIn('INTVALPY_STAGE5_REFERENCE_LIBRARY', core_step)
         self.assertIn(LIBRARY_PATH, core_step)
+        self.assertIn("INTVALPY_STAGE5_NATIVE_BUILD: '1'", core_step)
         self.assertIn('python -m unittest discover', core_step)
 
     def test_build_script_uses_reproducible_paths(self):

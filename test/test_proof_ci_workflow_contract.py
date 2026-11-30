@@ -232,6 +232,9 @@ class ProofCIWorkflowContractTests(unittest.TestCase):
             with self.subTest(module=module):
                 self.assertIn(module, modules)
 
+    def test_native_stage5_rebuild_is_not_enabled_in_the_proof_job(self):
+        self.assertNotIn('INTVALPY_STAGE5_NATIVE_BUILD', self.workflow_text)
+
     def test_native_stage5_library_stays_in_the_ubuntu_job(self):
         self.assertNotIn('build_stage5_reference.sh', self.workflow_text)
         tests_workflow = self.workflow_path.with_name('tests.yml').read_text(

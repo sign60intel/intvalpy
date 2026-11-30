@@ -83,10 +83,10 @@ jobs:
         run: python "$GITHUB_WORKSPACE/doc/generate_proof_specs.py" --check
 
       # The cross-platform proof job runs all Python checker slices. The
-      # Stage 5 native reference library stays in the Ubuntu-only tests job:
-      # its build script pins an Ubuntu clang version and produces a Linux .so.
-      # Stage 5 tests below skip the native-attestation branches when no library
-      # is configured, while still checking the role/order/wire contracts.
+      # Stage 5 native rebuild is gated to the Ubuntu-only tests job by an
+      # explicit environment flag; its build script pins an Ubuntu clang
+      # version and produces a Linux .so. The remaining Stage 5 tests still
+      # check the role/order/wire contracts on every platform.
       - name: Run proof-carrying suite
         shell: bash
         working-directory: ${{ runner.temp }}/intvalpy-proof-tests

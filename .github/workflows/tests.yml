@@ -72,6 +72,7 @@ jobs:
         working-directory: ${{ runner.temp }}/intvalpy-tests
         env:
           HOME: /home/serg
+          INTVALPY_STAGE5_NATIVE_BUILD: '1'
           MPLBACKEND: Agg
           INTVALPY_STAGE5_REFERENCE_LIBRARY: ${{ github.workspace }}/proofs/.lake/build/stage5/libstage5_reference.so
         run: |

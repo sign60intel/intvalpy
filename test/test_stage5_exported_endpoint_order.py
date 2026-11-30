@@ -720,6 +720,10 @@ class NativeArtifactContract(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
+        if os.environ.get('INTVALPY_STAGE5_NATIVE_BUILD') != '1':
+            raise unittest.SkipTest(
+                'native Stage 5 rebuild is enabled only in the Ubuntu tests job'
+            )
         source = os.environ.get('INTVALPY_SOURCE_ROOT')
         cls.script = (
             Path(source) / 'proofs' / 'build_stage5_reference.sh'
