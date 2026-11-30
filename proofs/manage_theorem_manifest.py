@@ -200,7 +200,7 @@ def build_manifest(root: Path = ROOT) -> Dict[str, Any]:
     kernel_root = root / KERNEL_DIRECTORY
     if kernel_root.is_dir():
         for path in sorted(kernel_root.rglob("*.lean")):
-            proof_files[str(path.relative_to(root))] = sha256_file(path)
+            proof_files[path.relative_to(root).as_posix()] = sha256_file(path)
 
     seen_ids = set()
     theorems = []

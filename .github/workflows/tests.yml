@@ -32,7 +32,8 @@ jobs:
         run: |
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-          source "$HOME/.elan/bin/env"
+          export PATH="$HOME/.elan/bin:$PATH"
+          if [ -f "$HOME/.elan/env" ]; then source "$HOME/.elan/env"; fi
           elan toolchain install "$(cat proofs/lean-toolchain)"
 
       - name: Build Stage 5 reference library
