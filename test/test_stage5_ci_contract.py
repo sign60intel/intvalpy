@@ -25,6 +25,26 @@ class Stage5CIContractTests(unittest.TestCase):
         self.assertIn('INTVALPY_STAGE5_REFERENCE_LIBRARY', workflow)
         self.assertIn(LIBRARY_PATH, workflow)
 
+    def test_workflow_pins_the_reproducible_compiler_image(self):
+        workflow = TESTS_WORKFLOW.read_text(encoding='utf-8')
+        install_step = 'name: Install pinned clang 22'
+        self.assertIn('runs-on: ubuntu-22.04', workflow)
+        self.assertIn(install_step, workflow)
+        self.assertLess(
+            workflow.index(install_step),
+            workflow.index('Build Stage 5 reference library'),
+        )
+        start = workflow.index(install_step)
+        end = workflow.index('Install pinned Lean toolchain')
+        step = workflow[start:end]
+        self.assertIn('apt.llvm.org/llvm.sh', step)
+        self.assertIn(
+            'clang-22=1:22.1.8~++20260613092327+e80beda6e255-'
+            '1~exp1~20260613092437.81',
+            step,
+        )
+        self.assertIn('update-alternatives --set cc /usr/bin/clang-22', step)
+
     def test_core_tests_receive_the_library_path(self):
         workflow = TESTS_WORKFLOW.read_text(encoding='utf-8')
         start = workflow.index('Run core tests')

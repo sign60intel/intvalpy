@@ -9,7 +9,7 @@ on:
 jobs:
   unit-tests:
     name: Core and ITF1788 tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
 
@@ -26,6 +26,24 @@ jobs:
       # of the source tree with an unbuilt extension module.
       - name: Prepare isolated working directory
         run: mkdir -p "$RUNNER_TEMP/intvalpy-tests"
+
+      # The Stage 5 native build pin is byte-exact, including the apt.llvm.org
+      # snapshot suffix. The jammy repository still carries that snapshot;
+      # newer Ubuntu images carry a different one, so keep this job pinned to
+      # ubuntu-22.04 and install the exact package explicitly.
+      - name: Install pinned clang 22
+        shell: bash
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          curl -fsSL https://apt.llvm.org/llvm.sh -o "$RUNNER_TEMP/llvm.sh"
+          chmod +x "$RUNNER_TEMP/llvm.sh"
+          sudo "$RUNNER_TEMP/llvm.sh" 22
+          sudo apt-get install -y --allow-downgrades \
+            "clang-22=1:22.1.8~++20260613092327+e80beda6e255-1~exp1~20260613092437.81"
+          sudo update-alternatives --install /usr/bin/cc cc /usr/bin/clang-22 100
+          sudo update-alternatives --set cc /usr/bin/clang-22
+          cc --version | head -n 1
 
       - name: Install pinned Lean toolchain
         shell: bash

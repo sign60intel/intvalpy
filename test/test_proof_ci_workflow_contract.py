@@ -213,6 +213,11 @@ class ProofCIWorkflowContractTests(unittest.TestCase):
         self.assertNotIn('continue-on-error:', self.workflow_text)
         self.assertNotIn('  if:', self.workflow_text)
 
+    def test_text_files_are_checked_out_with_lf_endings(self):
+        root = self.workflow_path.parents[2]
+        attributes = (root / '.gitattributes').read_text(encoding='utf-8')
+        self.assertIn('* text=auto eol=lf', attributes)
+
     def test_kernel_slice_checker_tests_are_in_the_job(self):
         modules = workflow_proof_modules(self.workflow_text)
         slice_modules = (
