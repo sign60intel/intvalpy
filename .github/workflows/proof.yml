@@ -81,6 +81,11 @@ jobs:
         working-directory: ${{ runner.temp }}/intvalpy-proof-tests
         run: python "$GITHUB_WORKSPACE/doc/generate_proof_specs.py" --check
 
+      # The cross-platform proof job runs all Python checker slices. The
+      # Stage 5 native reference library stays in the Ubuntu-only tests job:
+      # its build script pins an Ubuntu clang version and produces a Linux .so.
+      # Stage 5 tests below skip the native-attestation branches when no library
+      # is configured, while still checking the role/order/wire contracts.
       - name: Run proof-carrying suite
         shell: bash
         working-directory: ${{ runner.temp }}/intvalpy-proof-tests
@@ -107,4 +112,30 @@ jobs:
             test_subdivision_certificates \
             test_formal_ae_certificates \
             test_inner_maximality \
-            test_theorem_manifest
+            test_theorem_manifest \
+            test_binary64_checker_fenv_independence_core \
+            test_binary64_checker_wire_hardening \
+            test_binary64_infinity_nan_exclusion_core \
+            test_binary64_normal_outward_rounding_core \
+            test_binary64_out_of_range_boundary_core \
+            test_binary64_positive_normal_addition_core \
+            test_binary64_positive_normal_decode_core \
+            test_binary64_positive_normal_division_core \
+            test_binary64_positive_normal_multiplication_core \
+            test_binary64_positive_normal_subtraction_core \
+            test_binary64_zero_subnormal_core \
+            test_sqrt_rational_witness_enclosure_core \
+            test_exp_rational_witness_enclosure_core \
+            test_log_artanh_tail_witness_enclosure_core \
+            test_cos_rational_witness_enclosure_core \
+            test_sin_rational_witness_enclosure_core \
+            test_rational_witness_role \
+            test_stage5_bridge_role \
+            test_stage5_ci_contract \
+            test_stage5_exported_endpoint_order \
+            test_stage5_extracted_endpoint_order \
+            test_stage5_integration \
+            test_stage5_oracle_properties \
+            test_stage5_reference \
+            test_stage5_regression_oracle \
+            test_stage5_wire_serialization

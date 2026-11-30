@@ -57,8 +57,8 @@ finite analogy introduced in WP-5/WP-6 is treated as a soundness proof.
 C3 evidence:
 
 ```text
-kernel.directed_rounding_bounds.v1 → kernel/OutwardRounding.lean
-kernel.outward_operation_endpoints.v1 → kernel/OutwardArithmetic.lean
+kernel.directed_rounding_bounds.v1 (theorem_id under kernel.outward_rounding_arithmetic.v1) → kernel/OutwardRounding.lean
+kernel.outward_operation_endpoints.v1 (theorem_id under kernel.outward_rounding_arithmetic.v1) → kernel/OutwardArithmetic.lean
 kernel.rounding_context_restoration.v1 → kernel/RoundingContext.lean
 kernel.binary64_positive_normal_decode.v1 → kernel/Binary64PositiveNormal.lean
 kernel.binary64_normal_outward_rounding.v1 → kernel/Binary64OutwardRounding.lean

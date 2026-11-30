@@ -7,6 +7,7 @@ from pathlib import Path
 
 
 PROOF_MODULES = (
+    # WP-2 baseline trusted-base and solver proof contracts.
     'test_trusted_base',
     'test_proof_ci_workflow_contract',
     'test_generated_proof_specs',
@@ -26,6 +27,35 @@ PROOF_MODULES = (
     'test_formal_ae_certificates',
     'test_inner_maximality',
     'test_theorem_manifest',
+    # WP-3 executable binary64 model and checker boundary.
+    'test_binary64_checker_fenv_independence_core',
+    'test_binary64_checker_wire_hardening',
+    'test_binary64_infinity_nan_exclusion_core',
+    'test_binary64_normal_outward_rounding_core',
+    'test_binary64_out_of_range_boundary_core',
+    'test_binary64_positive_normal_addition_core',
+    'test_binary64_positive_normal_decode_core',
+    'test_binary64_positive_normal_division_core',
+    'test_binary64_positive_normal_multiplication_core',
+    'test_binary64_positive_normal_subtraction_core',
+    'test_binary64_zero_subnormal_core',
+    # WP-4 rational witnesses and the scoped WP-6 role theorem.
+    'test_sqrt_rational_witness_enclosure_core',
+    'test_exp_rational_witness_enclosure_core',
+    'test_log_artanh_tail_witness_enclosure_core',
+    'test_cos_rational_witness_enclosure_core',
+    'test_sin_rational_witness_enclosure_core',
+    'test_rational_witness_role',
+    # WP-5 extracted/reference/bridge/wire role slices.
+    'test_stage5_bridge_role',
+    'test_stage5_ci_contract',
+    'test_stage5_exported_endpoint_order',
+    'test_stage5_extracted_endpoint_order',
+    'test_stage5_integration',
+    'test_stage5_oracle_properties',
+    'test_stage5_reference',
+    'test_stage5_regression_oracle',
+    'test_stage5_wire_serialization',
 )
 
 
@@ -169,6 +199,35 @@ class ProofCIWorkflowContractTests(unittest.TestCase):
     def test_no_step_can_be_skipped(self):
         self.assertNotIn('continue-on-error:', self.workflow_text)
         self.assertNotIn('  if:', self.workflow_text)
+
+    def test_kernel_slice_checker_tests_are_in_the_job(self):
+        invocation = self.workflow_text[
+            self.workflow_text.index('python -W ignore -m unittest'):
+        ]
+        slice_modules = (
+            'test_binary64_positive_normal_addition_core',
+            'test_binary64_checker_wire_hardening',
+            'test_sqrt_rational_witness_enclosure_core',
+            'test_rational_witness_role',
+            'test_stage5_bridge_role',
+            'test_stage5_wire_serialization',
+        )
+        for module in slice_modules:
+            with self.subTest(module=module):
+                expected = (
+                    f'            {module}\n'
+                    if module == PROOF_MODULES[-1]
+                    else f'            {module} \\'
+                )
+                self.assertIn(expected, invocation)
+
+    def test_native_stage5_library_stays_in_the_ubuntu_job(self):
+        self.assertNotIn('build_stage5_reference.sh', self.workflow_text)
+        tests_workflow = self.workflow_path.with_name('tests.yml').read_text(
+            encoding='utf-8'
+        )
+        self.assertIn('proofs/build_stage5_reference.sh', tests_workflow)
+        self.assertIn('INTVALPY_STAGE5_REFERENCE_LIBRARY', tests_workflow)
 
 
 if __name__ == '__main__':

@@ -310,5 +310,6 @@ compiles `IntvalpyKernel` before running the Python proof suite. It also runs
 the manifest contract tests alongside the trusted-base tests, so tampering with
 a proof file or a toolchain pin is caught on the runners.
 
-`kernel/Stage1Scope.lean` remains a compile-only scope note; it is not a
-declared theorem.
+`kernel/Stage1Scope.lean` is a digest-tracked scope note: it is not in the
+`IntvalpyKernel` lake roots, `lake build` does not compile it, and its skeleton
+theorem is not a declared theorem in the manifest.
