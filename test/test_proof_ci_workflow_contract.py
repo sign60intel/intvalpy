@@ -66,6 +66,23 @@ def matrix_oses(text: str) -> set:
     return set(re.findall(r'[a-z]+-latest', text[start:end]))
 
 
+def workflow_proof_modules(text: str) -> tuple:
+    """Read the exact ordered unittest module list from a workflow text."""
+    invocation = text[text.index('python -W ignore -m unittest'):]
+    modules = []
+    for raw_line in invocation.splitlines()[1:]:
+        line = raw_line.strip()
+        if not line:
+            break
+        continued = line.endswith('\\')
+        if continued:
+            line = line[:-1].strip()
+        modules.append(line)
+        if not continued:
+            break
+    return tuple(modules)
+
+
 class ProofCIWorkflowContractTests(unittest.TestCase):
     """Keep the proof job present and aligned with the wheel-build matrix."""
 
@@ -177,13 +194,9 @@ class ProofCIWorkflowContractTests(unittest.TestCase):
         )
 
     def test_proof_modules_are_explicit(self):
-        invocation = self.workflow_text[
-            self.workflow_text.index('python -W ignore -m unittest'):
-        ]
-        for module in PROOF_MODULES[:-1]:
-            with self.subTest(module=module):
-                self.assertIn(f'            {module} \\', invocation)
-        self.assertIn(f'            {PROOF_MODULES[-1]}\n', invocation)
+        # Exact equality catches both a missing/extra workflow module and a
+        # drift in PROOF_MODULES itself (NA-01 from AUDIT70).
+        self.assertEqual(workflow_proof_modules(self.workflow_text), PROOF_MODULES)
 
     def test_trusted_base_and_negative_tests_are_in_the_job(self):
         self.assertIn('test_trusted_base', self.workflow_text)
@@ -201,9 +214,7 @@ class ProofCIWorkflowContractTests(unittest.TestCase):
         self.assertNotIn('  if:', self.workflow_text)
 
     def test_kernel_slice_checker_tests_are_in_the_job(self):
-        invocation = self.workflow_text[
-            self.workflow_text.index('python -W ignore -m unittest'):
-        ]
+        modules = workflow_proof_modules(self.workflow_text)
         slice_modules = (
             'test_binary64_positive_normal_addition_core',
             'test_binary64_checker_wire_hardening',
@@ -214,12 +225,7 @@ class ProofCIWorkflowContractTests(unittest.TestCase):
         )
         for module in slice_modules:
             with self.subTest(module=module):
-                expected = (
-                    f'            {module}\n'
-                    if module == PROOF_MODULES[-1]
-                    else f'            {module} \\'
-                )
-                self.assertIn(expected, invocation)
+                self.assertIn(module, modules)
 
     def test_native_stage5_library_stays_in_the_ubuntu_job(self):
         self.assertNotIn('build_stage5_reference.sh', self.workflow_text)
