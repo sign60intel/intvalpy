@@ -29,8 +29,9 @@ jobs:
 
       # The Stage 5 native build pin is byte-exact, including the apt.llvm.org
       # snapshot suffix. The jammy repository still carries that snapshot;
-      # newer Ubuntu images carry a different one, so keep this job pinned to
-      # ubuntu-22.04 and install the exact package explicitly.
+      # newer Ubuntu images carry a different one. The ELF build-id also depends
+      # on GNU ld, so binutils is pinned to the version used for the artifact.
+      # Keep this job on ubuntu-22.04 and install both packages explicitly.
       - name: Install pinned clang 22
         shell: bash
         env:
@@ -39,11 +40,16 @@ jobs:
           curl -fsSL https://apt.llvm.org/llvm.sh -o "$RUNNER_TEMP/llvm.sh"
           chmod +x "$RUNNER_TEMP/llvm.sh"
           sudo "$RUNNER_TEMP/llvm.sh" 22
+          sudo apt-get update
           sudo apt-get install -y --allow-downgrades \
-            "clang-22=1:22.1.8~++20260613092327+e80beda6e255-1~exp1~20260613092437.81"
+            "clang-22=1:22.1.8~++20260613092327+e80beda6e255-1~exp1~20260613092437.81" \
+            "binutils=2.38-4ubuntu2.14"
           sudo update-alternatives --install /usr/bin/cc cc /usr/bin/clang-22 100
           sudo update-alternatives --set cc /usr/bin/clang-22
           cc --version | head -n 1
+          ld --version | head -n 1
+          dpkg-query -W -f='${Package} ${Version}\n' \
+            binutils libc6-dev clang-22
 
       # The pinned library hash was generated with Lean installed under this
       # HOME. The absolute Lean prefix is embedded in the shared object's

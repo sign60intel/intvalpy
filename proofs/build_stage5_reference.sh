@@ -8,15 +8,28 @@ BUILD_DIR="$SCRIPT_DIR/.lake/build/stage5"
 OUTPUT=${1:-"$BUILD_DIR/libstage5_reference.so"}
 mkdir -p "$BUILD_DIR" "$(dirname "$OUTPUT")"
 
-# WP-5 slice 2 build contract: compiler identity and reassociation-safe flags
-# are pinned. Reassociation is irrelevant for the integer-only extraction but
-# is forbidden explicitly so a future floating-point extension cannot silently
-# change proof-relevant behaviour.
+# WP-5 slice 2 build contract: compiler identity, GNU ld package identity and
+# reassociation-safe flags are pinned. The linker computes the ELF build-id,
+# so a different binutils package changes the byte-exact library hash even
+# when the generated C and clang version are identical. Reassociation is
+# irrelevant for the integer-only extraction but is forbidden explicitly so a
+# future floating-point extension cannot silently change proof-relevant
+# behaviour.
 PINNED_CC='Ubuntu clang version 22.1.8 (++20260613092327+e80beda6e255-1~exp1~20260613092437.81)'
+PINNED_BINUTILS='2.38-4ubuntu2.14'
 PINNED_FLAGS='-shared -fPIC -fno-fast-math -ffp-contract=off -fno-associative-math'
 CC_VERSION=$(cc --version | head -n 1)
 if [ "$CC_VERSION" != "$PINNED_CC" ]; then
   echo "unsupported cc version: $CC_VERSION" >&2
+  exit 1
+fi
+if ! command -v dpkg-query >/dev/null 2>&1; then
+  echo "dpkg-query is required for the pinned binutils check" >&2
+  exit 1
+fi
+BINUTILS_VERSION=$(dpkg-query -W -f='${Version}' binutils)
+if [ "$BINUTILS_VERSION" != "$PINNED_BINUTILS" ]; then
+  echo "unsupported binutils version: $BINUTILS_VERSION (expected $PINNED_BINUTILS)" >&2
   exit 1
 fi
 case " $PINNED_FLAGS " in

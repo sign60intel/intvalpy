@@ -44,6 +44,9 @@ class Stage5CIContractTests(unittest.TestCase):
             step,
         )
         self.assertIn('update-alternatives --set cc /usr/bin/clang-22', step)
+        self.assertIn('binutils=2.38-4ubuntu2.14', step)
+        self.assertIn('ld --version | head -n 1', step)
+        self.assertIn("dpkg-query -W -f='${Package} ${Version}\\n'", step)
 
     def test_pin_preserving_home_is_used_for_every_lake_step(self):
         workflow = TESTS_WORKFLOW.read_text(encoding='utf-8')
@@ -82,9 +85,12 @@ class Stage5CIContractTests(unittest.TestCase):
         script = BUILD_SCRIPT.read_text(encoding='utf-8')
         pin = ip.STAGE5_NATIVE_BUILD_PIN
         self.assertIn('PINNED_CC=', script)
+        self.assertIn('PINNED_BINUTILS=', script)
         self.assertIn('PINNED_FLAGS=', script)
         self.assertIn('cc --version', script)
+        self.assertIn('dpkg-query -W -f=', script)
         self.assertIn(pin.compiler_version, script)
+        self.assertIn('2.38-4ubuntu2.14', script)
         for flag in pin.cc_flags:
             self.assertIn(flag, script)
         for forbidden in ('-ffast-math', '-Ofast', '-ffp-contract=fast'):
