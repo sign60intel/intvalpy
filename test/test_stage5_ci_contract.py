@@ -45,6 +45,22 @@ class Stage5CIContractTests(unittest.TestCase):
         )
         self.assertIn('update-alternatives --set cc /usr/bin/clang-22', step)
 
+    def test_pin_preserving_home_is_used_for_every_lake_step(self):
+        workflow = TESTS_WORKFLOW.read_text(encoding='utf-8')
+        self.assertGreaterEqual(workflow.count('HOME: /home/serg'), 4)
+        self.assertIn('sudo mkdir -p "$HOME"', workflow)
+        self.assertIn('sudo chown -R "$(id -u):$(id -g)" "$HOME"', workflow)
+        for step_name, next_step in (
+            ('Install pinned Lean toolchain', 'Build Stage 5 reference library'),
+            ('Build Stage 5 reference library', 'Run core tests'),
+            ('Run core tests', 'Run ITF1788 conformance tests'),
+            ('Run ITF1788 conformance tests', None),
+        ):
+            start = workflow.index(step_name)
+            end = workflow.index(next_step) if next_step else len(workflow)
+            with self.subTest(step=step_name):
+                self.assertIn('HOME: /home/serg', workflow[start:end])
+
     def test_core_tests_receive_the_library_path(self):
         workflow = TESTS_WORKFLOW.read_text(encoding='utf-8')
         start = workflow.index('Run core tests')
