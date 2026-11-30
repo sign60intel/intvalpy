@@ -47,7 +47,11 @@ class Stage5CIContractTests(unittest.TestCase):
         )
         self.assertIn('update-alternatives --set cc /usr/bin/clang-22', step)
         self.assertIn('binutils=2.38-4ubuntu2.14', step)
+        self.assertIn('gcc-14=14.3.0-12ubuntu1~22~ppa2', step)
+        self.assertIn('libgcc-14-dev=14.3.0-12ubuntu1~22~ppa2', step)
+        self.assertIn('add-apt-repository -y ppa:ubuntu-toolchain-r/test', step)
         self.assertIn('ld --version | head -n 1', step)
+        self.assertIn('cc --print-file-name=crtbeginS.o', step)
         self.assertIn("dpkg-query -W -f='${Package} ${Version}\\n'", step)
 
     def test_pin_preserving_home_is_used_for_every_lake_step(self):
@@ -88,11 +92,14 @@ class Stage5CIContractTests(unittest.TestCase):
         pin = ip.STAGE5_NATIVE_BUILD_PIN
         self.assertIn('PINNED_CC=', script)
         self.assertIn('PINNED_BINUTILS=', script)
+        self.assertIn('PINNED_GCC=', script)
         self.assertIn('PINNED_FLAGS=', script)
         self.assertIn('cc --version', script)
         self.assertIn('dpkg-query -W -f=', script)
+        self.assertIn('cc --print-file-name=crtbeginS.o', script)
         self.assertIn(pin.compiler_version, script)
         self.assertIn('2.38-4ubuntu2.14', script)
+        self.assertIn('14.3.0-12ubuntu1~22~ppa2', script)
         for flag in pin.cc_flags:
             self.assertIn(flag, script)
         for forbidden in ('-ffast-math', '-Ofast', '-ffp-contract=fast'):
