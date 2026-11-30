@@ -22,6 +22,8 @@ class Stage5CIContractTests(unittest.TestCase):
         workflow = TESTS_WORKFLOW.read_text(encoding='utf-8')
         self.assertIn('Install pinned Lean toolchain', workflow)
         self.assertIn('proofs/build_stage5_reference.sh', workflow)
+        self.assertIn('Archive Stage 5 build for diagnosis', workflow)
+        self.assertIn('actions/upload-artifact@v4', workflow)
         self.assertIn('INTVALPY_STAGE5_REFERENCE_LIBRARY', workflow)
         self.assertIn(LIBRARY_PATH, workflow)
 

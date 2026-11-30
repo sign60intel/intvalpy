@@ -46,6 +46,10 @@ LEAN_PREFIX=$(lake env lean --print-prefix)
 # loaded with ordinary dlopen semantics.
 LEAN_C="$BUILD_DIR/Stage5Mirror.c"
 lake env lean -c "$LEAN_C" kernel/Stage5Mirror.lean
+echo "lean-prefix $LEAN_PREFIX"
+for library in libLean.a libLeanc.a libleanshared.so; do
+  sha256sum "$LEAN_PREFIX/lib/lean/$library"
+done
 
 # libleanshared.so supplies the cold-path runtime helpers (for example
 # lean_uint64_once_cold) that are not present as PIC code in the static

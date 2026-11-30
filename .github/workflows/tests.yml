@@ -74,6 +74,14 @@ jobs:
           HOME: /home/serg
         run: proofs/build_stage5_reference.sh
 
+      - name: Archive Stage 5 build for diagnosis
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage5-reference-build
+          path: |
+            proofs/.lake/build/stage5/libstage5_reference.so
+            proofs/.lake/build/stage5/Stage5Mirror.c
+
       - name: Run core tests
         working-directory: ${{ runner.temp }}/intvalpy-tests
         env:
