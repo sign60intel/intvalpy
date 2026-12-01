@@ -1,7 +1,7 @@
 # SCOPED COMPLETION RECORD — текущая зафиксированная граница
 
 Дата: 2026-11-30, дополнено 2026-12-01 (D7, GATE-5, D6).
-D6-пакет подготовлен локально; push выполняется владельцем вручную.
+D6-коммит 1171aa5 и тег stage6-scoped-only-freeze запушены владельцем в personal.
 
 Это сводный документ текущего состояния. Он не является новым аудитом и не
 заменяет финальный completion audit. F-04/C6 закрыт отдельным решением D7 на
@@ -30,7 +30,8 @@ Completion audit      : PENDING
 Level 3               : NOT DECLARED
 manifest              : "stage": "stage6", "status": "scoped_only"
 origin/master         : cb1f73fc7b3a5b46f19edd489afad4e3ea8f2151
-push                  : 2db62bd запушен; D6-коммит подготовлен, не запушен
+personal/master       : 1171aa5 (2db62bd → 094aa6b → 1171aa5)
+personal tag          : stage6-scoped-only-freeze → 1171aa5 (d996ac6)
 ```
 
 D5 закрывает только F-05/WP-8 как явное пользовательское решение. Это не
@@ -135,7 +136,7 @@ WP-6 spec-local claims   : ровно 9
 ORACLE_NON_CLAIMS        : ровно 5
 ID с verified            : нет
 toolchain / fingerprint  : не изменены
-governance freeze-tag    : stage6-scoped-only-freeze (D6, локальный)
+governance freeze-tag    : stage6-scoped-only-freeze → 1171aa5 (запушен в personal)
 ```
 
 Boundary/probes, подтверждённые dry-run:

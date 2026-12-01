@@ -82,13 +82,13 @@ new fingerprint : 04da84aa22d365dc5fdd453f95180e606b604f86a9ed0c4ee19f751eb5fd50
 
 old freeze-tag  : stage6-rational-boundary-freeze
 new freeze-tag  : stage6-scoped-only-freeze
-                   (создаётся локально на D6-коммите; не пушится)
+                   (запушен в personal: d996ac6 → 1171aa5)
 ```
 
 Fingerprint не изменился: D6 не трогает toolchain, Lean-файлы или proof-диджесты.
 Новый тег фиксирует **governance-границу** (`declared` → `scoped_only`), а не
-новый машинно-проверенный снимок. Он создаётся после коммита D6 и остаётся
-локальным до явного разрешения на push тегов.
+новый машинно-проверенный снимок. Тег создан после коммита D6 и запушен
+владельцем в personal remote.
 
 ## 5. Claim scope delta
 
