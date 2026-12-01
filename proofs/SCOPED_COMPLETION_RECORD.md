@@ -27,11 +27,11 @@ GATE-4 strict         : NOT PASSED
 GATE-5 scoped         : PASSED (proofs/GATE5_SCOPED_RECORD.md)
 GATE-5 strict         : NOT PASSED
 Completion audit      : SCOPED_PASS (proofs/COMPLETION_AUDIT_C1_C10_FINAL.md)
-Level 3               : NOT DECLARED (wording — отдельным решением)
+Level 3 wording       : DECLARED_SCOPED (proofs/LEVEL3_SCOPED_WORDING_DECISION.md)
+Level 3 strict        : NOT CLAIMED
 manifest              : "stage": "stage6", "status": "scoped_only"
 origin/master         : cb1f73fc7b3a5b46f19edd489afad4e3ea8f2151
-personal/master       : 1171aa5 (audit HEAD 4545897 локально впереди на 1 docs-only коммит)
-personal tag          : stage6-scoped-only-freeze → 1171aa5 (d996ac6)
+personal/master       : de62a13 (tag stage6-scoped-only-freeze → 1171aa5, без изменений)
 ```
 
 D5 закрывает только F-05/WP-8 как явное пользовательское решение. Это не
@@ -176,7 +176,7 @@ push и remote cross-platform proof-логи для F-04.
 3. GATE-5 — scoped record выполнен: proofs/GATE5_SCOPED_RECORD.md
 4. WP-9 / D6 — применён: `stage6` / `scoped_only`, proofs/D6_SCOPED_ONLY_RECORD.md
 5. Completion audit — выполнен: proofs/COMPLETION_AUDIT_C1_C10_FINAL.md (SCOPED_PASS)
-6. Осталось — отдельное решение о формулировке «Level 3 реализован machine-checked kernel…»
+6. Level 3 scoped wording — разрешена: proofs/LEVEL3_SCOPED_WORDING_DECISION.md
 ```
 
 Текущее состояние:
@@ -185,8 +185,8 @@ push и remote cross-platform proof-логи для F-04.
 - C10/D6 закрыт D6 как scoped/governance переход;
 - GATE-5 scoped PASSED, GATE-5 strict остаётся NOT PASSED;
 - Completion audit SCOPED_PASS;
-- manifest: `"stage": "stage6"`, `"status": "scoped_only"`;
-- Level 3 не объявляется (формулировка — отдельным решением).
+- Level 3 scoped wording DECLARED (strict NOT CLAIMED, Windows deferred);
+- manifest: `"stage": "stage6"`, `"status": "scoped_only"`.
 
 ---
 
@@ -199,9 +199,9 @@ push и remote cross-platform proof-логи для F-04.
 - F-04/C6 закрыт отдельным решением D7 (§8), не этим документом;
 - D6 применён отдельной записью (§9), не этим документом;
 - completion audit выполнен отдельным отчётом (§10), не этим документом;
+- Level 3 wording разрешена отдельной записью (§11), не этим документом;
 - не использует D5 как доказательство независимости review;
-- не даёт права на push без разрешения владельца;
-- не даёт права на формулировку «Level 3 готов».
+- не даёт права на push без разрешения владельца.
 
 Текущая формулировка результата:
 
@@ -212,7 +212,7 @@ F-04/C6 закрыт волевым решением D7 (Ubuntu+macOS, до Leve
 GATE-5 scoped PASSED,
 C10/D6 закрыт волевым решением D6 (scoped_only, stage6),
 Completion audit SCOPED_PASS,
-Level 3 НЕ объявлен (формулировка — отдельным решением).
+Level 3 scoped wording DECLARED (strict NOT CLAIMED).
 ```
 
 ---
@@ -294,3 +294,22 @@ manifest              : "stage": "stage6", "status": "scoped_only"
 Аудит не меняет manifest, не добавляет `verified`, не расширяет
 claims/non-claims, не трогает Lean/toolchain/`library_sha256`, не делает
 Windows проверенным.
+
+---
+
+## 11. Level 3 wording (2026-12-01)
+
+Полная запись: `proofs/LEVEL3_SCOPED_WORDING_DECISION.md`.
+
+```text
+decision          : ACCEPTED (EXPLICIT_USER_DECISION)
+wording           : «Level 3 реализован machine-checked kernel в заявленном объёме»
+scope             : SCOPED ONLY
+Level 3 status    : DECLARED_SCOPED
+strict Level 3    : NOT CLAIMED
+manifest          : "stage": "stage6", "status": "scoped_only" (без изменений)
+```
+
+Разрешена только scoped-формулировка в заявленном объёме (§§2–3 решения).
+Strict conformance, три ОС, Windows, снятие GATE-3 BLOCKER и Level 4 —
+не заявлены и остаются отдельными работами.
