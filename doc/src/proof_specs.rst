@@ -202,7 +202,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/EliminationTraceCore.lean": "c44f320b22c12e5dfa8a70fd510e8e34266a456eb53685a99d1688c61a329bf2",
        "kernel/ExpRationalWitness.lean": "dba317ef940c8e5fc8efed7c13e8b9c6c18a8c9a437899a4f46bddb666865e7f",
        "kernel/FamilyHullJoinOfTwo.lean": "d827a070368c1829ddfa8ff743c896ca3f97a061d24e28c0adf18659a2e7dc90",
-       "kernel/FamilyHullMonotonicity.lean": "ebb5eaa66e066a9b91c9aa76f14dfdddc5a9c709c47a790cb53b77e91b68da02",
+       "kernel/FamilyHullMonotonicity.lean": "7e34f3334a56647c424262c4baefe8760e5a61d26d61e3e2af5c8812bb354b0e",
        "kernel/FormalAECore.lean": "98e150226c125235a2b57ba02ecf3be4154ba2bf9c86cd5584857304914656c4",
        "kernel/IdentityLaws.lean": "e339383f34d74f824e7623b24bb47258a4fdaa804cd9b2dbe98e165426882abb",
        "kernel/ImproperCrossingTouchingDivisors.lean": "0a683c0cf0133a99009b0493b0f56ae7ac603937bb19ab4b7fe4978d10425f78",
@@ -1237,7 +1237,7 @@ conformance or machine-checked transcendental series remainders.
          "external_hypotheses": [],
          "formal_statement": "family_hull_monotonicity: for two nonempty finite families of rational boxes of equal cardinality, if every member of the inner family is endpointwise included in the corresponding member of the outer family, then the componentwise hull of the inner family is endpointwise included in the componentwise hull of the outer family. The proof uses monotonicity of finite image minima and maxima. The Python checker recomputes both hulls and the endpoint inclusion from the member boxes. No solution-set enclosure, optimal width, division, powers, transcendental functions or compiled conformance is claimed.",
          "proof_file": "kernel/FamilyHullMonotonicity.lean",
-         "proof_sha256": "ebb5eaa66e066a9b91c9aa76f14dfdddc5a9c709c47a790cb53b77e91b68da02",
+         "proof_sha256": "7e34f3334a56647c424262c4baefe8760e5a61d26d61e3e2af5c8812bb354b0e",
          "statement_sha256": "329d84d9a81ae509685dba97d14637993333875e70e4ae54e378619cb7e8354c",
          "theorem_id": "kernel.family_hull_monotonicity.v1",
          "trusted_axioms": [

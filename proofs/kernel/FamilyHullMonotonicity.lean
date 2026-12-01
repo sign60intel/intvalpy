@@ -75,6 +75,51 @@ theorem family_hull_monotonicity {n m : Nat} [Nonempty (Fin m)]
         (fun member : Fin m => (outer member coordinate).upper)
         (fun member => (member_inclusion member coordinate).2)
 
+/-- A refinement cannot enlarge the componentwise hull: if every fine box
+lies in some coarse box, the fine hull is included in the coarse hull.
+
+This is the mathematical backbone of sequential subdivision refinement
+(PSS/PPS): splitting cells and keeping an assignment map never widens the
+reference hull. It says nothing about solution-set soundness of the cells,
+PSS/PPS width optimality, convergence rates or compiled execution. -/
+theorem family_hull_refinement_monotonicity {n m k : Nat}
+    [Nonempty (Fin m)] [Nonempty (Fin k)]
+    {coarse : Fin m → Box n} {fine : Fin k → Box n}
+    (assign : Fin k → Fin m)
+    (member_inclusion : ∀ cell, boxIncluded (fine cell) (coarse (assign cell))) :
+    boxIncluded (familyHull fine) (familyHull coarse) := by
+  intro coordinate
+  have hlower : (Finset.univ.image fun member : Fin m =>
+      (coarse member coordinate).lower).min'
+      (Finset.image_nonempty.mpr Finset.univ_nonempty) ≤
+      (Finset.univ.image fun member : Fin k =>
+      (fine member coordinate).lower).min'
+      (Finset.image_nonempty.mpr Finset.univ_nonempty) := by
+    apply Finset.le_min'
+    intro bound hbound
+    rcases Finset.mem_image.mp hbound with ⟨cell, _, rfl⟩
+    exact le_trans
+      (Finset.min'_le _ _
+        (Finset.mem_image.mpr ⟨assign cell, Finset.mem_univ _, rfl⟩))
+      (member_inclusion cell coordinate).1
+  have hupper : (Finset.univ.image fun member : Fin k =>
+      (fine member coordinate).upper).max'
+      (Finset.image_nonempty.mpr Finset.univ_nonempty) ≤
+      (Finset.univ.image fun member : Fin m =>
+      (coarse member coordinate).upper).max'
+      (Finset.image_nonempty.mpr Finset.univ_nonempty) := by
+    apply Finset.max'_le
+    intro bound hbound
+    rcases Finset.mem_image.mp hbound with ⟨cell, _, rfl⟩
+    exact le_trans
+      (member_inclusion cell coordinate).2
+      (Finset.le_max'
+        (Finset.univ.image fun member : Fin m =>
+          (coarse member coordinate).upper)
+        ((coarse (assign cell) coordinate).upper)
+        (Finset.mem_image.mpr ⟨assign cell, Finset.mem_univ _, rfl⟩))
+  simpa [familyHull] using ⟨hlower, hupper⟩
+
 end FamilyHullMonotonicity
 
 end IntvalpyKernel

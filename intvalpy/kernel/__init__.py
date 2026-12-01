@@ -137,6 +137,7 @@ from .proof_carrying import collatz_kstep_contraction_bound
 from .proof_carrying import check_krawczyk_iteration_core_proof
 from .proof_carrying import check_krawczyk_nstep_core_proof
 from .proof_carrying import check_affine_nstep_core_proof
+from .proof_carrying import subdivision_refinement_hull_bound
 from .proof_carrying import oettli_batch_residual_bound
 from .proof_carrying import check_oettli_core_proof
 from .proof_carrying import check_oettli_batch_core_proof

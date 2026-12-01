@@ -3173,6 +3173,79 @@ def check_elimination_trace_core_proof(
     return CertificateCheck(not errors, tuple(errors), not errors)
 
 
+def subdivision_refinement_hull_bound(coarse_boxes: Any, fine_boxes: Any,
+                                      assignment: Any) -> Tuple[bool, Optional[Tuple[Tuple[Fraction, ...], Tuple[Fraction, ...]]], Tuple[str, ...]]:
+    """Recompute the hull nesting of a subdivision refinement.
+
+    This is the executable counterpart of
+    ``FamilyHullMonotonicity.family_hull_refinement_monotonicity``: given a
+    coarse box family, a fine box family and an assignment of every fine box
+    to a containing coarse box, it checks every ``fine_j ⊆ coarse_{a(j)}``
+    and verifies ``hull(fine) ⊆ hull(coarse)`` componentwise.
+
+    It proves no solution-set soundness, PSS/PPS width optimality,
+    convergence rate or compiled execution; those remain excluded. It is a
+    pure helper (not a new claim/checker ID) used by the WP-L4-1 slice 14
+    tests.
+    """
+    errors: List[str] = []
+    if type(coarse_boxes) is not list or type(fine_boxes) is not list \
+            or type(assignment) is not list:
+        return False, None, ('the refinement inputs are not plain lists',)
+    if not coarse_boxes or not fine_boxes:
+        return False, None, ('the refinement families must be nonempty',)
+    if len(assignment) != len(fine_boxes):
+        return False, None, ('the assignment does not cover the fine family',)
+    for index in assignment:
+        if type(index) is not int:
+            errors.append('the assignment indices are not exact ints')
+            return False, None, tuple(errors)
+    if any(index < 0 or index >= len(coarse_boxes) for index in assignment):
+        return False, None, ('the assignment index is out of range',)
+    parsed_coarse = [_fraction_interval_vector(box) for box in coarse_boxes]
+    parsed_fine = [_fraction_interval_vector(box) for box in fine_boxes]
+    if any(box is None for box in parsed_coarse + parsed_fine):
+        return False, None, ('the refinement boxes are not ordered rationals',)
+    coarse = [box for box in parsed_coarse if box is not None]
+    fine = [box for box in parsed_fine if box is not None]
+    dimension = len(coarse[0])
+    if dimension == 0 or any(len(box) != dimension for box in coarse + fine):
+        return False, None, ('the refinement dimensions are inconsistent',)
+    for fine_index, coarse_index in enumerate(assignment):
+        fine_box = fine[fine_index]
+        coarse_box = coarse[coarse_index]
+        for coordinate in range(dimension):
+            if coarse_box[coordinate][0] > fine_box[coordinate][0] \
+                    or fine_box[coordinate][1] > coarse_box[coordinate][1]:
+                errors.append(
+                    f'refinement inclusion fails at cell {fine_index} '
+                    f'coordinate {coordinate}'
+                )
+    if errors:
+        return False, None, tuple(errors)
+    fine_lower = tuple(
+        min(box[coordinate][0] for box in fine) for coordinate in range(dimension)
+    )
+    fine_upper = tuple(
+        max(box[coordinate][1] for box in fine) for coordinate in range(dimension)
+    )
+    coarse_lower = tuple(
+        min(box[coordinate][0] for box in coarse) for coordinate in range(dimension)
+    )
+    coarse_upper = tuple(
+        max(box[coordinate][1] for box in coarse) for coordinate in range(dimension)
+    )
+    for coordinate in range(dimension):
+        if coarse_lower[coordinate] > fine_lower[coordinate] \
+                or fine_upper[coordinate] > coarse_upper[coordinate]:
+            errors.append(
+                f'refinement hull nesting fails at coordinate {coordinate}'
+            )
+    if errors:
+        return False, None, tuple(errors)
+    return True, (fine_lower, fine_upper), ()
+
+
 def check_subdivision_hull_core_proof(
     certificate: Certificate,
     expected_inputs_hash: Optional[str] = None,
