@@ -1,0 +1,19 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "knowledge": {
+        "type": "local",
+        "command": [
+          "/home/serg/WORK/AI_PROJECTS/ai_env_312/bin/python",
+          "tools/rag_mcp_server.py"
+        ],
+        "cwd": ".",
+        "protocol": "2026-07-28",
+        "environment": {
+          "ANONYMIZED_TELEMETRY": "False"
+        }
+      }
+    }
+  }
+}

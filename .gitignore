@@ -7,3 +7,6 @@ dist
 intvalpy.egg-info
 CURRENT_DESC.md
 CURRENT_DESC_ANSWER.md
+
+# local RAG index
+.rag/
