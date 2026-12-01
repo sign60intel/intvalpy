@@ -2123,6 +2123,80 @@ def collatz_kstep_contraction_bound(matrix: Any, positive_vector: Any,
     return True, tuple(current), ()
 
 
+def affine_nstep_nesting_bound(matrix_M: Any, translation_t: Any,
+                             box_lower: Any, box_upper: Any,
+                             steps: Any) -> Tuple[bool, Optional[Tuple[Tuple[Fraction, ...], Tuple[Fraction, ...]]], Tuple[str, ...]]:
+    """Recompute the rational n-step nesting chain of an affine box map.
+
+    This is the executable counterpart of
+    ``SolverContractCore.affine_iteration_nsteps``: given a nonnegative
+    rational matrix ``M``, a rational translation ``t``, an ordered rational
+    box and an exact step count ``k >= 0``, it recomputes the iterates
+    ``A^0 X ... A^k X`` of ``A(X) = t + M*X`` and checks every consecutive
+    nesting ``A^(i+1) X ⊆ A^i X`` componentwise.
+
+    The linear ``applyBox`` cores do not cover this case: substituting an
+    affine operator into the linear lemma would be unsound. This helper
+    proves no fixed-point existence, convergence rate, true Jacobian
+    enclosure or compiled execution; those remain excluded. It is a pure
+    helper (not a new claim/checker ID) used by the WP-L4-1 slice 6 tests.
+    """
+    errors: List[str] = []
+    if type(matrix_M) is not list or type(translation_t) is not list \
+            or type(box_lower) is not list or type(box_upper) is not list:
+        return False, None, ('the affine n-step inputs are not plain lists',)
+    if type(steps) is not int or steps < 0:
+        return False, None, ('the affine n-step count is not a nonnegative int',)
+    parsed_matrix = _parse_rational_matrix(matrix_M)
+    parsed_translation = _parse_rational_vector(translation_t)
+    parsed_lower = _parse_rational_vector(box_lower)
+    parsed_upper = _parse_rational_vector(box_upper)
+    if parsed_matrix is None or parsed_translation is None \
+            or parsed_lower is None or parsed_upper is None:
+        return False, None, ('the affine n-step inputs are not finite rationals',)
+    size = len(parsed_matrix)
+    if (
+        size == 0
+        or len(parsed_translation) != size
+        or len(parsed_lower) != size
+        or len(parsed_upper) != size
+        or any(len(row) != size for row in parsed_matrix)
+    ):
+        return False, None, ('the affine n-step dimensions are inconsistent',)
+    if any(value < 0 for row in parsed_matrix for value in row):
+        return False, None, ('the affine n-step matrix is not nonnegative',)
+    if any(parsed_lower[index] > parsed_upper[index] for index in range(size)):
+        return False, None, ('the affine n-step box endpoints are not ordered',)
+    lower = list(parsed_lower)
+    upper = list(parsed_upper)
+    for _step in range(steps):
+        image_lower = [
+            parsed_translation[index] + sum(
+                parsed_matrix[index][column] * lower[column]
+                for column in range(size))
+            for index in range(size)
+        ]
+        image_upper = [
+            parsed_translation[index] + sum(
+                parsed_matrix[index][column] * upper[column]
+                for column in range(size))
+            for index in range(size)
+        ]
+        for index in range(size):
+            if lower[index] > image_lower[index]:
+                errors.append(
+                    f'affine n-step nesting fails at step {_step} index {index} (lower)'
+                )
+            if image_upper[index] > upper[index]:
+                errors.append(
+                    f'affine n-step nesting fails at step {_step} index {index} (upper)'
+                )
+        if errors:
+            return False, None, tuple(errors)
+        lower, upper = image_lower, image_upper
+    return True, (tuple(lower), tuple(upper)), ()
+
+
 def krawczyk_nstep_nesting_bound(matrix: Any, box_lower: Any, box_upper: Any,
                                steps: Any) -> Tuple[bool, Optional[Tuple[Tuple[Fraction, ...], Tuple[Fraction, ...]]], Tuple[str, ...]]:
     """Recompute the rational n-step nesting chain of a nonnegative box map.

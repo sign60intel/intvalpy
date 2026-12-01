@@ -120,6 +120,62 @@ theorem krawczyk_iteration_nsteps {n : Nat} (C : Fin n → Fin n → ℚ)
       (applyBox C hC (applyBoxPow C hC X k))
     exact applyBox_inclusion_isotone C hC ih
 
+/-- An affine map with a nonnegative matrix sends boxes to boxes. -/
+def applyAffine {n : Nat} (M : Fin n → Fin n → ℚ)
+    (hM : nonnegMatrix M) (t : Fin n → ℚ) (X : Box n) : Box n where
+  lower i := t i + ∑ j : Fin n, M i j * X.lower j
+  upper i := t i + ∑ j : Fin n, M i j * X.upper j
+  ordered i := by
+    apply add_le_add_right
+    apply Finset.sum_le_sum
+    intro j _
+    exact mul_le_mul_of_nonneg_left (X.ordered j) (hM i j)
+
+/-- Affine maps with nonnegative matrices are inclusion-isotone. -/
+theorem applyAffine_inclusion_isotone {n : Nat} (M : Fin n → Fin n → ℚ)
+    (hM : nonnegMatrix M) (t : Fin n → ℚ) {X Y : Box n}
+    (hXY : included X Y) :
+    included (applyAffine M hM t X) (applyAffine M hM t Y) := by
+  intro i
+  constructor
+  · change (t i + ∑ j : Fin n, M i j * Y.lower j)
+      ≤ t i + ∑ j : Fin n, M i j * X.lower j
+    apply add_le_add_right
+    apply Finset.sum_le_sum
+    intro j _
+    exact mul_le_mul_of_nonneg_left (hXY j).1 (hM i j)
+  · change (t i + ∑ j : Fin n, M i j * X.upper j)
+      ≤ t i + ∑ j : Fin n, M i j * Y.upper j
+    apply add_le_add_right
+    apply Finset.sum_le_sum
+    intro j _
+    exact mul_le_mul_of_nonneg_left (hXY j).2 (hM i j)
+
+/-- Iterated application of an affine map. -/
+def applyAffinePow {n : Nat} (M : Fin n → Fin n → ℚ)
+    (hM : nonnegMatrix M) (t : Fin n → ℚ) (X : Box n) : ℕ → Box n
+  | 0 => X
+  | k + 1 => applyAffine M hM t (applyAffinePow M hM t X k)
+
+/-- A self-mapping affine enclosure iterates to a nested chain of boxes.
+
+This covers operators of Krawczyk shape `t + M·X` with a nonnegative rational
+matrix, which the linear `applyBox` cores do not: substituting an affine
+operator into the linear lemma would be unsound. It proves only stepwise
+nesting from a verified self-inclusion; fixed-point existence, convergence
+rates, true Jacobian enclosure and compiled execution remain excluded. -/
+theorem affine_iteration_nsteps {n : Nat} (M : Fin n → Fin n → ℚ)
+    (hM : nonnegMatrix M) (t : Fin n → ℚ) {X : Box n}
+    (hincl : included (applyAffine M hM t X) X) (k : ℕ) :
+    included (applyAffinePow M hM t X (k + 1)) (applyAffinePow M hM t X k) := by
+  induction k with
+  | zero =>
+    simpa only [applyAffinePow] using hincl
+  | succ k ih =>
+    show included (applyAffine M hM t (applyAffinePow M hM t X (k + 1)))
+      (applyAffine M hM t (applyAffinePow M hM t X k))
+    exact applyAffine_inclusion_isotone M hM t ih
+
 /-- Iterated application of a nonnegative matrix. -/
 def applyMatrixPow {n : Nat} (C : Fin n → Fin n → ℚ)
     (x : Fin n → ℚ) : ℕ → Fin n → ℚ
