@@ -1,4 +1,4 @@
-import Mathlib
+import kernel.KernelMathlib
 
 /-!
 Stage 6 algebraic core for orthant-cell infeasibility via Fourier--Motzkin

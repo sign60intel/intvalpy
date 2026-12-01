@@ -1,4 +1,4 @@
-import Mathlib
+import kernel.KernelMathlib
 
 /-!
 Phase 3 (ADR Stage 6) algebraic cores of solver theorem contracts.

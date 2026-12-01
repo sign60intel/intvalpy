@@ -1,4 +1,4 @@
-import Mathlib
+import kernel.KernelMathlib
 
 /-!
 WP-4 scoped slice: a rational witness for the real exponential on the unit

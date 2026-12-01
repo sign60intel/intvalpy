@@ -39,6 +39,7 @@ PROOF_MODULES = (
     'test_form_polynomial_core_instantiation',
     'test_pipeline_center_linkage',
     'test_pipeline_excluded_families',
+    'test_kernel_narrow_imports',
     'test_enumeration_theorem_contracts',
     'test_subdivision_theorem_contracts',
     'test_formal_ae_theorem_contracts',

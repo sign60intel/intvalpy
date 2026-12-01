@@ -3,6 +3,7 @@ name = "intvalpy_proofs"
 [[lean_lib]]
 name = "IntvalpyKernel"
 roots = [
+  "kernel.KernelMathlib",
   "kernel.Basic",
   "kernel.KRMultiplication",
   "kernel.InclusionMonotonicity",

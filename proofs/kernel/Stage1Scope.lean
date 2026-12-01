@@ -1,4 +1,4 @@
-import Mathlib
+import kernel.KernelMathlib
 
 /-!
 Skeleton for the formal finite-interval kernel scope.

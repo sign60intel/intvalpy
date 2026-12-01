@@ -1,4 +1,4 @@
-import Mathlib
+import kernel.KernelMathlib
 
 /-!
 Finite rational endpoints used by the Stage 1 formal kernel slice.

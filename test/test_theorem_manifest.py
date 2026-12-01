@@ -255,6 +255,7 @@ EXPECTED_CLAIMS = {
 }
 EXPECTED_PROOF_FILES = {
     'kernel/Basic.lean',
+    'kernel/KernelMathlib.lean',
     'kernel/KRMultiplication.lean',
     'kernel/InclusionMonotonicity.lean',
     'kernel/IdentityLaws.lean',

@@ -84,6 +84,37 @@ jobs:
         working-directory: ${{ github.workspace }}/proofs
         run: lake exe cache get
 
+      # Diagnostic for the Windows olean-cache gap (WP-L4-5 slice 32): count
+      # what the cache delivered and probe the files historically absent on
+      # Windows. A red build with present files means content trouble; absent
+      # files mean the cache gap persists. Never fails the job by itself.
+      - name: Diagnose Mathlib cache completeness
+        shell: bash
+        working-directory: ${{ github.workspace }}/proofs
+        run: |
+          olean_count=$(find .lake/packages/mathlib/.lake/build/lib/lean/Mathlib -name '*.olean' 2>/dev/null | wc -l)
+          echo "mathlib oleans present: ${olean_count}"
+          for probe in \
+            'Mathlib/Tactic/Inclusion/Core.olean' \
+            'Mathlib/Tactic/ITauto.olean' \
+            'Mathlib/Tactic/Linter/FindDeprecations.olean' \
+            'Mathlib/Tactic/ModCases.olean' \
+            'Mathlib/ModelTheory/Equivalence.olean' \
+            'Mathlib/Probability/Process/Predictable.olean' \
+            'Mathlib/Geometry/Manifold/ContMDiffMFDeriv.olean' \
+            'Mathlib/LinearAlgebra/CliffordAlgebra/Contraction.olean' \
+            'Mathlib/GroupTheory/Goursat.olean' \
+            'Mathlib/FieldTheory/IsRealClosed/Basic.olean' \
+            'Mathlib/Dynamics/TopologicalEntropy/Subset.olean' \
+            'Mathlib/Condensed/Discrete/LocallyConstant.olean' ; do
+            if [ -f ".lake/packages/mathlib/.lake/build/lib/lean/${probe}" ]; then
+              echo "CACHE-HIT ${probe}"
+            else
+              echo "CACHE-MISS ${probe}"
+            fi
+          done
+          exit 0
+
       - name: Compile machine-checked kernel slice
         shell: bash
         working-directory: ${{ github.workspace }}/proofs
@@ -130,6 +161,7 @@ jobs:
             test_form_polynomial_core_instantiation \
             test_pipeline_center_linkage \
             test_pipeline_excluded_families \
+            test_kernel_narrow_imports \
             test_enumeration_theorem_contracts \
             test_subdivision_theorem_contracts \
             test_formal_ae_theorem_contracts \

@@ -1,4 +1,4 @@
-import Mathlib
+import kernel.KernelMathlib
 import kernel.Basic
 import kernel.RationalExpressionCore
 

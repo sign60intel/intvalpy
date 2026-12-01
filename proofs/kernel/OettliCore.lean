@@ -1,4 +1,4 @@
-import Mathlib
+import kernel.KernelMathlib
 
 /-!
 Stage 6 algebraic core of the Oettli united-membership criterion.

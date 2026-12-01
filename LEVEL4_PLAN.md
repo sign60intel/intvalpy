@@ -56,7 +56,9 @@ WP-L4-4          : DONE (completion review proofs/WP_L4_4_COMPLETION_REVIEW.md:
                    docs из живых спек; композиция — checker-enforced, не Lean)
 WP-L4-5          : FINALIZATION IN PROGRESS (Windows возвращён в матрицу,
                    slice 31; evidence run 1: Ubuntu+macOS GREEN, Windows RED
-                   (Mathlib-кеш, окружение); DoD 3-ОС остаётся открытым)
+                   (Mathlib-кеш, окружение); slice 32: сужение импортов
+                   52→KernelMathlib, 1382 модуля, 0 пересечений;
+                   Lean-вердикт — только CI; DoD 3-ОС остаётся открытым)
 Windows proof    : RETURNED TO MATRIX 2026-12-01 (триггер: exit WP-L4-4 +
                    явное разрешение владельца; SUPERSEDED deferral;
                    проверенным считается только по зелёным логам)
@@ -335,7 +337,7 @@ verdict `WP_L4_4_SCOPED_DONE`). Выполнены slices 29–30:
 Работает в двух фазах (решение владельца: Windows — только на финализации).
 
 **Фаза continuous (завершена 2026-12-01):** proof job на `ubuntu-latest` +
-`macos-latest` (59 тест-модулей, ровно один `unittest`-вызов); требования
+`macos-latest` (60 тест-модулей, ровно один `unittest`-вызов); требования
 `theorem manifest --check`, generated docs `--check`, negative proof tests,
 toolchain pin checks на каждом прогоне; без `continue-on-error` для
 proof-шагов. Windows-колёса продолжают собираться в `build_wheels.yml`.
