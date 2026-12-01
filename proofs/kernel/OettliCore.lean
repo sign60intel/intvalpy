@@ -67,5 +67,32 @@ theorem oettli_united_residual_necessary {n : Nat}
     _ ≤ |∑ j : Fin n, (C i j - A i j) * x j| + |bp i - b i| := abs_add_le _ _
     _ ≤ ∑ j : Fin n, R i j * |x j| + delta i := add_le_add hSumAbs (hbp i)
 
+/-- One batch entry: the perturbed system a candidate point solves. -/
+structure OettliWitnessPoint (n : Nat) where
+  pertMatrix : Fin n → Fin n → ℚ
+  pertRhs : Fin n → ℚ
+  point : Fin n → ℚ
+
+/-- Every candidate point that solves its in-radius perturbed system forces
+the Oettli united residual inequality for every row.
+
+This is the batch form of `oettli_united_residual_necessary`, shaped like
+`bridge_case_rational_enclosure_batch_core`: one record per candidate point,
+one conclusion per record per row. It proves necessity only; the converse
+Oettli equivalence, perturbed-system construction, LP-solver verification,
+nonzero tolerances and compiled execution remain excluded. -/
+theorem oettli_united_residual_batch {n : Nat}
+    (C R : Fin n → Fin n → ℚ) (b delta : Fin n → ℚ)
+    (candidates : List (OettliWitnessPoint n))
+    (hall : ∀ w ∈ candidates, perturbationBound C w.pertMatrix R ∧
+      rightHandSideBound b w.pertRhs delta ∧
+      solvesPerturbedSystem w.pertMatrix w.pertRhs w.point) :
+    ∀ w ∈ candidates, ∀ i : Fin n,
+      oettliUnitedResidual C R b delta w.point i := by
+  intro w hw i
+  obtain ⟨hA, hbp, hsolve⟩ := hall w hw
+  exact oettli_united_residual_necessary
+    C R w.pertMatrix b w.pertRhs delta w.point hA hbp hsolve i
+
 end OettliCore
 end IntvalpyKernel

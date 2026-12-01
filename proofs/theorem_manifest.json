@@ -47,7 +47,7 @@
     "kernel/NegativeProperNaturalPower.lean": "4bc5666ebf1b932fbae9de9ecd767f55de3f1e04820cdb4490ab2592785f9a35",
     "kernel/NegativeProperNegativePower.lean": "ce1fe9b49dac7d5f2f6891ab5080797331f4cdc12e8ee756763df4364d75c0a8",
     "kernel/NonnegativeProperNaturalPower.lean": "cb85de9818f79309a4574005754b9f0d4bdc84d42519676d63f6db65982dd47e",
-    "kernel/OettliCore.lean": "2c09d2999b9494be4e9fd6d1106ee97ee2ce206b47291a3ef462bb9bf9390902",
+    "kernel/OettliCore.lean": "ddeaf70a6952f96ead01df43bd965f6a0a728fcac7ebeb60dd005889dd75cbff",
     "kernel/OrthantEliminationCore.lean": "20b3cd9c1aaff2677d3f5736703bb77875123097e5bc27d41a4970470170e963",
     "kernel/OutwardArithmetic.lean": "71ff91ed9995f8148e135dd97fd7806a4a6eac45a9feb80f402a87974a01ef4e",
     "kernel/OutwardRounding.lean": "dcee2e8d7923b252c0d4cfd396a88f2eec14d250650d5afa67463190ba473202",
@@ -2504,7 +2504,7 @@
       "external_hypotheses": [],
       "formal_statement": "oettli_united_residual_necessary: for rational center and radius matrices, right-hand side center and radius, and a point, every in-radius perturbation of the coefficients and right-hand side that the point solves forces |sum j, C i j * x j - b i| <= sum j, R i j * |x j| + delta i for every row. This is only the necessary algebraic condition recomputed by the Python checker; the full Oettli equivalence, witness construction, tolerance membership and compiled execution are not claimed.",
       "proof_file": "kernel/OettliCore.lean",
-      "proof_sha256": "2c09d2999b9494be4e9fd6d1106ee97ee2ce206b47291a3ef462bb9bf9390902",
+      "proof_sha256": "ddeaf70a6952f96ead01df43bd965f6a0a728fcac7ebeb60dd005889dd75cbff",
       "statement_sha256": "a47800418722c0d7ef71eb83514d0dc7ea174c08431ba5fe46b0441fb3246d50",
       "theorem_id": "solver.core.oettli_united_residual.v1",
       "trusted_axioms": [

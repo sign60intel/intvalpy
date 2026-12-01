@@ -2518,6 +2518,100 @@ def check_affine_nstep_core_proof(
     return CertificateCheck(not errors, tuple(errors), not errors)
 
 
+def _check_one_oettli_batch_point(center, radius, rhs_center, rhs_radius,
+                                  point, size, index, errors):
+    """Recompute one Oettli residual bound; append row errors, return holds."""
+    holds = True
+    for row in range(size):
+        residual = abs(
+            sum(
+                center[row][column] * point[column] for column in range(size)
+            )
+            - rhs_center[row]
+        )
+        weighted_radius = sum(
+            radius[row][column] * abs(point[column]) for column in range(size)
+        )
+        if residual > weighted_radius + rhs_radius[row]:
+            errors.append(
+                f'batch residual bound fails at point {index} row {row}'
+            )
+            holds = False
+    return holds
+
+
+def oettli_batch_residual_bound(center_matrix: Any, radius_matrix: Any,
+                                rhs_center: Any, rhs_radius: Any,
+                                points: Any, tolerance: Any) -> Tuple[bool, Optional[Tuple[bool, ...]], Tuple[str, ...]]:
+    """Recompute the Oettli residual bound for every candidate point.
+
+    This is the executable counterpart of
+    ``OettliCore.oettli_united_residual_batch`` restricted to the
+    directly checkable conclusion: given the center system, radii,
+    right-hand side, a list of candidate points and an exact zero tolerance,
+    it reports per-point whether the united residual inequality holds on
+    every row.
+
+    It constructs no perturbed system, proves no Oettli converse, verifies
+    no LP solver and allows no nonzero tolerance; those remain excluded.
+    It is a pure helper (not a new claim/checker ID) used by the WP-L4-1
+    slice 9 tests.
+    """
+    errors: List[str] = []
+    if type(center_matrix) is not list or type(radius_matrix) is not list \
+            or type(rhs_center) is not list or type(rhs_radius) is not list \
+            or type(points) is not list:
+        return False, None, ('the batch inputs are not plain lists',)
+    parsed_tolerance = _fraction(tolerance)
+    if parsed_tolerance is None:
+        return False, None, ('the batch tolerance is not finite',)
+    if parsed_tolerance != 0:
+        return False, None, ('the batch core requires zero tolerance',)
+    center = _parse_rational_matrix(center_matrix)
+    radius = _parse_rational_matrix(radius_matrix)
+    parsed_rhs_center = _parse_rational_vector(rhs_center)
+    parsed_rhs_radius = _parse_rational_vector(rhs_radius)
+    if any(value is None for value in (
+        center, radius, parsed_rhs_center, parsed_rhs_radius
+    )):
+        return False, None, ('the batch inputs are not finite rationals',)
+    assert center is not None and radius is not None
+    assert parsed_rhs_center is not None and parsed_rhs_radius is not None
+    size = len(center)
+    if (
+        size == 0
+        or len(radius) != size
+        or len(parsed_rhs_center) != size
+        or len(parsed_rhs_radius) != size
+        or any(len(row) != size for row in center + radius)
+    ):
+        return False, None, ('the batch dimensions are inconsistent',)
+    if any(value < 0 for row in radius for value in row):
+        return False, None, ('batch matrix radii must be nonnegative',)
+    if any(value < 0 for value in parsed_rhs_radius):
+        return False, None, ('batch right-hand side radii must be nonnegative',)
+    if not points:
+        return False, None, ('the batch has no candidate points',)
+    results = []
+    for index, raw_point in enumerate(points):
+        if type(raw_point) is not list:
+            errors.append(f'batch point {index} is not a plain list')
+            return False, None, tuple(errors)
+        point = _parse_rational_vector(raw_point)
+        if point is None or len(point) != size:
+            errors.append(f'batch point {index} is not a finite vector')
+            return False, None, tuple(errors)
+        results.append(
+            _check_one_oettli_batch_point(
+                center, radius, parsed_rhs_center, parsed_rhs_radius,
+                point, size, index, errors,
+            )
+        )
+    if errors:
+        return False, None, tuple(errors)
+    return True, tuple(results), ()
+
+
 def check_oettli_core_proof(
     certificate: Certificate,
     expected_inputs_hash: Optional[str] = None,

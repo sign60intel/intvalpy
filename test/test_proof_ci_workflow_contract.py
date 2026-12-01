@@ -27,6 +27,7 @@ PROOF_MODULES = (
     'test_solver_preconditioning_iterate_core',
     'test_solver_krawczyk_nstep_core',
     'test_solver_affine_nstep_core',
+    'test_solver_oettli_batch_core',
     'test_enumeration_theorem_contracts',
     'test_subdivision_theorem_contracts',
     'test_formal_ae_theorem_contracts',
