@@ -249,6 +249,20 @@ the column-condition theorem remain external hypotheses. Maximality of an
 undeclared quantifier distribution, correctness of the LP/FE solver and
 verification of the compiled kernel are excluded.
 
+Every family above is instantiated through the same entry point, which
+dispatches on the base certificate's claim and builds the matching theorem
+contract; envelopes are unwrapped automatically (``PreconditioningResult``
+carries ``.certificate``, a checked-cell enumeration carries ``.guarantee``)::
+
+    >>> result = ip.precondition_system(matrix, right_hand_side)
+    >>> theorem = ip.theorem_contract_for(result)
+    >>> theorem.claim, theorem.is_certified
+    ('solver.theorem.preconditioning_section_7_5.v1', True)
+
+Unknown bases and plain solver outputs without a proof term are rejected
+with ``ValueError`` instead of reaching the checker; the independent
+``check_certificate_by_trusted_base`` remains the only acceptance point.
+
 The regression suite generates seeded nested scalar and vector boxes,
 including degenerate and touching endpoints, and checks elementary operations,
 affine maps, binary arithmetic and expression forms on those samples. The CI

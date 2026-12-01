@@ -32,6 +32,7 @@ PROOF_MODULES = (
     'test_solver_subdivision_refinement_core',
     'test_family_hull_refinement_monotonicity_core',
     'test_legacy_witness_marking',
+    'test_theorem_contract_instantiation',
     'test_enumeration_theorem_contracts',
     'test_subdivision_theorem_contracts',
     'test_formal_ae_theorem_contracts',
