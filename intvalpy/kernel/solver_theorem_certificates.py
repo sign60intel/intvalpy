@@ -259,9 +259,20 @@ def oettli_membership_theorem_certificate(
 def rohn_cell_feasibility_theorem_certificate(
     base_certificate: object,
 ) -> SolverTheoremContractCertificate:
-    """Wrap a Rohn cell proof in its feasibility theorem contract."""
+    """Wrap a Rohn cell proof in its feasibility theorem contract.
+
+    The contract carries a first-step FM soundness linkage verified from the
+    same base exact data through the registered step-soundness checker (see
+    the ``fm_step_soundness_linkage_recomputed`` fact). Point witnesses and
+    combination-free traces skip the linkage. Multi-step soundness remains
+    external.
+    """
     return _build_solver_theorem_contract_certificate(
-        base_certificate, ROHN_THEOREM_CLAIM
+        base_certificate,
+        ROHN_THEOREM_CLAIM,
+        extra_inputs={
+            'fm_step_linkage': True,
+        },
     )
 
 

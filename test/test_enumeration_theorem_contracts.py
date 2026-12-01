@@ -274,6 +274,53 @@ class RohnCellFeasibilityTheoremContracts(unittest.TestCase):
         self.assertIn(
             'elimination_trace_replayed', self.contract.checked_facts
         )
+        self.assertIn(
+            'fm_step_soundness_linkage_recomputed',
+            self.contract.checked_facts,
+        )
+
+    def test_canonical_linkage_inputs_are_present(self):
+        self.assertTrue(self.contract.proof['inputs']['fm_step_linkage'])
+
+    def test_point_witness_skips_linkage_without_errors(self):
+        report = self.contract.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertNotIn('linkage', ' '.join(report.errors))
+
+    def test_trace_witness_verifies_linkage(self):
+        contract = ip.rohn_cell_feasibility_theorem_certificate(
+            self.infeasible_base
+        )
+        report = contract.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+
+    def test_tampered_linkage_flag_is_rejected(self):
+        proof = copy.deepcopy(self.contract.proof)
+        proof['inputs']['fm_step_linkage'] = False
+        contract = replace(
+            self.contract,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = contract.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('fm step linkage flag', ' '.join(report.errors))
+
+    def test_missing_linkage_inputs_are_rejected(self):
+        contract = ip.rohn_cell_feasibility_theorem_certificate(
+            self.infeasible_base
+        )
+        proof = copy.deepcopy(contract.proof)
+        proof['inputs'].pop('fm_step_linkage', None)
+        tampered = replace(
+            contract,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = tampered.check()
+        self.assertFalse(report.is_valid)
 
     def test_tampered_point_witness_with_consistent_hashes_is_rejected(self):
         proof = copy.deepcopy(self.feasible_base.proof)

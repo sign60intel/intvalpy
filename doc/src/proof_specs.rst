@@ -3052,7 +3052,8 @@ solver.theorem.oettli_section_9_1_cell_feasibility.v1
      "checked_facts": [
        "point_constraint_violations_recomputed",
        "elimination_trace_replayed",
-       "cell_decision_flags_recomputed"
+       "cell_decision_flags_recomputed",
+       "fm_step_soundness_linkage_recomputed"
      ],
      "claim": "solver.theorem.oettli_section_9_1_cell_feasibility.v1",
      "conclusion": "orthant_cell_feasibility_decided_by_the_witness",

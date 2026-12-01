@@ -1607,6 +1607,14 @@ def check_solver_theorem_contract_proof(
             claim_holds = claim_holds and linkage_holds
         # Иначе batch-гипотезы нет: linkage неприменим, контракт остаётся
         # валидным, но неконклюзивным.
+    if claim == ORTHANT_CELL_THEOREM_CLAIM:
+        if base_report.is_valid and base_report.claim_holds:
+            linkage_holds = _verify_rohn_fm_step_linkage(
+                inputs, base_certificate, errors
+            )
+            claim_holds = claim_holds and linkage_holds
+        # Иначе гипотезы леммы нет (нет point-witness и нет комбинации):
+        # linkage неприменим, контракт остаётся валидным, но неконклюзивным.
     return CertificateCheck(not errors, tuple(errors), claim_holds)
 
 
@@ -1665,6 +1673,136 @@ def _verify_preconditioning_kstep_linkage(inputs, base_certificate, errors):
     )
     errors.extend(linkage_errors)
     return bool(ok) and not linkage_errors
+
+
+def _first_combined_elimination_step(constraints, trace, dimension):
+    """Replay a trace until the first combined operation.
+
+    Returns ``(upper, lower, variable, derived)`` with exact rational rows,
+    or ``None`` when the trace performs no combination (empty trace, carries
+    only, or an initial contradiction). Mirrors
+    ``_replay_elimination_trace`` step-for-step.
+    """
+    current = [(list(row), bound) for row, bound in constraints]
+    if not isinstance(trace, (list, tuple)) or len(trace) > dimension:
+        return None
+    for step in trace:
+        if not isinstance(step, dict):
+            return None
+        variable = step.get('variable')
+        operations = step.get('operations')
+        if not isinstance(variable, int) or isinstance(variable, bool):
+            return None
+        if not 0 <= variable < dimension:
+            return None
+        if not isinstance(operations, (list, tuple)):
+            return None
+        following = []
+        for operation in operations:
+            if not isinstance(operation, dict):
+                return None
+            carried = operation.get('carry')
+            if carried is not None:
+                if not isinstance(carried, int) or isinstance(carried, bool):
+                    return None
+                if not 0 <= carried < len(current):
+                    return None
+                row = current[carried]
+                if row[0][variable] != 0:
+                    return None
+                following.append((list(row[0]), row[1]))
+                continue
+            upper_index = operation.get('upper')
+            lower_index = operation.get('lower')
+            if not all(
+                isinstance(index, int) and not isinstance(index, bool)
+                and 0 <= index < len(current)
+                for index in (upper_index, lower_index)
+            ):
+                return None
+            upper_row = current[upper_index]
+            lower_row = current[lower_index]
+            combined = _eliminated_row(upper_row, lower_row, variable)
+            if combined is None:
+                return None
+            return upper_row, lower_row, variable, combined
+        current = following
+    return None
+
+
+def _verify_rohn_fm_step_linkage(inputs, base_certificate, errors):
+    """Verify the first elimination step of a Rohn infeasible witness.
+
+    Re-derives the first combined Fourier--Motzkin step from the base proof
+    and checks it through the registered step-soundness checker. Applies
+    only to infeasible witnesses with a combined operation; point witnesses
+    and combination-free traces skip silently. Full-trace soundness,
+    extremal hull and enumeration completeness remain external.
+    """
+    if inputs.get('fm_step_linkage') is not True:
+        errors.append('fm step linkage flag is not true')
+        return False
+    base_proof = getattr(base_certificate, 'proof', None)
+    if not isinstance(base_proof, dict):
+        errors.append('fm step linkage has no base proof')
+        return False
+    base_inputs = base_proof.get('inputs')
+    witness = base_proof.get('witness')
+    if not isinstance(base_inputs, dict) or not isinstance(witness, dict):
+        errors.append('fm step linkage has no base proof inputs')
+        return False
+    if witness.get('kind') != 'infeasible':
+        return True
+    center = _rational_matrix(base_inputs.get('center_matrix'))
+    radius = _rational_matrix(base_inputs.get('radius_matrix'))
+    rhs_center = _rational_vector(base_inputs.get('rhs_center'))
+    rhs_radius = _rational_vector(base_inputs.get('rhs_radius'))
+    raw_pattern = _rational_vector(base_inputs.get('sign_pattern'))
+    if (
+        center is None or radius is None or rhs_center is None
+        or rhs_radius is None or raw_pattern is None
+    ):
+        errors.append('fm step linkage base inputs are not finite')
+        return False
+    dimension = len(center)
+    sign_pattern = [int(value) for value in raw_pattern]
+    constraints = _exact_orthant_constraints(
+        center, radius, rhs_center, rhs_radius, sign_pattern,
+        base_inputs.get('solution_set_kind'),
+    )
+    first = _first_combined_elimination_step(
+        constraints, witness.get('trace'), dimension
+    )
+    if first is None:
+        return True
+    upper_row, lower_row, variable, combined = first
+    specification = _FOURIER_MOTZKIN_STEP_SOUNDNESS_CORE_SPEC
+    step_inputs = {
+        'theorem_name': specification['theorem_name'],
+        'external_hypotheses': list(specification['external_hypotheses']),
+        'checked_facts': list(specification['checked_facts']),
+        'excluded_claims': list(specification['excluded_claims']),
+        'conclusion': specification['conclusion'],
+        'upper_coefficients': [str(value) for value in upper_row[0]],
+        'lower_coefficients': [str(value) for value in lower_row[0]],
+        'upper_bound': str(upper_row[1]),
+        'lower_bound': str(lower_row[1]),
+        'derived_coefficients': [str(value) for value in combined[0]],
+        'derived_bound': str(combined[1]),
+        'pivot_index': variable,
+        'step_soundness_holds': True,
+    }
+    step_certificate = Certificate(
+        claim=FOURIER_MOTZKIN_STEP_SOUNDNESS_CORE_CLAIM,
+        proof={'inputs': step_inputs},
+        checker_version=CERTIFICATE_CHECKER_VERSION,
+        inputs_hash=canonical_digest(step_inputs),
+    )
+    report = check_fourier_motzkin_step_soundness_core_proof(
+        step_certificate
+    )
+    errors.extend(report.errors)
+    return bool(report) and not report.errors
 
 
 def _verify_oettli_batch_linkage(inputs, base_certificate, errors):
@@ -4848,6 +4986,7 @@ _SOLVER_THEOREM_SPECS = {
             'point_constraint_violations_recomputed',
             'elimination_trace_replayed',
             'cell_decision_flags_recomputed',
+            'fm_step_soundness_linkage_recomputed',
         ),
         'excluded_claims': (
             'rohn_theorem_9_3_1_extremal_hull',
