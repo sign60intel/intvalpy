@@ -18577,6 +18577,9 @@ _END_TO_END_PIPELINE_SPEC = {
         'machine_checked_krawczyk_theorem',
         'compiled_kernel_verification',
         'global_uniqueness_outside_the_supplied_box',
+        'lp_solver_verification',
+        'correctness_of_lp_fe_solver',
+        'correctness_of_the_legacy_pss_pps_implementation',
     ),
     'conclusion': 'expression_to_theorem_contract_chain_accepted',
 }
@@ -18676,10 +18679,24 @@ def check_end_to_end_pipeline_proof(
             if declared != expected:
                 errors.append(f'{field} do not match the stage certificates')
 
+    def _stage_field(index: int, field: str) -> Any:
+        """Return one stage proof input without ever raising on foreign stages."""
+        proof = getattr(stages[index], 'proof', None)
+        if not isinstance(proof, dict):
+            return None
+        stage_inputs = proof.get('inputs')
+        if not isinstance(stage_inputs, dict):
+            return None
+        return stage_inputs.get(field)
+
     dag_digests = []
     for index in (0, 1):
-        stage_inputs = stages[index].proof['inputs']
-        dag_digests.append(canonical_digest(stage_inputs['dag']))
+        dag = _stage_field(index, 'dag')
+        if not isinstance(dag, dict):
+            errors.append(f'stage {index} has no expression DAG to link')
+            dag_digests.append(None)
+        else:
+            dag_digests.append(canonical_digest(dag))
     if len(set(dag_digests)) != 1:
         errors.append('the expression DAG differs between the inclusion and form stages')
     declared_dag_digest = getattr(certificate, 'expression_dag_digest', None)
@@ -18689,9 +18706,9 @@ def check_end_to_end_pipeline_proof(
         errors.append('expression DAG digest does not match the stage certificates')
 
     box_pairs = (
-        _normalized_interval_pairs(stages[0].proof['inputs']['inner_box']),
-        _normalized_interval_pairs(stages[1].proof['inputs']['box']),
-        _normalized_interval_pairs(stages[2].proof['inputs']['box']),
+        _normalized_interval_pairs(_stage_field(0, 'inner_box')),
+        _normalized_interval_pairs(_stage_field(1, 'box')),
+        _normalized_interval_pairs(_stage_field(2, 'box')),
     )
     if any(item is None for item in box_pairs) or len(set(map(str, box_pairs))) != 1:
         errors.append('the box differs between the inclusion, form and solver stages')
@@ -18702,8 +18719,8 @@ def check_end_to_end_pipeline_proof(
         elif inputs.get('box_digest') != box_digest:
             errors.append('box digest does not match the pipeline inputs')
 
-    form_center = _rational_vector(stages[1].proof['inputs'].get('center'))
-    solver_center = _rational_vector(stages[2].proof['inputs'].get('center'))
+    form_center = _rational_vector(_stage_field(1, 'center'))
+    solver_center = _rational_vector(_stage_field(2, 'center'))
     # Both centers derive from the same box midpoint through different paths
     # (exact dyadic rationals vs float ``mid``). Comparing in float space is
     # exact for honest pipelines: float conversion and the midpoint sum are
@@ -18737,9 +18754,9 @@ def check_end_to_end_pipeline_proof(
         elif inputs.get('center_digest') != center_digest:
             errors.append('center digest does not match the pipeline inputs')
 
-    form_jacobian = _rational_bounds(stages[1].proof['inputs']['jacobian'])
+    form_jacobian = _rational_bounds(_stage_field(1, 'jacobian'))
     solver_matrix = _fraction_interval_matrix(
-        stages[2].proof['inputs']['jacobian_box']
+        _stage_field(2, 'jacobian_box')
     )
     solver_jacobian = (
         [pair for row in solver_matrix for pair in row]

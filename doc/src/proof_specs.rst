@@ -7024,7 +7024,10 @@ Source: ``ip.end_to_end_pipeline_spec_facts``.
        "machine_checked_mean_value_theorem",
        "machine_checked_krawczyk_theorem",
        "compiled_kernel_verification",
-       "global_uniqueness_outside_the_supplied_box"
+       "global_uniqueness_outside_the_supplied_box",
+       "lp_solver_verification",
+       "correctness_of_lp_fe_solver",
+       "correctness_of_the_legacy_pss_pps_implementation"
      ],
      "external_hypotheses": [
        "serialized_dag_represents_the_supplied_expression",
