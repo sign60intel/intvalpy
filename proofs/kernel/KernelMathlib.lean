@@ -23,6 +23,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.GCongr
 
+-- Integer powers (positivity extension for `a ^ (n : ℤ)`).
+import Mathlib.Algebra.Order.Field.Power
+
+-- Finite sets: lattice extrema over finsets (`Finset.min'`/`max'`).
+import Mathlib.Data.Finset.Max
+
 -- Finite sums and sets (Finset.range/univ/image/sum_*).
 import Mathlib.Data.Finset.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -36,6 +42,16 @@ import Mathlib.Algebra.Order.Floor.Semiring
 import Mathlib.Data.Rat.Defs
 import Mathlib.Data.Rat.Lemmas
 import Mathlib.Data.Rat.Floor
+
+-- Transcendental bounds (Real.sin/cos/exp/log/sqrt/artanh series lemmas
+-- used by the rational witness files and ElementaryTransfer).
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Artanh
 
 -- Sorted-list witnesses.
 import Mathlib.Data.List.Sort

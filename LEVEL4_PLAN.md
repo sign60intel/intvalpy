@@ -58,6 +58,8 @@ WP-L4-5          : FINALIZATION IN PROGRESS (Windows возвращён в ма�
                    slice 31; evidence run 1: Ubuntu+macOS GREEN, Windows RED
                    (Mathlib-кеш, окружение); slice 32: сужение импортов
                    52→KernelMathlib, 1382 модуля, 0 пересечений;
+                   slice 33: +9 seed'ов по CI-ошибкам run 2 (1926/0/0);
+                   ElementaryTransfer type-mismatch — открытый пункт;
                    Lean-вердикт — только CI; DoD 3-ОС остаётся открытым)
 Windows proof    : RETURNED TO MATRIX 2026-12-01 (триггер: exit WP-L4-4 +
                    явное разрешение владельца; SUPERSEDED deferral;
