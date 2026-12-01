@@ -50,6 +50,10 @@ WP-L4-3          : DONE (completion review proofs/WP_L4_3_COMPLETION_REVIEW.md:
                    fail-closed whitelist + inclusion→core мост +
                    живое доказательство всех 4 конфигураций форм + негативы;
                    Lean-фрагмент связан, division/power честно per-instance)
+WP-L4-4          : DONE (completion review proofs/WP_L4_4_COMPLETION_REVIEW.md:
+                   цепочка связана, DAG/box/center/Jacobian согласованы,
+                   foreign-звенья запрещены, legacy-семейства в excluded,
+                   docs из живых спек; композиция — checker-enforced, не Lean)
 Windows proof    : DEFERRED UNTIL LEVEL 4 FINALIZATION (решение владельца:
                    не открывать вплоть до финализации; §3, §5 WP-L4-5)
 ```
@@ -296,6 +300,12 @@ result принимается только если содержит прове�
 
 ### WP-L4-4 — end-to-end pipeline
 
+**Статус: DONE** (completion review `proofs/WP_L4_4_COMPLETION_REVIEW.md`,
+verdict `WP_L4_4_SCOPED_DONE`). Выполнены slices 29–30:
+
+- center linkage form↔solver + stale-стадии (slice 29);
+- excluded-маркировка legacy-семейств + fail-closed доступ к полям стадий (slice 30).
+
 **Вход (открыт):** WP-L4-1 theorem ID (зафиксированы) + WP-L4-3 form ID
 (зафиксированы completion review `proofs/WP_L4_3_COMPLETION_REVIEW.md`).
 Порядок строгий: WP-L4-4 начинается только когда оба
@@ -321,7 +331,7 @@ result принимается только если содержит прове�
 Работает в двух фазах (решение владельца: Windows — только на финализации).
 
 **Фаза continuous (идёт сейчас):** proof job на `ubuntu-latest` +
-`macos-latest` (54 тест-модуля, ровно один `unittest`-вызов); требования
+`macos-latest` (59 тест-модулей, ровно один `unittest`-вызов); требования
 `theorem manifest --check`, generated docs `--check`, negative proof tests,
 toolchain pin checks на каждом прогоне; без `continue-on-error` для
 proof-шагов. Windows-колёса продолжают собираться в `build_wheels.yml`.
@@ -394,9 +404,9 @@ Level 3 gate (scoped, DONE)
       dispatcher/единая точка/живое доказательство; API-решение принято:
       единая точка достаточна)
   → WP-L4-3 expressions/forms (DONE: whitelist/мост/все формы/негативы)
-  → WP-L4-4 end-to-end pipeline (NEXT, вход открыт: WP-L4-3 form ID зафиксированы)
+  → WP-L4-4 end-to-end pipeline (DONE: цепочка/связки/foreign-запрет/excluded/docs)
   → WP-L4-5 finalization: Windows-возврат + 3-ОС evidence
-     (триггер: exit WP-L4-4 + явное разрешение владельца)
+     (NEXT; триггер: exit WP-L4-4 + явное разрешение владельца)
   → WP-L4-6 completion audit по критериям выше
   → явное решение об объявлении Level 4
 ```
@@ -418,9 +428,10 @@ Level 4 считается готовым к объявлению только �
       (единая точка входа + живое доказательство всех 8 семейств;
       API-решение принято: единой точки достаточно, встраивание в вызовы
       НЕ требуется);
-- [x] expression/forms связаны с теми же theorem ID
+- [x] expression/forms/pipeline связаны с теми же theorem ID
       (WP-L4-3 completion review: whitelist + inclusion→core мост +
-      все 4 конфигурации форм + негативы; pipeline — отдельно WP-L4-4);
+      все 4 конфигурации форм + негативы; WP-L4-4 completion review:
+      цепочка, 4 связки, foreign-запрет, legacy-excluded, docs из спек);
 - [x] external hypotheses и excluded claims явно перечислены и не выданы за proofs
       (form specs + побайтовые tamper-пины; mean-value/Baumann — external,
       machine-checked-аналоги — в excluded);
@@ -457,5 +468,6 @@ Level 4 считается готовым к объявлению только �
 
 > Level 3 объявлен в scoped sense (machine-checked kernel в заявленном
 > объёме); strict conformance остаётся вне заявления; Windows закрыт до
-> финализации Level 4; WP-L4-0/WP-L4-1/WP-L4-2/WP-L4-3 закрыты (completion reviews);
-> следующий рубеж — WP-L4-4.
+> финализации Level 4; WP-L4-0/WP-L4-1/WP-L4-2/WP-L4-3/WP-L4-4 закрыты
+> (completion reviews); следующий рубеж — WP-L4-5 finalization по явному
+> разрешению владельца.
