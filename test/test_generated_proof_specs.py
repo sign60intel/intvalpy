@@ -118,7 +118,7 @@ class GeneratedProofSpecs(unittest.TestCase):
             (ROOT / 'proofs' / 'theorem_manifest.json').read_text(encoding='utf-8')
         )
         self.assertIn('Formal theorem manifest', self.document)
-        self.assertIn('"status": "declared"', self.document)
+        self.assertIn('"status": "scoped_only"', self.document)
         self.assertIn('Stage 1 through Stage 6', self.document)
         self.assertNotIn('machine-checked Stage 1 statements', self.document)
         for theorem in manifest['theorems']:

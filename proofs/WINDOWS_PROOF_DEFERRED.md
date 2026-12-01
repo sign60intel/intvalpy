@@ -5,16 +5,19 @@
 ## 1. Решение
 
 Windows-проверка в `.github/workflows/proof.yml` временно исключена из
-рассмотрения до завершения Level 4. Это **не** закрывает F-04/C6 и **не**
-расширяет claim scope.
+рассмотрения до завершения Level 4. Решением **D7** F-04/C6 закрыт на
+двухплатформенном authenticated evidence (Ubuntu+macOS). Это **не** расширяет
+claim scope и **не** объявляет Level 3.
 
 ```text
 proof.yml matrix   : ubuntu-latest, macos-latest
 build_wheels.yml   : ubuntu-latest, windows-latest, macos-latest
 Windows wheels     : продолжают собираться
 Windows proof      : DEFERRED UNTIL LEVEL 4
-F-04 / C6          : OPEN
+F-04 / C6          : CLOSED_BY_D7 (Ubuntu+macOS, до Level 4)
+GATE-5 scoped      : PASSED (proofs/GATE5_SCOPED_RECORD.md)
 GATE-5 strict      : NOT PASSED
+D6                 : ACCEPTED → manifest scoped_only (stage6)
 Level 3            : НЕ ОБЪЯВЛЕН
 ```
 
@@ -66,11 +69,11 @@ DEFERRAL_DOC = 'WINDOWS_PROOF_DEFERRED.md'
 Это осознанное временное сужение scope проверки, зафиксированное явно:
 
 - Windows proof evidence отсутствует;
-- F-04/C6 остаётся OPEN, потому что для закрытия нужен зелёный proof job на
-  всех трёх ОС;
-- GATE-5 strict NOT PASSED;
-- WP-9/D6 не применяется;
-- manifest остаётся `"stage": "stage6"`, `"status": "declared"`, без `verified`;
+- F-04/C6 закрыт решением D7 на двухплатформенном authenticated evidence;
+  это не утверждение о проверенности Windows и не три ОС;
+- GATE-5 scoped PASSED по D7, GATE-5 strict NOT PASSED;
+- WP-9/D6 применён отдельно: `"stage6"/"scoped_only"`, без `verified`;
+- manifest не заявляет Windows proof и не расширяет claim scope;
 - `library_sha256`, ADR и attested Stage 5 artifact не менялись.
 
 ## 5. Как вернуть Windows на Level 4

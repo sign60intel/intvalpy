@@ -27,6 +27,11 @@ TOOLCHAIN_FILES = (
 REGISTRY_NAME = "theorem_registry.json"
 MANIFEST_NAME = "theorem_manifest.json"
 KERNEL_DIRECTORY = "kernel"
+# D6 (2026-12-01): explicit scoped governance transition. The token is a
+# governance status only; it does not change any theorem, proof digest,
+# toolchain pin, allowed claim, non-claim or verified-ID state. See
+# proofs/D6_SCOPED_ONLY_RECORD.md.
+GOVERNANCE_STATUS = "scoped_only"
 
 
 def canonical_json_bytes(value: Any) -> bytes:
@@ -227,7 +232,7 @@ def build_manifest(root: Path = ROOT) -> Dict[str, Any]:
         declared["proof_sha256"] = digest
         theorems.append(declared)
 
-    status = "skeleton_no_theorems" if not theorems else "declared"
+    status = "skeleton_no_theorems" if not theorems else GOVERNANCE_STATUS
     return {
         "manifest_version": MANIFEST_VERSION,
         "stage": registry["stage"],

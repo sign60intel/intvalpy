@@ -381,14 +381,14 @@ class TheoremManifestTests(unittest.TestCase):
         pinned = (PROOFS_DIR / 'lean-toolchain').read_text(encoding='utf-8').strip()
         self.assertEqual(pinned, 'leanprover/lean4:v4.36.0')
 
-    def test_formal_theorems_are_declared(self):
+    def test_formal_theorems_are_scoped_only(self):
         self.assertEqual(self.registry['stage'], 'stage6')
         declared_ids = {
             theorem['theorem_id'] for theorem in self.registry['theorems']
         }
         self.assertEqual(declared_ids, set(EXPECTED_CLAIMS))
         self.assertEqual(self.manifest['stage'], 'stage6')
-        self.assertEqual(self.manifest['status'], 'declared')
+        self.assertEqual(self.manifest['status'], 'scoped_only')
         self.assertEqual(
             {theorem['theorem_id'] for theorem in self.manifest['theorems']},
             set(EXPECTED_CLAIMS),

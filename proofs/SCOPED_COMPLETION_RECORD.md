@@ -1,12 +1,12 @@
 # SCOPED COMPLETION RECORD — текущая зафиксированная граница
 
-Дата: 2026-11-30.
-Файл untracked; коммит/push/переключение веток и изменение tracked-файлов не выполнялись.
+Дата: 2026-11-30, дополнено 2026-12-01 (D7, GATE-5, D6).
+D6-пакет подготовлен локально; push выполняется владельцем вручную.
 
-Это сводный документ текущего состояния. Он не является новым аудитом, не закрывает
-F-04/C6, не применяет D6, не заменяет финальный completion audit и не объявляет
-Level 3. Он фиксирует то, что уже подтверждено локально, и отдельно перечисляет
-то, что остаётся открытым до появления authenticated push и remote proof-логов.
+Это сводный документ текущего состояния. Он не является новым аудитом и не
+заменяет финальный completion audit. F-04/C6 закрыт отдельным решением D7 на
+двухплатформенном authenticated evidence (§8); D6 применён отдельным решением
+(§9). Level 3 не объявляется. Остальные открытые пункты перечислены ниже.
 
 ---
 
@@ -18,15 +18,19 @@ D5                    : ACCEPTED (EXPLICIT_USER_DECISION)
 F-05                  : CLOSED_BY_D5
 WP-8                  : ACCEPTED by D5 override
 Completion dry-run    : DRYRUN_SCOPED_WITH_F04_OPEN
-F-04 / C6             : OPEN
-C10 / D6              : OPEN
+D7                    : ACCEPTED (EXPLICIT_USER_DECISION)
+F-04 / C6             : CLOSED_BY_D7 (Ubuntu+macOS, до Level 4)
+D6                    : ACCEPTED (EXPLICIT_USER_DECISION)
+C10 / D6              : CLOSED_BY_D6
 GATE-3 strict         : BLOCKER
 GATE-4 strict         : NOT PASSED
+GATE-5 scoped         : PASSED (proofs/GATE5_SCOPED_RECORD.md)
 GATE-5 strict         : NOT PASSED
+Completion audit      : PENDING
 Level 3               : NOT DECLARED
-manifest              : "stage": "stage6", "status": "declared"
+manifest              : "stage": "stage6", "status": "scoped_only"
 origin/master         : cb1f73fc7b3a5b46f19edd489afad4e3ea8f2151
-push                  : НЕ ВЫПОЛНЯЛСЯ
+push                  : 2db62bd запушен; D6-коммит подготовлен, не запушен
 ```
 
 D5 закрывает только F-05/WP-8 как явное пользовательское решение. Это не
@@ -99,14 +103,16 @@ CURRENT_DESC.md                                   (журнал, не доказ
 | C3 | Outward rounding и элементарные функции | `SCOPED_SATISFIED` | `PARTIAL` |
 | C4 | Executable binary64/IEEE-754 модель | `SCOPED_SATISFIED` | `OPEN` |
 | C5 | Conformance реального compiled ядра | `SCOPED_SATISFIED` | `OPEN` |
-| C6 | Реальный cross-platform CI proof job | `OPEN` | `OPEN` |
+| C6 | Реальный cross-platform CI proof job | `CLOSED_BY_D7` | `CLOSED_BY_D7` |
 | C7 | Manifest и generated docs `--check` | `CLOSED` | `CLOSED` |
 | C8 | Отсутствие project-specific axioms | `CLOSED` | `CLOSED` |
 | C9 | External hypotheses сняты или сужены | `CLOSED` как scoped WP-6 exit record | `OPEN` при strict GATE-3 `BLOCKER` |
-| C10 | Новая граница зафиксирована в manifest/docs | `OPEN` | `OPEN` |
+| C10 | Новая граница зафиксирована в manifest/docs | `CLOSED_BY_D6` | `OPEN` (audit pending) |
 
 Scoped-удовлетворение C3/C4/C5 **не** превращается в strict `CLOSED`.
 C9 `CLOSED` только в рамках scoped WP-6 exit record.
+C6 `CLOSED_BY_D7` — двухплатформенная приёмка (Ubuntu+macOS) до финализации
+Level 4; это не утверждение о трёх ОС и не проверенность Windows.
 
 ---
 
@@ -128,7 +134,8 @@ global excluded claims   : ровно 10
 WP-6 spec-local claims   : ровно 9
 ORACLE_NON_CLAIMS        : ровно 5
 ID с verified            : нет
-freeze-tag / toolchain   : не изменены
+toolchain / fingerprint  : не изменены
+governance freeze-tag    : stage6-scoped-only-freeze (D6, локальный)
 ```
 
 Boundary/probes, подтверждённые dry-run:
@@ -144,7 +151,8 @@ attestation                                         : вне proof.inputs и т�
 Workflow contract:
 
 ```text
-matrix OS                : ubuntu-latest, windows-latest, macos-latest
+matrix OS                : ubuntu-latest, macos-latest
+                           (windows-latest deferred until Level 4, D7)
 уникальных модулей       : 45 = 19 WP-2 + 11 WP-3 + 6 WP-4/WP-6 + 9 WP-5
 unittest invocation      : ровно 1
 contract test            : Ran 14 tests … OK
@@ -162,20 +170,20 @@ push и remote cross-platform proof-логи для F-04.
 ## 6. Что остаётся открытым и в каком порядке закрывается
 
 ```text
-1. D1 — новое разрешение владельца на authenticated push
-2. WP-7 — реальный remote proof-run на зафиксированном commit, логи трёх ОС
-3. GATE-5 — отдельная запись после закрытия C5/C9/C6/F-04
-4. WP-9 — отдельное решение D6: target status, новый freeze-tag, docs, non-claims
-5. Completion audit — финальный verdict по C1–C10
+1. D1 — authenticated push выполнен владельцем на `2db62bd`; D6-коммит ещё не запушен
+2. WP-7 — реальный remote proof-run на зафиксированном commit, логи Ubuntu+macOS (D7)
+3. GATE-5 — scoped record выполнен: proofs/GATE5_SCOPED_RECORD.md
+4. WP-9 / D6 — применён: `stage6` / `scoped_only`, proofs/D6_SCOPED_ONLY_RECORD.md
+5. Completion audit — финальный verdict по C1–C10 (следующий шаг)
 6. Только после этого — формулировка «Level 3 реализован machine-checked kernel…»
 ```
 
-До выполнения этих шагов:
+Текущее состояние:
 
-- F-04/C6 остаётся OPEN;
-- C10/D6 остаётся OPEN;
-- GATE-5 strict остаётся NOT PASSED;
-- manifest остаётся `"stage": "stage6"`, `"status": "declared"`;
+- F-04/C6 закрыт D7 (две платформы, до Level 4);
+- C10/D6 закрыт D6 как scoped/governance переход;
+- GATE-5 scoped PASSED, GATE-5 strict остаётся NOT PASSED;
+- manifest: `"stage": "stage6"`, `"status": "scoped_only"`;
 - Level 3 не объявляется.
 
 ---
@@ -184,9 +192,10 @@ push и remote cross-platform proof-логи для F-04.
 
 Настоящая запись:
 
-- не закрывает F-04/C6;
+- GATE-5 scoped записан отдельным отчётом, не этим документом;
 - не считает локальный replay remote-логами;
-- не применяет D6 и не меняет manifest;
+- F-04/C6 закрыт отдельным решением D7 (§8), не этим документом;
+- D6 применён отдельной записью (§9), не этим документом;
 - не является финальным completion audit;
 - не использует D5 как доказательство независимости review;
 - не даёт права на push без разрешения владельца;
@@ -197,6 +206,66 @@ push и remote cross-platform proof-логи для F-04.
 ```text
 machine-checked kernel подтверждён в scoped sense,
 F-05 закрыта волевым решением D5,
-F-04/C6 и C10/D6 остаются открытыми,
+F-04/C6 закрыт волевым решением D7 (Ubuntu+macOS, до Level 4),
+GATE-5 scoped PASSED,
+C10/D6 закрыт волевым решением D6 (scoped_only, stage6),
+Completion audit PENDING,
 Level 3 НЕ объявлен.
 ```
+
+---
+
+## 8. D7 amendment (2026-12-01)
+
+Полная запись: `proofs/D7_TWO_PLATFORM_EVIDENCE.md`.
+
+Пользователь явно принял двухплатформенный authenticated proof как достаточный
+для `F-04/C6` вплоть до финализации Level 4. Этот раздел имеет приоритет над
+более ранними формулировками «логи трёх ОС» в §§1, 4, 5, 6.
+
+```text
+D7                    : ACCEPTED (EXPLICIT_USER_DECISION)
+F-04 / C6             : CLOSED_BY_D7
+SHA                   : 2db62bd9f06f159739e0897cedfc0937bd5a6e09
+Proof run             : 46552385437 (ubuntu-latest + macos-latest, success)
+Tests run             : 46552380834 (3176 OK, library c4b4a2dd...)
+Windows proof         : DEFERRED UNTIL LEVEL 4
+GATE-5 scoped         : PASSED (proofs/GATE5_SCOPED_RECORD.md)
+GATE-5 strict         : NOT PASSED
+C10 / D6              : было OPEN на момент D7; закрыто D6 (§9)
+Level 3               : NOT DECLARED
+manifest              : было "stage6"/"declared"; после D6 — "stage6"/"scoped_only"
+```
+
+D7 не является completion audit, не меняет manifest, не помечает ID как
+`verified`, не расширяет claims/non-claims и не объявляет Level 3. D6 принят
+отдельно (§9). `library_sha256`, toolchain и proof-диджесты остаются замороженными.
+
+---
+
+## 9. D6 amendment (2026-12-01)
+
+Полная запись: `proofs/D6_SCOPED_ONLY_RECORD.md`.
+
+Пользователь явно выбрал `SCOPED_ONLY` и уточнил точные значения:
+
+```text
+D6                    : ACCEPTED (EXPLICIT_USER_DECISION)
+stage                 : stage6 (без изменений)
+status                : declared → scoped_only
+freeze-tag            : stage6-rational-boundary-freeze → stage6-scoped-only-freeze
+fingerprint           : 04da84aa22d365dc5fdd453f95180e606b604f86a9ed0c4ee19f751eb5fd5031 (без изменений)
+C10 / D6              : CLOSED_BY_D6
+claim scope delta     : none
+verified IDs added    : нет
+GATE-5 scoped         : PASSED
+GATE-5 strict         : NOT PASSED
+Completion audit      : PENDING
+Level 3               : NOT DECLARED
+```
+
+D6 меняет только governance-статус и локальный freeze-tag. Он не добавляет
+`verified`, не расширяет claims/non-claims, не трогает Lean-код, toolchain,
+proof-диджесты, `library_sha256`, ADR и attested Stage 5 artifact. Manifest
+остаётся `stage6`; `scoped_only` **не** означает «Level 3 завершён» и не даёт
+права на финальную формулировку до completion audit.

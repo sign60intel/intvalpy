@@ -257,7 +257,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/ZeroFreeProductNonzero.lean": "19e41c8325644e37fd3281b3737c0a45ee68f8af2a118412b4b7f77019f4148c"
      },
      "stage": "stage6",
-     "status": "declared",
+     "status": "scoped_only",
      "theorems": [
        {
          "bound_claim": "expression.polynomial_dag_family_hull_enclosure.v1",
