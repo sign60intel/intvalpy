@@ -37,6 +37,7 @@ from .proof_carrying import solver_theorem_contract_facts
 __all__ = [
     'SolverTheoremContractCertificate',
     'build_theorem_contract',
+    'theorem_contract_for',
     'preconditioning_theorem_certificate',
     'krawczyk_uniqueness_theorem_certificate',
     'oettli_membership_theorem_certificate',
@@ -152,6 +153,39 @@ def build_theorem_contract(
             'unknown base claim for a theorem contract: %r' % (claim,)
         ) from None
     return builder(base_certificate)
+
+
+def theorem_contract_for(result: object) -> SolverTheoremContractCertificate:
+    """Build the theorem contract for a live solver result or base proof.
+
+    Accepts either a base certificate itself (its ``claim`` selects the
+    theorem contract) or a result envelope carrying one: ``.certificate``
+    (for example :class:`PreconditioningResult`) or ``.guarantee`` (for a
+    checked-cell enumeration). Anything else raises :class:`ValueError`;
+    theorem contracts themselves are rejected because they are not base
+    proofs. Verification always happens later in the checker; this function
+    only routes.
+    """
+    if isinstance(result, SolverTheoremContractCertificate):
+        raise ValueError(
+            'theorem contracts are not base proofs and cannot be wrapped again'
+        )
+    try:
+        candidate = getattr(result, 'claim', None)
+        if candidate in _BASE_CLAIM_THEOREM_BUILDERS:
+            return build_theorem_contract(result)
+        for envelope in ('certificate', 'guarantee'):
+            base_certificate = getattr(result, envelope, None)
+            if getattr(base_certificate, 'claim', None) in (
+                _BASE_CLAIM_THEOREM_BUILDERS
+            ):
+                return build_theorem_contract(base_certificate)
+    except TypeError:
+        pass
+    raise ValueError(
+        'no theorem contract matches this solver result: %r'
+        % (type(result).__name__,)
+    )
 
 
 def preconditioning_theorem_certificate(

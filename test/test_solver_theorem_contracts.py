@@ -118,6 +118,63 @@ class TheoremContractDispatcherContracts(unittest.TestCase):
             ip.build_theorem_contract(None)
 
 
+class TheoremContractForResults(unittest.TestCase):
+    def test_preconditioning_envelope_is_unwrapped(self):
+        matrix = ip.asinterval(
+            [
+                [ip.Interval(2, 4), ip.Interval(-2, 1)],
+                [ip.Interval(-1, 2), ip.Interval(2, 4)],
+            ]
+        )
+        right_hand_side = ip.asinterval(
+            [ip.Interval(1, 2), ip.Interval(1, 2)]
+        )
+        result = ip.precondition_system(matrix, right_hand_side)
+        self.assertIsNone(getattr(result, 'claim', None))
+        contract = ip.theorem_contract_for(result)
+        self.assertEqual(contract.claim, ip.PRECONDITIONING_THEOREM_CLAIM)
+        report = contract.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+
+    def test_jansson_enumeration_guarantee_is_unwrapped(self):
+        matrix = ip.asinterval([[ip.Interval(2, 3)]])
+        right_hand_side = ip.asinterval([ip.Interval(1, 2)])
+        enumeration = ip.proof_carrying_enumeration(matrix, right_hand_side)
+        contract = ip.theorem_contract_for(enumeration)
+        self.assertEqual(contract.claim, ip.CELL_ENUMERATION_THEOREM_CLAIM)
+        report = contract.check()
+        self.assertTrue(report.is_valid, report.errors)
+
+    def test_oettli_base_passes_through_directly(self):
+        matrix = ip.asinterval([[ip.Interval(2, 3)]])
+        right_hand_side = ip.asinterval([ip.Interval(1, 2)])
+        base = ip.oettli_membership_certificate(matrix, right_hand_side, [0.5])
+        contract = ip.theorem_contract_for(base)
+        self.assertEqual(contract.claim, ip.OETTLI_THEOREM_CLAIM)
+        report = contract.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+
+    def test_theorem_contract_is_rejected_as_input(self):
+        contract = ip.krawczyk_uniqueness_theorem_certificate(
+            scalar_root_krawczyk_certificate()
+        )
+        with self.assertRaisesRegex(ValueError, 'not base proofs'):
+            ip.theorem_contract_for(contract)
+
+    def test_unknown_objects_are_rejected(self):
+        for foreign in (None, object(), ('x',)):
+            with self.subTest(foreign=foreign):
+                with self.assertRaisesRegex(ValueError, 'no theorem contract'):
+                    ip.theorem_contract_for(foreign)
+
+    def test_unhashable_claim_is_rejected(self):
+        foreign = type('Foreign', (), {'claim': ['unhashable']})()
+        with self.assertRaisesRegex(ValueError, 'no theorem contract'):
+            ip.theorem_contract_for(foreign)
+
+
 class PreconditioningTheoremContracts(unittest.TestCase):
     def setUp(self):
         self.base_certificate = book_example_preconditioning_certificate()
