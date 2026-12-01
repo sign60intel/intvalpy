@@ -279,9 +279,20 @@ def rohn_cell_feasibility_theorem_certificate(
 def jansson_guarantee_theorem_certificate(
     base_certificate: object,
 ) -> SolverTheoremContractCertificate:
-    """Wrap a Jansson proof in its stop-guarantee theorem contract."""
+    """Wrap a Jansson proof in its stop-guarantee theorem contract.
+
+    The contract carries a batch linkage over the feasible cell witness
+    points verified from the same base exact data through the registered
+    Oettli batch core (see the ``cell_points_batch_linkage_recomputed``
+    fact). Prefixes without feasible points skip the linkage. No
+    characterization or coverage claim is made by the linkage itself.
+    """
     return _build_solver_theorem_contract_certificate(
-        base_certificate, JANSSON_THEOREM_CLAIM
+        base_certificate,
+        JANSSON_THEOREM_CLAIM,
+        extra_inputs={
+            'cell_points_batch_linkage': True,
+        },
     )
 
 

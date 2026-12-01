@@ -3115,7 +3115,8 @@ solver.theorem.checked_cell_prefix.v1
        "processed_cell_witnesses_rechecked",
        "sign_patterns_distinct_and_in_range",
        "sequential_guarantee_recomputed",
-       "enumeration_completion_recomputed"
+       "enumeration_completion_recomputed",
+       "cell_points_batch_linkage_recomputed"
      ],
      "claim": "solver.theorem.checked_cell_prefix.v1",
      "conclusion": "sequential_guarantee_from_checked_cells",

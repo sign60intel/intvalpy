@@ -1632,6 +1632,14 @@ def check_solver_theorem_contract_proof(
             claim_holds = claim_holds and linkage_holds
         # Иначе history-гипотезы нет (база не принята): linkage неприменим,
         # контракт остаётся валидным, но неконклюзивным.
+    if claim == CELL_ENUMERATION_THEOREM_CLAIM:
+        if base_report.is_valid and base_report.claim_holds:
+            linkage_holds = _verify_jansson_batch_linkage(
+                inputs, base_certificate, errors
+            )
+            claim_holds = claim_holds and linkage_holds
+        # Иначе batch-гипотезы нет (база не принята): linkage неприменим,
+        # контракт остаётся валидным, но неконклюзивным.
     return CertificateCheck(not errors, tuple(errors), claim_holds)
 
 
@@ -1852,6 +1860,69 @@ def _verify_rohn_fm_step_linkage(inputs, base_certificate, errors):
     )
     errors.extend(report.errors)
     return bool(report) and not report.errors
+
+
+def _verify_jansson_batch_linkage(inputs, base_certificate, errors):
+    """Verify the feasible witness points of a checked-cell prefix in batch.
+
+    Collects the point witnesses of all feasible cells from the base proof
+    and re-checks their Oettli residual inequalities through
+    ``oettli_batch_residual_bound``. Cell systems coincide by base
+    verification (system hash), so the first feasible cell supplies the
+    system. Prefixes without feasible point cells skip silently.
+    Characterization and sign-pattern coverage remain external hypotheses.
+    """
+    if inputs.get('cell_points_batch_linkage') is not True:
+        errors.append('cell points batch linkage flag is not true')
+        return False
+    base_proof = getattr(base_certificate, 'proof', None)
+    base_inputs = (
+        base_proof.get('inputs') if isinstance(base_proof, dict) else None
+    )
+    if not isinstance(base_inputs, dict):
+        errors.append('cell points batch linkage has no base proof inputs')
+        return False
+    documents = base_inputs.get('cell_certificates')
+    if not isinstance(documents, (list, tuple)):
+        errors.append('cell points batch linkage has no cell certificates')
+        return False
+    system = None
+    points = []
+    for document in documents:
+        if not isinstance(document, dict):
+            errors.append('cell points batch linkage found no cell document')
+            return False
+        cell_proof = document.get('proof')
+        if not isinstance(cell_proof, dict):
+            errors.append('cell points batch linkage found no cell proof')
+            return False
+        cell_inputs = cell_proof.get('inputs')
+        witness = cell_proof.get('witness')
+        if not isinstance(cell_inputs, dict) or not isinstance(witness, dict):
+            errors.append('cell points batch linkage found no cell inputs')
+            return False
+        if witness.get('kind') != 'point':
+            continue
+        point = witness.get('point')
+        if not isinstance(point, (list, tuple)):
+            errors.append('cell points batch linkage found no point witness')
+            return False
+        if system is None:
+            system = (
+                cell_inputs.get('center_matrix'),
+                cell_inputs.get('radius_matrix'),
+                cell_inputs.get('rhs_center'),
+                cell_inputs.get('rhs_radius'),
+            )
+        points.append(list(point))
+    if not points:
+        return True
+    assert system is not None
+    ok, _per_point, linkage_errors = oettli_batch_residual_bound(
+        system[0], system[1], system[2], system[3], points, '0'
+    )
+    errors.extend(linkage_errors)
+    return bool(ok) and not linkage_errors
 
 
 def _verify_oettli_batch_linkage(inputs, base_certificate, errors):
@@ -5132,6 +5203,7 @@ _SOLVER_THEOREM_SPECS = {
             'sign_patterns_distinct_and_in_range',
             'sequential_guarantee_recomputed',
             'enumeration_completion_recomputed',
+            'cell_points_batch_linkage_recomputed',
         ),
         'excluded_claims': (
             'jansson_stop_theorem',

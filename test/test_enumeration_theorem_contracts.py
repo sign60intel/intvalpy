@@ -409,6 +409,51 @@ class JanssonGuaranteeTheoremContracts(unittest.TestCase):
         self.assertIn(
             'sign_patterns_distinct_and_in_range', self.contract.checked_facts
         )
+        self.assertIn(
+            'cell_points_batch_linkage_recomputed',
+            self.contract.checked_facts,
+        )
+
+    def test_canonical_linkage_inputs_are_present(self):
+        self.assertTrue(
+            self.contract.proof['inputs']['cell_points_batch_linkage']
+        )
+
+    def test_feasible_batch_linkage_is_verified(self):
+        report = self.contract.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertNotIn('linkage', ' '.join(report.errors))
+
+    def test_infeasible_only_prefix_skips_linkage_without_errors(self):
+        base = jansson_guarantee_base_certificate(max_cells=1)
+        contract = ip.jansson_guarantee_theorem_certificate(base)
+        report = contract.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertNotIn('linkage', ' '.join(report.errors))
+
+    def test_tampered_linkage_flag_is_rejected(self):
+        proof = copy.deepcopy(self.contract.proof)
+        proof['inputs']['cell_points_batch_linkage'] = False
+        contract = replace(
+            self.contract,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = contract.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('cell points batch linkage flag', ' '.join(report.errors))
+
+    def test_missing_linkage_inputs_are_rejected(self):
+        proof = copy.deepcopy(self.contract.proof)
+        proof['inputs'].pop('cell_points_batch_linkage', None)
+        contract = replace(
+            self.contract,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = contract.check()
+        self.assertFalse(report.is_valid)
 
     def test_noncanonical_cell_order_is_accepted(self):
         matrix, right_hand_side = scalar_interval_system()
