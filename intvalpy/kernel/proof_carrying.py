@@ -2093,6 +2093,71 @@ def collatz_kstep_contraction_bound(matrix: Any, positive_vector: Any,
     return True, tuple(current), ()
 
 
+def krawczyk_nstep_nesting_bound(matrix: Any, box_lower: Any, box_upper: Any,
+                               steps: Any) -> Tuple[bool, Optional[Tuple[Tuple[Fraction, ...], Tuple[Fraction, ...]]], Tuple[str, ...]]:
+    """Recompute the rational n-step nesting chain of a nonnegative box map.
+
+    This is the executable counterpart of
+    ``SolverContractCore.krawczyk_iteration_nsteps``: given a nonnegative
+    rational matrix ``C``, an ordered rational box and an exact step count
+    ``k >= 0``, it recomputes the iterates ``F^0 X ... F^k X`` and checks
+    every consecutive nesting ``F^(i+1) X ⊆ F^i X`` componentwise.
+
+    It proves no fixed-point existence, convergence rate, true Jacobian
+    enclosure or compiled execution; those remain excluded. It is a pure
+    helper (not a new claim/checker ID) used by the WP-L4-1 slice 4 tests.
+    """
+    errors: List[str] = []
+    if type(matrix) is not list or type(box_lower) is not list \
+            or type(box_upper) is not list:
+        return False, None, ('the n-step inputs are not plain lists',)
+    if type(steps) is not int or steps < 0:
+        return False, None, ('the n-step count is not a nonnegative int',)
+    parsed_matrix = _parse_rational_matrix(matrix)
+    parsed_lower = _parse_rational_vector(box_lower)
+    parsed_upper = _parse_rational_vector(box_upper)
+    if parsed_matrix is None or parsed_lower is None or parsed_upper is None:
+        return False, None, ('the n-step inputs are not finite rationals',)
+    size = len(parsed_matrix)
+    if (
+        size == 0
+        or len(parsed_lower) != size
+        or len(parsed_upper) != size
+        or any(len(row) != size for row in parsed_matrix)
+    ):
+        return False, None, ('the n-step dimensions are inconsistent',)
+    if any(value < 0 for row in parsed_matrix for value in row):
+        return False, None, ('the n-step matrix is not nonnegative',)
+    if any(parsed_lower[index] > parsed_upper[index] for index in range(size)):
+        return False, None, ('the n-step box endpoints are not ordered',)
+    lower = list(parsed_lower)
+    upper = list(parsed_upper)
+    for _step in range(steps):
+        image_lower = [
+            sum(parsed_matrix[index][column] * lower[column]
+                for column in range(size))
+            for index in range(size)
+        ]
+        image_upper = [
+            sum(parsed_matrix[index][column] * upper[column]
+                for column in range(size))
+            for index in range(size)
+        ]
+        for index in range(size):
+            if lower[index] > image_lower[index]:
+                errors.append(
+                    f'n-step nesting fails at step {_step} index {index} (lower)'
+                )
+            if image_upper[index] > upper[index]:
+                errors.append(
+                    f'n-step nesting fails at step {_step} index {index} (upper)'
+                )
+        if errors:
+            return False, None, tuple(errors)
+        lower, upper = image_lower, image_upper
+    return True, (tuple(lower), tuple(upper)), ()
+
+
 def check_krawczyk_iteration_core_proof(
     certificate: Certificate,
     expected_inputs_hash: Optional[str] = None,

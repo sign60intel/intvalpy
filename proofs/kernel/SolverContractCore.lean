@@ -96,6 +96,30 @@ theorem krawczyk_iteration_core {n : Nat} (C : Fin n → Fin n → ℚ)
     included (applyBox C hC (applyBox C hC X)) (applyBox C hC X) := by
   exact applyBox_inclusion_isotone C hC hincl
 
+/-- Iterated application of a nonnegative linear interval map. -/
+def applyBoxPow {n : Nat} (C : Fin n → Fin n → ℚ)
+    (hC : nonnegMatrix C) (X : Box n) : ℕ → Box n
+  | 0 => X
+  | k + 1 => applyBox C hC (applyBoxPow C hC X k)
+
+/-- A self-mapping enclosure iterates to a nested chain of boxes.
+
+This is the multi-step form of `krawczyk_iteration_core`: it does not prove
+fixed-point existence, convergence rates, true Jacobian enclosure or compiled
+execution. It proves only that every consecutive pair of rational iterates
+is nested, which the Python checker recomputes exactly. -/
+theorem krawczyk_iteration_nsteps {n : Nat} (C : Fin n → Fin n → ℚ)
+    (hC : nonnegMatrix C) {X : Box n}
+    (hincl : included (applyBox C hC X) X) (k : ℕ) :
+    included (applyBoxPow C hC X (k + 1)) (applyBoxPow C hC X k) := by
+  induction k with
+  | zero =>
+    simpa only [applyBoxPow] using hincl
+  | succ k ih =>
+    show included (applyBox C hC (applyBoxPow C hC X (k + 1)))
+      (applyBox C hC (applyBoxPow C hC X k))
+    exact applyBox_inclusion_isotone C hC ih
+
 /-- Iterated application of a nonnegative matrix. -/
 def applyMatrixPow {n : Nat} (C : Fin n → Fin n → ℚ)
     (x : Fin n → ℚ) : ℕ → Fin n → ℚ

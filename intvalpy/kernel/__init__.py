@@ -123,6 +123,7 @@ from .proof_carrying import formal_ae_core_spec_facts
 from .proof_carrying import bridge_case_core_spec_facts
 from .proof_carrying import check_preconditioning_core_proof
 from .proof_carrying import check_preconditioning_iterate_core_proof
+from .proof_carrying import krawczyk_nstep_nesting_bound
 from .proof_carrying import collatz_kstep_contraction_bound
 from .proof_carrying import check_krawczyk_iteration_core_proof
 from .proof_carrying import check_oettli_core_proof

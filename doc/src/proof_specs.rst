@@ -237,7 +237,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/RemainingIdentityLaws.lean": "2a47fc2f2f2bfdf879c0dcb25132cb142d31f355323594d7da409c839d7467d6",
        "kernel/RoundingContext.lean": "45ea1943b22caea2debf92cc7fdffaac0a3a95800c949bc8e5c97f3631376b5e",
        "kernel/SinRationalWitness.lean": "f018b94b5dd54e6c5a6edbf6b7a2fcf09c55deb5cef0e9085b14c118d2a0c4c9",
-       "kernel/SolverContractCore.lean": "792f41466bd9bcd41b1c0c9691768ee0784e31c8c838e0224a1a83beaa0cd3d8",
+       "kernel/SolverContractCore.lean": "71ecf869011359e735436b13d49a6751bb6fa2ab491aecd6bc47c8f3b9599f06",
        "kernel/SplitHullEquality.lean": "920894a955796dadbea64082eed9fe3cfb6abc1e6e13cea44cb6bc6026030206",
        "kernel/SplitRefinementEnclosure.lean": "2781355f3743beff70eac18dceb6bda010089b9381c9eaa015e1ca585f15c2a0",
        "kernel/SplitTreeHullEquality.lean": "e6e737fbadbbd5641c4937009f87e633f27bb2f53a0a3c64f505b6c83fcabd11",
@@ -2608,7 +2608,7 @@ conformance or machine-checked transcendental series remainders.
          "external_hypotheses": [],
          "formal_statement": "krawczyk_iteration_core: for a nonnegative rational matrix C indexed by Fin n, the rational box map applyBox is inclusion-isotone; consequently, if applyBox C X is included in X, then applyBox C (applyBox C X) is included in applyBox C X. This is an algebraic enclosure-iteration core only; no fixed-point existence, global uniqueness outside the box, true Jacobian enclosure or compiled execution is claimed.",
          "proof_file": "kernel/SolverContractCore.lean",
-         "proof_sha256": "792f41466bd9bcd41b1c0c9691768ee0784e31c8c838e0224a1a83beaa0cd3d8",
+         "proof_sha256": "71ecf869011359e735436b13d49a6751bb6fa2ab491aecd6bc47c8f3b9599f06",
          "statement_sha256": "f5cc105f05d47597631e6739341512b24c3353636f112b8d6ff8f7251856cb84",
          "theorem_id": "solver.core.krawczyk_iteration.v1",
          "trusted_axioms": [
@@ -2682,7 +2682,7 @@ conformance or machine-checked transcendental series remainders.
          "external_hypotheses": [],
          "formal_statement": "preconditioning_weighted_core: for a nonnegative rational matrix C indexed by Fin n, a positive vector v and a nonnegative radius r, if every weighted row sum of v is at most r * v i, then every vector x with -v i <= x i <= v i satisfies -(r * v i) <= sum j, C i j * x j <= r * v i. This is an algebraic contraction core only; no Collatz-Wielandt spectral theorem, preconditioner applicability, solution-set preservation or compiled execution is claimed.",
          "proof_file": "kernel/SolverContractCore.lean",
-         "proof_sha256": "792f41466bd9bcd41b1c0c9691768ee0784e31c8c838e0224a1a83beaa0cd3d8",
+         "proof_sha256": "71ecf869011359e735436b13d49a6751bb6fa2ab491aecd6bc47c8f3b9599f06",
          "statement_sha256": "4170c2a9d97392d8c6f8405fc3336ea28b7d0bc64e1bbc55cfa4a905045621fe",
          "theorem_id": "solver.core.preconditioning_weighted.v1",
          "trusted_axioms": [
@@ -2707,7 +2707,7 @@ conformance or machine-checked transcendental series remainders.
          "external_hypotheses": [],
          "formal_statement": "preconditioning_weighted_iterate: for a nonnegative rational matrix C indexed by Fin n, a positive vector v and a positive radius r, if every weighted row sum of v is at most r * v i, then for every k and every vector x with -v i <= x i <= v i, the k-th iterate of C applied to x satisfies -(r ^ k * v i) <= applyMatrixPow C x k i <= r ^ k * v i. This is an algebraic k-step contraction core only; no Collatz-Wielandt spectral theorem, Gelfand formula, preconditioner applicability, solution-set preservation or compiled execution is claimed.",
          "proof_file": "kernel/SolverContractCore.lean",
-         "proof_sha256": "792f41466bd9bcd41b1c0c9691768ee0784e31c8c838e0224a1a83beaa0cd3d8",
+         "proof_sha256": "71ecf869011359e735436b13d49a6751bb6fa2ab491aecd6bc47c8f3b9599f06",
          "statement_sha256": "a103857efc486da3852fe5c10f8a5147ed004692a25c83b22f5567fbabb58aa2",
          "theorem_id": "solver.core.preconditioning_weighted_iterate.v1",
          "trusted_axioms": [
