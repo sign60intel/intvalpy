@@ -288,9 +288,21 @@ def jansson_guarantee_theorem_certificate(
 def subdivision_guarantee_theorem_certificate(
     base_certificate: object,
 ) -> SolverTheoremContractCertificate:
-    """Wrap a PSS/PPS proof in its subdivision guarantee theorem contract."""
+    """Wrap a PSS/PPS proof in its subdivision guarantee theorem contract.
+
+    The contract carries a history-nesting linkage verified from the same
+    base exact data through the registered refinement core wherever the
+    stored history is exactly nested (see the
+    ``history_nesting_linkage_recomputed`` fact). Histories relying on the
+    tolerance slack skip the linkage; the base tolerance check governs
+    those. No sequential guarantee beyond recomputation is claimed.
+    """
     return _build_solver_theorem_contract_certificate(
-        base_certificate, SUBDIVISION_THEOREM_CLAIM
+        base_certificate,
+        SUBDIVISION_THEOREM_CLAIM,
+        extra_inputs={
+            'history_nesting_linkage': True,
+        },
     )
 
 

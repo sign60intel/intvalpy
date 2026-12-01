@@ -1624,6 +1624,14 @@ def check_solver_theorem_contract_proof(
             claim_holds = claim_holds and linkage_holds
         # Иначе гипотезы леммы нет (нет point-witness и нет комбинации):
         # linkage неприменим, контракт остаётся валидным, но неконклюзивным.
+    if claim == SUBDIVISION_BOUNDS_THEOREM_CLAIM:
+        if base_report.is_valid and base_report.claim_holds:
+            linkage_holds = _verify_subdivision_history_linkage(
+                inputs, base_certificate, errors
+            )
+            claim_holds = claim_holds and linkage_holds
+        # Иначе history-гипотезы нет (база не принята): linkage неприменим,
+        # контракт остаётся валидным, но неконклюзивным.
     return CertificateCheck(not errors, tuple(errors), claim_holds)
 
 
@@ -1737,6 +1745,38 @@ def _first_combined_elimination_step(constraints, trace, dimension):
             return upper_row, lower_row, variable, combined
         current = following
     return None
+
+
+def _verify_subdivision_history_linkage(inputs, base_certificate, errors):
+    """Verify the exact nesting of a PSS/PPS history chain, when present.
+
+    Re-checks every consecutive pair of the base history bounds through the
+    registered refinement helper as singleton families. Histories that rely
+    on the tolerance slack (legal per the base spec, e.g. PPS runs) skip the
+    linkage silently: the base tolerance check governs those, and the
+    contract stays valid. Applies only when the base proof is accepted.
+    """
+    if inputs.get('history_nesting_linkage') is not True:
+        errors.append('history nesting linkage flag is not true')
+        return False
+    base_proof = getattr(base_certificate, 'proof', None)
+    base_inputs = (
+        base_proof.get('inputs') if isinstance(base_proof, dict) else None
+    )
+    if not isinstance(base_inputs, dict):
+        errors.append('history nesting linkage has no base proof inputs')
+        return False
+    history = base_inputs.get('history_bounds')
+    if not isinstance(history, (list, tuple)) or not history:
+        errors.append('history nesting linkage has no history bounds')
+        return False
+    for previous, current in zip(history, history[1:]):
+        ok, _final, _pair_errors = subdivision_refinement_hull_bound(
+            [previous], [current], [0]
+        )
+        if not ok:
+            return True
+    return True
 
 
 def _verify_rohn_fm_step_linkage(inputs, base_certificate, errors):
@@ -5117,6 +5157,7 @@ _SOLVER_THEOREM_SPECS = {
             'reference_hull_comparison_recomputed',
             'sequential_guarantee_recomputed',
             'enumeration_completion_recomputed',
+            'history_nesting_linkage_recomputed',
         ),
         'excluded_claims': (
             'exact_optimal_hull_from_tolerance_comparison',

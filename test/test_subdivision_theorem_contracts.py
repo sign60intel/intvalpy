@@ -141,6 +141,49 @@ class SubdivisionGuaranteeTheoremContracts(unittest.TestCase):
         ):
             self.assertIn(excluded, self.contract.excluded_claims)
         self.assertIn('reference_hull_comparison_recomputed', self.contract.checked_facts)
+        self.assertIn(
+            'history_nesting_linkage_recomputed', self.contract.checked_facts
+        )
+
+    def test_canonical_linkage_inputs_are_present(self):
+        self.assertTrue(self.contract.proof['inputs']['history_nesting_linkage'])
+
+    def test_exact_history_linkage_is_verified(self):
+        report = self.contract.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertNotIn('linkage', ' '.join(report.errors))
+
+    def test_slack_history_skips_linkage_without_errors(self):
+        matrix, right_hand_side = shary_two_dimensional_system()
+        base = ip.proof_carrying_pps(matrix, right_hand_side, maxiter=2)
+        contract = ip.subdivision_guarantee_theorem_certificate(base)
+        report = contract.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertNotIn('linkage', ' '.join(report.errors))
+
+    def test_tampered_linkage_flag_is_rejected(self):
+        proof = copy.deepcopy(self.contract.proof)
+        proof['inputs']['history_nesting_linkage'] = False
+        contract = replace(
+            self.contract,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = contract.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('history nesting linkage flag', ' '.join(report.errors))
+
+    def test_missing_linkage_inputs_are_rejected(self):
+        proof = copy.deepcopy(self.contract.proof)
+        proof['inputs'].pop('history_nesting_linkage', None)
+        contract = replace(
+            self.contract,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = contract.check()
+        self.assertFalse(report.is_valid)
 
     def test_tampered_history_bound_with_consistent_hashes_is_rejected(self):
         proof = copy.deepcopy(self.base_certificate.proof)

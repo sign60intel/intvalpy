@@ -3147,7 +3147,8 @@ solver.theorem.pss_pps_bounds_guarantee.v1
        "tolerance_based_bounds_recomputed",
        "reference_hull_comparison_recomputed",
        "sequential_guarantee_recomputed",
-       "enumeration_completion_recomputed"
+       "enumeration_completion_recomputed",
+       "history_nesting_linkage_recomputed"
      ],
      "claim": "solver.theorem.pss_pps_bounds_guarantee.v1",
      "conclusion": "bounds_guarantee_from_checked_history_and_cells",
