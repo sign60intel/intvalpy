@@ -240,9 +240,19 @@ def krawczyk_uniqueness_theorem_certificate(
 def oettli_membership_theorem_certificate(
     base_certificate: object,
 ) -> SolverTheoremContractCertificate:
-    """Wrap an Oettli proof in its characterization theorem contract."""
+    """Wrap an Oettli proof in its characterization theorem contract.
+
+    The contract carries a singleton batch linkage verified from the same
+    base exact data (see the ``batch_residual_linkage_recomputed`` fact):
+    the membership witness is rechecked through the registered batch core.
+    No Oettli converse is claimed by the linkage itself.
+    """
     return _build_solver_theorem_contract_certificate(
-        base_certificate, OETTLI_THEOREM_CLAIM
+        base_certificate,
+        OETTLI_THEOREM_CLAIM,
+        extra_inputs={
+            'oettli_batch_linkage': True,
+        },
     )
 
 

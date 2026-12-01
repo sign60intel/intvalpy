@@ -120,6 +120,54 @@ class OettliMembershipTheoremContracts(unittest.TestCase):
             'complete_solution_set_enumeration', self.contract.excluded_claims
         )
         self.assertIn('tolerance_condition_recomputed', self.contract.checked_facts)
+        self.assertIn(
+            'batch_residual_linkage_recomputed', self.contract.checked_facts
+        )
+
+    def test_canonical_linkage_inputs_are_present(self):
+        inputs = self.contract.proof['inputs']
+        self.assertTrue(inputs['oettli_batch_linkage'])
+
+    def test_tampered_linkage_flag_is_rejected(self):
+        proof = copy.deepcopy(self.contract.proof)
+        proof['inputs']['oettli_batch_linkage'] = False
+        contract = replace(
+            self.contract,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = contract.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('oettli batch linkage flag', ' '.join(report.errors))
+
+    def test_missing_linkage_inputs_are_rejected(self):
+        proof = copy.deepcopy(self.contract.proof)
+        proof['inputs'].pop('oettli_batch_linkage', None)
+        contract = replace(
+            self.contract,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = contract.check()
+        self.assertFalse(report.is_valid)
+
+    def test_linkage_is_skipped_for_inconclusive_base(self):
+        base = oettli_membership_base_certificate((1.2,))
+        contract = ip.oettli_membership_theorem_certificate(base)
+        report = contract.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertFalse(report.claim_holds)
+        self.assertNotIn('linkage', ' '.join(report.errors))
+
+    def test_tolerance_kind_base_keeps_valid_linkage(self):
+        matrix, right_hand_side = scalar_interval_system()
+        base = ip.oettli_membership_certificate(
+            matrix, right_hand_side, [0.5], solution_set_kind='tolerance'
+        )
+        contract = ip.oettli_membership_theorem_certificate(base)
+        report = contract.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertNotIn('linkage', ' '.join(report.errors))
 
     def test_valid_nonmembership_is_not_conclusive(self):
         base = oettli_membership_base_certificate((1.2,))

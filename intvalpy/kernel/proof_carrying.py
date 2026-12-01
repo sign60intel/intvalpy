@@ -1592,6 +1592,14 @@ def check_solver_theorem_contract_proof(
             claim_holds = claim_holds and linkage_holds
         # Иначе гипотезы аффинной леммы нет (нет строгого самовложения):
         # linkage неприменим, контракт остаётся валидным, но неконклюзивным.
+    if claim == OETTLI_THEOREM_CLAIM:
+        if base_report.is_valid and base_report.claim_holds:
+            linkage_holds = _verify_oettli_batch_linkage(
+                inputs, base_certificate, errors
+            )
+            claim_holds = claim_holds and linkage_holds
+        # Иначе batch-гипотезы нет: linkage неприменим, контракт остаётся
+        # валидным, но неконклюзивным.
     return CertificateCheck(not errors, tuple(errors), claim_holds)
 
 
@@ -1647,6 +1655,41 @@ def _verify_preconditioning_kstep_linkage(inputs, base_certificate, errors):
         bound,
         bounded_raw,
         steps_raw,
+    )
+    errors.extend(linkage_errors)
+    return bool(ok) and not linkage_errors
+
+
+def _verify_oettli_batch_linkage(inputs, base_certificate, errors):
+    """Verify the singleton batch linkage of an Oettli membership contract.
+
+    Re-checks the base contract's candidate point through
+    ``oettli_batch_residual_bound`` on the base exact data. Runs only when
+    the base proof is accepted: without the recomputed inequality there is
+    no batch hypothesis to link. Oettli characterization and serialized
+    system data remain external hypotheses of the contract.
+    """
+    if inputs.get('oettli_batch_linkage') is not True:
+        errors.append('oettli batch linkage flag is not true')
+        return False
+    base_proof = getattr(base_certificate, 'proof', None)
+    base_inputs = (
+        base_proof.get('inputs') if isinstance(base_proof, dict) else None
+    )
+    if not isinstance(base_inputs, dict):
+        errors.append('oettli batch linkage has no base proof inputs')
+        return False
+    point_raw = base_inputs.get('point')
+    if not isinstance(point_raw, (list, tuple)):
+        errors.append('oettli batch linkage point is not a vector')
+        return False
+    ok, _per_point, linkage_errors = oettli_batch_residual_bound(
+        base_inputs.get('center_matrix'),
+        base_inputs.get('radius_matrix'),
+        base_inputs.get('rhs_center'),
+        base_inputs.get('rhs_radius'),
+        [list(point_raw)],
+        base_inputs.get('tolerance'),
     )
     errors.extend(linkage_errors)
     return bool(ok) and not linkage_errors
@@ -4678,6 +4721,7 @@ _SOLVER_THEOREM_SPECS = {
             'left_and_right_sides_recomputed',
             'tolerance_condition_recomputed',
             'membership_flag_recomputed',
+            'batch_residual_linkage_recomputed',
         ),
         'excluded_claims': (
             'complete_solution_set_enumeration',

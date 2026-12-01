@@ -3000,7 +3000,8 @@ solver.theorem.oettli_membership.v1
      "checked_facts": [
        "left_and_right_sides_recomputed",
        "tolerance_condition_recomputed",
-       "membership_flag_recomputed"
+       "membership_flag_recomputed",
+       "batch_residual_linkage_recomputed"
      ],
      "claim": "solver.theorem.oettli_membership.v1",
      "conclusion": "point_belongs_to_the_declared_solution_set",
