@@ -26,11 +26,11 @@ GATE-3 strict         : BLOCKER
 GATE-4 strict         : NOT PASSED
 GATE-5 scoped         : PASSED (proofs/GATE5_SCOPED_RECORD.md)
 GATE-5 strict         : NOT PASSED
-Completion audit      : PENDING
-Level 3               : NOT DECLARED
+Completion audit      : SCOPED_PASS (proofs/COMPLETION_AUDIT_C1_C10_FINAL.md)
+Level 3               : NOT DECLARED (wording — отдельным решением)
 manifest              : "stage": "stage6", "status": "scoped_only"
 origin/master         : cb1f73fc7b3a5b46f19edd489afad4e3ea8f2151
-personal/master       : 1171aa5 (2db62bd → 094aa6b → 1171aa5)
+personal/master       : 1171aa5 (audit HEAD 4545897 локально впереди на 1 docs-only коммит)
 personal tag          : stage6-scoped-only-freeze → 1171aa5 (d996ac6)
 ```
 
@@ -171,12 +171,12 @@ push и remote cross-platform proof-логи для F-04.
 ## 6. Что остаётся открытым и в каком порядке закрывается
 
 ```text
-1. D1 — authenticated push выполнен владельцем на `2db62bd`; D6-коммит ещё не запушен
+1. D1 — authenticated push выполнен владельцем (personal/master 1171aa5, tag запушен)
 2. WP-7 — реальный remote proof-run на зафиксированном commit, логи Ubuntu+macOS (D7)
 3. GATE-5 — scoped record выполнен: proofs/GATE5_SCOPED_RECORD.md
 4. WP-9 / D6 — применён: `stage6` / `scoped_only`, proofs/D6_SCOPED_ONLY_RECORD.md
-5. Completion audit — финальный verdict по C1–C10 (следующий шаг)
-6. Только после этого — формулировка «Level 3 реализован machine-checked kernel…»
+5. Completion audit — выполнен: proofs/COMPLETION_AUDIT_C1_C10_FINAL.md (SCOPED_PASS)
+6. Осталось — отдельное решение о формулировке «Level 3 реализован machine-checked kernel…»
 ```
 
 Текущее состояние:
@@ -184,8 +184,9 @@ push и remote cross-platform proof-логи для F-04.
 - F-04/C6 закрыт D7 (две платформы, до Level 4);
 - C10/D6 закрыт D6 как scoped/governance переход;
 - GATE-5 scoped PASSED, GATE-5 strict остаётся NOT PASSED;
+- Completion audit SCOPED_PASS;
 - manifest: `"stage": "stage6"`, `"status": "scoped_only"`;
-- Level 3 не объявляется.
+- Level 3 не объявляется (формулировка — отдельным решением).
 
 ---
 
@@ -197,7 +198,7 @@ push и remote cross-platform proof-логи для F-04.
 - не считает локальный replay remote-логами;
 - F-04/C6 закрыт отдельным решением D7 (§8), не этим документом;
 - D6 применён отдельной записью (§9), не этим документом;
-- не является финальным completion audit;
+- completion audit выполнен отдельным отчётом (§10), не этим документом;
 - не использует D5 как доказательство независимости review;
 - не даёт права на push без разрешения владельца;
 - не даёт права на формулировку «Level 3 готов».
@@ -210,8 +211,8 @@ F-05 закрыта волевым решением D5,
 F-04/C6 закрыт волевым решением D7 (Ubuntu+macOS, до Level 4),
 GATE-5 scoped PASSED,
 C10/D6 закрыт волевым решением D6 (scoped_only, stage6),
-Completion audit PENDING,
-Level 3 НЕ объявлен.
+Completion audit SCOPED_PASS,
+Level 3 НЕ объявлен (формулировка — отдельным решением).
 ```
 
 ---
@@ -261,12 +262,35 @@ claim scope delta     : none
 verified IDs added    : нет
 GATE-5 scoped         : PASSED
 GATE-5 strict         : NOT PASSED
-Completion audit      : PENDING
-Level 3               : NOT DECLARED
+Completion audit      : SCOPED_PASS (proofs/COMPLETION_AUDIT_C1_C10_FINAL.md)
+Level 3               : NOT DECLARED (формулировка — отдельным решением)
 ```
 
 D6 меняет только governance-статус и локальный freeze-tag. Он не добавляет
 `verified`, не расширяет claims/non-claims, не трогает Lean-код, toolchain,
 proof-диджесты, `library_sha256`, ADR и attested Stage 5 artifact. Manifest
-остаётся `stage6`; `scoped_only` **не** означает «Level 3 завершён» и не даёт
-права на финальную формулировку до completion audit.
+остаётся `stage6`; `scoped_only` **не** означает «Level 3 завершён».
+
+---
+
+## 10. Completion audit (2026-12-01)
+
+Полная запись: `proofs/COMPLETION_AUDIT_C1_C10_FINAL.md`.
+
+```text
+Verdict               : COMPLETION_AUDIT_SCOPED_PASS
+GATE-5 scoped         : PASSED (подтверждён)
+GATE-5 strict         : NOT PASSED
+GATE-3 strict         : BLOCKER
+C6 scoped             : CLOSED_BY_D7
+C6 strict             : OPEN (Windows deferred until Level 4)
+C10 scoped            : CLOSED_BY_D6
+C10 strict            : CLOSED (подтверждено настоящим аудитом)
+P0/P1/P2              : отсутствуют (INFO-01…INFO-04 — трассируемость)
+Level 3               : NOT DECLARED (wording — отдельным решением владельца)
+manifest              : "stage": "stage6", "status": "scoped_only"
+```
+
+Аудит не меняет manifest, не добавляет `verified`, не расширяет
+claims/non-claims, не трогает Lean/toolchain/`library_sha256`, не делает
+Windows проверенным.
