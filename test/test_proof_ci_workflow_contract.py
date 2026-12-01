@@ -6,6 +6,13 @@ import unittest
 from pathlib import Path
 
 
+# Windows proof verification is deferred until Level 4; see
+# proofs/WINDOWS_PROOF_DEFERRED.md. Only platforms listed here may be absent
+# from the proof matrix while still present in the wheel-build matrix.
+DEFERRED_PROOF_OS = frozenset({'windows-latest'})
+DEFERRAL_DOC = 'WINDOWS_PROOF_DEFERRED.md'
+
+
 PROOF_MODULES = (
     # WP-2 baseline trusted-base and solver proof contracts.
     'test_trusted_base',
@@ -122,9 +129,24 @@ class ProofCIWorkflowContractTests(unittest.TestCase):
         self.assertIn('branches: [main, master]', self.workflow_text)
 
     def test_all_supported_platforms_are_covered(self):
-        expected = matrix_oses(self.build_text)
-        self.assertTrue(expected)
-        self.assertEqual(matrix_oses(self.workflow_text), expected)
+        wheel_oses = matrix_oses(self.build_text)
+        proof_oses = matrix_oses(self.workflow_text)
+        self.assertTrue(wheel_oses)
+        self.assertTrue(proof_oses)
+        # The proof matrix must be a subset of the wheel-build matrix: every
+        # proof platform also ships wheels.
+        self.assertLessEqual(proof_oses, wheel_oses)
+        # A platform may be missing from the proof matrix only if it is on the
+        # explicit deferral list and that deferral is documented.
+        deferred = wheel_oses - proof_oses
+        self.assertLessEqual(deferred, set(DEFERRED_PROOF_OS))
+        if deferred:
+            doc = (
+                self.workflow_path.parents[2] / 'proofs' / DEFERRAL_DOC
+            ).read_text(encoding='utf-8')
+            self.assertIn('Level 4', doc)
+            self.assertIn('F-04', doc)
+            self.assertIn('Level 3', doc)
         self.assertIn('runs-on: ${{ matrix.os }}', self.workflow_text)
         self.assertIn('fail-fast: false', self.workflow_text)
 

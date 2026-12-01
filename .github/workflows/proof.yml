@@ -13,9 +13,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # Windows proof verification is deferred until Level 4; see
+        # proofs/WINDOWS_PROOF_DEFERRED.md. The Mathlib cache does not provide
+        # every olean on Windows, and a full rebuild exceeds the six-hour job
+        # limit. Windows wheels are still built by build_wheels.yml.
         os: [
           ubuntu-latest,          # Linux x86_64
-          windows-latest,         # Windows x86_64
           macos-latest,           # macOS Silicon
         ]
 
