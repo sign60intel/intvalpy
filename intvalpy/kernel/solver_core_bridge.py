@@ -626,7 +626,9 @@ def expression_polynomial_core_inputs_from_form(
     """Recompute a polynomial core payload from one expression form proof.
 
     The inner box is the recorded center collapsed to point intervals; the outer
-    box is the recorded box. Only the source envelope and proof inputs are read.
+    box is the recorded box. For bicentric forms only the first center's
+    point inclusion is bridged; the two-center intersection stays a per-instance
+    fact of the form checker. Only the source envelope and proof inputs are read.
     The source form's declared facts, observed value and theorem contract are
     never promoted into the algebraic core claim. Division, integer powers and
     transcendental nodes are rejected rather than approximated.
