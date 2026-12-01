@@ -96,5 +96,64 @@ theorem krawczyk_iteration_core {n : Nat} (C : Fin n → Fin n → ℚ)
     included (applyBox C hC (applyBox C hC X)) (applyBox C hC X) := by
   exact applyBox_inclusion_isotone C hC hincl
 
+/-- Iterated application of a nonnegative matrix. -/
+def applyMatrixPow {n : Nat} (C : Fin n → Fin n → ℚ)
+    (x : Fin n → ℚ) : ℕ → Fin n → ℚ
+  | 0 => x
+  | k + 1 => applyMatrix C (applyMatrixPow C x k)
+
+/-- A Collatz vector bound iterates to a k-step contraction bound.
+
+This is the multi-step form of `preconditioning_weighted_core`: it does not
+prove the Collatz--Wielandt spectral theorem, Gelfand's formula, preconditioner
+applicability or solution-set preservation. It proves only that the rational
+k-th iterate stays inside the `r ^ k`-scaled box, which the Python checker
+recomputes exactly. -/
+theorem preconditioning_weighted_iterate {n : Nat} (C : Fin n → Fin n → ℚ)
+    (v : Fin n → ℚ) (r : ℚ) (hC : nonnegMatrix C) (hv : positiveVector v)
+    (hr : 0 < r)
+    (hbound : ∀ i : Fin n, ∑ j : Fin n, C i j * v j ≤ r * v i)
+    {x : Fin n → ℚ} (hx : boundedBy v x) (k : ℕ) :
+    boundedBy (fun i => (r ^ k) * v i) (applyMatrixPow C x k) := by
+  induction k with
+  | zero =>
+    simp only [applyMatrixPow, pow_zero, one_mul]
+    exact hx
+  | succ k ih =>
+    show boundedBy (fun i => (r ^ (k + 1)) * v i)
+      (applyMatrix C (applyMatrixPow C x k))
+    have hrk : 0 ≤ r ^ k := le_of_lt (pow_pos hr k)
+    have hv' : positiveVector (fun i => (r ^ k) * v i) := by
+      intro i
+      exact mul_pos (pow_pos hr k) (hv i)
+    have hbound' : ∀ i : Fin n,
+        ∑ j : Fin n, C i j * ((r ^ k) * v j) ≤ r * ((r ^ k) * v i) := by
+      intro i
+      have h := hbound i
+      have hmul : (∑ j : Fin n, C i j * ((r ^ k) * v j))
+          = (r ^ k) * (∑ j : Fin n, C i j * v j) := by
+        rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro j _
+        ring
+      rw [hmul]
+      have hle : (r ^ k) * (∑ j : Fin n, C i j * v j)
+          ≤ (r ^ k) * (r * v i) :=
+        mul_le_mul_of_nonneg_left h hrk
+      have hrw : (r ^ k) * (r * v i) = r * ((r ^ k) * v i) := by
+        ring
+      exact hrw ▸ hle
+    have hstep := preconditioning_weighted_core C (fun i => (r ^ k) * v i) r
+      hC hv' (le_of_lt hr) hbound' ih
+    have hpow : ∀ i : Fin n, r * ((r ^ k) * v i) = (r ^ (k + 1)) * v i := by
+      intro i
+      rw [pow_succ]
+      ring
+    intro i
+    have h := hstep i
+    beta_reduce at h
+    rw [hpow i] at h
+    exact h
+
 end SolverContractCore
 end IntvalpyKernel

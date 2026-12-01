@@ -1864,6 +1864,78 @@ def check_preconditioning_core_proof(
     return CertificateCheck(not errors, tuple(errors), not errors)
 
 
+def collatz_kstep_contraction_bound(matrix: Any, positive_vector: Any,
+                                   radius: Any, bounded_vector: Any,
+                                   steps: Any) -> Tuple[bool, Optional[Tuple[Fraction, ...]], Tuple[str, ...]]:
+    """Recompute the rational k-step Collatz contraction bound.
+
+    This is the executable counterpart of
+    ``SolverContractCore.preconditioning_weighted_iterate``: given a
+    nonnegative rational matrix ``C``, a positive rational vector ``v``, a
+    positive rational radius ``r``, a vector ``x`` with ``|x| <= v`` and an
+    exact step count ``k >= 0``, it recomputes ``C^k * x`` and checks
+    ``|image_i| <= r^k * v_i`` for every ``i``.
+
+    It proves no spectral-radius, Collatz-Wielandt, preconditioner
+    applicability or solution-set claim; those remain external hypotheses of
+    ``solver.theorem.preconditioning_section_7_5.v1``. It is a pure helper
+    (not a new claim/checker ID) used by the WP-L4-1 slice tests.
+    """
+    errors: List[str] = []
+    if type(matrix) is not list or type(positive_vector) is not list \
+            or type(bounded_vector) is not list:
+        return False, None, ('the k-step inputs are not plain lists',)
+    if type(steps) is not int or steps < 0:
+        return False, None, ('the k-step count is not a nonnegative int',)
+    parsed_matrix = _parse_rational_matrix(matrix)
+    parsed_vector = _parse_rational_vector(positive_vector)
+    parsed_bounded = _parse_rational_vector(bounded_vector)
+    parsed_radius = _fraction(radius)
+    if parsed_matrix is None or parsed_vector is None \
+            or parsed_bounded is None or parsed_radius is None:
+        return False, None, ('the k-step inputs are not finite rationals',)
+    size = len(parsed_matrix)
+    if (
+        size == 0
+        or len(parsed_vector) != size
+        or len(parsed_bounded) != size
+        or any(len(row) != size for row in parsed_matrix)
+    ):
+        return False, None, ('the k-step dimensions are inconsistent',)
+    if parsed_radius <= 0:
+        errors.append('the k-step radius is not positive')
+    if any(value <= 0 for value in parsed_vector):
+        errors.append('the k-step vector is not positive')
+    if any(value < 0 for row in parsed_matrix for value in row):
+        errors.append('the k-step matrix is not nonnegative')
+    if errors:
+        return False, None, tuple(errors)
+    for index in range(size):
+        weighted = sum(
+            parsed_matrix[index][column] * parsed_vector[column]
+            for column in range(size)
+        )
+        if weighted > parsed_radius * parsed_vector[index]:
+            errors.append(f'Collatz bound fails at index {index}')
+    if errors:
+        return False, None, tuple(errors)
+    current = list(parsed_bounded)
+    for _ in range(steps):
+        current = [
+            sum(parsed_matrix[index][column] * current[column]
+                for column in range(size))
+            for index in range(size)
+        ]
+    scale = parsed_radius ** steps
+    for index in range(size):
+        limit = scale * parsed_vector[index]
+        if current[index] < -limit or current[index] > limit:
+            errors.append(f'k-step contraction fails at index {index}')
+    if errors:
+        return False, None, tuple(errors)
+    return True, tuple(current), ()
+
+
 def check_krawczyk_iteration_core_proof(
     certificate: Certificate,
     expected_inputs_hash: Optional[str] = None,
