@@ -8,7 +8,7 @@ positivity` для `0 < (2 : ℚ) ^ ((bits.exponent : ℤ) - 1075)`.
 
 ## 1. Диагноз (точно, по вендоренному Mathlib @6c9a0a07)
 
-Три точечные нехватки seed-списка slice 32 (все — ubuntu-ошибки run 46765582123):
+Четыре точечные нехватки seed-списка slice 32 (все — ubuntu-ошибки run 46765582123):
 
 1. `positivity` для `a ^ (n : ℤ)`: расширение объявлено в
    `Mathlib/Algebra/Order/Field/Power.lean` (`@[positivity _ ^ (_ : ℤ), ...]`,
@@ -30,13 +30,25 @@ positivity` для `0 < (2 : ℚ) ^ ((bits.exponent : ℤ) - 1075)`.
 При зонтичном импорте всё подтягивалось автоматически. Доказательства
 не переписываются — чинятся именно зависимости.
 
+4. `∑'`-нотация (`missing end of character literal` — парсер видит `∑`
+без нотации и давится на `'`): объявлена в
+`Mathlib.Topology.Algebra.InfiniteSum.Defs` (строка 163) + API в
+`.Basic`. Без прямого импорта нотация недоступна (транзитивного
+присутствия в замыкании недостаточно — проверено walk'ом: модули УЖЕ были
+в замыкании через Analysis-seeds, а нотации не было). Симптом:
+`SinRationalWitness.lean:93:20`, `CosRationalWitness.lean:61:20`.
+Каскады (`Type mismatch`, `failed to synthesize`, `No goals`, странные
+`numerals are data`) — следствия нерesolved имён выше; отдельный разбор
+каждого не требуется,Ubuntu-ран подтвердит исчезновение.
+
 ## 2. Что меняется
 
-- `proofs/kernel/KernelMathlib.lean`: +9 seed'ов (Field.Power,
-  Finset.Max, 7 Analysis-модулей; все пути проверены существованием).
+- `proofs/kernel/KernelMathlib.lean`: +11 seed'ов (Field.Power,
+  Finset.Max, 7 Analysis-модулей, 2 InfiniteSum-модуля; все пути проверены
+  существованием).
 - Локальный re-walk: closure 1382 → 1926, неразрешимых 0, пересечение
   с известными отсутствующими — 0 (новые модули тянут только
-  order/field/finset/analysis-леммы, не тактик-углы).
+  order/field/finset/analysis/topology-леммы, не тактик-углы).
 - Manifest + docs: штатные регенерации (хеш KernelMathlib.lean изменился).
 
 ## 3. Что slice НЕ делает

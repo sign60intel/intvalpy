@@ -53,5 +53,9 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Artanh
 
+-- Infinite sums (`∑'` notation + tsum API for the trig/exp series witnesses).
+import Mathlib.Topology.Algebra.InfiniteSum.Defs
+import Mathlib.Topology.Algebra.InfiniteSum.Basic
+
 -- Sorted-list witnesses.
 import Mathlib.Data.List.Sort
