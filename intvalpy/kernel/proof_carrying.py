@@ -1659,6 +1659,8 @@ def _verify_preconditioning_kstep_linkage(inputs, base_certificate, errors):
     (bounded vector, step count) instance with
     ``collatz_kstep_contraction_bound``. Spectral-radius, applicability and
     solution-set conclusions remain external hypotheses of the contract.
+    A zero spectral bound has no positive Collatz radius, so the linkage
+    is skipped then: the machine-checked lemma requires ``0 < r``.
     """
     if inputs.get('k_step_linkage') is not True:
         errors.append('k-step linkage flag is not true')
@@ -1692,6 +1694,8 @@ def _verify_preconditioning_kstep_linkage(inputs, base_certificate, errors):
     if triple is None:
         return False
     condition_exact, positive_witness, bound = triple
+    if bound is None or bound <= 0:
+        return True
     bounded_raw = inputs.get('k_step_bounded_vector')
     steps_raw = inputs.get('k_step_count')
     if type(steps_raw) is not int or steps_raw < 0:

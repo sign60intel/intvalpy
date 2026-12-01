@@ -89,6 +89,60 @@ class PreconditioningTheoremContracts(unittest.TestCase):
         self.assertTrue(self.contract.is_certified)
         self.assertEqual(self.contract.claim, ip.PRECONDITIONING_THEOREM_CLAIM)
 
+    def test_tampered_linkage_vector_via_builder_is_rejected(self):
+        witness = list(self.base_certificate.proof['positive_witness_vector'])
+        bad = [value * 100.0 for value in witness]
+        contract = ip.preconditioning_theorem_certificate(
+            self.base_certificate, k_step_bounded_vector=bad
+        )
+        report = contract.check()
+        self.assertFalse(report.is_valid, report.errors)
+        self.assertIn('k-step contraction fails', ' '.join(report.errors))
+
+    def test_zero_linkage_vector_holds(self):
+        dimension = len(self.base_certificate.proof['positive_witness_vector'])
+        contract = ip.preconditioning_theorem_certificate(
+            self.base_certificate, k_step_bounded_vector=[0.0] * dimension
+        )
+        report = contract.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+
+    def test_deeper_linkage_step_count_holds(self):
+        contract = ip.preconditioning_theorem_certificate(
+            self.base_certificate, k_step_count=5
+        )
+        report = contract.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+
+    def test_linkage_builder_rejects_bad_step_count(self):
+        for steps in (True, '2', 2.0, -1, None):
+            with self.subTest(steps=steps):
+                with self.assertRaisesRegex(ValueError, 'k-step count'):
+                    ip.preconditioning_theorem_certificate(
+                        self.base_certificate, k_step_count=steps
+                    )
+
+    def test_linkage_builder_rejects_non_list_vector(self):
+        with self.assertRaisesRegex(ValueError, 'k-step bounded vector'):
+            ip.preconditioning_theorem_certificate(
+                self.base_certificate, k_step_bounded_vector='not-a-vector'
+            )
+
+    def test_zero_radius_bound_skips_linkage_without_errors(self):
+        matrix = ip.asinterval([[ip.Interval(1, 1)]])
+        right_hand_side = ip.asinterval([ip.Interval(0, 0)])
+        base = ip.precondition_system(
+            matrix, right_hand_side, ip.IDENTITY_PRECONDITIONING
+        ).certificate
+        self.assertEqual(base.spectral_radius_bound, 0.0)
+        contract = ip.preconditioning_theorem_certificate(base)
+        report = contract.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertNotIn('linkage', ' '.join(report.errors))
+
     def test_contract_states_checked_facts_and_external_hypotheses(self):
         self.assertEqual(
             self.contract.theorem_name,

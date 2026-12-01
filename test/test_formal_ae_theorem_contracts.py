@@ -379,6 +379,11 @@ class FormalAEMaximalityTheoremContracts(unittest.TestCase):
         )
         self.assertEqual(self.base_certificate.column_conditions, ('(i)',))
 
+    def test_missing_base_certificate_is_rejected(self):
+        report = replace(self.contract, base_certificate=None).check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('no base certificate', ' '.join(report.errors))
+
     def test_contract_states_theorem_11_4_2_hypothesis(self):
         self.assertEqual(
             self.contract.theorem_name, 'formal_ae_inner_maximality'

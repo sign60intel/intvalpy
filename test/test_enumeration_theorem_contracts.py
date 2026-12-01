@@ -239,6 +239,12 @@ class RohnCellFeasibilityTheoremContracts(unittest.TestCase):
         self.assertTrue(self.contract.is_certified)
         self.assertEqual(self.contract.claim, ip.ORTHANT_CELL_THEOREM_CLAIM)
 
+    def test_missing_base_certificate_is_rejected(self):
+        contract = replace(self.contract, base_certificate=None)
+        report = contract.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('no base certificate', ' '.join(report.errors))
+
     def test_elimination_trace_witness_is_certified(self):
         contract = ip.rohn_cell_feasibility_theorem_certificate(
             self.infeasible_base
