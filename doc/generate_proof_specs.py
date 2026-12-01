@@ -1191,6 +1191,25 @@ def render() -> str:
         + _json_block(hull_monotonicity),
     )
 
+    hull_refinement = dict(ip.family_hull_refinement_monotonicity_spec_facts())
+    hull_refinement['claim'] = ip.FAMILY_HULL_REFINEMENT_MONOTONICITY_CLAIM
+    lines += _section(
+        'Family-hull refinement monotonicity core contract',
+        '=',
+        [
+            'Source: ``ip.family_hull_refinement_monotonicity_spec_facts``.',
+            '',
+            '``ip.check_family_hull_refinement_monotonicity_proof`` checks',
+            'every fine box against its assigned coarse box and verifies that',
+            'the recomputed fine hull nests in the recomputed coarse hull.',
+            'The machine-checked result is hull monotonicity under',
+            'refinement; it does not assert solution-set enclosure, optimal',
+            'width, sequential subdivision guarantees or compiled execution.',
+            '',
+        ]
+        + _json_block(hull_refinement),
+    )
+
     box_lattice = dict(ip.box_lattice_laws_spec_facts())
     box_lattice['claim'] = ip.BOX_LATTICE_LAWS_CLAIM
     lines += _section(

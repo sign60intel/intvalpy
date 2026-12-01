@@ -33,6 +33,7 @@
     "expression.polynomial_dag_family_hull_enclosure.v1",
     "kernel.interval_width_additivity.v1",
     "kernel.family_hull_monotonicity.v1",
+    "kernel.family_hull_refinement_monotonicity.v1",
     "kernel.box_lattice_laws.v1",
     "expression.polynomial_dag_point_evaluation_exact.v1",
     "solver.core.split_hull_equality.v1",

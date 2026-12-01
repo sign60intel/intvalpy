@@ -2494,6 +2494,35 @@
         "lp_solver_verification",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.family_hull_refinement_monotonicity.v1",
+      "bound_claim": "kernel.family_hull_refinement_monotonicity.v1",
+      "formal_statement": "family_hull_refinement_monotonicity: for a nonempty finite coarse family and a nonempty finite fine family of rational boxes with an assignment of every fine box to a coarse box, if every fine box is endpointwise included in its assigned coarse box, then the componentwise hull of the fine family is endpointwise included in the componentwise hull of the coarse family. The proof uses monotonicity of finite image minima and maxima under the assignment. The Python checker recomputes both hulls and the endpoint inclusion from the member boxes and the assignment. No solution-set enclosure, optimal width, sequential subdivision guarantee, division, powers, transcendental functions or compiled conformance is claimed.",
+      "proof_file": "kernel/FamilyHullMonotonicity.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality",
+        "sequential_subdivision_guarantee"
+      ]
     }
   ]
 }

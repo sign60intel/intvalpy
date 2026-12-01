@@ -1069,6 +1069,37 @@
       ]
     },
     {
+      "bound_claim": "kernel.family_hull_refinement_monotonicity.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure",
+        "global_range_optimality",
+        "sequential_subdivision_guarantee"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "family_hull_refinement_monotonicity: for a nonempty finite coarse family and a nonempty finite fine family of rational boxes with an assignment of every fine box to a coarse box, if every fine box is endpointwise included in its assigned coarse box, then the componentwise hull of the fine family is endpointwise included in the componentwise hull of the coarse family. The proof uses monotonicity of finite image minima and maxima under the assignment. The Python checker recomputes both hulls and the endpoint inclusion from the member boxes and the assignment. No solution-set enclosure, optimal width, sequential subdivision guarantee, division, powers, transcendental functions or compiled conformance is claimed.",
+      "proof_file": "kernel/FamilyHullMonotonicity.lean",
+      "proof_sha256": "7e34f3334a56647c424262c4baefe8760e5a61d26d61e3e2af5c8812bb354b0e",
+      "statement_sha256": "df490ff4af9db727cda4faf24c1a0ea0af2314fb77fb06361fd80d932c02ca86",
+      "theorem_id": "kernel.family_hull_refinement_monotonicity.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.improper_crossing_touching_zero_divisor.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -2762,9 +2793,9 @@
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
         "lakefile.toml": "8fa5316d9ec22e8461ae354e81e508ddfb59f8e4668158c9a467439368a0bfe1",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "02ce855b2d9b2f1823fb2336e84f63abb29b84e138e8717a96c3fedafe93d33e"
+        "toolchain.json": "0e1507ac0086a82db5b395f8530b5cf8623624d224b7c2f0324589f40e21b21f"
       },
-      "sha256": "ea311d0e4c451e89f35817166d0b9b8d9dd25114a592d96151dd3c88a0bedab5"
+      "sha256": "9895504697d6052cb88405a3e6abcdc4e2eb56d066671b31f3789c157aa28438"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

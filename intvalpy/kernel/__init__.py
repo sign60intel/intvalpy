@@ -199,9 +199,12 @@ from .proof_carrying import interval_width_additivity_spec_facts
 from .proof_carrying import interval_width_additivity_facts
 from .proof_carrying import check_interval_width_additivity_proof
 from .proof_carrying import FAMILY_HULL_MONOTONICITY_CLAIM
+from .proof_carrying import FAMILY_HULL_REFINEMENT_MONOTONICITY_CLAIM
 from .proof_carrying import family_hull_monotonicity_spec_facts
+from .proof_carrying import family_hull_refinement_monotonicity_spec_facts
 from .proof_carrying import family_hull_monotonicity_facts
 from .proof_carrying import check_family_hull_monotonicity_proof
+from .proof_carrying import check_family_hull_refinement_monotonicity_proof
 from .proof_carrying import BOX_LATTICE_LAWS_CLAIM
 from .proof_carrying import box_lattice_laws_spec_facts
 from .proof_carrying import box_lattice_laws_facts

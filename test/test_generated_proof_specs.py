@@ -216,6 +216,15 @@ class GeneratedProofSpecs(unittest.TestCase):
         for non_claim in spec['excluded_claims']:
             self.assertIn('"' + non_claim + '"', self.document)
 
+    def test_family_hull_refinement_monotonicity_core_contract_is_documented(self):
+        spec = ip.family_hull_refinement_monotonicity_spec_facts()
+        self.assertIn('Family-hull refinement monotonicity core contract', self.document)
+        self.assertIn(ip.FAMILY_HULL_REFINEMENT_MONOTONICITY_CLAIM, self.document)
+        self.assertIn(spec['theorem_name'], self.document)
+        self.assertIn('"conclusion": "' + spec['conclusion'] + '"', self.document)
+        for non_claim in spec['excluded_claims']:
+            self.assertIn('"' + non_claim + '"', self.document)
+
     def test_box_lattice_laws_core_contract_is_documented(self):
         spec = ip.box_lattice_laws_spec_facts()
         self.assertIn('Box lattice laws core contract', self.document)

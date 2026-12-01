@@ -122,9 +122,12 @@ __all__ = [
     'interval_width_additivity_facts',
     'check_interval_width_additivity_proof',
     'FAMILY_HULL_MONOTONICITY_CLAIM',
+    'FAMILY_HULL_REFINEMENT_MONOTONICITY_CLAIM',
     'family_hull_monotonicity_spec_facts',
     'family_hull_monotonicity_facts',
     'check_family_hull_monotonicity_proof',
+    'family_hull_refinement_monotonicity_spec_facts',
+    'check_family_hull_refinement_monotonicity_proof',
     'BOX_LATTICE_LAWS_CLAIM',
     'box_lattice_laws_spec_facts',
     'box_lattice_laws_facts',
@@ -512,6 +515,12 @@ INTERVAL_WIDTH_ADDITIVITY_CLAIM = (
 )
 FAMILY_HULL_MONOTONICITY_CLAIM = (
     'kernel.family_hull_monotonicity.v1'
+)
+FAMILY_HULL_REFINEMENT_MONOTONICITY_CLAIM = (
+    'kernel.family_hull_refinement_monotonicity.v1'
+)
+FAMILY_HULL_REFINEMENT_MONOTONICITY_CLAIM = (
+    'kernel.family_hull_refinement_monotonicity.v1'
 )
 BOX_LATTICE_LAWS_CLAIM = (
     'kernel.box_lattice_laws.v1'
@@ -9140,6 +9149,30 @@ _FAMILY_HULL_MONOTONICITY_SPEC: Dict[str, Any] = {
 }
 
 
+_FAMILY_HULL_REFINEMENT_MONOTONICITY_SPEC: Dict[str, Any] = {
+    'theorem_name': 'family_hull_refinement_monotonicity',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'families_nonempty',
+        'assignment_covers_fine_family',
+        'refinement_inclusions_recomputed',
+        'hull_nesting_recomputed',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'global_range_optimality',
+        'sequential_subdivision_guarantee',
+    ),
+    'conclusion': 'refinement_hull_nests_in_coarse_hull',
+}
+
+
+def family_hull_refinement_monotonicity_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the refinement monotonicity core."""
+    return dict(_FAMILY_HULL_REFINEMENT_MONOTONICITY_SPEC)
+
+
 def family_hull_monotonicity_spec_facts() -> Dict[str, Any]:
     """Return the public specification of the family-hull monotonicity core."""
     return dict(_FAMILY_HULL_MONOTONICITY_SPEC)
@@ -12420,6 +12453,46 @@ def check_family_hull_monotonicity_proof(
     return CertificateCheck(
         not errors, tuple(errors), bool(facts['hull_inclusion'])
     )
+
+
+def check_family_hull_refinement_monotonicity_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean family-hull refinement monotonicity core in Python.
+
+    This is the certificate checker for
+    ``FamilyHullMonotonicity.family_hull_refinement_monotonicity``: it
+    verifies that every fine box is included in its assigned coarse box and
+    that the recomputed fine hull nests in the recomputed coarse hull. It
+    proves no solution-set soundness, optimal width, sequential subdivision
+    guarantee or compiled execution; those remain excluded.
+    """
+    envelope = check_certificate(
+        certificate, FAMILY_HULL_REFINEMENT_MONOTONICITY_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _FAMILY_HULL_REFINEMENT_MONOTONICITY_SPEC, errors
+    )
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+
+    ok, _hull, chain_errors = subdivision_refinement_hull_bound(
+        inputs.get('coarse_boxes'),
+        inputs.get('fine_boxes'),
+        inputs.get('assignment'),
+    )
+    errors.extend(chain_errors)
+    if errors:
+        return CertificateCheck(False, tuple(errors), ok)
+    if inputs.get('refinement_holds') is not True:
+        errors.append('refinement hull flag is not true')
+    return CertificateCheck(not errors, tuple(errors), not errors)
 
 
 def _rational_box_included(
@@ -18585,6 +18658,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     MULTI_BOX_HULL_ENCLOSURE_CLAIM: check_multi_box_hull_enclosure_proof,
     INTERVAL_WIDTH_ADDITIVITY_CLAIM: check_interval_width_additivity_proof,
     FAMILY_HULL_MONOTONICITY_CLAIM: check_family_hull_monotonicity_proof,
+    FAMILY_HULL_REFINEMENT_MONOTONICITY_CLAIM: (
+        check_family_hull_refinement_monotonicity_proof
+    ),
     BOX_LATTICE_LAWS_CLAIM: check_box_lattice_laws_proof,
     POLYNOMIAL_DAG_POINT_EVALUATION_CLAIM: (
         check_polynomial_dag_point_evaluation_proof

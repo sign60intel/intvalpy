@@ -99,6 +99,9 @@ EXPECTED_CLAIMS = {
     'kernel.family_hull_monotonicity.v1': (
         ip.FAMILY_HULL_MONOTONICITY_CLAIM
     ),
+    'kernel.family_hull_refinement_monotonicity.v1': (
+        ip.FAMILY_HULL_REFINEMENT_MONOTONICITY_CLAIM
+    ),
     'kernel.box_lattice_laws.v1': ip.BOX_LATTICE_LAWS_CLAIM,
     'expression.polynomial_dag_point_evaluation_exact.v1': (
         ip.POLYNOMIAL_DAG_POINT_EVALUATION_CLAIM
@@ -810,6 +813,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.FAMILY_HULL_MONOTONICITY_CLAIM: (
                 ip.family_hull_monotonicity_spec_facts()
+            ),
+            ip.FAMILY_HULL_REFINEMENT_MONOTONICITY_CLAIM: (
+                ip.family_hull_refinement_monotonicity_spec_facts()
             ),
             ip.BOX_LATTICE_LAWS_CLAIM: ip.box_lattice_laws_spec_facts(),
             ip.POLYNOMIAL_DAG_POINT_EVALUATION_CLAIM: (
