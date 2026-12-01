@@ -1,41 +1,38 @@
-# LEVEL4_PLAN — черновой план уровня 4, не применён
+# LEVEL4_PLAN — план уровня 4, активен с 2026-12-01
 
-Дата: 2026-11-30.
+Дата: 2026-11-30, активирован 2026-12-01 после scoped Level 3.
 
-Статус документа: **черновой план**. Он не меняет manifest, freeze-tag,
-registry, toolchain pin, CI и tracked-файлы; не объявляет Level 3 или Level 4;
-не даёт права расширять `ORACLE_NON_CLAIMS`, scope, excluded claims или
-закрывать F-04/C6/GATE-5.
+Статус документа: **активный план**. Он не меняет manifest, freeze-tag,
+registry, toolchain pin, CI и tracked-файлы; не объявляет Level 4; не даёт
+права расширять `ORACLE_NON_CLAIMS`, scope, excluded claims. Level 3 scoped
+объявлен отдельным решением (`proofs/LEVEL3_SCOPED_WORDING_DECISION.md`).
 
 ## 1. Точка отсчёта и граница
 
-База: локальный/personal `master` `6053fcf658056ff5c9f672e54340e0e1ee166cf2`;
+База: локальный/personal `master` `f803dca7a7a950a837b1fa10f11952fde707653d`
+(`Allow scoped Level 3 wording after completion audit pass`);
 `origin/master = cb1f73fc7b3a5b46f19edd489afad4e3ea8f2151` не тронут.
+Тег `stage6-scoped-only-freeze → 1171aa5` запушен в personal.
 
-Текущее формальное состояние (обновлено 2026-12-01 после D7/GATE-5/D6):
+Текущее формальное состояние (2026-12-01):
 
 ```text
 manifest stage   : stage6
 manifest status  : scoped_only
-Level 3          : NOT DECLARED
-F-04 / C6        : CLOSED_BY_D7 (Ubuntu+macOS, до Level 4)
+Level 3 wording  : DECLARED_SCOPED (strict NOT CLAIMED)
+F-04 / C6        : CLOSED_BY_D7 scoped (Ubuntu+macOS); strict OPEN (Windows deferred)
 GATE-5 scoped    : PASSED; GATE-5 strict : NOT PASSED
 WP-9 / D6        : применён как stage6 / scoped_only
-Completion audit : PENDING (есть только dry-run)
-Windows proof    : DEFERRED UNTIL LEVEL 4
+Completion audit : SCOPED_PASS (proofs/COMPLETION_AUDIT_C1_C10_FINAL.md)
+Windows proof    : DEFERRED UNTIL LEVEL 4 (возврат — первая задача Level 4)
 ```
 
-Первоначальный текст плана ниже сохраняется как исторический.
-
-На момент написания плана:
-
-```text
-Proof job 46415614608 : in_progress
-Tests     46415614580 : failure — два hash-теста native Stage 5 rebuild
-```
-
-Поэтому любой переход к Level 4 является **только планированием**. Зелёные
-удалённые логи обязательны, но одним ими Level 3 не закрывается.
+История: первоначальный черновик от 2026-11-30 писался на базе `6053fcf`
+(Proof `46415614608` in_progress, Tests `46415614580` failure). С тех пор
+получены authenticated логи на `2db62bd` (Proof `46552385437` Ubuntu+macOS
+success, Tests `46552380834` 3176 OK), приняты D7/GATE-5/D6, проведён
+completion audit и разрешена scoped-формулировка Level 3. Ниже §3 уточняет,
+какие старые entry-условия переходят в exit-условия Level 4.
 
 Разделение osей:
 
@@ -68,23 +65,30 @@ Level 4 **не** означает:
 - что Cython/compiled kernel или end-to-end solver acceptance верифицированы
   без отдельной связи proof ↔ implementation.
 
-## 3. Входные материалы Level 3, которые должны быть закрыты до старта
+## 3. Входные материалы Level 3 и старт Level 4
 
-Старт WP-L4-0 возможен только после всех условий:
+WP-L4-0 стартует сейчас, поскольку Level 3 scoped объявлен
+(`LEVEL3_SCOPED_WORDING_DECISION.md`, audit `SCOPED_PASS`). Старые строгие
+условия черновика переквалифицируются:
 
-1. Архивированы authenticated логи `Proof job` на `ubuntu-latest`,
-   `windows-latest`, `macos-latest`, привязанные к финальному pushed SHA.
-2. Архивирован зелёный Ubuntu `Tests` log, включая native Stage 5 attestation
-   и совпадение `library_sha256` с зафиксированным pin без его изменения.
-3. F-04/C6 закрыты записью в журнале с ссылками на run/job/step.
-4. GATE-5 strict пройден отдельным аудитом; текущий hash-блокер устранён
-   без изменения `library_sha256` и attested artifact.
-5. Принято явное решение D6/WP-9; manifest и excluded claims обновлены только
-   отдельным авторизованным шагом.
-6. Проведён финальный completion audit и Level 3 явно объявлен.
+```text
+1. Proof-логи трёх ОС ............ НЕ ТРЕБУЕТСЯ для старта; Ubuntu+macOS есть (D7),
+                                   Windows-возврат — первая задача Level 4 (WP-L4-5-prep)
+2. Зелёный Ubuntu Tests ........... ЕСТЬ (46552380834, 3176 OK, library c4b4a2dd...)
+3. F-04/C6 ........................ ЗАКРЫТ scoped (D7); strict OPEN — в scope Level 4
+4. GATE-5 strict .................. NOT PASSED — в scope Level 4, не блокер старта
+5. D6/WP-9 ........................ ПРИМЕНЁН (stage6/scoped_only, tag запушен)
+6. Completion audit + Level 3 ..... SCOPED_PASS + DECLARED_SCOPED — выполнено
+```
 
-Пока хотя бы один пункт открыт, Level 4 остаётся планом и не влияет на
-формальный статус репозитория.
+Иными словами: ничто из scoped-наследия Level 3 не блокирует инвентаризацию
+WP-L4-0. Блокерами объявления Level 4 остаются: Windows proof, strict
+GATE-5/GATE-3, machine-checked solver corpus (WP-L4-1), instantiation
+(WP-L4-2), forms/pipeline (WP-L4-3/4), cross-platform evidence (WP-L4-5) и
+финальный Level 4 audit (WP-L4-6).
+
+Пока эти пункты открыты, Level 4 остаётся работой и не влияет на
+объявленный scoped Level 3.
 
 ## 4. Архитектура Level 4
 
@@ -121,11 +125,14 @@ end-to-end pipeline certificate
 
 ### WP-L4-0 — entry gate и фиксация границы
 
-**Вход:** закрытый Level 3, зелёные remote логи, решение D6/WP-9, audit.
+**Вход:** scoped Level 3 объявлен, зелёные remote логи Ubuntu+macOS (D7),
+решение D6/WP-9, audit SCOPED_PASS. Windows и strict-гейты — работа Level 4,
+а не входной блокер.
 
 **Работы:**
 
-- зафиксировать новый baseline commit и freeze-tag Level 4 отдельным решением;
+- зафиксировать новый baseline `f803dca` (настоящий план); отдельный Level 4
+  freeze-tag создаётся позже, отдельным решением, а не настоящим планом;
 - сделать снимок `theorem_manifest.json`, `theorem_registry.json`,
   `toolchain.json`, `ORACLE_NON_CLAIMS`, scope tokens, excluded claims;
 - разделить текущие solver theorem contracts на:
@@ -135,6 +142,12 @@ end-to-end pipeline certificate
 
 **Exit:** есть подписанный status boundary; надёжно видно, что Level 4 стартует
 после Level 3, а не вместо него.
+
+Первый исполняемый шаг (настоящая сессия): **WP-L4-0 inventory** —
+`solver.theorem.*` контракты, их `checked_facts`/`external_hypotheses`,
+legacy witness-only классы и текущая матрица CI. Результат —
+`proofs/WP_L4_0_BOUNDARY_INVENTORY.md`. Manifest, Lean, toolchain и CI
+на этом шаге не меняются.
 
 ### WP-L4-1 — machine-checked solver theorem corpus
 
@@ -307,11 +320,12 @@ Level 4 считается готовым к объявлению только �
 
 ## 9. Ведение журнала
 
-Этот файл remains untracked до отдельного решения. Фактические шаги Level 4
-записываются в `CURRENT_DESC.md` без коммита: commit hash, команды, результат
-аудита, статус гейта, ссылки на remote логи и оставшиеся blocker'ы. Audit-отчёты
-и этот план не фиксируются автоматически. Пока Level 3 не закрыт, корректная
-формулировка остаётся прежней:
+Фактические шаги Level 4 записываются в boundary-документы `proofs/` (коммит —
+только по явному разрешению владельца) и кратко дублируются в локальном
+`CURRENT_DESC.md` (gitignored, без коммита). Audit-отчёты фиксируются
+отдельными коммитами после явного разрешения. Корректная формулировка после
+настоящего решения:
 
-> Level 2 достигнут; Level 3 частично закрыт, machine-checked kernel
-> ещё не объявлен; Level 4 только запланирован.
+> Level 3 объявлен в scoped sense (machine-checked kernel в заявленном
+> объёме); strict conformance и Windows остаются вне заявления; Level 4 —
+> активная работа, начиная с WP-L4-0 inventory.
