@@ -44,6 +44,7 @@ __all__ = [
     'FORMAL_AE_MAXIMALITY_THEOREM_CLAIM',
     'SOLVER_THEOREM_CLAIMS',
     'PRECONDITIONING_CORE_CLAIM',
+    'PRECONDITIONING_ITERATE_CORE_CLAIM',
     'KRAWCZYK_ITERATION_CORE_CLAIM',
     'OETTLI_CORE_CLAIM',
     'ORTHANT_ELIMINATION_CORE_CLAIM',
@@ -52,6 +53,7 @@ __all__ = [
     'FORMAL_AE_CORE_CLAIM',
     'SOLVER_CONTRACT_CORE_CLAIMS',
     'preconditioning_core_spec_facts',
+    'preconditioning_iterate_core_spec_facts',
     'krawczyk_iteration_core_spec_facts',
     'oettli_core_spec_facts',
     'orthant_elimination_core_spec_facts',
@@ -60,6 +62,7 @@ __all__ = [
     'formal_ae_core_spec_facts',
     'solver_core_contract_facts',
     'check_preconditioning_core_proof',
+    'check_preconditioning_iterate_core_proof',
     'check_krawczyk_iteration_core_proof',
     'check_oettli_core_proof',
     'check_orthant_elimination_core_proof',
@@ -424,6 +427,9 @@ SOLVER_THEOREM_CLAIMS = (
     FORMAL_AE_MAXIMALITY_THEOREM_CLAIM,
 )
 PRECONDITIONING_CORE_CLAIM = 'solver.core.preconditioning_weighted.v1'
+PRECONDITIONING_ITERATE_CORE_CLAIM = (
+    'solver.core.preconditioning_weighted_iterate.v1'
+)
 KRAWCZYK_ITERATION_CORE_CLAIM = 'solver.core.krawczyk_iteration.v1'
 OETTLI_CORE_CLAIM = 'solver.core.oettli_united_residual.v1'
 ORTHANT_ELIMINATION_CORE_CLAIM = (
@@ -436,6 +442,7 @@ SUBDIVISION_HULL_CORE_CLAIM = 'solver.core.subdivision_hull_inclusion.v1'
 FORMAL_AE_CORE_CLAIM = 'solver.core.formal_ae_residual_columns.v1'
 SOLVER_CONTRACT_CORE_CLAIMS = (
     PRECONDITIONING_CORE_CLAIM,
+    PRECONDITIONING_ITERATE_CORE_CLAIM,
     KRAWCZYK_ITERATION_CORE_CLAIM,
     OETTLI_CORE_CLAIM,
     ORTHANT_ELIMINATION_CORE_CLAIM,
@@ -1553,6 +1560,25 @@ _PRECONDITIONING_CORE_SPEC: Dict[str, Any] = {
     'conclusion': 'bounded_vector_maps_into_scaled_box',
 }
 
+_PRECONDITIONING_ITERATE_CORE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'preconditioning_weighted_iterate',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'nonnegative_matrix_recomputed',
+        'collatz_vector_bound_recomputed',
+        'k_step_image_recomputed',
+        'k_step_contraction_bound_recomputed',
+    ),
+    'excluded_claims': (
+        'collatz_wielandt_spectral_theorem',
+        'gelfand_spectral_radius_formula',
+        'preconditioner_applicability',
+        'solution_set_preservation',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'k_step_image_maps_into_scaled_box',
+}
+
 _KRAWCZYK_ITERATION_CORE_SPEC: Dict[str, Any] = {
     'theorem_name': 'krawczyk_iteration_core',
     'external_hypotheses': (),
@@ -1718,6 +1744,11 @@ def preconditioning_core_spec_facts() -> Dict[str, Any]:
     return dict(_PRECONDITIONING_CORE_SPEC)
 
 
+def preconditioning_iterate_core_spec_facts() -> Dict[str, Any]:
+    """Return the public spec of the machine-checked k-step contraction core."""
+    return dict(_PRECONDITIONING_ITERATE_CORE_SPEC)
+
+
 def krawczyk_iteration_core_spec_facts() -> Dict[str, Any]:
     """Return the public spec of the machine-checked Krawczyk iteration core."""
     return dict(_KRAWCZYK_ITERATION_CORE_SPEC)
@@ -1757,6 +1788,7 @@ def solver_core_contract_facts(claim: str) -> Optional[Dict[str, Any]]:
     """Return the public spec of a machine-checked solver core contract."""
     specifications = {
         PRECONDITIONING_CORE_CLAIM: _PRECONDITIONING_CORE_SPEC,
+        PRECONDITIONING_ITERATE_CORE_CLAIM: _PRECONDITIONING_ITERATE_CORE_SPEC,
         KRAWCZYK_ITERATION_CORE_CLAIM: _KRAWCZYK_ITERATION_CORE_SPEC,
         OETTLI_CORE_CLAIM: _OETTLI_CORE_SPEC,
         ORTHANT_ELIMINATION_CORE_CLAIM: _ORTHANT_ELIMINATION_CORE_SPEC,
@@ -1861,6 +1893,45 @@ def check_preconditioning_core_proof(
             errors.append(f'weighted contraction fails at index {index}')
     if inputs.get('weighted_contraction') is not True:
         errors.append('weighted contraction flag is not true')
+    return CertificateCheck(not errors, tuple(errors), not errors)
+
+
+def check_preconditioning_iterate_core_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the rational k-step Collatz contraction core.
+
+    This is the certificate checker for
+    ``SolverContractCore.preconditioning_weighted_iterate``. It proves no
+    spectral-radius, Collatz-Wielandt, Gelfand, preconditioner applicability
+    or solution-set claim; those remain excluded.
+    """
+    envelope = check_certificate(
+        certificate, PRECONDITIONING_ITERATE_CORE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _PRECONDITIONING_ITERATE_CORE_SPEC, errors
+    )
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+
+    ok, _image, kstep_errors = collatz_kstep_contraction_bound(
+        inputs.get('matrix'),
+        inputs.get('positive_vector'),
+        inputs.get('radius'),
+        inputs.get('bounded_vector'),
+        inputs.get('steps'),
+    )
+    errors.extend(kstep_errors)
+    if errors:
+        return CertificateCheck(False, tuple(errors), ok)
+    if inputs.get('k_step_contraction') is not True:
+        errors.append('k-step contraction flag is not true')
     return CertificateCheck(not errors, tuple(errors), not errors)
 
 
@@ -17691,6 +17762,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     KERNEL_RATIONAL_WITNESS_ROLE_CLAIM: check_rational_witness_role_proof,
     KERNEL_BRIDGE_CLAIM: check_kernel_bridge_proof,
     PRECONDITIONING_CORE_CLAIM: check_preconditioning_core_proof,
+    PRECONDITIONING_ITERATE_CORE_CLAIM: check_preconditioning_iterate_core_proof,
     KRAWCZYK_ITERATION_CORE_CLAIM: check_krawczyk_iteration_core_proof,
     OETTLI_CORE_CLAIM: check_oettli_core_proof,
     ORTHANT_ELIMINATION_CORE_CLAIM: check_orthant_elimination_core_proof,

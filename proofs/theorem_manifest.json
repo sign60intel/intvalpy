@@ -2518,6 +2518,31 @@
       ]
     },
     {
+      "bound_claim": "solver.core.preconditioning_weighted_iterate.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "collatz_wielandt_spectral_theorem",
+        "gelfand_spectral_radius_formula",
+        "preconditioner_applicability",
+        "solution_set_preservation",
+        "compiled_kernel_verification"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "preconditioning_weighted_iterate: for a nonnegative rational matrix C indexed by Fin n, a positive vector v and a positive radius r, if every weighted row sum of v is at most r * v i, then for every k and every vector x with -v i <= x i <= v i, the k-th iterate of C applied to x satisfies -(r ^ k * v i) <= applyMatrixPow C x k i <= r ^ k * v i. This is an algebraic k-step contraction core only; no Collatz-Wielandt spectral theorem, Gelfand formula, preconditioner applicability, solution-set preservation or compiled execution is claimed.",
+      "proof_file": "kernel/SolverContractCore.lean",
+      "proof_sha256": "792f41466bd9bcd41b1c0c9691768ee0784e31c8c838e0224a1a83beaa0cd3d8",
+      "statement_sha256": "a103857efc486da3852fe5c10f8a5147ed004692a25c83b22f5567fbabb58aa2",
+      "theorem_id": "solver.core.preconditioning_weighted_iterate.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "solver.core.split_hull_equality.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -2646,9 +2671,9 @@
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
         "lakefile.toml": "8fa5316d9ec22e8461ae354e81e508ddfb59f8e4668158c9a467439368a0bfe1",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "d127b8f2fe1162c72cc9fdf181e0b5b3975d5ae9266db755d2e7ad18f36582b2"
+        "toolchain.json": "64b2024bd3f5a11ff3182d6e689e53d07b654c7aba410a0d83e40782a0d498dd"
       },
-      "sha256": "04da84aa22d365dc5fdd453f95180e606b604f86a9ed0c4ee19f751eb5fd5031"
+      "sha256": "b92792cf02d2a611da405710b5969b1eade9531138bd2df31eecca4e5725169e"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

@@ -15,6 +15,7 @@
     "kernel.stage5_reference_rounding.v1",
     "kernel.bridge_case_rational_enclosure.v1",
     "solver.core.preconditioning_weighted.v1",
+    "solver.core.preconditioning_weighted_iterate.v1",
     "solver.core.krawczyk_iteration.v1",
     "solver.core.oettli_united_residual.v1",
     "solver.core.orthant_elimination_contradiction.v1",

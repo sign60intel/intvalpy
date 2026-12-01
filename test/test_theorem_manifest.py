@@ -46,6 +46,9 @@ EXPECTED_CLAIMS = {
     'kernel.elementary_bound_transfer.v1': ip.KERNEL_OUTWARD_FUNCTION_CLAIM,
     'kernel.stage5_reference_rounding.v1': ip.KERNEL_STAGE5_REFERENCE_CLAIM,
     'solver.core.preconditioning_weighted.v1': ip.PRECONDITIONING_CORE_CLAIM,
+    'solver.core.preconditioning_weighted_iterate.v1': (
+        ip.PRECONDITIONING_ITERATE_CORE_CLAIM
+    ),
     'solver.core.krawczyk_iteration.v1': ip.KRAWCZYK_ITERATION_CORE_CLAIM,
     'solver.core.oettli_united_residual.v1': ip.OETTLI_CORE_CLAIM,
     'solver.core.orthant_elimination_contradiction.v1': (
@@ -610,6 +613,17 @@ class TheoremManifestTests(unittest.TestCase):
                 'kernel/SolverContractCore.lean',
                 (
                     'collatz_wielandt_spectral_theorem',
+                    'preconditioner_applicability',
+                    'solution_set_preservation',
+                ),
+            ),
+            'solver.core.preconditioning_weighted_iterate.v1': (
+                ip.PRECONDITIONING_ITERATE_CORE_CLAIM,
+                'preconditioning_weighted_iterate',
+                'kernel/SolverContractCore.lean',
+                (
+                    'collatz_wielandt_spectral_theorem',
+                    'gelfand_spectral_radius_formula',
                     'preconditioner_applicability',
                     'solution_set_preservation',
                 ),

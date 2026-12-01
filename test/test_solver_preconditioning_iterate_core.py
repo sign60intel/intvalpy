@@ -140,5 +140,142 @@ class CollatzKStepContractionTest(unittest.TestCase):
         self.assertIsNone(image)
 
 
+def iterate_certificate(steps=2, **overrides):
+    """Build a well-formed certificate for the k-step contraction core."""
+    specification = ip.preconditioning_iterate_core_spec_facts()
+    inputs = {
+        'matrix': [['1/2', '0'], ['0', '1/2']],
+        'positive_vector': ['1', '1'],
+        'radius': '1/2',
+        'bounded_vector': ['1/2', '-1/2'],
+        'steps': steps,
+        'k_step_contraction': True,
+        'theorem_name': specification['theorem_name'],
+        'external_hypotheses': list(specification['external_hypotheses']),
+        'checked_facts': list(specification['checked_facts']),
+        'excluded_claims': list(specification['excluded_claims']),
+        'conclusion': specification['conclusion'],
+    }
+    inputs.update(overrides)
+    return ip.Certificate(
+        claim=ip.PRECONDITIONING_ITERATE_CORE_CLAIM,
+        proof={'inputs': inputs},
+        checker_version=ip.CERTIFICATE_CHECKER_VERSION,
+        inputs_hash=ip.canonical_digest(inputs),
+    )
+
+
+def retampered_certificate(certificate, mutate):
+    """Return a certificate whose hash matches mutated inputs."""
+    import copy
+
+    inputs = copy.deepcopy(certificate.proof['inputs'])
+    mutate(inputs)
+    return ip.Certificate(
+        claim=certificate.claim,
+        proof={'inputs': inputs},
+        checker_version=certificate.checker_version,
+        inputs_hash=ip.canonical_digest(inputs),
+    )
+
+
+class PreconditioningIterateCoreCheckerTest(unittest.TestCase):
+    def test_spec_declares_no_external_hypotheses(self):
+        specification = ip.preconditioning_iterate_core_spec_facts()
+        self.assertEqual(specification['theorem_name'],
+                         'preconditioning_weighted_iterate')
+        self.assertEqual(specification['external_hypotheses'], ())
+        self.assertTrue(specification['checked_facts'])
+        for excluded in (
+            'collatz_wielandt_spectral_theorem',
+            'gelfand_spectral_radius_formula',
+            'preconditioner_applicability',
+            'solution_set_preservation',
+            'compiled_kernel_verification',
+        ):
+            self.assertIn(excluded, specification['excluded_claims'])
+
+    def test_claim_is_in_trusted_base(self):
+        self.assertIn(
+            ip.PRECONDITIONING_ITERATE_CORE_CLAIM,
+            ip.trusted_base_checkers(),
+        )
+        self.assertIsNotNone(
+            ip.solver_core_contract_facts(
+                ip.PRECONDITIONING_ITERATE_CORE_CLAIM
+            )
+        )
+
+    def test_valid_certificate_holds(self):
+        report = ip.check_certificate_by_trusted_base(iterate_certificate())
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+        self.assertEqual(report.errors, ())
+
+    def test_zero_steps_hold(self):
+        report = ip.check_certificate_by_trusted_base(
+            iterate_certificate(steps=0)
+        )
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+
+    def test_violated_bound_is_rejected(self):
+        certificate = retampered_certificate(
+            iterate_certificate(), lambda inputs: inputs.update(radius='1/4')
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+
+    def test_missing_flag_is_rejected(self):
+        certificate = retampered_certificate(
+            iterate_certificate(),
+            lambda inputs: inputs.update(k_step_contraction=False),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.claim_holds)
+        self.assertIn('k-step contraction flag', ' '.join(report.errors))
+
+    def test_tampered_contract_field_is_rejected(self):
+        certificate = retampered_certificate(
+            iterate_certificate(),
+            lambda inputs: inputs.update(conclusion='fixed_point_existence'),
+        )
+        report = ip.check_certificate_by_trusted_base(certificate)
+        self.assertFalse(report.is_valid)
+
+    def test_wrong_claim_is_rejected(self):
+        import dataclasses
+
+        certificate = iterate_certificate()
+        wrong = dataclasses.replace(
+            certificate, claim=ip.PRECONDITIONING_CORE_CLAIM
+        )
+        report = ip.check_preconditioning_iterate_core_proof(wrong)
+        self.assertFalse(report.is_valid)
+
+    def test_changed_inputs_without_hash_update_are_rejected(self):
+        import dataclasses
+
+        certificate = iterate_certificate()
+        stale = dataclasses.replace(
+            certificate,
+            proof={'inputs': dict(
+                certificate.proof['inputs'], radius='1/4'
+            )},
+        )
+        report = ip.check_certificate_by_trusted_base(stale)
+        self.assertFalse(report.is_valid)
+        self.assertIn('inputs hash', ' '.join(report.errors))
+
+    def test_steps_type_is_exact_in_checker(self):
+        for steps in (True, '2', 2.0, None):
+            with self.subTest(steps=steps):
+                certificate = retampered_certificate(
+                    iterate_certificate(), lambda inputs, s=steps: inputs.update(steps=s)
+                )
+                report = ip.check_certificate_by_trusted_base(certificate)
+                self.assertFalse(report.claim_holds)
+
+
 if __name__ == '__main__':
     unittest.main()

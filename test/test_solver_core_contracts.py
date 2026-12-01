@@ -358,6 +358,7 @@ class SolverCoreContractExports(unittest.TestCase):
     def test_public_symbols_are_exported(self):
         exported = (
             ip.PRECONDITIONING_CORE_CLAIM,
+            ip.PRECONDITIONING_ITERATE_CORE_CLAIM,
             ip.KRAWCZYK_ITERATION_CORE_CLAIM,
             ip.OETTLI_CORE_CLAIM,
             ip.ORTHANT_ELIMINATION_CORE_CLAIM,
@@ -368,6 +369,7 @@ class SolverCoreContractExports(unittest.TestCase):
             ip.BRIDGE_CASE_CORE_PROTOCOL,
             ip.SOLVER_CONTRACT_CORE_CLAIMS,
             ip.preconditioning_core_spec_facts,
+            ip.preconditioning_iterate_core_spec_facts,
             ip.krawczyk_iteration_core_spec_facts,
             ip.oettli_core_spec_facts,
             ip.orthant_elimination_core_spec_facts,
@@ -377,6 +379,7 @@ class SolverCoreContractExports(unittest.TestCase):
             ip.bridge_case_core_spec_facts,
             ip.solver_core_contract_facts,
             ip.check_preconditioning_core_proof,
+            ip.check_preconditioning_iterate_core_proof,
             ip.check_krawczyk_iteration_core_proof,
             ip.check_oettli_core_proof,
             ip.check_orthant_elimination_core_proof,
@@ -407,6 +410,7 @@ class SolverCoreContractExports(unittest.TestCase):
             ip.SOLVER_CONTRACT_CORE_CLAIMS,
             (
                 ip.PRECONDITIONING_CORE_CLAIM,
+                ip.PRECONDITIONING_ITERATE_CORE_CLAIM,
                 ip.KRAWCZYK_ITERATION_CORE_CLAIM,
                 ip.OETTLI_CORE_CLAIM,
                 ip.ORTHANT_ELIMINATION_CORE_CLAIM,

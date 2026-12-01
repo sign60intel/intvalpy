@@ -2388,6 +2388,29 @@
         "real_double_link",
         "compiled_interface_conformance"
       ]
+    },
+    {
+      "theorem_id": "solver.core.preconditioning_weighted_iterate.v1",
+      "bound_claim": "solver.core.preconditioning_weighted_iterate.v1",
+      "formal_statement": "preconditioning_weighted_iterate: for a nonnegative rational matrix C indexed by Fin n, a positive vector v and a positive radius r, if every weighted row sum of v is at most r * v i, then for every k and every vector x with -v i <= x i <= v i, the k-th iterate of C applied to x satisfies -(r ^ k * v i) <= applyMatrixPow C x k i <= r ^ k * v i. This is an algebraic k-step contraction core only; no Collatz-Wielandt spectral theorem, Gelfand formula, preconditioner applicability, solution-set preservation or compiled execution is claimed.",
+      "proof_file": "kernel/SolverContractCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "collatz_wielandt_spectral_theorem",
+        "gelfand_spectral_radius_formula",
+        "preconditioner_applicability",
+        "solution_set_preservation",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }
