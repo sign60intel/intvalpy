@@ -55,7 +55,8 @@ WP-L4-4          : DONE (completion review proofs/WP_L4_4_COMPLETION_REVIEW.md:
                    foreign-звенья запрещены, legacy-семейства в excluded,
                    docs из живых спек; композиция — checker-enforced, не Lean)
 WP-L4-5          : FINALIZATION IN PROGRESS (Windows возвращён в матрицу,
-                   slice 31; зелёные логи 3 ОС + evidence archive — ожидают CI)
+                   slice 31; evidence run 1: Ubuntu+macOS GREEN, Windows RED
+                   (Mathlib-кеш, окружение); DoD 3-ОС остаётся открытым)
 Windows proof    : RETURNED TO MATRIX 2026-12-01 (триггер: exit WP-L4-4 +
                    явное разрешение владельца; SUPERSEDED deferral;
                    проверенным считается только по зелёным логам)
@@ -344,10 +345,9 @@ WP-L4-4 + явное разрешение владельца):**
 
 - `windows-latest` возвращён в матрицу `proof.yml`
   (`DEFERRED_PROOF_OS` пуст, deferral-документ помечен `SUPERSEDED`);
-- ДАЛЕЕ (не в настоящем slice): прогнать proof job на трёх ОС на финальном
-  SHA; архивировать authenticated run/job/step URLs и exit codes отдельным
-  evidence-коммитом; DoD-пункт «3-ОС CI зелёный» закрывается только по
-  наблюдаемым логам, не этим коммитом.
+- evidence run 1 (настоящий коммит, `proofs/WP_L4_5_EVIDENCE_RUN1.md`):
+  Ubuntu+macOS GREEN, Windows RED (Mathlib-кеш, окружение, не контент);
+  DoD-пункт «3-ОС CI зелёный» остаётся ОТКРЫТЫМ до трёх зелёных логов.
 - кэш `.lake` вводить только после завершения strict clean-run epoch
   и отдельно зафиксировать, что логи уже не означают полностью свежую
   компиляцию.
