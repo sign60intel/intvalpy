@@ -46,6 +46,7 @@ from .proof_carrying import KRAWCZYK_ITERATION_CORE_CLAIM
 from .proof_carrying import KRAWCZYK_NSTEP_CORE_CLAIM
 from .proof_carrying import AFFINE_NSTEP_CORE_CLAIM
 from .proof_carrying import OETTLI_CORE_CLAIM
+from .proof_carrying import OETTLI_BATCH_CORE_CLAIM
 from .proof_carrying import ORTHANT_ELIMINATION_CORE_CLAIM
 from .proof_carrying import ELIMINATION_TRACE_CORE_CLAIM
 from .proof_carrying import SUBDIVISION_HULL_CORE_CLAIM
@@ -120,6 +121,7 @@ from .proof_carrying import krawczyk_nstep_core_spec_facts
 from .proof_carrying import affine_nstep_core_spec_facts
 from .proof_carrying import solver_core_contract_facts
 from .proof_carrying import oettli_core_spec_facts
+from .proof_carrying import oettli_batch_core_spec_facts
 from .proof_carrying import orthant_elimination_core_spec_facts
 from .proof_carrying import elimination_trace_core_spec_facts
 from .proof_carrying import subdivision_hull_core_spec_facts
@@ -135,6 +137,7 @@ from .proof_carrying import check_krawczyk_nstep_core_proof
 from .proof_carrying import check_affine_nstep_core_proof
 from .proof_carrying import oettli_batch_residual_bound
 from .proof_carrying import check_oettli_core_proof
+from .proof_carrying import check_oettli_batch_core_proof
 from .proof_carrying import check_orthant_elimination_core_proof
 from .proof_carrying import check_elimination_trace_core_proof
 from .proof_carrying import check_subdivision_hull_core_proof

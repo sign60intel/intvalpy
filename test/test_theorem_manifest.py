@@ -57,6 +57,9 @@ EXPECTED_CLAIMS = {
         ip.AFFINE_NSTEP_CORE_CLAIM
     ),
     'solver.core.oettli_united_residual.v1': ip.OETTLI_CORE_CLAIM,
+    'solver.core.oettli_united_residual_batch.v1': (
+        ip.OETTLI_BATCH_CORE_CLAIM
+    ),
     'solver.core.orthant_elimination_contradiction.v1': (
         ip.ORTHANT_ELIMINATION_CORE_CLAIM
     ),
@@ -676,6 +679,18 @@ class TheoremManifestTests(unittest.TestCase):
                     'perturbed_system_witness_constructed',
                     'lp_solver_verification',
                     'nonzero_tolerance_membership',
+                ),
+            ),
+            'solver.core.oettli_united_residual_batch.v1': (
+                ip.OETTLI_BATCH_CORE_CLAIM,
+                'oettli_united_residual_batch',
+                'kernel/OettliCore.lean',
+                (
+                    'full_oettli_equivalence',
+                    'perturbed_system_witness_constructed',
+                    'lp_solver_verification',
+                    'nonzero_tolerance_membership',
+                    'candidate_enumeration_completeness',
                 ),
             ),
             'solver.core.orthant_elimination_contradiction.v1': (

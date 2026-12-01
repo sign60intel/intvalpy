@@ -141,6 +141,7 @@ Registered claims:
      "solver.core.krawczyk_iteration.v1",
      "solver.core.krawczyk_iteration_nsteps.v1",
      "solver.core.oettli_united_residual.v1",
+     "solver.core.oettli_united_residual_batch.v1",
      "solver.core.orthant_elimination_contradiction.v1",
      "solver.core.preconditioning_weighted.v1",
      "solver.core.preconditioning_weighted_iterate.v1",
@@ -2690,6 +2691,29 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "solver.core.oettli_united_residual_batch.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "full_oettli_equivalence",
+           "perturbed_system_witness_constructed",
+           "lp_solver_verification",
+           "nonzero_tolerance_membership",
+           "candidate_enumeration_completeness",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "oettli_united_residual_batch: for a nonnegative rational radius structure around a center interval system, every candidate point in a finite list that solves its in-radius perturbed system forces the Oettli united residual inequality on every row. This is a batch necessity core only; no Oettli converse, perturbed-system construction, enumeration completeness, LP-solver verification, nonzero tolerance or compiled execution is claimed.",
+         "proof_file": "kernel/OettliCore.lean",
+         "proof_sha256": "ddeaf70a6952f96ead01df43bd965f6a0a728fcac7ebeb60dd005889dd75cbff",
+         "statement_sha256": "56f31d28771f0e9f2d4eb3c4f5cd6da3ccf1ab831bf431be5c36c7435b345723",
+         "theorem_id": "solver.core.oettli_united_residual_batch.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "solver.core.orthant_elimination_contradiction.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -2892,9 +2916,9 @@ conformance or machine-checked transcendental series remainders.
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
            "lakefile.toml": "8fa5316d9ec22e8461ae354e81e508ddfb59f8e4668158c9a467439368a0bfe1",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "98e44f623a56f4ce2a4828dd4d28e8252242326bee2f445f630e5aed1b0f488b"
+           "toolchain.json": "79867e422f9ea863622807273c7ce20977987d3d5452565a53592d70bbe35fe3"
          },
-         "sha256": "e81a59987ee4f43eabfd9bf9109939981fe46e714cda51b22d65138809bf5eb6"
+         "sha256": "bf0b7f994cb918c291b5cfd4d9a461679d495f107b16978d3a11b22c8ca88b27"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -3316,6 +3340,33 @@ solver.core.oettli_united_residual.v1
      ],
      "external_hypotheses": [],
      "theorem_name": "oettli_united_residual_necessary"
+   }
+
+
+solver.core.oettli_united_residual_batch.v1
+-------------------------------------------
+
+::
+
+   {
+     "checked_facts": [
+       "nonnegative_radii_recomputed",
+       "batch_points_recomputed",
+       "per_point_residuals_recomputed",
+       "batch_residual_flag_recomputed"
+     ],
+     "claim": "solver.core.oettli_united_residual_batch.v1",
+     "conclusion": "batch_residual_inequality_holds_for_every_point",
+     "excluded_claims": [
+       "full_oettli_equivalence",
+       "perturbed_system_witness_constructed",
+       "lp_solver_verification",
+       "nonzero_tolerance_membership",
+       "candidate_enumeration_completeness",
+       "compiled_kernel_verification"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "oettli_united_residual_batch"
    }
 
 

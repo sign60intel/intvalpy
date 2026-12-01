@@ -119,6 +119,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.KRAWCZYK_NSTEP_CORE_CLAIM,
             ip.AFFINE_NSTEP_CORE_CLAIM,
             ip.OETTLI_CORE_CLAIM,
+            ip.OETTLI_BATCH_CORE_CLAIM,
             ip.ORTHANT_ELIMINATION_CORE_CLAIM,
             ip.ELIMINATION_TRACE_CORE_CLAIM,
             ip.SUBDIVISION_HULL_CORE_CLAIM,

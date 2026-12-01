@@ -2452,6 +2452,27 @@
         "krawczyk_operator_instantiation",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "solver.core.oettli_united_residual_batch.v1",
+      "bound_claim": "solver.core.oettli_united_residual_batch.v1",
+      "formal_statement": "oettli_united_residual_batch: for a nonnegative rational radius structure around a center interval system, every candidate point in a finite list that solves its in-radius perturbed system forces the Oettli united residual inequality on every row. This is a batch necessity core only; no Oettli converse, perturbed-system construction, enumeration completeness, LP-solver verification, nonzero tolerance or compiled execution is claimed.",
+      "proof_file": "kernel/OettliCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "full_oettli_equivalence",
+        "perturbed_system_witness_constructed",
+        "lp_solver_verification",
+        "nonzero_tolerance_membership",
+        "candidate_enumeration_completeness",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

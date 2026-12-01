@@ -20,6 +20,7 @@
     "solver.core.krawczyk_iteration_nsteps.v1",
     "solver.core.affine_iteration_nsteps.v1",
     "solver.core.oettli_united_residual.v1",
+    "solver.core.oettli_united_residual_batch.v1",
     "solver.core.orthant_elimination_contradiction.v1",
     "solver.core.elimination_trace_contradiction.v1",
     "solver.core.subdivision_hull_inclusion.v1",

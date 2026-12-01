@@ -49,6 +49,7 @@ __all__ = [
     'KRAWCZYK_NSTEP_CORE_CLAIM',
     'AFFINE_NSTEP_CORE_CLAIM',
     'OETTLI_CORE_CLAIM',
+    'OETTLI_BATCH_CORE_CLAIM',
     'ORTHANT_ELIMINATION_CORE_CLAIM',
     'ELIMINATION_TRACE_CORE_CLAIM',
     'SUBDIVISION_HULL_CORE_CLAIM',
@@ -60,6 +61,7 @@ __all__ = [
     'krawczyk_nstep_core_spec_facts',
     'affine_nstep_core_spec_facts',
     'oettli_core_spec_facts',
+    'oettli_batch_core_spec_facts',
     'orthant_elimination_core_spec_facts',
     'elimination_trace_core_spec_facts',
     'subdivision_hull_core_spec_facts',
@@ -71,6 +73,7 @@ __all__ = [
     'check_krawczyk_nstep_core_proof',
     'check_affine_nstep_core_proof',
     'check_oettli_core_proof',
+    'check_oettli_batch_core_proof',
     'check_orthant_elimination_core_proof',
     'check_elimination_trace_core_proof',
     'check_subdivision_hull_core_proof',
@@ -440,6 +443,7 @@ KRAWCZYK_ITERATION_CORE_CLAIM = 'solver.core.krawczyk_iteration.v1'
 KRAWCZYK_NSTEP_CORE_CLAIM = 'solver.core.krawczyk_iteration_nsteps.v1'
 AFFINE_NSTEP_CORE_CLAIM = 'solver.core.affine_iteration_nsteps.v1'
 OETTLI_CORE_CLAIM = 'solver.core.oettli_united_residual.v1'
+OETTLI_BATCH_CORE_CLAIM = 'solver.core.oettli_united_residual_batch.v1'
 ORTHANT_ELIMINATION_CORE_CLAIM = (
     'solver.core.orthant_elimination_contradiction.v1'
 )
@@ -455,6 +459,7 @@ SOLVER_CONTRACT_CORE_CLAIMS = (
     KRAWCZYK_NSTEP_CORE_CLAIM,
     AFFINE_NSTEP_CORE_CLAIM,
     OETTLI_CORE_CLAIM,
+    OETTLI_BATCH_CORE_CLAIM,
     ORTHANT_ELIMINATION_CORE_CLAIM,
     ELIMINATION_TRACE_CORE_CLAIM,
     SUBDIVISION_HULL_CORE_CLAIM,
@@ -1810,6 +1815,26 @@ _KRAWCZYK_ITERATION_CORE_SPEC: Dict[str, Any] = {
     'conclusion': 'monotone_enclosure_iteration_refines_itself',
 }
 
+_OETTLI_BATCH_CORE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'oettli_united_residual_batch',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'nonnegative_radii_recomputed',
+        'batch_points_recomputed',
+        'per_point_residuals_recomputed',
+        'batch_residual_flag_recomputed',
+    ),
+    'excluded_claims': (
+        'full_oettli_equivalence',
+        'perturbed_system_witness_constructed',
+        'lp_solver_verification',
+        'nonzero_tolerance_membership',
+        'candidate_enumeration_completeness',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'batch_residual_inequality_holds_for_every_point',
+}
+
 _OETTLI_CORE_SPEC: Dict[str, Any] = {
     'theorem_name': 'oettli_united_residual_necessary',
     'external_hypotheses': (),
@@ -1977,6 +2002,11 @@ def krawczyk_iteration_core_spec_facts() -> Dict[str, Any]:
     return dict(_KRAWCZYK_ITERATION_CORE_SPEC)
 
 
+def oettli_batch_core_spec_facts() -> Dict[str, Any]:
+    """Return the public spec of the machine-checked Oettli batch core."""
+    return dict(_OETTLI_BATCH_CORE_SPEC)
+
+
 def oettli_core_spec_facts() -> Dict[str, Any]:
     """Return the public spec of the machine-checked Oettli core."""
     return dict(_OETTLI_CORE_SPEC)
@@ -2016,6 +2046,7 @@ def solver_core_contract_facts(claim: str) -> Optional[Dict[str, Any]]:
         KRAWCZYK_NSTEP_CORE_CLAIM: _KRAWCZYK_NSTEP_CORE_SPEC,
         AFFINE_NSTEP_CORE_CLAIM: _AFFINE_NSTEP_CORE_SPEC,
         OETTLI_CORE_CLAIM: _OETTLI_CORE_SPEC,
+        OETTLI_BATCH_CORE_CLAIM: _OETTLI_BATCH_CORE_SPEC,
         ORTHANT_ELIMINATION_CORE_CLAIM: _ORTHANT_ELIMINATION_CORE_SPEC,
         ELIMINATION_TRACE_CORE_CLAIM: _ELIMINATION_TRACE_CORE_SPEC,
         SUBDIVISION_HULL_CORE_CLAIM: _SUBDIVISION_HULL_CORE_SPEC,
@@ -2675,6 +2706,50 @@ def check_oettli_core_proof(
             errors.append(f'united residual bound fails at row {row}')
     if inputs.get('residual_bound_holds') is not True:
         errors.append('residual bound flag is not true')
+    return CertificateCheck(not errors, tuple(errors), not errors)
+
+
+def check_oettli_batch_core_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the rational Oettli batch residual core.
+
+    This is the certificate checker for
+    ``OettliCore.oettli_united_residual_batch``. It covers only the united
+    solution set at zero tolerance. It constructs no perturbed system,
+    proves no Oettli converse, says nothing about unlisted points, verifies
+    no LP solver and allows no nonzero tolerance; those remain excluded.
+    """
+    envelope = check_certificate(
+        certificate, OETTLI_BATCH_CORE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _OETTLI_BATCH_CORE_SPEC, errors
+    )
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    if inputs.get('solution_set_kind') != 'united':
+        errors.append('the batch core covers only the united solution set')
+        return CertificateCheck(False, tuple(errors), False)
+
+    ok, _per_point, batch_errors = oettli_batch_residual_bound(
+        inputs.get('center_matrix'),
+        inputs.get('radius_matrix'),
+        inputs.get('rhs_center'),
+        inputs.get('rhs_radius'),
+        inputs.get('points'),
+        inputs.get('tolerance'),
+    )
+    errors.extend(batch_errors)
+    if errors:
+        return CertificateCheck(False, tuple(errors), ok)
+    if inputs.get('batch_residual_holds') is not True:
+        errors.append('batch residual flag is not true')
     return CertificateCheck(not errors, tuple(errors), not errors)
 
 
@@ -18306,6 +18381,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     KRAWCZYK_NSTEP_CORE_CLAIM: check_krawczyk_nstep_core_proof,
     AFFINE_NSTEP_CORE_CLAIM: check_affine_nstep_core_proof,
     OETTLI_CORE_CLAIM: check_oettli_core_proof,
+    OETTLI_BATCH_CORE_CLAIM: check_oettli_batch_core_proof,
     ORTHANT_ELIMINATION_CORE_CLAIM: check_orthant_elimination_core_proof,
     ELIMINATION_TRACE_CORE_CLAIM: check_elimination_trace_core_proof,
     SUBDIVISION_HULL_CORE_CLAIM: check_subdivision_hull_core_proof,
