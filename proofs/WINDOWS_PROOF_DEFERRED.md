@@ -1,8 +1,15 @@
-# Windows proof verification deferred until Level 4
+# Windows proof verification deferral — SUPERSEDED (WP-L4-5 finalization)
 
-Дата: 2026-12-01.
+> Статус: **SUPERSEDED 2026-12-01**. Триггер WP-L4-5 finalization сработал
+> (exit WP-L4-4 `WP_L4_4_SCOPED_DONE` + явное разрешение владельца):
+> `windows-latest` возвращён в матрицу `proof.yml` (slice 31),
+> `DEFERRED_PROOF_OS` пуст. Ниже — историческая запись решения D7/deferral,
+> сохранена без изменений ради трассируемости. Актуальный статус Windows —
+> только по наблюдаемым CI-логам на 3 ОС (evidence-запись отдельно).
 
-## 1. Решение
+Дата исходного решения: 2026-12-01.
+
+## 1. Решение (историческое)
 
 Windows-проверка в `.github/workflows/proof.yml` временно исключена из
 рассмотрения до завершения Level 4. Решением **D7** F-04/C6 закрыт на

@@ -6,10 +6,11 @@ import unittest
 from pathlib import Path
 
 
-# Windows proof verification is deferred until Level 4; see
-# proofs/WINDOWS_PROOF_DEFERRED.md. Only platforms listed here may be absent
-# from the proof matrix while still present in the wheel-build matrix.
-DEFERRED_PROOF_OS = frozenset({'windows-latest'})
+# Windows proof verification returned for Level 4 finalization (WP-L4-5);
+# proofs/WINDOWS_PROOF_DEFERRED.md is marked SUPERSEDED. The deferral list is
+# kept (empty) so any future documented deferral follows the same contract:
+# only listed platforms may be absent from the proof matrix.
+DEFERRED_PROOF_OS = frozenset()
 DEFERRAL_DOC = 'WINDOWS_PROOF_DEFERRED.md'
 
 

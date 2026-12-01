@@ -54,8 +54,11 @@ WP-L4-4          : DONE (completion review proofs/WP_L4_4_COMPLETION_REVIEW.md:
                    цепочка связана, DAG/box/center/Jacobian согласованы,
                    foreign-звенья запрещены, legacy-семейства в excluded,
                    docs из живых спек; композиция — checker-enforced, не Lean)
-Windows proof    : DEFERRED UNTIL LEVEL 4 FINALIZATION (решение владельца:
-                   не открывать вплоть до финализации; §3, §5 WP-L4-5)
+WP-L4-5          : FINALIZATION IN PROGRESS (Windows возвращён в матрицу,
+                   slice 31; зелёные логи 3 ОС + evidence archive — ожидают CI)
+Windows proof    : RETURNED TO MATRIX 2026-12-01 (триггер: exit WP-L4-4 +
+                   явное разрешение владельца; SUPERSEDED deferral;
+                   проверенным считается только по зелёным логам)
 ```
 
 История: первоначальный черновик от 2026-11-30 писался на базе `6053fcf`.
@@ -330,18 +333,21 @@ verdict `WP_L4_4_SCOPED_DONE`). Выполнены slices 29–30:
 
 Работает в двух фазах (решение владельца: Windows — только на финализации).
 
-**Фаза continuous (идёт сейчас):** proof job на `ubuntu-latest` +
+**Фаза continuous (завершена 2026-12-01):** proof job на `ubuntu-latest` +
 `macos-latest` (59 тест-модулей, ровно один `unittest`-вызов); требования
 `theorem manifest --check`, generated docs `--check`, negative proof tests,
 toolchain pin checks на каждом прогоне; без `continue-on-error` для
 proof-шагов. Windows-колёса продолжают собираться в `build_wheels.yml`.
 
-**Фаза finalization (триггер: exit WP-L4-4 + явное разрешение владельца):**
+**Фаза finalization (начата 2026-12-01, slice 31; триггер сработал: exit
+WP-L4-4 + явное разрешение владельца):**
 
-- вернуть `windows-latest` в матрицу `proof.yml`
-  (убрать из `DEFERRED_PROOF_OS`, обновить deferral-документ);
-- прогнать proof job на трёх ОС на финальном SHA;
-- архивировать authenticated run/job/step URLs и exit codes;
+- `windows-latest` возвращён в матрицу `proof.yml`
+  (`DEFERRED_PROOF_OS` пуст, deferral-документ помечен `SUPERSEDED`);
+- ДАЛЕЕ (не в настоящем slice): прогнать proof job на трёх ОС на финальном
+  SHA; архивировать authenticated run/job/step URLs и exit codes отдельным
+  evidence-коммитом; DoD-пункт «3-ОС CI зелёный» закрывается только по
+  наблюдаемым логам, не этим коммитом.
 - кэш `.lake` вводить только после завершения strict clean-run epoch
   и отдельно зафиксировать, что логи уже не означают полностью свежую
   компиляцию.
@@ -405,8 +411,8 @@ Level 3 gate (scoped, DONE)
       единая точка достаточна)
   → WP-L4-3 expressions/forms (DONE: whitelist/мост/все формы/негативы)
   → WP-L4-4 end-to-end pipeline (DONE: цепочка/связки/foreign-запрет/excluded/docs)
-  → WP-L4-5 finalization: Windows-возврат + 3-ОС evidence
-     (NEXT; триггер: exit WP-L4-4 + явное разрешение владельца)
+  → WP-L4-5 finalization: Windows-возврат в матрице (slice 31, IN PROGRESS;
+     зелёные логи 3 ОС + evidence archive — ожидают CI после push)
   → WP-L4-6 completion audit по критериям выше
   → явное решение об объявлении Level 4
 ```
@@ -467,7 +473,7 @@ Level 4 считается готовым к объявлению только �
 настоящего решения:
 
 > Level 3 объявлен в scoped sense (machine-checked kernel в заявленном
-> объёме); strict conformance остаётся вне заявления; Windows закрыт до
-> финализации Level 4; WP-L4-0/WP-L4-1/WP-L4-2/WP-L4-3/WP-L4-4 закрыты
-> (completion reviews); следующий рубеж — WP-L4-5 finalization по явному
-> разрешению владельца.
+> объёме); strict conformance остаётся вне заявления; Windows возвращён в
+> матрицу (финализация начата, проверенным считается только по зелёным
+> логам); WP-L4-0–WP-L4-4 закрыты (completion reviews); следующий рубеж —
+> зелёные логи 3 ОС + evidence archive (WP-L4-5) по наблюдению CI.
