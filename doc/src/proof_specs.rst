@@ -138,6 +138,7 @@ Registered claims:
      "solver.core.elimination_trace_contradiction.v1",
      "solver.core.formal_ae_residual_columns.v1",
      "solver.core.krawczyk_iteration.v1",
+     "solver.core.krawczyk_iteration_nsteps.v1",
      "solver.core.oettli_united_residual.v1",
      "solver.core.orthant_elimination_contradiction.v1",
      "solver.core.preconditioning_weighted.v1",
@@ -2618,6 +2619,28 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "solver.core.krawczyk_iteration_nsteps.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "fixed_point_existence",
+           "global_uniqueness_outside_the_box",
+           "true_jacobian_enclosure",
+           "iteration_convergence_rate",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "krawczyk_iteration_nsteps: for a nonnegative rational matrix C indexed by Fin n, if a rational box X maps into itself under the box map applyBox, then every consecutive pair of iterates nests: applyBoxPow C X (k + 1) is included in applyBoxPow C X k. This is an algebraic iteration-nesting core only; no fixed-point existence, convergence rate, true Jacobian enclosure or compiled execution is claimed.",
+         "proof_file": "kernel/SolverContractCore.lean",
+         "proof_sha256": "71ecf869011359e735436b13d49a6751bb6fa2ab491aecd6bc47c8f3b9599f06",
+         "statement_sha256": "083836b53c13cfdf05a72e17e70b04fc274cc07805061c27731ed2192ce899f9",
+         "theorem_id": "solver.core.krawczyk_iteration_nsteps.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "solver.core.oettli_united_residual.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -2845,9 +2868,9 @@ conformance or machine-checked transcendental series remainders.
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
            "lakefile.toml": "8fa5316d9ec22e8461ae354e81e508ddfb59f8e4668158c9a467439368a0bfe1",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "64b2024bd3f5a11ff3182d6e689e53d07b654c7aba410a0d83e40782a0d498dd"
+           "toolchain.json": "9cdf6cccd773b2fb1cb5a44c923e4dfae48baa4c6ec776f42b33697cd6e50540"
          },
-         "sha256": "b92792cf02d2a611da405710b5969b1eade9531138bd2df31eecca4e5725169e"
+         "sha256": "ac1498687a0383792f855c6d83955f73e9c0b323b629a50583296fbe1206d87a"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -3188,6 +3211,32 @@ solver.core.krawczyk_iteration.v1
      ],
      "external_hypotheses": [],
      "theorem_name": "krawczyk_iteration_core"
+   }
+
+
+solver.core.krawczyk_iteration_nsteps.v1
+----------------------------------------
+
+::
+
+   {
+     "checked_facts": [
+       "nonnegative_matrix_recomputed",
+       "box_order_recomputed",
+       "n_step_nesting_recomputed",
+       "nesting_chain_flag_recomputed"
+     ],
+     "claim": "solver.core.krawczyk_iteration_nsteps.v1",
+     "conclusion": "iterate_chain_nests_stepwise",
+     "excluded_claims": [
+       "fixed_point_existence",
+       "global_uniqueness_outside_the_box",
+       "true_jacobian_enclosure",
+       "iteration_convergence_rate",
+       "compiled_kernel_verification"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "krawczyk_iteration_nsteps"
    }
 
 

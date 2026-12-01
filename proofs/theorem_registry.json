@@ -2411,6 +2411,26 @@
         "solution_set_preservation",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "solver.core.krawczyk_iteration_nsteps.v1",
+      "bound_claim": "solver.core.krawczyk_iteration_nsteps.v1",
+      "formal_statement": "krawczyk_iteration_nsteps: for a nonnegative rational matrix C indexed by Fin n, if a rational box X maps into itself under the box map applyBox, then every consecutive pair of iterates nests: applyBoxPow C X (k + 1) is included in applyBoxPow C X k. This is an algebraic iteration-nesting core only; no fixed-point existence, convergence rate, true Jacobian enclosure or compiled execution is claimed.",
+      "proof_file": "kernel/SolverContractCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "fixed_point_existence",
+        "global_uniqueness_outside_the_box",
+        "true_jacobian_enclosure",
+        "iteration_convergence_rate",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

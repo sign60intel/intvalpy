@@ -46,6 +46,7 @@ __all__ = [
     'PRECONDITIONING_CORE_CLAIM',
     'PRECONDITIONING_ITERATE_CORE_CLAIM',
     'KRAWCZYK_ITERATION_CORE_CLAIM',
+    'KRAWCZYK_NSTEP_CORE_CLAIM',
     'OETTLI_CORE_CLAIM',
     'ORTHANT_ELIMINATION_CORE_CLAIM',
     'ELIMINATION_TRACE_CORE_CLAIM',
@@ -55,6 +56,7 @@ __all__ = [
     'preconditioning_core_spec_facts',
     'preconditioning_iterate_core_spec_facts',
     'krawczyk_iteration_core_spec_facts',
+    'krawczyk_nstep_core_spec_facts',
     'oettli_core_spec_facts',
     'orthant_elimination_core_spec_facts',
     'elimination_trace_core_spec_facts',
@@ -64,6 +66,7 @@ __all__ = [
     'check_preconditioning_core_proof',
     'check_preconditioning_iterate_core_proof',
     'check_krawczyk_iteration_core_proof',
+    'check_krawczyk_nstep_core_proof',
     'check_oettli_core_proof',
     'check_orthant_elimination_core_proof',
     'check_elimination_trace_core_proof',
@@ -431,6 +434,7 @@ PRECONDITIONING_ITERATE_CORE_CLAIM = (
     'solver.core.preconditioning_weighted_iterate.v1'
 )
 KRAWCZYK_ITERATION_CORE_CLAIM = 'solver.core.krawczyk_iteration.v1'
+KRAWCZYK_NSTEP_CORE_CLAIM = 'solver.core.krawczyk_iteration_nsteps.v1'
 OETTLI_CORE_CLAIM = 'solver.core.oettli_united_residual.v1'
 ORTHANT_ELIMINATION_CORE_CLAIM = (
     'solver.core.orthant_elimination_contradiction.v1'
@@ -444,6 +448,7 @@ SOLVER_CONTRACT_CORE_CLAIMS = (
     PRECONDITIONING_CORE_CLAIM,
     PRECONDITIONING_ITERATE_CORE_CLAIM,
     KRAWCZYK_ITERATION_CORE_CLAIM,
+    KRAWCZYK_NSTEP_CORE_CLAIM,
     OETTLI_CORE_CLAIM,
     ORTHANT_ELIMINATION_CORE_CLAIM,
     ELIMINATION_TRACE_CORE_CLAIM,
@@ -1665,6 +1670,25 @@ _PRECONDITIONING_ITERATE_CORE_SPEC: Dict[str, Any] = {
     'conclusion': 'k_step_image_maps_into_scaled_box',
 }
 
+_KRAWCZYK_NSTEP_CORE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'krawczyk_iteration_nsteps',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'nonnegative_matrix_recomputed',
+        'box_order_recomputed',
+        'n_step_nesting_recomputed',
+        'nesting_chain_flag_recomputed',
+    ),
+    'excluded_claims': (
+        'fixed_point_existence',
+        'global_uniqueness_outside_the_box',
+        'true_jacobian_enclosure',
+        'iteration_convergence_rate',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'iterate_chain_nests_stepwise',
+}
+
 _KRAWCZYK_ITERATION_CORE_SPEC: Dict[str, Any] = {
     'theorem_name': 'krawczyk_iteration_core',
     'external_hypotheses': (),
@@ -1835,6 +1859,11 @@ def preconditioning_iterate_core_spec_facts() -> Dict[str, Any]:
     return dict(_PRECONDITIONING_ITERATE_CORE_SPEC)
 
 
+def krawczyk_nstep_core_spec_facts() -> Dict[str, Any]:
+    """Return the public spec of the machine-checked n-step nesting core."""
+    return dict(_KRAWCZYK_NSTEP_CORE_SPEC)
+
+
 def krawczyk_iteration_core_spec_facts() -> Dict[str, Any]:
     """Return the public spec of the machine-checked Krawczyk iteration core."""
     return dict(_KRAWCZYK_ITERATION_CORE_SPEC)
@@ -1876,6 +1905,7 @@ def solver_core_contract_facts(claim: str) -> Optional[Dict[str, Any]]:
         PRECONDITIONING_CORE_CLAIM: _PRECONDITIONING_CORE_SPEC,
         PRECONDITIONING_ITERATE_CORE_CLAIM: _PRECONDITIONING_ITERATE_CORE_SPEC,
         KRAWCZYK_ITERATION_CORE_CLAIM: _KRAWCZYK_ITERATION_CORE_SPEC,
+        KRAWCZYK_NSTEP_CORE_CLAIM: _KRAWCZYK_NSTEP_CORE_SPEC,
         OETTLI_CORE_CLAIM: _OETTLI_CORE_SPEC,
         ORTHANT_ELIMINATION_CORE_CLAIM: _ORTHANT_ELIMINATION_CORE_SPEC,
         ELIMINATION_TRACE_CORE_CLAIM: _ELIMINATION_TRACE_CORE_SPEC,
@@ -2223,6 +2253,44 @@ def check_krawczyk_iteration_core_proof(
     for flag in ('box_ordered', 'image_in_box', 'iteration_stable'):
         if inputs.get(flag) is not True:
             errors.append(f'{flag} is not true')
+    return CertificateCheck(not errors, tuple(errors), not errors)
+
+
+def check_krawczyk_nstep_core_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the rational n-step nesting chain core.
+
+    This is the certificate checker for
+    ``SolverContractCore.krawczyk_iteration_nsteps``. It proves no
+    fixed-point existence, convergence rate, true Jacobian enclosure or
+    compiled execution; those remain excluded.
+    """
+    envelope = check_certificate(
+        certificate, KRAWCZYK_NSTEP_CORE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _KRAWCZYK_NSTEP_CORE_SPEC, errors
+    )
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+
+    ok, _final, chain_errors = krawczyk_nstep_nesting_bound(
+        inputs.get('matrix'),
+        inputs.get('box_lower'),
+        inputs.get('box_upper'),
+        inputs.get('steps'),
+    )
+    errors.extend(chain_errors)
+    if errors:
+        return CertificateCheck(False, tuple(errors), ok)
+    if inputs.get('n_step_nesting') is not True:
+        errors.append('n-step nesting flag is not true')
     return CertificateCheck(not errors, tuple(errors), not errors)
 
 
@@ -17916,6 +17984,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     PRECONDITIONING_CORE_CLAIM: check_preconditioning_core_proof,
     PRECONDITIONING_ITERATE_CORE_CLAIM: check_preconditioning_iterate_core_proof,
     KRAWCZYK_ITERATION_CORE_CLAIM: check_krawczyk_iteration_core_proof,
+    KRAWCZYK_NSTEP_CORE_CLAIM: check_krawczyk_nstep_core_proof,
     OETTLI_CORE_CLAIM: check_oettli_core_proof,
     ORTHANT_ELIMINATION_CORE_CLAIM: check_orthant_elimination_core_proof,
     ELIMINATION_TRACE_CORE_CLAIM: check_elimination_trace_core_proof,

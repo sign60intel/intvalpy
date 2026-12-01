@@ -50,6 +50,9 @@ EXPECTED_CLAIMS = {
         ip.PRECONDITIONING_ITERATE_CORE_CLAIM
     ),
     'solver.core.krawczyk_iteration.v1': ip.KRAWCZYK_ITERATION_CORE_CLAIM,
+    'solver.core.krawczyk_iteration_nsteps.v1': (
+        ip.KRAWCZYK_NSTEP_CORE_CLAIM
+    ),
     'solver.core.oettli_united_residual.v1': ip.OETTLI_CORE_CLAIM,
     'solver.core.orthant_elimination_contradiction.v1': (
         ip.ORTHANT_ELIMINATION_CORE_CLAIM
@@ -636,6 +639,17 @@ class TheoremManifestTests(unittest.TestCase):
                     'fixed_point_existence',
                     'global_uniqueness_outside_the_box',
                     'true_jacobian_enclosure',
+                ),
+            ),
+            'solver.core.krawczyk_iteration_nsteps.v1': (
+                ip.KRAWCZYK_NSTEP_CORE_CLAIM,
+                'krawczyk_iteration_nsteps',
+                'kernel/SolverContractCore.lean',
+                (
+                    'fixed_point_existence',
+                    'global_uniqueness_outside_the_box',
+                    'true_jacobian_enclosure',
+                    'iteration_convergence_rate',
                 ),
             ),
             'solver.core.oettli_united_residual.v1': (
