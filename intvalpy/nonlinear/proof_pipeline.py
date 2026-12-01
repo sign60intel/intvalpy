@@ -42,6 +42,18 @@ def _interval_pairs(value: Any) -> list:
     return [[str(lower), str(upper)] for lower, upper in parsed]
 
 
+def _center_floats(value: Any) -> list:
+    """Return the recorded form center as exact floats for digesting."""
+    from fractions import Fraction
+
+    if not isinstance(value, (list, tuple)) or not value:
+        raise ValueError('pipeline inputs contain an invalid center')
+    try:
+        return [float(Fraction(str(item))) for item in value]
+    except (ValueError, ZeroDivisionError, OverflowError) as error:
+        raise ValueError('pipeline inputs contain an invalid center') from error
+
+
 @dataclass(frozen=True)
 class ProofPipelineCertificate(Certificate):
     """A chain of accepted certificates linked by exact recomputed digests."""
@@ -55,6 +67,7 @@ class ProofPipelineCertificate(Certificate):
     stage_proof_digests: Tuple[str, ...] = ()
     expression_dag_digest: str = ''
     box_digest: str = ''
+    center_digest: str = ''
     jacobian_digest: str = ''
     external_hypotheses: Tuple[str, ...] = ()
     checked_facts: Tuple[str, ...] = ()
@@ -100,6 +113,9 @@ def end_to_end_pipeline_certificate(expression: object, box: tuple) -> ProofPipe
     dag_digest = canonical_digest(inclusion.proof['inputs']['dag'])
     box_pairs = _interval_pairs(inclusion.proof['inputs']['inner_box'])
     box_digest = canonical_digest(box_pairs)
+    center_digest = canonical_digest(
+        [repr(value) for value in _center_floats(form.proof['inputs']['center'])]
+    )
     jacobian_pairs = _interval_pairs(form.proof['inputs']['jacobian'])
     jacobian_digest = canonical_digest(jacobian_pairs)
 
@@ -110,6 +126,7 @@ def end_to_end_pipeline_certificate(expression: object, box: tuple) -> ProofPipe
         'stage_proof_digests': list(stage_proof_digests),
         'expression_dag_digest': dag_digest,
         'box_digest': box_digest,
+        'center_digest': center_digest,
         'jacobian_digest': jacobian_digest,
         'external_hypotheses': list(specification['external_hypotheses']),
         'checked_facts': list(specification['checked_facts']),
@@ -125,6 +142,7 @@ def end_to_end_pipeline_certificate(expression: object, box: tuple) -> ProofPipe
         stage_proof_digests=stage_proof_digests,
         expression_dag_digest=dag_digest,
         box_digest=box_digest,
+        center_digest=center_digest,
         jacobian_digest=jacobian_digest,
         external_hypotheses=tuple(specification['external_hypotheses']),
         checked_facts=tuple(specification['checked_facts']),

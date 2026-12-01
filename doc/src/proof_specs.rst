@@ -7014,6 +7014,7 @@ Source: ``ip.end_to_end_pipeline_spec_facts``.
        "all_stage_checkers_accepted",
        "expression_dag_hash_links_stages",
        "box_hash_links_form_and_solver",
+       "center_links_form_and_solver",
        "jacobian_intervals_link_form_and_solver",
        "theorem_contract_links_base_proof"
      ],

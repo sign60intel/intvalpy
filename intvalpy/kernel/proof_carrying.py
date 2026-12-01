@@ -18568,6 +18568,7 @@ _END_TO_END_PIPELINE_SPEC = {
         'all_stage_checkers_accepted',
         'expression_dag_hash_links_stages',
         'box_hash_links_form_and_solver',
+        'center_links_form_and_solver',
         'jacobian_intervals_link_form_and_solver',
         'theorem_contract_links_base_proof',
     ),
@@ -18700,6 +18701,41 @@ def check_end_to_end_pipeline_proof(
             errors.append('box digest does not match the stage certificates')
         elif inputs.get('box_digest') != box_digest:
             errors.append('box digest does not match the pipeline inputs')
+
+    form_center = _rational_vector(stages[1].proof['inputs'].get('center'))
+    solver_center = _rational_vector(stages[2].proof['inputs'].get('center'))
+    # Both centers derive from the same box midpoint through different paths
+    # (exact dyadic rationals vs float ``mid``). Comparing in float space is
+    # exact for honest pipelines: float conversion and the midpoint sum are
+    # both correctly rounded, so nearest(float-sum)/2 == nearest(exact-mid)
+    # bit-for-bit, while a genuinely foreign center still mismatches.
+    # Strict rational equality would false-reject honest extreme boxes whose
+    # endpoint sum rounds (e.g. [1e16, 1e16+2]); float equality does not.
+    try:
+        # Fractions are always finite; float() may still overflow on
+        # hostile hand-crafted centers, which must be an error, not a crash.
+        form_floats = (
+            [float(value) for value in form_center] if form_center else None
+        )
+        solver_floats = (
+            [float(value) for value in solver_center] if solver_center else None
+        )
+    except (OverflowError, ValueError):
+        form_floats = solver_floats = None
+    if (
+        form_floats is None
+        or solver_floats is None
+        or not form_floats
+        or len(form_floats) != len(solver_floats)
+        or any(exact != point for exact, point in zip(form_floats, solver_floats))
+    ):
+        errors.append('the center differs between the form and solver stages')
+    else:
+        center_digest = canonical_digest([repr(value) for value in form_floats])
+        if getattr(certificate, 'center_digest', None) != center_digest:
+            errors.append('center digest does not match the stage certificates')
+        elif inputs.get('center_digest') != center_digest:
+            errors.append('center digest does not match the pipeline inputs')
 
     form_jacobian = _rational_bounds(stages[1].proof['inputs']['jacobian'])
     solver_matrix = _fraction_interval_matrix(
