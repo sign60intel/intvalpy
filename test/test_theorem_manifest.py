@@ -53,6 +53,9 @@ EXPECTED_CLAIMS = {
     'solver.core.krawczyk_iteration_nsteps.v1': (
         ip.KRAWCZYK_NSTEP_CORE_CLAIM
     ),
+    'solver.core.affine_iteration_nsteps.v1': (
+        ip.AFFINE_NSTEP_CORE_CLAIM
+    ),
     'solver.core.oettli_united_residual.v1': ip.OETTLI_CORE_CLAIM,
     'solver.core.orthant_elimination_contradiction.v1': (
         ip.ORTHANT_ELIMINATION_CORE_CLAIM
@@ -650,6 +653,18 @@ class TheoremManifestTests(unittest.TestCase):
                     'global_uniqueness_outside_the_box',
                     'true_jacobian_enclosure',
                     'iteration_convergence_rate',
+                ),
+            ),
+            'solver.core.affine_iteration_nsteps.v1': (
+                ip.AFFINE_NSTEP_CORE_CLAIM,
+                'affine_iteration_nsteps',
+                'kernel/SolverContractCore.lean',
+                (
+                    'fixed_point_existence',
+                    'global_uniqueness_outside_the_box',
+                    'true_jacobian_enclosure',
+                    'iteration_convergence_rate',
+                    'krawczyk_operator_instantiation',
                 ),
             ),
             'solver.core.oettli_united_residual.v1': (

@@ -2431,6 +2431,27 @@
         "iteration_convergence_rate",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "solver.core.affine_iteration_nsteps.v1",
+      "bound_claim": "solver.core.affine_iteration_nsteps.v1",
+      "formal_statement": "affine_iteration_nsteps: for a nonnegative rational matrix M indexed by Fin n, a rational translation t and a rational box X, if the affine box map applyAffine M t X is included in X, then every consecutive pair of iterates nests: applyAffinePow M t X (k + 1) is included in applyAffinePow M t X k. This is an algebraic affine-nesting core only; the linear applyBox cores do not cover the translation term. No fixed-point existence, convergence rate, true Jacobian enclosure, Krawczyk operator instantiation or compiled execution is claimed.",
+      "proof_file": "kernel/SolverContractCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "fixed_point_existence",
+        "global_uniqueness_outside_the_box",
+        "true_jacobian_enclosure",
+        "iteration_convergence_rate",
+        "krawczyk_operator_instantiation",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

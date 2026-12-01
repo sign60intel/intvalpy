@@ -44,6 +44,7 @@ from .proof_carrying import PRECONDITIONING_CORE_CLAIM
 from .proof_carrying import PRECONDITIONING_ITERATE_CORE_CLAIM
 from .proof_carrying import KRAWCZYK_ITERATION_CORE_CLAIM
 from .proof_carrying import KRAWCZYK_NSTEP_CORE_CLAIM
+from .proof_carrying import AFFINE_NSTEP_CORE_CLAIM
 from .proof_carrying import OETTLI_CORE_CLAIM
 from .proof_carrying import ORTHANT_ELIMINATION_CORE_CLAIM
 from .proof_carrying import ELIMINATION_TRACE_CORE_CLAIM
@@ -116,6 +117,7 @@ from .proof_carrying import preconditioning_core_spec_facts
 from .proof_carrying import preconditioning_iterate_core_spec_facts
 from .proof_carrying import krawczyk_iteration_core_spec_facts
 from .proof_carrying import krawczyk_nstep_core_spec_facts
+from .proof_carrying import affine_nstep_core_spec_facts
 from .proof_carrying import solver_core_contract_facts
 from .proof_carrying import oettli_core_spec_facts
 from .proof_carrying import orthant_elimination_core_spec_facts
@@ -130,6 +132,7 @@ from .proof_carrying import affine_nstep_nesting_bound
 from .proof_carrying import collatz_kstep_contraction_bound
 from .proof_carrying import check_krawczyk_iteration_core_proof
 from .proof_carrying import check_krawczyk_nstep_core_proof
+from .proof_carrying import check_affine_nstep_core_proof
 from .proof_carrying import check_oettli_core_proof
 from .proof_carrying import check_orthant_elimination_core_proof
 from .proof_carrying import check_elimination_trace_core_proof
