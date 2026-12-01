@@ -63,6 +63,9 @@ EXPECTED_CLAIMS = {
     'solver.core.orthant_elimination_contradiction.v1': (
         ip.ORTHANT_ELIMINATION_CORE_CLAIM
     ),
+    'solver.core.fourier_motzkin_step_sound.v1': (
+        ip.FOURIER_MOTZKIN_STEP_SOUNDNESS_CORE_CLAIM
+    ),
     'solver.core.elimination_trace_contradiction.v1': (
         ip.ELIMINATION_TRACE_CORE_CLAIM
     ),
@@ -700,6 +703,17 @@ class TheoremManifestTests(unittest.TestCase):
                 (
                     'complete_orthant_enumeration',
                     'multi_step_elimination_trace_verification',
+                    'full_subdivision_hull_guarantee',
+                    'jansson_graph_guarantee',
+                ),
+            ),
+            'solver.core.fourier_motzkin_step_sound.v1': (
+                ip.FOURIER_MOTZKIN_STEP_SOUNDNESS_CORE_CLAIM,
+                'fourier_motzkin_elimination_step_sound',
+                'kernel/OrthantEliminationCore.lean',
+                (
+                    'multi_step_elimination_trace_soundness',
+                    'complete_orthant_enumeration',
                     'full_subdivision_hull_guarantee',
                     'jansson_graph_guarantee',
                 ),

@@ -2473,6 +2473,27 @@
         "candidate_enumeration_completeness",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "solver.core.fourier_motzkin_step_sound.v1",
+      "bound_claim": "solver.core.fourier_motzkin_step_sound.v1",
+      "formal_statement": "fourier_motzkin_elimination_step_sound: for rational upper and lower coefficient vectors with a positive upper pivot coefficient and a negative lower pivot coefficient, every point satisfying both linear inequalities also satisfies the eliminated inequality with combined coefficients and bound. This is a single-step soundness core only; no multi-step trace soundness, completeness, enumeration, LP-solver verification or compiled execution is claimed.",
+      "proof_file": "kernel/OrthantEliminationCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "multi_step_elimination_trace_soundness",
+        "complete_orthant_enumeration",
+        "full_subdivision_hull_guarantee",
+        "jansson_graph_guarantee",
+        "lp_solver_verification",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

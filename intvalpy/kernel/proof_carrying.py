@@ -51,6 +51,7 @@ __all__ = [
     'OETTLI_CORE_CLAIM',
     'OETTLI_BATCH_CORE_CLAIM',
     'ORTHANT_ELIMINATION_CORE_CLAIM',
+    'FOURIER_MOTZKIN_STEP_SOUNDNESS_CORE_CLAIM',
     'ELIMINATION_TRACE_CORE_CLAIM',
     'SUBDIVISION_HULL_CORE_CLAIM',
     'FORMAL_AE_CORE_CLAIM',
@@ -63,6 +64,7 @@ __all__ = [
     'oettli_core_spec_facts',
     'oettli_batch_core_spec_facts',
     'orthant_elimination_core_spec_facts',
+    'fourier_motzkin_step_soundness_core_spec_facts',
     'elimination_trace_core_spec_facts',
     'subdivision_hull_core_spec_facts',
     'formal_ae_core_spec_facts',
@@ -75,6 +77,7 @@ __all__ = [
     'check_oettli_core_proof',
     'check_oettli_batch_core_proof',
     'check_orthant_elimination_core_proof',
+    'check_fourier_motzkin_step_soundness_core_proof',
     'check_elimination_trace_core_proof',
     'check_subdivision_hull_core_proof',
     'check_formal_ae_core_proof',
@@ -447,6 +450,9 @@ OETTLI_BATCH_CORE_CLAIM = 'solver.core.oettli_united_residual_batch.v1'
 ORTHANT_ELIMINATION_CORE_CLAIM = (
     'solver.core.orthant_elimination_contradiction.v1'
 )
+FOURIER_MOTZKIN_STEP_SOUNDNESS_CORE_CLAIM = (
+    'solver.core.fourier_motzkin_step_sound.v1'
+)
 ELIMINATION_TRACE_CORE_CLAIM = (
     'solver.core.elimination_trace_contradiction.v1'
 )
@@ -461,6 +467,7 @@ SOLVER_CONTRACT_CORE_CLAIMS = (
     OETTLI_CORE_CLAIM,
     OETTLI_BATCH_CORE_CLAIM,
     ORTHANT_ELIMINATION_CORE_CLAIM,
+    FOURIER_MOTZKIN_STEP_SOUNDNESS_CORE_CLAIM,
     ELIMINATION_TRACE_CORE_CLAIM,
     SUBDIVISION_HULL_CORE_CLAIM,
     FORMAL_AE_CORE_CLAIM,
@@ -1898,6 +1905,26 @@ _OETTLI_CORE_SPEC: Dict[str, Any] = {
     'conclusion': 'united_residual_inequality_holds_for_every_row',
 }
 
+_FOURIER_MOTZKIN_STEP_SOUNDNESS_CORE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'fourier_motzkin_elimination_step_sound',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'pivot_signs_recomputed',
+        'eliminated_row_recomputed',
+        'eliminated_bound_recomputed',
+        'step_soundness_flag_recomputed',
+    ),
+    'excluded_claims': (
+        'multi_step_elimination_trace_soundness',
+        'complete_orthant_enumeration',
+        'full_subdivision_hull_guarantee',
+        'jansson_graph_guarantee',
+        'lp_solver_verification',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'elimination_step_preserves_satisfying_points',
+}
+
 _ORTHANT_ELIMINATION_CORE_SPEC: Dict[str, Any] = {
     'theorem_name': 'fourier_motzkin_one_step_contradiction_excludes_point',
     'external_hypotheses': (),
@@ -2055,6 +2082,11 @@ def oettli_core_spec_facts() -> Dict[str, Any]:
     return dict(_OETTLI_CORE_SPEC)
 
 
+def fourier_motzkin_step_soundness_core_spec_facts() -> Dict[str, Any]:
+    """Return the public spec of the machine-checked FM step-soundness core."""
+    return dict(_FOURIER_MOTZKIN_STEP_SOUNDNESS_CORE_SPEC)
+
+
 def orthant_elimination_core_spec_facts() -> Dict[str, Any]:
     """Return the public spec of the orthant elimination contradiction core."""
     return dict(_ORTHANT_ELIMINATION_CORE_SPEC)
@@ -2091,6 +2123,9 @@ def solver_core_contract_facts(claim: str) -> Optional[Dict[str, Any]]:
         OETTLI_CORE_CLAIM: _OETTLI_CORE_SPEC,
         OETTLI_BATCH_CORE_CLAIM: _OETTLI_BATCH_CORE_SPEC,
         ORTHANT_ELIMINATION_CORE_CLAIM: _ORTHANT_ELIMINATION_CORE_SPEC,
+        FOURIER_MOTZKIN_STEP_SOUNDNESS_CORE_CLAIM: (
+            _FOURIER_MOTZKIN_STEP_SOUNDNESS_CORE_SPEC
+        ),
         ELIMINATION_TRACE_CORE_CLAIM: _ELIMINATION_TRACE_CORE_SPEC,
         SUBDIVISION_HULL_CORE_CLAIM: _SUBDIVISION_HULL_CORE_SPEC,
         FORMAL_AE_CORE_CLAIM: _FORMAL_AE_CORE_SPEC,
@@ -2858,6 +2893,77 @@ def check_orthant_elimination_core_proof(
         errors.append('derived bound is not negative')
     if inputs.get('contradiction_reached') is not True:
         errors.append('contradiction flag is not true')
+    return CertificateCheck(not errors, tuple(errors), not errors)
+
+
+def check_fourier_motzkin_step_soundness_core_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute one Fourier--Motzkin elimination step for soundness.
+
+    This is the certificate checker for
+    ``OrthantEliminationCore.fourier_motzkin_elimination_step_sound``: it
+    verifies the pivot signs and recomputes the eliminated row and bound
+    exactly. It proves no multi-step trace soundness, completeness,
+    enumeration, LP-solver or compiled claim; those remain excluded.
+    """
+    envelope = check_certificate(
+        certificate, FOURIER_MOTZKIN_STEP_SOUNDNESS_CORE_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _FOURIER_MOTZKIN_STEP_SOUNDNESS_CORE_SPEC, errors
+    )
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+
+    upper = _parse_rational_vector(inputs.get('upper_coefficients'))
+    lower = _parse_rational_vector(inputs.get('lower_coefficients'))
+    derived = _parse_rational_vector(inputs.get('derived_coefficients'))
+    upper_bound = _fraction(inputs.get('upper_bound'))
+    lower_bound = _fraction(inputs.get('lower_bound'))
+    derived_bound = _fraction(inputs.get('derived_bound'))
+    pivot = inputs.get('pivot_index')
+    if any(item is None for item in (
+        upper, lower, derived, upper_bound, lower_bound, derived_bound
+    )):
+        errors.append('the solver core inputs are not finite rationals')
+        return CertificateCheck(False, tuple(errors), False)
+    if not upper or len(upper) != len(lower) or len(upper) != len(derived):
+        errors.append('the solver core dimensions are inconsistent')
+        return CertificateCheck(False, tuple(errors), False)
+    if (
+        not isinstance(pivot, int)
+        or isinstance(pivot, bool)
+        or not 0 <= pivot < len(upper)
+    ):
+        errors.append('pivot index is out of range')
+        return CertificateCheck(False, tuple(errors), False)
+    if upper[pivot] <= 0:
+        errors.append('upper pivot coefficient is not positive')
+    if lower[pivot] >= 0:
+        errors.append('lower pivot coefficient is not negative')
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+
+    expected_derived = [
+        upper[index] / upper[pivot] + lower[index] / (-lower[pivot])
+        for index in range(len(upper))
+    ]
+    expected_bound = (
+        upper_bound / upper[pivot] + lower_bound / (-lower[pivot])
+    )
+    if derived != expected_derived:
+        errors.append('derived coefficients do not match the elimination step')
+    if derived_bound != expected_bound:
+        errors.append('derived bound does not match the elimination step')
+    if inputs.get('step_soundness_holds') is not True:
+        errors.append('step soundness flag is not true')
     return CertificateCheck(not errors, tuple(errors), not errors)
 
 
@@ -18427,6 +18533,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     OETTLI_CORE_CLAIM: check_oettli_core_proof,
     OETTLI_BATCH_CORE_CLAIM: check_oettli_batch_core_proof,
     ORTHANT_ELIMINATION_CORE_CLAIM: check_orthant_elimination_core_proof,
+    FOURIER_MOTZKIN_STEP_SOUNDNESS_CORE_CLAIM: (
+        check_fourier_motzkin_step_soundness_core_proof
+    ),
     ELIMINATION_TRACE_CORE_CLAIM: check_elimination_trace_core_proof,
     SUBDIVISION_HULL_CORE_CLAIM: check_subdivision_hull_core_proof,
     FORMAL_AE_CORE_CLAIM: check_formal_ae_core_proof,

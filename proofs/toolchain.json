@@ -22,6 +22,7 @@
     "solver.core.oettli_united_residual.v1",
     "solver.core.oettli_united_residual_batch.v1",
     "solver.core.orthant_elimination_contradiction.v1",
+    "solver.core.fourier_motzkin_step_sound.v1",
     "solver.core.elimination_trace_contradiction.v1",
     "solver.core.subdivision_hull_inclusion.v1",
     "solver.core.formal_ae_residual_columns.v1",
