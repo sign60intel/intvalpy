@@ -1632,6 +1632,14 @@ def check_solver_theorem_contract_proof(
             claim_holds = claim_holds and linkage_holds
         # Иначе history-гипотезы нет (база не принята): linkage неприменим,
         # контракт остаётся валидным, но неконклюзивным.
+    if claim in (FORMAL_AE_INNER_THEOREM_CLAIM, FORMAL_AE_MAXIMALITY_THEOREM_CLAIM):
+        if base_report.is_valid and base_report.claim_holds:
+            linkage_holds = _verify_formal_ae_core_linkage(
+                inputs, base_certificate, errors
+            )
+            claim_holds = claim_holds and linkage_holds
+        # Иначе core-гипотезы нет (база не принята): linkage неприменим,
+        # контракт остаётся валидным, но неконклюзивным.
     if claim == CELL_ENUMERATION_THEOREM_CLAIM:
         if base_report.is_valid and base_report.claim_holds:
             linkage_holds = _verify_jansson_batch_linkage(
@@ -1923,6 +1931,101 @@ def _verify_jansson_batch_linkage(inputs, base_certificate, errors):
     )
     errors.extend(linkage_errors)
     return bool(ok) and not linkage_errors
+
+
+def _verify_formal_ae_core_linkage(inputs, base_certificate, errors):
+    """Verify the base facts through the registered formal AE core checker.
+
+    Builds an in-memory core certificate from ``formal_ae_proof_facts`` and
+    runs the registered ``check_formal_ae_core_proof`` on it, binding the
+    base inline column classifier to the core implementation. Applies only
+    when the base proof is accepted with zero residual tolerance. Success is
+    the absence of sub-checker errors; maximality flags belong to the
+    contract conclusion, not to this recomputation.
+    """
+    if inputs.get('formal_ae_core_linkage') is not True:
+        errors.append('formal ae core linkage flag is not true')
+        return False
+    base_proof = getattr(base_certificate, 'proof', None)
+    base_inputs = (
+        base_proof.get('inputs') if isinstance(base_proof, dict) else None
+    )
+    if not isinstance(base_inputs, dict):
+        errors.append('formal ae core linkage has no base proof inputs')
+        return False
+    facts = formal_ae_proof_facts(base_inputs)
+    if facts.get('errors'):
+        errors.append('formal ae core linkage found no base facts')
+        return False
+    if facts.get('tolerance') != 0:
+        return True
+    characteristic = facts.get('characteristic_matrix')
+    characteristic_rhs = facts.get('characteristic_rhs')
+    solution = facts.get('solution')
+    products = facts.get('products')
+    conditions = facts.get('column_conditions')
+    if (
+        not isinstance(characteristic, (list, tuple)) or not characteristic
+        or not isinstance(characteristic_rhs, (list, tuple))
+        or not isinstance(solution, (list, tuple))
+        or not isinstance(products, (list, tuple))
+        or not isinstance(conditions, (list, tuple))
+    ):
+        errors.append('formal ae core linkage found no base facts')
+        return False
+    dimension = len(solution)
+    columns = len(conditions)
+    if (
+        dimension == 0
+        or any(len(row) != columns for row in characteristic)
+        or len(characteristic_rhs) != len(characteristic)
+        or len(products) != len(characteristic)
+    ):
+        errors.append('formal ae core linkage dimensions are inconsistent')
+        return False
+
+    def _pair_str(pair):
+        return [str(pair[0]), str(pair[1])]
+
+    step_inputs = {
+        'theorem_name': _FORMAL_AE_CORE_SPEC['theorem_name'],
+        'external_hypotheses': list(_FORMAL_AE_CORE_SPEC['external_hypotheses']),
+        'checked_facts': list(_FORMAL_AE_CORE_SPEC['checked_facts']),
+        'excluded_claims': list(_FORMAL_AE_CORE_SPEC['excluded_claims']),
+        'conclusion': _FORMAL_AE_CORE_SPEC['conclusion'],
+        'characteristic_matrix_endpoints': [
+            [_pair_str(entry) for entry in row] for row in characteristic
+        ],
+        'rhs_endpoints': [_pair_str(pair) for pair in characteristic_rhs],
+        'formal_solution_endpoints': [_pair_str(pair) for pair in solution],
+        'product_endpoints': [_pair_str(pair) for pair in products],
+        'residual_endpoints': [
+            [
+                str(abs(products[row][0] - characteristic_rhs[row][0])),
+                str(abs(products[row][1] - characteristic_rhs[row][1])),
+            ]
+            for row in range(len(characteristic))
+        ],
+        'tolerance': '0',
+        'column_tags': list(conditions),
+        'column_maximality_holds': [item is not None for item in conditions],
+        'zero_residual_holds': bool(facts.get('is_formal_solution')),
+        'row_formal_holds': all(
+            products[row] == characteristic_rhs[row]
+            for row in range(len(characteristic))
+        ),
+        'formal_solution_is_proper': bool(facts.get('is_proper')),
+        'column_tag_soundness_holds': all(item is not None for item in conditions),
+    }
+    step_certificate = Certificate(
+        claim=FORMAL_AE_CORE_CLAIM,
+        proof={'inputs': step_inputs},
+        checker_version=CERTIFICATE_CHECKER_VERSION,
+        inputs_hash=canonical_digest(step_inputs),
+    )
+    report = check_formal_ae_core_proof(step_certificate)
+    errors.extend(str(item) for item in report.errors)
+    return not report.errors
 
 
 def _verify_oettli_batch_linkage(inputs, base_certificate, errors):
@@ -5253,6 +5356,7 @@ _SOLVER_THEOREM_SPECS = {
             'per_coefficient_quantifiers_recomputed',
             'max_abs_residual_recomputed',
             'inner_estimate_flag_recomputed',
+            'formal_ae_core_linkage_recomputed',
         ),
         'excluded_claims': (
             'maximality_of_the_inner_box',
@@ -5275,6 +5379,7 @@ _SOLVER_THEOREM_SPECS = {
             'max_abs_residual_recomputed',
             'column_conditions_recomputed',
             'maximality_flags_recomputed',
+            'formal_ae_core_linkage_recomputed',
         ),
         'excluded_claims': (
             'maximality_for_undeclared_quantifier_distributions',

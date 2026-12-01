@@ -3179,7 +3179,8 @@ solver.theorem.formal_ae_inner.v1
        "characteristic_system_recomputed",
        "per_coefficient_quantifiers_recomputed",
        "max_abs_residual_recomputed",
-       "inner_estimate_flag_recomputed"
+       "inner_estimate_flag_recomputed",
+       "formal_ae_core_linkage_recomputed"
      ],
      "claim": "solver.theorem.formal_ae_inner.v1",
      "conclusion": "inner_box_from_exact_residual_free_system",
@@ -3208,7 +3209,8 @@ solver.theorem.formal_ae_maximality.v1
        "per_coefficient_quantifiers_recomputed",
        "max_abs_residual_recomputed",
        "column_conditions_recomputed",
-       "maximality_flags_recomputed"
+       "maximality_flags_recomputed",
+       "formal_ae_core_linkage_recomputed"
      ],
      "claim": "solver.theorem.formal_ae_maximality.v1",
      "conclusion": "maximal_inner_box_from_checked_column_conditions",

@@ -320,16 +320,36 @@ def subdivision_guarantee_theorem_certificate(
 def formal_ae_inner_theorem_certificate(
     base_certificate: object,
 ) -> SolverTheoremContractCertificate:
-    """Wrap a formal AE proof in its inner-estimate theorem contract."""
+    """Wrap a formal AE proof in its inner-estimate theorem contract.
+
+    The contract carries a formal AE core linkage verified from the same
+    base exact data through the registered core checker (see the
+    ``formal_ae_core_linkage_recomputed`` fact). No characterization,
+    quantifier-soundness or maximality claim is made by the linkage itself.
+    """
     return _build_solver_theorem_contract_certificate(
-        base_certificate, FORMAL_AE_INNER_THEOREM_CLAIM
+        base_certificate,
+        FORMAL_AE_INNER_THEOREM_CLAIM,
+        extra_inputs={
+            'formal_ae_core_linkage': True,
+        },
     )
 
 
 def formal_ae_maximality_theorem_certificate(
     base_certificate: object,
 ) -> SolverTheoremContractCertificate:
-    """Wrap a formal AE proof in its inner-maximality theorem contract."""
+    """Wrap a formal AE proof in its inner-maximality theorem contract.
+
+    The contract carries a formal AE core linkage verified from the same
+    base exact data through the registered core checker (see the
+    ``formal_ae_core_linkage_recomputed`` fact). No characterization,
+    quantifier-soundness or maximality claim is made by the linkage itself.
+    """
     return _build_solver_theorem_contract_certificate(
-        base_certificate, FORMAL_AE_MAXIMALITY_THEOREM_CLAIM
+        base_certificate,
+        FORMAL_AE_MAXIMALITY_THEOREM_CLAIM,
+        extra_inputs={
+            'formal_ae_core_linkage': True,
+        },
     )

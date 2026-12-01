@@ -251,6 +251,35 @@ class FormalAEInnerTheoremContracts(unittest.TestCase):
             'maximality_of_the_inner_box', self.contract.excluded_claims
         )
         self.assertIn('inner_estimate_flag_recomputed', self.contract.checked_facts)
+        self.assertIn(
+            'formal_ae_core_linkage_recomputed', self.contract.checked_facts
+        )
+
+    def test_canonical_linkage_inputs_are_present(self):
+        self.assertTrue(self.contract.proof['inputs']['formal_ae_core_linkage'])
+
+    def test_tampered_linkage_flag_is_rejected(self):
+        proof = copy.deepcopy(self.contract.proof)
+        proof['inputs']['formal_ae_core_linkage'] = False
+        contract = replace(
+            self.contract,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = contract.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('formal ae core linkage flag', ' '.join(report.errors))
+
+    def test_missing_linkage_inputs_are_rejected(self):
+        proof = copy.deepcopy(self.contract.proof)
+        proof['inputs'].pop('formal_ae_core_linkage', None)
+        contract = replace(
+            self.contract,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = contract.check()
+        self.assertFalse(report.is_valid)
 
     def test_tolerance_distribution_is_certified_with_its_own_solution(self):
         distribution = ip.ae_distribution_from_kind(
@@ -367,6 +396,35 @@ class FormalAEMaximalityTheoremContracts(unittest.TestCase):
             self.contract.excluded_claims,
         )
         self.assertIn('column_conditions_recomputed', self.contract.checked_facts)
+        self.assertIn(
+            'formal_ae_core_linkage_recomputed', self.contract.checked_facts
+        )
+
+    def test_canonical_linkage_inputs_are_present(self):
+        self.assertTrue(self.contract.proof['inputs']['formal_ae_core_linkage'])
+
+    def test_tampered_linkage_flag_is_rejected(self):
+        proof = copy.deepcopy(self.contract.proof)
+        proof['inputs']['formal_ae_core_linkage'] = False
+        contract = replace(
+            self.contract,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = contract.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('formal ae core linkage flag', ' '.join(report.errors))
+
+    def test_missing_linkage_inputs_are_rejected(self):
+        proof = copy.deepcopy(self.contract.proof)
+        proof['inputs'].pop('formal_ae_core_linkage', None)
+        contract = replace(
+            self.contract,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = contract.check()
+        self.assertFalse(report.is_valid)
 
     def test_inner_estimate_without_maximality_is_not_conclusive(self):
         matrix = ip.asinterval([[ip.Interval(0, 1)]])
