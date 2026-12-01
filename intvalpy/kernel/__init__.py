@@ -496,6 +496,7 @@ from .computer_arithmetic_certificates import proof_carrying_kernel_binary_bridg
 from .computer_arithmetic_certificates import proof_carrying_kernel_function_bridge_certificate
 ####################################################################################################
 from .solver_theorem_certificates import SolverTheoremContractCertificate
+from .solver_theorem_certificates import build_theorem_contract
 from .solver_theorem_certificates import preconditioning_theorem_certificate
 from .solver_theorem_certificates import krawczyk_uniqueness_theorem_certificate
 from .solver_theorem_certificates import oettli_membership_theorem_certificate

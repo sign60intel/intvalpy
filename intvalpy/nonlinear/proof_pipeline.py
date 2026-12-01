@@ -20,7 +20,7 @@ from ..kernel.proof_carrying import _rational_bounds, check_end_to_end_pipeline_
 from ..kernel.proof_carrying import check_certificate_by_trusted_base
 from ..kernel.proof_carrying import end_to_end_pipeline_spec_facts
 from ..kernel.solver_theorem_certificates import (
-    krawczyk_uniqueness_theorem_certificate,
+    build_theorem_contract,
 )
 from .existence_certificates import (
     expression_jacobian,
@@ -92,7 +92,7 @@ def end_to_end_pipeline_certificate(expression: object, box: tuple) -> ProofPipe
     solver_report = solver.check()
     if not solver_report.is_valid or not solver_report.claim_holds:
         raise ValueError('the Krawczyk stage did not produce an accepted proof')
-    contract = krawczyk_uniqueness_theorem_certificate(solver)
+    contract = build_theorem_contract(solver)
 
     stages = (inclusion, form, solver, contract)
     stage_inputs_hashes = tuple(stage.inputs_hash for stage in stages)

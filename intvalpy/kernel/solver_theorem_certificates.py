@@ -13,6 +13,13 @@ from typing import Optional, Tuple
 
 from .proof_carrying import CERTIFICATE_CHECKER_VERSION
 from .proof_carrying import PRECONDITIONING_CLAIM
+from .proof_carrying import EXISTENCE_UNIQUENESS_CLAIM
+from .proof_carrying import OETTLI_MEMBERSHIP_CLAIM
+from .proof_carrying import ORTHANT_CELL_CLAIM
+from .proof_carrying import CELL_ENUMERATION_CLAIM
+from .proof_carrying import SUBDIVISION_BOUNDS_CLAIM
+from .proof_carrying import FORMAL_AE_INNER_CLAIM
+from .proof_carrying import FORMAL_AE_MAXIMALITY_CLAIM
 from .proof_carrying import PRECONDITIONING_THEOREM_CLAIM
 from .proof_carrying import EXISTENCE_THEOREM_CLAIM
 from .proof_carrying import OETTLI_THEOREM_CLAIM
@@ -29,6 +36,7 @@ from .proof_carrying import solver_theorem_contract_facts
 
 __all__ = [
     'SolverTheoremContractCertificate',
+    'build_theorem_contract',
     'preconditioning_theorem_certificate',
     'krawczyk_uniqueness_theorem_certificate',
     'oettli_membership_theorem_certificate',
@@ -124,6 +132,26 @@ def _build_solver_theorem_contract_certificate(
         conclusion=specification['conclusion'],
         base_certificate=base_certificate,
     )
+
+
+def build_theorem_contract(
+    base_certificate: object,
+) -> SolverTheoremContractCertificate:
+    """Build the theorem contract for a solver base certificate.
+
+    Dispatches on the base certificate's claim to the matching theorem
+    contract builder (one-to-one by ``_BASE_CLAIM_THEOREM_BUILDERS``).
+    Unknown base claims raise :class:`ValueError` instead of reaching the
+    checker; a missing or hash-less base is rejected the same way.
+    """
+    claim = getattr(base_certificate, 'claim', None)
+    try:
+        builder = _BASE_CLAIM_THEOREM_BUILDERS[claim]
+    except (KeyError, TypeError):
+        raise ValueError(
+            'unknown base claim for a theorem contract: %r' % (claim,)
+        ) from None
+    return builder(base_certificate)
 
 
 def preconditioning_theorem_certificate(
@@ -353,3 +381,15 @@ def formal_ae_maximality_theorem_certificate(
             'formal_ae_core_linkage': True,
         },
     )
+
+
+_BASE_CLAIM_THEOREM_BUILDERS = {
+    PRECONDITIONING_CLAIM: preconditioning_theorem_certificate,
+    EXISTENCE_UNIQUENESS_CLAIM: krawczyk_uniqueness_theorem_certificate,
+    OETTLI_MEMBERSHIP_CLAIM: oettli_membership_theorem_certificate,
+    ORTHANT_CELL_CLAIM: rohn_cell_feasibility_theorem_certificate,
+    CELL_ENUMERATION_CLAIM: jansson_guarantee_theorem_certificate,
+    SUBDIVISION_BOUNDS_CLAIM: subdivision_guarantee_theorem_certificate,
+    FORMAL_AE_INNER_CLAIM: formal_ae_inner_theorem_certificate,
+    FORMAL_AE_MAXIMALITY_CLAIM: formal_ae_maximality_theorem_certificate,
+}

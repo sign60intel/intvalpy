@@ -44,6 +44,7 @@ class SolverTheoremContractExports(unittest.TestCase):
             ip.solver_theorem_contract_facts,
             ip.check_solver_theorem_contract_proof,
             ip.SolverTheoremContractCertificate,
+            ip.build_theorem_contract,
             ip.preconditioning_theorem_certificate,
             ip.krawczyk_uniqueness_theorem_certificate,
         )
@@ -73,6 +74,48 @@ class SolverTheoremContractExports(unittest.TestCase):
             with self.subTest(claim=claim):
                 self.assertIn('theorem', claim)
                 self.assertNotIn('verified', claim)
+
+
+class TheoremContractDispatcherContracts(unittest.TestCase):
+    def test_dispatch_builds_preconditioning_contract(self):
+        base = book_example_preconditioning_certificate()
+        contract = ip.build_theorem_contract(base)
+        self.assertEqual(contract.claim, ip.PRECONDITIONING_THEOREM_CLAIM)
+        report = contract.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+
+    def test_dispatch_builds_oettli_contract(self):
+        matrix = ip.asinterval([[ip.Interval(2, 3)]])
+        right_hand_side = ip.asinterval([ip.Interval(1, 2)])
+        base = ip.oettli_membership_certificate(matrix, right_hand_side, [0.5])
+        contract = ip.build_theorem_contract(base)
+        self.assertEqual(contract.claim, ip.OETTLI_THEOREM_CLAIM)
+        report = contract.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+
+    def test_dispatch_covers_every_solver_theorem_contract(self):
+        for claim in ip.SOLVER_THEOREM_CLAIMS:
+            specification = ip.solver_theorem_contract_facts(claim)
+            with self.subTest(claim=claim):
+                stub = type('StubBase', (), {
+                    'claim': specification['base_claim'],
+                })()
+                with self.assertRaises(ValueError) as context:
+                    ip.build_theorem_contract(stub)
+                self.assertNotIn(
+                    'unknown base claim', str(context.exception)
+                )
+
+    def test_unknown_base_claim_is_rejected(self):
+        stub = type('StubBase', (), {'claim': 'solver.unknown.v1'})()
+        with self.assertRaisesRegex(ValueError, 'unknown base claim'):
+            ip.build_theorem_contract(stub)
+
+    def test_missing_base_certificate_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'unknown base claim'):
+            ip.build_theorem_contract(None)
 
 
 class PreconditioningTheoremContracts(unittest.TestCase):
@@ -328,6 +371,14 @@ class KrawczykUniquenessTheoremContracts(unittest.TestCase):
         self.contract = ip.krawczyk_uniqueness_theorem_certificate(
             self.base_certificate
         )
+
+    def test_dispatcher_builds_the_same_contract(self):
+        contract = ip.build_theorem_contract(self.base_certificate)
+        self.assertEqual(contract.claim, self.contract.claim)
+        self.assertEqual(contract.inputs_hash, self.contract.inputs_hash)
+        report = contract.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
 
     def test_root_witness_yields_certified_contract(self):
         report = self.contract.check()
