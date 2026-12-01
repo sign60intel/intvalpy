@@ -46,6 +46,10 @@ WP-L4-2          : DONE (completion review proofs/WP_L4_2_COMPLETION_REVIEW.md:
                    hardening + inventory/tripwire + dispatcher +
                    единая точка входа + живое доказательство всех 8 семейств;
                    API-решение: единая точка достаточна, новых wrapper'ов нет)
+WP-L4-3          : DONE (completion review proofs/WP_L4_3_COMPLETION_REVIEW.md:
+                   fail-closed whitelist + inclusion→core мост +
+                   живое доказательство всех 4 конфигураций форм + негативы;
+                   Lean-фрагмент связан, division/power честно per-instance)
 Windows proof    : DEFERRED UNTIL LEVEL 4 FINALIZATION (решение владельца:
                    не открывать вплоть до финализации; §3, §5 WP-L4-5)
 ```
@@ -266,6 +270,14 @@ facts, а решение о принятии принимает checker.
 
 ### WP-L4-3 — expressions and forms
 
+**Статус: DONE** (completion review `proofs/WP_L4_3_COMPLETION_REVIEW.md`,
+verdict `WP_L4_3_SCOPED_DONE`). Выполнены slices 25–28:
+
+- fail-closed whitelist builder-side DAG evaluation (slice 25);
+- isotonicity-мост inclusion → polynomial core (slice 26);
+- живое доказательство всех 4 конфигураций форм через единый мост (slice 27);
+- негативные gap-fillers: second_center/use_slopes, bridge-follow пины (slice 28).
+
 **Вход (выполнен):** WP-L4-1 theorem ID зафиксированы
 (`solver.core.*`, `kernel.*`, `expression.*` — см. manifest).
 
@@ -284,10 +296,11 @@ result принимается только если содержит прове�
 
 ### WP-L4-4 — end-to-end pipeline
 
-**Вход:** WP-L4-1 theorem ID (зафиксированы) + WP-L4-3 form ID
-(после WP-L4-3). Порядок строгий: WP-L4-4 начинается только когда оба
+**Вход (открыт):** WP-L4-1 theorem ID (зафиксированы) + WP-L4-3 form ID
+(зафиксированы completion review `proofs/WP_L4_3_COMPLETION_REVIEW.md`).
+Порядок строгий: WP-L4-4 начинается только когда оба
 набора ID зафиксированы (решение владельца: последовательный порядок,
-§6).
+§6) — условие выполнено.
 
 **Работы:**
 
@@ -380,8 +393,8 @@ Level 3 gate (scoped, DONE)
   → WP-L4-2 theorem ↔ implementation (DONE: hardening/inventory/
       dispatcher/единая точка/живое доказательство; API-решение принято:
       единая точка достаточна)
-  → WP-L4-3 expressions/forms (NEXT)
-  → WP-L4-4 end-to-end pipeline (после WP-L4-3)
+  → WP-L4-3 expressions/forms (DONE: whitelist/мост/все формы/негативы)
+  → WP-L4-4 end-to-end pipeline (NEXT, вход открыт: WP-L4-3 form ID зафиксированы)
   → WP-L4-5 finalization: Windows-возврат + 3-ОС evidence
      (триггер: exit WP-L4-4 + явное разрешение владельца)
   → WP-L4-6 completion audit по критериям выше
@@ -405,8 +418,12 @@ Level 4 считается готовым к объявлению только �
       (единая точка входа + живое доказательство всех 8 семейств;
       API-решение принято: единой точки достаточно, встраивание в вызовы
       НЕ требуется);
-- [ ] expression/forms/pipeline связаны с теми же theorem ID;
-- [ ] external hypotheses и excluded claims явно перечислены и не выданы за proofs;
+- [x] expression/forms связаны с теми же theorem ID
+      (WP-L4-3 completion review: whitelist + inclusion→core мост +
+      все 4 конфигурации форм + негативы; pipeline — отдельно WP-L4-4);
+- [x] external hypotheses и excluded claims явно перечислены и не выданы за proofs
+      (form specs + побайтовые tamper-пины; mean-value/Baumann — external,
+      machine-checked-аналоги — в excluded);
 - [ ] legacy witness-only API не выдают себя за machine-checked (инвентарь +
       tripwire, slice 20; точечные маркировки — по необходимости);
 - [ ] negative tests отвергают подмену proof/claim/inputs/hash/toolchain;
@@ -440,5 +457,5 @@ Level 4 считается готовым к объявлению только �
 
 > Level 3 объявлен в scoped sense (machine-checked kernel в заявленном
 > объёме); strict conformance остаётся вне заявления; Windows закрыт до
-> финализации Level 4; WP-L4-0/WP-L4-1/WP-L4-2 закрыты (completion reviews);
-> следующий рубеж — WP-L4-3.
+> финализации Level 4; WP-L4-0/WP-L4-1/WP-L4-2/WP-L4-3 закрыты (completion reviews);
+> следующий рубеж — WP-L4-4.
