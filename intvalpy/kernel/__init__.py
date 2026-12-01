@@ -531,6 +531,9 @@ from .solver_core_bridge import check_bridge_case_core_batch_from_kernel_bridge
 from .solver_core_bridge import expression_polynomial_core_inputs_from_form
 from .solver_core_bridge import proof_carrying_expression_polynomial_core_from_form
 from .solver_core_bridge import check_expression_polynomial_core_from_form
+from .solver_core_bridge import expression_polynomial_core_inputs_from_inclusion
+from .solver_core_bridge import proof_carrying_expression_polynomial_core_from_inclusion
+from .solver_core_bridge import check_expression_polynomial_core_from_inclusion
 ####################################################################################################
 from .interval_norms import VectorNormAxiomResult, MatrixNormAxiomResult
 from .interval_norms import interval_vector_norm, interval_matrix_norm

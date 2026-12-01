@@ -20,6 +20,7 @@ from .proof_carrying import (
     BRIDGE_CASE_CORE_CLAIM,
     BRIDGE_CASE_CORE_PROTOCOL,
     EXPRESSION_FORM_CLAIMS,
+    EXPRESSION_INCLUSION_CLAIM,
     EXPRESSION_POLYNOMIAL_CORE_CLAIM,
     KERNEL_BRIDGE_CLAIM,
     KERNEL_BRIDGE_PROTOCOL_VERSION,
@@ -61,6 +62,9 @@ __all__ = [
     'expression_polynomial_core_inputs_from_form',
     'proof_carrying_expression_polynomial_core_from_form',
     'check_expression_polynomial_core_from_form',
+    'expression_polynomial_core_inputs_from_inclusion',
+    'proof_carrying_expression_polynomial_core_from_inclusion',
+    'check_expression_polynomial_core_from_inclusion',
 ]
 
 
@@ -695,4 +699,107 @@ def check_expression_polynomial_core_from_form(
     """Decide the bridged polynomial core through the registered trusted base."""
     return check_certificate_by_trusted_base(
         proof_carrying_expression_polynomial_core_from_form(base_certificate)
+    )
+
+
+def _checked_expression_inclusion_source_inputs(
+    base_certificate: Any,
+) -> Dict[str, Any]:
+    """Return inclusion proof inputs after validating only the source envelope."""
+    claim = getattr(base_certificate, 'claim', None)
+    if claim != EXPRESSION_INCLUSION_CLAIM:
+        raise ValueError('base certificate is not an expression inclusion proof')
+    envelope = check_certificate(base_certificate, claim)
+    if not envelope.is_valid:
+        raise ValueError('; '.join(envelope.errors) or 'invalid inclusion proof envelope')
+    proof = getattr(base_certificate, 'proof', None)
+    if not isinstance(proof, dict) or 'inputs' not in proof:
+        raise ValueError('inclusion proof has no inputs')
+    inputs = proof['inputs']
+    if not isinstance(inputs, dict):
+        raise ValueError('inclusion proof inputs are malformed')
+    return inputs
+
+
+def expression_polynomial_core_inputs_from_inclusion(
+    base_certificate: Any,
+) -> Dict[str, Any]:
+    """Recompute a polynomial core payload from one inclusion witness.
+
+    The DAG and both boxes come from the inclusion proof inputs. Only the
+    source envelope and proof inputs are read; the source ``inclusion_preserved``
+    and ``is_certified`` flags are never promoted. Division, integer powers and
+    non-polynomial nodes are rejected rather than approximated.
+    """
+    inputs = _checked_expression_inclusion_source_inputs(base_certificate)
+    dag = inputs.get('dag')
+    if not isinstance(dag, dict):
+        raise ValueError('inclusion proof has no serialized expression DAG')
+    source_inner = inputs.get('inner_box')
+    source_outer = inputs.get('outer_box')
+    if not isinstance(source_inner, (list, tuple)) or not source_inner:
+        raise ValueError('inclusion inner box is empty')
+    if not isinstance(source_outer, (list, tuple)) or not source_outer:
+        raise ValueError('inclusion outer box is empty')
+    inner_box = [
+        _core_rational_pair(endpoints, f'inclusion inner box coordinate {index}')
+        for index, endpoints in enumerate(source_inner)
+    ]
+    outer_box = [
+        _core_rational_pair(endpoints, f'inclusion outer box coordinate {index}')
+        for index, endpoints in enumerate(source_outer)
+    ]
+    if len(inner_box) != len(outer_box):
+        raise ValueError('inclusion boxes have inconsistent dimensions')
+    core_inputs: Dict[str, Any] = {
+        'dag': dag,
+        'inner_box': inner_box,
+        'outer_box': outer_box,
+        'inner_box_proper': True,
+        'outer_box_proper': True,
+        'inner_box_included_in_outer_box': True,
+        'constant_intervals_proper': True,
+        'dag_uses_only_polynomial_operations': True,
+        'inner_value_recomputed': True,
+        'outer_value_recomputed': True,
+        'value_inclusion_recomputed': True,
+    }
+    facts = expression_polynomial_core_facts(core_inputs)
+    if facts['errors']:
+        raise ValueError('; '.join(str(item) for item in facts['errors']))
+    core_inputs['inner_value'] = _pair_text(facts['inner_value'])
+    core_inputs['outer_value'] = _pair_text(facts['outer_value'])
+    core_inputs['inclusion_preserved'] = bool(facts['inclusion_preserved'])
+    specification = expression_polynomial_core_spec_facts()
+    core_inputs.update(
+        {
+            'theorem_name': specification['theorem_name'],
+            'external_hypotheses': list(specification['external_hypotheses']),
+            'checked_facts': list(specification['checked_facts']),
+            'excluded_claims': list(specification['excluded_claims']),
+            'conclusion': specification['conclusion'],
+        }
+    )
+    return core_inputs
+
+
+def proof_carrying_expression_polynomial_core_from_inclusion(
+    base_certificate: Any,
+) -> Certificate:
+    """Wrap one inclusion witness as a rational polynomial core certificate."""
+    inputs = expression_polynomial_core_inputs_from_inclusion(base_certificate)
+    return Certificate(
+        claim=EXPRESSION_POLYNOMIAL_CORE_CLAIM,
+        proof={'inputs': inputs},
+        checker_version=CERTIFICATE_CHECKER_VERSION,
+        inputs_hash=canonical_digest(inputs),
+    )
+
+
+def check_expression_polynomial_core_from_inclusion(
+    base_certificate: Any,
+) -> CertificateCheck:
+    """Decide the bridged polynomial core through the registered trusted base."""
+    return check_certificate_by_trusted_base(
+        proof_carrying_expression_polynomial_core_from_inclusion(base_certificate)
     )
