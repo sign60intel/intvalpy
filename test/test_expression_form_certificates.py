@@ -289,6 +289,38 @@ class RejectedFormCertificates(unittest.TestCase):
         self.assertFalse(report.is_valid)
         self.assertFalse(certificate.is_certified)
 
+    def test_tampered_second_center_with_recomputed_hash_is_rejected(self):
+        certificate = ip.bicentric_form_certificate(
+            self.expression, self.box
+        )
+        self.assertTrue(certificate.check().is_valid)
+        proof = copy.deepcopy(certificate.proof)
+        proof['inputs']['second_center'][0] = '7'
+        tampered = replace(
+            certificate,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = tampered.check()
+        self.assertFalse(report.is_valid)
+        self.assertFalse(tampered.is_certified)
+        self.assertIn('second center', ' '.join(report.errors))
+
+    def test_non_boolean_use_slopes_is_rejected(self):
+        certificate = ip.bicentric_form_certificate(
+            self.expression, self.box
+        )
+        proof = copy.deepcopy(certificate.proof)
+        proof['inputs']['use_slopes'] = 'yes'
+        tampered = replace(
+            certificate,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = tampered.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('use_slopes must be a boolean', ' '.join(report.errors))
+
     def test_tampered_form_with_recomputed_hash_is_rejected(self):
         proof = copy.deepcopy(self.certificate.proof)
         proof['inputs']['form'] = 'slope'

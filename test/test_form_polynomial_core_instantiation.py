@@ -100,6 +100,28 @@ class FormPolynomialCoreInstantiationTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             ip.expression_polynomial_core_inputs_from_form(broken)
 
+    def test_bridge_follows_tampered_but_valid_center(self):
+        # Separation of concerns, pinned: the source checker rejects the
+        # tampered center, but the bridge honestly builds the core of the
+        # tampered-but-valid source instead of second-guessing it. The bridge
+        # is not a tamper detector; the source checker is.
+        import copy
+
+        source = form_families()['centered']
+        proof = copy.deepcopy(source.proof)
+        proof['inputs']['center'] = ['1/4', '3/4']
+        tampered = replace(
+            source,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        source_report = tampered.check()
+        self.assertFalse(source_report.is_valid)
+        self.assertIn('exact value does not match', ' '.join(source_report.errors))
+        bridge_report = ip.check_expression_polynomial_core_from_form(tampered)
+        self.assertTrue(bridge_report.is_valid, bridge_report.errors)
+        self.assertTrue(bridge_report.claim_holds)
+
 
 if __name__ == '__main__':
     unittest.main()

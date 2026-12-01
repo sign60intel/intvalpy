@@ -99,6 +99,48 @@ class InclusionToPolynomialCoreBridgeTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             ip.expression_polynomial_core_inputs_from_inclusion(form)
 
+    def test_bridge_follows_tampered_but_valid_dag(self):
+        # Same separation of concerns as the form bridge: the source checker
+        # rejects stale fields, the bridge follows the tampered-but-valid
+        # source. A tamper toward division is rejected by the bridge itself.
+        import copy
+        from dataclasses import replace
+
+        (x,) = ip.interval_variables('x')
+        expression = x + ip.Interval(1, 1)
+        source = inclusion_certificate(
+            expression, [ip.Interval(0, 1)], [ip.Interval(-1, 2)]
+        )
+        proof = copy.deepcopy(source.proof)
+        proof['inputs']['dag']['right']['endpoints'] = ['2', '2']
+        tampered = replace(
+            source,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        source_report = tampered.check()
+        self.assertFalse(source_report.is_valid)
+        bridge_report = ip.check_expression_polynomial_core_from_inclusion(
+            tampered
+        )
+        self.assertTrue(bridge_report.is_valid, bridge_report.errors)
+        division_proof = copy.deepcopy(source.proof)
+        division_proof['inputs']['dag'] = {
+            'kind': 'binary',
+            'operation': 'division',
+            'left': {'kind': 'variable', 'index': 0},
+            'right': {'kind': 'constant', 'endpoints': ['2', '3']},
+        }
+        division_source = replace(
+            source,
+            proof=division_proof,
+            inputs_hash=ip.canonical_digest(division_proof['inputs']),
+        )
+        with self.assertRaises(ValueError):
+            ip.expression_polynomial_core_inputs_from_inclusion(
+                division_source
+            )
+
 
 if __name__ == '__main__':
     unittest.main()
