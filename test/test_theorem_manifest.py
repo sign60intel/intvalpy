@@ -1071,6 +1071,15 @@ class TheoremManifestTests(unittest.TestCase):
             proof.write_text(proof.read_text(encoding='utf-8') + '\n', encoding='utf-8')
             self.assertFalse(self.generator.check_manifest(root))
 
+    def test_check_rejects_tampered_toolchain(self):
+        temporary, root = self._temporary_root()
+        with temporary:
+            target = root / 'toolchain.json'
+            tampered = json.loads(target.read_text(encoding='utf-8'))
+            tampered['mathlib_rev'] = '0' * 40
+            target.write_text(json.dumps(tampered, indent=2) + '\n', encoding='utf-8')
+            self.assertFalse(self.generator.check_manifest(root))
+
     def test_generator_rejects_verified_in_bound_claim(self):
         temporary, root = self._temporary_root()
         with temporary:

@@ -447,6 +447,12 @@ class KrawczykUniquenessTheoremContracts(unittest.TestCase):
             self.contract.conclusion, 'unique_zero_in_the_supplied_box'
         )
 
+    def test_missing_base_certificate_is_rejected(self):
+        contract = replace(self.contract, base_certificate=None)
+        report = contract.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('no base certificate', ' '.join(report.errors))
+
     def test_external_hypotheses_name_jacobian_and_fixed_point_theorem(self):
         self.assertIn(
             'supplied_jacobian_box_encloses_the_true_jacobian',

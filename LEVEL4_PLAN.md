@@ -1,7 +1,7 @@
 # LEVEL4_PLAN — план уровня 4, активен с 2026-12-01
 
 Дата: 2026-11-30, активирован 2026-12-01, синхронизирован с фактом 2026-12-01
-(HEAD `caebfb0`, WP-L4-1 закрыт completion review, WP-L4-2 частично выполнен).
+(HEAD: WP-L4-2 completion review; WP-L4-1 закрыт completion review, WP-L4-2 закрыт).
 
 Статус документа: **активный план**. Он не меняет manifest, freeze-tag,
 registry, toolchain pin, CI и tracked-файлы; не объявляет Level 4; не даёт
@@ -42,8 +42,10 @@ Completion audit : SCOPED_PASS (proofs/COMPLETION_AUDIT_C1_C10_FINAL.md)
 WP-L4-0          : DONE (boundary inventory committed)
 WP-L4-1          : DONE в scoped sense (completion review
                    proofs/WP_L4_1_COMPLETION_REVIEW.md)
-WP-L4-2          : PARTIAL (hardening + inventory/tripwire + dispatcher +
-                   единая точка входа + живое доказательство всех 8 семейств)
+WP-L4-2          : DONE (completion review proofs/WP_L4_2_COMPLETION_REVIEW.md:
+                   hardening + inventory/tripwire + dispatcher +
+                   единая точка входа + живое доказательство всех 8 семейств;
+                   API-решение: единая точка достаточна, новых wrapper'ов нет)
 Windows proof    : DEFERRED UNTIL LEVEL 4 FINALIZATION (решение владельца:
                    не открывать вплоть до финализации; §3, §5 WP-L4-5)
 ```
@@ -103,8 +105,7 @@ WP-L4-0 завершён (boundary inventory committed, `4c09dbd`). Старые
 
 Иными словами: ничто из scoped-наследия Level 3 не блокирует работы Level 4.
 Блокерами объявления Level 4 остаются: strict Windows proof, strict
-GATE-5/GATE-3, instantiation в живые API (остаток WP-L4-2 — отдельное
-API-решение), forms/pipeline (WP-L4-3/4), cross-platform evidence финализации
+GATE-5/GATE-3, forms/pipeline (WP-L4-3/4), cross-platform evidence финализации
 (WP-L4-5) и финальный Level 4 audit (WP-L4-6).
 
 Пока эти пункты открыты, Level 4 остаётся работой и не влияет на
@@ -225,10 +226,11 @@ solver.core.split_tree_hull_equality.v1
 
 ### WP-L4-2 — theorem-to-implementation instantiation
 
-**Статус: PARTIAL.** Выполнено (slices 19–23):
+**Статус: DONE** (completion review `proofs/WP_L4_2_COMPLETION_REVIEW.md`,
+verdict `WP_L4_2_SCOPED_DONE`). Выполнены slices 19–24:
 
-- hardening: missing-base тесты для всех 8 контрактов, tamper-тесты
-  linkage-данных, r==0 gate (найден измерением, не умозрительно);
+- hardening: missing-base тесты 8/8, linkage-data tamper-тесты, r==0 gate
+  (найден измерением, не умозрительно), toolchain-tamper тест;
 - legacy inventory (`proofs/WP_L4_2_LEGACY_INVENTORY.md`) + tripwire-тест:
   P1 = 20 checker-backed, P2 = 15 предикатных, H = 79 plain-флагов;
   новых скрытых `is_certified` без явного решения быть не может;
@@ -238,14 +240,13 @@ solver.core.split_tree_hull_equality.v1
   solver-результатов (`test_theorem_contract_instantiation`, 9 тестов);
 - `proof_pipeline.py` переведён на диспетчер (поведение идентично).
 
-**Остаток (требует отдельного API-решения, НЕ начинать молча):**
-встраивание контрактов в вызовы остальных 7 живых семейств меняет
-возвращаемые типы (контракт как второй результат / флаг). Варианты:
-(a) оставить как есть — единая точка входа + тесты покрывают;
-(b) опциональные builders-обёртки без смены сигнатур;
-(c) `theorem_contract` property на result-классах (осторожно: recompute
-на каждый доступ, frozen dataclasses).
-Решение — явно, отдельным пунктом, до WP-L4-4.
+**API-решение (принято здесь — закрывает открытый пункт slice 22–23):**
+единой точки входа достаточно; новых result-полей, опциональных флагов и
+wrapper-функций НЕ вводится. Основания: (а) все 8 семейств покрыты без смены
+сигнатур; (б) recompute-on-access в property был бы misleading и расточителен
+(frozen dataclasses, без кэширования); (в) 7 новых wrapper-функций — шум без
+новой семантики. Пересмотр — только при реальной потребности, отдельным
+решением (не молча, не в рамках текущих WP).
 
 **Исходные работы (выполнены в указанном выше объёме):**
 
@@ -376,9 +377,9 @@ A7. Итоговый verdict: COMPLETION_AUDIT_PASS / SCOPED_PASS / FAIL.
 Level 3 gate (scoped, DONE)
   → WP-L4-0 boundary (DONE)
   → WP-L4-1 solver theorem corpus (DONE, scoped)
-  → WP-L4-2 theorem ↔ implementation (PARTIAL: hardening/inventory/
-      dispatcher/единая точка — DONE; встраивание в живые API —
-      отдельное API-решение)
+  → WP-L4-2 theorem ↔ implementation (DONE: hardening/inventory/
+      dispatcher/единая точка/живое доказательство; API-решение принято:
+      единая точка достаточна)
   → WP-L4-3 expressions/forms (NEXT)
   → WP-L4-4 end-to-end pipeline (после WP-L4-3)
   → WP-L4-5 finalization: Windows-возврат + 3-ОС evidence
@@ -438,6 +439,5 @@ Level 4 считается готовым к объявлению только �
 
 > Level 3 объявлен в scoped sense (machine-checked kernel в заявленном
 > объёме); strict conformance остаётся вне заявления; Windows закрыт до
-> финализации Level 4; WP-L4-0/WP-L4-1 закрыты (completion review),
-> WP-L4-2 частично (hardening/inventory/dispatcher/единая точка);
+> финализации Level 4; WP-L4-0/WP-L4-1/WP-L4-2 закрыты (completion reviews);
 > следующий рубеж — WP-L4-3.
