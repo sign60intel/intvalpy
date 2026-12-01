@@ -170,11 +170,19 @@ def _evaluate_dag(
         lower, upper = node['endpoints']
         return Fraction(lower), Fraction(upper)
     if kind == 'unary':
+        if node.get('operation') != 'negation':
+            raise ValueError(
+                f"unknown unary expression operation: {node.get('operation')!r}"
+            )
         operand = _evaluate_dag(node['operand'], box)
         return _interval_negate(operand)
     left = _evaluate_dag(node['left'], box)
     right = _evaluate_dag(node['right'], box)
     operation = node['operation']
+    if operation not in _SERIALIZABLE_BINARY_OPERATIONS:
+        raise ValueError(
+            f"unknown binary expression operation: {operation!r}"
+        )
     if operation == 'addition':
         return left[0] + right[0], left[1] + right[1]
     if operation == 'subtraction':

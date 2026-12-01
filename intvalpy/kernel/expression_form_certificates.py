@@ -56,6 +56,12 @@ def _dyadic_endpoint(value: Any) -> Fraction:
     return result
 
 
+_FORM_BINARY_OPERATIONS = frozenset(
+    ('addition', 'subtraction', 'multiplication', 'division', 'power')
+)
+_FORM_UNARY_OPERATIONS = frozenset(('negation',))
+
+
 def _validate_dyadic_dag(node: Any) -> None:
     if not isinstance(node, dict):
         raise TypeError('a serialized expression DAG node must be a dictionary')
@@ -64,9 +70,17 @@ def _validate_dyadic_dag(node: Any) -> None:
         for endpoint in node.get('endpoints', ()):
             _dyadic_endpoint(Fraction(str(endpoint)))
     elif kind == 'binary':
+        if node.get('operation') not in _FORM_BINARY_OPERATIONS:
+            raise ValueError(
+                f"unknown binary expression operation: {node.get('operation')!r}"
+            )
         _validate_dyadic_dag(node.get('left'))
         _validate_dyadic_dag(node.get('right'))
     elif kind == 'unary':
+        if node.get('operation') not in _FORM_UNARY_OPERATIONS:
+            raise ValueError(
+                f"unknown unary expression operation: {node.get('operation')!r}"
+            )
         _validate_dyadic_dag(node.get('operand'))
     elif kind != 'variable':
         raise ValueError(f'unknown serialized expression node: {kind!r}')
