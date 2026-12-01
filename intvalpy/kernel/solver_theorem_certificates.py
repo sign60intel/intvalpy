@@ -8,6 +8,7 @@ when its base proof is accepted by the corresponding proof checker.
 """
 
 from dataclasses import dataclass
+from fractions import Fraction
 from typing import Optional, Tuple
 
 from .proof_carrying import CERTIFICATE_CHECKER_VERSION
@@ -165,12 +166,74 @@ def preconditioning_theorem_certificate(
     )
 
 
+def _canonical_affine_translation(base_proof: object) -> Tuple[str, ...]:
+    """Derive the canonical linkage translation from a Krawczyk base proof.
+
+    Returns ``center + midpoint(residual)`` as exact decimal-free strings
+    computed with :class:`Fraction` arithmetic. Raises :class:`ValueError`
+    when the base proof lacks finite data.
+    """
+    base_inputs = (
+        base_proof.get('inputs') if isinstance(base_proof, dict) else None
+    )
+    if not isinstance(base_inputs, dict):
+        raise ValueError('base certificate has no proof inputs')
+    center_raw = base_inputs.get('center')
+    residual_raw = base_inputs.get('residual_center')
+    box_raw = base_inputs.get('box')
+    if not isinstance(center_raw, (list, tuple)) \
+            or not isinstance(residual_raw, (list, tuple)) \
+            or not isinstance(box_raw, (list, tuple)):
+        raise ValueError('base certificate has no Krawczyk box data')
+    dimension = len(box_raw)
+    if dimension == 0 or len(center_raw) != dimension \
+            or len(residual_raw) != dimension:
+        raise ValueError('base certificate box dimensions are inconsistent')
+    translation = []
+    for index in range(dimension):
+        middle_raw = center_raw[index]
+        bounds = residual_raw[index]
+        if isinstance(middle_raw, bool) \
+                or not isinstance(bounds, (list, tuple)) \
+                or len(bounds) != 2 \
+                or any(isinstance(end, bool) for end in bounds):
+            raise ValueError(
+                'base certificate residual data is not finite'
+            )
+        try:
+            middle = Fraction(middle_raw)
+            lower = Fraction(bounds[0])
+            upper = Fraction(bounds[1])
+        except (TypeError, ValueError, ZeroDivisionError, ArithmeticError):
+            raise ValueError(
+                'base certificate residual data is not finite'
+            ) from None
+        translation.append(str(middle + (lower + upper) / 2))
+    return tuple(translation)
+
+
 def krawczyk_uniqueness_theorem_certificate(
     base_certificate: object,
 ) -> SolverTheoremContractCertificate:
-    """Wrap a Krawczyk proof in its existence and uniqueness theorem contract."""
+    """Wrap a Krawczyk proof in its existence and uniqueness theorem contract.
+
+    The contract carries a canonical affine nesting linkage (zero matrix,
+    ``center + midpoint(residual)`` translation, base box, one step) verified
+    from the same base exact data; see the
+    ``affine_nesting_linkage_recomputed`` fact. No fixed-point theorem is
+    claimed by the linkage itself.
+    """
+    translation = _canonical_affine_translation(
+        getattr(base_certificate, 'proof', None)
+    )
     return _build_solver_theorem_contract_certificate(
-        base_certificate, EXISTENCE_THEOREM_CLAIM
+        base_certificate,
+        EXISTENCE_THEOREM_CLAIM,
+        extra_inputs={
+            'affine_translation': list(translation),
+            'affine_step_count': 1,
+            'affine_linkage': True,
+        },
     )
 
 

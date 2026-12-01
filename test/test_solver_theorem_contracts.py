@@ -298,6 +298,96 @@ class KrawczykUniquenessTheoremContracts(unittest.TestCase):
             self.contract.excluded_claims,
         )
 
+    def test_canonical_affine_linkage_inputs_are_present(self):
+        from fractions import Fraction
+
+        inputs = self.contract.proof['inputs']
+        self.assertTrue(inputs['affine_linkage'])
+        self.assertEqual(inputs['affine_step_count'], 1)
+        base_inputs = self.base_certificate.proof['inputs']
+        center = base_inputs['center']
+        residual = base_inputs['residual_center']
+        expected = [
+            str(
+                Fraction(center[index])
+                + (
+                    Fraction(residual[index][0])
+                    + Fraction(residual[index][1])
+                )
+                / 2
+            )
+            for index in range(len(center))
+        ]
+        self.assertEqual(list(inputs['affine_translation']), expected)
+        self.assertIn(
+            'affine_nesting_linkage_recomputed',
+            self.contract.checked_facts,
+        )
+
+    def test_custom_linkage_step_count_holds(self):
+        proof = copy.deepcopy(self.contract.proof)
+        proof['inputs']['affine_step_count'] = 2
+        contract = replace(
+            self.contract,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = contract.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+
+    def test_tampered_linkage_translation_is_rejected(self):
+        proof = copy.deepcopy(self.contract.proof)
+        translated = list(proof['inputs']['affine_translation'])
+        translated[0] = translated[0] + '1'
+        proof['inputs']['affine_translation'] = translated
+        contract = replace(
+            self.contract,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = contract.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('linkage translation', ' '.join(report.errors))
+
+    def test_tampered_linkage_flag_is_rejected(self):
+        proof = copy.deepcopy(self.contract.proof)
+        proof['inputs']['affine_linkage'] = False
+        contract = replace(
+            self.contract,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = contract.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('affine linkage flag', ' '.join(report.errors))
+
+    def test_missing_linkage_inputs_are_rejected(self):
+        proof = copy.deepcopy(self.contract.proof)
+        for key in (
+            'affine_translation', 'affine_step_count', 'affine_linkage'
+        ):
+            proof['inputs'].pop(key, None)
+        contract = replace(
+            self.contract,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = contract.check()
+        self.assertFalse(report.is_valid)
+
+    def test_linkage_is_skipped_for_inconclusive_base(self):
+        base = ip.krawczyk_certificate(
+            lambda bounds: bounds[0] ** 2 - 2,
+            lambda bounds: 2 * bounds[0],
+            (ip.Interval(10, 11),),
+        )
+        contract = ip.krawczyk_uniqueness_theorem_certificate(base)
+        report = contract.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertFalse(report.claim_holds)
+        self.assertNotIn('linkage', ' '.join(report.errors))
+
     def test_far_box_contract_is_valid_but_not_conclusive(self):
         base = ip.krawczyk_certificate(
             lambda bounds: bounds[0] ** 2 - 2,

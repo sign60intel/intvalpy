@@ -2948,7 +2948,8 @@ solver.theorem.krawczyk_uniqueness.v1
      "checked_facts": [
        "krawczyk_image_enclosure_recomputed",
        "preconditioner_nonsingularity_recomputed",
-       "strict_inclusion_flags_recomputed"
+       "strict_inclusion_flags_recomputed",
+       "affine_nesting_linkage_recomputed"
      ],
      "claim": "solver.theorem.krawczyk_uniqueness.v1",
      "conclusion": "unique_zero_in_the_supplied_box",

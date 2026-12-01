@@ -1579,6 +1579,14 @@ def check_solver_theorem_contract_proof(
             inputs, base_certificate, errors
         )
         claim_holds = claim_holds and linkage_holds
+    if claim == EXISTENCE_THEOREM_CLAIM:
+        if base_report.is_valid and base_report.claim_holds:
+            linkage_holds = _verify_krawczyk_affine_linkage(
+                inputs, base_certificate, errors
+            )
+            claim_holds = claim_holds and linkage_holds
+        # Иначе гипотезы аффинной леммы нет (нет строгого самовложения):
+        # linkage неприменим, контракт остаётся валидным, но неконклюзивным.
     return CertificateCheck(not errors, tuple(errors), claim_holds)
 
 
@@ -1634,6 +1642,76 @@ def _verify_preconditioning_kstep_linkage(inputs, base_certificate, errors):
         bound,
         bounded_raw,
         steps_raw,
+    )
+    errors.extend(linkage_errors)
+    return bool(ok) and not linkage_errors
+
+
+def _verify_krawczyk_affine_linkage(inputs, base_certificate, errors):
+    """Verify the affine nesting linkage of a Krawczyk uniqueness contract.
+
+    Re-derives the canonical instance from the base proof — translation
+    ``t = center + midpoint(residual)``, zero matrix, base box — and checks
+    the declared translation against it exactly before running
+    ``affine_nstep_nesting_bound``. Fixed-point existence, convergence
+    rates and true Jacobian enclosure remain external hypotheses of the
+    contract.
+    """
+    if inputs.get('affine_linkage') is not True:
+        errors.append('affine linkage flag is not true')
+        return False
+    base_proof = getattr(base_certificate, 'proof', None)
+    base_inputs = (
+        base_proof.get('inputs') if isinstance(base_proof, dict) else None
+    )
+    if not isinstance(base_inputs, dict):
+        errors.append('affine linkage has no base proof inputs')
+        return False
+    center_raw = base_inputs.get('center')
+    residual_raw = base_inputs.get('residual_center')
+    box_raw = base_inputs.get('box')
+    if not isinstance(center_raw, (list, tuple)) \
+            or not isinstance(residual_raw, (list, tuple)):
+        errors.append('affine linkage base inputs are not vectors')
+        return False
+    pairs = _fraction_interval_vector(box_raw)
+    residual_pairs = _fraction_interval_vector(residual_raw)
+    if pairs is None or residual_pairs is None:
+        errors.append('affine linkage base boxes are not rational intervals')
+        return False
+    dimension = len(pairs)
+    if len(center_raw) != dimension or len(residual_pairs) != dimension:
+        errors.append('affine linkage base dimensions are inconsistent')
+        return False
+    center = [_fraction(value) for value in center_raw]
+    if any(value is None for value in center):
+        errors.append('affine linkage center is not finite')
+        return False
+    assert all(value is not None for value in center)
+    expected_translation = [
+        center[index]
+        + (residual_pairs[index][0] + residual_pairs[index][1]) / 2
+        for index in range(dimension)
+    ]
+    declared = _parse_rational_vector(inputs.get('affine_translation'))
+    if declared is None or len(declared) != dimension:
+        errors.append('affine linkage translation is not a rational vector')
+        return False
+    for index in range(dimension):
+        if declared[index] != expected_translation[index]:
+            errors.append(
+                'affine linkage translation does not match the base proof'
+            )
+            return False
+    steps_raw = inputs.get('affine_step_count')
+    if type(steps_raw) is not int or steps_raw < 0:
+        errors.append('affine linkage step count is not a nonnegative int')
+        return False
+    zeros = [[Fraction(0)] * dimension for _ in range(dimension)]
+    lower = [pair[0] for pair in pairs]
+    upper = [pair[1] for pair in pairs]
+    ok, _final, linkage_errors = affine_nstep_nesting_bound(
+        zeros, expected_translation, lower, upper, steps_raw
     )
     errors.extend(linkage_errors)
     return bool(ok) and not linkage_errors
@@ -4410,6 +4488,7 @@ _SOLVER_THEOREM_SPECS = {
             'krawczyk_image_enclosure_recomputed',
             'preconditioner_nonsingularity_recomputed',
             'strict_inclusion_flags_recomputed',
+            'affine_nesting_linkage_recomputed',
         ),
         'excluded_claims': (
             'global_uniqueness_outside_the_supplied_box',
