@@ -1,6 +1,7 @@
 # LEVEL4_PLAN — план уровня 4, активен с 2026-12-01
 
-Дата: 2026-11-30, активирован 2026-12-01 после scoped Level 3.
+Дата: 2026-11-30, активирован 2026-12-01, синхронизирован с фактом 2026-12-01
+(HEAD `caebfb0`, WP-L4-1 закрыт completion review, WP-L4-2 частично выполнен).
 
 Статус документа: **активный план**. Он не меняет manifest, freeze-tag,
 registry, toolchain pin, CI и tracked-файлы; не объявляет Level 4; не даёт
@@ -9,30 +10,47 @@ registry, toolchain pin, CI и tracked-файлы; не объявляет Level
 
 ## 1. Точка отсчёта и граница
 
-База: локальный/personal `master` `f803dca7a7a950a837b1fa10f11952fde707653d`
-(`Allow scoped Level 3 wording after completion audit pass`);
+База: локальный/personal `master` на момент синхронизации —
+`caebfb0` («WP-L4-1 slice 23»);
 `origin/master = cb1f73fc7b3a5b46f19edd489afad4e3ea8f2151` не тронут.
 Тег `stage6-scoped-only-freeze → 1171aa5` запушен в personal.
 
-Текущее формальное состояние (2026-12-01):
+Текущее формальное состояние (2026-12-01, проверено локально):
 
 ```text
 manifest stage   : stage6
 manifest status  : scoped_only
+theorems         : 89 (83 Level-3 + 6 новых ядер WP-L4-1)
+proof files      : 81 (новые леммы — в существующих файлах)
+allowed claims   : 84 (78 + 6)
+toolchain pins   : lean-toolchain / lakefile / lake-manifest БЕЗ ИЗМЕНЕНИЙ
+                   (fingerprint сменился только из-за +6 allowed_claims)
+live checkers    : 107 (101 + 6 новых core-checker'ов)
+solver cores     : 12 (было 7; +iterate, krawczyk-nstep, affine,
+                   oettli-batch, fm-step; refinement — kernel, отдельно)
+solver theorems  : 8 (без изменений: контракты перепривязаны, не размножены)
+proof modules    : 54 (было 45; +9 тест-модулей слайсов)
+full suite       : Ran 3369 tests — OK (skipped=4)
+lake build       : IntvalpyKernel success (18442 jobs)
+manifest/docs    : --check current
 Level 3 wording  : DECLARED_SCOPED (strict NOT CLAIMED)
-F-04 / C6        : CLOSED_BY_D7 scoped (Ubuntu+macOS); strict OPEN (Windows deferred)
+F-04 / C6        : CLOSED_BY_D7 scoped (Ubuntu+macOS);
+                   strict OPEN (Windows deferred — см. §3)
 GATE-5 scoped    : PASSED; GATE-5 strict : NOT PASSED
 WP-9 / D6        : применён как stage6 / scoped_only
 Completion audit : SCOPED_PASS (proofs/COMPLETION_AUDIT_C1_C10_FINAL.md)
-Windows proof    : DEFERRED UNTIL LEVEL 4 (возврат — первая задача Level 4)
+WP-L4-0          : DONE (boundary inventory committed)
+WP-L4-1          : DONE в scoped sense (completion review
+                   proofs/WP_L4_1_COMPLETION_REVIEW.md)
+WP-L4-2          : PARTIAL (hardening + inventory/tripwire + dispatcher +
+                   единая точка входа + живое доказательство всех 8 семейств)
+Windows proof    : DEFERRED UNTIL LEVEL 4 FINALIZATION (решение владельца:
+                   не открывать вплоть до финализации; §3, §5 WP-L4-5)
 ```
 
-История: первоначальный черновик от 2026-11-30 писался на базе `6053fcf`
-(Proof `46415614608` in_progress, Tests `46415614580` failure). С тех пор
-получены authenticated логи на `2db62bd` (Proof `46552385437` Ubuntu+macOS
-success, Tests `46552380834` 3176 OK), приняты D7/GATE-5/D6, проведён
-completion audit и разрешена scoped-формулировка Level 3. Ниже §3 уточняет,
-какие старые entry-условия переходят в exit-условия Level 4.
+История: первоначальный черновик от 2026-11-30 писался на базе `6053fcf`.
+С тех пор: authenticated логи на `2db62bd`, D7/GATE-5/D6, completion audit,
+scoped Level 3, полный цикл WP-L4-1 (slices 0–23) и начало WP-L4-2.
 
 Разделение osей:
 
@@ -61,31 +79,33 @@ Level 4 **не** означает:
 - что все внешние аналитические гипотезы исчезли автоматически;
 - что LP/FE решатели или floating-point hull'ы стали верифицированы;
 - что legacy witness-only сертификаты вне trusted base стали proofs;
-- что текущие theorem contracts уже являются полнымиmachine-checked theorem'ами;
+- что текущие theorem contracts уже являются полными machine-checked theorem'ами;
 - что Cython/compiled kernel или end-to-end solver acceptance верифицированы
   без отдельной связи proof ↔ implementation.
 
 ## 3. Входные материалы Level 3 и старт Level 4
 
-WP-L4-0 стартует сейчас, поскольку Level 3 scoped объявлен
-(`LEVEL3_SCOPED_WORDING_DECISION.md`, audit `SCOPED_PASS`). Старые строгие
+WP-L4-0 завершён (boundary inventory committed, `4c09dbd`). Старые строгие
 условия черновика переквалифицируются:
 
 ```text
-1. Proof-логи трёх ОС ............ НЕ ТРЕБУЕТСЯ для старта; Ubuntu+macOS есть (D7),
-                                   Windows-возврат — первая задача Level 4 (WP-L4-5-prep)
+1. Proof-логи трёх ОС ............ НЕ ТРЕБУЕТСЯ для работ; Ubuntu+macOS есть (D7).
+                                   Windows возвращается ТОЛЬКО на финализации
+                                   Level 4 отдельным решением владельца
+                                   (WP-L4-5, фаза finalization); до этого
+                                   windows-latest НЕ открывать (§5, §6).
 2. Зелёный Ubuntu Tests ........... ЕСТЬ (46552380834, 3176 OK, library c4b4a2dd...)
-3. F-04/C6 ........................ ЗАКРЫТ scoped (D7); strict OPEN — в scope Level 4
-4. GATE-5 strict .................. NOT PASSED — в scope Level 4, не блокер старта
+3. F-04/C6 ........................ ЗАКРЫТ scoped (D7); strict OPEN — exit-критерий Level 4
+4. GATE-5 strict .................. NOT PASSED — exit-критерий Level 4, не блокер работ
 5. D6/WP-9 ........................ ПРИМЕНЁН (stage6/scoped_only, tag запушен)
 6. Completion audit + Level 3 ..... SCOPED_PASS + DECLARED_SCOPED — выполнено
 ```
 
-Иными словами: ничто из scoped-наследия Level 3 не блокирует инвентаризацию
-WP-L4-0. Блокерами объявления Level 4 остаются: Windows proof, strict
-GATE-5/GATE-3, machine-checked solver corpus (WP-L4-1), instantiation
-(WP-L4-2), forms/pipeline (WP-L4-3/4), cross-platform evidence (WP-L4-5) и
-финальный Level 4 audit (WP-L4-6).
+Иными словами: ничто из scoped-наследия Level 3 не блокирует работы Level 4.
+Блокерами объявления Level 4 остаются: strict Windows proof, strict
+GATE-5/GATE-3, instantiation в живые API (остаток WP-L4-2 — отдельное
+API-решение), forms/pipeline (WP-L4-3/4), cross-platform evidence финализации
+(WP-L4-5) и финальный Level 4 audit (WP-L4-6).
 
 Пока эти пункты открыты, Level 4 остаётся работой и не влияет на
 объявленный scoped Level 3.
@@ -125,23 +145,11 @@ end-to-end pipeline certificate
 
 ### WP-L4-0 — entry gate и фиксация границы
 
-**Вход:** scoped Level 3 объявлен, зелёные remote логи Ubuntu+macOS (D7),
-решение D6/WP-9, audit SCOPED_PASS. Windows и strict-гейты — работа Level 4,
-а не входной блокер.
-
-**Работы:**
-
-- зафиксировать новый baseline `f803dca` (настоящий план); отдельный Level 4
-  freeze-tag создаётся позже, отдельным решением, а не настоящим планом;
-- сделать снимок `theorem_manifest.json`, `theorem_registry.json`,
-  `toolchain.json`, `ORACLE_NON_CLAIMS`, scope tokens, excluded claims;
-- разделить текущие solver theorem contracts на:
-  machine-checked fact / recomputed checker fact / external hypothesis /
-  excluded claim;
-- явно перечислить, какие Legacy witness-only классы остаются вне trusted base.
-
-**Exit:** есть подписанный status boundary; надёжно видно, что Level 4 стартует
-после Level 3, а не вместо него.
+**Статус: DONE.** Boundary inventory committed (`4c09dbd`):
+`proofs/WP_L4_0_BOUNDARY_INVENTORY.md` — снимок manifest/registry/toolchain,
+классификация 8 `solver.theorem.*` контрактов, legacy witness-only список,
+CI-матрица. Отдельный Level 4 freeze-tag НЕ создавался (по плану — позже,
+отдельным решением).
 
 Первый исполняемый шаг (настоящая сессия): **WP-L4-0 inventory** —
 `solver.theorem.*` контракты, их `checked_facts`/`external_hypotheses`,
@@ -151,17 +159,41 @@ legacy witness-only классы и текущая матрица CI. Резул
 
 ### WP-L4-1 — machine-checked solver theorem corpus
 
-Приоритетные семейства из `PACKAGE_PLANS.md §§3, 5` и
-`GAP_LEVEL3_PLAN.md §9`:
+**Статус: DONE в scoped sense** (completion review
+`proofs/WP_L4_1_COMPLETION_REVIEW.md`, verdict
+`WP_L4_1_SCOPED_CORPUS_READY`). Выполнены slices 0–23:
 
-1. preconditioning + `spectral_radius_upper_bound`;
-2. Krawczyk existence/uniqueness;
-3. Oettli membership;
-4. Rohn orthant cells и Jansson stop guarantee;
-5. subdivision PSS/PPS sequential/final guarantee;
-6. formal AE inner estimate и maximality.
+| Семейство | Slice'ы | Новое ядро (manifest) | Привязка контракта |
+|---|---|---|---|
+| Preconditioning | 1–3 | `solver.core.preconditioning_weighted_iterate.v1` | канонический instance (x=v, k=1) |
+| Krawczyk | 4–8 (+аффинная линейка) | `krawczyk_iteration_nsteps`, `affine_iteration_nsteps` | канонический instance, gating по holds |
+| Oettli | 9–11 | `oettli_united_residual_batch` | синглтон-batch, kind-независимость доказана |
+| Rohn | 12–13 | `fourier_motzkin_step_sound` | первая combined step, gating по holds+trace |
+| Subdivision | 14–16 | `family_hull_refinement_monotonicity` (kernel-неймспейс) | history chain, slack-gating измерен |
+| Jansson | 17 | (без нового ядра: переиспользован Oettli batch) | feasible batch, gating по holds |
+| Formal AE | 18 | (без нового ядра: переиспользовано residual core) | in-memory core-сертификат, gating + tol==0 |
+| WP-L4-2 начало | 19–23 | — (без новых теорем) | hardening, inventory+tripwire, dispatcher, единая точка входа + живое доказательство всех 8 семейств |
 
-Уже существующие тонкие Lean-срезы в registry:
+Все 8 контрактов перепривязаны к machine-checked ядрам; external hypotheses
+остались external (зафиксировано послайсно). Каждый slice: отдельный spec +
+narrow audit с verdict `AUDIT_CLEAN` (P0/P1/P2 отсутствуют).
+
+Остаток по корпусу: только то, что явно отложено в slice-аудитах
+(глубокие instance k>1/x≠v; multi-step FM soundness как отдельная claim;
+полнота перечисления; отнесение instantiation к живым API — это WP-L4-2).
+
+Приоритетные семейства из `PACKAGE_PLAN.md §§3, 5` и
+`GAP_LEVEL3_PLAN.md §9` (покрыты выше):
+
+1. preconditioning + `spectral_radius_upper_bound` — slices 1–3;
+2. Krawczyk existence/uniqueness — slices 4–8;
+3. Oettli membership — slices 9–11;
+4. Rohn orthant cells и Jansson stop guarantee — slices 12–13, 17;
+5. subdivision PSS/PPS sequential/final guarantee — slices 14–16;
+6. formal AE inner estimate и maximality — slice 18.
+
+Зарегистрированные Lean-срезы в registry (старый список ниже — исторический
+снимок на начало работ; актуальный состав — `theorem_manifest.json`):
 
 ```text
 solver.core.preconditioning_weighted.v1
@@ -176,7 +208,9 @@ solver.core.split_width_additivity.v1
 solver.core.split_tree_hull_equality.v1
 ```
 
-**Работы:**
+Плюс 6 новых (см. таблицу выше).
+
+**Работы (исходный план — выполнено; сохранён как исторический ориентир):
 
 - сформулировать полные precondition/postcondition для каждого семейства;
 - доказать аналитическую теорему на абстрактной machine-checked spec;
@@ -191,7 +225,29 @@ solver.core.split_tree_hull_equality.v1
 
 ### WP-L4-2 — theorem-to-implementation instantiation
 
-**Работы:**
+**Статус: PARTIAL.** Выполнено (slices 19–23):
+
+- hardening: missing-base тесты для всех 8 контрактов, tamper-тесты
+  linkage-данных, r==0 gate (найден измерением, не умозрительно);
+- legacy inventory (`proofs/WP_L4_2_LEGACY_INVENTORY.md`) + tripwire-тест:
+  P1 = 20 checker-backed, P2 = 15 предикатных, H = 79 plain-флагов;
+  новых скрытых `is_certified` без явного решения быть не может;
+- `build_theorem_contract` (диспетчер 1:1) + `theorem_contract_for`
+  (единая точка входа: base напрямую / `.certificate` / `.guarantee);
+- живое доказательство: все 8 семейств инстанцируют контракт из живых
+  solver-результатов (`test_theorem_contract_instantiation`, 9 тестов);
+- `proof_pipeline.py` переведён на диспетчер (поведение идентично).
+
+**Остаток (требует отдельного API-решения, НЕ начинать молча):**
+встраивание контрактов в вызовы остальных 7 живых семейств меняет
+возвращаемые типы (контракт как второй результат / флаг). Варианты:
+(a) оставить как есть — единая точка входа + тесты покрывают;
+(b) опциональные builders-обёртки без смены сигнатур;
+(c) `theorem_contract` property на result-классах (осторожно: recompute
+на каждый доступ, frozen dataclasses).
+Решение — явно, отдельным пунктом, до WP-L4-4.
+
+**Исходные работы (выполнены в указанном выше объёме):**
 
 - factories в `intvalpy/kernel/solver_theorem_certificates.py` строят theorem
   contract из base proof и наблюдаемых runtime результатов;
@@ -209,11 +265,14 @@ facts, а решение о принятии принимает checker.
 
 ### WP-L4-3 — expressions and forms
 
+**Вход (выполнен):** WP-L4-1 theorem ID зафиксированы
+(`solver.core.*`, `kernel.*`, `expression.*` — см. manifest).
+
 **Работы:**
 
 - расширить rational DAG inclusion до machine-checkable theorem inclusion isotony;
 - связать centered/slope/bicentric формы с theorem ID из WP-L4-1;
-- доказатьまたは явно вынести external hypotheses mean-value identity и
+- доказать или явно вынести external hypotheses mean-value identity и
   Baumann center optimality;
 - явно отвергать transcendental operations и variable exponents, пока нет
   machine-checked enclosure theorem;
@@ -223,6 +282,11 @@ facts, а решение о принятии принимает checker.
 result принимается только если содержит проверенную rational boundary.
 
 ### WP-L4-4 — end-to-end pipeline
+
+**Вход:** WP-L4-1 theorem ID (зафиксированы) + WP-L4-3 form ID
+(после WP-L4-3). Порядок строгий: WP-L4-4 начинается только когда оба
+набора ID зафиксированы (решение владельца: последовательный порядок,
+§6).
 
 **Работы:**
 
@@ -240,10 +304,26 @@ result принимается только если содержит прове�
 
 ### WP-L4-5 — CI и remote evidence
 
-**Работы:**
+Работает в двух фазах (решение владельца: Windows — только на финализации).
 
-- расширить proof job, сохранив матрицу `ubuntu-latest`,
-  `windows-latest`, `macos-latest`;
+**Фаза continuous (идёт сейчас):** proof job на `ubuntu-latest` +
+`macos-latest` (54 тест-модуля, ровно один `unittest`-вызов); требования
+`theorem manifest --check`, generated docs `--check`, negative proof tests,
+toolchain pin checks на каждом прогоне; без `continue-on-error` для
+proof-шагов. Windows-колёса продолжают собираться в `build_wheels.yml`.
+
+**Фаза finalization (триггер: exit WP-L4-4 + явное разрешение владельца):**
+
+- вернуть `windows-latest` в матрицу `proof.yml`
+  (убрать из `DEFERRED_PROOF_OS`, обновить deferral-документ);
+- прогнать proof job на трёх ОС на финальном SHA;
+- архивировать authenticated run/job/step URLs и exit codes;
+- кэш `.lake` вводить только после завершения strict clean-run epoch
+  и отдельно зафиксировать, что логи уже не означают полностью свежую
+  компиляцию.
+
+**Исходные требования (действуют для обеих фаз):**
+
 - запускать proof job из `$RUNNER_TEMP` против установленного wheel;
 - требовать `theorem manifest --check`, generated docs `--check`,
   negative proof tests и toolchain pin checks на каждом прогоне;
@@ -270,39 +350,68 @@ result принимается только если содержит прове�
   - нет объявления Level 4 без completion audit и явного решения.
 - провести completion audit и отдельным решением зафиксировать Level 4.
 
+**Критерии Level 4 completion audit** (фиксируются сейчас, применяются позже):
+
+```text
+A1. Manifest/docs --check зелёные на финальном SHA; состав соответствует
+    WP-L4-1 + WP-L4-3/4 расширениям; нет ID с "verified" сверх плана.
+A2. Полный unittest зелёный на трёх ОС (финальные authenticated логи) +
+    Ubuntu native-attestation log; library_sha256 — без изменений
+    без отдельного attested решения.
+A3. Таблица C1–C10-аналогов Level 4 (scoped/strict раздельно):
+    corpus (WP-L4-1), instantiation (WP-L4-2), forms (WP-L4-3),
+    pipeline (WP-L4-4), evidence (WP-L4-5) — каждый с явным verdict.
+A4. Axiom audit: только allowed standard axioms; новых project-specific нет.
+A5. Bridge/conformance boundary check: checker — единственная точка приёма;
+    tamper-тесты зелёные (claim/inputs/hash/version/toolchain).
+A6. Windows возвращён и зелёный (финализация) либо явно отложен новым
+    решением с причинами — молчание недопустимо.
+A7. Итоговый verdict: COMPLETION_AUDIT_PASS / SCOPED_PASS / FAIL.
+    Только после PASS — формулировка Level 4 отдельным решением.
+```
+
 ## 6. Порядок и зависимости
 
 ```text
-Level 3 gate
-  → WP-L4-0 boundary
-  → WP-L4-1 solver theorem corpus
-  → WP-L4-2 theorem ↔ implementation
-  → WP-L4-3 expressions/forms
-  → WP-L4-4 end-to-end pipeline
-  → WP-L4-5 cross-platform evidence
-  → WP-L4-6 docs + completion audit
+Level 3 gate (scoped, DONE)
+  → WP-L4-0 boundary (DONE)
+  → WP-L4-1 solver theorem corpus (DONE, scoped)
+  → WP-L4-2 theorem ↔ implementation (PARTIAL: hardening/inventory/
+      dispatcher/единая точка — DONE; встраивание в живые API —
+      отдельное API-решение)
+  → WP-L4-3 expressions/forms (NEXT)
+  → WP-L4-4 end-to-end pipeline (после WP-L4-3)
+  → WP-L4-5 finalization: Windows-возврат + 3-ОС evidence
+     (триггер: exit WP-L4-4 + явное разрешение владельца)
+  → WP-L4-6 completion audit по критериям выше
   → явное решение об объявлении Level 4
 ```
 
-WP-L4-1 и WP-L4-3 частично параллельны, но WP-L4-4 не начинается, пока оба
-не зафиксировали theorem ID и external hypotheses. WP-L4-5 работает
-инкрементально после каждого WP, но финальная evidence archive создаётся
-только на финальном SHA.
+WP-L4-1 завершён, поэтому WP-L4-3 начинается без ожидания. WP-L4-4
+начинается только после фиксации theorem ID и external hypotheses
+обоих предшественников (WP-L4-1 — зафиксировано; WP-L4-3 — по завершении).
+WP-L4-5 работает непрерывно уже сейчас (2-ОС proof job на каждый push);
+финальная evidence archive — только на финальном SHA после WP-L4-4.
 
 ## 7. Definition of Done Level 4
 
 Level 4 считается готовым к объявлению только при одновременном выполнении:
 
-- [ ] Level 3 полностью закрыт и явно объявлен отдельным решением;
-- [ ] все приоритетные solver семейства имеют machine-checked theorem proof;
-- [ ] каждый proof инстанцируется для вызова и проверяется trusted base;
+- [x] Level 3 scoped объявлен отдельным решением (не strict Level 3);
+- [x] приоритетные solver семейства имеют machine-checked theorem proof
+      (6 новых ядер + перепривязанные контракты, WP-L4-1 completion review);
+- [ ] каждый proof инстанцируется для вызова и проверяется trusted base
+      (частично: единая точка + живое доказательство всех 8 семейств;
+      встраивание в живые API — отдельное решение);
 - [ ] expression/forms/pipeline связаны с теми же theorem ID;
 - [ ] external hypotheses и excluded claims явно перечислены и не выданы за proofs;
-- [ ] legacy witness-only API не выдают себя за machine-checked;
+- [ ] legacy witness-only API не выдают себя за machine-checked (инвентарь +
+      tripwire, slice 20; точечные маркировки — по необходимости);
 - [ ] negative tests отвергают подмену proof/claim/inputs/hash/toolchain;
 - [ ] generated docs совпадают со specs по `--check`;
-- [ ] authenticated cross-platform CI зелёный на финальном SHA;
-- [ ] completion audit положительный;
+- [ ] authenticated cross-platform CI зелёный на финальном SHA
+      (3 ОС — только после финализационного Windows-возврата);
+- [ ] completion audit положительный (по критериям WP-L4-6 A1–A7);
 - [ ] Level 4 объявлен явным решением, а не как побочный эффект CI.
 
 ## 8. Риски и меры
@@ -315,6 +424,7 @@ Level 4 считается готовым к объявлению только �
 | Solver сам решает `is_certified` | trusted base обходится | proof object + единственный Accept point |
 | Legacy witness API сломан или выдан за proof | регрессия/overclaim | обратная совместимость + явная маркировка |
 | Длинная сборка Lean на CI | задержка evidence | сначала strict clean-run, потом отдельный cache decision |
+| Windows возвращён раньше финализации | срыв решения владельца, риск 6h-лимита | возврат ТОЛЬКО по триггеру §6 (exit WP-L4-4 + явное разрешение) |
 | Случайное `verified` в ID или расширение non-claims | скрытый overclaim | audit ID/claim в каждом WP |
 | Изменение pin ради зелёного CI | потеря привязки артефакта | pin сохраняется; чинится окружение/build |
 
@@ -327,5 +437,7 @@ Level 4 считается готовым к объявлению только �
 настоящего решения:
 
 > Level 3 объявлен в scoped sense (machine-checked kernel в заявленном
-> объёме); strict conformance и Windows остаются вне заявления; Level 4 —
-> активная работа, начиная с WP-L4-0 inventory.
+> объёме); strict conformance остаётся вне заявления; Windows закрыт до
+> финализации Level 4; WP-L4-0/WP-L4-1 закрыты (completion review),
+> WP-L4-2 частично (hardening/inventory/dispatcher/единая точка);
+> следующий рубеж — WP-L4-3.
