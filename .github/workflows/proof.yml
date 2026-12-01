@@ -72,6 +72,14 @@ jobs:
           if [ -f "$HOME/.elan/env" ]; then source "$HOME/.elan/env"; fi
           elan toolchain install "$(cat lean-toolchain)"
 
+      # Download Mathlib's prebuilt oleans instead of rebuilding all ~10 700
+      # targets on every runner. Without this the Windows job exceeds the
+      # GitHub Actions six-hour job limit before reaching the test suite.
+      - name: Fetch Mathlib cache
+        shell: bash
+        working-directory: ${{ github.workspace }}/proofs
+        run: lake exe cache get
+
       - name: Compile machine-checked kernel slice
         shell: bash
         working-directory: ${{ github.workspace }}/proofs

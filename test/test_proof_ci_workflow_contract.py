@@ -168,10 +168,12 @@ class ProofCIWorkflowContractTests(unittest.TestCase):
             'python "$GITHUB_WORKSPACE/proofs/manage_theorem_manifest.py" --check'
         )
         install_step = 'name: Install pinned Lean toolchain'
+        cache_step = 'run: lake exe cache get'
         compile_step = 'run: lake build IntvalpyKernel'
         self.assertIn(install_step, self.workflow_text)
         self.assertIn('default-toolchain none', self.workflow_text)
         self.assertIn('elan toolchain install "$(cat lean-toolchain)"', self.workflow_text)
+        self.assertIn(cache_step, self.workflow_text)
         self.assertIn(compile_step, self.workflow_text)
         self.assertLess(
             self.workflow_text.index(manifest_check),
@@ -179,6 +181,10 @@ class ProofCIWorkflowContractTests(unittest.TestCase):
         )
         self.assertLess(
             self.workflow_text.index(install_step),
+            self.workflow_text.index(cache_step),
+        )
+        self.assertLess(
+            self.workflow_text.index(cache_step),
             self.workflow_text.index(compile_step),
         )
         self.assertLess(
