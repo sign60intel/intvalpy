@@ -2873,7 +2873,8 @@ solver.theorem.preconditioning_section_7_5.v1
      "checked_facts": [
        "condition_matrix_recomputed_from_rational_inputs",
        "positive_witness_inequality_checked_exactly",
-       "applicability_flag_recomputed"
+       "applicability_flag_recomputed",
+       "k_step_contraction_linkage_recomputed"
      ],
      "claim": "solver.theorem.preconditioning_section_7_5.v1",
      "conclusion": "preconditioner_applicable_by_section_7_5_condition",

@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import Optional, Tuple
 
 from .proof_carrying import CERTIFICATE_CHECKER_VERSION
+from .proof_carrying import PRECONDITIONING_CLAIM
 from .proof_carrying import PRECONDITIONING_THEOREM_CLAIM
 from .proof_carrying import EXISTENCE_THEOREM_CLAIM
 from .proof_carrying import OETTLI_THEOREM_CLAIM
@@ -71,6 +72,7 @@ class SolverTheoremContractCertificate(Certificate):
 def _build_solver_theorem_contract_certificate(
     base_certificate: object,
     claim: str,
+    extra_inputs: Optional[dict] = None,
 ) -> SolverTheoremContractCertificate:
     specification = solver_theorem_contract_facts(claim)
     if specification is None:
@@ -101,6 +103,10 @@ def _build_solver_theorem_contract_certificate(
         'excluded_claims': list(specification['excluded_claims']),
         'conclusion': specification['conclusion'],
     }
+    if extra_inputs is not None:
+        if not isinstance(extra_inputs, dict):
+            raise ValueError('extra theorem contract inputs must be a dictionary')
+        inputs.update(extra_inputs)
     return SolverTheoremContractCertificate(
         claim=claim,
         proof={'inputs': inputs},
@@ -121,10 +127,41 @@ def _build_solver_theorem_contract_certificate(
 
 def preconditioning_theorem_certificate(
     base_certificate: object,
+    k_step_bounded_vector: Optional[object] = None,
+    k_step_count: int = 1,
 ) -> SolverTheoremContractCertificate:
-    """Wrap a preconditioning proof in its §7.5 theorem contract."""
+    """Wrap a preconditioning proof in its §7.5 theorem contract.
+
+    The contract carries a k-step contraction linkage verified from the same
+    base exact data (see the ``k_step_contraction_linkage_recomputed`` fact).
+    With no explicit vector the canonical instance (x = positive witness,
+    k = 1) is used; it replays the Collatz bound through the iterate core
+    without claiming any spectral-radius theorem.
+    """
+    if getattr(base_certificate, 'claim', None) != PRECONDITIONING_CLAIM:
+        raise ValueError('base certificate claim does not match the theorem')
+    if type(k_step_count) is not int or k_step_count < 0:
+        raise ValueError('k-step count must be a nonnegative int')
+    if k_step_bounded_vector is None:
+        base_proof = getattr(base_certificate, 'proof', None)
+        witness = (
+            base_proof.get('positive_witness_vector')
+            if isinstance(base_proof, dict)
+            else None
+        )
+        if not isinstance(witness, (list, tuple)) or not witness:
+            raise ValueError('base certificate has no positive witness vector')
+        k_step_bounded_vector = list(witness)
+    if not isinstance(k_step_bounded_vector, (list, tuple)):
+        raise ValueError('k-step bounded vector must be a list')
     return _build_solver_theorem_contract_certificate(
-        base_certificate, PRECONDITIONING_THEOREM_CLAIM
+        base_certificate,
+        PRECONDITIONING_THEOREM_CLAIM,
+        extra_inputs={
+            'k_step_bounded_vector': list(k_step_bounded_vector),
+            'k_step_count': k_step_count,
+            'k_step_linkage': True,
+        },
     )
 
 

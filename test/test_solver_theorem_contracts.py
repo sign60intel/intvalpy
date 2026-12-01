@@ -111,8 +111,81 @@ class PreconditioningTheoremContracts(unittest.TestCase):
             self.contract.checked_facts,
         )
         self.assertIn(
+            'k_step_contraction_linkage_recomputed',
+            self.contract.checked_facts,
+        )
+        self.assertIn(
             'solution_set_preservation', self.contract.excluded_claims
         )
+
+    def test_canonical_linkage_inputs_are_present(self):
+        inputs = self.contract.proof['inputs']
+        self.assertTrue(inputs['k_step_linkage'])
+        self.assertEqual(
+            list(inputs['k_step_bounded_vector']),
+            list(self.base_certificate.proof['positive_witness_vector']),
+        )
+        self.assertEqual(inputs['k_step_count'], 1)
+
+    def test_custom_linkage_instance_holds(self):
+        witness = list(
+            self.base_certificate.proof['positive_witness_vector']
+        )
+        contract = ip.preconditioning_theorem_certificate(
+            self.base_certificate,
+            k_step_bounded_vector=witness,
+            k_step_count=2,
+        )
+        report = contract.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+
+    def test_tampered_linkage_vector_is_rejected(self):
+        proof = copy.deepcopy(self.contract.proof)
+        bounded = list(proof['inputs']['k_step_bounded_vector'])
+        bounded[0] = 4 * bounded[0] if bounded[0] else 1.0
+        proof['inputs']['k_step_bounded_vector'] = bounded
+        contract = replace(
+            self.contract,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = contract.check()
+        self.assertFalse(report.claim_holds)
+
+    def test_tampered_linkage_flag_is_rejected(self):
+        proof = copy.deepcopy(self.contract.proof)
+        proof['inputs']['k_step_linkage'] = False
+        contract = replace(
+            self.contract,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = contract.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('k-step linkage flag', ' '.join(report.errors))
+
+    def test_missing_linkage_inputs_are_rejected(self):
+        proof = copy.deepcopy(self.contract.proof)
+        for key in (
+            'k_step_bounded_vector', 'k_step_count', 'k_step_linkage'
+        ):
+            proof['inputs'].pop(key, None)
+        contract = replace(
+            self.contract,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        report = contract.check()
+        self.assertFalse(report.is_valid)
+
+    def test_non_integer_linkage_count_is_rejected_by_builder(self):
+        for steps in (True, '1', 1.0, -1):
+            with self.subTest(steps=steps):
+                with self.assertRaisesRegex(ValueError, 'k-step count'):
+                    ip.preconditioning_theorem_certificate(
+                        self.base_certificate, k_step_count=steps
+                    )
 
     def test_valid_witness_with_failed_condition_is_not_conclusive(self):
         matrix = ip.asinterval(

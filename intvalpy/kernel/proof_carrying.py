@@ -940,6 +940,56 @@ def check_certificate(
     return CertificateCheck(not errors, tuple(errors))
 
 
+def _exact_collatz_triple(proof, center, radius, preconditioner, dimension,
+                          errors):
+    """Recompute the exact (condition, witness, bound) triple.
+
+    Shared by the §7.5 proof checker and the solver-theorem k-step linkage:
+    both must derive the identical rational triple from the same base proof.
+    Appends errors and returns None when the base inputs are not exact.
+    """
+    bound = _fraction(proof['spectral_radius_bound'])
+    center_exact = [[_fraction(value) for value in row] for row in center]
+    radius_exact = [[_fraction(value) for value in row] for row in radius]
+    preconditioner_exact = [
+        [_fraction(value) for value in row] for row in preconditioner
+    ]
+    positive_witness = _rational_vector(proof['positive_witness_vector'], dimension)
+    if bound is None or bound < 0:
+        errors.append('spectral radius bound must be finite and nonnegative')
+    if any(item is None for row in center_exact for item in row):
+        errors.append('center matrix is not rational')
+    if any(item is None for row in radius_exact for item in row):
+        errors.append('radius matrix is not rational')
+    if any(item is None for row in preconditioner_exact for item in row):
+        errors.append('preconditioner is not rational')
+    if positive_witness is None or any(value <= 0 for value in positive_witness):
+        errors.append('positive witness must be a positive finite vector')
+    if errors:
+        return None
+    assert bound is not None and positive_witness is not None
+    condition_exact = [
+        [
+            abs(
+                (Fraction(1) if row == column else Fraction(0))
+                - sum(
+                    preconditioner_exact[row][index]
+                    * center_exact[index][column]
+                    for index in range(dimension)
+                )
+            )
+            + sum(
+                abs(preconditioner_exact[row][index])
+                * radius_exact[index][column]
+                for index in range(dimension)
+            )
+            for column in range(dimension)
+        ]
+        for row in range(dimension)
+    ]
+    return condition_exact, positive_witness, bound
+
+
 def check_preconditioning_proof(
     certificate: Certificate,
     expected_inputs_hash: Optional[str] = None,
@@ -1040,51 +1090,25 @@ def check_preconditioning_proof(
     if not _same_matrices(condition, getattr(certificate, 'condition_matrix', None)):
         errors.append('certificate condition matrix does not match the proof')
 
-    bound = _fraction(proof['spectral_radius_bound'])
+    triple = _exact_collatz_triple(
+        proof, center, radius, preconditioner, dimension, errors
+    )
     certificate_bound = _fraction(
         getattr(certificate, 'spectral_radius_bound', None)
     )
-    center_exact = [[_fraction(value) for value in row] for row in center]
-    radius_exact = [[_fraction(value) for value in row] for row in radius]
-    preconditioner_exact = [
-        [_fraction(value) for value in row] for row in preconditioner
-    ]
-    positive_witness = _rational_vector(proof['positive_witness_vector'], dimension)
-    if bound is None or bound < 0:
-        errors.append('spectral radius bound must be finite and nonnegative')
+    if triple is None:
+        if certificate_bound is None or certificate_bound != _fraction(
+            proof['spectral_radius_bound']
+        ):
+            errors.append('certificate spectral bound does not match the proof')
+        return CertificateCheck(False, tuple(errors), False)
+    condition_exact, positive_witness, bound = triple
     if certificate_bound is None or certificate_bound != bound:
         errors.append('certificate spectral bound does not match the proof')
-    if any(item is None for row in center_exact for item in row):
-        errors.append('center matrix is not rational')
-    if any(item is None for row in radius_exact for item in row):
-        errors.append('radius matrix is not rational')
-    if any(item is None for row in preconditioner_exact for item in row):
-        errors.append('preconditioner is not rational')
-    if positive_witness is None or any(value <= 0 for value in positive_witness):
-        errors.append('positive witness must be a positive finite vector')
     if errors:
         return CertificateCheck(False, tuple(errors), False)
     assert bound is not None and positive_witness is not None
 
-    condition_exact = [
-        [
-            abs(
-                (Fraction(1) if row == column else Fraction(0))
-                - sum(
-                    preconditioner_exact[row][index]
-                    * center_exact[index][column]
-                    for index in range(dimension)
-                )
-            )
-            + sum(
-                abs(preconditioner_exact[row][index])
-                * radius_exact[index][column]
-                for index in range(dimension)
-            )
-            for column in range(dimension)
-        ]
-        for row in range(dimension)
-    ]
     products = [
         sum(
             condition_exact[row][column] * positive_witness[column]
@@ -1540,7 +1564,69 @@ def check_solver_theorem_contract_proof(
     )
     errors.extend(f'base proof: {item}' for item in base_report.errors)
     claim_holds = base_report.is_valid and base_report.claim_holds
+    if claim == PRECONDITIONING_THEOREM_CLAIM:
+        linkage_holds = _verify_preconditioning_kstep_linkage(
+            inputs, base_certificate, errors
+        )
+        claim_holds = claim_holds and linkage_holds
     return CertificateCheck(not errors, tuple(errors), claim_holds)
+
+
+def _verify_preconditioning_kstep_linkage(inputs, base_certificate, errors):
+    """Verify the k-step contraction linkage of a §7.5 theorem contract.
+
+    Re-derives the exact (condition, witness, bound) triple from the base
+    proof through ``_exact_collatz_triple`` and checks the declared
+    (bounded vector, step count) instance with
+    ``collatz_kstep_contraction_bound``. Spectral-radius, applicability and
+    solution-set conclusions remain external hypotheses of the contract.
+    """
+    if inputs.get('k_step_linkage') is not True:
+        errors.append('k-step linkage flag is not true')
+        return False
+    base_proof = getattr(base_certificate, 'proof', None)
+    base_inputs = (
+        base_proof.get('inputs') if isinstance(base_proof, dict) else None
+    )
+    if not isinstance(base_inputs, dict):
+        errors.append('k-step linkage has no base proof inputs')
+        return False
+    center = _matrix(base_inputs.get('center'))
+    radius = _matrix(base_inputs.get('radius'))
+    dimension = len(center) if center is not None else 0
+    preconditioner = (
+        _matrix(base_proof.get('preconditioner'), dimension, dimension)
+        if center is not None
+        else None
+    )
+    if (
+        center is None
+        or radius is None
+        or preconditioner is None
+        or dimension == 0
+    ):
+        errors.append('k-step linkage base inputs are not finite')
+        return False
+    triple = _exact_collatz_triple(
+        base_proof, center, radius, preconditioner, dimension, errors
+    )
+    if triple is None:
+        return False
+    condition_exact, positive_witness, bound = triple
+    bounded_raw = inputs.get('k_step_bounded_vector')
+    steps_raw = inputs.get('k_step_count')
+    if type(steps_raw) is not int or steps_raw < 0:
+        errors.append('k-step linkage count is not a nonnegative int')
+        return False
+    ok, _image, linkage_errors = collatz_kstep_contraction_bound(
+        condition_exact,
+        positive_witness,
+        bound,
+        bounded_raw,
+        steps_raw,
+    )
+    errors.extend(linkage_errors)
+    return bool(ok) and not linkage_errors
 
 
 _PRECONDITIONING_CORE_SPEC: Dict[str, Any] = {
@@ -4024,6 +4110,7 @@ _SOLVER_THEOREM_SPECS = {
             'condition_matrix_recomputed_from_rational_inputs',
             'positive_witness_inequality_checked_exactly',
             'applicability_flag_recomputed',
+            'k_step_contraction_linkage_recomputed',
         ),
         'excluded_claims': (
             'solution_set_preservation',
