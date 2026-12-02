@@ -58,6 +58,9 @@ WP-L4-5          : DONE (evidence run 2: 3-ОС GREEN на 322fc48;
                    сужение импортов обошло кеш-gap, ElementaryTransfer —
                    подтверждённый каскад; Windows проверен наравне;
                    DoD 3-ОС ВЫПОЛНЕН)
+WP-L4-6          : DONE (completion audit `WP_L4_6_COMPLETION_AUDIT.md`,
+                   verdict COMPLETION_AUDIT_SCOPED_PASS; Level 4 отдельным
+                   решением — НЕ объявлен здесь)
 Windows proof    : RETURNED TO MATRIX 2026-12-01 (триггер: exit WP-L4-4 +
                    явное разрешение владельца; SUPERSEDED deferral;
                    проверенным считается только по зелёным логам)
@@ -365,7 +368,12 @@ SHA `322fc48`).
 
 ### WP-L4-6 — docs, non-claims, completion audit
 
-**Работы:**
+**Статус: DONE** (completion audit `proofs/WP_L4_6_COMPLETION_AUDIT.md`,
+verdict `COMPLETION_AUDIT_SCOPED_PASS`). Ledger external/excluded —
+`doc/src/proof_specs.rst` (генерируется из живых спек, `--check` зелёный)
++ doctest-документация `doc/src/general.rst` (Tests workflow зелёный).
+
+**Работы (выполнены):**
 
 - обновить публичные контракты `doc/src/general.rst` и generated specs;
 - вести `external_hypotheses` / `excluded_claims` ledger в docs;
@@ -410,7 +418,8 @@ Level 3 gate (scoped, DONE)
   → WP-L4-3 expressions/forms (DONE: whitelist/мост/все формы/негативы)
   → WP-L4-4 end-to-end pipeline (DONE: цепочка/связки/foreign-запрет/excluded/docs)
   → WP-L4-5 finalization: DONE (3-ОС GREEN, evidence run 2)
-  → WP-L4-6 completion audit по критериям выше (NEXT)
+  → WP-L4-6 completion audit (DONE: SCOPED_PASS)
+  → явное решение об объявлении Level 4 (NEXT, только владелец)
   → явное решение об объявлении Level 4
 ```
 
@@ -445,8 +454,11 @@ Level 4 считается готовым к объявлению только �
 - [x] authenticated cross-platform CI зелёный на финальном SHA
       (evidence run 2: Proof job GREEN на ubuntu/macos/windows, SHA 322fc48;
       3 ОС — только после финализационного Windows-возврата — выполнено);
-- [ ] completion audit положительный (по критериям WP-L4-6 A1–A7);
+- [x] completion audit положительный (по критериям WP-L4-6 A1–A7:
+      `WP_L4_6_COMPLETION_AUDIT.md`, verdict COMPLETION_AUDIT_SCOPED_PASS);
 - [ ] Level 4 объявлен явным решением, а не как побочный эффект CI.
+      ^^^ ОТКРЫТ: требуется отдельная формулировка владельца; настоящим
+      аудитом Level 4 НЕ объявляется.
 
 ## 8. Риски и меры
 
@@ -472,6 +484,6 @@ Level 4 считается готовым к объявлению только �
 
 > Level 3 объявлен в scoped sense (machine-checked kernel в заявленном
 > объёме); strict conformance остаётся вне заявления; Windows проверен
-> наравне (3-ОС GREEN, evidence run 2); WP-L4-0–WP-L4-5 закрыты
-> (completion reviews + evidence runs); следующий рубеж — WP-L4-6
-> completion audit (A1–A7), затем явное решение о Level 4.
+> наравне (3-ОС GREEN, evidence run 2); WP-L4-0–WP-L4-6 закрыты
+> (completion reviews + evidence runs + audit SCOPED_PASS); Level 4
+> НЕ объявлен — требуется отдельное явное решение владельца.
