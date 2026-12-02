@@ -54,16 +54,10 @@ WP-L4-4          : DONE (completion review proofs/WP_L4_4_COMPLETION_REVIEW.md:
                    цепочка связана, DAG/box/center/Jacobian согласованы,
                    foreign-звенья запрещены, legacy-семейства в excluded,
                    docs из живых спек; композиция — checker-enforced, не Lean)
-WP-L4-5          : FINALIZATION IN PROGRESS (Windows возвращён в матрицу,
-                   slice 31; evidence run 1: Ubuntu+macOS GREEN, Windows RED
-                   (Mathlib-кеш, окружение); slice 32: сужение импортов
-                   52→KernelMathlib, 1382 модуля, 0 пересечений;
-                   slice 33: +11 seed'ов по CI-ошибкам run 2 (1926/0/0,
-                   ∑'-нотация тоже; ElementaryTransfer — каскад);
-                   slice 34: +3 seed'а по полному логу run 3
-                   (sum_div, artanh-bounds, div-positivity; 1959/0/0);
-                   ElementaryTransfer type-mismatch — открытый пункт;
-                   Lean-вердикт — только CI; DoD 3-ОС остаётся открытым)
+WP-L4-5          : DONE (evidence run 2: 3-ОС GREEN на 322fc48;
+                   сужение импортов обошло кеш-gap, ElementaryTransfer —
+                   подтверждённый каскад; Windows проверен наравне;
+                   DoD 3-ОС ВЫПОЛНЕН)
 Windows proof    : RETURNED TO MATRIX 2026-12-01 (триггер: exit WP-L4-4 +
                    явное разрешение владельца; SUPERSEDED deferral;
                    проверенным считается только по зелёным логам)
@@ -347,14 +341,11 @@ verdict `WP_L4_4_SCOPED_DONE`). Выполнены slices 29–30:
 toolchain pin checks на каждом прогоне; без `continue-on-error` для
 proof-шагов. Windows-колёса продолжают собираться в `build_wheels.yml`.
 
-**Фаза finalization (начата 2026-12-01, slice 31; триггер сработал: exit
-WP-L4-4 + явное разрешение владельца):**
-
-- `windows-latest` возвращён в матрицу `proof.yml`
-  (`DEFERRED_PROOF_OS` пуст, deferral-документ помечен `SUPERSEDED`);
-- evidence run 1 (настоящий коммит, `proofs/WP_L4_5_EVIDENCE_RUN1.md`):
-  Ubuntu+macOS GREEN, Windows RED (Mathlib-кеш, окружение, не контент);
-  DoD-пункт «3-ОС CI зелёный» остаётся ОТКРЫТЫМ до трёх зелёных логов.
+**Фаза finalization (завершена 2026-12-02, evidence run 2):** Windows-джоба
+зелёная наравне с остальными (сборка прошла на суженных импортах);
+deferral закрыт фактом. DoD-пункт «3-ОС CI зелёный» — ВЫПОЛНЕН
+(run https://github.com/sign60intel/intvalpy/actions/runs/46776259919,
+SHA `322fc48`).
 - кэш `.lake` вводить только после завершения strict clean-run epoch
   и отдельно зафиксировать, что логи уже не означают полностью свежую
   компиляцию.
@@ -418,9 +409,8 @@ Level 3 gate (scoped, DONE)
       единая точка достаточна)
   → WP-L4-3 expressions/forms (DONE: whitelist/мост/все формы/негативы)
   → WP-L4-4 end-to-end pipeline (DONE: цепочка/связки/foreign-запрет/excluded/docs)
-  → WP-L4-5 finalization: Windows-возврат в матрице (slice 31, IN PROGRESS;
-     зелёные логи 3 ОС + evidence archive — ожидают CI после push)
-  → WP-L4-6 completion audit по критериям выше
+  → WP-L4-5 finalization: DONE (3-ОС GREEN, evidence run 2)
+  → WP-L4-6 completion audit по критериям выше (NEXT)
   → явное решение об объявлении Level 4
 ```
 
@@ -452,8 +442,9 @@ Level 4 считается готовым к объявлению только �
       tripwire, slice 20; точечные маркировки — по необходимости);
 - [ ] negative tests отвергают подмену proof/claim/inputs/hash/toolchain;
 - [ ] generated docs совпадают со specs по `--check`;
-- [ ] authenticated cross-platform CI зелёный на финальном SHA
-      (3 ОС — только после финализационного Windows-возврата);
+- [x] authenticated cross-platform CI зелёный на финальном SHA
+      (evidence run 2: Proof job GREEN на ubuntu/macos/windows, SHA 322fc48;
+      3 ОС — только после финализационного Windows-возврата — выполнено);
 - [ ] completion audit положительный (по критериям WP-L4-6 A1–A7);
 - [ ] Level 4 объявлен явным решением, а не как побочный эффект CI.
 
@@ -480,7 +471,7 @@ Level 4 считается готовым к объявлению только �
 настоящего решения:
 
 > Level 3 объявлен в scoped sense (machine-checked kernel в заявленном
-> объёме); strict conformance остаётся вне заявления; Windows возвращён в
-> матрицу (финализация начата, проверенным считается только по зелёным
-> логам); WP-L4-0–WP-L4-4 закрыты (completion reviews); следующий рубеж —
-> зелёные логи 3 ОС + evidence archive (WP-L4-5) по наблюдению CI.
+> объёме); strict conformance остаётся вне заявления; Windows проверен
+> наравне (3-ОС GREEN, evidence run 2); WP-L4-0–WP-L4-5 закрыты
+> (completion reviews + evidence runs); следующий рубеж — WP-L4-6
+> completion audit (A1–A7), затем явное решение о Level 4.
