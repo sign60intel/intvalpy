@@ -419,7 +419,8 @@ Level 3 gate (scoped, DONE)
   → WP-L4-4 end-to-end pipeline (DONE: цепочка/связки/foreign-запрет/excluded/docs)
   → WP-L4-5 finalization: DONE (3-ОС GREEN, evidence run 2)
   → WP-L4-6 completion audit (DONE: SCOPED_PASS)
-  → явное решение об объявлении Level 4 (NEXT, только владелец)
+  → Level 4 DECLARED scoped sense 2026-12-02 (явное решение владельца;
+     `proofs/LEVEL4_SCOPED_DECLARATION.md`; DoD закрыт полностью)
   → явное решение об объявлении Level 4
 ```
 
@@ -456,9 +457,9 @@ Level 4 считается готовым к объявлению только �
       3 ОС — только после финализационного Windows-возврата — выполнено);
 - [x] completion audit положительный (по критериям WP-L4-6 A1–A7:
       `WP_L4_6_COMPLETION_AUDIT.md`, verdict COMPLETION_AUDIT_SCOPED_PASS);
-- [ ] Level 4 объявлен явным решением, а не как побочный эффект CI.
-      ^^^ ОТКРЫТ: требуется отдельная формулировка владельца; настоящим
-      аудитом Level 4 НЕ объявляется.
+- [x] Level 4 объявлен явным решением, а не как побочный эффект CI.
+      ^^^ ЗАКРЫТ 2026-12-02: `proofs/LEVEL4_SCOPED_DECLARATION.md`
+      (scoped sense; manifest/код не тронуты).
 
 ## 8. Риски и меры
 
@@ -486,4 +487,6 @@ Level 4 считается готовым к объявлению только �
 > объёме); strict conformance остаётся вне заявления; Windows проверен
 > наравне (3-ОС GREEN, evidence run 2); WP-L4-0–WP-L4-6 закрыты
 > (completion reviews + evidence runs + audit SCOPED_PASS); Level 4
-> НЕ объявлен — требуется отдельное явное решение владельца.
+> ОБЪЯВЛЕН в scoped sense 2026-12-02 явным решением владельца
+> (`proofs/LEVEL4_SCOPED_DECLARATION.md`; DoD закрыт; manifest/код
+> не тронуты).
