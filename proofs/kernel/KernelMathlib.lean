@@ -53,6 +53,14 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Artanh
 
+-- Division-heavy big operators (`Finset.sum_div`) and field-order basics
+-- (`div_lt_iff₀`, positivity extension for `a / b`).
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.Order.Field.Basic
+
+-- Log/artanh series remainder bounds (stated alongside the deriv API).
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+
 -- Infinite sums (`∑'` notation + tsum API for the trig/exp series witnesses).
 import Mathlib.Topology.Algebra.InfiniteSum.Defs
 import Mathlib.Topology.Algebra.InfiniteSum.Basic
