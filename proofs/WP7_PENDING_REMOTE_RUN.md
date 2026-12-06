@@ -3,6 +3,18 @@
 Дата: 2026-11-30.
 Файл untracked; push, коммит, переключение веток и изменение tracked-файлов не выполнялись.
 
+## 0. Status addendum (2026-12-06, историю ниже не переписывает)
+
+```text
+D1 (personal remote) : EXECUTED (владелец пушит каждый slice в personal; origin/master не тронут)
+Evidence on HEAD 5993b46 : proofs/WP-7_F04_C6_EVIDENCE_5993B46.md
+  Tests 47608605471 : success
+  Proof 47608605487 : success (ubuntu + windows + macos)
+Live counts supersede §4: 65 proof-модулей (PROOF_MODULES — единственный источник),
+  локальный cross-check 65 модулей: Ran 1632 tests OK (skipped=4)
+F-04 / C6 strict : OPEN (закрытие — отдельным явным решением владельца)
+```
+
 ## 1. Статус
 
 ```text

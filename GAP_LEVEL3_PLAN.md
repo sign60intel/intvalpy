@@ -299,8 +299,10 @@ OPEN при strict GATE-3 `BLOCKER`.
    `macos-latest`) запускается на зафиксированном коммите; приложить логи.
 3. Проверить, что workflow содержит: `manage_theorem_manifest.py --check`,
    pinned Lean toolchain, `lake build IntvalpyKernel`,
-   `generate_proof_specs.py --check`, 45 proof test-модулей
-   (19 WP-2 + 11 WP-3 + 6 WP-4/WP-6 + 9 WP-5). Нативная Stage 5 library
+   `generate_proof_specs.py --check`, 65 proof test-модулей
+   (единственный источник перечня — `PROOF_MODULES` в
+   `test/test_proof_ci_workflow_contract.py`; точное равенство с workflow
+   проверяет `test_proof_modules_are_explicit`). Нативная Stage 5 library
    остаётся в Ubuntu-only `tests.yml`: её сборка привязана к Ubuntu clang
    и Linux `.so`, поэтому кросс-платформенный proof job проверяет только
    role/order/wire-контракты и пропускает native-attestation ветки.
