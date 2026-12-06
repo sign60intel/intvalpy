@@ -74,6 +74,7 @@
     "kernel/SplitTreeHullEquality.lean": "aa86d96313129ddd58745e93d348dbeab907fe9839f2cb2c549c76992a38e8cd",
     "kernel/SplitWidthAdditivity.lean": "43f6ed27718eff482b5654d9650cce85148888827330ea83fe6072ecc935c65c",
     "kernel/SqrtOutward.lean": "24a77e845f27f1592b7f1f29304becb1ec20cb009931bb3bcc81ccb9897a3d82",
+    "kernel/SqrtOutwardRounding.lean": "1904f710a9dfcf64f48d8b6ae89283e7f379f3f1ba9caa76957a20afee597989",
     "kernel/SqrtRationalWitness.lean": "9448485182ca60c15f739f6b34a46da9e2ce86da9c19ef7b99560d632ba6dbdc",
     "kernel/Stage1Scope.lean": "b66b0c7213d3de0fe3fe4e5276544eed6892beccf43088917938e96fdb324c03",
     "kernel/Stage5BridgeRole.lean": "4b4ef8c4a951029cee4d1a5ed69cfb4354d3a002b8ee4311628625764a9270c7",
@@ -2242,6 +2243,29 @@
       ]
     },
     {
+      "bound_claim": "kernel.sqrt_outward_rounding.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "machine_checked_series_remainders",
+        "verified_libm_conformance",
+        "global_argument_reduction"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "For a bounded directed-rounding format with positive rational unit and positive natural steps, a nonnegative rational argument, rational endpoints lo hi with 0 <= lo, 0 <= hi in the finite format range, and the same square bracket lo^2 <= argument <= hi^2 as sqrt_rational_witness_enclosure, roundDown(format, lo) <= Real.sqrt argument <= roundUp(format, hi). This composes the Mathlib sq_sqrt and sqrt_le_left witness with the bounded directed-rounding model; it is not IEEE-754 rounding, a compiled sqrt, fenv, libm conformance, dyadic generation, overflow/underflow or a series remainder theorem.",
+      "proof_file": "kernel/SqrtOutwardRounding.lean",
+      "proof_sha256": "1904f710a9dfcf64f48d8b6ae89283e7f379f3f1ba9caa76957a20afee597989",
+      "statement_sha256": "01baf6a6001c5d51b67b1df3859e6ddd265e4e7efe8631c593f5580ef77725a5",
+      "theorem_id": "kernel.sqrt_outward_rounding.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.sqrt_rational_witness_enclosure.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -2888,11 +2912,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "d0b1a439a0174711999f605dc1b1710050ddfd1ac636ec57e971213013e95190",
+        "lakefile.toml": "da506726792626d1034322d9d50c75b3a79d680b5928da33a111fa3ae7a8c031",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "e2291dd6098249f1b01f63002083a9e3f83a640b956dc912a687eca9e43a9a6a"
+        "toolchain.json": "106b4825cd5d7adf1101057b11cd15b217f0878af8820de9a777a19b63417de5"
       },
-      "sha256": "2a44d01fd90a134fc57c22262a922a194f737ed155dc6bbf7bb651a1b1cced67"
+      "sha256": "8ffc50899155793d46c4374e52bb286bf518f33295a4b9e90fe2f0a817ebb60d"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

@@ -227,6 +227,9 @@ EXPECTED_CLAIMS = {
     'kernel.sqrt_rational_witness_enclosure.v1': (
         ip.SQRT_RATIONAL_WITNESS_ENCLOSURE_CLAIM
     ),
+    'kernel.sqrt_outward_rounding.v1': (
+        ip.SQRT_OUTWARD_ROUNDING_CLAIM
+    ),
     'kernel.exp_rational_witness_enclosure.v1': (
         ip.EXP_RATIONAL_WITNESS_ENCLOSURE_CLAIM
     ),

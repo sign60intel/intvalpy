@@ -66,6 +66,10 @@ from .proof_carrying import SQRT_RATIONAL_WITNESS_ENCLOSURE_CLAIM
 from .proof_carrying import sqrt_rational_witness_enclosure_spec_facts
 from .proof_carrying import sqrt_rational_witness_enclosure_facts
 from .proof_carrying import check_sqrt_rational_witness_enclosure_proof
+from .proof_carrying import SQRT_OUTWARD_ROUNDING_CLAIM
+from .proof_carrying import sqrt_outward_rounding_spec_facts
+from .proof_carrying import sqrt_outward_rounding_facts
+from .proof_carrying import check_sqrt_outward_rounding_proof
 from .proof_carrying import EXP_RATIONAL_WITNESS_ENCLOSURE_CLAIM
 from .proof_carrying import exp_rational_witness_enclosure_spec_facts
 from .proof_carrying import exp_rational_witness_enclosure_facts

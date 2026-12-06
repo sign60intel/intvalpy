@@ -64,6 +64,7 @@ PROOF_MODULES = (
     'test_binary64_zero_subnormal_core',
     # WP-4 rational witnesses and the scoped WP-6 role theorem.
     'test_sqrt_rational_witness_enclosure_core',
+    'test_sqrt_outward_rounding_core',
     'test_exp_rational_witness_enclosure_core',
     'test_exp_outward_rounding_core',
     'test_log_artanh_tail_witness_enclosure_core',

@@ -19,6 +19,7 @@ roots = [
   "kernel.RoundingContext",
   "kernel.SqrtOutward",
   "kernel.SqrtRationalWitness",
+  "kernel.SqrtOutwardRounding",
   "kernel.ExpRationalWitness",
   "kernel.LogArtanhTailWitness",
   "kernel.LogOutwardRounding",

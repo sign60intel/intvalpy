@@ -318,6 +318,10 @@ __all__ = [
     'sqrt_rational_witness_enclosure_spec_facts',
     'sqrt_rational_witness_enclosure_facts',
     'check_sqrt_rational_witness_enclosure_proof',
+    'SQRT_OUTWARD_ROUNDING_CLAIM',
+    'sqrt_outward_rounding_spec_facts',
+    'sqrt_outward_rounding_facts',
+    'check_sqrt_outward_rounding_proof',
     'EXP_RATIONAL_WITNESS_ENCLOSURE_CLAIM',
     'EXP_OUTWARD_ROUNDING_CLAIM',
     'exp_rational_witness_enclosure_spec_facts',
@@ -686,6 +690,9 @@ KERNEL_KAUCHER_ALGEBRA_CLAIMS = (
 KERNEL_OUTWARD_FUNCTION_CLAIM = 'kernel.outward_rounding_elementary.v1'
 SQRT_RATIONAL_WITNESS_ENCLOSURE_CLAIM = (
     'kernel.sqrt_rational_witness_enclosure.v1'
+)
+SQRT_OUTWARD_ROUNDING_CLAIM = (
+    'kernel.sqrt_outward_rounding.v1'
 )
 EXP_RATIONAL_WITNESS_ENCLOSURE_CLAIM = (
     'kernel.exp_rational_witness_enclosure.v1'
@@ -6340,6 +6347,198 @@ _SQRT_RATIONAL_WITNESS_SPEC: Dict[str, Any] = {
 def sqrt_rational_witness_enclosure_spec_facts() -> Dict[str, Any]:
     """Return the public specification of the rational sqrt witness slice."""
     return dict(_SQRT_RATIONAL_WITNESS_SPEC)
+
+
+# WP-4 strict slice E: compose the rational square-bracket sqrt witness with
+# the bounded directed-rounding model. Every theorem hypothesis is a rational
+# fact the checker can recompute exactly.
+_SQRT_OUTWARD_ROUNDING_WIRE_KEY_ERROR = (
+    'sqrt outward rounding wire keys must be plain strings'
+)
+_SQRT_OUTWARD_ROUNDING_WIRE_VALUE_ERROR = (
+    'sqrt outward rounding checker inputs must use plain built-in wire values'
+)
+_SQRT_OUTWARD_ROUNDING_SPEC: Dict[str, Any] = {
+    'theorem_name': 'sqrt_outward_rounding',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'rational_wire_parsed',
+        'argument_nonnegative',
+        'endpoints_nonnegative',
+        'endpoint_order',
+        'lower_square_bound',
+        'upper_square_bound',
+        'format_unit_positive',
+        'format_steps_positive',
+        'lower_in_range',
+        'upper_in_range',
+        'rounddown_lower_recomputed',
+        'roundup_upper_recomputed',
+        'directed_lower_witness',
+        'directed_upper_witness',
+        'sqrt_outward_rounding_holds',
+    ),
+    'excluded_claims': _SQRT_RATIONAL_WITNESS_NON_CLAIMS,
+    'conclusion': 'sqrt_outward_rounding',
+}
+
+
+def sqrt_outward_rounding_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the sqrt outward rounding theorem."""
+    return dict(_SQRT_OUTWARD_ROUNDING_SPEC)
+
+
+def sqrt_outward_rounding_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the sqrt outward-rounding contract without float trust."""
+    result: Dict[str, Any] = {
+        'errors': (),
+        'rational_wire_parsed': False,
+        'argument_nonnegative': False,
+        'endpoints_nonnegative': False,
+        'endpoint_order': False,
+        'lower_square_bound': False,
+        'upper_square_bound': False,
+        'format_unit_positive': False,
+        'format_steps_positive': False,
+        'lower_in_range': False,
+        'upper_in_range': False,
+        'rounddown_lower_recomputed': False,
+        'roundup_upper_recomputed': False,
+        'directed_lower_witness': False,
+        'directed_upper_witness': False,
+        'sqrt_outward_rounding_holds': False,
+    }
+    if type(inputs) is not dict:
+        result['errors'] = ('sqrt outward rounding inputs must be a dictionary',)
+        return result
+    argument = _sqrt_witness_rational(dict.get(inputs, 'argument'))
+    lo = _sqrt_witness_rational(dict.get(inputs, 'lo'))
+    hi = _sqrt_witness_rational(dict.get(inputs, 'hi'))
+    unit = _sqrt_witness_rational(dict.get(inputs, 'format_unit'))
+    steps = _exp_witness_order(dict.get(inputs, 'format_steps'))
+    if argument is None or lo is None or hi is None or unit is None:
+        errors = []
+        if argument is None:
+            errors.append('argument must be an exact rational wire value')
+        if lo is None:
+            errors.append('lo must be an exact rational wire value')
+        if hi is None:
+            errors.append('hi must be an exact rational wire value')
+        if unit is None:
+            errors.append('format_unit must be an exact rational wire value')
+        result['errors'] = tuple(errors)
+        return result
+    if steps is None:
+        result['errors'] = (
+            'format_steps must be an exact built-in positive integer',
+        )
+        return result
+
+    result['rational_wire_parsed'] = True
+    result['argument_nonnegative'] = bool(argument >= 0)
+    result['endpoints_nonnegative'] = bool(lo >= 0 and hi >= 0)
+    result['endpoint_order'] = bool(lo <= hi)
+    result['lower_square_bound'] = bool(lo * lo <= argument)
+    result['upper_square_bound'] = bool(argument <= hi * hi)
+    result['format_unit_positive'] = bool(unit > 0)
+    result['format_steps_positive'] = bool(steps > 0)
+    if not (result['format_unit_positive'] and result['format_steps_positive']):
+        return result
+
+    limit = _format_limit(unit, steps)
+    result['lower_in_range'] = bool(-limit <= lo <= limit)
+    result['upper_in_range'] = bool(-limit <= hi <= limit)
+    rounded_down = _format_round_down(unit, steps, lo)
+    rounded_up = _format_round_up(unit, steps, hi)
+    result['rounddown_lower_recomputed'] = True
+    result['roundup_upper_recomputed'] = True
+    result['directed_lower_witness'] = bool(rounded_down <= lo)
+    result['directed_upper_witness'] = bool(hi <= rounded_up)
+    result['sqrt_outward_rounding_holds'] = bool(
+        result['rational_wire_parsed']
+        and result['argument_nonnegative']
+        and result['endpoints_nonnegative']
+        and result['endpoint_order']
+        and result['lower_square_bound']
+        and result['upper_square_bound']
+        and result['format_unit_positive']
+        and result['format_steps_positive']
+        and result['lower_in_range']
+        and result['upper_in_range']
+        and result['rounddown_lower_recomputed']
+        and result['roundup_upper_recomputed']
+        and result['directed_lower_witness']
+        and result['directed_upper_witness']
+    )
+    return result
+
+
+def check_sqrt_outward_rounding_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the sqrt directed-rounding contract in Python."""
+    if type(certificate) is not Certificate:
+        return CertificateCheck(
+            False, ('certificate must be a built-in Certificate instance',), False
+        )
+    clean, expected, errors = _plain_exact_builtin_envelope(
+        certificate, expected_inputs_hash
+    )
+    if errors:
+        return CertificateCheck(False, errors, False)
+    assert clean is not None
+    try:
+        raw_inputs = dict.__getitem__(clean.proof, 'inputs')
+    except KeyError:
+        return CertificateCheck(False, ('proof has no inputs',), False)
+    try:
+        plain_inputs = _plain_exact_builtin_wire(
+            raw_inputs,
+            _SQRT_OUTWARD_ROUNDING_WIRE_KEY_ERROR,
+            _SQRT_OUTWARD_ROUNDING_WIRE_VALUE_ERROR,
+        )
+    except ValueError as error:
+        return CertificateCheck(False, (str(error),), False)
+    if type(plain_inputs) is not dict:
+        return CertificateCheck(
+            False,
+            ('sqrt outward rounding inputs must be a dictionary',),
+            False,
+        )
+    clean = Certificate(
+        claim=clean.claim,
+        proof={'inputs': plain_inputs},
+        checker_version=clean.checker_version,
+        inputs_hash=clean.inputs_hash,
+    )
+    envelope = check_certificate(
+        clean, SQRT_OUTWARD_ROUNDING_CLAIM, expected
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    errors = []
+    _check_declared_core_contract_fields(
+        plain_inputs, _SQRT_OUTWARD_ROUNDING_SPEC, errors
+    )
+    facts = sqrt_outward_rounding_facts(plain_inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _SQRT_OUTWARD_ROUNDING_SPEC['checked_facts']:
+        if plain_inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed sqrt outward rounding fact'
+            )
+        if plain_inputs.get(field) is not True:
+            errors.append(
+                f'{field} must be true for a sqrt outward rounding certificate'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['sqrt_outward_rounding_holds']),
+    )
 
 
 def _sqrt_witness_rational(value: Any) -> Optional[Fraction]:
@@ -20002,6 +20201,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     SQRT_RATIONAL_WITNESS_ENCLOSURE_CLAIM: (
         check_sqrt_rational_witness_enclosure_proof
     ),
+    SQRT_OUTWARD_ROUNDING_CLAIM: check_sqrt_outward_rounding_proof,
     EXP_RATIONAL_WITNESS_ENCLOSURE_CLAIM: (
         check_exp_rational_witness_enclosure_proof
     ),

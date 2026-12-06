@@ -960,6 +960,27 @@ def render() -> str:
         + _json_block(sqrt_rational_witness),
     )
 
+    sqrt_outward_rounding = dict(ip.sqrt_outward_rounding_spec_facts())
+    sqrt_outward_rounding['claim'] = ip.SQRT_OUTWARD_ROUNDING_CLAIM
+    lines += _section(
+        'Sqrt outward rounding contract',
+        '=',
+        [
+            'Source: ``ip.sqrt_outward_rounding_spec_facts``.',
+            '',
+            '``ip.check_sqrt_outward_rounding_proof`` recomputes the rational',
+            'square bracket and both directed endpoints from exact built-in',
+            'integer wire values. The Lean theorem composes',
+            '``sqrt_rational_witness_enclosure`` with the bounded',
+            'directed-rounding model from ``OutwardRounding.lean``; it is not',
+            'IEEE-754 rounding, a compiled sqrt, fenv, libm conformance,',
+            'dyadic generation, overflow/underflow or a series-remainder',
+            'claim.',
+            '',
+        ]
+        + _json_block(sqrt_outward_rounding),
+    )
+
     exp_rational_witness = dict(
         ip.exp_rational_witness_enclosure_spec_facts()
     )

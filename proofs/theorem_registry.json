@@ -252,6 +252,27 @@
       ]
     },
     {
+      "theorem_id": "kernel.sqrt_outward_rounding.v1",
+      "bound_claim": "kernel.sqrt_outward_rounding.v1",
+      "formal_statement": "For a bounded directed-rounding format with positive rational unit and positive natural steps, a nonnegative rational argument, rational endpoints lo hi with 0 <= lo, 0 <= hi in the finite format range, and the same square bracket lo^2 <= argument <= hi^2 as sqrt_rational_witness_enclosure, roundDown(format, lo) <= Real.sqrt argument <= roundUp(format, hi). This composes the Mathlib sq_sqrt and sqrt_le_left witness with the bounded directed-rounding model; it is not IEEE-754 rounding, a compiled sqrt, fenv, libm conformance, dyadic generation, overflow/underflow or a series remainder theorem.",
+      "proof_file": "kernel/SqrtOutwardRounding.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "machine_checked_series_remainders",
+        "verified_libm_conformance",
+        "global_argument_reduction"
+      ]
+    },
+    {
       "theorem_id": "kernel.exp_rational_witness_enclosure.v1",
       "bound_claim": "kernel.exp_rational_witness_enclosure.v1",
       "formal_statement": "For rational argument with |argument| <= 1, positive natural order, and rational endpoints lo hi satisfying lo <= S_n(argument) - R_n(argument) and S_n(argument) + R_n(argument) <= hi, where S_n is the rational Taylor partial sum and R_n = |argument|^n*(n+1)/(n!*n), Mathlib's Real.exp_bound proves lo <= Real.exp argument <= hi. This is a conditional unit-ball witness, not global argument reduction, dyadic generation, a compiled exp, IEEE-754 rounding, fenv or a general exp operator.",
