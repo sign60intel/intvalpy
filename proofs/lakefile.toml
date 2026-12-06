@@ -5,6 +5,7 @@ name = "IntvalpyKernel"
 roots = [
   "kernel.KernelMathlib",
   "kernel.Basic",
+  "kernel.ExpOutwardRounding",
   "kernel.KRMultiplication",
   "kernel.InclusionMonotonicity",
   "kernel.IdentityLaws",

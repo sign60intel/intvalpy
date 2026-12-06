@@ -80,6 +80,7 @@
     "kernel.binary64_checker_fenv_independence.v1",
     "kernel.sqrt_rational_witness_enclosure.v1",
     "kernel.exp_rational_witness_enclosure.v1",
+    "kernel.exp_outward_rounding.v1",
     "kernel.log_artanh_tail_rational_witness_enclosure.v1",
     "kernel.cos_rational_witness_enclosure.v1",
     "kernel.sin_rational_witness_enclosure.v1",

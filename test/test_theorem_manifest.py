@@ -230,6 +230,9 @@ EXPECTED_CLAIMS = {
     'kernel.exp_rational_witness_enclosure.v1': (
         ip.EXP_RATIONAL_WITNESS_ENCLOSURE_CLAIM
     ),
+    'kernel.exp_outward_rounding.v1': (
+        ip.EXP_OUTWARD_ROUNDING_CLAIM
+    ),
     'kernel.log_artanh_tail_rational_witness_enclosure.v1': (
         ip.LOG_ARTANH_TAIL_WITNESS_ENCLOSURE_CLAIM
     ),

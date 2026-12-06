@@ -984,6 +984,29 @@ def render() -> str:
         + _json_block(exp_rational_witness),
     )
 
+    exp_outward_rounding = dict(
+        ip.exp_outward_rounding_spec_facts()
+    )
+    exp_outward_rounding['claim'] = ip.EXP_OUTWARD_ROUNDING_CLAIM
+    lines += _section(
+        'Exp outward rounding contract',
+        '=',
+        [
+            'Source: ``ip.exp_outward_rounding_spec_facts``.',
+            '',
+            '``ip.check_exp_outward_rounding_proof`` recomputes the rational',
+            'Taylor bracket, the finite format range and both directed',
+            'endpoints from exact built-in integer wire values. The Lean',
+            'theorem composes ``exp_rational_witness_enclosure`` with the',
+            'bounded directed-rounding model from ``OutwardRounding.lean``; it',
+            'is not IEEE-754 rounding, a compiled exp, fenv, libm conformance,',
+            'dyadic generation, series-remainder generality or global',
+            'argument reduction.',
+            '',
+        ]
+        + _json_block(exp_outward_rounding),
+    )
+
     log_artanh_tail = dict(
         ip.log_artanh_tail_witness_enclosure_spec_facts()
     )

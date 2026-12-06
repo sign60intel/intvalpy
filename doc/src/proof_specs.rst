@@ -83,6 +83,7 @@ Registered claims:
      "kernel.cython_conformance_bridge.v1",
      "kernel.decorated_add_boundary_policy.v1",
      "kernel.decorated_mul_boundary_policy.v1",
+     "kernel.exp_outward_rounding.v1",
      "kernel.exp_rational_witness_enclosure.v1",
      "kernel.family_hull_contains_member.v1",
      "kernel.family_hull_join_of_two.v1",
@@ -201,6 +202,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/DualityLaws.lean": "ebbb6e84d811c66e9521bc4762b49d43ed4d70d86d71d3fc6cf62cbd6ae98c87",
        "kernel/ElementaryTransfer.lean": "35d3104d1a6e72e6387369697573def49bb0bbeb13696cf87e3d545ba27040fb",
        "kernel/EliminationTraceCore.lean": "796349f2880c3260e5b17436a0a1ac3f488ff224020055b975c95d5efa76d034",
+       "kernel/ExpOutwardRounding.lean": "1c961864b938a547ccdbe25c3008468f70f9e01bada52663ae5cae01e0bcbd16",
        "kernel/ExpRationalWitness.lean": "830f182b89be3f66b324036928dbaa7f564975b81c762c4f446b4fb248b92bc4",
        "kernel/FamilyHullJoinOfTwo.lean": "24743da11f6bc7059d0b1da9dd30499f067fe77ac63f8d125c5406e780cc9ef6",
        "kernel/FamilyHullMonotonicity.lean": "2eb4a7f73c18df95250fab17e37cd118c56c7df73c792f05dd2c517255c6d7bf",
@@ -1125,6 +1127,29 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "35d3104d1a6e72e6387369697573def49bb0bbeb13696cf87e3d545ba27040fb",
          "statement_sha256": "f7d83c09ada9fa62df7ddd7b45dac9682a5d7b82f78b301059f1db2385afc32e",
          "theorem_id": "kernel.elementary_bound_transfer.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.exp_outward_rounding.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "machine_checked_series_remainders",
+           "verified_libm_conformance",
+           "global_argument_reduction"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "For a bounded directed-rounding format with positive rational unit and positive natural steps, a rational argument with |argument| <= 1, positive natural order, rational endpoints lo hi in the finite format range, and the same Taylor/remainder witness inequalities as exp_rational_witness_enclosure, roundDown(format, lo) <= Real.exp argument <= roundUp(format, hi). This composes the Mathlib Real.exp_bound witness with the bounded directed-rounding model; it is not IEEE-754 rounding, a compiled exp, fenv, libm conformance, dyadic generation or general argument reduction.",
+         "proof_file": "kernel/ExpOutwardRounding.lean",
+         "proof_sha256": "1c961864b938a547ccdbe25c3008468f70f9e01bada52663ae5cae01e0bcbd16",
+         "statement_sha256": "eb5f8d6c38fc93fd40103415a291527c9309548ca33215e54346631edbdded11",
+         "theorem_id": "kernel.exp_outward_rounding.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -2971,11 +2996,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "fa5f7de40888ecbc466cb73eff76269d0490c925277fa395443e2320937baa19",
+           "lakefile.toml": "ceb768c9e4597170cfa1650b53339b6034f83c87bfcf270879e35bce257370fe",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "0e1507ac0086a82db5b395f8530b5cf8623624d224b7c2f0324589f40e21b21f"
+           "toolchain.json": "9b9e83e69dcef6ce26ac7911d8538cd522e2f18257327e649aa28579dee40b3a"
          },
-         "sha256": "7c77fac8d8396b4d2e884e16e30bc2d36696837cc44fd44882c798cd141120b8"
+         "sha256": "267a2e11e170b92cbc5cf7cbd2260f2f33c0a5d4f40d25807f9a71bc326b98c1"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -5850,6 +5875,57 @@ generality or general exp-operator claim.
      ],
      "external_hypotheses": [],
      "theorem_name": "exp_rational_witness_enclosure"
+   }
+
+
+Exp outward rounding contract
+=============================
+
+Source: ``ip.exp_outward_rounding_spec_facts``.
+
+``ip.check_exp_outward_rounding_proof`` recomputes the rational
+Taylor bracket, the finite format range and both directed
+endpoints from exact built-in integer wire values. The Lean
+theorem composes ``exp_rational_witness_enclosure`` with the
+bounded directed-rounding model from ``OutwardRounding.lean``; it
+is not IEEE-754 rounding, a compiled exp, fenv, libm conformance,
+dyadic generation, series-remainder generality or global
+argument reduction.
+
+::
+
+   {
+     "checked_facts": [
+       "rational_wire_parsed",
+       "order_positive",
+       "argument_in_unit_ball",
+       "partial_sum_recomputed",
+       "series_remainder_recomputed",
+       "lower_witness_recomputed",
+       "upper_witness_recomputed",
+       "format_unit_positive",
+       "format_steps_positive",
+       "lower_in_range",
+       "upper_in_range",
+       "rounddown_lower_recomputed",
+       "roundup_upper_recomputed",
+       "directed_lower_witness",
+       "directed_upper_witness",
+       "exp_outward_rounding_holds"
+     ],
+     "claim": "kernel.exp_outward_rounding.v1",
+     "conclusion": "exp_outward_rounding",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "transcendental_operations",
+       "machine_checked_series_remainders",
+       "verified_libm_conformance",
+       "global_argument_reduction"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "exp_outward_rounding"
    }
 
 

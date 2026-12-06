@@ -65,6 +65,7 @@ PROOF_MODULES = (
     # WP-4 rational witnesses and the scoped WP-6 role theorem.
     'test_sqrt_rational_witness_enclosure_core',
     'test_exp_rational_witness_enclosure_core',
+    'test_exp_outward_rounding_core',
     'test_log_artanh_tail_witness_enclosure_core',
     'test_cos_rational_witness_enclosure_core',
     'test_sin_rational_witness_enclosure_core',

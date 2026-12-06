@@ -273,6 +273,27 @@
       ]
     },
     {
+      "theorem_id": "kernel.exp_outward_rounding.v1",
+      "bound_claim": "kernel.exp_outward_rounding.v1",
+      "formal_statement": "For a bounded directed-rounding format with positive rational unit and positive natural steps, a rational argument with |argument| <= 1, positive natural order, rational endpoints lo hi in the finite format range, and the same Taylor/remainder witness inequalities as exp_rational_witness_enclosure, roundDown(format, lo) <= Real.exp argument <= roundUp(format, hi). This composes the Mathlib Real.exp_bound witness with the bounded directed-rounding model; it is not IEEE-754 rounding, a compiled exp, fenv, libm conformance, dyadic generation or general argument reduction.",
+      "proof_file": "kernel/ExpOutwardRounding.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "machine_checked_series_remainders",
+        "verified_libm_conformance",
+        "global_argument_reduction"
+      ]
+    },
+    {
       "theorem_id": "kernel.log_artanh_tail_rational_witness_enclosure.v1",
       "bound_claim": "kernel.log_artanh_tail_rational_witness_enclosure.v1",
       "formal_statement": "For rational argument in [1, 2], positive natural order, and rational endpoints lo hi satisfying lo <= 2*S_n(z) and 2*S_n(z) + 2*R_n(z) <= hi where z = (argument-1)/(argument+1), S_n = sum_{i<n} z^(2i+1)/(2i+1) and R_n = z^(2n+1)/(1-z^2), Mathlib's log_eq_two_mul_artanh and artanh tail bounds prove lo <= Real.log argument <= hi. This is a conditional artanh-tail witness, not dyadic argument reduction, a log-2 recombination, a compiled log, IEEE-754 rounding, fenv or a general log operator.",
