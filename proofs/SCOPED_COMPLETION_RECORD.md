@@ -110,7 +110,7 @@ CURRENT_DESC.md                                   (журнал, не доказ
 | C7 | Manifest и generated docs `--check` | `CLOSED` | `CLOSED` |
 | C8 | Отсутствие project-specific axioms | `CLOSED` | `CLOSED` |
 | C9 | External hypotheses сняты или сужены | `CLOSED` как scoped WP-6 exit record | `OPEN` при strict GATE-3 `BLOCKER` |
-| C10 | Новая граница зафиксирована в manifest/docs | `CLOSED_BY_D6` | `OPEN` (audit pending) |
+| C10 | Новая граница зафиксирована в manifest/docs | `CLOSED_BY_D9` | `CLOSED` (delta-аудит §13 на границе D9) |
 
 Scoped-удовлетворение C3/C4/C5 **не** превращается в strict `CLOSED`.
 C9 `CLOSED` только в рамках scoped WP-6 exit record.
@@ -123,14 +123,15 @@ Level 4; это не утверждение о трёх ОС и не прове�
 ## 5. Подтверждённые machine-checked счётчики
 
 ```text
-Lean                     : pinned 4.36.0
-lake build IntvalpyKernel: exit 0, 18442 jobs
+Lean                     : pinned 4.36.0 (rev без изменений)
+lake build IntvalpyKernel: exit 0 (Proof CI, 3 ОС, run 47620541994);
+                           локальный lake недоступен
 manifest --check         : exit 0
 docs --check             : exit 0
-theorems                 : 83
-proof files              : 81
-allowed bound claims     : 78
-fingerprint sha256       : 04da84aa22d365dc5fdd453f95180e606b604f86a9ed0c4ee19f751eb5fd5031
+theorems                 : 94
+proof files              : 87
+allowed bound claims     : 89
+fingerprint sha256       : 8ffc50899155793d46c4374e52bb286bf518f33295a4b9e90fe2f0a817ebb60d
 axioms                   : Classical.choice, propext, quot.sound
 forbidden                : нет sorry/admit/unsafe/+native
 live scope tokens        : ровно 2
@@ -138,8 +139,9 @@ global excluded claims   : ровно 10
 WP-6 spec-local claims   : ровно 9
 ORACLE_NON_CLAIMS        : ровно 5
 ID с verified            : нет
-toolchain / fingerprint  : не изменены
-governance freeze-tag    : stage6-scoped-only-freeze → 1171aa5 (запушен в personal)
+toolchain / fingerprint  : изменены D9 (новые roots/claims; mathlib rev тот же)
+governance freeze-tag    : stage6-scoped-only-freeze → 3df9087 (запушен в personal)
+live checkers / claims   : 112 / 112
 ```
 
 Boundary/probes, подтверждённые dry-run:
@@ -347,3 +349,30 @@ manifest              : "stage6"/"scoped_only" (без изменений)
 strict становится `CLOSED_BY_D8`. D8 не меняет manifest, не добавляет
 `verified`, не расширяет claims/non-claims, не закрывает C5/C9 strict,
 не переводит GATE-5 strict в PASSED и не является completion audit.
+
+---
+
+## 13. D9 amendment + delta completion audit (2026-12-06)
+
+Полные записи: `proofs/D9_NEW_FROZEN_BOUNDARY_RECORD.md`,
+`proofs/COMPLETION_AUDIT_C1_C10_DELTA_D9.md`.
+
+Граница уплыла от freeze `1171aa5` (+11 теорем, claims 78 → 89, fingerprint
+`04da84aa… → 8ffc5089…`). Владелец явно принял новую frozen границу (D9):
+тег `stage6-scoped-only-freeze` перенесён на `3df9087` и запушен в personal.
+Delta-аудит новой границы:
+
+```text
+D9                    : ACCEPTED (EXPLICIT_USER_DECISION)
+scope delta           : +11 теорем / +11 claims / 0 removed (проверено по diff)
+manifest/docs --check : current (exit 0)
+полный unittest       : Ran 3517 tests — OK (skipped=4)
+proof-suite (65)      : Ran 1632 tests — OK (skipped=4), локальный cross-check
+Proof CI (3df9087)    : success × 3 ОС (runs 47620542022 / 47620541994)
+новые файлы: запрет  : нет sorry/admit/unsafe/axiom (grep)
+новые теоремы         : только allowed axioms, external_hypotheses == []
+C10 scoped            : CLOSED_BY_D9
+C10 strict            : CLOSED (настоящим delta-аудитом на границе D9)
+Level 3 / Level 4     : НЕ ОБЪЯВЛЯЮТСЯ; re-подтверждение scoped Level 3
+                        wording на новой границе — отдельным решением
+```

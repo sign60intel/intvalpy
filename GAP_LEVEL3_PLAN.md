@@ -344,6 +344,11 @@ OPEN при strict GATE-3 `BLOCKER`.
 
 ### WP-9 — фиксация новой границы и completion audit (GS-10)
 
+**Статус: DONE (на границе D9)** — freeze `3df9087` (D9),
+delta-аудит `proofs/COMPLETION_AUDIT_C1_C10_DELTA_D9.md`
+(`COMPLETION_AUDIT_DELTA_PASS`): C10 scoped `CLOSED_BY_D9`, strict `CLOSED`
+на новой границе. Scoped Level 3 wording на новой границе — отдельным решением.
+
 **Цель.** Снять C10 и получить право на объявление Level 3.
 
 **Шаги.**
