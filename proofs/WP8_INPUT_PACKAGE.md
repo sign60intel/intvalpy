@@ -152,7 +152,7 @@ setup.py / pyproject.toml
 | C9 | CLOSED как scoped WP-6 exit record |
 | C10 | `CLOSED_BY_D6` scoped; strict `OPEN` (audit pending) |
 | F-04/C6 | `CLOSED_BY_D8` strict (3-ОС evidence; scoped history `CLOSED_BY_D7`) |
-| F-05 | **CLOSED_BY_D5** — явное пользовательское решение 2026-11-30 (`proofs/D5_F05_CLOSURE_RECORD.md`); не independent review, старые отчёты не переклассифицированы; настоящий WP-8 review всё ещё отсутствует |
+| F-05 | **CLOSED_BY_D5** + независимый scoped review 2026-12-06 (см. ниже) |
 | D5 | `ACCEPTED (EXPLICIT_USER_DECISION)` — закрывает только F-05/WP-8 |
 | D1 | push выполняется владельцем в personal remote; `origin/master` не тронут |
 | D8 | `ACCEPTED (EXPLICIT_USER_DECISION)` — закрывает F-04/C6 strict |
@@ -186,6 +186,18 @@ setup.py / pyproject.toml
 ---
 
 ## 6. Оговорка
+
+Независимый WP-8 review выполнен 2026-12-06:
+`proofs/COMPLETION_REVIEW_DEEPSEEK_V41_FLASH_WP8.md`
+(`deepseek-v4.1-flash` via `opencode-go`, fresh session, pin `5696add`).
+Verdict: `COMPLETION_REVIEW_SCOPED_PASS_PENDING_F04_C10`,
+independence `INDEPENDENT_REVIEW_VALID`, P0/P1 нет, 3×P2 + 1×INFO
+(CR-01/CR-02 закрыты re-pin `ac8baf5` и sync `3e4af2d` уже на HEAD;
+CR-03 частично: evidence D8 на родителе пина, дельта — только
+governance-docs; CR-04 — оговорка брифа, без влияния).
+F-05: `CLOSED_BY_D5`, поддержан независимым scoped review, GAP-отчёты
+не переклассифицированы. Lean replay локально недоступен ревьюеру
+(нет сети/кэша); покрыт Proof CI на 3 ОС.
 
 Пакет подготовлен по запросу пользователя. Он не является completion review,
 не закрывает F-05/C10/D6 сам по себе (F-05 закрыта D5, F-04/C6 — D8,
