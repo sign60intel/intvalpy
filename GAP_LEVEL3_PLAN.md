@@ -269,6 +269,10 @@ external hypothesis удалена или явно сужена с фиксац�
 
 ### WP-6 — снятие external hypotheses (GS-07)
 
+**Статус: DONE (scoped)** — completion review `proofs/WP-6_COMPLETION_REVIEW.md`
+(2026-12-06). C9 → SCOPED_SATISFIED как WP-6 exit record; strict C9 остаётся
+OPEN при strict GATE-3 `BLOCKER`.
+
 **Цель.** Снять C9 после WP-3/4/5.
 
 **Шаги.**
