@@ -1,12 +1,14 @@
 # SCOPED COMPLETION RECORD — текущая зафиксированная граница
 
-Дата: 2026-11-30, дополнено 2026-12-01 (D7, GATE-5, D6).
+Дата: 2026-11-30, дополнено 2026-12-01 (D7, GATE-5, D6),
+дополнено 2026-12-06 (D8: strict F-04/C6 на 3-ОС evidence).
 D6-коммит 1171aa5 и тег stage6-scoped-only-freeze запушены владельцем в personal.
 
 Это сводный документ текущего состояния. Он не является новым аудитом и не
-заменяет финальный completion audit. F-04/C6 закрыт отдельным решением D7 на
-двухплатформенном authenticated evidence (§8); D6 применён отдельным решением
-(§9). Level 3 не объявляется. Остальные открытые пункты перечислены ниже.
+заменяет финальный completion audit. F-04/C6 закрыт отдельным решением D8
+на трёхплатформенном authenticated evidence (§12; scoped history — D7, §8);
+D6 применён отдельным решением (§9). Level 3 не объявляется. Остальные
+открытые пункты перечислены ниже.
 
 ---
 
@@ -19,7 +21,7 @@ F-05                  : CLOSED_BY_D5
 WP-8                  : ACCEPTED by D5 override
 Completion dry-run    : DRYRUN_SCOPED_WITH_F04_OPEN
 D7                    : ACCEPTED (EXPLICIT_USER_DECISION)
-F-04 / C6             : CLOSED_BY_D7 (Ubuntu+macOS, до Level 4)
+F-04 / C6             : CLOSED_BY_D8 (3-OS strict; scoped history: CLOSED_BY_D7, §8; D8: §12)
 D6                    : ACCEPTED (EXPLICIT_USER_DECISION)
 C10 / D6              : CLOSED_BY_D6
 GATE-3 strict         : BLOCKER
@@ -104,7 +106,7 @@ CURRENT_DESC.md                                   (журнал, не доказ
 | C3 | Outward rounding и элементарные функции | `SCOPED_SATISFIED` | `PARTIAL` |
 | C4 | Executable binary64/IEEE-754 модель | `SCOPED_SATISFIED` | `OPEN` |
 | C5 | Conformance реального compiled ядра | `SCOPED_SATISFIED` | `OPEN` |
-| C6 | Реальный cross-platform CI proof job | `CLOSED_BY_D7` | `CLOSED_BY_D7` |
+| C6 | Реальный cross-platform CI proof job | `CLOSED_BY_D7` | `CLOSED_BY_D8` |
 | C7 | Manifest и generated docs `--check` | `CLOSED` | `CLOSED` |
 | C8 | Отсутствие project-specific axioms | `CLOSED` | `CLOSED` |
 | C9 | External hypotheses сняты или сужены | `CLOSED` как scoped WP-6 exit record | `OPEN` при strict GATE-3 `BLOCKER` |
@@ -112,8 +114,9 @@ CURRENT_DESC.md                                   (журнал, не доказ
 
 Scoped-удовлетворение C3/C4/C5 **не** превращается в strict `CLOSED`.
 C9 `CLOSED` только в рамках scoped WP-6 exit record.
-C6 `CLOSED_BY_D7` — двухплатформенная приёмка (Ubuntu+macOS) до финализации
-Level 4; это не утверждение о трёх ОС и не проверенность Windows.
+C6 `CLOSED_BY_D7` scoped — двухплатформенная приёмка (Ubuntu+macOS) до финализации
+Level 4; это не утверждение о трёх ОС и не проверенность Windows. C6 strict —
+`CLOSED_BY_D8` (§12, 3-ОС evidence на pinned HEAD).
 
 ---
 
@@ -181,7 +184,7 @@ push и remote cross-platform proof-логи для F-04.
 
 Текущее состояние:
 
-- F-04/C6 закрыт D7 (две платформы, до Level 4);
+- F-04/C6 закрыт D8 (3-ОС strict; scoped history: D7, две платформы, до Level 4);
 - C10/D6 закрыт D6 как scoped/governance переход;
 - GATE-5 scoped PASSED, GATE-5 strict остаётся NOT PASSED;
 - Completion audit SCOPED_PASS;
@@ -196,7 +199,7 @@ push и remote cross-platform proof-логи для F-04.
 
 - GATE-5 scoped записан отдельным отчётом, не этим документом;
 - не считает локальный replay remote-логами;
-- F-04/C6 закрыт отдельным решением D7 (§8), не этим документом;
+- F-04/C6 закрыт отдельным решением D8 (§12; scoped history — D7, §8), не этим документом;
 - D6 применён отдельной записью (§9), не этим документом;
 - completion audit выполнен отдельным отчётом (§10), не этим документом;
 - Level 3 wording разрешена отдельной записью (§11), не этим документом;
@@ -208,7 +211,7 @@ push и remote cross-platform proof-логи для F-04.
 ```text
 machine-checked kernel подтверждён в scoped sense,
 F-05 закрыта волевым решением D5,
-F-04/C6 закрыт волевым решением D7 (Ubuntu+macOS, до Level 4),
+F-04/C6 закрыт волевым решением D8 (3-ОС strict; scoped history — D7),
 GATE-5 scoped PASSED,
 C10/D6 закрыт волевым решением D6 (scoped_only, stage6),
 Completion audit SCOPED_PASS,
@@ -313,3 +316,34 @@ manifest          : "stage": "stage6", "status": "scoped_only" (без изме�
 Разрешена только scoped-формулировка в заявленном объёме (§§2–3 решения).
 Strict conformance, три ОС, Windows, снятие GATE-3 BLOCKER и Level 4 —
 не заявлены и остаются отдельными работами.
+
+---
+
+## 12. D8 amendment (2026-12-06)
+
+Полная запись: `proofs/D8_F04_C6_STRICT_CLOSURE_RECORD.md`.
+
+Пользователь явно принял зелёный authenticated 3-ОС proof job на pinned HEAD
+как достаточный для strict закрытия пары `F-04/C6`:
+
+```text
+D8                    : ACCEPTED (EXPLICIT_USER_DECISION)
+F-04                  : CLOSED_BY_D8
+C6 scoped             : CLOSED_BY_D7 (история, без изменений)
+C6 strict             : CLOSED_BY_D8
+SHA                   : 0dfe4c70e4688c4b1de7f1a5bd451f9a3f104312
+Proof run             : 47610087399 (ubuntu + windows + macos, success)
+Tests run             : 47610087400 (success)
+D7                    : условие выполнено (Windows возвращён и зелёный);
+                        2-ОС приёмка поглощена 3-ОС evidence
+GATE-5 scoped         : PASSED (без изменений)
+GATE-5 strict         : NOT PASSED (критерий требует также strict C5 и C9)
+Level 3 / Level 4     : НЕ ОБЪЯВЛЯЮТСЯ
+manifest              : "stage6"/"scoped_only" (без изменений)
+```
+
+Настоящий раздел устраняет противоречие между таблицей §4 (C6 strict как
+`CLOSED_BY_D7`) и §10 (C6 strict `OPEN`): scoped остаётся `CLOSED_BY_D7`,
+strict становится `CLOSED_BY_D8`. D8 не меняет manifest, не добавляет
+`verified`, не расширяет claims/non-claims, не закрывает C5/C9 strict,
+не переводит GATE-5 strict в PASSED и не является completion audit.

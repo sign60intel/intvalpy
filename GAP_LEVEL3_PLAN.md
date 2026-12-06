@@ -313,6 +313,11 @@ OPEN при strict GATE-3 `BLOCKER`.
 **Exit (C6/F-04).** Есть remote логи успешного cross-platform proof job для
 конкретного pinned commit; локальный replay не считается.
 
+**Статус: DONE (strict)** — решение `D8` (2026-12-06,
+`proofs/D8_F04_C6_STRICT_CLOSURE_RECORD.md`): F-04 `CLOSED_BY_D8`, C6 strict
+`CLOSED_BY_D8` (3-ОС evidence на pinned HEAD). GATE-5 strict остаётся
+`NOT PASSED` (критерий требует также strict C5 и C9 — они OPEN по дизайну).
+
 ---
 
 ### WP-8 — независимый completion review (GS-09, F-05)
