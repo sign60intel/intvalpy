@@ -124,6 +124,7 @@ Registered claims:
      "kernel.rational_witness_role.v1",
      "kernel.rounding_context_restoration.v1",
      "kernel.sin_cos_full_outward_enclosure.v1",
+     "kernel.sin_cos_monotone_ring.v1",
      "kernel.sin_cos_period_reduction.v1",
      "kernel.sin_cos_primary_enclosure.v1",
      "kernel.sin_cos_symmetry_reduction.v1",
@@ -255,6 +256,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/RemainingIdentityLaws.lean": "2a47fc2f2f2bfdf879c0dcb25132cb142d31f355323594d7da409c839d7467d6",
        "kernel/RoundingContext.lean": "027291ac3b202fc47516c3e7a743d244322e8b41f7464fb88f1fb768a9425250",
        "kernel/SinCosFullOutwardEnclosure.lean": "d9f537ee3188da77aabf09a995a56d203ebad273ddbe10000cb36bd85663e1d2",
+       "kernel/SinCosMonotoneRing.lean": "7c0dc35de41c1f33d4847bf904d35e759863021297f4de7245e8b163fdc59696",
        "kernel/SinCosPeriodReduction.lean": "cf9d019855df34d5e4762794c39ec0be2fec97b1e39b8bff2f86c3bdda6c6151",
        "kernel/SinCosPrimaryEnclosure.lean": "3985d19b51d0199c3d2101409e6c20d52f82026aa43c518632e340a345d89244",
        "kernel/SinCosSymmetryReduction.lean": "d3c36caf3dfb3902866c871a5c9a399407db09387d36a77967503505b0510a43",
@@ -2351,6 +2353,29 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.sin_cos_monotone_ring.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "machine_checked_series_remainders",
+           "verified_libm_conformance",
+           "global_argument_reduction"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "For rational argument s with 1 <= |s| <= piHalfLo = twoPiLo/4 (so |s| <= pi/2), positive series order and rational endpoint-1 witnesses sin1_lo sin1_hi cos1_lo cos1_hi that bracket the alternating tails of sin 1 and cos 1, Mathlib proves sin1_lo <= Real.sin s <= 1 and 0 <= Real.cos s <= cos1_hi for s >= 0, and -1 <= Real.sin s <= -sin1_lo and 0 <= Real.cos s <= cos1_hi for s < 0. This tightens the coarse +-1 outer ring by monotonicity on [1, pi/2] and is not IEEE-754 rounding, a compiled sine/cosine, fenv, libm conformance, series remainder or global beyond-period reduction claim.",
+         "proof_file": "kernel/SinCosMonotoneRing.lean",
+         "proof_sha256": "7c0dc35de41c1f33d4847bf904d35e759863021297f4de7245e8b163fdc59696",
+         "statement_sha256": "7d18104921532c6ba97c8a19d217cbcfc50e6bf0a538e044493812f37c4241f8",
+         "theorem_id": "kernel.sin_cos_monotone_ring.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.sin_cos_period_reduction.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -3188,11 +3213,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "ceae9b128bc488a6af32133ba6bdf124849db4579abad3ceea250d78f088c475",
+           "lakefile.toml": "142e8d45164199239e494fd9d1c5c1430522c5616323fc386cdc5f3ea6d6ea49",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "ff7f29358514f9ea509fbeec0d9c2397d7e66812a317e4da869569f8a438a747"
+           "toolchain.json": "042c8f62ecea30f390d52550e8b517b08299727730458a0ebed1fdb22558cb30"
          },
-         "sha256": "7e15355b943ccd0b1ac70e8adb2d7bd95cac1fd1c15b3b9b430b25a860a0f6f4"
+         "sha256": "1a5a6c091988302ae1f14f8f93f2132f93fbe495855e123dd52b8fa3104b58ae"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -6631,6 +6656,52 @@ based tightening or a global beyond-period reduction claim.
      ],
      "external_hypotheses": [],
      "theorem_name": "sin_cos_full_outward_enclosure"
+   }
+
+
+Sin cos monotone ring contract
+==============================
+
+Source: ``ip.sin_cos_monotone_ring_spec_facts``.
+
+``ip.check_sin_cos_monotone_ring_proof`` recomputes the ring
+range ``1 <= |s| <= piHalfLo = twoPiLo/4``, the alternating-tail
+brackets of ``sin 1`` and ``cos 1`` and the four tight endpoint-1
+witness bounds from exact built-in wire values. The Lean theorem
+turns monotonicity of sine on ``[1, pi/2]`` and of cosine on
+``[0, pi]`` plus the accepted endpoint-1 witnesses into the tight
+rational ring brackets; it is not IEEE-754 rounding, a compiled
+sine/cosine, fenv, libm conformance, a series-remainder claim or
+a global beyond-period reduction claim.
+
+::
+
+   {
+     "checked_facts": [
+       "rational_wire_parsed",
+       "order_positive",
+       "ring_range_recomputed",
+       "sin1_series_recomputed",
+       "cos1_series_recomputed",
+       "sin1_lower_recomputed",
+       "sin1_upper_recomputed",
+       "cos1_lower_recomputed",
+       "cos1_upper_recomputed",
+       "sin_cos_monotone_ring_holds"
+     ],
+     "claim": "kernel.sin_cos_monotone_ring.v1",
+     "conclusion": "sin_cos_monotone_ring_enclosure",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "transcendental_operations",
+       "machine_checked_series_remainders",
+       "verified_libm_conformance",
+       "global_argument_reduction"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "sin_cos_monotone_ring_enclosure"
    }
 
 

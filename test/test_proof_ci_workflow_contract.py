@@ -77,6 +77,7 @@ PROOF_MODULES = (
     'test_sin_cos_symmetry_reduction_core',
     'test_sin_cos_primary_enclosure_core',
     'test_sin_cos_full_outward_enclosure_core',
+    'test_sin_cos_monotone_ring_core',
     'test_rational_witness_role',
     # WP-5 extracted/reference/bridge/wire role slices.
     'test_stage5_bridge_role',

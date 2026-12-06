@@ -370,6 +370,10 @@ __all__ = [
     'sin_cos_full_outward_enclosure_spec_facts',
     'sin_cos_full_outward_enclosure_facts',
     'check_sin_cos_full_outward_enclosure_proof',
+    'SIN_COS_MONOTONE_RING_CLAIM',
+    'sin_cos_monotone_ring_spec_facts',
+    'sin_cos_monotone_ring_facts',
+    'check_sin_cos_monotone_ring_proof',
     'KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM',
     'stage5_extracted_endpoint_order_spec_facts',
     'stage5_extracted_endpoint_order_facts',
@@ -745,6 +749,9 @@ SIN_COS_PRIMARY_ENCLOSURE_CLAIM = (
 )
 SIN_COS_FULL_OUTWARD_ENCLOSURE_CLAIM = (
     'kernel.sin_cos_full_outward_enclosure.v1'
+)
+SIN_COS_MONOTONE_RING_CLAIM = (
+    'kernel.sin_cos_monotone_ring.v1'
 )
 KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM = (
     'kernel.stage5_extracted_endpoint_order.v1'
@@ -9179,6 +9186,204 @@ def check_sin_cos_full_outward_enclosure_proof(
         not errors,
         tuple(errors),
         bool(facts['sin_cos_full_outward_enclosure_holds']),
+    )
+
+
+# C3-strict slice 5: tight monotone ring for sin/cos on `1 <= |s| <= pi/2`.
+# The checker recomputes the ring range, the alternating-tail brackets at the
+# endpoint 1 and the four tight witness bounds from exact built-in wire values.
+# The Lean theorem turns monotonicity plus the accepted endpoint-1 witnesses
+# into the rational ring brackets; it is not IEEE-754 rounding, a compiled
+# sine/cosine, fenv, libm conformance or a global beyond-period reduction claim.
+_RING_NON_CLAIMS: Tuple[str, ...] = (
+    'verified_compiled_kernel',
+    'IEEE_754_rounding',
+    'Cython_extension_conformance',
+    'transcendental_operations',
+    'machine_checked_series_remainders',
+    'verified_libm_conformance',
+    'global_argument_reduction',
+)
+_RING_SPEC: Dict[str, Any] = {
+    'theorem_name': 'sin_cos_monotone_ring_enclosure',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'rational_wire_parsed',
+        'order_positive',
+        'ring_range_recomputed',
+        'sin1_series_recomputed',
+        'cos1_series_recomputed',
+        'sin1_lower_recomputed',
+        'sin1_upper_recomputed',
+        'cos1_lower_recomputed',
+        'cos1_upper_recomputed',
+        'sin_cos_monotone_ring_holds',
+    ),
+    'excluded_claims': _RING_NON_CLAIMS,
+    'conclusion': 'sin_cos_monotone_ring_enclosure',
+}
+
+_RING_PI_HALF_LO = _PERIOD_TWO_PI_LO / 4
+
+
+def sin_cos_monotone_ring_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the monotone ring theorem."""
+    return dict(_RING_SPEC)
+
+
+def sin_cos_monotone_ring_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the tight monotone ring contract without float trust."""
+    result: Dict[str, Any] = {
+        'errors': (),
+        'rational_wire_parsed': False,
+        'order_positive': False,
+        'ring_range_recomputed': False,
+        'sin1_series_recomputed': False,
+        'cos1_series_recomputed': False,
+        'sin1_lower_recomputed': False,
+        'sin1_upper_recomputed': False,
+        'cos1_lower_recomputed': False,
+        'cos1_upper_recomputed': False,
+        'sin_cos_monotone_ring_holds': False,
+    }
+    if type(inputs) is not dict:
+        result['errors'] = (
+            'sin cos monotone ring inputs must be a dictionary',
+        )
+        return result
+    argument = _sin_witness_rational(dict.get(inputs, 'argument'))
+    order = _sin_witness_order(dict.get(inputs, 'order'))
+    sin1_lo = _sin_witness_rational(dict.get(inputs, 'sin1_lo'))
+    sin1_hi = _sin_witness_rational(dict.get(inputs, 'sin1_hi'))
+    cos1_lo = _sin_witness_rational(dict.get(inputs, 'cos1_lo'))
+    cos1_hi = _sin_witness_rational(dict.get(inputs, 'cos1_hi'))
+    missing = []
+    for name, value in (
+        ('argument', argument),
+        ('sin1_lo', sin1_lo),
+        ('sin1_hi', sin1_hi),
+        ('cos1_lo', cos1_lo),
+        ('cos1_hi', cos1_hi),
+    ):
+        if value is None:
+            missing.append(name + ' must be an exact rational wire value')
+    if missing:
+        result['errors'] = tuple(missing)
+        return result
+    if order is None:
+        result['errors'] = (
+            'order must be an exact built-in positive integer',
+        )
+        return result
+
+    result['rational_wire_parsed'] = True
+    result['order_positive'] = bool(order > 0)
+    if not result['order_positive']:
+        result['errors'] = ('order must be positive',)
+        return result
+    result['ring_range_recomputed'] = bool(
+        1 <= abs(argument) <= _RING_PI_HALF_LO
+    )
+
+    unit = Fraction(1)
+    sin1_partial = _sin_witness_partial_sum(unit, order)
+    sin1_remainder = _sin_witness_remainder(unit, order)
+    cos1_partial = _cos_witness_partial_sum(unit, order)
+    cos1_remainder = _cos_witness_remainder(unit, order)
+    result['sin1_series_recomputed'] = True
+    result['cos1_series_recomputed'] = True
+
+    result['sin1_lower_recomputed'] = bool(
+        sin1_lo <= sin1_partial - sin1_remainder
+    )
+    result['sin1_upper_recomputed'] = bool(
+        sin1_partial + sin1_remainder <= sin1_hi
+    )
+    result['cos1_lower_recomputed'] = bool(
+        cos1_lo <= cos1_partial - cos1_remainder
+    )
+    result['cos1_upper_recomputed'] = bool(
+        cos1_partial + cos1_remainder <= cos1_hi
+    )
+    result['sin_cos_monotone_ring_holds'] = bool(
+        result['rational_wire_parsed']
+        and result['order_positive']
+        and result['ring_range_recomputed']
+        and result['sin1_series_recomputed']
+        and result['cos1_series_recomputed']
+        and result['sin1_lower_recomputed']
+        and result['sin1_upper_recomputed']
+        and result['cos1_lower_recomputed']
+        and result['cos1_upper_recomputed']
+    )
+    return result
+
+
+def check_sin_cos_monotone_ring_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the sin/cos monotone ring contract in Python."""
+    if type(certificate) is not Certificate:
+        return CertificateCheck(
+            False, ('certificate must be a built-in Certificate instance',), False
+        )
+    clean, expected, errors = _plain_exact_builtin_envelope(
+        certificate, expected_inputs_hash
+    )
+    if errors:
+        return CertificateCheck(False, errors, False)
+    assert clean is not None
+    try:
+        raw_inputs = dict.__getitem__(clean.proof, 'inputs')
+    except KeyError:
+        return CertificateCheck(False, ('proof has no inputs',), False)
+    try:
+        plain_inputs = _plain_exact_builtin_wire(
+            raw_inputs,
+            'sin cos monotone ring wire keys must be plain strings',
+            'sin cos monotone ring checker inputs must use plain built-in wire values',
+        )
+    except ValueError as error:
+        return CertificateCheck(False, (str(error),), False)
+    if type(plain_inputs) is not dict:
+        return CertificateCheck(
+            False,
+            ('sin cos monotone ring inputs must be a dictionary',),
+            False,
+        )
+    clean = Certificate(
+        claim=clean.claim,
+        proof={'inputs': plain_inputs},
+        checker_version=clean.checker_version,
+        inputs_hash=clean.inputs_hash,
+    )
+    envelope = check_certificate(
+        clean, SIN_COS_MONOTONE_RING_CLAIM, expected
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    errors = []
+    _check_declared_core_contract_fields(
+        plain_inputs, _RING_SPEC, errors
+    )
+    facts = sin_cos_monotone_ring_facts(plain_inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _RING_SPEC['checked_facts']:
+        if plain_inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed sin cos monotone ring fact'
+            )
+        if plain_inputs.get(field) is not True:
+            errors.append(
+                f'{field} must be true for a sin cos monotone ring certificate'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['sin_cos_monotone_ring_holds']),
     )
 
 
@@ -21152,6 +21357,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     SIN_COS_FULL_OUTWARD_ENCLOSURE_CLAIM: (
         check_sin_cos_full_outward_enclosure_proof
     ),
+    SIN_COS_MONOTONE_RING_CLAIM: check_sin_cos_monotone_ring_proof,
     KERNEL_OUTWARD_ARITHMETIC_CLAIM: check_outward_arithmetic_proof,
     KERNEL_ROUNDING_CONTEXT_CLAIM: check_rounding_context_proof,
     KERNEL_STAGE5_REFERENCE_CLAIM: check_stage5_reference_proof,

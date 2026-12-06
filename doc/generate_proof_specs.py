@@ -1257,6 +1257,30 @@ def render() -> str:
         + _json_block(sin_cos_full_outward_enclosure),
     )
 
+    sin_cos_monotone_ring = dict(
+        ip.sin_cos_monotone_ring_spec_facts()
+    )
+    sin_cos_monotone_ring['claim'] = ip.SIN_COS_MONOTONE_RING_CLAIM
+    lines += _section(
+        'Sin cos monotone ring contract',
+        '=',
+        [
+            'Source: ``ip.sin_cos_monotone_ring_spec_facts``.',
+            '',
+            '``ip.check_sin_cos_monotone_ring_proof`` recomputes the ring',
+            'range ``1 <= |s| <= piHalfLo = twoPiLo/4``, the alternating-tail',
+            'brackets of ``sin 1`` and ``cos 1`` and the four tight endpoint-1',
+            'witness bounds from exact built-in wire values. The Lean theorem',
+            'turns monotonicity of sine on ``[1, pi/2]`` and of cosine on',
+            '``[0, pi]`` plus the accepted endpoint-1 witnesses into the tight',
+            'rational ring brackets; it is not IEEE-754 rounding, a compiled',
+            'sine/cosine, fenv, libm conformance, a series-remainder claim or',
+            'a global beyond-period reduction claim.',
+            '',
+        ]
+        + _json_block(sin_cos_monotone_ring),
+    )
+
     stage5_endpoint_order = dict(
         ip.stage5_extracted_endpoint_order_spec_facts()
     )

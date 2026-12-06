@@ -118,6 +118,10 @@ from .proof_carrying import SIN_COS_FULL_OUTWARD_ENCLOSURE_CLAIM
 from .proof_carrying import sin_cos_full_outward_enclosure_spec_facts
 from .proof_carrying import sin_cos_full_outward_enclosure_facts
 from .proof_carrying import check_sin_cos_full_outward_enclosure_proof
+from .proof_carrying import SIN_COS_MONOTONE_RING_CLAIM
+from .proof_carrying import sin_cos_monotone_ring_spec_facts
+from .proof_carrying import sin_cos_monotone_ring_facts
+from .proof_carrying import check_sin_cos_monotone_ring_proof
 from .proof_carrying import KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM
 from .proof_carrying import stage5_extracted_endpoint_order_spec_facts
 from .proof_carrying import stage5_extracted_endpoint_order_facts
