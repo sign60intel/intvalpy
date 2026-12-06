@@ -744,6 +744,15 @@ class GeneratedProofSpecs(unittest.TestCase):
         for non_claim in spec['excluded_claims']:
             self.assertIn('"' + non_claim + '"', self.document)
 
+    def test_cos_outward_rounding_contract_is_documented(self):
+        spec = ip.cos_outward_rounding_spec_facts()
+        self.assertIn('Cos outward rounding contract', self.document)
+        self.assertIn(ip.COS_OUTWARD_ROUNDING_CLAIM, self.document)
+        self.assertIn(spec['theorem_name'], self.document)
+        self.assertIn('"conclusion": "' + spec['conclusion'] + '"', self.document)
+        for non_claim in spec['excluded_claims']:
+            self.assertIn('"' + non_claim + '"', self.document)
+
     def test_cos_rational_witness_contract_is_documented(self):
         spec = ip.cos_rational_witness_enclosure_spec_facts()
         self.assertIn(

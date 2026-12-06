@@ -69,6 +69,7 @@ PROOF_MODULES = (
     'test_log_artanh_tail_witness_enclosure_core',
     'test_log_outward_rounding_core',
     'test_cos_rational_witness_enclosure_core',
+    'test_cos_outward_rounding_core',
     'test_sin_rational_witness_enclosure_core',
     'test_rational_witness_role',
     # WP-5 extracted/reference/bridge/wire role slices.

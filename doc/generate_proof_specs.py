@@ -1074,6 +1074,27 @@ def render() -> str:
         + _json_block(cos_rational_witness),
     )
 
+    cos_outward_rounding = dict(ip.cos_outward_rounding_spec_facts())
+    cos_outward_rounding['claim'] = ip.COS_OUTWARD_ROUNDING_CLAIM
+    lines += _section(
+        'Cos outward rounding contract',
+        '=',
+        [
+            'Source: ``ip.cos_outward_rounding_spec_facts``.',
+            '',
+            '``ip.check_cos_outward_rounding_proof`` recomputes the',
+            'alternating finite sum, Mathlib remainder and both directed',
+            'endpoints from exact built-in integer wire values. The Lean',
+            'theorem composes ``cos_rational_witness_enclosure`` with the',
+            'bounded directed-rounding model from ``OutwardRounding.lean``;',
+            'it is not IEEE-754 rounding, a compiled cosine, fenv, libm',
+            'conformance, sign or periodic argument reduction, a parity-aware',
+            'endpoint or a general cosine-operator claim.',
+            '',
+        ]
+        + _json_block(cos_outward_rounding),
+    )
+
     sin_rational_witness = dict(
         ip.sin_rational_witness_enclosure_spec_facts()
     )

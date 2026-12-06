@@ -16,6 +16,7 @@
     "kernel/BoundaryStateModel.lean": "fb4396a5305a90066e89d3f7a04a05ee910508531f51d44d376f97d3d88d980a",
     "kernel/BoxLatticeLaws.lean": "7ebb4c0eedf95eb5b5ca7fbccc3c4ecc63d25f00442515a7de413c178a4c5a8d",
     "kernel/BridgeCaseCore.lean": "69c782c8790f213e6d228084b1f9e1196915ea8fae62790ad3813c55de641e23",
+    "kernel/CosOutwardRounding.lean": "0a3d803d12b5f0facaf8fc12d327a6c5fd8c8f52acd69f0347c40aacbedd9c99",
     "kernel/CosRationalWitness.lean": "acaa4ba3526439f60f455b2598a159f83bae2933eb772421964d65f85777bb58",
     "kernel/DecoratedAddBoundary.lean": "51062fd6b51d2949b1f18b37427fab4db6c35e23bfcd84562d533921367d221f",
     "kernel/DecoratedMulBoundary.lean": "9f04edd1f3b8ee1e863d48e1dd80241c4b5956b71903bf45bef52956899d9858",
@@ -789,6 +790,29 @@
       "proof_sha256": "69c782c8790f213e6d228084b1f9e1196915ea8fae62790ad3813c55de641e23",
       "statement_sha256": "06104903898313eb52dee39c10c08fd8035700c4089abcdd7726fbb5af9207d9",
       "theorem_id": "kernel.bridge_case_rational_enclosure.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
+      "bound_claim": "kernel.cos_outward_rounding.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "machine_checked_series_remainders",
+        "verified_libm_conformance",
+        "global_argument_reduction"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "For a bounded directed-rounding format with positive rational unit and positive natural steps, a rational argument in [0, 1], positive natural order, rational endpoints lo hi in the finite format range, and the same alternating-tail witness inequalities as cos_rational_witness_enclosure, roundDown(format, lo) <= Real.cos argument <= roundUp(format, hi). This composes the Mathlib cos_eq_tsum witness with the bounded directed-rounding model; it is not IEEE-754 rounding, a compiled cosine, fenv, libm conformance, sign or periodic argument reduction, a parity-aware endpoint or a general cosine operator.",
+      "proof_file": "kernel/CosOutwardRounding.lean",
+      "proof_sha256": "0a3d803d12b5f0facaf8fc12d327a6c5fd8c8f52acd69f0347c40aacbedd9c99",
+      "statement_sha256": "00976e96daa021b61f654f0d53dffbed95241af5cb984f0cb65f0cbdefb3c422",
+      "theorem_id": "kernel.cos_outward_rounding.v1",
       "trusted_axioms": [
         "Classical.choice",
         "propext",
@@ -2840,11 +2864,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "3cbd453d77ec7129f00bc15585762a441fe5ed431b6061666299b05c6f9920e5",
+        "lakefile.toml": "3078172635db95db28d3d011ce2432b198cc6cb15fd783466ac836e83730b662",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "08e1409ba1fc0a99bf47a5595cf454cc45af2148de3db2cb6a0f97a068ac082d"
+        "toolchain.json": "647bd94f1f6c76c4ff4d3975118a5ecd8484e44e072788cb137538eeef887ff9"
       },
-      "sha256": "4359530be845bbfb4262515d802ab99265bb0870444d4bafb30fa6d3a8fcc172"
+      "sha256": "a1c1dd3059f4f14352d39ae923f651061431acc89d76064f9e17eef67fc3c96c"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

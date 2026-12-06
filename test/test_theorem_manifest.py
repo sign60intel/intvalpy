@@ -242,6 +242,9 @@ EXPECTED_CLAIMS = {
     'kernel.cos_rational_witness_enclosure.v1': (
         ip.COS_RATIONAL_WITNESS_ENCLOSURE_CLAIM
     ),
+    'kernel.cos_outward_rounding.v1': (
+        ip.COS_OUTWARD_ROUNDING_CLAIM
+    ),
     'kernel.sin_rational_witness_enclosure.v1': (
         ip.SIN_RATIONAL_WITNESS_ENCLOSURE_CLAIM
     ),

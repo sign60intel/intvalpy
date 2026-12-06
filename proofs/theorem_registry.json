@@ -357,6 +357,27 @@
       ]
     },
     {
+      "theorem_id": "kernel.cos_outward_rounding.v1",
+      "bound_claim": "kernel.cos_outward_rounding.v1",
+      "formal_statement": "For a bounded directed-rounding format with positive rational unit and positive natural steps, a rational argument in [0, 1], positive natural order, rational endpoints lo hi in the finite format range, and the same alternating-tail witness inequalities as cos_rational_witness_enclosure, roundDown(format, lo) <= Real.cos argument <= roundUp(format, hi). This composes the Mathlib cos_eq_tsum witness with the bounded directed-rounding model; it is not IEEE-754 rounding, a compiled cosine, fenv, libm conformance, sign or periodic argument reduction, a parity-aware endpoint or a general cosine operator.",
+      "proof_file": "kernel/CosOutwardRounding.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "machine_checked_series_remainders",
+        "verified_libm_conformance",
+        "global_argument_reduction"
+      ]
+    },
+    {
       "theorem_id": "kernel.sin_rational_witness_enclosure.v1",
       "bound_claim": "kernel.sin_rational_witness_enclosure.v1",
       "formal_statement": "For rational argument with |argument| <= 1, positive natural order, magnitude m = |argument| and rational endpoints lo hi satisfying lo <= S_n - R_n and S_n + R_n <= hi when argument >= 0, or lo <= -(S_n + R_n) and -(S_n - R_n) <= hi when argument < 0, where S_n = sum_{i<n} (-1)^i*m^(2i+1)/(2i+1)! and R_n = m^(2*n+1)/(2*n+1)!, Mathlib's sin_eq_tsum, alternating_series_error_bound and sin_neg prove lo <= Real.sin argument <= hi. The nonnegative-magnitude alternating terms are nonnegative, antitone and summable on [0, 1]. This is a sign-oriented unit-ball witness, not periodic or pi reduction, a dyadic exponent, a parity-aware endpoint, a compiled sine, IEEE-754 rounding, fenv or a general sine operator.",
