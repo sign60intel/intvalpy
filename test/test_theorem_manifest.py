@@ -272,6 +272,9 @@ EXPECTED_CLAIMS = {
     'kernel.sin_cos_tight_full_outward_enclosure.v1': (
         ip.SIN_COS_TIGHT_FULL_OUTWARD_ENCLOSURE_CLAIM
     ),
+    'kernel.exp_full_outward_enclosure.v1': (
+        ip.EXP_FULL_OUTWARD_ENCLOSURE_CLAIM
+    ),
     'kernel.stage5_extracted_endpoint_order.v1': (
         ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM
     ),

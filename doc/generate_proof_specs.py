@@ -1311,6 +1311,33 @@ def render() -> str:
         + _json_block(sin_cos_tight_full_outward_enclosure),
     )
 
+    exp_full_outward_enclosure = dict(
+        ip.exp_full_outward_enclosure_spec_facts()
+    )
+    exp_full_outward_enclosure['claim'] = (
+        ip.EXP_FULL_OUTWARD_ENCLOSURE_CLAIM
+    )
+    lines += _section(
+        'Exp full outward enclosure contract',
+        '=',
+        [
+            'Source: ``ip.exp_full_outward_enclosure_spec_facts``.',
+            '',
+            '``ip.check_exp_full_outward_enclosure_proof`` recomputes the',
+            'exact split ``x = y * 2^k`` (with a bounded shift), the',
+            'unit-ball Taylor/remainder witness at ``y``, the monotone power',
+            'bracket ``[lo_y^(2^k), hi_y^(2^k)]``, the two endpoint',
+            'hypotheses and the bounded-format range facts from exact',
+            'built-in wire values. The Lean theorem composes the accepted',
+            'unit-ball witness with the doubling identity',
+            '``Real.exp_natCast_mul`` and ``pow_le_pow_left₀``; it is not a',
+            'compiled exponential, IEEE-754 rounding, fenv, libm conformance',
+            'or a non-integer argument reduction claim.',
+            '',
+        ]
+        + _json_block(exp_full_outward_enclosure),
+    )
+
     stage5_endpoint_order = dict(
         ip.stage5_extracted_endpoint_order_spec_facts()
     )

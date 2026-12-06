@@ -84,6 +84,7 @@ Registered claims:
      "kernel.cython_conformance_bridge.v1",
      "kernel.decorated_add_boundary_policy.v1",
      "kernel.decorated_mul_boundary_policy.v1",
+     "kernel.exp_full_outward_enclosure.v1",
      "kernel.exp_outward_rounding.v1",
      "kernel.exp_rational_witness_enclosure.v1",
      "kernel.family_hull_contains_member.v1",
@@ -213,6 +214,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/DualityLaws.lean": "ebbb6e84d811c66e9521bc4762b49d43ed4d70d86d71d3fc6cf62cbd6ae98c87",
        "kernel/ElementaryTransfer.lean": "35d3104d1a6e72e6387369697573def49bb0bbeb13696cf87e3d545ba27040fb",
        "kernel/EliminationTraceCore.lean": "796349f2880c3260e5b17436a0a1ac3f488ff224020055b975c95d5efa76d034",
+       "kernel/ExpFullOutwardEnclosure.lean": "da8b4a48b702da49a393a015e7677020ad5dcdb0c212e8f85e43b8394671e433",
        "kernel/ExpOutwardRounding.lean": "1c961864b938a547ccdbe25c3008468f70f9e01bada52663ae5cae01e0bcbd16",
        "kernel/ExpRationalWitness.lean": "830f182b89be3f66b324036928dbaa7f564975b81c762c4f446b4fb248b92bc4",
        "kernel/FamilyHullJoinOfTwo.lean": "24743da11f6bc7059d0b1da9dd30499f067fe77ac63f8d125c5406e780cc9ef6",
@@ -1168,6 +1170,29 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "35d3104d1a6e72e6387369697573def49bb0bbeb13696cf87e3d545ba27040fb",
          "statement_sha256": "f7d83c09ada9fa62df7ddd7b45dac9682a5d7b82f78b301059f1db2385afc32e",
          "theorem_id": "kernel.elementary_bound_transfer.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.exp_full_outward_enclosure.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "machine_checked_series_remainders",
+           "verified_libm_conformance",
+           "global_argument_reduction"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "For a rational argument x split exactly as x = y * 2^k with |y| <= 1 and a bounded shift k, a positive Taylor order, an exact unit-ball exp witness [lo_y, hi_y] with 0 <= lo_y, rational endpoints lo hi inside the bounded format range, and lo <= lo_y^(2^k), hi_y^(2^k) <= hi, Mathlib proves roundDown lo <= Real.exp x <= roundUp hi. The reduction uses the exact doubling identity exp x = (exp y)^(2^k) (Real.exp_natCast_mul) and monotonicity of powers on nonnegative bases (pow_le_pow_left₀), so the unit-ball Taylor/remainder witness extends to the whole rational line. This is not a compiled exponential, IEEE-754 rounding, fenv, libm conformance or a non-integer argument reduction claim.",
+         "proof_file": "kernel/ExpFullOutwardEnclosure.lean",
+         "proof_sha256": "da8b4a48b702da49a393a015e7677020ad5dcdb0c212e8f85e43b8394671e433",
+         "statement_sha256": "632d71db03e5b32d816b5f341c04ce4cc2d87c7f0647286c8baefa2cd1f745d9",
+         "theorem_id": "kernel.exp_full_outward_enclosure.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -3238,11 +3263,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "e7eba021453d464974a495f1547a7a4fb0de1d980f106d9dce5cb10e3c063895",
+           "lakefile.toml": "d37927ec442ec2ba474b682e5c785b876b7f6745e780dbb651783e7b0c3767c1",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "652618c1a76ec2d066f8d263e06c729252a556d670a2efa4de61e93a01a87ca5"
+           "toolchain.json": "f9443a2a43203c5ed5bade5706fa2a0b07e0bb18d57e5660eb38dbac3f32e5db"
          },
-         "sha256": "884a25042ebe2deeb5ce6dd48dd466d94acf79899ceac82af6ae58dbec37629c"
+         "sha256": "bd3392d4ddc87ee9763e18150b943a09392b50752fe3a1e43eec9c7255c13f88"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -6790,6 +6815,60 @@ a global beyond-period reduction claim.
      ],
      "external_hypotheses": [],
      "theorem_name": "sin_cos_tight_full_outward_enclosure"
+   }
+
+
+Exp full outward enclosure contract
+===================================
+
+Source: ``ip.exp_full_outward_enclosure_spec_facts``.
+
+``ip.check_exp_full_outward_enclosure_proof`` recomputes the
+exact split ``x = y * 2^k`` (with a bounded shift), the
+unit-ball Taylor/remainder witness at ``y``, the monotone power
+bracket ``[lo_y^(2^k), hi_y^(2^k)]``, the two endpoint
+hypotheses and the bounded-format range facts from exact
+built-in wire values. The Lean theorem composes the accepted
+unit-ball witness with the doubling identity
+``Real.exp_natCast_mul`` and ``pow_le_pow_left₀``; it is not a
+compiled exponential, IEEE-754 rounding, fenv, libm conformance
+or a non-integer argument reduction claim.
+
+::
+
+   {
+     "checked_facts": [
+       "rational_wire_parsed",
+       "order_positive",
+       "format_unit_positive",
+       "format_steps_positive",
+       "doubling_shift_bounded",
+       "doubling_equation_recomputed",
+       "reduced_in_unit_ball",
+       "reduced_nonnegative",
+       "partial_sum_recomputed",
+       "series_remainder_recomputed",
+       "lower_y_recomputed",
+       "upper_y_recomputed",
+       "lower_power_recomputed",
+       "upper_power_recomputed",
+       "lower_in_range",
+       "upper_in_range",
+       "exp_full_outward_enclosure_holds"
+     ],
+     "claim": "kernel.exp_full_outward_enclosure.v1",
+     "conclusion": "exp_full_outward_enclosure",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "transcendental_operations",
+       "machine_checked_series_remainders",
+       "verified_libm_conformance",
+       "global_argument_reduction"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "exp_full_outward_enclosure"
    }
 
 

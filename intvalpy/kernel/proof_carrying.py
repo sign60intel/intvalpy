@@ -378,6 +378,10 @@ __all__ = [
     'sin_cos_tight_full_outward_enclosure_spec_facts',
     'sin_cos_tight_full_outward_enclosure_facts',
     'check_sin_cos_tight_full_outward_enclosure_proof',
+    'EXP_FULL_OUTWARD_ENCLOSURE_CLAIM',
+    'exp_full_outward_enclosure_spec_facts',
+    'exp_full_outward_enclosure_facts',
+    'check_exp_full_outward_enclosure_proof',
     'KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM',
     'stage5_extracted_endpoint_order_spec_facts',
     'stage5_extracted_endpoint_order_facts',
@@ -759,6 +763,9 @@ SIN_COS_MONOTONE_RING_CLAIM = (
 )
 SIN_COS_TIGHT_FULL_OUTWARD_ENCLOSURE_CLAIM = (
     'kernel.sin_cos_tight_full_outward_enclosure.v1'
+)
+EXP_FULL_OUTWARD_ENCLOSURE_CLAIM = (
+    'kernel.exp_full_outward_enclosure.v1'
 )
 KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM = (
     'kernel.stage5_extracted_endpoint_order.v1'
@@ -9744,6 +9751,248 @@ def check_sin_cos_tight_full_outward_enclosure_proof(
         not errors,
         tuple(errors),
         bool(facts['sin_cos_tight_full_outward_enclosure_holds']),
+    )
+
+
+# C3-strict slice 7: full-range outward enclosure for `Real.exp` via exact
+# doubling. The checker recomputes the split `x = y * 2^k` (with a bounded
+# shift so the exact power stays feasible), the unit-ball Taylor/remainder
+# witness at `y`, the monotone power bracket `[lo_y^(2^k), hi_y^(2^k)]`, the
+# two endpoint hypotheses and the bounded-format range facts from exact
+# built-in wire values. The Lean theorem composes the accepted unit-ball
+# witness with `Real.exp_natCast_mul` and `pow_le_pow_left₀`; it is not a
+# compiled exponential, IEEE-754 rounding, fenv, libm conformance or a
+# non-integer argument reduction claim.
+_EXP_FULL_NON_CLAIMS: Tuple[str, ...] = (
+    'verified_compiled_kernel',
+    'IEEE_754_rounding',
+    'Cython_extension_conformance',
+    'transcendental_operations',
+    'machine_checked_series_remainders',
+    'verified_libm_conformance',
+    'global_argument_reduction',
+)
+_EXP_FULL_SHIFT_MAX = 8
+_EXP_FULL_SPEC: Dict[str, Any] = {
+    'theorem_name': 'exp_full_outward_enclosure',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'rational_wire_parsed',
+        'order_positive',
+        'format_unit_positive',
+        'format_steps_positive',
+        'doubling_shift_bounded',
+        'doubling_equation_recomputed',
+        'reduced_in_unit_ball',
+        'reduced_nonnegative',
+        'partial_sum_recomputed',
+        'series_remainder_recomputed',
+        'lower_y_recomputed',
+        'upper_y_recomputed',
+        'lower_power_recomputed',
+        'upper_power_recomputed',
+        'lower_in_range',
+        'upper_in_range',
+        'exp_full_outward_enclosure_holds',
+    ),
+    'excluded_claims': _EXP_FULL_NON_CLAIMS,
+    'conclusion': 'exp_full_outward_enclosure',
+}
+
+
+def exp_full_outward_enclosure_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the exp full enclosure theorem."""
+    return dict(_EXP_FULL_SPEC)
+
+
+def _exp_full_shift(value: Any) -> Optional[int]:
+    """Parse a nonnegative doubling shift without numeric subclasses."""
+    if type(value) is not int or value < 0:
+        return None
+    return value
+
+
+def exp_full_outward_enclosure_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the exp full-range outward enclosure contract exactly."""
+    result: Dict[str, Any] = {
+        'errors': (),
+        'rational_wire_parsed': False,
+        'order_positive': False,
+        'format_unit_positive': False,
+        'format_steps_positive': False,
+        'doubling_shift_bounded': False,
+        'doubling_equation_recomputed': False,
+        'reduced_in_unit_ball': False,
+        'reduced_nonnegative': False,
+        'partial_sum_recomputed': False,
+        'series_remainder_recomputed': False,
+        'lower_y_recomputed': False,
+        'upper_y_recomputed': False,
+        'lower_power_recomputed': False,
+        'upper_power_recomputed': False,
+        'lower_in_range': False,
+        'upper_in_range': False,
+        'exp_full_outward_enclosure_holds': False,
+    }
+    if type(inputs) is not dict:
+        result['errors'] = (
+            'exp full outward enclosure inputs must be a dictionary',
+        )
+        return result
+    argument = _exp_witness_rational(dict.get(inputs, 'argument'))
+    reduced = _exp_witness_rational(dict.get(inputs, 'reduced'))
+    lo_y = _exp_witness_rational(dict.get(inputs, 'lo_y'))
+    hi_y = _exp_witness_rational(dict.get(inputs, 'hi_y'))
+    lo = _exp_witness_rational(dict.get(inputs, 'lo'))
+    hi = _exp_witness_rational(dict.get(inputs, 'hi'))
+    unit = _exp_witness_rational(dict.get(inputs, 'format_unit'))
+    order = _exp_witness_order(dict.get(inputs, 'order'))
+    steps = _exp_witness_order(dict.get(inputs, 'format_steps'))
+    shift = _exp_full_shift(dict.get(inputs, 'doubling'))
+    missing = []
+    for name, value in (
+        ('argument', argument),
+        ('reduced', reduced),
+        ('lo_y', lo_y),
+        ('hi_y', hi_y),
+        ('lo', lo),
+        ('hi', hi),
+        ('format_unit', unit),
+    ):
+        if value is None:
+            missing.append(name + ' must be an exact rational wire value')
+    if missing:
+        result['errors'] = tuple(missing)
+        return result
+    if order is None or steps is None:
+        errors = []
+        if order is None:
+            errors.append('order must be an exact built-in positive integer')
+        if steps is None:
+            errors.append(
+                'format_steps must be an exact built-in positive integer'
+            )
+        result['errors'] = tuple(errors)
+        return result
+    if shift is None:
+        result['errors'] = (
+            'doubling must be an exact built-in nonnegative integer',
+        )
+        return result
+
+    result['rational_wire_parsed'] = True
+    result['order_positive'] = bool(order > 0)
+    result['format_unit_positive'] = bool(unit > 0)
+    result['format_steps_positive'] = bool(steps > 0)
+    result['doubling_shift_bounded'] = bool(shift <= _EXP_FULL_SHIFT_MAX)
+    if not result['doubling_shift_bounded']:
+        return result
+    result['doubling_equation_recomputed'] = bool(
+        argument == reduced * (2 ** shift)
+    )
+    result['reduced_in_unit_ball'] = bool(abs(reduced) <= 1)
+    result['reduced_nonnegative'] = bool(0 <= lo_y)
+    partial_sum = _exp_witness_partial_sum(reduced, order)
+    remainder = _exp_witness_remainder(reduced, order)
+    result['partial_sum_recomputed'] = True
+    result['series_remainder_recomputed'] = True
+    result['lower_y_recomputed'] = bool(lo_y <= partial_sum - remainder)
+    result['upper_y_recomputed'] = bool(partial_sum + remainder <= hi_y)
+    power = 2 ** shift
+    result['lower_power_recomputed'] = bool(lo <= lo_y ** power)
+    result['upper_power_recomputed'] = bool(hi_y ** power <= hi)
+    if not (result['format_unit_positive'] and result['format_steps_positive']):
+        return result
+
+    limit = _format_limit(unit, steps)
+    result['lower_in_range'] = bool(-limit <= lo <= limit)
+    result['upper_in_range'] = bool(-limit <= hi <= limit)
+    result['exp_full_outward_enclosure_holds'] = bool(
+        result['rational_wire_parsed']
+        and result['order_positive']
+        and result['format_unit_positive']
+        and result['format_steps_positive']
+        and result['doubling_shift_bounded']
+        and result['doubling_equation_recomputed']
+        and result['reduced_in_unit_ball']
+        and result['reduced_nonnegative']
+        and result['partial_sum_recomputed']
+        and result['series_remainder_recomputed']
+        and result['lower_y_recomputed']
+        and result['upper_y_recomputed']
+        and result['lower_power_recomputed']
+        and result['upper_power_recomputed']
+        and result['lower_in_range']
+        and result['upper_in_range']
+    )
+    return result
+
+
+def check_exp_full_outward_enclosure_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the exp full-range outward enclosure contract in Python."""
+    if type(certificate) is not Certificate:
+        return CertificateCheck(
+            False, ('certificate must be a built-in Certificate instance',), False
+        )
+    clean, expected, errors = _plain_exact_builtin_envelope(
+        certificate, expected_inputs_hash
+    )
+    if errors:
+        return CertificateCheck(False, errors, False)
+    assert clean is not None
+    try:
+        raw_inputs = dict.__getitem__(clean.proof, 'inputs')
+    except KeyError:
+        return CertificateCheck(False, ('proof has no inputs',), False)
+    try:
+        plain_inputs = _plain_exact_builtin_wire(
+            raw_inputs,
+            'exp full outward enclosure wire keys must be plain strings',
+            'exp full outward enclosure checker inputs must use plain built-in wire values',
+        )
+    except ValueError as error:
+        return CertificateCheck(False, (str(error),), False)
+    if type(plain_inputs) is not dict:
+        return CertificateCheck(
+            False,
+            ('exp full outward enclosure inputs must be a dictionary',),
+            False,
+        )
+    clean = Certificate(
+        claim=clean.claim,
+        proof={'inputs': plain_inputs},
+        checker_version=clean.checker_version,
+        inputs_hash=clean.inputs_hash,
+    )
+    envelope = check_certificate(
+        clean, EXP_FULL_OUTWARD_ENCLOSURE_CLAIM, expected
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    errors = []
+    _check_declared_core_contract_fields(
+        plain_inputs, _EXP_FULL_SPEC, errors
+    )
+    facts = exp_full_outward_enclosure_facts(plain_inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _EXP_FULL_SPEC['checked_facts']:
+        if plain_inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed exp full outward enclosure fact'
+            )
+        if plain_inputs.get(field) is not True:
+            errors.append(
+                f'{field} must be true for an exp full outward enclosure certificate'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['exp_full_outward_enclosure_holds']),
     )
 
 
@@ -21720,6 +21969,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     SIN_COS_MONOTONE_RING_CLAIM: check_sin_cos_monotone_ring_proof,
     SIN_COS_TIGHT_FULL_OUTWARD_ENCLOSURE_CLAIM: (
         check_sin_cos_tight_full_outward_enclosure_proof
+    ),
+    EXP_FULL_OUTWARD_ENCLOSURE_CLAIM: (
+        check_exp_full_outward_enclosure_proof
     ),
     KERNEL_OUTWARD_ARITHMETIC_CLAIM: check_outward_arithmetic_proof,
     KERNEL_ROUNDING_CONTEXT_CLAIM: check_rounding_context_proof,
