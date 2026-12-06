@@ -454,6 +454,27 @@
       ]
     },
     {
+      "theorem_id": "kernel.sin_cos_symmetry_reduction.v1",
+      "bound_claim": "kernel.sin_cos_symmetry_reduction.v1",
+      "formal_statement": "For rational argument r with |r| <= q/2, rational reduced s, rational period approximation q with 628318530717958647692/10^20 <= q <= 628318530717958647694/10^20 (twice Mathlib's d20 pi bounds), and case selector k in {0, 1, 2} with s = r (k = 0), s = q/2 - r (k = 1), s = q/2 + r (k = 2) and quality |r| <= q/4 (k = 0), q/4 < r <= q/2 (k = 1), -q/2 <= r < -q/4 (k = 2), there exist reals ds, dc with |ds|, |dc| <= 10^-20 such that Real.sin r = sign_s(k)*(Real.sin s + ds) and Real.cos r = sign_c(k)*(Real.cos s + dc) with signs +1/+1, +1/-1, -1/-1, and |s| <= q/4. The identities use Mathlib's sin_pi_sub, cos_pi_sub, sin_sub_pi, cos_sub_pi and Lipschitz bounds abs_sin_sub_sin_le, abs_cos_sub_cos_le. This is symmetry reduction only, not a compiled sine/cosine, IEEE-754 rounding, fenv, libm conformance, series remainder, or global beyond-period reduction.",
+      "proof_file": "kernel/SinCosSymmetryReduction.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "machine_checked_series_remainders",
+        "verified_libm_conformance",
+        "global_argument_reduction"
+      ]
+    },
+    {
       "theorem_id": "kernel.elementary_bound_transfer.v1",
       "bound_claim": "kernel.outward_rounding_elementary.v1",
       "formal_statement": "For exp and log, explicit rational bounds are transferred through Stage 3 directed rounding; for sin and cos, Mathlib sign-reduction identities are proved and magnitude bounds are flipped or preserved; for dyadic log reduction, an explicit affine equality plus component enclosures is transferred. Series remainders and the dyadic reduction equality remain explicit theorem hypotheses, not machine-checked analytic proofs.",

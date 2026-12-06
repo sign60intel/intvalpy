@@ -358,6 +358,10 @@ __all__ = [
     'sin_cos_period_reduction_spec_facts',
     'sin_cos_period_reduction_facts',
     'check_sin_cos_period_reduction_proof',
+    'SIN_COS_SYMMETRY_REDUCTION_CLAIM',
+    'sin_cos_symmetry_reduction_spec_facts',
+    'sin_cos_symmetry_reduction_facts',
+    'check_sin_cos_symmetry_reduction_proof',
     'KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM',
     'stage5_extracted_endpoint_order_spec_facts',
     'stage5_extracted_endpoint_order_facts',
@@ -724,6 +728,9 @@ SIN_OUTWARD_ROUNDING_CLAIM = (
 )
 SIN_COS_PERIOD_REDUCTION_CLAIM = (
     'kernel.sin_cos_period_reduction.v1'
+)
+SIN_COS_SYMMETRY_REDUCTION_CLAIM = (
+    'kernel.sin_cos_symmetry_reduction.v1'
 )
 KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM = (
     'kernel.stage5_extracted_endpoint_order.v1'
@@ -8423,6 +8430,191 @@ def check_sin_cos_period_reduction_proof(
         not errors,
         tuple(errors),
         bool(facts['sin_cos_period_reduction_holds']),
+    )
+
+
+# C3-strict slice 2: move a period-stripped argument into [-pi/2, pi/2]
+# with explicit rational error terms. The case selector k in {0, 1, 2}
+# chooses identity, reflection s = q/2 - r, or reflection s = q/2 + r;
+# the signs and the output range are recomputed from k exactly.
+_SYMMETRY_DELTA = Fraction(1, 10 ** 20)
+_SYMMETRY_NON_CLAIMS: Tuple[str, ...] = (
+    'verified_compiled_kernel',
+    'IEEE_754_rounding',
+    'Cython_extension_conformance',
+    'transcendental_operations',
+    'machine_checked_series_remainders',
+    'verified_libm_conformance',
+    'global_argument_reduction',
+)
+_SYMMETRY_SPEC: Dict[str, Any] = {
+    'theorem_name': 'sin_cos_symmetry_reduction',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'rational_wire_parsed',
+        'case_wire_parsed',
+        'period_bounds_recomputed',
+        'case_valid_recomputed',
+        'case_equation_recomputed',
+        'quality_recomputed',
+        'output_range_recomputed',
+        'sin_cos_symmetry_reduction_holds',
+    ),
+    'excluded_claims': _SYMMETRY_NON_CLAIMS,
+    'conclusion': 'sin_cos_symmetry_reduction',
+}
+
+
+def sin_cos_symmetry_reduction_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the symmetry reduction theorem."""
+    return dict(_SYMMETRY_SPEC)
+
+
+def _symmetry_case(value: Any) -> Optional[int]:
+    """Parse an exact built-in case selector in {0, 1, 2}."""
+    if type(value) is not int or value < 0:
+        return None
+    return value
+
+
+def sin_cos_symmetry_reduction_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the symmetry reduction contract without float trust."""
+    result: Dict[str, Any] = {
+        'errors': (),
+        'rational_wire_parsed': False,
+        'case_wire_parsed': False,
+        'period_bounds_recomputed': False,
+        'case_valid_recomputed': False,
+        'case_equation_recomputed': False,
+        'quality_recomputed': False,
+        'output_range_recomputed': False,
+        'sin_cos_symmetry_reduction_holds': False,
+    }
+    if type(inputs) is not dict:
+        result['errors'] = (
+            'sin cos symmetry reduction inputs must be a dictionary',
+        )
+        return result
+    argument = _sin_witness_rational(dict.get(inputs, 'argument'))
+    reduced = _sin_witness_rational(dict.get(inputs, 'reduced'))
+    period = _sin_witness_rational(dict.get(inputs, 'period'))
+    case = _symmetry_case(dict.get(inputs, 'case'))
+    if argument is None or reduced is None or period is None:
+        errors = []
+        if argument is None:
+            errors.append('argument must be an exact rational wire value')
+        if reduced is None:
+            errors.append('reduced must be an exact rational wire value')
+        if period is None:
+            errors.append('period must be an exact rational wire value')
+        result['errors'] = tuple(errors)
+        return result
+    if case is None:
+        result['errors'] = (
+            'case must be an exact built-in integer 0, 1 or 2',
+        )
+        return result
+
+    result['rational_wire_parsed'] = True
+    result['case_wire_parsed'] = True
+    result['period_bounds_recomputed'] = bool(
+        _PERIOD_TWO_PI_LO <= period <= _PERIOD_TWO_PI_HI
+    )
+    result['case_valid_recomputed'] = bool(case <= 2)
+    if case == 0:
+        expected = argument
+    elif case == 1:
+        expected = period / 2 - argument
+    else:
+        expected = period / 2 + argument
+    result['case_equation_recomputed'] = bool(reduced == expected)
+    if case == 0:
+        quality = abs(argument) <= period / 4
+    elif case == 1:
+        quality = period / 4 < argument <= period / 2
+    else:
+        quality = -period / 2 <= argument < -period / 4
+    result['quality_recomputed'] = bool(quality)
+    result['output_range_recomputed'] = bool(
+        abs(reduced) <= period / 4 and period > 0
+    )
+    result['sin_cos_symmetry_reduction_holds'] = bool(
+        result['rational_wire_parsed']
+        and result['case_wire_parsed']
+        and result['period_bounds_recomputed']
+        and result['case_valid_recomputed']
+        and result['case_equation_recomputed']
+        and result['quality_recomputed']
+        and result['output_range_recomputed']
+    )
+    return result
+
+
+def check_sin_cos_symmetry_reduction_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the sin/cos symmetry reduction contract in Python."""
+    if type(certificate) is not Certificate:
+        return CertificateCheck(
+            False, ('certificate must be a built-in Certificate instance',), False
+        )
+    clean, expected, errors = _plain_exact_builtin_envelope(
+        certificate, expected_inputs_hash
+    )
+    if errors:
+        return CertificateCheck(False, errors, False)
+    assert clean is not None
+    try:
+        raw_inputs = dict.__getitem__(clean.proof, 'inputs')
+    except KeyError:
+        return CertificateCheck(False, ('proof has no inputs',), False)
+    try:
+        plain_inputs = _plain_exact_builtin_wire(
+            raw_inputs,
+            'sin cos symmetry reduction wire keys must be plain strings',
+            'sin cos symmetry reduction checker inputs must use plain built-in wire values',
+        )
+    except ValueError as error:
+        return CertificateCheck(False, (str(error),), False)
+    if type(plain_inputs) is not dict:
+        return CertificateCheck(
+            False,
+            ('sin cos symmetry reduction inputs must be a dictionary',),
+            False,
+        )
+    clean = Certificate(
+        claim=clean.claim,
+        proof={'inputs': plain_inputs},
+        checker_version=clean.checker_version,
+        inputs_hash=clean.inputs_hash,
+    )
+    envelope = check_certificate(
+        clean, SIN_COS_SYMMETRY_REDUCTION_CLAIM, expected
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    errors = []
+    _check_declared_core_contract_fields(
+        plain_inputs, _SYMMETRY_SPEC, errors
+    )
+    facts = sin_cos_symmetry_reduction_facts(plain_inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _SYMMETRY_SPEC['checked_facts']:
+        if plain_inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed sin cos symmetry reduction fact'
+            )
+        if plain_inputs.get(field) is not True:
+            errors.append(
+                f'{field} must be true for a sin cos symmetry reduction certificate'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['sin_cos_symmetry_reduction_holds']),
     )
 
 
@@ -20391,6 +20583,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     SIN_OUTWARD_ROUNDING_CLAIM: check_sin_outward_rounding_proof,
     SIN_COS_PERIOD_REDUCTION_CLAIM: check_sin_cos_period_reduction_proof,
+    SIN_COS_SYMMETRY_REDUCTION_CLAIM: check_sin_cos_symmetry_reduction_proof,
     KERNEL_OUTWARD_ARITHMETIC_CLAIM: check_outward_arithmetic_proof,
     KERNEL_ROUNDING_CONTEXT_CLAIM: check_rounding_context_proof,
     KERNEL_STAGE5_REFERENCE_CLAIM: check_stage5_reference_proof,

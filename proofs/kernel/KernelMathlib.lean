@@ -64,6 +64,9 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 -- Rational bounds on π (d20 estimates for C3-strict period reduction).
 import Mathlib.Analysis.Real.Pi.Bounds
 
+-- Lipschitz bounds |sin x - sin y| ≤ |x - y| for C3-strict symmetry error.
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+
 -- Infinite sums (`∑'` notation + tsum API for the trig/exp series witnesses).
 import Mathlib.Topology.Algebra.InfiniteSum.Defs
 import Mathlib.Topology.Algebra.InfiniteSum.Basic

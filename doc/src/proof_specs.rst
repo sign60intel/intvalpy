@@ -124,6 +124,7 @@ Registered claims:
      "kernel.rational_witness_role.v1",
      "kernel.rounding_context_restoration.v1",
      "kernel.sin_cos_period_reduction.v1",
+     "kernel.sin_cos_symmetry_reduction.v1",
      "kernel.sin_outward_rounding.v1",
      "kernel.sin_rational_witness_enclosure.v1",
      "kernel.split_boxes_subset_parent.v1",
@@ -225,7 +226,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/IntervalWidthNegationSubtraction.lean": "567f10ae0d86b2d94b77910bc90689e855ac0eb57bb98f009f60015e7d34214d",
        "kernel/KRMultiplication.lean": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
        "kernel/KaucherZeroDivisorIff.lean": "6e4763e1a31380c60d856e8c9208ab403c619f77c0cd1568c927c5c4092e93ca",
-       "kernel/KernelMathlib.lean": "62852f3158b3d1ed63cac49b9d4c636e0fcfaac1deeea60b38ae84928ffb3d31",
+       "kernel/KernelMathlib.lean": "a2e8c2ebfb859f24e6ff84f1a7132ad2d77b80179a6b79cdee3e8e38dc2b1e9f",
        "kernel/LatticeAssociativity.lean": "9ce45a6f730dd170b3e44a498c633d51e1168d587cedf5f487f87cefc39d60b0",
        "kernel/LatticeDistributivity.lean": "10b6556097a2ec91ed344961b93dd5f9f652e7200cf79b1b644c63bd58c95bf6",
        "kernel/LatticeDuality.lean": "62e3f468e943313a1827166cd5987f5115691e9dd8e7d888011af04296383d9d",
@@ -252,6 +253,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/RemainingIdentityLaws.lean": "2a47fc2f2f2bfdf879c0dcb25132cb142d31f355323594d7da409c839d7467d6",
        "kernel/RoundingContext.lean": "027291ac3b202fc47516c3e7a743d244322e8b41f7464fb88f1fb768a9425250",
        "kernel/SinCosPeriodReduction.lean": "cf9d019855df34d5e4762794c39ec0be2fec97b1e39b8bff2f86c3bdda6c6151",
+       "kernel/SinCosSymmetryReduction.lean": "d3c36caf3dfb3902866c871a5c9a399407db09387d36a77967503505b0510a43",
        "kernel/SinOutwardRounding.lean": "4490559fa7d1f35df91d84ae4d3fcf68240d3ca61beb0802e031141d1349b0ef",
        "kernel/SinRationalWitness.lean": "5130b78910e68db5fe70170437e2b6524422c279096dc2a554d150b83a987cf5",
        "kernel/SolverContractCore.lean": "11fdcc0e3ee20739e0385d1b2f6d6d157c3aa9bf38b6cf6930b00ec1fb6bae9d",
@@ -2345,6 +2347,29 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.sin_cos_symmetry_reduction.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "machine_checked_series_remainders",
+           "verified_libm_conformance",
+           "global_argument_reduction"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "For rational argument r with |r| <= q/2, rational reduced s, rational period approximation q with 628318530717958647692/10^20 <= q <= 628318530717958647694/10^20 (twice Mathlib's d20 pi bounds), and case selector k in {0, 1, 2} with s = r (k = 0), s = q/2 - r (k = 1), s = q/2 + r (k = 2) and quality |r| <= q/4 (k = 0), q/4 < r <= q/2 (k = 1), -q/2 <= r < -q/4 (k = 2), there exist reals ds, dc with |ds|, |dc| <= 10^-20 such that Real.sin r = sign_s(k)*(Real.sin s + ds) and Real.cos r = sign_c(k)*(Real.cos s + dc) with signs +1/+1, +1/-1, -1/-1, and |s| <= q/4. The identities use Mathlib's sin_pi_sub, cos_pi_sub, sin_sub_pi, cos_sub_pi and Lipschitz bounds abs_sin_sub_sin_le, abs_cos_sub_cos_le. This is symmetry reduction only, not a compiled sine/cosine, IEEE-754 rounding, fenv, libm conformance, series remainder, or global beyond-period reduction.",
+         "proof_file": "kernel/SinCosSymmetryReduction.lean",
+         "proof_sha256": "d3c36caf3dfb3902866c871a5c9a399407db09387d36a77967503505b0510a43",
+         "statement_sha256": "1a9f3377de677cad090cec0fd9ab4455fc732e512f793840bcd279e8af7ddd37",
+         "theorem_id": "kernel.sin_cos_symmetry_reduction.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.sin_outward_rounding.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -3113,11 +3138,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "77c78b324ba288e1a851f6c43aa2ba63db93cfb1457f860176a30330876478d6",
+           "lakefile.toml": "cd98ee7dc4b03fd9e0eac77545139786cc6805aa514b8d94d947820c9b3b911f",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "fe72a46453ad3d1034b340022accfd2dc8dc6cb7b613839bc17541adf6c2d649"
+           "toolchain.json": "c332331176c70d5ad7ab9926db4c14041993112c48bc7e1db0d52e5d7526cf10"
          },
-         "sha256": "65e8b57401a1ff24d396c3c0a837d16851c9b15d533d4178b521cdcb82af5a98"
+         "sha256": "26e05671abf9ecea3a947825547255307c789fe7ef6771b464107f375dec8ed3"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -6410,6 +6435,50 @@ reduction claim.
      ],
      "external_hypotheses": [],
      "theorem_name": "sin_cos_period_reduction"
+   }
+
+
+Sin cos symmetry reduction contract
+===================================
+
+Source: ``ip.sin_cos_symmetry_reduction_spec_facts``.
+
+``ip.check_sin_cos_symmetry_reduction_proof`` recomputes the
+rational argument, the case selector, the period bounds, the
+case equation and the quality bounds from exact built-in wire
+values. The Lean theorem moves the argument into the primary
+interval via Mathlib ``sin_pi_sub``, ``cos_pi_sub``,
+``sin_sub_pi`` and ``cos_sub_pi`` with Lipschitz error terms; it
+is not IEEE-754 rounding, a compiled sine/cosine, fenv, libm
+conformance, a series remainder or a global beyond-period
+reduction claim.
+
+::
+
+   {
+     "checked_facts": [
+       "rational_wire_parsed",
+       "case_wire_parsed",
+       "period_bounds_recomputed",
+       "case_valid_recomputed",
+       "case_equation_recomputed",
+       "quality_recomputed",
+       "output_range_recomputed",
+       "sin_cos_symmetry_reduction_holds"
+     ],
+     "claim": "kernel.sin_cos_symmetry_reduction.v1",
+     "conclusion": "sin_cos_symmetry_reduction",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "transcendental_operations",
+       "machine_checked_series_remainders",
+       "verified_libm_conformance",
+       "global_argument_reduction"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "sin_cos_symmetry_reduction"
    }
 
 

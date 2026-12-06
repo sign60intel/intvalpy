@@ -1182,6 +1182,30 @@ def render() -> str:
         + _json_block(sin_cos_period_reduction),
     )
 
+    sin_cos_symmetry_reduction = dict(
+        ip.sin_cos_symmetry_reduction_spec_facts()
+    )
+    sin_cos_symmetry_reduction['claim'] = ip.SIN_COS_SYMMETRY_REDUCTION_CLAIM
+    lines += _section(
+        'Sin cos symmetry reduction contract',
+        '=',
+        [
+            'Source: ``ip.sin_cos_symmetry_reduction_spec_facts``.',
+            '',
+            '``ip.check_sin_cos_symmetry_reduction_proof`` recomputes the',
+            'rational argument, the case selector, the period bounds, the',
+            'case equation and the quality bounds from exact built-in wire',
+            'values. The Lean theorem moves the argument into the primary',
+            'interval via Mathlib ``sin_pi_sub``, ``cos_pi_sub``,',
+            '``sin_sub_pi`` and ``cos_sub_pi`` with Lipschitz error terms; it',
+            'is not IEEE-754 rounding, a compiled sine/cosine, fenv, libm',
+            'conformance, a series remainder or a global beyond-period',
+            'reduction claim.',
+            '',
+        ]
+        + _json_block(sin_cos_symmetry_reduction),
+    )
+
     stage5_endpoint_order = dict(
         ip.stage5_extracted_endpoint_order_spec_facts()
     )

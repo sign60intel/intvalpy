@@ -106,6 +106,10 @@ from .proof_carrying import SIN_COS_PERIOD_REDUCTION_CLAIM
 from .proof_carrying import sin_cos_period_reduction_spec_facts
 from .proof_carrying import sin_cos_period_reduction_facts
 from .proof_carrying import check_sin_cos_period_reduction_proof
+from .proof_carrying import SIN_COS_SYMMETRY_REDUCTION_CLAIM
+from .proof_carrying import sin_cos_symmetry_reduction_spec_facts
+from .proof_carrying import sin_cos_symmetry_reduction_facts
+from .proof_carrying import check_sin_cos_symmetry_reduction_proof
 from .proof_carrying import KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM
 from .proof_carrying import stage5_extracted_endpoint_order_spec_facts
 from .proof_carrying import stage5_extracted_endpoint_order_facts
