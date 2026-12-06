@@ -123,6 +123,7 @@ Registered claims:
      "kernel.rational_midpoint_bisection_identity.v1",
      "kernel.rational_witness_role.v1",
      "kernel.rounding_context_restoration.v1",
+     "kernel.sin_outward_rounding.v1",
      "kernel.sin_rational_witness_enclosure.v1",
      "kernel.split_boxes_subset_parent.v1",
      "kernel.sqrt_rational_witness_enclosure.v1",
@@ -248,6 +249,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/RationalWitnessRole.lean": "a85fe011927fd3d336a4396c448e50c4403cf9751da3346062f1b7f779735f93",
        "kernel/RemainingIdentityLaws.lean": "2a47fc2f2f2bfdf879c0dcb25132cb142d31f355323594d7da409c839d7467d6",
        "kernel/RoundingContext.lean": "027291ac3b202fc47516c3e7a743d244322e8b41f7464fb88f1fb768a9425250",
+       "kernel/SinOutwardRounding.lean": "4490559fa7d1f35df91d84ae4d3fcf68240d3ca61beb0802e031141d1349b0ef",
        "kernel/SinRationalWitness.lean": "5130b78910e68db5fe70170437e2b6524422c279096dc2a554d150b83a987cf5",
        "kernel/SolverContractCore.lean": "11fdcc0e3ee20739e0385d1b2f6d6d157c3aa9bf38b6cf6930b00ec1fb6bae9d",
        "kernel/SplitHullEquality.lean": "0b5a565cd8cae58113be9c5a02229390f65e9eb1113de548388260f975c9c5fa",
@@ -2322,6 +2324,29 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.sin_outward_rounding.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "machine_checked_series_remainders",
+           "verified_libm_conformance",
+           "global_argument_reduction"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "For a bounded directed-rounding format with positive rational unit and positive natural steps, a rational argument with |argument| <= 1, positive natural order, magnitude m = |argument|, rational endpoints lo hi in the finite format range, and the same sign-oriented alternating-tail witness inequalities as sin_rational_witness_enclosure, roundDown(format, lo) <= Real.sin argument <= roundUp(format, hi). This composes the Mathlib sin_eq_tsum and sin_neg witness with the bounded directed-rounding model; it is not IEEE-754 rounding, a compiled sine, fenv, libm conformance, periodic or pi reduction, a dyadic exponent, a parity-aware endpoint or a general sine operator.",
+         "proof_file": "kernel/SinOutwardRounding.lean",
+         "proof_sha256": "4490559fa7d1f35df91d84ae4d3fcf68240d3ca61beb0802e031141d1349b0ef",
+         "statement_sha256": "d3870c2daa1d39b3d145f6af424466ffc57d4f0738829e8ba432c860db38828c",
+         "theorem_id": "kernel.sin_outward_rounding.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.sin_rational_witness_enclosure.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -3046,11 +3071,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "3078172635db95db28d3d011ce2432b198cc6cb15fd783466ac836e83730b662",
+           "lakefile.toml": "d0b1a439a0174711999f605dc1b1710050ddfd1ac636ec57e971213013e95190",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "647bd94f1f6c76c4ff4d3975118a5ecd8484e44e072788cb137538eeef887ff9"
+           "toolchain.json": "e2291dd6098249f1b01f63002083a9e3f83a640b956dc912a687eca9e43a9a6a"
          },
-         "sha256": "a1c1dd3059f4f14352d39ae923f651061431acc89d76064f9e17eef67fc3c96c"
+         "sha256": "2a44d01fd90a134fc57c22262a922a194f737ed155dc6bbf7bb651a1b1cced67"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -6208,6 +6233,57 @@ rounding, fenv, libm or a general sine-operator claim.
      ],
      "external_hypotheses": [],
      "theorem_name": "sin_rational_witness_enclosure"
+   }
+
+
+Sin outward rounding contract
+=============================
+
+Source: ``ip.sin_outward_rounding_spec_facts``.
+
+``ip.check_sin_outward_rounding_proof`` recomputes the magnitude,
+sign-oriented alternating sum, Mathlib remainder and both directed
+endpoints from exact built-in integer wire values. The Lean
+theorem composes ``sin_rational_witness_enclosure`` with the
+bounded directed-rounding model from ``OutwardRounding.lean``; it
+is not IEEE-754 rounding, a compiled sine, fenv, libm conformance,
+periodic or pi reduction, a dyadic exponent, a parity-aware
+endpoint or a general sine-operator claim.
+
+::
+
+   {
+     "checked_facts": [
+       "rational_wire_parsed",
+       "order_positive",
+       "argument_in_unit_ball",
+       "sign_branch_recomputed",
+       "series_terms_recomputed",
+       "lower_witness_recomputed",
+       "upper_witness_recomputed",
+       "format_unit_positive",
+       "format_steps_positive",
+       "lower_in_range",
+       "upper_in_range",
+       "rounddown_lower_recomputed",
+       "roundup_upper_recomputed",
+       "directed_lower_witness",
+       "directed_upper_witness",
+       "sin_outward_rounding_holds"
+     ],
+     "claim": "kernel.sin_outward_rounding.v1",
+     "conclusion": "sin_outward_rounding",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "transcendental_operations",
+       "machine_checked_series_remainders",
+       "verified_libm_conformance",
+       "global_argument_reduction"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "sin_outward_rounding"
    }
 
 

@@ -94,6 +94,10 @@ from .proof_carrying import SIN_RATIONAL_WITNESS_ENCLOSURE_CLAIM
 from .proof_carrying import sin_rational_witness_enclosure_spec_facts
 from .proof_carrying import sin_rational_witness_enclosure_facts
 from .proof_carrying import check_sin_rational_witness_enclosure_proof
+from .proof_carrying import SIN_OUTWARD_ROUNDING_CLAIM
+from .proof_carrying import sin_outward_rounding_spec_facts
+from .proof_carrying import sin_outward_rounding_facts
+from .proof_carrying import check_sin_outward_rounding_proof
 from .proof_carrying import KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM
 from .proof_carrying import stage5_extracted_endpoint_order_spec_facts
 from .proof_carrying import stage5_extracted_endpoint_order_facts

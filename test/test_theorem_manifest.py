@@ -248,6 +248,9 @@ EXPECTED_CLAIMS = {
     'kernel.sin_rational_witness_enclosure.v1': (
         ip.SIN_RATIONAL_WITNESS_ENCLOSURE_CLAIM
     ),
+    'kernel.sin_outward_rounding.v1': (
+        ip.SIN_OUTWARD_ROUNDING_CLAIM
+    ),
     'kernel.stage5_extracted_endpoint_order.v1': (
         ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM
     ),

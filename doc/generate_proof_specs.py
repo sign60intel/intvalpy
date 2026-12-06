@@ -1118,6 +1118,27 @@ def render() -> str:
         + _json_block(sin_rational_witness),
     )
 
+    sin_outward_rounding = dict(ip.sin_outward_rounding_spec_facts())
+    sin_outward_rounding['claim'] = ip.SIN_OUTWARD_ROUNDING_CLAIM
+    lines += _section(
+        'Sin outward rounding contract',
+        '=',
+        [
+            'Source: ``ip.sin_outward_rounding_spec_facts``.',
+            '',
+            '``ip.check_sin_outward_rounding_proof`` recomputes the magnitude,',
+            'sign-oriented alternating sum, Mathlib remainder and both directed',
+            'endpoints from exact built-in integer wire values. The Lean',
+            'theorem composes ``sin_rational_witness_enclosure`` with the',
+            'bounded directed-rounding model from ``OutwardRounding.lean``; it',
+            'is not IEEE-754 rounding, a compiled sine, fenv, libm conformance,',
+            'periodic or pi reduction, a dyadic exponent, a parity-aware',
+            'endpoint or a general sine-operator claim.',
+            '',
+        ]
+        + _json_block(sin_outward_rounding),
+    )
+
     stage5_endpoint_order = dict(
         ip.stage5_extracted_endpoint_order_spec_facts()
     )

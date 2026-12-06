@@ -25,6 +25,7 @@ roots = [
   "kernel.CosRationalWitness",
   "kernel.CosOutwardRounding",
   "kernel.SinRationalWitness",
+  "kernel.SinOutwardRounding",
   "kernel.ElementaryTransfer",
   "kernel.Stage5Mirror",
   "kernel.Stage5Reference",

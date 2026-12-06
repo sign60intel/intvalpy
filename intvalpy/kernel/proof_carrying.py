@@ -346,6 +346,10 @@ __all__ = [
     'sin_rational_witness_enclosure_spec_facts',
     'sin_rational_witness_enclosure_facts',
     'check_sin_rational_witness_enclosure_proof',
+    'SIN_OUTWARD_ROUNDING_CLAIM',
+    'sin_outward_rounding_spec_facts',
+    'sin_outward_rounding_facts',
+    'check_sin_outward_rounding_proof',
     'KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM',
     'stage5_extracted_endpoint_order_spec_facts',
     'stage5_extracted_endpoint_order_facts',
@@ -703,6 +707,9 @@ COS_OUTWARD_ROUNDING_CLAIM = (
 )
 SIN_RATIONAL_WITNESS_ENCLOSURE_CLAIM = (
     'kernel.sin_rational_witness_enclosure.v1'
+)
+SIN_OUTWARD_ROUNDING_CLAIM = (
+    'kernel.sin_outward_rounding.v1'
 )
 KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM = (
     'kernel.stage5_extracted_endpoint_order.v1'
@@ -7821,6 +7828,231 @@ _SIN_RATIONAL_WITNESS_SPEC: Dict[str, Any] = {
 def sin_rational_witness_enclosure_spec_facts() -> Dict[str, Any]:
     """Return the public specification of the rational sine witness slice."""
     return dict(_SIN_RATIONAL_WITNESS_SPEC)
+
+
+# WP-4 strict slice D: compose the Mathlib sign-oriented sine bracket with the
+# bounded directed-rounding model. Every theorem hypothesis is a rational fact
+# the checker can recompute exactly.
+_SIN_OUTWARD_ROUNDING_WIRE_KEY_ERROR = (
+    'sin outward rounding wire keys must be plain strings'
+)
+_SIN_OUTWARD_ROUNDING_WIRE_VALUE_ERROR = (
+    'sin outward rounding checker inputs must use plain built-in wire values'
+)
+_SIN_OUTWARD_ROUNDING_SPEC: Dict[str, Any] = {
+    'theorem_name': 'sin_outward_rounding',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'rational_wire_parsed',
+        'order_positive',
+        'argument_in_unit_ball',
+        'sign_branch_recomputed',
+        'series_terms_recomputed',
+        'lower_witness_recomputed',
+        'upper_witness_recomputed',
+        'format_unit_positive',
+        'format_steps_positive',
+        'lower_in_range',
+        'upper_in_range',
+        'rounddown_lower_recomputed',
+        'roundup_upper_recomputed',
+        'directed_lower_witness',
+        'directed_upper_witness',
+        'sin_outward_rounding_holds',
+    ),
+    'excluded_claims': _SIN_RATIONAL_WITNESS_NON_CLAIMS,
+    'conclusion': 'sin_outward_rounding',
+}
+
+
+def sin_outward_rounding_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the sin outward rounding theorem."""
+    return dict(_SIN_OUTWARD_ROUNDING_SPEC)
+
+
+def _sin_witness_bracket(
+    argument: Fraction,
+    order: int,
+) -> Tuple[Fraction, Fraction]:
+    """Recompute the sign-oriented sine bracket on the unit ball exactly."""
+    magnitude = abs(argument)
+    partial_sum = _sin_witness_partial_sum(magnitude, order)
+    remainder = _sin_witness_remainder(magnitude, order)
+    if argument >= 0:
+        return partial_sum - remainder, partial_sum + remainder
+    return -(partial_sum + remainder), -(partial_sum - remainder)
+
+
+def sin_outward_rounding_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the sin outward-rounding contract without float trust."""
+    result: Dict[str, Any] = {
+        'errors': (),
+        'rational_wire_parsed': False,
+        'order_positive': False,
+        'argument_in_unit_ball': False,
+        'sign_branch_recomputed': False,
+        'series_terms_recomputed': False,
+        'lower_witness_recomputed': False,
+        'upper_witness_recomputed': False,
+        'format_unit_positive': False,
+        'format_steps_positive': False,
+        'lower_in_range': False,
+        'upper_in_range': False,
+        'rounddown_lower_recomputed': False,
+        'roundup_upper_recomputed': False,
+        'directed_lower_witness': False,
+        'directed_upper_witness': False,
+        'sin_outward_rounding_holds': False,
+    }
+    if type(inputs) is not dict:
+        result['errors'] = ('sin outward rounding inputs must be a dictionary',)
+        return result
+    argument = _sin_witness_rational(dict.get(inputs, 'argument'))
+    lo = _sin_witness_rational(dict.get(inputs, 'lo'))
+    hi = _sin_witness_rational(dict.get(inputs, 'hi'))
+    unit = _sin_witness_rational(dict.get(inputs, 'format_unit'))
+    order = _sin_witness_order(dict.get(inputs, 'order'))
+    steps = _sin_witness_order(dict.get(inputs, 'format_steps'))
+    if argument is None or lo is None or hi is None or unit is None:
+        errors = []
+        if argument is None:
+            errors.append('argument must be an exact rational wire value')
+        if lo is None:
+            errors.append('lo must be an exact rational wire value')
+        if hi is None:
+            errors.append('hi must be an exact rational wire value')
+        if unit is None:
+            errors.append('format_unit must be an exact rational wire value')
+        result['errors'] = tuple(errors)
+        return result
+    if order is None or steps is None:
+        errors = []
+        if order is None:
+            errors.append('order must be an exact built-in positive integer')
+        if steps is None:
+            errors.append(
+                'format_steps must be an exact built-in positive integer'
+            )
+        result['errors'] = tuple(errors)
+        return result
+
+    result['rational_wire_parsed'] = True
+    result['order_positive'] = bool(order > 0)
+    result['argument_in_unit_ball'] = bool(abs(argument) <= 1)
+    result['format_unit_positive'] = bool(unit > 0)
+    result['format_steps_positive'] = bool(steps > 0)
+    if not result['order_positive']:
+        result['errors'] = ('order must be positive',)
+        return result
+    if not result['argument_in_unit_ball']:
+        result['errors'] = (
+            'argument must lie in the unit ball |argument| <= 1',
+        )
+        return result
+
+    result['sign_branch_recomputed'] = True
+    result['series_terms_recomputed'] = True
+    lower_bracket, upper_bracket = _sin_witness_bracket(argument, order)
+    result['lower_witness_recomputed'] = bool(lo <= lower_bracket)
+    result['upper_witness_recomputed'] = bool(upper_bracket <= hi)
+    if not (result['format_unit_positive'] and result['format_steps_positive']):
+        return result
+
+    limit = _format_limit(unit, steps)
+    result['lower_in_range'] = bool(-limit <= lo <= limit)
+    result['upper_in_range'] = bool(-limit <= hi <= limit)
+    rounded_down = _format_round_down(unit, steps, lo)
+    rounded_up = _format_round_up(unit, steps, hi)
+    result['rounddown_lower_recomputed'] = True
+    result['roundup_upper_recomputed'] = True
+    result['directed_lower_witness'] = bool(rounded_down <= lower_bracket)
+    result['directed_upper_witness'] = bool(upper_bracket <= rounded_up)
+    result['sin_outward_rounding_holds'] = bool(
+        result['rational_wire_parsed']
+        and result['order_positive']
+        and result['argument_in_unit_ball']
+        and result['sign_branch_recomputed']
+        and result['series_terms_recomputed']
+        and result['lower_witness_recomputed']
+        and result['upper_witness_recomputed']
+        and result['format_unit_positive']
+        and result['format_steps_positive']
+        and result['lower_in_range']
+        and result['upper_in_range']
+        and result['rounddown_lower_recomputed']
+        and result['roundup_upper_recomputed']
+        and result['directed_lower_witness']
+        and result['directed_upper_witness']
+    )
+    return result
+
+
+def check_sin_outward_rounding_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the sin directed-rounding contract in Python."""
+    if type(certificate) is not Certificate:
+        return CertificateCheck(
+            False, ('certificate must be a built-in Certificate instance',), False
+        )
+    clean, expected, errors = _plain_exact_builtin_envelope(
+        certificate, expected_inputs_hash
+    )
+    if errors:
+        return CertificateCheck(False, errors, False)
+    assert clean is not None
+    try:
+        raw_inputs = dict.__getitem__(clean.proof, 'inputs')
+    except KeyError:
+        return CertificateCheck(False, ('proof has no inputs',), False)
+    try:
+        plain_inputs = _plain_exact_builtin_wire(
+            raw_inputs,
+            _SIN_OUTWARD_ROUNDING_WIRE_KEY_ERROR,
+            _SIN_OUTWARD_ROUNDING_WIRE_VALUE_ERROR,
+        )
+    except ValueError as error:
+        return CertificateCheck(False, (str(error),), False)
+    if type(plain_inputs) is not dict:
+        return CertificateCheck(
+            False,
+            ('sin outward rounding inputs must be a dictionary',),
+            False,
+        )
+    clean = Certificate(
+        claim=clean.claim,
+        proof={'inputs': plain_inputs},
+        checker_version=clean.checker_version,
+        inputs_hash=clean.inputs_hash,
+    )
+    envelope = check_certificate(
+        clean, SIN_OUTWARD_ROUNDING_CLAIM, expected
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    errors = []
+    _check_declared_core_contract_fields(
+        plain_inputs, _SIN_OUTWARD_ROUNDING_SPEC, errors
+    )
+    facts = sin_outward_rounding_facts(plain_inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _SIN_OUTWARD_ROUNDING_SPEC['checked_facts']:
+        if plain_inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed sin outward rounding fact'
+            )
+        if plain_inputs.get(field) is not True:
+            errors.append(
+                f'{field} must be true for a sin outward rounding certificate'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['sin_outward_rounding_holds']),
+    )
 
 
 def _sin_witness_rational(value: Any) -> Optional[Fraction]:
@@ -19785,6 +20017,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     SIN_RATIONAL_WITNESS_ENCLOSURE_CLAIM: (
         check_sin_rational_witness_enclosure_proof
     ),
+    SIN_OUTWARD_ROUNDING_CLAIM: check_sin_outward_rounding_proof,
     KERNEL_OUTWARD_ARITHMETIC_CLAIM: check_outward_arithmetic_proof,
     KERNEL_ROUNDING_CONTEXT_CLAIM: check_rounding_context_proof,
     KERNEL_STAGE5_REFERENCE_CLAIM: check_stage5_reference_proof,
