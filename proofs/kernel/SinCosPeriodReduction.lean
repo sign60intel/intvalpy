@@ -83,15 +83,12 @@ theorem sin_cos_period_reduction
   have hqual : |(r : ℝ)| ≤ (q : ℝ) / 2 := by exact_mod_cast quality
   have e₂ : (x : ℝ) - (n : ℝ) * (2 * Real.pi)
       = (r : ℝ) + (((x : ℝ) - (n : ℝ) * (2 * Real.pi)) - (r : ℝ)) := by ring
+  have hrr := abs_le.mp hqual
+  have hR := abs_le.mp hresid
   have hrange : |(x : ℝ) - (n : ℝ) * (2 * Real.pi)|
       ≤ (q : ℝ) / 2 + |(n : ℝ)| * ((twoPiHi - twoPiLo : ℚ) : ℝ) := by
-    calc |(x : ℝ) - (n : ℝ) * (2 * Real.pi)|
-        = |(r : ℝ) + (((x : ℝ) - (n : ℝ) * (2 * Real.pi)) - (r : ℝ))| := by
-          rw [e₂]
-      _ ≤ |(r : ℝ)| + |((x : ℝ) - (n : ℝ) * (2 * Real.pi)) - (r : ℝ)| :=
-          abs_add _ _
-      _ ≤ (q : ℝ) / 2 + |(n : ℝ)| * ((twoPiHi - twoPiLo : ℚ) : ℝ) :=
-          add_le_add hqual hresid
+    rw [abs_le]
+    constructor <;> linarith
   exact ⟨hSin.symm, hCos.symm, hresid, hrange⟩
 
 end Elementary
