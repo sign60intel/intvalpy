@@ -538,6 +538,27 @@
       ]
     },
     {
+      "theorem_id": "kernel.sin_cos_tight_full_outward_enclosure.v1",
+      "bound_claim": "kernel.sin_cos_tight_full_outward_enclosure.v1",
+      "formal_statement": "For rational argument x, tight rational period q = twoPiLo (a lower d20 bound on 2*pi), integer period count n, reduced argument r = x - n*q with |r| <= q/2, case selector k <= 2 with s = r (k=0), q/2 - r (k=1) or q/2 + r (k=2), the symmetry quality conditions, endpoint-1 witnesses for sin 1 and cos 1, positive series order and rational endpoints, Mathlib proves roundDown sin_lo <= Real.sin x <= roundUp sin_hi and roundDown cos_lo <= Real.cos x <= roundUp cos_hi for every rational argument, where the in-ball branch uses the alternating-tail brackets and the outer ring 1 < |s| <= piHalfLo uses the tight monotone brackets [sin1_lo, 1] / [0, cos1_hi] (flipped by the symmetry sign) instead of the coarse +-1 frame. The endpoint hypotheses carry the transfer error E = symmDelta + |n|*(twoPiHi - twoPiLo). This is not IEEE-754 rounding, a compiled sine/cosine, fenv, libm conformance, series remainder or global beyond-period reduction claim.",
+      "proof_file": "kernel/SinCosTightFullOutwardEnclosure.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "machine_checked_series_remainders",
+        "verified_libm_conformance",
+        "global_argument_reduction"
+      ]
+    },
+    {
       "theorem_id": "kernel.elementary_bound_transfer.v1",
       "bound_claim": "kernel.outward_rounding_elementary.v1",
       "formal_statement": "For exp and log, explicit rational bounds are transferred through Stage 3 directed rounding; for sin and cos, Mathlib sign-reduction identities are proved and magnitude bounds are flipped or preserved; for dyadic log reduction, an explicit affine equality plus component enclosures is transferred. Series remainders and the dyadic reduction equality remain explicit theorem hypotheses, not machine-checked analytic proofs.",

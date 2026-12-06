@@ -1281,6 +1281,36 @@ def render() -> str:
         + _json_block(sin_cos_monotone_ring),
     )
 
+    sin_cos_tight_full_outward_enclosure = dict(
+        ip.sin_cos_tight_full_outward_enclosure_spec_facts()
+    )
+    sin_cos_tight_full_outward_enclosure['claim'] = (
+        ip.SIN_COS_TIGHT_FULL_OUTWARD_ENCLOSURE_CLAIM
+    )
+    lines += _section(
+        'Sin cos tight full outward enclosure contract',
+        '=',
+        [
+            'Source:',
+            '``ip.sin_cos_tight_full_outward_enclosure_spec_facts``.',
+            '',
+            '``ip.check_sin_cos_tight_full_outward_enclosure_proof`` recomputes',
+            'the tight period ``q = twoPiLo``, the period stripping, the',
+            'symmetry reduction, the endpoint-1 witnesses, the in-ball',
+            'alternating-tail brackets, the monotone ring brackets',
+            '``[sin1_lo, 1]`` / ``[0, cos1_hi]`` (flipped by the symmetry',
+            'sign), the transfer error ``E = symmDelta + |n|*(twoPiHi -',
+            'twoPiLo)``, the four endpoint hypotheses and the bounded-format',
+            'range facts from exact built-in wire values. The Lean theorem',
+            'composes slices 1-5 with the directed-rounding model for every',
+            'rational argument; it is not IEEE-754 rounding, a compiled',
+            'sine/cosine, fenv, libm conformance, a series-remainder claim or',
+            'a global beyond-period reduction claim.',
+            '',
+        ]
+        + _json_block(sin_cos_tight_full_outward_enclosure),
+    )
+
     stage5_endpoint_order = dict(
         ip.stage5_extracted_endpoint_order_spec_facts()
     )

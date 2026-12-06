@@ -32,6 +32,7 @@ roots = [
   "kernel.SinCosPrimaryEnclosure",
   "kernel.SinCosFullOutwardEnclosure",
   "kernel.SinCosMonotoneRing",
+  "kernel.SinCosTightFullOutwardEnclosure",
   "kernel.ElementaryTransfer",
   "kernel.Stage5Mirror",
   "kernel.Stage5Reference",

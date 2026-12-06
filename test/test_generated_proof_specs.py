@@ -803,6 +803,19 @@ class GeneratedProofSpecs(unittest.TestCase):
         for non_claim in spec['excluded_claims']:
             self.assertIn('\"' + non_claim + '\"', self.document)
 
+    def test_sin_cos_tight_full_outward_enclosure_contract_is_documented(self):
+        spec = ip.sin_cos_tight_full_outward_enclosure_spec_facts()
+        self.assertIn(
+            'Sin cos tight full outward enclosure contract', self.document
+        )
+        self.assertIn(
+            ip.SIN_COS_TIGHT_FULL_OUTWARD_ENCLOSURE_CLAIM, self.document
+        )
+        self.assertIn(spec['theorem_name'], self.document)
+        self.assertIn('\"conclusion\": \"' + spec['conclusion'] + '\"', self.document)
+        for non_claim in spec['excluded_claims']:
+            self.assertIn('\"' + non_claim + '\"', self.document)
+
     def test_sin_cos_symmetry_reduction_contract_is_documented(self):
         spec = ip.sin_cos_symmetry_reduction_spec_facts()
         self.assertIn('Sin cos symmetry reduction contract', self.document)
