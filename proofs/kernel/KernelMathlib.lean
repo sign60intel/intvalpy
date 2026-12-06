@@ -61,6 +61,9 @@ import Mathlib.Algebra.Order.Field.Basic
 -- Log/artanh series remainder bounds (stated alongside the deriv API).
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
+-- Rational bounds on π (d20 estimates for C3-strict period reduction).
+import Mathlib.Analysis.Real.Pi.Bounds
+
 -- Infinite sums (`∑'` notation + tsum API for the trig/exp series witnesses).
 import Mathlib.Topology.Algebra.InfiniteSum.Defs
 import Mathlib.Topology.Algebra.InfiniteSum.Basic

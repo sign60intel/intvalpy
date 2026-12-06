@@ -433,6 +433,27 @@
       ]
     },
     {
+      "theorem_id": "kernel.sin_cos_period_reduction.v1",
+      "bound_claim": "kernel.sin_cos_period_reduction.v1",
+      "formal_statement": "For rational argument, rational period approximation q with 628318530717958647692/10^20 <= q <= 628318530717958647694/10^20 (twice Mathlib's d20 pi bounds), integer count n, and rational reduced r = argument - n*q with |r| <= q/2, Mathlib's sin_sub_int_mul_two_pi and cos_sub_int_mul_two_pi prove Real.sin argument = Real.sin (argument - n*(2*pi)) and Real.cos argument = Real.cos (argument - n*(2*pi)), with residual |(argument - n*(2*pi)) - r| <= |n|*(Hi-Lo) and reduced range |argument - n*(2*pi)| <= q/2 + |n|*(Hi-Lo). This is period stripping only, not a compiled sine/cosine, IEEE-754 rounding, fenv, libm conformance, series remainder, or global beyond-period reduction.",
+      "proof_file": "kernel/SinCosPeriodReduction.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "machine_checked_series_remainders",
+        "verified_libm_conformance",
+        "global_argument_reduction"
+      ]
+    },
+    {
       "theorem_id": "kernel.elementary_bound_transfer.v1",
       "bound_claim": "kernel.outward_rounding_elementary.v1",
       "formal_statement": "For exp and log, explicit rational bounds are transferred through Stage 3 directed rounding; for sin and cos, Mathlib sign-reduction identities are proved and magnitude bounds are flipped or preserved; for dyadic log reduction, an explicit affine equality plus component enclosures is transferred. Series remainders and the dyadic reduction equality remain explicit theorem hypotheses, not machine-checked analytic proofs.",

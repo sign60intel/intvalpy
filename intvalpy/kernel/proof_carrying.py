@@ -354,6 +354,10 @@ __all__ = [
     'sin_outward_rounding_spec_facts',
     'sin_outward_rounding_facts',
     'check_sin_outward_rounding_proof',
+    'SIN_COS_PERIOD_REDUCTION_CLAIM',
+    'sin_cos_period_reduction_spec_facts',
+    'sin_cos_period_reduction_facts',
+    'check_sin_cos_period_reduction_proof',
     'KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM',
     'stage5_extracted_endpoint_order_spec_facts',
     'stage5_extracted_endpoint_order_facts',
@@ -717,6 +721,9 @@ SIN_RATIONAL_WITNESS_ENCLOSURE_CLAIM = (
 )
 SIN_OUTWARD_ROUNDING_CLAIM = (
     'kernel.sin_outward_rounding.v1'
+)
+SIN_COS_PERIOD_REDUCTION_CLAIM = (
+    'kernel.sin_cos_period_reduction.v1'
 )
 KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM = (
     'kernel.stage5_extracted_endpoint_order.v1'
@@ -8247,6 +8254,175 @@ def check_sin_outward_rounding_proof(
         not errors,
         tuple(errors),
         bool(facts['sin_outward_rounding_holds']),
+    )
+
+
+# C3-strict slice 1: strip integer periods of 2*pi from sin/cos arguments.
+# The period bounds are fixed d20 literals (Mathlib pi_gt_d20/pi_lt_d20);
+# every other theorem hypothesis is an exact rational or integer fact the
+# checker recomputes. The sine/cosine identities themselves are Mathlib's
+# sin_sub_int_mul_two_pi / cos_sub_int_mul_two_pi.
+_PERIOD_TWO_PI_LO = Fraction(628318530717958647692, 10 ** 20)
+_PERIOD_TWO_PI_HI = Fraction(628318530717958647694, 10 ** 20)
+_PERIOD_REDUCTION_NON_CLAIMS: Tuple[str, ...] = (
+    'verified_compiled_kernel',
+    'IEEE_754_rounding',
+    'Cython_extension_conformance',
+    'transcendental_operations',
+    'machine_checked_series_remainders',
+    'verified_libm_conformance',
+    'global_argument_reduction',
+)
+_PERIOD_REDUCTION_SPEC: Dict[str, Any] = {
+    'theorem_name': 'sin_cos_period_reduction',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'rational_wire_parsed',
+        'integer_wire_parsed',
+        'period_bounds_recomputed',
+        'reduced_argument_recomputed',
+        'reduction_quality_recomputed',
+        'sin_cos_period_reduction_holds',
+    ),
+    'excluded_claims': _PERIOD_REDUCTION_NON_CLAIMS,
+    'conclusion': 'sin_cos_period_reduction',
+}
+
+
+def sin_cos_period_reduction_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the period reduction theorem."""
+    return dict(_PERIOD_REDUCTION_SPEC)
+
+
+def _period_reduction_integer(value: Any) -> Optional[int]:
+    """Parse an exact built-in integer period count of either sign."""
+    if type(value) is not int:
+        return None
+    return value
+
+
+def sin_cos_period_reduction_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the period reduction contract without float trust."""
+    result: Dict[str, Any] = {
+        'errors': (),
+        'rational_wire_parsed': False,
+        'integer_wire_parsed': False,
+        'period_bounds_recomputed': False,
+        'reduced_argument_recomputed': False,
+        'reduction_quality_recomputed': False,
+        'sin_cos_period_reduction_holds': False,
+    }
+    if type(inputs) is not dict:
+        result['errors'] = (
+            'sin cos period reduction inputs must be a dictionary',
+        )
+        return result
+    argument = _sin_witness_rational(dict.get(inputs, 'argument'))
+    period = _sin_witness_rational(dict.get(inputs, 'period'))
+    reduced = _sin_witness_rational(dict.get(inputs, 'reduced'))
+    count = _period_reduction_integer(dict.get(inputs, 'count'))
+    if argument is None or period is None or reduced is None:
+        errors = []
+        if argument is None:
+            errors.append('argument must be an exact rational wire value')
+        if period is None:
+            errors.append('period must be an exact rational wire value')
+        if reduced is None:
+            errors.append('reduced must be an exact rational wire value')
+        result['errors'] = tuple(errors)
+        return result
+    if count is None:
+        result['errors'] = (
+            'count must be an exact built-in integer of either sign',
+        )
+        return result
+
+    result['rational_wire_parsed'] = True
+    result['integer_wire_parsed'] = True
+    result['period_bounds_recomputed'] = bool(
+        _PERIOD_TWO_PI_LO <= period <= _PERIOD_TWO_PI_HI
+    )
+    result['reduced_argument_recomputed'] = bool(
+        reduced == argument - count * period
+    )
+    result['reduction_quality_recomputed'] = bool(
+        period > 0 and abs(reduced) <= period / 2
+    )
+    result['sin_cos_period_reduction_holds'] = bool(
+        result['rational_wire_parsed']
+        and result['integer_wire_parsed']
+        and result['period_bounds_recomputed']
+        and result['reduced_argument_recomputed']
+        and result['reduction_quality_recomputed']
+    )
+    return result
+
+
+def check_sin_cos_period_reduction_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the sin/cos period reduction contract in Python."""
+    if type(certificate) is not Certificate:
+        return CertificateCheck(
+            False, ('certificate must be a built-in Certificate instance',), False
+        )
+    clean, expected, errors = _plain_exact_builtin_envelope(
+        certificate, expected_inputs_hash
+    )
+    if errors:
+        return CertificateCheck(False, errors, False)
+    assert clean is not None
+    try:
+        raw_inputs = dict.__getitem__(clean.proof, 'inputs')
+    except KeyError:
+        return CertificateCheck(False, ('proof has no inputs',), False)
+    try:
+        plain_inputs = _plain_exact_builtin_wire(
+            raw_inputs,
+            'sin cos period reduction wire keys must be plain strings',
+            'sin cos period reduction checker inputs must use plain built-in wire values',
+        )
+    except ValueError as error:
+        return CertificateCheck(False, (str(error),), False)
+    if type(plain_inputs) is not dict:
+        return CertificateCheck(
+            False,
+            ('sin cos period reduction inputs must be a dictionary',),
+            False,
+        )
+    clean = Certificate(
+        claim=clean.claim,
+        proof={'inputs': plain_inputs},
+        checker_version=clean.checker_version,
+        inputs_hash=clean.inputs_hash,
+    )
+    envelope = check_certificate(
+        clean, SIN_COS_PERIOD_REDUCTION_CLAIM, expected
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    errors = []
+    _check_declared_core_contract_fields(
+        plain_inputs, _PERIOD_REDUCTION_SPEC, errors
+    )
+    facts = sin_cos_period_reduction_facts(plain_inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _PERIOD_REDUCTION_SPEC['checked_facts']:
+        if plain_inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed sin cos period reduction fact'
+            )
+        if plain_inputs.get(field) is not True:
+            errors.append(
+                f'{field} must be true for a sin cos period reduction certificate'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['sin_cos_period_reduction_holds']),
     )
 
 
@@ -20214,6 +20390,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
         check_sin_rational_witness_enclosure_proof
     ),
     SIN_OUTWARD_ROUNDING_CLAIM: check_sin_outward_rounding_proof,
+    SIN_COS_PERIOD_REDUCTION_CLAIM: check_sin_cos_period_reduction_proof,
     KERNEL_OUTWARD_ARITHMETIC_CLAIM: check_outward_arithmetic_proof,
     KERNEL_ROUNDING_CONTEXT_CLAIM: check_rounding_context_proof,
     KERNEL_STAGE5_REFERENCE_CLAIM: check_stage5_reference_proof,

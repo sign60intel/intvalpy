@@ -40,7 +40,7 @@
     "kernel/IntervalWidthNegationSubtraction.lean": "567f10ae0d86b2d94b77910bc90689e855ac0eb57bb98f009f60015e7d34214d",
     "kernel/KRMultiplication.lean": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
     "kernel/KaucherZeroDivisorIff.lean": "6e4763e1a31380c60d856e8c9208ab403c619f77c0cd1568c927c5c4092e93ca",
-    "kernel/KernelMathlib.lean": "a9ddbebe26e4641c8db0c3b5247b4a3ba0ded6306327ebefee741101bc9cb454",
+    "kernel/KernelMathlib.lean": "62852f3158b3d1ed63cac49b9d4c636e0fcfaac1deeea60b38ae84928ffb3d31",
     "kernel/LatticeAssociativity.lean": "9ce45a6f730dd170b3e44a498c633d51e1168d587cedf5f487f87cefc39d60b0",
     "kernel/LatticeDistributivity.lean": "10b6556097a2ec91ed344961b93dd5f9f652e7200cf79b1b644c63bd58c95bf6",
     "kernel/LatticeDuality.lean": "62e3f468e943313a1827166cd5987f5115691e9dd8e7d888011af04296383d9d",
@@ -66,6 +66,7 @@
     "kernel/RationalWitnessRole.lean": "a85fe011927fd3d336a4396c448e50c4403cf9751da3346062f1b7f779735f93",
     "kernel/RemainingIdentityLaws.lean": "2a47fc2f2f2bfdf879c0dcb25132cb142d31f355323594d7da409c839d7467d6",
     "kernel/RoundingContext.lean": "027291ac3b202fc47516c3e7a743d244322e8b41f7464fb88f1fb768a9425250",
+    "kernel/SinCosPeriodReduction.lean": "e5aece655c18641d02b6320a3982400d4255289c0289eca5286192279b5e4961",
     "kernel/SinOutwardRounding.lean": "4490559fa7d1f35df91d84ae4d3fcf68240d3ca61beb0802e031141d1349b0ef",
     "kernel/SinRationalWitness.lean": "5130b78910e68db5fe70170437e2b6524422c279096dc2a554d150b83a987cf5",
     "kernel/SolverContractCore.lean": "11fdcc0e3ee20739e0385d1b2f6d6d157c3aa9bf38b6cf6930b00ec1fb6bae9d",
@@ -2136,6 +2137,29 @@
       ]
     },
     {
+      "bound_claim": "kernel.sin_cos_period_reduction.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "machine_checked_series_remainders",
+        "verified_libm_conformance",
+        "global_argument_reduction"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "For rational argument, rational period approximation q with 628318530717958647692/10^20 <= q <= 628318530717958647694/10^20 (twice Mathlib's d20 pi bounds), integer count n, and rational reduced r = argument - n*q with |r| <= q/2, Mathlib's sin_sub_int_mul_two_pi and cos_sub_int_mul_two_pi prove Real.sin argument = Real.sin (argument - n*(2*pi)) and Real.cos argument = Real.cos (argument - n*(2*pi)), with residual |(argument - n*(2*pi)) - r| <= |n|*(Hi-Lo) and reduced range |argument - n*(2*pi)| <= q/2 + |n|*(Hi-Lo). This is period stripping only, not a compiled sine/cosine, IEEE-754 rounding, fenv, libm conformance, series remainder, or global beyond-period reduction.",
+      "proof_file": "kernel/SinCosPeriodReduction.lean",
+      "proof_sha256": "e5aece655c18641d02b6320a3982400d4255289c0289eca5286192279b5e4961",
+      "statement_sha256": "d0483bc50b6af7658e2e78649df0fd7737f7fe076b2da5cbbdde19c3cca569e4",
+      "theorem_id": "kernel.sin_cos_period_reduction.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.sin_outward_rounding.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -2904,11 +2928,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "da506726792626d1034322d9d50c75b3a79d680b5928da33a111fa3ae7a8c031",
+        "lakefile.toml": "77c78b324ba288e1a851f6c43aa2ba63db93cfb1457f860176a30330876478d6",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "106b4825cd5d7adf1101057b11cd15b217f0878af8820de9a777a19b63417de5"
+        "toolchain.json": "fe72a46453ad3d1034b340022accfd2dc8dc6cb7b613839bc17541adf6c2d649"
       },
-      "sha256": "8ffc50899155793d46c4374e52bb286bf518f33295a4b9e90fe2f0a817ebb60d"
+      "sha256": "65e8b57401a1ff24d396c3c0a837d16851c9b15d533d4178b521cdcb82af5a98"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

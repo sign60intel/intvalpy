@@ -1160,6 +1160,28 @@ def render() -> str:
         + _json_block(sin_outward_rounding),
     )
 
+    sin_cos_period_reduction = dict(ip.sin_cos_period_reduction_spec_facts())
+    sin_cos_period_reduction['claim'] = ip.SIN_COS_PERIOD_REDUCTION_CLAIM
+    lines += _section(
+        'Sin cos period reduction contract',
+        '=',
+        [
+            'Source: ``ip.sin_cos_period_reduction_spec_facts``.',
+            '',
+            '``ip.check_sin_cos_period_reduction_proof`` recomputes the',
+            'rational period approximation, the integer period count, the exact',
+            'reduced argument and the reduction quality from exact built-in',
+            'integer wire values. The Lean theorem strips integer multiples',
+            'of ``2 * Real.pi`` via Mathlib ``sin_sub_int_mul_two_pi`` and',
+            '``cos_sub_int_mul_two_pi`` inside fixed d20 period bounds; it is',
+            'not IEEE-754 rounding, a compiled sine/cosine, fenv, libm',
+            'conformance, a series remainder or a global beyond-period',
+            'reduction claim.',
+            '',
+        ]
+        + _json_block(sin_cos_period_reduction),
+    )
+
     stage5_endpoint_order = dict(
         ip.stage5_extracted_endpoint_order_spec_facts()
     )

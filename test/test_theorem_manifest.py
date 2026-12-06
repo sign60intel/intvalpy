@@ -254,6 +254,9 @@ EXPECTED_CLAIMS = {
     'kernel.sin_outward_rounding.v1': (
         ip.SIN_OUTWARD_ROUNDING_CLAIM
     ),
+    'kernel.sin_cos_period_reduction.v1': (
+        ip.SIN_COS_PERIOD_REDUCTION_CLAIM
+    ),
     'kernel.stage5_extracted_endpoint_order.v1': (
         ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM
     ),

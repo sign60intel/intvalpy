@@ -88,6 +88,7 @@
     "kernel.cos_outward_rounding.v1",
     "kernel.sin_rational_witness_enclosure.v1",
     "kernel.sin_outward_rounding.v1",
+    "kernel.sin_cos_period_reduction.v1",
     "kernel.stage5_extracted_endpoint_order.v1",
     "kernel.stage5_exported_endpoint_order.v1",
     "kernel.stage5_bridge_role.v1",
