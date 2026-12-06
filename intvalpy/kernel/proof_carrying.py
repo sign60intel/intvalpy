@@ -366,6 +366,10 @@ __all__ = [
     'sin_cos_primary_enclosure_spec_facts',
     'sin_cos_primary_enclosure_facts',
     'check_sin_cos_primary_enclosure_proof',
+    'SIN_COS_FULL_OUTWARD_ENCLOSURE_CLAIM',
+    'sin_cos_full_outward_enclosure_spec_facts',
+    'sin_cos_full_outward_enclosure_facts',
+    'check_sin_cos_full_outward_enclosure_proof',
     'KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM',
     'stage5_extracted_endpoint_order_spec_facts',
     'stage5_extracted_endpoint_order_facts',
@@ -738,6 +742,9 @@ SIN_COS_SYMMETRY_REDUCTION_CLAIM = (
 )
 SIN_COS_PRIMARY_ENCLOSURE_CLAIM = (
     'kernel.sin_cos_primary_enclosure.v1'
+)
+SIN_COS_FULL_OUTWARD_ENCLOSURE_CLAIM = (
+    'kernel.sin_cos_full_outward_enclosure.v1'
 )
 KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM = (
     'kernel.stage5_extracted_endpoint_order.v1'
@@ -8853,6 +8860,325 @@ def check_sin_cos_primary_enclosure_proof(
         not errors,
         tuple(errors),
         bool(facts['sin_cos_primary_enclosure_holds']),
+    )
+
+
+# C3-strict slice 4: full outward enclosure for sin/cos on the whole
+# rational line. The checker recomputes the period stripping, the
+# symmetry reduction, the exact alternating-tail brackets, the transfer
+# error E = symmDelta + |n|*(twoPiHi - twoPiLo), the four endpoint
+# hypotheses and the bounded-format range facts from exact built-in wire
+# values. The Lean theorem composes slices 1-3 with the directed-rounding
+# model; it is not IEEE-754 rounding, a compiled sine/cosine, fenv, libm
+# conformance or a global beyond-period reduction claim.
+_FULL_OUTWARD_NON_CLAIMS: Tuple[str, ...] = (
+    'verified_compiled_kernel',
+    'IEEE_754_rounding',
+    'Cython_extension_conformance',
+    'transcendental_operations',
+    'machine_checked_series_remainders',
+    'verified_libm_conformance',
+    'global_argument_reduction',
+)
+_FULL_OUTWARD_SPEC: Dict[str, Any] = {
+    'theorem_name': 'sin_cos_full_outward_enclosure',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'rational_wire_parsed',
+        'order_positive',
+        'format_unit_positive',
+        'format_steps_positive',
+        'period_bounds_recomputed',
+        'reduced_equation_recomputed',
+        'reduced_quality_recomputed',
+        'case_valid_recomputed',
+        'case_equation_recomputed',
+        'symmetry_quality_recomputed',
+        'sin_lower_recomputed',
+        'sin_upper_recomputed',
+        'cos_lower_recomputed',
+        'cos_upper_recomputed',
+        'sin_lo_in_range',
+        'sin_hi_in_range',
+        'cos_lo_in_range',
+        'cos_hi_in_range',
+        'sin_cos_full_outward_enclosure_holds',
+    ),
+    'excluded_claims': _FULL_OUTWARD_NON_CLAIMS,
+    'conclusion': 'sin_cos_full_outward_enclosure',
+}
+
+
+def sin_cos_full_outward_enclosure_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the full outward enclosure theorem."""
+    return dict(_FULL_OUTWARD_SPEC)
+
+
+def _full_outward_integer(value: Any) -> Optional[int]:
+    """Parse an exact built-in signed integer without numeric subclasses."""
+    if type(value) is not int:
+        return None
+    return value
+
+
+def _full_outward_sin_bracket(
+    partial: Fraction, remainder: Fraction, case: int, positive: bool
+) -> Tuple[Fraction, Fraction]:
+    """Lower/upper rational bracket for sin s (magnitude partial/remainder)."""
+    if case == 2:
+        if positive:
+            return -(partial + remainder), -(partial - remainder)
+        return partial - remainder, partial + remainder
+    if positive:
+        return partial - remainder, partial + remainder
+    return -(partial + remainder), -(partial - remainder)
+
+
+def _full_outward_cos_bracket(
+    partial: Fraction, remainder: Fraction, case: int
+) -> Tuple[Fraction, Fraction]:
+    """Lower/upper rational bracket for cos s (magnitude partial/remainder)."""
+    if case == 0:
+        return partial - remainder, partial + remainder
+    return -(partial + remainder), -(partial - remainder)
+
+
+def sin_cos_full_outward_enclosure_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the full sin/cos outward enclosure contract without float trust."""
+    result: Dict[str, Any] = {
+        'errors': (),
+        'rational_wire_parsed': False,
+        'order_positive': False,
+        'format_unit_positive': False,
+        'format_steps_positive': False,
+        'period_bounds_recomputed': False,
+        'reduced_equation_recomputed': False,
+        'reduced_quality_recomputed': False,
+        'case_valid_recomputed': False,
+        'case_equation_recomputed': False,
+        'symmetry_quality_recomputed': False,
+        'sin_lower_recomputed': False,
+        'sin_upper_recomputed': False,
+        'cos_lower_recomputed': False,
+        'cos_upper_recomputed': False,
+        'sin_lo_in_range': False,
+        'sin_hi_in_range': False,
+        'cos_lo_in_range': False,
+        'cos_hi_in_range': False,
+        'sin_cos_full_outward_enclosure_holds': False,
+    }
+    if type(inputs) is not dict:
+        result['errors'] = (
+            'sin cos full outward enclosure inputs must be a dictionary',
+        )
+        return result
+    argument = _sin_witness_rational(dict.get(inputs, 'argument'))
+    period = _sin_witness_rational(dict.get(inputs, 'period'))
+    reduced = _sin_witness_rational(dict.get(inputs, 'reduced'))
+    primary = _sin_witness_rational(dict.get(inputs, 'primary'))
+    multiple = _full_outward_integer(dict.get(inputs, 'period_multiple'))
+    case = _symmetry_case(dict.get(inputs, 'case'))
+    order = _sin_witness_order(dict.get(inputs, 'order'))
+    unit = _sin_witness_rational(dict.get(inputs, 'format_unit'))
+    steps = _exp_witness_order(dict.get(inputs, 'format_steps'))
+    sin_lo = _sin_witness_rational(dict.get(inputs, 'sin_lo'))
+    sin_hi = _sin_witness_rational(dict.get(inputs, 'sin_hi'))
+    cos_lo = _sin_witness_rational(dict.get(inputs, 'cos_lo'))
+    cos_hi = _sin_witness_rational(dict.get(inputs, 'cos_hi'))
+    missing = []
+    for name, value in (
+        ('argument', argument),
+        ('period', period),
+        ('reduced', reduced),
+        ('primary', primary),
+        ('format_unit', unit),
+        ('sin_lo', sin_lo),
+        ('sin_hi', sin_hi),
+        ('cos_lo', cos_lo),
+        ('cos_hi', cos_hi),
+    ):
+        if value is None:
+            missing.append(name + ' must be an exact rational wire value')
+    if missing:
+        result['errors'] = tuple(missing)
+        return result
+    if multiple is None:
+        result['errors'] = (
+            'period_multiple must be an exact built-in integer',
+        )
+        return result
+    if case is None:
+        result['errors'] = (
+            'case must be an exact built-in integer 0, 1 or 2',
+        )
+        return result
+    if order is None:
+        result['errors'] = (
+            'order must be an exact built-in positive integer',
+        )
+        return result
+    if steps is None:
+        result['errors'] = (
+            'format_steps must be an exact built-in positive integer',
+        )
+        return result
+
+    result['rational_wire_parsed'] = True
+    result['order_positive'] = bool(order > 0)
+    result['format_unit_positive'] = bool(unit > 0)
+    result['format_steps_positive'] = bool(steps > 0)
+    if not (
+        result['order_positive']
+        and result['format_unit_positive']
+        and result['format_steps_positive']
+    ):
+        return result
+
+    result['period_bounds_recomputed'] = bool(
+        _PERIOD_TWO_PI_LO <= period <= _PERIOD_TWO_PI_HI
+    )
+    result['reduced_equation_recomputed'] = bool(
+        reduced == argument - multiple * period
+    )
+    result['reduced_quality_recomputed'] = bool(
+        abs(reduced) <= period / 2
+    )
+    result['case_valid_recomputed'] = bool(case <= 2)
+    if case == 0:
+        expected_primary = reduced
+    elif case == 1:
+        expected_primary = period / 2 - reduced
+    else:
+        expected_primary = period / 2 + reduced
+    result['case_equation_recomputed'] = bool(primary == expected_primary)
+    if case == 0:
+        quality = abs(reduced) <= period / 4
+    elif case == 1:
+        quality = period / 4 < reduced <= period / 2
+    else:
+        quality = -period / 2 <= reduced < -period / 4
+    result['symmetry_quality_recomputed'] = bool(quality)
+
+    delta = (_PERIOD_TWO_PI_HI - _PERIOD_TWO_PI_LO) / 2
+    error = delta + abs(multiple) * (_PERIOD_TWO_PI_HI - _PERIOD_TWO_PI_LO)
+    magnitude = abs(primary)
+    sin_partial = _sin_witness_partial_sum(magnitude, order)
+    sin_remainder = _sin_witness_remainder(magnitude, order)
+    cos_partial = _cos_witness_partial_sum(magnitude, order)
+    cos_remainder = _cos_witness_remainder(magnitude, order)
+
+    if abs(primary) <= 1:
+        sin_lower_bound, sin_upper_bound = _full_outward_sin_bracket(
+            sin_partial, sin_remainder, case, primary >= 0
+        )
+        cos_lower_bound, cos_upper_bound = _full_outward_cos_bracket(
+            cos_partial, cos_remainder, case
+        )
+    else:
+        sin_lower_bound = Fraction(-1)
+        sin_upper_bound = Fraction(1)
+        cos_lower_bound = Fraction(-1)
+        cos_upper_bound = Fraction(1)
+
+    result['sin_lower_recomputed'] = bool(sin_lo <= sin_lower_bound - error)
+    result['sin_upper_recomputed'] = bool(sin_upper_bound + error <= sin_hi)
+    result['cos_lower_recomputed'] = bool(cos_lo <= cos_lower_bound - error)
+    result['cos_upper_recomputed'] = bool(cos_upper_bound + error <= cos_hi)
+
+    limit = _format_limit(unit, steps)
+    result['sin_lo_in_range'] = bool(-limit <= sin_lo <= limit)
+    result['sin_hi_in_range'] = bool(-limit <= sin_hi <= limit)
+    result['cos_lo_in_range'] = bool(-limit <= cos_lo <= limit)
+    result['cos_hi_in_range'] = bool(-limit <= cos_hi <= limit)
+
+    result['sin_cos_full_outward_enclosure_holds'] = bool(
+        result['rational_wire_parsed']
+        and result['order_positive']
+        and result['format_unit_positive']
+        and result['format_steps_positive']
+        and result['period_bounds_recomputed']
+        and result['reduced_equation_recomputed']
+        and result['reduced_quality_recomputed']
+        and result['case_valid_recomputed']
+        and result['case_equation_recomputed']
+        and result['symmetry_quality_recomputed']
+        and result['sin_lower_recomputed']
+        and result['sin_upper_recomputed']
+        and result['cos_lower_recomputed']
+        and result['cos_upper_recomputed']
+        and result['sin_lo_in_range']
+        and result['sin_hi_in_range']
+        and result['cos_lo_in_range']
+        and result['cos_hi_in_range']
+    )
+    return result
+
+
+def check_sin_cos_full_outward_enclosure_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the sin/cos full outward enclosure contract in Python."""
+    if type(certificate) is not Certificate:
+        return CertificateCheck(
+            False, ('certificate must be a built-in Certificate instance',), False
+        )
+    clean, expected, errors = _plain_exact_builtin_envelope(
+        certificate, expected_inputs_hash
+    )
+    if errors:
+        return CertificateCheck(False, errors, False)
+    assert clean is not None
+    try:
+        raw_inputs = dict.__getitem__(clean.proof, 'inputs')
+    except KeyError:
+        return CertificateCheck(False, ('proof has no inputs',), False)
+    try:
+        plain_inputs = _plain_exact_builtin_wire(
+            raw_inputs,
+            'sin cos full outward enclosure wire keys must be plain strings',
+            'sin cos full outward enclosure checker inputs must use plain built-in wire values',
+        )
+    except ValueError as error:
+        return CertificateCheck(False, (str(error),), False)
+    if type(plain_inputs) is not dict:
+        return CertificateCheck(
+            False,
+            ('sin cos full outward enclosure inputs must be a dictionary',),
+            False,
+        )
+    clean = Certificate(
+        claim=clean.claim,
+        proof={'inputs': plain_inputs},
+        checker_version=clean.checker_version,
+        inputs_hash=clean.inputs_hash,
+    )
+    envelope = check_certificate(
+        clean, SIN_COS_FULL_OUTWARD_ENCLOSURE_CLAIM, expected
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    errors = []
+    _check_declared_core_contract_fields(
+        plain_inputs, _FULL_OUTWARD_SPEC, errors
+    )
+    facts = sin_cos_full_outward_enclosure_facts(plain_inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _FULL_OUTWARD_SPEC['checked_facts']:
+        if plain_inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed sin cos full outward enclosure fact'
+            )
+        if plain_inputs.get(field) is not True:
+            errors.append(
+                f'{field} must be true for a sin cos full outward enclosure certificate'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['sin_cos_full_outward_enclosure_holds']),
     )
 
 
@@ -20823,6 +21149,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     SIN_COS_PERIOD_REDUCTION_CLAIM: check_sin_cos_period_reduction_proof,
     SIN_COS_SYMMETRY_REDUCTION_CLAIM: check_sin_cos_symmetry_reduction_proof,
     SIN_COS_PRIMARY_ENCLOSURE_CLAIM: check_sin_cos_primary_enclosure_proof,
+    SIN_COS_FULL_OUTWARD_ENCLOSURE_CLAIM: (
+        check_sin_cos_full_outward_enclosure_proof
+    ),
     KERNEL_OUTWARD_ARITHMETIC_CLAIM: check_outward_arithmetic_proof,
     KERNEL_ROUNDING_CONTEXT_CLAIM: check_rounding_context_proof,
     KERNEL_STAGE5_REFERENCE_CLAIM: check_stage5_reference_proof,

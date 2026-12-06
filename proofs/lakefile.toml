@@ -30,6 +30,7 @@ roots = [
   "kernel.SinCosPeriodReduction",
   "kernel.SinCosSymmetryReduction",
   "kernel.SinCosPrimaryEnclosure",
+  "kernel.SinCosFullOutwardEnclosure",
   "kernel.ElementaryTransfer",
   "kernel.Stage5Mirror",
   "kernel.Stage5Reference",

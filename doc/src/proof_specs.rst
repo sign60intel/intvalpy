@@ -123,6 +123,7 @@ Registered claims:
      "kernel.rational_midpoint_bisection_identity.v1",
      "kernel.rational_witness_role.v1",
      "kernel.rounding_context_restoration.v1",
+     "kernel.sin_cos_full_outward_enclosure.v1",
      "kernel.sin_cos_period_reduction.v1",
      "kernel.sin_cos_primary_enclosure.v1",
      "kernel.sin_cos_symmetry_reduction.v1",
@@ -253,6 +254,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/RationalWitnessRole.lean": "a85fe011927fd3d336a4396c448e50c4403cf9751da3346062f1b7f779735f93",
        "kernel/RemainingIdentityLaws.lean": "2a47fc2f2f2bfdf879c0dcb25132cb142d31f355323594d7da409c839d7467d6",
        "kernel/RoundingContext.lean": "027291ac3b202fc47516c3e7a743d244322e8b41f7464fb88f1fb768a9425250",
+       "kernel/SinCosFullOutwardEnclosure.lean": "d9f537ee3188da77aabf09a995a56d203ebad273ddbe10000cb36bd85663e1d2",
        "kernel/SinCosPeriodReduction.lean": "cf9d019855df34d5e4762794c39ec0be2fec97b1e39b8bff2f86c3bdda6c6151",
        "kernel/SinCosPrimaryEnclosure.lean": "3985d19b51d0199c3d2101409e6c20d52f82026aa43c518632e340a345d89244",
        "kernel/SinCosSymmetryReduction.lean": "d3c36caf3dfb3902866c871a5c9a399407db09387d36a77967503505b0510a43",
@@ -2326,6 +2328,29 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.sin_cos_full_outward_enclosure.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "machine_checked_series_remainders",
+           "verified_libm_conformance",
+           "global_argument_reduction"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "For rational argument x, rational period q inside the d20 two-pi bounds, integer period count n, reduced argument r = x - n*q with |r| <= q/2, case selector k <= 2 with s = r (k=0), q/2 - r (k=1) or q/2 + r (k=2), the symmetry quality conditions, positive series order and rational endpoints, Mathlib proves roundDown sin_lo <= Real.sin x <= roundUp sin_hi and roundDown cos_lo <= Real.cos x <= roundUp cos_hi for every rational argument, where the endpoint hypotheses carry the transfer error E = symmDelta + |n|*(twoPiHi - twoPiLo). This composes period stripping, symmetry reduction, the primary alternating-tail enclosure and the bounded directed-rounding model; it is not IEEE-754 rounding, a compiled sine/cosine, fenv, libm conformance, series remainder or global beyond-period reduction claim.",
+         "proof_file": "kernel/SinCosFullOutwardEnclosure.lean",
+         "proof_sha256": "d9f537ee3188da77aabf09a995a56d203ebad273ddbe10000cb36bd85663e1d2",
+         "statement_sha256": "91a69c43f84ac1358d50798047907128f95be24ee680abf9eff3658c5fc98664",
+         "theorem_id": "kernel.sin_cos_full_outward_enclosure.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.sin_cos_period_reduction.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -3163,11 +3188,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "dde326ae043fa5353770423006373a1e40857726963db7c56a856d1c5f0d9872",
+           "lakefile.toml": "ceae9b128bc488a6af32133ba6bdf124849db4579abad3ceea250d78f088c475",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "f7556410cf928a4f11314bfa50bed5f0f2b3f857016c1d4745ef41a8406768a6"
+           "toolchain.json": "ff7f29358514f9ea509fbeec0d9c2397d7e66812a317e4da869569f8a438a747"
          },
-         "sha256": "f0681a1113c25f2eeb3eb135bc9be60bfca4554681f1027fb259416cb9d6054f"
+         "sha256": "7e15355b943ccd0b1ac70e8adb2d7bd95cac1fd1c15b3b9b430b25a860a0f6f4"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -6549,6 +6574,63 @@ tightening or a global beyond-period reduction claim.
      ],
      "external_hypotheses": [],
      "theorem_name": "sin_cos_primary_enclosure"
+   }
+
+
+Sin cos full outward enclosure contract
+=======================================
+
+Source: ``ip.sin_cos_full_outward_enclosure_spec_facts``.
+
+``ip.check_sin_cos_full_outward_enclosure_proof`` recomputes the
+rational argument, the period bounds, the reduced argument and
+its quality, the symmetry case and its quality, the series
+order, the transfer error ``E = symmDelta + |n|*(twoPiHi -
+twoPiLo)``, the four endpoint hypotheses and the bounded-format
+range facts from exact built-in wire values. The Lean theorem
+composes period stripping, symmetry reduction, the primary
+alternating-tail enclosure and the bounded directed-rounding
+model for every rational argument; it is not IEEE-754 rounding,
+a compiled sine/cosine, fenv, libm conformance, a monotonicity-
+based tightening or a global beyond-period reduction claim.
+
+::
+
+   {
+     "checked_facts": [
+       "rational_wire_parsed",
+       "order_positive",
+       "format_unit_positive",
+       "format_steps_positive",
+       "period_bounds_recomputed",
+       "reduced_equation_recomputed",
+       "reduced_quality_recomputed",
+       "case_valid_recomputed",
+       "case_equation_recomputed",
+       "symmetry_quality_recomputed",
+       "sin_lower_recomputed",
+       "sin_upper_recomputed",
+       "cos_lower_recomputed",
+       "cos_upper_recomputed",
+       "sin_lo_in_range",
+       "sin_hi_in_range",
+       "cos_lo_in_range",
+       "cos_hi_in_range",
+       "sin_cos_full_outward_enclosure_holds"
+     ],
+     "claim": "kernel.sin_cos_full_outward_enclosure.v1",
+     "conclusion": "sin_cos_full_outward_enclosure",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "transcendental_operations",
+       "machine_checked_series_remainders",
+       "verified_libm_conformance",
+       "global_argument_reduction"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "sin_cos_full_outward_enclosure"
    }
 
 
