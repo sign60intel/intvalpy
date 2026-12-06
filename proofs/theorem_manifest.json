@@ -67,6 +67,7 @@
     "kernel/RemainingIdentityLaws.lean": "2a47fc2f2f2bfdf879c0dcb25132cb142d31f355323594d7da409c839d7467d6",
     "kernel/RoundingContext.lean": "027291ac3b202fc47516c3e7a743d244322e8b41f7464fb88f1fb768a9425250",
     "kernel/SinCosPeriodReduction.lean": "cf9d019855df34d5e4762794c39ec0be2fec97b1e39b8bff2f86c3bdda6c6151",
+    "kernel/SinCosPrimaryEnclosure.lean": "3985d19b51d0199c3d2101409e6c20d52f82026aa43c518632e340a345d89244",
     "kernel/SinCosSymmetryReduction.lean": "d3c36caf3dfb3902866c871a5c9a399407db09387d36a77967503505b0510a43",
     "kernel/SinOutwardRounding.lean": "4490559fa7d1f35df91d84ae4d3fcf68240d3ca61beb0802e031141d1349b0ef",
     "kernel/SinRationalWitness.lean": "5130b78910e68db5fe70170437e2b6524422c279096dc2a554d150b83a987cf5",
@@ -2161,6 +2162,29 @@
       ]
     },
     {
+      "bound_claim": "kernel.sin_cos_primary_enclosure.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "machine_checked_series_remainders",
+        "verified_libm_conformance",
+        "global_argument_reduction"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "For rational argument s, positive natural order, and rational endpoints sin_lo sin_hi cos_lo cos_hi, where in-ball witnesses (|s| <= 1) reuse the exact alternating-tail brackets of sin_rational_witness_enclosure and cos_rational_witness_enclosure (negative cosine through -s with cos_neg) and the outer ring uses the coarse global frame -1 <= sin/cos <= 1, Mathlib proves sin_lo <= Real.sin s <= sin_hi and cos_lo <= Real.cos s <= cos_hi. This is a primary-interval enclosure with a coarse outer ring (tightening via monotonicity is future work), not a compiled sine/cosine, IEEE-754 rounding, fenv, libm conformance, series remainder, or global beyond-period reduction.",
+      "proof_file": "kernel/SinCosPrimaryEnclosure.lean",
+      "proof_sha256": "3985d19b51d0199c3d2101409e6c20d52f82026aa43c518632e340a345d89244",
+      "statement_sha256": "21c7e275bddb67aed0889e2243565c8a1c8fc3a1de6de2e7e4e5f6c3b1b9ad07",
+      "theorem_id": "kernel.sin_cos_primary_enclosure.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.sin_cos_symmetry_reduction.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -2952,11 +2976,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "cd98ee7dc4b03fd9e0eac77545139786cc6805aa514b8d94d947820c9b3b911f",
+        "lakefile.toml": "dde326ae043fa5353770423006373a1e40857726963db7c56a856d1c5f0d9872",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "c332331176c70d5ad7ab9926db4c14041993112c48bc7e1db0d52e5d7526cf10"
+        "toolchain.json": "f7556410cf928a4f11314bfa50bed5f0f2b3f857016c1d4745ef41a8406768a6"
       },
-      "sha256": "26e05671abf9ecea3a947825547255307c789fe7ef6771b464107f375dec8ed3"
+      "sha256": "f0681a1113c25f2eeb3eb135bc9be60bfca4554681f1027fb259416cb9d6054f"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

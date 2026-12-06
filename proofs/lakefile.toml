@@ -29,6 +29,7 @@ roots = [
   "kernel.SinOutwardRounding",
   "kernel.SinCosPeriodReduction",
   "kernel.SinCosSymmetryReduction",
+  "kernel.SinCosPrimaryEnclosure",
   "kernel.ElementaryTransfer",
   "kernel.Stage5Mirror",
   "kernel.Stage5Reference",

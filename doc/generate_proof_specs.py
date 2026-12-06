@@ -1206,6 +1206,29 @@ def render() -> str:
         + _json_block(sin_cos_symmetry_reduction),
     )
 
+    sin_cos_primary_enclosure = dict(
+        ip.sin_cos_primary_enclosure_spec_facts()
+    )
+    sin_cos_primary_enclosure['claim'] = ip.SIN_COS_PRIMARY_ENCLOSURE_CLAIM
+    lines += _section(
+        'Sin cos primary enclosure contract',
+        '=',
+        [
+            'Source: ``ip.sin_cos_primary_enclosure_spec_facts``.',
+            '',
+            '``ip.check_sin_cos_primary_enclosure_proof`` recomputes the',
+            'rational argument, the series order, the alternating-tail',
+            'brackets and both branch conditions from exact built-in wire',
+            'values. The Lean theorem composes the accepted rational',
+            'witnesses inside the unit ball with the coarse global +-1',
+            'frame outside it; it is not IEEE-754 rounding, a compiled',
+            'sine/cosine, fenv, libm conformance, a monotonicity-based',
+            'tightening or a global beyond-period reduction claim.',
+            '',
+        ]
+        + _json_block(sin_cos_primary_enclosure),
+    )
+
     stage5_endpoint_order = dict(
         ip.stage5_extracted_endpoint_order_spec_facts()
     )

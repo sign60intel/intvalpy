@@ -260,6 +260,9 @@ EXPECTED_CLAIMS = {
     'kernel.sin_cos_symmetry_reduction.v1': (
         ip.SIN_COS_SYMMETRY_REDUCTION_CLAIM
     ),
+    'kernel.sin_cos_primary_enclosure.v1': (
+        ip.SIN_COS_PRIMARY_ENCLOSURE_CLAIM
+    ),
     'kernel.stage5_extracted_endpoint_order.v1': (
         ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM
     ),

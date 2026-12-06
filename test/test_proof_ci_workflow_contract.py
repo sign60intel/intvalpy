@@ -75,6 +75,7 @@ PROOF_MODULES = (
     'test_sin_outward_rounding_core',
     'test_sin_cos_period_reduction_core',
     'test_sin_cos_symmetry_reduction_core',
+    'test_sin_cos_primary_enclosure_core',
     'test_rational_witness_role',
     # WP-5 extracted/reference/bridge/wire role slices.
     'test_stage5_bridge_role',
