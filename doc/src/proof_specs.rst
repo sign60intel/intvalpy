@@ -251,7 +251,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/RationalWitnessRole.lean": "a85fe011927fd3d336a4396c448e50c4403cf9751da3346062f1b7f779735f93",
        "kernel/RemainingIdentityLaws.lean": "2a47fc2f2f2bfdf879c0dcb25132cb142d31f355323594d7da409c839d7467d6",
        "kernel/RoundingContext.lean": "027291ac3b202fc47516c3e7a743d244322e8b41f7464fb88f1fb768a9425250",
-       "kernel/SinCosPeriodReduction.lean": "e5aece655c18641d02b6320a3982400d4255289c0289eca5286192279b5e4961",
+       "kernel/SinCosPeriodReduction.lean": "cf9d019855df34d5e4762794c39ec0be2fec97b1e39b8bff2f86c3bdda6c6151",
        "kernel/SinOutwardRounding.lean": "4490559fa7d1f35df91d84ae4d3fcf68240d3ca61beb0802e031141d1349b0ef",
        "kernel/SinRationalWitness.lean": "5130b78910e68db5fe70170437e2b6524422c279096dc2a554d150b83a987cf5",
        "kernel/SolverContractCore.lean": "11fdcc0e3ee20739e0385d1b2f6d6d157c3aa9bf38b6cf6930b00ec1fb6bae9d",
@@ -2335,7 +2335,7 @@ conformance or machine-checked transcendental series remainders.
          "external_hypotheses": [],
          "formal_statement": "For rational argument, rational period approximation q with 628318530717958647692/10^20 <= q <= 628318530717958647694/10^20 (twice Mathlib's d20 pi bounds), integer count n, and rational reduced r = argument - n*q with |r| <= q/2, Mathlib's sin_sub_int_mul_two_pi and cos_sub_int_mul_two_pi prove Real.sin argument = Real.sin (argument - n*(2*pi)) and Real.cos argument = Real.cos (argument - n*(2*pi)), with residual |(argument - n*(2*pi)) - r| <= |n|*(Hi-Lo) and reduced range |argument - n*(2*pi)| <= q/2 + |n|*(Hi-Lo). This is period stripping only, not a compiled sine/cosine, IEEE-754 rounding, fenv, libm conformance, series remainder, or global beyond-period reduction.",
          "proof_file": "kernel/SinCosPeriodReduction.lean",
-         "proof_sha256": "e5aece655c18641d02b6320a3982400d4255289c0289eca5286192279b5e4961",
+         "proof_sha256": "cf9d019855df34d5e4762794c39ec0be2fec97b1e39b8bff2f86c3bdda6c6151",
          "statement_sha256": "d0483bc50b6af7658e2e78649df0fd7737f7fe076b2da5cbbdde19c3cca569e4",
          "theorem_id": "kernel.sin_cos_period_reduction.v1",
          "trusted_axioms": [
