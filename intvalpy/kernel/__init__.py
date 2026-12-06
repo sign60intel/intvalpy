@@ -78,6 +78,10 @@ from .proof_carrying import LOG_ARTANH_TAIL_WITNESS_ENCLOSURE_CLAIM
 from .proof_carrying import log_artanh_tail_witness_enclosure_spec_facts
 from .proof_carrying import log_artanh_tail_witness_enclosure_facts
 from .proof_carrying import check_log_artanh_tail_witness_enclosure_proof
+from .proof_carrying import LOG_OUTWARD_ROUNDING_CLAIM
+from .proof_carrying import log_outward_rounding_spec_facts
+from .proof_carrying import log_outward_rounding_facts
+from .proof_carrying import check_log_outward_rounding_proof
 from .proof_carrying import COS_RATIONAL_WITNESS_ENCLOSURE_CLAIM
 from .proof_carrying import cos_rational_witness_enclosure_spec_facts
 from .proof_carrying import cos_rational_witness_enclosure_facts

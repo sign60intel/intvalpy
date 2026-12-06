@@ -327,9 +327,13 @@ __all__ = [
     'check_exp_rational_witness_enclosure_proof',
     'check_exp_outward_rounding_proof',
     'LOG_ARTANH_TAIL_WITNESS_ENCLOSURE_CLAIM',
+    'LOG_OUTWARD_ROUNDING_CLAIM',
     'log_artanh_tail_witness_enclosure_spec_facts',
     'log_artanh_tail_witness_enclosure_facts',
+    'log_outward_rounding_spec_facts',
+    'log_outward_rounding_facts',
     'check_log_artanh_tail_witness_enclosure_proof',
+    'check_log_outward_rounding_proof',
     'COS_RATIONAL_WITNESS_ENCLOSURE_CLAIM',
     'cos_rational_witness_enclosure_spec_facts',
     'cos_rational_witness_enclosure_facts',
@@ -683,6 +687,9 @@ EXP_OUTWARD_ROUNDING_CLAIM = (
 )
 LOG_ARTANH_TAIL_WITNESS_ENCLOSURE_CLAIM = (
     'kernel.log_artanh_tail_rational_witness_enclosure.v1'
+)
+LOG_OUTWARD_ROUNDING_CLAIM = (
+    'kernel.log_outward_rounding.v1'
 )
 COS_RATIONAL_WITNESS_ENCLOSURE_CLAIM = (
     'kernel.cos_rational_witness_enclosure.v1'
@@ -6698,12 +6705,12 @@ def check_exp_rational_witness_enclosure_proof(
     )
 
 
-def _exp_outward_limit(unit: Fraction, steps: int) -> Fraction:
+def _format_limit(unit: Fraction, steps: int) -> Fraction:
     """Largest finite magnitude of the bounded rounding format."""
     return unit * steps
 
 
-def _exp_outward_clamp(limit: Fraction, value: Fraction) -> Fraction:
+def _format_clamp(limit: Fraction, value: Fraction) -> Fraction:
     """Saturating clamp used by both directed roundings."""
     if value < -limit:
         return -limit
@@ -6712,22 +6719,22 @@ def _exp_outward_clamp(limit: Fraction, value: Fraction) -> Fraction:
     return value
 
 
-def _exp_outward_round_down(
+def _format_round_down(
     unit: Fraction, steps: int, value: Fraction
 ) -> Fraction:
     """Round toward minus infinity on the fixed quantum, then saturate."""
-    limit = _exp_outward_limit(unit, steps)
+    limit = _format_limit(unit, steps)
     scaled = value / unit
-    return _exp_outward_clamp(limit, _floor_fraction(scaled) * unit)
+    return _format_clamp(limit, _floor_fraction(scaled) * unit)
 
 
-def _exp_outward_round_up(
+def _format_round_up(
     unit: Fraction, steps: int, value: Fraction
 ) -> Fraction:
     """Round toward plus infinity on the fixed quantum, then saturate."""
-    limit = _exp_outward_limit(unit, steps)
+    limit = _format_limit(unit, steps)
     scaled = value / unit
-    return _exp_outward_clamp(limit, _ceil_fraction(scaled) * unit)
+    return _format_clamp(limit, _ceil_fraction(scaled) * unit)
 
 
 def exp_outward_rounding_facts(inputs: Any) -> Dict[str, Any]:
@@ -6797,11 +6804,11 @@ def exp_outward_rounding_facts(inputs: Any) -> Dict[str, Any]:
     if not (result['format_unit_positive'] and result['format_steps_positive']):
         return result
 
-    limit = _exp_outward_limit(unit, steps)
+    limit = _format_limit(unit, steps)
     result['lower_in_range'] = bool(-limit <= lo <= limit)
     result['upper_in_range'] = bool(-limit <= hi <= limit)
-    rounded_down = _exp_outward_round_down(unit, steps, lo)
-    rounded_up = _exp_outward_round_up(unit, steps, hi)
+    rounded_down = _format_round_down(unit, steps, lo)
+    rounded_up = _format_round_up(unit, steps, hi)
     result['rounddown_lower_recomputed'] = True
     result['roundup_upper_recomputed'] = True
     result['directed_lower_witness'] = bool(
@@ -6941,6 +6948,46 @@ _LOG_ARTANH_TAIL_SPEC: Dict[str, Any] = {
 def log_artanh_tail_witness_enclosure_spec_facts() -> Dict[str, Any]:
     """Return the public specification of the artanh-tail log slice."""
     return dict(_LOG_ARTANH_TAIL_SPEC)
+
+
+# WP-4 strict slice B: compose the Mathlib artanh-tail log bracket with the
+# bounded directed-rounding model. Every theorem hypothesis is a rational fact
+# the checker can recompute exactly.
+_LOG_OUTWARD_ROUNDING_WIRE_KEY_ERROR = (
+    'log outward rounding wire keys must be plain strings'
+)
+_LOG_OUTWARD_ROUNDING_WIRE_VALUE_ERROR = (
+    'log outward rounding checker inputs must use plain built-in wire values'
+)
+_LOG_OUTWARD_ROUNDING_SPEC: Dict[str, Any] = {
+    'theorem_name': 'log_outward_rounding',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'rational_wire_parsed',
+        'order_positive',
+        'argument_in_bracket',
+        'z_nonneg',
+        'z_lt_one',
+        'lower_witness_recomputed',
+        'upper_witness_recomputed',
+        'format_unit_positive',
+        'format_steps_positive',
+        'lower_in_range',
+        'upper_in_range',
+        'rounddown_lower_recomputed',
+        'roundup_upper_recomputed',
+        'directed_lower_witness',
+        'directed_upper_witness',
+        'log_outward_rounding_holds',
+    ),
+    'excluded_claims': _LOG_ARTANH_TAIL_NON_CLAIMS,
+    'conclusion': 'log_outward_rounding',
+}
+
+
+def log_outward_rounding_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the log outward rounding theorem."""
+    return dict(_LOG_OUTWARD_ROUNDING_SPEC)
 
 
 def _log_artanh_tail_witness_rational(value: Any) -> Optional[Fraction]:
@@ -7093,6 +7140,196 @@ def check_log_artanh_tail_witness_enclosure_proof(
         not errors,
         tuple(errors),
         bool(facts['log_artanh_tail_rational_witness_enclosure_holds']),
+    )
+
+
+def _log_artanh_tail_bracket(
+    argument: Fraction,
+    order: int,
+) -> Tuple[Fraction, Fraction]:
+    """Recompute the artanh-tail lower/upper bounds on [1, 2] exactly."""
+    z_value = (argument - 1) / (argument + 1)
+    partial_sum = Fraction(0)
+    power = z_value
+    for index in range(order):
+        partial_sum += power / (2 * index + 1)
+        power *= z_value * z_value
+    remainder = power / (1 - z_value * z_value)
+    lower_bound = 2 * partial_sum
+    upper_bound = lower_bound + 2 * remainder
+    return lower_bound, upper_bound
+
+
+def log_outward_rounding_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the log outward-rounding contract without float trust."""
+    result: Dict[str, Any] = {
+        'errors': (),
+        'rational_wire_parsed': False,
+        'order_positive': False,
+        'argument_in_bracket': False,
+        'z_nonneg': False,
+        'z_lt_one': False,
+        'lower_witness_recomputed': False,
+        'upper_witness_recomputed': False,
+        'format_unit_positive': False,
+        'format_steps_positive': False,
+        'lower_in_range': False,
+        'upper_in_range': False,
+        'rounddown_lower_recomputed': False,
+        'roundup_upper_recomputed': False,
+        'directed_lower_witness': False,
+        'directed_upper_witness': False,
+        'log_outward_rounding_holds': False,
+    }
+    if type(inputs) is not dict:
+        result['errors'] = ('log outward rounding inputs must be a dictionary',)
+        return result
+    argument = _log_artanh_tail_witness_rational(
+        dict.get(inputs, 'argument')
+    )
+    lo = _log_artanh_tail_witness_rational(dict.get(inputs, 'lo'))
+    hi = _log_artanh_tail_witness_rational(dict.get(inputs, 'hi'))
+    unit = _log_artanh_tail_witness_rational(dict.get(inputs, 'format_unit'))
+    order = _log_artanh_tail_witness_order(dict.get(inputs, 'order'))
+    steps = _log_artanh_tail_witness_order(dict.get(inputs, 'format_steps'))
+    if argument is None or lo is None or hi is None or unit is None:
+        errors = []
+        if argument is None:
+            errors.append('argument must be an exact rational wire value')
+        if lo is None:
+            errors.append('lo must be an exact rational wire value')
+        if hi is None:
+            errors.append('hi must be an exact rational wire value')
+        if unit is None:
+            errors.append('format_unit must be an exact rational wire value')
+        result['errors'] = tuple(errors)
+        return result
+    if order is None or steps is None:
+        errors = []
+        if order is None:
+            errors.append('order must be an exact built-in positive integer')
+        if steps is None:
+            errors.append(
+                'format_steps must be an exact built-in positive integer'
+            )
+        result['errors'] = tuple(errors)
+        return result
+
+    result['rational_wire_parsed'] = True
+    result['order_positive'] = bool(order > 0)
+    result['argument_in_bracket'] = bool(1 <= argument <= 2)
+    result['format_unit_positive'] = bool(unit > 0)
+    result['format_steps_positive'] = bool(steps > 0)
+    if not result['argument_in_bracket']:
+        result['errors'] = ('argument must lie in [1, 2]',)
+        return result
+    z_value = (argument - 1) / (argument + 1)
+    result['z_nonneg'] = bool(z_value >= 0)
+    result['z_lt_one'] = bool(z_value < 1)
+    if not (result['z_nonneg'] and result['z_lt_one']):
+        result['errors'] = ('artanh argument must lie in [0, 1)',)
+        return result
+
+    lower_bound, upper_bound = _log_artanh_tail_bracket(argument, order)
+    result['lower_witness_recomputed'] = bool(lo <= lower_bound)
+    result['upper_witness_recomputed'] = bool(upper_bound <= hi)
+    if not (result['format_unit_positive'] and result['format_steps_positive']):
+        return result
+
+    limit = _format_limit(unit, steps)
+    result['lower_in_range'] = bool(-limit <= lo <= limit)
+    result['upper_in_range'] = bool(-limit <= hi <= limit)
+    rounded_down = _format_round_down(unit, steps, lo)
+    rounded_up = _format_round_up(unit, steps, hi)
+    result['rounddown_lower_recomputed'] = True
+    result['roundup_upper_recomputed'] = True
+    result['directed_lower_witness'] = bool(rounded_down <= lower_bound)
+    result['directed_upper_witness'] = bool(upper_bound <= rounded_up)
+    result['log_outward_rounding_holds'] = bool(
+        result['rational_wire_parsed']
+        and result['order_positive']
+        and result['argument_in_bracket']
+        and result['z_nonneg']
+        and result['z_lt_one']
+        and result['lower_witness_recomputed']
+        and result['upper_witness_recomputed']
+        and result['format_unit_positive']
+        and result['format_steps_positive']
+        and result['lower_in_range']
+        and result['upper_in_range']
+        and result['rounddown_lower_recomputed']
+        and result['roundup_upper_recomputed']
+        and result['directed_lower_witness']
+        and result['directed_upper_witness']
+    )
+    return result
+
+
+def check_log_outward_rounding_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the log directed-rounding contract in Python."""
+    if type(certificate) is not Certificate:
+        return CertificateCheck(
+            False, ('certificate must be a built-in Certificate instance',), False
+        )
+    clean, expected, errors = _plain_exact_builtin_envelope(
+        certificate, expected_inputs_hash
+    )
+    if errors:
+        return CertificateCheck(False, errors, False)
+    assert clean is not None
+    try:
+        raw_inputs = dict.__getitem__(clean.proof, 'inputs')
+    except KeyError:
+        return CertificateCheck(False, ('proof has no inputs',), False)
+    try:
+        plain_inputs = _plain_exact_builtin_wire(
+            raw_inputs,
+            _LOG_OUTWARD_ROUNDING_WIRE_KEY_ERROR,
+            _LOG_OUTWARD_ROUNDING_WIRE_VALUE_ERROR,
+        )
+    except ValueError as error:
+        return CertificateCheck(False, (str(error),), False)
+    if type(plain_inputs) is not dict:
+        return CertificateCheck(
+            False,
+            ('log outward rounding inputs must be a dictionary',),
+            False,
+        )
+    clean = Certificate(
+        claim=clean.claim,
+        proof={'inputs': plain_inputs},
+        checker_version=clean.checker_version,
+        inputs_hash=clean.inputs_hash,
+    )
+    envelope = check_certificate(
+        clean, LOG_OUTWARD_ROUNDING_CLAIM, expected
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    errors = []
+    _check_declared_core_contract_fields(
+        plain_inputs, _LOG_OUTWARD_ROUNDING_SPEC, errors
+    )
+    facts = log_outward_rounding_facts(plain_inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _LOG_OUTWARD_ROUNDING_SPEC['checked_facts']:
+        if plain_inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed log outward rounding fact'
+            )
+        if plain_inputs.get(field) is not True:
+            errors.append(
+                f'{field} must be true for a log outward rounding certificate'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['log_outward_rounding_holds']),
     )
 
 
@@ -19314,6 +19551,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     LOG_ARTANH_TAIL_WITNESS_ENCLOSURE_CLAIM: (
         check_log_artanh_tail_witness_enclosure_proof
     ),
+    LOG_OUTWARD_ROUNDING_CLAIM: check_log_outward_rounding_proof,
     COS_RATIONAL_WITNESS_ENCLOSURE_CLAIM: (
         check_cos_rational_witness_enclosure_proof
     ),

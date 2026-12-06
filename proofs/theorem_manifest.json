@@ -45,6 +45,7 @@
     "kernel/LatticeDuality.lean": "62e3f468e943313a1827166cd5987f5115691e9dd8e7d888011af04296383d9d",
     "kernel/LatticeLaws.lean": "2bc0efd2153820c9b55111a99a7f02eef63e091851363c7a33bcea7b80bf4dc3",
     "kernel/LogArtanhTailWitness.lean": "9a355998978eb1c11a8665034402dbd87829bfeddb94f9e3d36bd7862168cea0",
+    "kernel/LogOutwardRounding.lean": "4eac8dcc94606e16f19bd264d9a65d6d3fc84e8458d2b357a58aad5c850b5578",
     "kernel/MultiBoxHullEnclosure.lean": "ed1f494ee1b10b90fb6492fdea26f0a5bf20c0388c6324758a7bf88beb74aee1",
     "kernel/NegativeProperNaturalPower.lean": "4bc5666ebf1b932fbae9de9ecd767f55de3f1e04820cdb4490ab2592785f9a35",
     "kernel/NegativeProperNegativePower.lean": "ce1fe9b49dac7d5f2f6891ab5080797331f4cdc12e8ee756763df4364d75c0a8",
@@ -1714,6 +1715,29 @@
       ]
     },
     {
+      "bound_claim": "kernel.log_outward_rounding.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "machine_checked_series_remainders",
+        "verified_libm_conformance",
+        "global_argument_reduction"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "For a bounded directed-rounding format with positive rational unit and positive natural steps, a rational argument in [1, 2], positive natural order, rational endpoints lo hi in the finite format range, and the same artanh-tail witness inequalities as log_artanh_tail_rational_witness_enclosure, roundDown(format, lo) <= Real.log argument <= roundUp(format, hi). This composes the Mathlib log_eq_two_mul_artanh witness with the bounded directed-rounding model; it is not IEEE-754 rounding, a compiled log, fenv, libm conformance, dyadic argument reduction, a log-2 recombination or a general log operator.",
+      "proof_file": "kernel/LogOutwardRounding.lean",
+      "proof_sha256": "4eac8dcc94606e16f19bd264d9a65d6d3fc84e8458d2b357a58aad5c850b5578",
+      "statement_sha256": "8d7a9e48236b26a41c7916a7fed08ea534c9483ccfe8fae4c44139af51cae329",
+      "theorem_id": "kernel.log_outward_rounding.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.negative_proper_natural_power.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -2816,11 +2840,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "ceb768c9e4597170cfa1650b53339b6034f83c87bfcf270879e35bce257370fe",
+        "lakefile.toml": "3cbd453d77ec7129f00bc15585762a441fe5ed431b6061666299b05c6f9920e5",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "9b9e83e69dcef6ce26ac7911d8538cd522e2f18257327e649aa28579dee40b3a"
+        "toolchain.json": "08e1409ba1fc0a99bf47a5595cf454cc45af2148de3db2cb6a0f97a068ac082d"
       },
-      "sha256": "267a2e11e170b92cbc5cf7cbd2260f2f33c0a5d4f40d25807f9a71bc326b98c1"
+      "sha256": "4359530be845bbfb4262515d802ab99265bb0870444d4bafb30fa6d3a8fcc172"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

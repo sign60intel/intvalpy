@@ -67,6 +67,7 @@ PROOF_MODULES = (
     'test_exp_rational_witness_enclosure_core',
     'test_exp_outward_rounding_core',
     'test_log_artanh_tail_witness_enclosure_core',
+    'test_log_outward_rounding_core',
     'test_cos_rational_witness_enclosure_core',
     'test_sin_rational_witness_enclosure_core',
     'test_rational_witness_role',

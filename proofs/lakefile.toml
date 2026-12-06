@@ -21,6 +21,7 @@ roots = [
   "kernel.SqrtRationalWitness",
   "kernel.ExpRationalWitness",
   "kernel.LogArtanhTailWitness",
+  "kernel.LogOutwardRounding",
   "kernel.CosRationalWitness",
   "kernel.SinRationalWitness",
   "kernel.ElementaryTransfer",

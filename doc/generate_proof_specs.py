@@ -1031,6 +1031,27 @@ def render() -> str:
         + _json_block(log_artanh_tail),
     )
 
+    log_outward_rounding = dict(ip.log_outward_rounding_spec_facts())
+    log_outward_rounding['claim'] = ip.LOG_OUTWARD_ROUNDING_CLAIM
+    lines += _section(
+        'Log outward rounding contract',
+        '=',
+        [
+            'Source: ``ip.log_outward_rounding_spec_facts``.',
+            '',
+            '``ip.check_log_outward_rounding_proof`` recomputes the artanh-tail',
+            'bracket and both directed endpoints from exact built-in integer',
+            'wire values. The Lean theorem composes',
+            '``log_artanh_tail_rational_witness_enclosure`` with the bounded',
+            'directed-rounding model from ``OutwardRounding.lean``; it is not',
+            'IEEE-754 rounding, a compiled log, fenv, libm conformance, dyadic',
+            'argument reduction, a log-2 recombination or a general log',
+            'operator claim.',
+            '',
+        ]
+        + _json_block(log_outward_rounding),
+    )
+
     cos_rational_witness = dict(
         ip.cos_rational_witness_enclosure_spec_facts()
     )
