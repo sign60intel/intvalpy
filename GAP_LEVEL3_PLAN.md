@@ -241,6 +241,10 @@ external hypothesis удалена или явно сужена с фиксац�
 
 ### WP-5 — Stage 5: conformance compiled ядра (GS-06)
 
+**Статус: DONE (scoped)** — completion review `proofs/WP-5_COMPLETION_REVIEW.md`
+(2026-12-06). C5 → SCOPED_SATISFIED; strict C5 остаётся OPEN;
+`verified_compiled_kernel` остаётся excluded до WP-9.
+
 **Цель.** Снять C5.
 
 **Шаги.**
