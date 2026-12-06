@@ -989,7 +989,6 @@ conformance or machine-checked transcendental series remainders.
            "IEEE_754_rounding",
            "Cython_extension_conformance",
            "transcendental_operations",
-           "machine_checked_series_remainders",
            "verified_libm_conformance",
            "global_argument_reduction"
          ],
@@ -1012,7 +1011,6 @@ conformance or machine-checked transcendental series remainders.
            "IEEE_754_rounding",
            "Cython_extension_conformance",
            "transcendental_operations",
-           "machine_checked_series_remainders",
            "verified_libm_conformance",
            "global_argument_reduction"
          ],
@@ -1171,7 +1169,6 @@ conformance or machine-checked transcendental series remainders.
            "IEEE_754_rounding",
            "Cython_extension_conformance",
            "transcendental_operations",
-           "machine_checked_series_remainders",
            "verified_libm_conformance",
            "global_argument_reduction"
          ],
@@ -1194,7 +1191,6 @@ conformance or machine-checked transcendental series remainders.
            "IEEE_754_rounding",
            "Cython_extension_conformance",
            "transcendental_operations",
-           "machine_checked_series_remainders",
            "verified_libm_conformance",
            "global_argument_reduction"
          ],
@@ -1908,7 +1904,6 @@ conformance or machine-checked transcendental series remainders.
            "IEEE_754_rounding",
            "Cython_extension_conformance",
            "transcendental_operations",
-           "machine_checked_series_remainders",
            "verified_libm_conformance",
            "global_argument_reduction"
          ],
@@ -1931,7 +1926,6 @@ conformance or machine-checked transcendental series remainders.
            "IEEE_754_rounding",
            "Cython_extension_conformance",
            "transcendental_operations",
-           "machine_checked_series_remainders",
            "verified_libm_conformance",
            "global_argument_reduction"
          ],
@@ -2332,7 +2326,6 @@ conformance or machine-checked transcendental series remainders.
            "IEEE_754_rounding",
            "Cython_extension_conformance",
            "transcendental_operations",
-           "machine_checked_series_remainders",
            "verified_libm_conformance",
            "global_argument_reduction"
          ],
@@ -2355,7 +2348,6 @@ conformance or machine-checked transcendental series remainders.
            "IEEE_754_rounding",
            "Cython_extension_conformance",
            "transcendental_operations",
-           "machine_checked_series_remainders",
            "verified_libm_conformance",
            "global_argument_reduction"
          ],
@@ -6019,7 +6011,6 @@ generality or general exp-operator claim.
        "IEEE_754_rounding",
        "Cython_extension_conformance",
        "transcendental_operations",
-       "machine_checked_series_remainders",
        "verified_libm_conformance",
        "global_argument_reduction"
      ],
@@ -6070,7 +6061,6 @@ argument reduction.
        "IEEE_754_rounding",
        "Cython_extension_conformance",
        "transcendental_operations",
-       "machine_checked_series_remainders",
        "verified_libm_conformance",
        "global_argument_reduction"
      ],
@@ -6113,7 +6103,6 @@ rounding, fenv, libm or a general log-operator claim.
        "IEEE_754_rounding",
        "Cython_extension_conformance",
        "transcendental_operations",
-       "machine_checked_series_remainders",
        "verified_libm_conformance",
        "global_argument_reduction"
      ],
@@ -6164,7 +6153,6 @@ operator claim.
        "IEEE_754_rounding",
        "Cython_extension_conformance",
        "transcendental_operations",
-       "machine_checked_series_remainders",
        "verified_libm_conformance",
        "global_argument_reduction"
      ],
@@ -6207,7 +6195,6 @@ rounding, fenv, libm or a general cosine-operator claim.
        "IEEE_754_rounding",
        "Cython_extension_conformance",
        "transcendental_operations",
-       "machine_checked_series_remainders",
        "verified_libm_conformance",
        "global_argument_reduction"
      ],
@@ -6258,7 +6245,6 @@ endpoint or a general cosine-operator claim.
        "IEEE_754_rounding",
        "Cython_extension_conformance",
        "transcendental_operations",
-       "machine_checked_series_remainders",
        "verified_libm_conformance",
        "global_argument_reduction"
      ],
@@ -6302,7 +6288,6 @@ rounding, fenv, libm or a general sine-operator claim.
        "IEEE_754_rounding",
        "Cython_extension_conformance",
        "transcendental_operations",
-       "machine_checked_series_remainders",
        "verified_libm_conformance",
        "global_argument_reduction"
      ],
@@ -6353,7 +6338,6 @@ endpoint or a general sine-operator claim.
        "IEEE_754_rounding",
        "Cython_extension_conformance",
        "transcendental_operations",
-       "machine_checked_series_remainders",
        "verified_libm_conformance",
        "global_argument_reduction"
      ],

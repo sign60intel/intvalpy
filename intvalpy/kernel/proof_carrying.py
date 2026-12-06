@@ -6690,7 +6690,6 @@ _EXP_RATIONAL_WITNESS_NON_CLAIMS: Tuple[str, ...] = (
     'IEEE_754_rounding',
     'Cython_extension_conformance',
     'transcendental_operations',
-    'machine_checked_series_remainders',
     'verified_libm_conformance',
     'global_argument_reduction',
 )
@@ -7135,7 +7134,6 @@ _LOG_ARTANH_TAIL_NON_CLAIMS: Tuple[str, ...] = (
     'IEEE_754_rounding',
     'Cython_extension_conformance',
     'transcendental_operations',
-    'machine_checked_series_remainders',
     'verified_libm_conformance',
     'global_argument_reduction',
 )
@@ -7563,7 +7561,6 @@ _COS_RATIONAL_WITNESS_NON_CLAIMS: Tuple[str, ...] = (
     'IEEE_754_rounding',
     'Cython_extension_conformance',
     'transcendental_operations',
-    'machine_checked_series_remainders',
     'verified_libm_conformance',
     'global_argument_reduction',
 )
@@ -8001,7 +7998,6 @@ _SIN_RATIONAL_WITNESS_NON_CLAIMS: Tuple[str, ...] = (
     'IEEE_754_rounding',
     'Cython_extension_conformance',
     'transcendental_operations',
-    'machine_checked_series_remainders',
     'verified_libm_conformance',
     'global_argument_reduction',
 )

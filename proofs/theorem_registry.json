@@ -288,7 +288,6 @@
         "IEEE_754_rounding",
         "Cython_extension_conformance",
         "transcendental_operations",
-        "machine_checked_series_remainders",
         "verified_libm_conformance",
         "global_argument_reduction"
       ]
@@ -309,7 +308,6 @@
         "IEEE_754_rounding",
         "Cython_extension_conformance",
         "transcendental_operations",
-        "machine_checked_series_remainders",
         "verified_libm_conformance",
         "global_argument_reduction"
       ]
@@ -330,7 +328,6 @@
         "IEEE_754_rounding",
         "Cython_extension_conformance",
         "transcendental_operations",
-        "machine_checked_series_remainders",
         "verified_libm_conformance",
         "global_argument_reduction"
       ]
@@ -351,7 +348,6 @@
         "IEEE_754_rounding",
         "Cython_extension_conformance",
         "transcendental_operations",
-        "machine_checked_series_remainders",
         "verified_libm_conformance",
         "global_argument_reduction"
       ]
@@ -372,7 +368,6 @@
         "IEEE_754_rounding",
         "Cython_extension_conformance",
         "transcendental_operations",
-        "machine_checked_series_remainders",
         "verified_libm_conformance",
         "global_argument_reduction"
       ]
@@ -393,7 +388,6 @@
         "IEEE_754_rounding",
         "Cython_extension_conformance",
         "transcendental_operations",
-        "machine_checked_series_remainders",
         "verified_libm_conformance",
         "global_argument_reduction"
       ]
@@ -414,7 +408,6 @@
         "IEEE_754_rounding",
         "Cython_extension_conformance",
         "transcendental_operations",
-        "machine_checked_series_remainders",
         "verified_libm_conformance",
         "global_argument_reduction"
       ]
@@ -435,7 +428,6 @@
         "IEEE_754_rounding",
         "Cython_extension_conformance",
         "transcendental_operations",
-        "machine_checked_series_remainders",
         "verified_libm_conformance",
         "global_argument_reduction"
       ]
@@ -1332,7 +1324,7 @@
     {
       "theorem_id": "kernel.rational_midpoint_bisection_identity.v1",
       "bound_claim": "kernel.rational_midpoint_bisection_identity.v1",
-      "formal_statement": "rational_midpoint_bisection_identity: for rational lower and upper with lower ≤ upper, the scalar rational midpoint (lower + upper) / 2 lies between them, each endpoint distance equals (upper - lower) / 2, and the two distances sum to upper - lower. The proof uses linarith for the inequalities and ring for the equalities. The Python checker recomputes the midpoint, both distances, their sum and every contract flag. No binary64 or floating-point .mid, interval solution set, optimal enclosure, interval or general division support (only exact halving by 2 in ℚ is used), powers, transcendental function or compiled conformance is claimed.",
+      "formal_statement": "rational_midpoint_bisection_identity: for rational lower and upper with lower \u2264 upper, the scalar rational midpoint (lower + upper) / 2 lies between them, each endpoint distance equals (upper - lower) / 2, and the two distances sum to upper - lower. The proof uses linarith for the inequalities and ring for the equalities. The Python checker recomputes the midpoint, both distances, their sum and every contract flag. No binary64 or floating-point .mid, interval solution set, optimal enclosure, interval or general division support (only exact halving by 2 in \u211a is used), powers, transcendental function or compiled conformance is claimed.",
       "proof_file": "kernel/RationalMidpointBisection.lean",
       "trusted_axioms": [
         "Classical.choice",
@@ -1364,7 +1356,7 @@
     {
       "theorem_id": "kernel.interval_width_mono.v1",
       "bound_claim": "kernel.interval_width_mono.v1",
-      "formal_statement": "interval_width_mono: for rational intervals inner and outer with Included inner outer, endpoint width inner ≤ endpoint width outer. This promotes the helper lemma already machine-checked in kernel/PolynomialDagWidthMonotonicity.lean; no new Lean theorem is introduced. The Python checker recomputes inclusion and both widths. No DAG evaluation, solution-set width, optimal enclosure, binary64 or compiled conformance is claimed.",
+      "formal_statement": "interval_width_mono: for rational intervals inner and outer with Included inner outer, endpoint width inner \u2264 endpoint width outer. This promotes the helper lemma already machine-checked in kernel/PolynomialDagWidthMonotonicity.lean; no new Lean theorem is introduced. The Python checker recomputes inclusion and both widths. No DAG evaluation, solution-set width, optimal enclosure, binary64 or compiled conformance is claimed.",
       "proof_file": "kernel/PolynomialDagWidthMonotonicity.lean",
       "trusted_axioms": [
         "Classical.choice",
