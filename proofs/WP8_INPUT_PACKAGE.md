@@ -1,30 +1,46 @@
 # WP-8 INPUT PACKAGE — подготовка независимого completion review
 
-Дата: 2026-11-30.
-Pinned commit: `b3912425299fe6c25deffaec19e913fd54c364b7` (`Enforce exact proof workflow module list`), поверх `501f040` (`Expand proof job coverage to all kernel slice checkers`) и `0400cc6`.
+Дата: 2026-11-30, перепривязан к HEAD 2026-12-06.
+Pinned commit: `5696add` (D8: strict closure of F-04/C6 on three-OS evidence).
 
-Это **пакет входных материалов для WP-8**, не сам completion review. Первоначально
-он не закрывал F-05; 2026-11-30 пользователь принял D5 и закрыл F-05 волевым
-решением — см. `proofs/D5_F05_CLOSURE_RECORD.md`. Пакет по-прежнему не меняет
-manifest и не объявляет Level 3.
+История: пакет изначально pinned к `b391242` (2026-11-30); 2026-11-30
+пользователь принял D5 и закрыл F-05 волевым решением — см.
+`proofs/D5_F05_CLOSURE_RECORD.md`. Настоящее обновление перепривязывает пакет
+к текущему HEAD и НЕ является review, НЕ меняет manifest и НЕ объявляет Level 3.
+
+ВАЖНО ДЛЯ РЕВЬЮЕРА: текущий harness (эта сессия) имеет общий контекст с
+implementer и по `COMPLETION_REVIEW_SCHEME.md` дисквалифицирован как
+независимый ревьюер (`REVIEW_NOT_INDEPENDENT`). Настоящий WP-8 review должен
+выполнить human или модель без общего контекста с документированной изоляцией.
 
 ---
 
-## 1. Состояние снимка
+## 1. Состояние снимка (HEAD 5696add)
 
-- Tracked-дерево на `b391242` чистое.
-- Коммит `b391242` (NA-01) содержит один отслеживаемый файл:
+- Tracked-дерево на `5696add` чистое.
+- Что вошло после `b391242` (релевантно ревьюеру):
+  - WP-4 slices 35–40: 12 directed/outward-rounding теорем
+    (exp/log/cos/sin/sqrt × rational-witness + outward-rounding) +
+    снятие `machine_checked_series_remainders` там, где есть proof;
+  - WP-5 completion review (`9f9daa0`, C5 scoped);
+  - WP-6 completion review (`5993b46`, C9 scoped);
+  - WP-7 evidence + doc-sync (`0dfe4c7`, 65 модулей вместо 45);
+  - D8 strict closure F-04/C6 (`5696add`).
+- Счётчики на pinned HEAD: 94 теоремы / 87 proof-файлов / 89 allowed claims /
+  112 live checkers-claims / 65 proof-модулей.
+- Manifest: `stage6` / `scoped_only` (без изменений с D6).
+
+---
+
+### Историческая запись 2026-11-30 (для трассируемости, не снимок)
+
+- Tracked-дерево на `b391242` было чистым.
+- Коммит `b391242` (NA-01) содержал один отслеживаемый файл:
   - `test/test_proof_ci_workflow_contract.py` — точное `assertEqual` между
     упорядоченными списками модулей workflow и `PROOF_MODULES`.
-- Fix-коммит `501f040` содержит четыре отслеживаемых файла:
-  - `.github/workflows/proof.yml` — proof-suite расширен с 19 до 45 модулей;
-  - `test/test_proof_ci_workflow_contract.py` — контракт расширен и обновлён;
-  - `LEVEL3_SCOPED_COMPLETION_ADR.md` — два ID помечены как `theorem_id`;
-  - `proofs/README.md` — уточнён статус `Stage1Scope.lean`.
-- `GAP_LEVEL3_PLAN.md`, `NARROW_AUDIT_SCHEME.md`, `GAP_AUDIT_FINAL01_REPORT.md`
-  и этот package остаются untracked; в коммит не включены.
-- Audit-артефакты (`GAP_AUDIT_*`, `CURRENT_DESC.md`, этот файл) остаются
-  untracked / ignorable. Fix-коммит создан отдельно; push не выполнялся.
+- Fix-коммит `501f040` содержал четыре отслеживаемых файла (proof-suite
+  расширен с 19 до 45 модулей и др.).
+- Актуальный снимок — преамбула выше (HEAD `5696add`).
 
 ---
 
@@ -47,7 +63,13 @@ NARROW_AUDIT_SCHEME.md
 COMPLETION_REVIEW_SCHEME.md                  (схема WP-8 model completion review)
 proofs/COMPLETION_REVIEW_MODEL_REPORT.md     (same-model technical replay)
 proofs/D5_F05_CLOSURE_RECORD.md              (D5 override; F-05 закрыта)
-proofs/WP7_PENDING_REMOTE_RUN.md             (post-WP-8 package; push не выполнен)
+proofs/WP-4 slices 35–40 specs/audits        (WP_L4_1_SLICE35–40_SPEC/AUDIT.md;
+                                              12 outward-rounding теорем)
+proofs/WP-5_COMPLETION_REVIEW.md             (C5 scoped)
+proofs/WP-6_COMPLETION_REVIEW.md             (C9 scoped)
+proofs/WP-7_F04_C6_EVIDENCE_5993B46.md       (3-ОС evidence на pinned HEAD)
+proofs/D8_F04_C6_STRICT_CLOSURE_RECORD.md    (D8; F-04/C6 strict закрыты)
+proofs/WP7_PENDING_REMOTE_RUN.md             (со status addendum 2026-12-06)
 proofs/WP9_D6_DRAFT.md                       (черновик D6; не применён)
 proofs/COMPLETION_AUDIT_DRYRUN_F04_OPEN.md   (dry-run DeepSeek V4 Pro / OpenCode Go)
 proofs/SCOPED_COMPLETION_RECORD.md           (сводка текущей границы)
@@ -83,12 +105,25 @@ setup.py / pyproject.toml
 
 ---
 
-## 3. Что уже проверено при подготовке
+## 3. Что уже проверено при подготовке (HEAD 5696add, 2026-12-06)
 
 | Проверка | Результат |
 |---|---|
-| `test_proof_ci_workflow_contract` (installed wheel, `/tmp/opencode`) | `Ran 14 tests … OK` |
-| 45 модулей из `proof.yml` без Stage 5 native library | `Ran 1273 tests … OK (skipped=3)` |
+| `test_proof_ci_workflow_contract` (installed wheel, `/tmp/opencode-clean`) | `Ran 16 tests … OK` |
+| 65 модулей из `proof.yml` без Stage 5 native library | `Ran 1632 tests … OK (skipped=4)` |
+| полный `unittest discover` | `Ran 3517 tests … OK (skipped=4)` |
+| `manage_theorem_manifest.py --check` | `theorem manifest is current`, exit 0 |
+| `generate_proof_specs.py --check` | `generated document is current`, exit 0 |
+| `git diff --check` | чисто |
+| Список модулей в `proof.yml` | 65 уникальных (`PROOF_MODULES` — единственный источник) |
+| Remote evidence (authenticated, привязано к SHA) | Tests `47610087400` success; Proof `47610087399` success (ubuntu+windows+macos) на `0dfe4c7` (родитель pinned HEAD) |
+
+Историческая сверка на `b391242` (2026-11-30, для трассируемости, не evidence):
+
+| Проверка | Результат |
+|---|---|
+| `test_proof_ci_workflow_contract` | `Ran 14 tests … OK` |
+| 45 модулей из `proof.yml` | `Ran 1273 tests … OK (skipped=3)` |
 | `manage_theorem_manifest.py --check` | `theorem manifest is current`, exit 0 |
 | `generate_proof_specs.py --check` | `generated document is current`, exit 0 |
 | `git diff --check` | чисто |
@@ -104,27 +139,25 @@ setup.py / pyproject.toml
 
 ---
 
-## 4. Статусы по WP-8
+## 4. Статусы по WP-8 (на pinned HEAD 5696add)
 
 | Элемент | Статус |
 |---|---|
-| WP-0…WP-6 | выполнены в scoped sense; ADR `0400cc6` принят |
+| WP-0…WP-7 | выполнены (WP-4–WP-7 — после `b391242`; см. §1) |
 | GATE-3 strict | `BLOCKER` (scoped-прочтение принято, strict не закрыт) |
-| GATE-4/GATE-5 strict | не пройдены |
+| GATE-4 strict | не пройден |
+| GATE-5 scoped | `PASSED`; GATE-5 strict `NOT PASSED` (нужны strict C5/C9) |
 | C1/C2/C7/C8 | CLOSED |
 | C3/C4/C5 | SCOPED_SATISFIED, не strict CLOSED |
-| C9 | CLOSED as scoped WP-6 exit record |
-| GAP-04/P2 | FIX ACCEPTED в узком смысле: коммит `501f040`, аудит `AUDIT70` = `AUDIT_CLEAN_WITH_INFO` (NA-01 INFO) |
-| NA-01 INFO | FIX ACCEPTED: коммит `b391242`, аудит `AUDIT71` = `AUDIT_CLEAN` |
-| F-04/C6 | OPEN — push отменён, remote логов нет |
-| F-05 | **CLOSED_BY_D5** — явное пользовательское решение 2026-11-30 (`proofs/D5_F05_CLOSURE_RECORD.md`); не independent review, старые отчёты не переклассифицированы |
+| C9 | CLOSED как scoped WP-6 exit record |
+| C10 | `CLOSED_BY_D6` scoped; strict `OPEN` (audit pending) |
+| F-04/C6 | `CLOSED_BY_D8` strict (3-ОС evidence; scoped history `CLOSED_BY_D7`) |
+| F-05 | **CLOSED_BY_D5** — явное пользовательское решение 2026-11-30 (`proofs/D5_F05_CLOSURE_RECORD.md`); не independent review, старые отчёты не переклассифицированы; настоящий WP-8 review всё ещё отсутствует |
 | D5 | `ACCEPTED (EXPLICIT_USER_DECISION)` — закрывает только F-05/WP-8 |
-| D1 | `DEFERRED_NO_OWNER_AUTH` — push недоступен; см. `proofs/WP7_PENDING_REMOTE_RUN.md` |
-| Completion audit dry-run | `DRYRUN_SCOPED_WITH_F04_OPEN` (`opencode-go/deepseek-v4-pro`, fresh-context; не финальный audit) |
-| Scoped completion record | `proofs/SCOPED_COMPLETION_RECORD.md` — единая сводка границы; F-04/C6 OPEN, Level 3 НЕ объявлен |
-| D6 target status memo | `proofs/D6_TARGET_STATUS_MEMO.md` — D6 PENDING; рекомендация `DEFERRED` до F-04 |
-| C10/D6 | OPEN — manifest `stage6`/`declared`; см. `proofs/WP9_D6_DRAFT.md` |
-| Level 3 | НЕ объявлен |
+| D1 | push выполняется владельцем в personal remote; `origin/master` не тронут |
+| D8 | `ACCEPTED (EXPLICIT_USER_DECISION)` — закрывает F-04/C6 strict |
+| Level 3 | scoped wording `DECLARED_SCOPED` (strict NOT CLAIMED) |
+| Level 4 | `DECLARED` scoped sense 2026-12-02 (strict не заявлен) |
 
 ---
 
@@ -137,6 +170,11 @@ setup.py / pyproject.toml
 4. Явный статус F-04 и F-05; автоматический partial credit трём GAP-отчётам
    не даётся.
 5. В отчёте прямо указать, что он не меняет manifest и не объявляет Level 3.
+6. Текущая сессия/харнес (общий контекст с implementer) дисквалифицирована:
+   её отчёт может быть только `REVIEW_NOT_INDEPENDENT` (технический replay).
+   Ревьюер обязан подтвердить отсутствие общего контекста до начала.
+7. Ревьюер работает строго на pinned commit `5696add`; любые новые коммиты
+   после пина — вне объёма review (требуется re-pin и повтор).
 
 Текущая сессия обладает общим контекстом с implementer, поэтому **не может**
 сама засчитаться как независимый ревьюер. `AUDIT03` (GLM-5.3, fresh session,
@@ -149,8 +187,8 @@ setup.py / pyproject.toml
 
 ## 6. Оговорка
 
-Пакет подготовлен по запросу пользователя с вариантом «Prepare inputs,
-keep OPEN». Он не является completion review, не закрывает F-04/F-05/C10/D6,
-не меняет freeze-tag, toolchain pin, `ORACLE_NON_CLAIMS` и не даёт права на
-формулировку «Level 3 реализован». Manifest остаётся
-`"stage": "stage6"`, `"status": "declared"`.
+Пакет подготовлен по запросу пользователя. Он не является completion review,
+не закрывает F-05/C10/D6 сам по себе (F-05 закрыта D5, F-04/C6 — D8,
+отдельными решениями), не меняет freeze-tag, toolchain pin,
+`ORACLE_NON_CLAIMS` и не даёт права на формулировку «Level 3 реализован».
+Manifest остаётся `"stage": "stage6"`, `"status": "scoped_only"`.
