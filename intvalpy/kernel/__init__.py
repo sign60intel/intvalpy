@@ -134,6 +134,10 @@ from .proof_carrying import LOG_FULL_OUTWARD_ENCLOSURE_CLAIM
 from .proof_carrying import log_full_outward_enclosure_spec_facts
 from .proof_carrying import log_full_outward_enclosure_facts
 from .proof_carrying import check_log_full_outward_enclosure_proof
+from .proof_carrying import SQRT_FULL_OUTWARD_ENCLOSURE_CLAIM
+from .proof_carrying import sqrt_full_outward_enclosure_spec_facts
+from .proof_carrying import sqrt_full_outward_enclosure_facts
+from .proof_carrying import check_sqrt_full_outward_enclosure_proof
 from .proof_carrying import KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM
 from .proof_carrying import stage5_extracted_endpoint_order_spec_facts
 from .proof_carrying import stage5_extracted_endpoint_order_facts

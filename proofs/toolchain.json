@@ -96,6 +96,7 @@
     "kernel.sin_cos_tight_full_outward_enclosure.v1",
     "kernel.exp_full_outward_enclosure.v1",
     "kernel.log_full_outward_enclosure.v1",
+    "kernel.sqrt_full_outward_enclosure.v1",
     "kernel.stage5_extracted_endpoint_order.v1",
     "kernel.stage5_exported_endpoint_order.v1",
     "kernel.stage5_bridge_role.v1",

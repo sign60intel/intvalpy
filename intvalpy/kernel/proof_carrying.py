@@ -386,6 +386,10 @@ __all__ = [
     'log_full_outward_enclosure_spec_facts',
     'log_full_outward_enclosure_facts',
     'check_log_full_outward_enclosure_proof',
+    'SQRT_FULL_OUTWARD_ENCLOSURE_CLAIM',
+    'sqrt_full_outward_enclosure_spec_facts',
+    'sqrt_full_outward_enclosure_facts',
+    'check_sqrt_full_outward_enclosure_proof',
     'KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM',
     'stage5_extracted_endpoint_order_spec_facts',
     'stage5_extracted_endpoint_order_facts',
@@ -773,6 +777,9 @@ EXP_FULL_OUTWARD_ENCLOSURE_CLAIM = (
 )
 LOG_FULL_OUTWARD_ENCLOSURE_CLAIM = (
     'kernel.log_full_outward_enclosure.v1'
+)
+SQRT_FULL_OUTWARD_ENCLOSURE_CLAIM = (
+    'kernel.sqrt_full_outward_enclosure.v1'
 )
 KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM = (
     'kernel.stage5_extracted_endpoint_order.v1'
@@ -10263,6 +10270,246 @@ def check_log_full_outward_enclosure_proof(
         not errors,
         tuple(errors),
         bool(facts['log_full_outward_enclosure_holds']),
+    )
+
+
+# C3-strict slice 9: full-range outward enclosure for `Real.sqrt` via exact
+# scaling. The checker recomputes the split `x = y * 4^k` (with a bounded
+# shift so the exact power stays feasible), the reduced bracket `1 <= y <= 4`,
+# the square-bracket witnesses `lo_y^2 <= y <= hi_y^2`, the scaled
+# combination `2^k * lo_y` / `2^k * hi_y`, the two endpoint hypotheses and
+# the bounded-format range facts from exact built-in wire values. Arguments
+# in `[0, 1]` are already covered by the accepted square-bracket witness
+# with small endpoints, so the scaled piece (`1 <= x`) completes the whole
+# `[0, ∞)` line. The Lean theorem composes the accepted witness with
+# `Real.sqrt_mul` and `Real.sqrt_sq_eq_abs`; it is not a compiled square
+# root, IEEE-754 rounding, fenv, libm conformance or a non-quartic argument
+# reduction claim.
+_SQRT_FULL_NON_CLAIMS: Tuple[str, ...] = (
+    'verified_compiled_kernel',
+    'IEEE_754_rounding',
+    'Cython_extension_conformance',
+    'transcendental_operations',
+    'machine_checked_series_remainders',
+    'verified_libm_conformance',
+    'global_argument_reduction',
+)
+_SQRT_FULL_SHIFT_MAX = 16
+_SQRT_FULL_SPEC: Dict[str, Any] = {
+    'theorem_name': 'sqrt_full_outward_enclosure',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'rational_wire_parsed',
+        'format_unit_positive',
+        'format_steps_positive',
+        'scaling_shift_bounded',
+        'doubling_equation_recomputed',
+        'argument_ge_one',
+        'reduced_in_bracket',
+        'reduced_nonnegative',
+        'lo_y_nonnegative',
+        'hi_y_nonnegative',
+        'lower_y_recomputed',
+        'upper_y_recomputed',
+        'lower_combined_recomputed',
+        'upper_combined_recomputed',
+        'lower_in_range',
+        'upper_in_range',
+        'sqrt_full_outward_enclosure_holds',
+    ),
+    'excluded_claims': _SQRT_FULL_NON_CLAIMS,
+    'conclusion': 'sqrt_full_outward_enclosure',
+}
+
+
+def sqrt_full_outward_enclosure_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the sqrt full enclosure theorem."""
+    return dict(_SQRT_FULL_SPEC)
+
+
+def _sqrt_full_shift(value: Any) -> Optional[int]:
+    """Parse a nonnegative scaling shift without numeric subclasses."""
+    if type(value) is not int or value < 0:
+        return None
+    return value
+
+
+def sqrt_full_outward_enclosure_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the sqrt full-range outward enclosure contract exactly."""
+    result: Dict[str, Any] = {
+        'errors': (),
+        'rational_wire_parsed': False,
+        'format_unit_positive': False,
+        'format_steps_positive': False,
+        'scaling_shift_bounded': False,
+        'doubling_equation_recomputed': False,
+        'argument_ge_one': False,
+        'reduced_in_bracket': False,
+        'reduced_nonnegative': False,
+        'lo_y_nonnegative': False,
+        'hi_y_nonnegative': False,
+        'lower_y_recomputed': False,
+        'upper_y_recomputed': False,
+        'lower_combined_recomputed': False,
+        'upper_combined_recomputed': False,
+        'lower_in_range': False,
+        'upper_in_range': False,
+        'sqrt_full_outward_enclosure_holds': False,
+    }
+    if type(inputs) is not dict:
+        result['errors'] = (
+            'sqrt full outward enclosure inputs must be a dictionary',
+        )
+        return result
+    argument = _sqrt_witness_rational(dict.get(inputs, 'argument'))
+    reduced = _sqrt_witness_rational(dict.get(inputs, 'reduced'))
+    lo_y = _sqrt_witness_rational(dict.get(inputs, 'lo_y'))
+    hi_y = _sqrt_witness_rational(dict.get(inputs, 'hi_y'))
+    lo = _sqrt_witness_rational(dict.get(inputs, 'lo'))
+    hi = _sqrt_witness_rational(dict.get(inputs, 'hi'))
+    unit = _sqrt_witness_rational(dict.get(inputs, 'format_unit'))
+    steps = _exp_witness_order(dict.get(inputs, 'format_steps'))
+    shift = _sqrt_full_shift(dict.get(inputs, 'scaling'))
+    missing = []
+    for name, value in (
+        ('argument', argument),
+        ('reduced', reduced),
+        ('lo_y', lo_y),
+        ('hi_y', hi_y),
+        ('lo', lo),
+        ('hi', hi),
+        ('format_unit', unit),
+    ):
+        if value is None:
+            missing.append(name + ' must be an exact rational wire value')
+    if missing:
+        result['errors'] = tuple(missing)
+        return result
+    if steps is None:
+        result['errors'] = (
+            'format_steps must be an exact built-in positive integer',
+        )
+        return result
+    if shift is None:
+        result['errors'] = (
+            'scaling must be an exact built-in nonnegative integer',
+        )
+        return result
+
+    result['rational_wire_parsed'] = True
+    result['format_unit_positive'] = bool(unit > 0)
+    result['format_steps_positive'] = bool(steps > 0)
+    result['scaling_shift_bounded'] = bool(shift <= _SQRT_FULL_SHIFT_MAX)
+    if not result['scaling_shift_bounded']:
+        return result
+    result['doubling_equation_recomputed'] = bool(
+        argument == reduced * (4 ** shift)
+    )
+    result['argument_ge_one'] = bool(argument >= 1)
+    result['reduced_in_bracket'] = bool(1 <= reduced <= 4)
+    if not result['reduced_in_bracket']:
+        result['errors'] = ('reduced must lie in [1, 4]',)
+        return result
+    result['reduced_nonnegative'] = bool(reduced >= 0)
+    result['lo_y_nonnegative'] = bool(lo_y >= 0)
+    result['hi_y_nonnegative'] = bool(hi_y >= 0)
+    result['lower_y_recomputed'] = bool(lo_y ** 2 <= reduced)
+    result['upper_y_recomputed'] = bool(reduced <= hi_y ** 2)
+    scale = 2 ** shift
+    result['lower_combined_recomputed'] = bool(lo <= scale * lo_y)
+    result['upper_combined_recomputed'] = bool(scale * hi_y <= hi)
+    if not (result['format_unit_positive'] and result['format_steps_positive']):
+        return result
+
+    limit = _format_limit(unit, steps)
+    result['lower_in_range'] = bool(-limit <= lo <= limit)
+    result['upper_in_range'] = bool(-limit <= hi <= limit)
+    result['sqrt_full_outward_enclosure_holds'] = bool(
+        result['rational_wire_parsed']
+        and result['format_unit_positive']
+        and result['format_steps_positive']
+        and result['scaling_shift_bounded']
+        and result['doubling_equation_recomputed']
+        and result['argument_ge_one']
+        and result['reduced_in_bracket']
+        and result['reduced_nonnegative']
+        and result['lo_y_nonnegative']
+        and result['hi_y_nonnegative']
+        and result['lower_y_recomputed']
+        and result['upper_y_recomputed']
+        and result['lower_combined_recomputed']
+        and result['upper_combined_recomputed']
+        and result['lower_in_range']
+        and result['upper_in_range']
+    )
+    return result
+
+
+def check_sqrt_full_outward_enclosure_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the sqrt full-range outward enclosure contract in Python."""
+    if type(certificate) is not Certificate:
+        return CertificateCheck(
+            False, ('certificate must be a built-in Certificate instance',), False
+        )
+    clean, expected, errors = _plain_exact_builtin_envelope(
+        certificate, expected_inputs_hash
+    )
+    if errors:
+        return CertificateCheck(False, errors, False)
+    assert clean is not None
+    try:
+        raw_inputs = dict.__getitem__(clean.proof, 'inputs')
+    except KeyError:
+        return CertificateCheck(False, ('proof has no inputs',), False)
+    try:
+        plain_inputs = _plain_exact_builtin_wire(
+            raw_inputs,
+            'sqrt full outward enclosure wire keys must be plain strings',
+            'sqrt full outward enclosure checker inputs must use plain built-in wire values',
+        )
+    except ValueError as error:
+        return CertificateCheck(False, (str(error),), False)
+    if type(plain_inputs) is not dict:
+        return CertificateCheck(
+            False,
+            ('sqrt full outward enclosure inputs must be a dictionary',),
+            False,
+        )
+    clean = Certificate(
+        claim=clean.claim,
+        proof={'inputs': plain_inputs},
+        checker_version=clean.checker_version,
+        inputs_hash=clean.inputs_hash,
+    )
+    envelope = check_certificate(
+        clean, SQRT_FULL_OUTWARD_ENCLOSURE_CLAIM, expected
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    errors = []
+    _check_declared_core_contract_fields(
+        plain_inputs, _SQRT_FULL_SPEC, errors
+    )
+    facts = sqrt_full_outward_enclosure_facts(plain_inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _SQRT_FULL_SPEC['checked_facts']:
+        if plain_inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed sqrt full outward enclosure fact'
+            )
+        if plain_inputs.get(field) is not True:
+            errors.append(
+                f'{field} must be true for a sqrt full outward enclosure certificate'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['sqrt_full_outward_enclosure_holds']),
     )
 
 
@@ -22245,6 +22492,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     LOG_FULL_OUTWARD_ENCLOSURE_CLAIM: (
         check_log_full_outward_enclosure_proof
+    ),
+    SQRT_FULL_OUTWARD_ENCLOSURE_CLAIM: (
+        check_sqrt_full_outward_enclosure_proof
     ),
     KERNEL_OUTWARD_ARITHMETIC_CLAIM: check_outward_arithmetic_proof,
     KERNEL_ROUNDING_CONTEXT_CLAIM: check_rounding_context_proof,

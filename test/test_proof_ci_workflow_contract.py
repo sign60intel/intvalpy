@@ -81,6 +81,7 @@ PROOF_MODULES = (
     'test_sin_cos_tight_full_outward_enclosure_core',
     'test_exp_full_outward_enclosure_core',
     'test_log_full_outward_enclosure_core',
+    'test_sqrt_full_outward_enclosure_core',
     'test_rational_witness_role',
     # WP-5 extracted/reference/bridge/wire role slices.
     'test_stage5_bridge_role',

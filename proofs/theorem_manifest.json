@@ -81,6 +81,7 @@
     "kernel/SplitRefinementEnclosure.lean": "aba2269e9c0a8b4f237c31b6fcc8c9b5853165a379e2752864585f88f92953b0",
     "kernel/SplitTreeHullEquality.lean": "aa86d96313129ddd58745e93d348dbeab907fe9839f2cb2c549c76992a38e8cd",
     "kernel/SplitWidthAdditivity.lean": "43f6ed27718eff482b5654d9650cce85148888827330ea83fe6072ecc935c65c",
+    "kernel/SqrtFullOutwardEnclosure.lean": "8fe825eb78c37497d77f5557927dc992fa37c651797bfcb0851ec7efb3012f09",
     "kernel/SqrtOutward.lean": "24a77e845f27f1592b7f1f29304becb1ec20cb009931bb3bcc81ccb9897a3d82",
     "kernel/SqrtOutwardRounding.lean": "1904f710a9dfcf64f48d8b6ae89283e7f379f3f1ba9caa76957a20afee597989",
     "kernel/SqrtRationalWitness.lean": "9448485182ca60c15f739f6b34a46da9e2ce86da9c19ef7b99560d632ba6dbdc",
@@ -2404,6 +2405,29 @@
       ]
     },
     {
+      "bound_claim": "kernel.sqrt_full_outward_enclosure.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "machine_checked_series_remainders",
+        "verified_libm_conformance",
+        "global_argument_reduction"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "For a rational argument x >= 1 split exactly as x = y * 4^k with 1 <= y <= 4 and a bounded scaling shift k, nonnegative rational endpoints lo_y hi_y with lo_y^2 <= y <= hi_y^2, rational endpoints lo hi inside the bounded format range, and lo <= 2^k * lo_y, 2^k * hi_y <= hi, Mathlib proves roundDown lo <= Real.sqrt x <= roundUp hi. The reduction uses the exact scaling identity sqrt x = 2^k * sqrt y (Real.sqrt_mul and Real.sqrt_sq_eq_abs); arguments in [0, 1] are already covered by the accepted square-bracket witness. This is not a compiled square root, IEEE-754 rounding, fenv, libm conformance or a non-quartic argument reduction claim.",
+      "proof_file": "kernel/SqrtFullOutwardEnclosure.lean",
+      "proof_sha256": "8fe825eb78c37497d77f5557927dc992fa37c651797bfcb0851ec7efb3012f09",
+      "statement_sha256": "9ba18f3e0c58a10c14623cc079295f292e685575906eba97a520aa48b2173c83",
+      "theorem_id": "kernel.sqrt_full_outward_enclosure.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.outward_rounding_elementary.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -3096,11 +3120,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "a0f8bf8e570d64cd352e39ef4079eb2b73ff94203e7a0fa096cb939cf6bca273",
+        "lakefile.toml": "275df2967f74acc8737ccb081e843fe818603f1394341d0d606dbea2846ae4e2",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "c5e46ddde39f7bce489eb566d22d59cdc0f429f953a3784b6162fe648f74a433"
+        "toolchain.json": "2ae4245825070bd92cf5ae51cc72aa36d09dbb978b7625deea1bfaefb8065f3d"
       },
-      "sha256": "bb933662f1d1951ef1af28753108b346373e4456b0eb49bb31abcd6b3f52c5cc"
+      "sha256": "58724bbb412b6e17d1df92ad7729e2719e86adbfaf8207a889e751314f7be997"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",
