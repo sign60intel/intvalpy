@@ -1178,6 +1178,33 @@ def render() -> str:
         + _json_block(binary64_automatic_binade_selection_subtraction),
     )
 
+    binary64_automatic_binade_selection_multiplication = dict(
+        ip.binary64_automatic_binade_selection_multiplication_spec_facts()
+    )
+    binary64_automatic_binade_selection_multiplication['claim'] = (
+        ip.BINARY64_AUTOMATIC_BINADE_SELECTION_MULTIPLICATION_CLAIM
+    )
+    lines += _section(
+        'Binary64 automatic binade selection multiplication enclosure contract',
+        '=',
+        [
+            'Source: ``ip.binary64_automatic_binade_selection_multiplication_spec_facts``.',
+            '',
+            '``ip.check_binary64_automatic_binade_selection_multiplication_proof``',
+            'recomputes the exact signed decodes of two positive normal',
+            'patterns (possibly different input binades), their exact positive',
+            'product, the derived output binade from the containers, the',
+            'scaled mantissa range and the floor/ceil bit containers, then',
+            'verifies down <= product <= up. The output binade is not a',
+            'separate input. This is not same-binade-only multiplication,',
+            'addition, subtraction, division, automatic binade-selection',
+            'policy, IEEE rounding-mode, overflow/underflow, subnormal,',
+            'NaN/Infinity, fenv or compiled conformance.',
+            '',
+        ]
+        + _json_block(binary64_automatic_binade_selection_multiplication),
+    )
+
     binary64_mixed_sign_subtraction_negative = dict(
         ip.binary64_mixed_sign_subtraction_negative_spec_facts()
     )
