@@ -839,6 +839,36 @@ def render() -> str:
         + _json_block(binary64_negative_subtraction_positive),
     )
 
+    binary64_negative_multiplication = dict(
+        ip.binary64_negative_normal_multiplication_spec_facts()
+    )
+    binary64_negative_multiplication['claim'] = (
+        ip.BINARY64_NEGATIVE_NORMAL_MULTIPLICATION_CLAIM
+    )
+    lines += _section(
+        'Binary64 negative-normal multiplication enclosure contract',
+        '=',
+        [
+            'Source: '
+            '``ip.binary64_negative_normal_multiplication_spec_facts``.',
+            '',
+            '``ip.check_binary64_negative_normal_multiplication_proof``',
+            'recomputes the exact signed decodes of two same-binade negative',
+            'normal patterns, their positive magnitude product, the checked',
+            'output-binade witness, the shifted significand-product range and',
+            'the positive floor/ceil bit containers of the magnitude product,',
+            'then verifies down <= product <= up. Because',
+            '(-mL) * (-mR) = mL * mR the accepted positive-normal',
+            'multiplication core is reused unchanged. This is not mixed-sign',
+            'multiplication, division, addition, subtraction, cross-binade',
+            'renormalization, exact-product representability, IEEE',
+            'rounding-mode, overflow/underflow, subnormal, NaN/Infinity,',
+            'fenv or compiled conformance.',
+            '',
+        ]
+        + _json_block(binary64_negative_multiplication),
+    )
+
     binary64_subtraction = dict(
         ip.binary64_positive_normal_subtraction_spec_facts()
     )

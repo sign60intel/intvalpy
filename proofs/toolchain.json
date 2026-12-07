@@ -74,6 +74,7 @@
     "kernel.binary64_negative_normal_addition.v1",
     "kernel.binary64_negative_normal_subtraction.v1",
     "kernel.binary64_negative_normal_subtraction_positive.v1",
+    "kernel.binary64_negative_normal_multiplication.v1",
     "kernel.binary64_positive_normal_subtraction.v1",
     "kernel.binary64_positive_normal_multiplication.v1",
     "kernel.binary64_positive_normal_division.v1",
