@@ -1702,6 +1702,30 @@ def render() -> str:
         + _json_block(sin_cos_monotone_ring),
     )
 
+    sin_cos_monotone_ring_q = dict(
+        ip.sin_cos_monotone_ring_q_spec_facts()
+    )
+    sin_cos_monotone_ring_q['claim'] = ip.SIN_COS_MONOTONE_RING_Q_CLAIM
+    lines += _section(
+        'Sin cos monotone ring q contract',
+        '=',
+        [
+            'Source: ``ip.sin_cos_monotone_ring_q_spec_facts``.',
+            '',
+            '``ip.check_sin_cos_monotone_ring_q_proof`` recomputes the',
+            'caller-supplied bound ``p <= twoPiLo/4``, the ring range',
+            '``1 <= |s| <= p``, the alternating-tail brackets of ``sin 1``',
+            'and ``cos 1`` and the four tight endpoint-1 witness bounds from',
+            'exact built-in wire values. The Lean theorem derives',
+            '``|s| <= piHalfLo`` by transitivity and reuses the accepted',
+            'slice-5 enclosure; it is not IEEE-754 rounding, a compiled',
+            'sine/cosine, fenv, libm conformance, a series-remainder claim or',
+            'a global beyond-period reduction claim.',
+            '',
+        ]
+        + _json_block(sin_cos_monotone_ring_q),
+    )
+
     sin_cos_tight_full_outward_enclosure = dict(
         ip.sin_cos_tight_full_outward_enclosure_spec_facts()
     )

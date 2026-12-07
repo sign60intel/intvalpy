@@ -93,6 +93,7 @@ PROOF_MODULES = (
     'test_sin_cos_primary_enclosure_core',
     'test_sin_cos_full_outward_enclosure_core',
     'test_sin_cos_monotone_ring_core',
+    'test_sin_cos_monotone_ring_q_core',
     'test_sin_cos_tight_full_outward_enclosure_core',
     'test_exp_full_outward_enclosure_core',
     'test_log_full_outward_enclosure_core',

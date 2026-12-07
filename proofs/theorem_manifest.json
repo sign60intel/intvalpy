@@ -85,6 +85,7 @@
     "kernel/RoundingContext.lean": "027291ac3b202fc47516c3e7a743d244322e8b41f7464fb88f1fb768a9425250",
     "kernel/SinCosFullOutwardEnclosure.lean": "d9f537ee3188da77aabf09a995a56d203ebad273ddbe10000cb36bd85663e1d2",
     "kernel/SinCosMonotoneRing.lean": "7c0dc35de41c1f33d4847bf904d35e759863021297f4de7245e8b163fdc59696",
+    "kernel/SinCosMonotoneRingQ.lean": "bcd8307c4f7abe61ade8451da16f3d3294011d7d05757d607b78eafd834de731",
     "kernel/SinCosPeriodReduction.lean": "cf9d019855df34d5e4762794c39ec0be2fec97b1e39b8bff2f86c3bdda6c6151",
     "kernel/SinCosPrimaryEnclosure.lean": "3985d19b51d0199c3d2101409e6c20d52f82026aa43c518632e340a345d89244",
     "kernel/SinCosSymmetryReduction.lean": "d3c36caf3dfb3902866c871a5c9a399407db09387d36a77967503505b0510a43",
@@ -3053,6 +3054,29 @@
       ]
     },
     {
+      "bound_claim": "kernel.sin_cos_monotone_ring_q.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "machine_checked_series_remainders",
+        "verified_libm_conformance",
+        "global_argument_reduction"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "For a rational argument s with 1 <= |s| <= p and an explicit rational bound p <= twoPiLo/4, Mathlib proves the tight monotone ring brackets [sin1_lo, 1] / [0, cos1_hi] for sin/cos by monotonicity with the alternating-tail witnesses at 1 already accepted in the unit ball. The bound p is caller-supplied and checker-verified, not a hard-coded Lean definition. This is not IEEE-754 rounding, a compiled sine/cosine, fenv, libm conformance or a global beyond-period reduction claim.",
+      "proof_file": "kernel/SinCosMonotoneRingQ.lean",
+      "proof_sha256": "bcd8307c4f7abe61ade8451da16f3d3294011d7d05757d607b78eafd834de731",
+      "statement_sha256": "96077155f59b0adcf652611cc1dbc180d9e1ce149920ba349d9a322cfb6a408a",
+      "theorem_id": "kernel.sin_cos_monotone_ring_q.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.sin_cos_period_reduction.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -3982,11 +4006,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "9adac63ac0c78c91619719d4099889bff6fda5c1ee8bde15c317238aba972577",
+        "lakefile.toml": "b3525b8c14b1770b992d3a50301ee90f78c073871cce6723ea45c7dbffc77b88",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "b7e6aac22a23a29c65dbfe1fb8b5508e099be8fc4cc1ea52b0576bd8dac8f298"
+        "toolchain.json": "9a3f130757e74dbe0333ae2e2820f579fc9754cf14dc6285e5859fea7ab636b1"
       },
-      "sha256": "4fb54b956452318c3f272366b5a03cebdf973805863fb2508698b6e3ef9b0934"
+      "sha256": "165ee70d8036875730fe7cfc40d145f298935f07d76920a9f5b9616f84e46196"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

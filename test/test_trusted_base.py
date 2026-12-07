@@ -121,6 +121,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.SIN_COS_PRIMARY_ENCLOSURE_CLAIM,
             ip.SIN_COS_FULL_OUTWARD_ENCLOSURE_CLAIM,
             ip.SIN_COS_MONOTONE_RING_CLAIM,
+            ip.SIN_COS_MONOTONE_RING_Q_CLAIM,
             ip.SIN_COS_TIGHT_FULL_OUTWARD_ENCLOSURE_CLAIM,
             ip.EXP_FULL_OUTWARD_ENCLOSURE_CLAIM,
             ip.LOG_FULL_OUTWARD_ENCLOSURE_CLAIM,

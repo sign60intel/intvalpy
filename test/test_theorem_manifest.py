@@ -314,6 +314,9 @@ EXPECTED_CLAIMS = {
     'kernel.sin_cos_monotone_ring.v1': (
         ip.SIN_COS_MONOTONE_RING_CLAIM
     ),
+    'kernel.sin_cos_monotone_ring_q.v1': (
+        ip.SIN_COS_MONOTONE_RING_Q_CLAIM
+    ),
     'kernel.sin_cos_tight_full_outward_enclosure.v1': (
         ip.SIN_COS_TIGHT_FULL_OUTWARD_ENCLOSURE_CLAIM
     ),

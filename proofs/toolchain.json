@@ -107,6 +107,7 @@
     "kernel.sin_cos_primary_enclosure.v1",
     "kernel.sin_cos_full_outward_enclosure.v1",
     "kernel.sin_cos_monotone_ring.v1",
+    "kernel.sin_cos_monotone_ring_q.v1",
     "kernel.sin_cos_tight_full_outward_enclosure.v1",
     "kernel.exp_full_outward_enclosure.v1",
     "kernel.log_full_outward_enclosure.v1",

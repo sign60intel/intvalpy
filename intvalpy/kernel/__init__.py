@@ -122,6 +122,10 @@ from .proof_carrying import SIN_COS_MONOTONE_RING_CLAIM
 from .proof_carrying import sin_cos_monotone_ring_spec_facts
 from .proof_carrying import sin_cos_monotone_ring_facts
 from .proof_carrying import check_sin_cos_monotone_ring_proof
+from .proof_carrying import SIN_COS_MONOTONE_RING_Q_CLAIM
+from .proof_carrying import sin_cos_monotone_ring_q_spec_facts
+from .proof_carrying import sin_cos_monotone_ring_q_facts
+from .proof_carrying import check_sin_cos_monotone_ring_q_proof
 from .proof_carrying import SIN_COS_TIGHT_FULL_OUTWARD_ENCLOSURE_CLAIM
 from .proof_carrying import sin_cos_tight_full_outward_enclosure_spec_facts
 from .proof_carrying import sin_cos_tight_full_outward_enclosure_facts
