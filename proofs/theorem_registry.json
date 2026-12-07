@@ -1391,6 +1391,27 @@
       ]
     },
     {
+      "theorem_id": "kernel.sqrt_tight_outward_enclosure.v1",
+      "bound_claim": "kernel.sqrt_tight_outward_enclosure.v1",
+      "formal_statement": "For a rational argument y with 1 <= y <= 4, Mathlib proves the tight bracket 1 <= Real.sqrt y <= 3/2 when y <= 9/4 and 3/2 <= Real.sqrt y <= 2 otherwise, by monotonicity of Real.sqrt (Real.sqrt_le_sqrt) split at the rational point 9/4 with Real.sqrt (9/4) = 3/2; rational endpoints lo hi inside the bounded format range with lo below the branch lower bound and the branch upper bound below hi give roundDown lo <= Real.sqrt y <= roundUp hi. This is not a compiled square root, IEEE-754 rounding, fenv, libm conformance or a non-quartic argument reduction claim.",
+      "proof_file": "kernel/SqrtTightEnclosure.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "machine_checked_series_remainders",
+        "verified_libm_conformance",
+        "global_argument_reduction"
+      ]
+    },
+    {
       "theorem_id": "kernel.elementary_bound_transfer.v1",
       "bound_claim": "kernel.outward_rounding_elementary.v1",
       "formal_statement": "For exp and log, explicit rational bounds are transferred through Stage 3 directed rounding; for sin and cos, Mathlib sign-reduction identities are proved and magnitude bounds are flipped or preserved; for dyadic log reduction, an explicit affine equality plus component enclosures is transferred. Series remainders and the dyadic reduction equality remain explicit theorem hypotheses, not machine-checked analytic proofs.",

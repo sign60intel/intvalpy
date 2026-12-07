@@ -450,6 +450,10 @@ __all__ = [
     'sqrt_full_outward_enclosure_spec_facts',
     'sqrt_full_outward_enclosure_facts',
     'check_sqrt_full_outward_enclosure_proof',
+    'SQRT_TIGHT_OUTWARD_ENCLOSURE_CLAIM',
+    'sqrt_tight_outward_enclosure_spec_facts',
+    'sqrt_tight_outward_enclosure_facts',
+    'check_sqrt_tight_outward_enclosure_proof',
     'KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM',
     'stage5_extracted_endpoint_order_spec_facts',
     'stage5_extracted_endpoint_order_facts',
@@ -885,6 +889,9 @@ LOG_FULL_OUTWARD_ENCLOSURE_CLAIM = (
 )
 SQRT_FULL_OUTWARD_ENCLOSURE_CLAIM = (
     'kernel.sqrt_full_outward_enclosure.v1'
+)
+SQRT_TIGHT_OUTWARD_ENCLOSURE_CLAIM = (
+    'kernel.sqrt_tight_outward_enclosure.v1'
 )
 KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM = (
     'kernel.stage5_extracted_endpoint_order.v1'
@@ -10615,6 +10622,185 @@ def check_sqrt_full_outward_enclosure_proof(
         not errors,
         tuple(errors),
         bool(facts['sqrt_full_outward_enclosure_holds']),
+    )
+
+
+# C3-strict slice 10: tight sqrt enclosure on the reduced interval [1, 4].
+# The bracket is split at the rational point 9/4 (sqrt 9/4 = 3/2):
+# [1, 9/4] maps to [1, 3/2], [9/4, 4] maps to [3/2, 2], by monotonicity
+# of Real.sqrt. All hypotheses stay exact rational facts the checker
+# recomputes. This is not a compiled, IEEE-754, libm or series-remainder
+# claim.
+_SQRT_TIGHT_NON_CLAIMS: Tuple[str, ...] = (
+    'verified_compiled_kernel',
+    'IEEE_754_rounding',
+    'Cython_extension_conformance',
+    'transcendental_operations',
+    'machine_checked_series_remainders',
+    'verified_libm_conformance',
+    'global_argument_reduction',
+)
+_SQRT_TIGHT_SPEC: Dict[str, Any] = {
+    'theorem_name': 'sqrt_tight_outward_enclosure',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'rational_wire_parsed',
+        'format_unit_positive',
+        'format_steps_positive',
+        'reduced_in_bracket',
+        'lower_combined_recomputed',
+        'upper_combined_recomputed',
+        'lower_in_range',
+        'upper_in_range',
+        'sqrt_tight_outward_enclosure_holds',
+    ),
+    'excluded_claims': _SQRT_TIGHT_NON_CLAIMS,
+    'conclusion': 'sqrt_tight_outward_enclosure',
+}
+
+
+def sqrt_tight_outward_enclosure_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the sqrt tight enclosure theorem."""
+    return dict(_SQRT_TIGHT_SPEC)
+
+
+def sqrt_tight_outward_enclosure_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the sqrt tight outward enclosure contract exactly."""
+    result: Dict[str, Any] = {
+        'errors': (),
+        'rational_wire_parsed': False,
+        'format_unit_positive': False,
+        'format_steps_positive': False,
+        'reduced_in_bracket': False,
+        'lower_combined_recomputed': False,
+        'upper_combined_recomputed': False,
+        'lower_in_range': False,
+        'upper_in_range': False,
+        'sqrt_tight_outward_enclosure_holds': False,
+    }
+    if type(inputs) is not dict:
+        result['errors'] = (
+            'sqrt tight outward enclosure inputs must be a dictionary',
+        )
+        return result
+    argument = _sqrt_witness_rational(dict.get(inputs, 'argument'))
+    lo = _sqrt_witness_rational(dict.get(inputs, 'lo'))
+    hi = _sqrt_witness_rational(dict.get(inputs, 'hi'))
+    unit = _sqrt_witness_rational(dict.get(inputs, 'format_unit'))
+    steps = _exp_witness_order(dict.get(inputs, 'format_steps'))
+    missing = []
+    for name, value in (
+        ('argument', argument),
+        ('lo', lo),
+        ('hi', hi),
+        ('format_unit', unit),
+    ):
+        if value is None:
+            missing.append(name + ' must be an exact rational wire value')
+    if missing:
+        result['errors'] = tuple(missing)
+        return result
+    if steps is None:
+        result['errors'] = (
+            'format_steps must be an exact built-in positive integer',
+        )
+        return result
+
+    result['rational_wire_parsed'] = True
+    result['format_unit_positive'] = bool(unit > 0)
+    result['format_steps_positive'] = bool(steps > 0)
+    result['reduced_in_bracket'] = bool(1 <= argument <= 4)
+    if not result['reduced_in_bracket']:
+        result['errors'] = ('reduced must lie in [1, 4]',)
+        return result
+    low = Fraction(1) if argument <= Fraction(9, 4) else Fraction(3, 2)
+    high = Fraction(3, 2) if argument <= Fraction(9, 4) else Fraction(2)
+    result['lower_combined_recomputed'] = bool(lo <= low)
+    result['upper_combined_recomputed'] = bool(high <= hi)
+    if not (result['format_unit_positive'] and result['format_steps_positive']):
+        return result
+
+    limit = _format_limit(unit, steps)
+    result['lower_in_range'] = bool(-limit <= lo <= limit)
+    result['upper_in_range'] = bool(-limit <= hi <= limit)
+    result['sqrt_tight_outward_enclosure_holds'] = bool(
+        result['rational_wire_parsed']
+        and result['format_unit_positive']
+        and result['format_steps_positive']
+        and result['reduced_in_bracket']
+        and result['lower_combined_recomputed']
+        and result['upper_combined_recomputed']
+        and result['lower_in_range']
+        and result['upper_in_range']
+    )
+    return result
+
+
+def check_sqrt_tight_outward_enclosure_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the sqrt tight outward enclosure contract in Python."""
+    if type(certificate) is not Certificate:
+        return CertificateCheck(
+            False, ('certificate must be a built-in Certificate instance',), False
+        )
+    clean, expected, errors = _plain_exact_builtin_envelope(
+        certificate, expected_inputs_hash
+    )
+    if errors:
+        return CertificateCheck(False, errors, False)
+    assert clean is not None
+    try:
+        raw_inputs = dict.__getitem__(clean.proof, 'inputs')
+    except KeyError:
+        return CertificateCheck(False, ('proof has no inputs',), False)
+    try:
+        plain_inputs = _plain_exact_builtin_wire(
+            raw_inputs,
+            'sqrt tight outward enclosure wire keys must be plain strings',
+            'sqrt tight outward enclosure checker inputs must use plain built-in wire values',
+        )
+    except ValueError as error:
+        return CertificateCheck(False, (str(error),), False)
+    if type(plain_inputs) is not dict:
+        return CertificateCheck(
+            False,
+            ('sqrt tight outward enclosure inputs must be a dictionary',),
+            False,
+        )
+    clean = Certificate(
+        claim=clean.claim,
+        proof={'inputs': plain_inputs},
+        checker_version=clean.checker_version,
+        inputs_hash=clean.inputs_hash,
+    )
+    envelope = check_certificate(
+        clean, SQRT_TIGHT_OUTWARD_ENCLOSURE_CLAIM, expected
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    errors = []
+    _check_declared_core_contract_fields(
+        plain_inputs, _SQRT_TIGHT_SPEC, errors
+    )
+    facts = sqrt_tight_outward_enclosure_facts(plain_inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _SQRT_TIGHT_SPEC['checked_facts']:
+        if plain_inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed sqrt tight outward enclosure fact'
+            )
+        if plain_inputs.get(field) is not True:
+            errors.append(
+                f'{field} must be true for a sqrt tight outward enclosure certificate'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['sqrt_tight_outward_enclosure_holds']),
     )
 
 
@@ -27388,6 +27574,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     SQRT_FULL_OUTWARD_ENCLOSURE_CLAIM: (
         check_sqrt_full_outward_enclosure_proof
+    ),
+    SQRT_TIGHT_OUTWARD_ENCLOSURE_CLAIM: (
+        check_sqrt_tight_outward_enclosure_proof
     ),
     KERNEL_OUTWARD_ARITHMETIC_CLAIM: check_outward_arithmetic_proof,
     KERNEL_ROUNDING_CONTEXT_CLAIM: check_rounding_context_proof,

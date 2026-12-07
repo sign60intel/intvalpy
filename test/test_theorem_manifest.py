@@ -326,6 +326,9 @@ EXPECTED_CLAIMS = {
     'kernel.sqrt_full_outward_enclosure.v1': (
         ip.SQRT_FULL_OUTWARD_ENCLOSURE_CLAIM
     ),
+    'kernel.sqrt_tight_outward_enclosure.v1': (
+        ip.SQRT_TIGHT_OUTWARD_ENCLOSURE_CLAIM
+    ),
     'kernel.stage5_extracted_endpoint_order.v1': (
         ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM
     ),

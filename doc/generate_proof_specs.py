@@ -1814,6 +1814,32 @@ def render() -> str:
         + _json_block(sqrt_full_outward_enclosure),
     )
 
+    sqrt_tight_outward_enclosure = dict(
+        ip.sqrt_tight_outward_enclosure_spec_facts()
+    )
+    sqrt_tight_outward_enclosure['claim'] = (
+        ip.SQRT_TIGHT_OUTWARD_ENCLOSURE_CLAIM
+    )
+    lines += _section(
+        'Sqrt tight outward enclosure contract',
+        '=',
+        [
+            'Source: ``ip.sqrt_tight_outward_enclosure_spec_facts``.',
+            '',
+            '``ip.check_sqrt_tight_outward_enclosure_proof`` recomputes the',
+            'reduced bracket ``1 <= y <= 4``, the branch split at ``9/4``',
+            '(``[1, 3/2]`` below, ``[3/2, 2]`` above), the two endpoint',
+            'hypotheses and the bounded-format range facts from exact',
+            'built-in wire values. The Lean theorem proves the tight bracket',
+            'by monotonicity of ``Real.sqrt`` with',
+            '``Real.sqrt (9/4) = 3/2``. It is not a compiled square root,',
+            'IEEE-754 rounding, fenv, libm conformance or a non-quartic',
+            'argument reduction claim.',
+            '',
+        ]
+        + _json_block(sqrt_tight_outward_enclosure),
+    )
+
     stage5_endpoint_order = dict(
         ip.stage5_extracted_endpoint_order_spec_facts()
     )

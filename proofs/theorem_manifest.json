@@ -100,6 +100,7 @@
     "kernel/SqrtOutward.lean": "24a77e845f27f1592b7f1f29304becb1ec20cb009931bb3bcc81ccb9897a3d82",
     "kernel/SqrtOutwardRounding.lean": "1904f710a9dfcf64f48d8b6ae89283e7f379f3f1ba9caa76957a20afee597989",
     "kernel/SqrtRationalWitness.lean": "9448485182ca60c15f739f6b34a46da9e2ce86da9c19ef7b99560d632ba6dbdc",
+    "kernel/SqrtTightEnclosure.lean": "ee6e19da1fb1a69a69bb247675e4dc51c34e25f78328aff575120c157a82e25a",
     "kernel/Stage1Scope.lean": "b66b0c7213d3de0fe3fe4e5276544eed6892beccf43088917938e96fdb324c03",
     "kernel/Stage5BridgeRole.lean": "4b4ef8c4a951029cee4d1a5ed69cfb4354d3a002b8ee4311628625764a9270c7",
     "kernel/Stage5EndpointOrder.lean": "35387c0ebd9616310659df3fe86f05f7a8991844ea9709d7971e5b00e8210433",
@@ -3311,6 +3312,29 @@
       ]
     },
     {
+      "bound_claim": "kernel.sqrt_tight_outward_enclosure.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "machine_checked_series_remainders",
+        "verified_libm_conformance",
+        "global_argument_reduction"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "For a rational argument y with 1 <= y <= 4, Mathlib proves the tight bracket 1 <= Real.sqrt y <= 3/2 when y <= 9/4 and 3/2 <= Real.sqrt y <= 2 otherwise, by monotonicity of Real.sqrt (Real.sqrt_le_sqrt) split at the rational point 9/4 with Real.sqrt (9/4) = 3/2; rational endpoints lo hi inside the bounded format range with lo below the branch lower bound and the branch upper bound below hi give roundDown lo <= Real.sqrt y <= roundUp hi. This is not a compiled square root, IEEE-754 rounding, fenv, libm conformance or a non-quartic argument reduction claim.",
+      "proof_file": "kernel/SqrtTightEnclosure.lean",
+      "proof_sha256": "ee6e19da1fb1a69a69bb247675e4dc51c34e25f78328aff575120c157a82e25a",
+      "statement_sha256": "b00a8ecc0c3ca2e9f46e608eddb9f118abce40e084542f177c1ff630a22b19dc",
+      "theorem_id": "kernel.sqrt_tight_outward_enclosure.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.stage5_bridge_role.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -3934,11 +3958,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "a0c85b77799a85727634c09dec1b63dd52df452baf2cfc12026f63f7c7a0f807",
+        "lakefile.toml": "7f9552ff7113073ae87bdbb70559910c635b5812fc4341515f8b4300e7e2e5fc",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "be3484e55f9a98771171dcc2ea3247e8f82117b0d3a9a0b3104c5a60d63a70fd"
+        "toolchain.json": "e9cb0b4a2a43d07dea0e4b496b58d74ace023b734fe0babd913ab8d05f1b3d8b"
       },
-      "sha256": "be92ad15a00b61638e1bfddba7c2c9bf20750bffc95300482c74579f71075614"
+      "sha256": "d7835741ca6a7588a9750ab590920fec6060c543330305f2ab2e9892ea31cb3a"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",
