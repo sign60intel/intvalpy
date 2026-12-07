@@ -36,6 +36,7 @@ roots = [
   "kernel.ExpFullOutwardEnclosure",
   "kernel.LogFullOutwardEnclosure",
   "kernel.SqrtFullOutwardEnclosure",
+  "kernel.Binary64NegativeNormalAddition",
   "kernel.ElementaryTransfer",
   "kernel.Stage5Mirror",
   "kernel.Stage5Reference",

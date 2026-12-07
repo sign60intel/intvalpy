@@ -622,6 +622,51 @@
       ]
     },
     {
+      "theorem_id": "kernel.binary64_negative_normal_addition.v1",
+      "bound_claim": "kernel.binary64_negative_normal_addition.v1",
+      "formal_statement": "For same-binade negative normal binary64 patterns (sign = true, 1 <= E <= 2044, mantissas < 2^52), the exact sum is enclosed by the sign-flipped positive floor/ceil containers: the down container holds the magnitude ceil, the up container holds the magnitude floor, via negation symmetry from the accepted positive-normal addition core. This is not mixed-sign arithmetic, subtraction, multiplication, division, cross-binade renormalization, IEEE rounding-mode conformance, overflow/underflow, subnormal, NaN/Infinity, fenv or compiled conformance.",
+      "proof_file": "kernel/Binary64NegativeNormalAddition.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "full_binary64_conformance",
+        "binary64_arithmetic",
+        "full_binary64_addition",
+        "binary64_negative_subtraction",
+        "binary64_negative_multiplication",
+        "binary64_negative_division",
+        "mixed_sign_binary64_arithmetic",
+        "binary64_subtraction",
+        "binary64_multiplication",
+        "binary64_division",
+        "cross_binade_renormalization",
+        "full_binary64_outward_rounding",
+        "rounding_mode_conformance",
+        "fraction_to_binary64_conversion",
+        "overflow_underflow_subnormal",
+        "NaN_infinity_enclosure",
+        "fenv_state",
+        "observed_endpoints_produced_by_the_declared_binary",
+        "compiler_flags_conformance",
+        "observed_float_inputs"
+      ]
+    },
+    {
       "theorem_id": "kernel.elementary_bound_transfer.v1",
       "bound_claim": "kernel.outward_rounding_elementary.v1",
       "formal_statement": "For exp and log, explicit rational bounds are transferred through Stage 3 directed rounding; for sin and cos, Mathlib sign-reduction identities are proved and magnitude bounds are flipped or preserved; for dyadic log reduction, an explicit affine equality plus component enclosures is transferred. Series remainders and the dyadic reduction equality remain explicit theorem hypotheses, not machine-checked analytic proofs.",
@@ -1513,7 +1558,7 @@
     {
       "theorem_id": "kernel.rational_midpoint_bisection_identity.v1",
       "bound_claim": "kernel.rational_midpoint_bisection_identity.v1",
-      "formal_statement": "rational_midpoint_bisection_identity: for rational lower and upper with lower \u2264 upper, the scalar rational midpoint (lower + upper) / 2 lies between them, each endpoint distance equals (upper - lower) / 2, and the two distances sum to upper - lower. The proof uses linarith for the inequalities and ring for the equalities. The Python checker recomputes the midpoint, both distances, their sum and every contract flag. No binary64 or floating-point .mid, interval solution set, optimal enclosure, interval or general division support (only exact halving by 2 in \u211a is used), powers, transcendental function or compiled conformance is claimed.",
+      "formal_statement": "rational_midpoint_bisection_identity: for rational lower and upper with lower ≤ upper, the scalar rational midpoint (lower + upper) / 2 lies between them, each endpoint distance equals (upper - lower) / 2, and the two distances sum to upper - lower. The proof uses linarith for the inequalities and ring for the equalities. The Python checker recomputes the midpoint, both distances, their sum and every contract flag. No binary64 or floating-point .mid, interval solution set, optimal enclosure, interval or general division support (only exact halving by 2 in ℚ is used), powers, transcendental function or compiled conformance is claimed.",
       "proof_file": "kernel/RationalMidpointBisection.lean",
       "trusted_axioms": [
         "Classical.choice",
@@ -1545,7 +1590,7 @@
     {
       "theorem_id": "kernel.interval_width_mono.v1",
       "bound_claim": "kernel.interval_width_mono.v1",
-      "formal_statement": "interval_width_mono: for rational intervals inner and outer with Included inner outer, endpoint width inner \u2264 endpoint width outer. This promotes the helper lemma already machine-checked in kernel/PolynomialDagWidthMonotonicity.lean; no new Lean theorem is introduced. The Python checker recomputes inclusion and both widths. No DAG evaluation, solution-set width, optimal enclosure, binary64 or compiled conformance is claimed.",
+      "formal_statement": "interval_width_mono: for rational intervals inner and outer with Included inner outer, endpoint width inner ≤ endpoint width outer. This promotes the helper lemma already machine-checked in kernel/PolynomialDagWidthMonotonicity.lean; no new Lean theorem is introduced. The Python checker recomputes inclusion and both widths. No DAG evaluation, solution-set width, optimal enclosure, binary64 or compiled conformance is claimed.",
       "proof_file": "kernel/PolynomialDagWidthMonotonicity.lean",
       "trusted_axioms": [
         "Classical.choice",

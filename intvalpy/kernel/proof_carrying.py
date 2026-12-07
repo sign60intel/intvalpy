@@ -268,6 +268,10 @@ __all__ = [
     'binary64_positive_normal_addition_spec_facts',
     'binary64_positive_normal_addition_facts',
     'check_binary64_positive_normal_addition_proof',
+    'BINARY64_NEGATIVE_NORMAL_ADDITION_CLAIM',
+    'binary64_negative_normal_addition_spec_facts',
+    'binary64_negative_normal_addition_facts',
+    'check_binary64_negative_normal_addition_proof',
     'BINARY64_POSITIVE_NORMAL_SUBTRACTION_CLAIM',
     'binary64_positive_normal_subtraction_spec_facts',
     'binary64_positive_normal_subtraction_facts',
@@ -685,6 +689,9 @@ BINARY64_NORMAL_OUTWARD_ROUNDING_CLAIM = (
 )
 BINARY64_POSITIVE_NORMAL_ADDITION_CLAIM = (
     'kernel.binary64_positive_normal_addition.v1'
+)
+BINARY64_NEGATIVE_NORMAL_ADDITION_CLAIM = (
+    'kernel.binary64_negative_normal_addition.v1'
 )
 BINARY64_POSITIVE_NORMAL_SUBTRACTION_CLAIM = (
     'kernel.binary64_positive_normal_subtraction.v1'
@@ -20311,6 +20318,315 @@ def check_binary64_positive_normal_addition_proof(
     )
 
 
+# C4-strict slice 1: exact-sum enclosure for two same-binade negative normal
+# bit patterns via negation symmetry. The checker recomputes the magnitude
+# decodes, the signed decodes, the negated sum, the magnitude average and
+# range, the swapped floor/ceil containers (down holds the magnitude ceil,
+# up holds the magnitude floor) and both signed outward inequalities from
+# exact built-in wire values. The Lean theorem reuses the accepted
+# positive-normal rounding core; it is not mixed-sign arithmetic,
+# subtraction, multiplication, division, cross-binade renormalization,
+# IEEE rounding-mode conformance, overflow/underflow, subnormal,
+# NaN/Infinity, fenv or compiled conformance.
+_BINARY64_NEGATIVE_NORMAL_ADDITION_NON_CLAIMS: Tuple[str, ...] = (
+    _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS
+    + (
+        'full_binary64_conformance',
+        'binary64_arithmetic',
+        'full_binary64_addition',
+        'binary64_negative_subtraction',
+        'binary64_negative_multiplication',
+        'binary64_negative_division',
+        'mixed_sign_binary64_arithmetic',
+        'binary64_subtraction',
+        'binary64_multiplication',
+        'binary64_division',
+        'cross_binade_renormalization',
+        'full_binary64_outward_rounding',
+        'rounding_mode_conformance',
+        'fraction_to_binary64_conversion',
+        'overflow_underflow_subnormal',
+        'NaN_infinity_enclosure',
+        'fenv_state',
+        'observed_endpoints_produced_by_the_declared_binary',
+        'compiler_flags_conformance',
+        'observed_float_inputs',
+    )
+)
+
+
+_BINARY64_NEGATIVE_NORMAL_ADDITION_SPEC: Dict[str, Any] = {
+    'theorem_name': 'binary64_negative_normal_addition_outward',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'exponent_normal_holds',
+        'left_sign_negative',
+        'right_sign_negative',
+        'left_pattern_valid',
+        'right_pattern_valid',
+        'left_decode_matches',
+        'right_decode_matches',
+        'sum_matches_recomputed',
+        'scaled_matches_average',
+        'scaled_in_range',
+        'down_bits_encoded',
+        'up_bits_encoded',
+        'down_mantissa_valid',
+        'up_mantissa_valid',
+        'down_decodes',
+        'up_decodes',
+        'down_le_sum',
+        'sum_le_up',
+        'outward_addition_holds',
+    ),
+    'excluded_claims': _BINARY64_NEGATIVE_NORMAL_ADDITION_NON_CLAIMS,
+    'conclusion': (
+        'exact_negative_sum_enclosed_by_binary64_negative_floor_ceil'
+    ),
+}
+
+
+def binary64_negative_normal_addition_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the binary64 negative addition core."""
+    return dict(_BINARY64_NEGATIVE_NORMAL_ADDITION_SPEC)
+
+
+def _binary64_negative_bits_shape(value: Any) -> Optional[Tuple[int, int]]:
+    """Parse the strict negative-normal bit container wire shape."""
+    if not isinstance(value, dict):
+        return None
+    if value.get('sign') is not True:
+        return None
+    exponent = _binary64_exact_integer(value.get('exponent'))
+    mantissa = _binary64_exact_integer(value.get('mantissa'))
+    if exponent is None or mantissa is None:
+        return None
+    return exponent, mantissa
+
+
+@_binary64_normalized_facts
+def binary64_negative_normal_addition_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the same-binade negative-normal addition enclosure contract."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': (
+                'binary64 negative addition inputs must be a dictionary',
+            )
+        }
+    exponent = _binary64_exact_integer(inputs.get('exponent'))
+    left_bits = _binary64_negative_bits_shape(inputs.get('left_bits'))
+    right_bits = _binary64_negative_bits_shape(inputs.get('right_bits'))
+    down_bits = _binary64_negative_bits_shape(inputs.get('down_bits'))
+    up_bits = _binary64_negative_bits_shape(inputs.get('up_bits'))
+    left_value = _binary64_fraction_value(inputs.get('left_value'))
+    right_value = _binary64_fraction_value(inputs.get('right_value'))
+    sum_value = _binary64_fraction_value(inputs.get('sum_value'))
+    down_value = _binary64_fraction_value(inputs.get('down_value'))
+    up_value = _binary64_fraction_value(inputs.get('up_value'))
+    errors: List[str] = []
+    if exponent is None:
+        errors.append('exponent must be an exact integer')
+    for name, bits in (
+        ('left_bits', left_bits),
+        ('right_bits', right_bits),
+        ('down_bits', down_bits),
+        ('up_bits', up_bits),
+    ):
+        if bits is None:
+            errors.append(f'{name} has the wrong binary64 bit shape')
+    for name, value in (
+        ('left_value', left_value),
+        ('right_value', right_value),
+        ('sum_value', sum_value),
+        ('down_value', down_value),
+        ('up_value', up_value),
+    ):
+        if value is None:
+            errors.append(f'{name} must be an exact rational value')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert exponent is not None
+    assert left_bits is not None and right_bits is not None
+    assert down_bits is not None and up_bits is not None
+    assert left_value is not None and right_value is not None
+    assert sum_value is not None and down_value is not None and up_value is not None
+    exponent_normal_holds = 1 <= exponent <= 2044
+    left_sign_negative = True
+    right_sign_negative = True
+    left_pattern_valid = (
+        left_bits[0] == exponent and 0 <= left_bits[1] < 2 ** 52
+    )
+    right_pattern_valid = (
+        right_bits[0] == exponent and 0 <= right_bits[1] < 2 ** 52
+    )
+    left_step, left_magnitude = (
+        _binary64_decode_from_fields(exponent, left_bits[1])
+    )
+    right_step, right_magnitude = (
+        _binary64_decode_from_fields(exponent, right_bits[1])
+    )
+    left_signed = -left_magnitude
+    right_signed = -right_magnitude
+    sum_recomputed = -(left_magnitude + right_magnitude)
+    out_exponent = exponent + 1
+    out_step = Fraction(2) ** (out_exponent - 1075)
+    scaled = (left_magnitude + right_magnitude) / out_step - Fraction(2 ** 52)
+    scaled_average = Fraction(left_bits[1] + right_bits[1], 2)
+    scaled_matches_average = scaled == scaled_average
+    scaled_in_range = Fraction(0) <= scaled <= Fraction(2 ** 52 - 1)
+    down_mantissa = math.floor(scaled)
+    up_mantissa = math.ceil(scaled)
+    # Negation symmetry swaps the containers: the down container holds
+    # the magnitude ceil, the up container holds the magnitude floor.
+    down_container_mantissa = up_mantissa
+    up_container_mantissa = down_mantissa
+    down_mantissa_valid = 0 <= down_container_mantissa < 2 ** 52
+    up_mantissa_valid = 0 <= up_container_mantissa < 2 ** 52
+    # Negation symmetry swaps the containers: down holds the magnitude
+    # ceil, up holds the magnitude floor.
+    down_bits_encoded = down_bits == (out_exponent, down_container_mantissa)
+    up_bits_encoded = up_bits == (out_exponent, up_container_mantissa)
+    _, down_magnitude = _binary64_decode_from_fields(
+        out_exponent, down_container_mantissa
+    )
+    _, up_magnitude = _binary64_decode_from_fields(
+        out_exponent, up_container_mantissa
+    )
+    left_decode_matches = left_value == left_signed
+    right_decode_matches = right_value == right_signed
+    sum_matches_recomputed = sum_value == sum_recomputed
+    down_decodes = down_value == -down_magnitude
+    up_decodes = up_value == -up_magnitude
+    down_le_sum = -down_magnitude <= sum_recomputed
+    sum_le_up = sum_recomputed <= -up_magnitude
+    holds = all(
+        (
+            exponent_normal_holds,
+            left_sign_negative,
+            right_sign_negative,
+            left_pattern_valid,
+            right_pattern_valid,
+            left_decode_matches,
+            right_decode_matches,
+            sum_matches_recomputed,
+            scaled_matches_average,
+            scaled_in_range,
+            down_bits_encoded,
+            up_bits_encoded,
+            down_mantissa_valid,
+            up_mantissa_valid,
+            down_decodes,
+            up_decodes,
+            down_le_sum,
+            sum_le_up,
+        )
+    )
+    return {
+        'errors': (),
+        'exponent': exponent,
+        'left_bits': left_bits,
+        'right_bits': right_bits,
+        'down_bits': down_bits,
+        'up_bits': up_bits,
+        'left_step': left_step,
+        'right_step': right_step,
+        'left_magnitude': left_magnitude,
+        'right_magnitude': right_magnitude,
+        'left_signed': left_signed,
+        'right_signed': right_signed,
+        'sum_recomputed': sum_recomputed,
+        'out_exponent': out_exponent,
+        'out_step': out_step,
+        'scaled': scaled,
+        'scaled_average': scaled_average,
+        'down_mantissa': down_container_mantissa,
+        'up_mantissa': up_container_mantissa,
+        'down_magnitude': down_magnitude,
+        'up_magnitude': up_magnitude,
+        'exponent_normal_holds': exponent_normal_holds,
+        'left_sign_negative': left_sign_negative,
+        'right_sign_negative': right_sign_negative,
+        'left_pattern_valid': left_pattern_valid,
+        'right_pattern_valid': right_pattern_valid,
+        'left_decode_matches': left_decode_matches,
+        'right_decode_matches': right_decode_matches,
+        'sum_matches_recomputed': sum_matches_recomputed,
+        'scaled_matches_average': scaled_matches_average,
+        'scaled_in_range': scaled_in_range,
+        'down_bits_encoded': down_bits_encoded,
+        'up_bits_encoded': up_bits_encoded,
+        'down_mantissa_valid': down_mantissa_valid,
+        'up_mantissa_valid': up_mantissa_valid,
+        'down_decodes': down_decodes,
+        'up_decodes': up_decodes,
+        'down_le_sum': down_le_sum,
+        'sum_le_up': sum_le_up,
+        'outward_addition_holds': holds,
+    }
+
+
+@_binary64_normalized_checker
+def check_binary64_negative_normal_addition_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean negative-normal addition core in Python."""
+    envelope = check_certificate(
+        certificate,
+        BINARY64_NEGATIVE_NORMAL_ADDITION_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False,
+            ('binary64 negative addition inputs must be a dictionary',),
+            False,
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _BINARY64_NEGATIVE_NORMAL_ADDITION_SPEC, errors
+    )
+    facts = binary64_negative_normal_addition_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    if _binary64_exact_integer(inputs.get('exponent')) != facts['exponent']:
+        errors.append('exponent does not match the recomputed integer field')
+    for field in ('left_bits', 'right_bits', 'down_bits', 'up_bits'):
+        if _binary64_negative_bits_shape(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed bit pattern')
+    for field, recomputed in (
+        ('left_value', 'left_signed'),
+        ('right_value', 'right_signed'),
+        ('sum_value', 'sum_recomputed'),
+        ('down_value', 'down_magnitude'),
+        ('up_value', 'up_magnitude'),
+    ):
+        if recomputed in ('down_magnitude', 'up_magnitude'):
+            expected = -facts[recomputed]
+        else:
+            expected = facts[recomputed]
+        if _binary64_fraction_value(inputs.get(field)) != expected:
+            errors.append(f'{field} does not match the recomputed rational')
+    for field in _BINARY64_NEGATIVE_NORMAL_ADDITION_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed negative addition fact'
+            )
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} must be true for a binary64 negative addition certificate'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['outward_addition_holds']),
+    )
+
+
 @_binary64_normalized_facts
 def binary64_positive_normal_subtraction_facts(inputs: Any) -> Dict[str, Any]:
     """Recompute the same-binade positive-normal subtraction enclosure contract."""
@@ -22421,6 +22737,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     BINARY64_POSITIVE_NORMAL_ADDITION_CLAIM: (
         check_binary64_positive_normal_addition_proof
+    ),
+    BINARY64_NEGATIVE_NORMAL_ADDITION_CLAIM: (
+        check_binary64_negative_normal_addition_proof
     ),
     BINARY64_POSITIVE_NORMAL_SUBTRACTION_CLAIM: (
         check_binary64_positive_normal_subtraction_proof

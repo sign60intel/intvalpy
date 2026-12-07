@@ -757,6 +757,32 @@ def render() -> str:
         + _json_block(binary64_addition),
     )
 
+    binary64_negative_addition = dict(
+        ip.binary64_negative_normal_addition_spec_facts()
+    )
+    binary64_negative_addition['claim'] = (
+        ip.BINARY64_NEGATIVE_NORMAL_ADDITION_CLAIM
+    )
+    lines += _section(
+        'Binary64 negative-normal addition enclosure contract',
+        '=',
+        [
+            'Source: ``ip.binary64_negative_normal_addition_spec_facts``.',
+            '',
+            '``ip.check_binary64_negative_normal_addition_proof`` recomputes',
+            'the exact signed decodes of two same-binade negative normal',
+            'patterns, their rational sum, the magnitude scaled significand',
+            'and the swapped floor/ceil bit containers in binade E+1 (down',
+            'holds the magnitude ceil, up the magnitude floor), then verifies',
+            'down <= sum <= up. This is not mixed-sign arithmetic,',
+            'subtraction, multiplication, division, cross-binade',
+            'renormalization, IEEE rounding-mode, overflow/underflow,',
+            'subnormal, NaN/Infinity, fenv or compiled conformance.',
+            '',
+        ]
+        + _json_block(binary64_negative_addition),
+    )
+
     binary64_subtraction = dict(
         ip.binary64_positive_normal_subtraction_spec_facts()
     )
