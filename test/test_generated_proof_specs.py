@@ -859,6 +859,21 @@ class GeneratedProofSpecs(unittest.TestCase):
         for non_claim in spec['excluded_claims']:
             self.assertIn('"' + non_claim + '"', self.document)
 
+    def test_binary64_automatic_binade_selection_division_contract_is_documented(self):
+        spec = ip.binary64_automatic_binade_selection_division_spec_facts()
+        self.assertIn(
+            'Binary64 automatic binade selection division enclosure contract',
+            self.document,
+        )
+        self.assertIn(
+            ip.BINARY64_AUTOMATIC_BINADE_SELECTION_DIVISION_CLAIM,
+            self.document,
+        )
+        self.assertIn(spec['theorem_name'], self.document)
+        self.assertIn('"conclusion": "' + spec['conclusion'] + '"', self.document)
+        for non_claim in spec['excluded_claims']:
+            self.assertIn('"' + non_claim + '"', self.document)
+
     def test_binary64_positive_normal_subtraction_contract_is_documented(self):
         spec = ip.binary64_positive_normal_subtraction_spec_facts()
         self.assertIn(

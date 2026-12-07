@@ -68,6 +68,7 @@ Registered claims:
      "formal_ae.inner_maximality.v1",
      "kernel.add_proper.v1",
      "kernel.binary64_automatic_binade_selection.v1",
+     "kernel.binary64_automatic_binade_selection_division.v1",
      "kernel.binary64_automatic_binade_selection_multiplication.v1",
      "kernel.binary64_automatic_binade_selection_subtraction.v1",
      "kernel.binary64_checker_fenv_independence.v1",
@@ -218,6 +219,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/ArithmeticLaws.lean": "6b13ba77e37d173fb68bf622aa363b86bf5a5a527d3ba15870faf3f2f4150c91",
        "kernel/Basic.lean": "5937cc0869636e4e60cee32690fe6156c4004e020fed578e199c82861b3176d4",
        "kernel/Binary64AutomaticBinadeSelection.lean": "13af1c84f63e28cd3fab2d1b640adcfcebce011ce41ec57740d9a3125c7758e6",
+       "kernel/Binary64AutomaticBinadeSelectionDivision.lean": "19db24dd62fb79585353767dafa770bc41f96b20994232a050161296768ad028",
        "kernel/Binary64AutomaticBinadeSelectionMultiplication.lean": "0a1eadcec70595614a586ba061d5c374c9532f130af3064da76ea771ba35da96",
        "kernel/Binary64AutomaticBinadeSelectionSubtraction.lean": "367c05d7fdf91615422caa74cdb884b21510ee134391ce93cabd12c6adc6c4a9",
        "kernel/Binary64CheckerFenvIndependence.lean": "a80f03428662b65e35c63e4e45a6d680e0316435a2dd7397d9713214ffaaee80",
@@ -567,6 +569,61 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "13af1c84f63e28cd3fab2d1b640adcfcebce011ce41ec57740d9a3125c7758e6",
          "statement_sha256": "43c241943275466de3817b27a89b420a2b8fe15ac861a40feee4d219b2823100",
          "theorem_id": "kernel.binary64_automatic_binade_selection.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.binary64_automatic_binade_selection_division.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "full_binary64_conformance",
+           "binary64_arithmetic",
+           "full_binary64_addition",
+           "full_binary64_division",
+           "full_binary64_division",
+           "full_binary64_division",
+           "binary64_negative_addition",
+           "binary64_negative_division",
+           "binary64_negative_division",
+           "binary64_negative_division",
+           "binary64_division",
+           "binary64_division",
+           "binary64_division",
+           "mixed_sign_binary64_addition",
+           "mixed_sign_binary64_division",
+           "mixed_sign_binary64_division",
+           "mixed_sign_binary64_division",
+           "binary64_negative_quotient",
+           "binary64_zero_quotient",
+           "full_binary64_outward_rounding",
+           "rounding_mode_conformance",
+           "fraction_to_binary64_conversion",
+           "overflow_underflow_subnormal",
+           "NaN_infinity_enclosure",
+           "fenv_state",
+           "observed_endpoints_produced_by_the_declared_binary",
+           "compiler_flags_conformance",
+           "observed_float_inputs"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "For two positive normal binary64 patterns with (possibly different) exponents E1, E2 in [1, 2044] and mantissas < 2^52, and a derived output binade F (taken from the container's exponent field) in [1, 2045] such that the scaled mantissa of the exact positive quotient lies in [0, 2^52 - 1], the quotient is enclosed by the floor/ceil containers in binade F. F is verified against the quotient (not supplied as a separate input). This is not same-binade-only division, addition, subtraction, multiplication, automatic binade-selection policy, IEEE rounding-mode conformance, overflow/underflow, subnormal, NaN/Infinity, fenv or compiled conformance.",
+         "proof_file": "kernel/Binary64AutomaticBinadeSelectionDivision.lean",
+         "proof_sha256": "19db24dd62fb79585353767dafa770bc41f96b20994232a050161296768ad028",
+         "statement_sha256": "8e5ad929fccee1d2bed68394f4072a964c034751eec56481ff511bbbc00f2559",
+         "theorem_id": "kernel.binary64_automatic_binade_selection_division.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -4356,11 +4413,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "1ba21d032ec74ab0e81fa8fea58b1e33e40c33945597a23c369a24c5fc23e76c",
+           "lakefile.toml": "d5201b9e9e841ac6afcdf207d0a4a93494c07c37516d07649cda5841d149afcf",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "2bb3977830a95133294fcc8865fb7bf0a01a57c164dd2afafd8a0acbe86cdf73"
+           "toolchain.json": "918e21cd33af5b8be16ded892b9cbe2174e1946662ebffb47f02a2fc85e1281a"
          },
-         "sha256": "9738d99b07efd34326967dee28fbf0f17131fb2c818f3f8076e29e747ac1bd1a"
+         "sha256": "4743e0aab78501bbf737945fe7829d34513692552b0848a0cdf69f9d2ba1bc63"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -8013,6 +8070,95 @@ NaN/Infinity, fenv or compiled conformance.
      ],
      "external_hypotheses": [],
      "theorem_name": "binary64_automatic_binade_selection_multiplication_outward"
+   }
+
+
+Binary64 automatic binade selection division enclosure contract
+===============================================================
+
+Source: ``ip.binary64_automatic_binade_selection_division_spec_facts``.
+
+``ip.check_binary64_automatic_binade_selection_division_proof``
+recomputes the exact signed decodes of two positive normal
+patterns (possibly different input binades), their exact positive
+quotient, the derived output binade from the containers, the
+scaled mantissa range and the floor/ceil bit containers, then
+verifies down <= quotient <= up. The output binade is not a
+separate input. This is not same-binade-only division,
+addition, subtraction, multiplication, automatic binade-selection
+policy, IEEE rounding-mode, overflow/underflow, subnormal,
+NaN/Infinity, fenv or compiled conformance.
+
+::
+
+   {
+     "checked_facts": [
+       "left_exponent_normal_holds",
+       "right_exponent_normal_holds",
+       "output_exponent_normal_holds",
+       "output_exponent_consistent",
+       "left_pattern_valid",
+       "right_pattern_valid",
+       "left_decode_matches",
+       "right_decode_matches",
+       "quotient_matches_recomputed",
+       "scaled_nonneg",
+       "scaled_le",
+       "down_bits_encoded",
+       "up_bits_encoded",
+       "down_mantissa_valid",
+       "up_mantissa_valid",
+       "down_decodes",
+       "up_decodes",
+       "down_le_quotient",
+       "quotient_le_up",
+       "outward_division_holds"
+     ],
+     "claim": "kernel.binary64_automatic_binade_selection_division.v1",
+     "conclusion": "exact_automatic_binade_quotient_enclosed_by_binary64_floor_ceil",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "division_support",
+       "integer_power_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "full_binary64_conformance",
+       "binary64_arithmetic",
+       "full_binary64_addition",
+       "full_binary64_division",
+       "full_binary64_division",
+       "full_binary64_division",
+       "binary64_negative_addition",
+       "binary64_negative_division",
+       "binary64_negative_division",
+       "binary64_negative_division",
+       "binary64_division",
+       "binary64_division",
+       "binary64_division",
+       "mixed_sign_binary64_addition",
+       "mixed_sign_binary64_division",
+       "mixed_sign_binary64_division",
+       "mixed_sign_binary64_division",
+       "binary64_negative_quotient",
+       "binary64_zero_quotient",
+       "full_binary64_outward_rounding",
+       "rounding_mode_conformance",
+       "fraction_to_binary64_conversion",
+       "overflow_underflow_subnormal",
+       "NaN_infinity_enclosure",
+       "fenv_state",
+       "observed_endpoints_produced_by_the_declared_binary",
+       "compiler_flags_conformance",
+       "observed_float_inputs"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "binary64_automatic_binade_selection_division_outward"
    }
 
 

@@ -251,6 +251,9 @@ EXPECTED_CLAIMS = {
     'kernel.binary64_automatic_binade_selection_multiplication.v1': (
         ip.BINARY64_AUTOMATIC_BINADE_SELECTION_MULTIPLICATION_CLAIM
     ),
+    'kernel.binary64_automatic_binade_selection_division.v1': (
+        ip.BINARY64_AUTOMATIC_BINADE_SELECTION_DIVISION_CLAIM
+    ),
     'kernel.binary64_mixed_sign_subtraction_negative.v1': (
         ip.BINARY64_MIXED_SIGN_SUBTRACTION_NEGATIVE_CLAIM
     ),
@@ -1077,6 +1080,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.BINARY64_AUTOMATIC_BINADE_SELECTION_MULTIPLICATION_CLAIM: (
                 ip.binary64_automatic_binade_selection_multiplication_spec_facts()
+            ),
+            ip.BINARY64_AUTOMATIC_BINADE_SELECTION_DIVISION_CLAIM: (
+                ip.binary64_automatic_binade_selection_division_spec_facts()
             ),
             ip.BINARY64_MIXED_SIGN_SUBTRACTION_NEGATIVE_CLAIM: (
                 ip.binary64_mixed_sign_subtraction_negative_spec_facts()
