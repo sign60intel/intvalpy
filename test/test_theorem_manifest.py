@@ -245,6 +245,9 @@ EXPECTED_CLAIMS = {
     'kernel.binary64_automatic_binade_selection.v1': (
         ip.BINARY64_AUTOMATIC_BINADE_SELECTION_CLAIM
     ),
+    'kernel.binary64_automatic_binade_selection_subtraction.v1': (
+        ip.BINARY64_AUTOMATIC_BINADE_SELECTION_SUBTRACTION_CLAIM
+    ),
     'kernel.binary64_mixed_sign_subtraction_negative.v1': (
         ip.BINARY64_MIXED_SIGN_SUBTRACTION_NEGATIVE_CLAIM
     ),
@@ -1065,6 +1068,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.BINARY64_AUTOMATIC_BINADE_SELECTION_CLAIM: (
                 ip.binary64_automatic_binade_selection_spec_facts()
+            ),
+            ip.BINARY64_AUTOMATIC_BINADE_SELECTION_SUBTRACTION_CLAIM: (
+                ip.binary64_automatic_binade_selection_subtraction_spec_facts()
             ),
             ip.BINARY64_MIXED_SIGN_SUBTRACTION_NEGATIVE_CLAIM: (
                 ip.binary64_mixed_sign_subtraction_negative_spec_facts()

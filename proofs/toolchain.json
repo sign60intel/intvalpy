@@ -120,7 +120,8 @@
     "kernel.stage5_bridge_role.v1",
     "kernel.stage5_wire_serialization.v1",
     "kernel.rational_witness_role.v1",
-    "kernel.binary64_automatic_binade_selection.v1"
+    "kernel.binary64_automatic_binade_selection.v1",
+    "kernel.binary64_automatic_binade_selection_subtraction.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",
