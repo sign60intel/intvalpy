@@ -810,6 +810,35 @@ def render() -> str:
         + _json_block(binary64_negative_subtraction),
     )
 
+    binary64_negative_subtraction_positive = dict(
+        ip.binary64_negative_normal_subtraction_positive_spec_facts()
+    )
+    binary64_negative_subtraction_positive['claim'] = (
+        ip.BINARY64_NEGATIVE_NORMAL_SUBTRACTION_POSITIVE_CLAIM
+    )
+    lines += _section(
+        'Binary64 negative-normal positive-result subtraction enclosure contract',
+        '=',
+        [
+            'Source: '
+            '``ip.binary64_negative_normal_subtraction_positive_spec_facts``.',
+            '',
+            '``ip.check_binary64_negative_normal_subtraction_positive_proof``',
+            'recomputes the exact signed decodes of two same-binade negative',
+            'normal patterns, their positive rational difference, the',
+            'checked output-binade witness, the shifted magnitude difference',
+            'range and the swapped-operand positive floor/ceil bit containers,',
+            'then verifies down <= difference <= up. The nonpositive-result',
+            'case belongs to the separate slice-2 theorem. This is not',
+            'zero-difference arithmetic, mixed-sign arithmetic,',
+            'multiplication, division, cross-binade renormalization, IEEE',
+            'rounding-mode, overflow/underflow, subnormal, NaN/Infinity,',
+            'fenv or compiled conformance.',
+            '',
+        ]
+        + _json_block(binary64_negative_subtraction_positive),
+    )
+
     binary64_subtraction = dict(
         ip.binary64_positive_normal_subtraction_spec_facts()
     )

@@ -209,6 +209,9 @@ EXPECTED_CLAIMS = {
     'kernel.binary64_negative_normal_subtraction.v1': (
         ip.BINARY64_NEGATIVE_NORMAL_SUBTRACTION_CLAIM
     ),
+    'kernel.binary64_negative_normal_subtraction_positive.v1': (
+        ip.BINARY64_NEGATIVE_NORMAL_SUBTRACTION_POSITIVE_CLAIM
+    ),
     'kernel.binary64_positive_normal_subtraction.v1': (
         ip.BINARY64_POSITIVE_NORMAL_SUBTRACTION_CLAIM
     ),
@@ -978,6 +981,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.BINARY64_NEGATIVE_NORMAL_SUBTRACTION_CLAIM: (
                 ip.binary64_negative_normal_subtraction_spec_facts()
+            ),
+            ip.BINARY64_NEGATIVE_NORMAL_SUBTRACTION_POSITIVE_CLAIM: (
+                ip.binary64_negative_normal_subtraction_positive_spec_facts()
             ),
             ip.BINARY64_POSITIVE_NORMAL_SUBTRACTION_CLAIM: (
                 ip.binary64_positive_normal_subtraction_spec_facts()
