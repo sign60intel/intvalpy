@@ -1162,6 +1162,37 @@ def render() -> str:
         + _json_block(binary64_cross_binade_mixed_sign_multiplication_negative),
     )
 
+    binary64_cross_binade_mixed_sign_division_negative = dict(
+        ip.binary64_cross_binade_mixed_sign_division_negative_spec_facts()
+    )
+    binary64_cross_binade_mixed_sign_division_negative['claim'] = (
+        ip.BINARY64_CROSS_BINADE_MIXED_SIGN_DIVISION_NEGATIVE_CLAIM
+    )
+    lines += _section(
+        'Binary64 cross-binade mixed-sign division (negative result) '
+        'enclosure contract',
+        '=',
+        [
+            'Source: '
+            '``ip.binary64_cross_binade_mixed_sign_division_negative_spec_facts``.',
+            '',
+            '``ip.check_binary64_cross_binade_mixed_sign_division_negative_proof``',
+            'recomputes the exact signed decodes of a negative left pattern',
+            'and a positive right pattern (possibly different input binades),',
+            'their exact negative quotient, the checked output-binade',
+            'witness, the scaled mantissa range of the magnitude quotient and the',
+            'sign-flipped floor/ceil bit containers, then verifies',
+            'down <= quotient <= up. The output binade is supplied',
+            'as a checked witness. This is not the positive-result mixed-sign case,',
+            'same-binade-only mixed-sign arithmetic, cross-binade',
+            'mixed-sign addition/subtraction/multiplication, IEEE',
+            'rounding-mode, overflow/underflow, subnormal, NaN/Infinity,',
+            'fenv or compiled conformance.',
+            '',
+        ]
+        + _json_block(binary64_cross_binade_mixed_sign_division_negative),
+    )
+
     binary64_cross_binade_multiplication = dict(
         ip.binary64_cross_binade_multiplication_spec_facts()
     )
