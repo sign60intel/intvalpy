@@ -110,6 +110,7 @@ Registered claims:
      "kernel.kaucher_zero_divisor.v1",
      "kernel.kaucher_zero_divisor_iff.v1",
      "kernel.log_artanh_tail_rational_witness_enclosure.v1",
+     "kernel.log_full_outward_enclosure.v1",
      "kernel.log_outward_rounding.v1",
      "kernel.negative_proper_natural_power.v1",
      "kernel.negative_proper_negative_power.v1",
@@ -238,6 +239,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/LatticeDuality.lean": "62e3f468e943313a1827166cd5987f5115691e9dd8e7d888011af04296383d9d",
        "kernel/LatticeLaws.lean": "2bc0efd2153820c9b55111a99a7f02eef63e091851363c7a33bcea7b80bf4dc3",
        "kernel/LogArtanhTailWitness.lean": "9a355998978eb1c11a8665034402dbd87829bfeddb94f9e3d36bd7862168cea0",
+       "kernel/LogFullOutwardEnclosure.lean": "c6c97731329162fc9dbaacb4eaa382bb3573219bd2cccb61e7fc678927164d81",
        "kernel/LogOutwardRounding.lean": "4eac8dcc94606e16f19bd264d9a65d6d3fc84e8458d2b357a58aad5c850b5578",
        "kernel/MultiBoxHullEnclosure.lean": "ed1f494ee1b10b90fb6492fdea26f0a5bf20c0388c6324758a7bf88beb74aee1",
        "kernel/NegativeProperNaturalPower.lean": "4bc5666ebf1b932fbae9de9ecd767f55de3f1e04820cdb4490ab2592785f9a35",
@@ -1957,6 +1959,29 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.log_full_outward_enclosure.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "machine_checked_series_remainders",
+           "verified_libm_conformance",
+           "global_argument_reduction"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "For a positive rational argument x split exactly as x = y * 2^k with 1 <= y <= 2 and a bounded integer shift k, a positive artanh-tail order, exact [1, 2] log witnesses [lo_y, hi_y] at y and [lo2, hi2] at 2, rational endpoints lo hi inside the bounded format range, and lo <= lo_y + k*lo2_or_hi2, hi_y + k*hi2_or_lo2 <= hi with the endpoint selected by the sign of k, Mathlib proves roundDown lo <= Real.log x <= roundUp hi. The reduction uses the exact dyadic identity log x = log y + k * log 2 (Real.log_mul and Real.log_zpow). This is not a compiled logarithm, IEEE-754 rounding, fenv, libm conformance or a non-dyadic argument reduction claim.",
+         "proof_file": "kernel/LogFullOutwardEnclosure.lean",
+         "proof_sha256": "c6c97731329162fc9dbaacb4eaa382bb3573219bd2cccb61e7fc678927164d81",
+         "statement_sha256": "81169ee24cc7dc121a4b47d19aa0ef5e8d436cb160cbd3d046ab13f29f0907d6",
+         "theorem_id": "kernel.log_full_outward_enclosure.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.log_outward_rounding.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -3263,11 +3288,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "d37927ec442ec2ba474b682e5c785b876b7f6745e780dbb651783e7b0c3767c1",
+           "lakefile.toml": "a0f8bf8e570d64cd352e39ef4079eb2b73ff94203e7a0fa096cb939cf6bca273",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "f9443a2a43203c5ed5bade5706fa2a0b07e0bb18d57e5660eb38dbac3f32e5db"
+           "toolchain.json": "c5e46ddde39f7bce489eb566d22d59cdc0f429f953a3784b6162fe648f74a433"
          },
-         "sha256": "bd3392d4ddc87ee9763e18150b943a09392b50752fe3a1e43eec9c7255c13f88"
+         "sha256": "bb933662f1d1951ef1af28753108b346373e4456b0eb49bb31abcd6b3f52c5cc"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -6869,6 +6894,62 @@ or a non-integer argument reduction claim.
      ],
      "external_hypotheses": [],
      "theorem_name": "exp_full_outward_enclosure"
+   }
+
+
+Log full outward enclosure contract
+===================================
+
+Source: ``ip.log_full_outward_enclosure_spec_facts``.
+
+``ip.check_log_full_outward_enclosure_proof`` recomputes the
+exact split ``x = y * 2^k`` (with a bounded shift), the
+artanh-tail witnesses at ``y`` and at ``2``, the sign-selected
+combination ``lo_y + k*lo2_or_hi2`` / ``hi_y + k*hi2_or_lo2``,
+the two endpoint hypotheses and the bounded-format range facts
+from exact built-in wire values. The Lean theorem composes the
+accepted ``[1, 2]`` witnesses with ``Real.log_mul`` and
+``Real.log_zpow``; it is not a compiled logarithm, IEEE-754
+rounding, fenv, libm conformance or a non-dyadic argument
+reduction claim.
+
+::
+
+   {
+     "checked_facts": [
+       "rational_wire_parsed",
+       "order_positive",
+       "format_unit_positive",
+       "format_steps_positive",
+       "dyadic_shift_bounded",
+       "doubling_equation_recomputed",
+       "argument_positive",
+       "reduced_in_bracket",
+       "series_recomputed",
+       "log2_series_recomputed",
+       "lower_y_recomputed",
+       "upper_y_recomputed",
+       "log2_lower_recomputed",
+       "log2_upper_recomputed",
+       "lower_combined_recomputed",
+       "upper_combined_recomputed",
+       "lower_in_range",
+       "upper_in_range",
+       "log_full_outward_enclosure_holds"
+     ],
+     "claim": "kernel.log_full_outward_enclosure.v1",
+     "conclusion": "log_full_outward_enclosure",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "transcendental_operations",
+       "machine_checked_series_remainders",
+       "verified_libm_conformance",
+       "global_argument_reduction"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "log_full_outward_enclosure"
    }
 
 

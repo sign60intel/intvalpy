@@ -382,6 +382,10 @@ __all__ = [
     'exp_full_outward_enclosure_spec_facts',
     'exp_full_outward_enclosure_facts',
     'check_exp_full_outward_enclosure_proof',
+    'LOG_FULL_OUTWARD_ENCLOSURE_CLAIM',
+    'log_full_outward_enclosure_spec_facts',
+    'log_full_outward_enclosure_facts',
+    'check_log_full_outward_enclosure_proof',
     'KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM',
     'stage5_extracted_endpoint_order_spec_facts',
     'stage5_extracted_endpoint_order_facts',
@@ -766,6 +770,9 @@ SIN_COS_TIGHT_FULL_OUTWARD_ENCLOSURE_CLAIM = (
 )
 EXP_FULL_OUTWARD_ENCLOSURE_CLAIM = (
     'kernel.exp_full_outward_enclosure.v1'
+)
+LOG_FULL_OUTWARD_ENCLOSURE_CLAIM = (
+    'kernel.log_full_outward_enclosure.v1'
 )
 KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM = (
     'kernel.stage5_extracted_endpoint_order.v1'
@@ -9993,6 +10000,269 @@ def check_exp_full_outward_enclosure_proof(
         not errors,
         tuple(errors),
         bool(facts['exp_full_outward_enclosure_holds']),
+    )
+
+
+# C3-strict slice 8: full-range outward enclosure for `Real.log` via exact
+# dyadic reduction. The checker recomputes the split `x = y * 2^k` (with a
+# bounded shift so the exact power stays feasible), the artanh-tail
+# witnesses at `y ∈ [1, 2]` and at `2`, the sign-selected combination
+# `lo_y + k*lo2_or_hi2` / `hi_y + k*hi2_or_lo2`, the two endpoint
+# hypotheses and the bounded-format range facts from exact built-in wire
+# values. The Lean theorem composes the accepted `[1, 2]` witnesses with
+# `Real.log_mul` and `Real.log_zpow`; it is not a compiled logarithm,
+# IEEE-754 rounding, fenv, libm conformance or a non-dyadic argument
+# reduction claim.
+_LOG_FULL_NON_CLAIMS: Tuple[str, ...] = (
+    'verified_compiled_kernel',
+    'IEEE_754_rounding',
+    'Cython_extension_conformance',
+    'transcendental_operations',
+    'machine_checked_series_remainders',
+    'verified_libm_conformance',
+    'global_argument_reduction',
+)
+_LOG_FULL_SHIFT_MAX = 32
+_LOG_FULL_SPEC: Dict[str, Any] = {
+    'theorem_name': 'log_full_outward_enclosure',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'rational_wire_parsed',
+        'order_positive',
+        'format_unit_positive',
+        'format_steps_positive',
+        'dyadic_shift_bounded',
+        'doubling_equation_recomputed',
+        'argument_positive',
+        'reduced_in_bracket',
+        'series_recomputed',
+        'log2_series_recomputed',
+        'lower_y_recomputed',
+        'upper_y_recomputed',
+        'log2_lower_recomputed',
+        'log2_upper_recomputed',
+        'lower_combined_recomputed',
+        'upper_combined_recomputed',
+        'lower_in_range',
+        'upper_in_range',
+        'log_full_outward_enclosure_holds',
+    ),
+    'excluded_claims': _LOG_FULL_NON_CLAIMS,
+    'conclusion': 'log_full_outward_enclosure',
+}
+
+
+def log_full_outward_enclosure_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the log full enclosure theorem."""
+    return dict(_LOG_FULL_SPEC)
+
+
+def _log_full_shift(value: Any) -> Optional[int]:
+    """Parse a signed dyadic shift without numeric subclasses."""
+    if type(value) is not int:
+        return None
+    return value
+
+
+def log_full_outward_enclosure_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the log full-range outward enclosure contract exactly."""
+    result: Dict[str, Any] = {
+        'errors': (),
+        'rational_wire_parsed': False,
+        'order_positive': False,
+        'format_unit_positive': False,
+        'format_steps_positive': False,
+        'dyadic_shift_bounded': False,
+        'doubling_equation_recomputed': False,
+        'argument_positive': False,
+        'reduced_in_bracket': False,
+        'series_recomputed': False,
+        'log2_series_recomputed': False,
+        'lower_y_recomputed': False,
+        'upper_y_recomputed': False,
+        'log2_lower_recomputed': False,
+        'log2_upper_recomputed': False,
+        'lower_combined_recomputed': False,
+        'upper_combined_recomputed': False,
+        'lower_in_range': False,
+        'upper_in_range': False,
+        'log_full_outward_enclosure_holds': False,
+    }
+    if type(inputs) is not dict:
+        result['errors'] = (
+            'log full outward enclosure inputs must be a dictionary',
+        )
+        return result
+    argument = _log_artanh_tail_witness_rational(dict.get(inputs, 'argument'))
+    reduced = _log_artanh_tail_witness_rational(dict.get(inputs, 'reduced'))
+    lo_y = _log_artanh_tail_witness_rational(dict.get(inputs, 'lo_y'))
+    hi_y = _log_artanh_tail_witness_rational(dict.get(inputs, 'hi_y'))
+    lo2 = _log_artanh_tail_witness_rational(dict.get(inputs, 'lo2'))
+    hi2 = _log_artanh_tail_witness_rational(dict.get(inputs, 'hi2'))
+    lo = _log_artanh_tail_witness_rational(dict.get(inputs, 'lo'))
+    hi = _log_artanh_tail_witness_rational(dict.get(inputs, 'hi'))
+    unit = _log_artanh_tail_witness_rational(dict.get(inputs, 'format_unit'))
+    order = _log_artanh_tail_witness_order(dict.get(inputs, 'order'))
+    steps = _log_artanh_tail_witness_order(dict.get(inputs, 'format_steps'))
+    shift = _log_full_shift(dict.get(inputs, 'dyadic'))
+    missing = []
+    for name, value in (
+        ('argument', argument),
+        ('reduced', reduced),
+        ('lo_y', lo_y),
+        ('hi_y', hi_y),
+        ('lo2', lo2),
+        ('hi2', hi2),
+        ('lo', lo),
+        ('hi', hi),
+        ('format_unit', unit),
+    ):
+        if value is None:
+            missing.append(name + ' must be an exact rational wire value')
+    if missing:
+        result['errors'] = tuple(missing)
+        return result
+    if order is None or steps is None:
+        errors = []
+        if order is None:
+            errors.append('order must be an exact built-in positive integer')
+        if steps is None:
+            errors.append(
+                'format_steps must be an exact built-in positive integer'
+            )
+        result['errors'] = tuple(errors)
+        return result
+    if shift is None:
+        result['errors'] = (
+            'dyadic must be an exact built-in integer',
+        )
+        return result
+
+    result['rational_wire_parsed'] = True
+    result['order_positive'] = bool(order > 0)
+    result['format_unit_positive'] = bool(unit > 0)
+    result['format_steps_positive'] = bool(steps > 0)
+    result['dyadic_shift_bounded'] = bool(abs(shift) <= _LOG_FULL_SHIFT_MAX)
+    if not result['dyadic_shift_bounded']:
+        return result
+    result['doubling_equation_recomputed'] = bool(
+        argument == reduced * (Fraction(2) ** shift)
+    )
+    result['argument_positive'] = bool(argument > 0)
+    result['reduced_in_bracket'] = bool(1 <= reduced <= 2)
+    if not result['reduced_in_bracket']:
+        result['errors'] = ('reduced must lie in [1, 2]',)
+        return result
+    lower_y, upper_y = _log_artanh_tail_bracket(reduced, order)
+    lower_2, upper_2 = _log_artanh_tail_bracket(Fraction(2), order)
+    result['series_recomputed'] = True
+    result['log2_series_recomputed'] = True
+    result['lower_y_recomputed'] = bool(lo_y <= lower_y)
+    result['upper_y_recomputed'] = bool(upper_y <= hi_y)
+    result['log2_lower_recomputed'] = bool(lo2 <= lower_2)
+    result['log2_upper_recomputed'] = bool(upper_2 <= hi2)
+    if shift >= 0:
+        lower_expected = lo_y + shift * lo2
+        upper_expected = hi_y + shift * hi2
+    else:
+        lower_expected = lo_y + shift * hi2
+        upper_expected = hi_y + shift * lo2
+    result['lower_combined_recomputed'] = bool(lo <= lower_expected)
+    result['upper_combined_recomputed'] = bool(upper_expected <= hi)
+    if not (result['format_unit_positive'] and result['format_steps_positive']):
+        return result
+
+    limit = _format_limit(unit, steps)
+    result['lower_in_range'] = bool(-limit <= lo <= limit)
+    result['upper_in_range'] = bool(-limit <= hi <= limit)
+    result['log_full_outward_enclosure_holds'] = bool(
+        result['rational_wire_parsed']
+        and result['order_positive']
+        and result['format_unit_positive']
+        and result['format_steps_positive']
+        and result['dyadic_shift_bounded']
+        and result['doubling_equation_recomputed']
+        and result['argument_positive']
+        and result['reduced_in_bracket']
+        and result['series_recomputed']
+        and result['log2_series_recomputed']
+        and result['lower_y_recomputed']
+        and result['upper_y_recomputed']
+        and result['log2_lower_recomputed']
+        and result['log2_upper_recomputed']
+        and result['lower_combined_recomputed']
+        and result['upper_combined_recomputed']
+        and result['lower_in_range']
+        and result['upper_in_range']
+    )
+    return result
+
+
+def check_log_full_outward_enclosure_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the log full-range outward enclosure contract in Python."""
+    if type(certificate) is not Certificate:
+        return CertificateCheck(
+            False, ('certificate must be a built-in Certificate instance',), False
+        )
+    clean, expected, errors = _plain_exact_builtin_envelope(
+        certificate, expected_inputs_hash
+    )
+    if errors:
+        return CertificateCheck(False, errors, False)
+    assert clean is not None
+    try:
+        raw_inputs = dict.__getitem__(clean.proof, 'inputs')
+    except KeyError:
+        return CertificateCheck(False, ('proof has no inputs',), False)
+    try:
+        plain_inputs = _plain_exact_builtin_wire(
+            raw_inputs,
+            'log full outward enclosure wire keys must be plain strings',
+            'log full outward enclosure checker inputs must use plain built-in wire values',
+        )
+    except ValueError as error:
+        return CertificateCheck(False, (str(error),), False)
+    if type(plain_inputs) is not dict:
+        return CertificateCheck(
+            False,
+            ('log full outward enclosure inputs must be a dictionary',),
+            False,
+        )
+    clean = Certificate(
+        claim=clean.claim,
+        proof={'inputs': plain_inputs},
+        checker_version=clean.checker_version,
+        inputs_hash=clean.inputs_hash,
+    )
+    envelope = check_certificate(
+        clean, LOG_FULL_OUTWARD_ENCLOSURE_CLAIM, expected
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    errors = []
+    _check_declared_core_contract_fields(
+        plain_inputs, _LOG_FULL_SPEC, errors
+    )
+    facts = log_full_outward_enclosure_facts(plain_inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _LOG_FULL_SPEC['checked_facts']:
+        if plain_inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed log full outward enclosure fact'
+            )
+        if plain_inputs.get(field) is not True:
+            errors.append(
+                f'{field} must be true for a log full outward enclosure certificate'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['log_full_outward_enclosure_holds']),
     )
 
 
@@ -21972,6 +22242,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     EXP_FULL_OUTWARD_ENCLOSURE_CLAIM: (
         check_exp_full_outward_enclosure_proof
+    ),
+    LOG_FULL_OUTWARD_ENCLOSURE_CLAIM: (
+        check_log_full_outward_enclosure_proof
     ),
     KERNEL_OUTWARD_ARITHMETIC_CLAIM: check_outward_arithmetic_proof,
     KERNEL_ROUNDING_CONTEXT_CLAIM: check_rounding_context_proof,
