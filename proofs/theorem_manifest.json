@@ -90,6 +90,7 @@
     "kernel/SinCosPrimaryEnclosure.lean": "3985d19b51d0199c3d2101409e6c20d52f82026aa43c518632e340a345d89244",
     "kernel/SinCosSymmetryReduction.lean": "d3c36caf3dfb3902866c871a5c9a399407db09387d36a77967503505b0510a43",
     "kernel/SinCosTightFullOutwardEnclosure.lean": "2bd381e508dbc1cefdc5027e2023ff5261dde86830291d85b099c2c6f9f3f9fd",
+    "kernel/SinCosTightFullOutwardEnclosureQ.lean": "dffc786ddbf936a729a4870f61c7fed2727e9ed6dc38f2b8f84acdbeb2acfc3d",
     "kernel/SinOutwardRounding.lean": "4490559fa7d1f35df91d84ae4d3fcf68240d3ca61beb0802e031141d1349b0ef",
     "kernel/SinRationalWitness.lean": "5130b78910e68db5fe70170437e2b6524422c279096dc2a554d150b83a987cf5",
     "kernel/SolverContractCore.lean": "11fdcc0e3ee20739e0385d1b2f6d6d157c3aa9bf38b6cf6930b00ec1fb6bae9d",
@@ -3169,6 +3170,29 @@
       ]
     },
     {
+      "bound_claim": "kernel.sin_cos_tight_full_outward_enclosure_q.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "machine_checked_series_remainders",
+        "verified_libm_conformance",
+        "global_argument_reduction"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "For a rational argument x with period q in [twoPiLo, twoPiHi], an explicit ring bound p <= twoPiLo/4 with q/4 <= p, and the same endpoint-1 witnesses, transfer error and format-range hypotheses as the accepted tight full enclosure, Mathlib proves roundDown/roundUp enclose Real.sin x and Real.cos x. The q = twoPiLo pinning of slice 6 is relaxed to one-sided bounds; the ring uses the caller-supplied p via transitivity. This is not IEEE-754 rounding, a compiled sine/cosine, fenv, libm conformance or a global beyond-period reduction claim.",
+      "proof_file": "kernel/SinCosTightFullOutwardEnclosureQ.lean",
+      "proof_sha256": "dffc786ddbf936a729a4870f61c7fed2727e9ed6dc38f2b8f84acdbeb2acfc3d",
+      "statement_sha256": "e682d672c8ee2ab8293f7ddb95f944080304b80ae81efb2363eac0157e9e3c41",
+      "theorem_id": "kernel.sin_cos_tight_full_outward_enclosure_q.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.sin_outward_rounding.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -4006,11 +4030,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "b3525b8c14b1770b992d3a50301ee90f78c073871cce6723ea45c7dbffc77b88",
+        "lakefile.toml": "e84fdc61ce51d7a3341c26ff33a77015d3e83e7051799a491ba048473e8e2f26",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "9a3f130757e74dbe0333ae2e2820f579fc9754cf14dc6285e5859fea7ab636b1"
+        "toolchain.json": "8b1a1c5fe093e529242d96d84e9d395f7719aa60960cea905c7d7ef9947725b1"
       },
-      "sha256": "165ee70d8036875730fe7cfc40d145f298935f07d76920a9f5b9616f84e46196"
+      "sha256": "99378955edd9c48d719311b0d8391bfc18b9cab7caa36b8bc8e8a4a1b834e98e"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

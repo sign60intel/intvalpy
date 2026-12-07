@@ -1756,6 +1756,33 @@ def render() -> str:
         + _json_block(sin_cos_tight_full_outward_enclosure),
     )
 
+    sin_cos_tight_full_outward_enclosure_q = dict(
+        ip.sin_cos_tight_full_outward_enclosure_q_spec_facts()
+    )
+    sin_cos_tight_full_outward_enclosure_q['claim'] = (
+        ip.SIN_COS_TIGHT_FULL_OUTWARD_ENCLOSURE_Q_CLAIM
+    )
+    lines += _section(
+        'Sin cos tight full outward enclosure q contract',
+        '=',
+        [
+            'Source: ``ip.sin_cos_tight_full_outward_enclosure_q_spec_facts``.',
+            '',
+            '``ip.check_sin_cos_tight_full_outward_enclosure_q_proof``',
+            'recomputes the wide period range ``twoPiLo <= q <= twoPiHi``,',
+            'the caller-supplied ring bound ``p <= twoPiLo/4`` with',
+            '``q/4 <= p``, the period stripping, the symmetry reduction,',
+            'the endpoint-1 witnesses, the alternating-tail brackets, the',
+            'transfer error and the bounded-format range facts from exact',
+            'built-in wire values. The Lean theorem composes slices 1, 2, 4',
+            'and the q-independent ring with the directed-rounding model;',
+            'it is not IEEE-754 rounding, a compiled sine/cosine, fenv,',
+            'libm conformance or a global beyond-period reduction claim.',
+            '',
+        ]
+        + _json_block(sin_cos_tight_full_outward_enclosure_q),
+    )
+
     exp_full_outward_enclosure = dict(
         ip.exp_full_outward_enclosure_spec_facts()
     )
