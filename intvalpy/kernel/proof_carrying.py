@@ -320,6 +320,10 @@ __all__ = [
     'binary64_cross_binade_subtraction_positive_spec_facts',
     'binary64_cross_binade_subtraction_positive_facts',
     'check_binary64_cross_binade_subtraction_positive_proof',
+    'BINARY64_CROSS_BINADE_MULTIPLICATION_CLAIM',
+    'binary64_cross_binade_multiplication_spec_facts',
+    'binary64_cross_binade_multiplication_facts',
+    'check_binary64_cross_binade_multiplication_proof',
     'BINARY64_POSITIVE_NORMAL_MULTIPLICATION_CLAIM',
     'binary64_positive_normal_multiplication_spec_facts',
     'binary64_positive_normal_multiplication_facts',
@@ -773,8 +777,8 @@ BINARY64_CROSS_BINADE_ADDITION_CLAIM = (
 BINARY64_CROSS_BINADE_SUBTRACTION_POSITIVE_CLAIM = (
     'kernel.binary64_cross_binade_subtraction_positive.v1'
 )
-BINARY64_CROSS_BINADE_SUBTRACTION_POSITIVE_CLAIM = (
-    'kernel.binary64_cross_binade_subtraction_positive.v1'
+BINARY64_CROSS_BINADE_MULTIPLICATION_CLAIM = (
+    'kernel.binary64_cross_binade_multiplication.v1'
 )
 BINARY64_POSITIVE_NORMAL_MULTIPLICATION_CLAIM = (
     'kernel.binary64_positive_normal_multiplication.v1'
@@ -24742,6 +24746,294 @@ def check_binary64_cross_binade_subtraction_positive_proof(
     )
 
 
+# C4-strict slice 13: cross-binade multiplication enclosure.
+_BINARY64_CROSS_BINADE_MULTIPLICATION_NON_CLAIMS: Tuple[str, ...] = (
+    _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS
+    + (
+        'full_binary64_conformance',
+        'binary64_arithmetic',
+        'full_binary64_addition',
+        'full_binary64_subtraction',
+        'full_binary64_multiplication',
+        'full_binary64_division',
+        'binary64_negative_addition',
+        'binary64_negative_subtraction',
+        'binary64_negative_multiplication',
+        'binary64_negative_division',
+        'binary64_subtraction',
+        'binary64_multiplication',
+        'binary64_division',
+        'mixed_sign_binary64_addition',
+        'mixed_sign_binary64_subtraction',
+        'mixed_sign_binary64_multiplication',
+        'mixed_sign_binary64_division',
+        'binary64_negative_difference',
+        'binary64_zero_difference',
+        'full_binary64_outward_rounding',
+        'rounding_mode_conformance',
+        'fraction_to_binary64_conversion',
+        'overflow_underflow_subnormal',
+        'NaN_infinity_enclosure',
+        'fenv_state',
+        'observed_endpoints_produced_by_the_declared_binary',
+        'compiler_flags_conformance',
+        'observed_float_inputs',
+        'automatic_binade_selection',
+    )
+)
+
+
+_BINARY64_CROSS_BINADE_MULTIPLICATION_SPEC: Dict[str, Any] = {
+    'theorem_name': 'binary64_cross_binade_multiplication_outward',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'left_exponent_normal_holds',
+        'right_exponent_normal_holds',
+        'output_exponent_normal_holds',
+        'left_pattern_valid',
+        'right_pattern_valid',
+        'left_decode_matches',
+        'right_decode_matches',
+        'product_matches_recomputed',
+        'scaled_nonneg',
+        'scaled_le',
+        'down_bits_encoded',
+        'up_bits_encoded',
+        'down_mantissa_valid',
+        'up_mantissa_valid',
+        'down_decodes',
+        'up_decodes',
+        'down_le_product',
+        'product_le_up',
+        'outward_multiplication_holds',
+    ),
+    'excluded_claims': _BINARY64_CROSS_BINADE_MULTIPLICATION_NON_CLAIMS,
+    'conclusion': 'exact_cross_binade_product_enclosed_by_binary64_floor_ceil',
+}
+
+
+def binary64_cross_binade_multiplication_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the cross-binade multiplication core."""
+    return dict(_BINARY64_CROSS_BINADE_MULTIPLICATION_SPEC)
+
+
+@_binary64_normalized_facts
+def binary64_cross_binade_multiplication_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the cross-binade multiplication enclosure contract."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': (
+                'binary64 cross-binade multiplication inputs must be a '
+                'dictionary',
+            )
+        }
+    left_exponent = _binary64_exact_integer(inputs.get('left_exponent'))
+    right_exponent = _binary64_exact_integer(inputs.get('right_exponent'))
+    output_exponent = _binary64_exact_integer(inputs.get('output_exponent'))
+    left_bits = _binary64_bits_shape(inputs.get('left_bits'))
+    right_bits = _binary64_bits_shape(inputs.get('right_bits'))
+    down_bits = _binary64_bits_shape(inputs.get('down_bits'))
+    up_bits = _binary64_bits_shape(inputs.get('up_bits'))
+    left_value = _binary64_fraction_value(inputs.get('left_value'))
+    right_value = _binary64_fraction_value(inputs.get('right_value'))
+    product_value = _binary64_fraction_value(inputs.get('product_value'))
+    down_value = _binary64_fraction_value(inputs.get('down_value'))
+    up_value = _binary64_fraction_value(inputs.get('up_value'))
+    errors: List[str] = []
+    for name, value in (
+        ('left_exponent', left_exponent),
+        ('right_exponent', right_exponent),
+        ('output_exponent', output_exponent),
+    ):
+        if value is None:
+            errors.append(f'{name} must be an exact integer')
+    for name, bits in (
+        ('left_bits', left_bits),
+        ('right_bits', right_bits),
+        ('down_bits', down_bits),
+        ('up_bits', up_bits),
+    ):
+        if bits is None:
+            errors.append(f'{name} has the wrong binary64 bit shape')
+    for name, value in (
+        ('left_value', left_value),
+        ('right_value', right_value),
+        ('product_value', product_value),
+        ('down_value', down_value),
+        ('up_value', up_value),
+    ):
+        if value is None:
+            errors.append(f'{name} must be an exact rational value')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert left_exponent is not None
+    assert right_exponent is not None and output_exponent is not None
+    assert left_bits is not None and right_bits is not None
+    assert down_bits is not None and up_bits is not None
+    assert left_value is not None and right_value is not None
+    assert product_value is not None
+    assert down_value is not None and up_value is not None
+    left_exponent_normal_holds = 1 <= left_exponent <= 2044
+    right_exponent_normal_holds = 1 <= right_exponent <= 2044
+    output_exponent_normal_holds = 1 <= output_exponent <= 2045
+    left_pattern_valid = (
+        left_bits[0] == left_exponent and 0 <= left_bits[1] < 2 ** 52
+    )
+    right_pattern_valid = (
+        right_bits[0] == right_exponent and 0 <= right_bits[1] < 2 ** 52
+    )
+    left_step, left_decoded = _binary64_decode_from_fields(
+        left_exponent, left_bits[1]
+    )
+    right_step, right_decoded = _binary64_decode_from_fields(
+        right_exponent, right_bits[1]
+    )
+    product_recomputed = left_decoded * right_decoded
+    out_step = Fraction(2) ** (output_exponent - 1075)
+    scaled = product_recomputed / out_step - Fraction(2 ** 52)
+    scaled_nonneg = Fraction(0) <= scaled
+    scaled_le = scaled <= Fraction(2 ** 52 - 1)
+    down_mantissa = math.floor(scaled)
+    up_mantissa = math.ceil(scaled)
+    down_mantissa_valid = 0 <= down_mantissa < 2 ** 52
+    up_mantissa_valid = 0 <= up_mantissa < 2 ** 52
+    down_bits_encoded = down_bits == (output_exponent, down_mantissa)
+    up_bits_encoded = up_bits == (output_exponent, up_mantissa)
+    _, down_decoded = _binary64_decode_from_fields(
+        output_exponent, down_mantissa
+    )
+    _, up_decoded = _binary64_decode_from_fields(output_exponent, up_mantissa)
+    left_decode_matches = left_value == left_decoded
+    right_decode_matches = right_value == right_decoded
+    product_matches_recomputed = product_value == product_recomputed
+    down_decodes = down_value == down_decoded
+    up_decodes = up_value == up_decoded
+    down_le_product = down_decoded <= product_recomputed
+    product_le_up = product_recomputed <= up_decoded
+    holds = all(
+        (
+            left_exponent_normal_holds,
+            right_exponent_normal_holds,
+            output_exponent_normal_holds,
+            left_pattern_valid,
+            right_pattern_valid,
+            left_decode_matches,
+            right_decode_matches,
+            product_matches_recomputed,
+            scaled_nonneg,
+            scaled_le,
+            down_bits_encoded,
+            up_bits_encoded,
+            down_mantissa_valid,
+            up_mantissa_valid,
+            down_decodes,
+            up_decodes,
+            down_le_product,
+            product_le_up,
+        )
+    )
+    return {
+        'errors': (),
+        'left_exponent': left_exponent,
+        'right_exponent': right_exponent,
+        'output_exponent': output_exponent,
+        'left_bits': left_bits,
+        'right_bits': right_bits,
+        'down_bits': down_bits,
+        'up_bits': up_bits,
+        'left_decoded': left_decoded,
+        'right_decoded': right_decoded,
+        'product_recomputed': product_recomputed,
+        'out_step': out_step,
+        'scaled': scaled,
+        'down_mantissa': down_mantissa,
+        'up_mantissa': up_mantissa,
+        'down_decoded': down_decoded,
+        'up_decoded': up_decoded,
+        'left_exponent_normal_holds': left_exponent_normal_holds,
+        'right_exponent_normal_holds': right_exponent_normal_holds,
+        'output_exponent_normal_holds': output_exponent_normal_holds,
+        'left_pattern_valid': left_pattern_valid,
+        'right_pattern_valid': right_pattern_valid,
+        'left_decode_matches': left_decode_matches,
+        'right_decode_matches': right_decode_matches,
+        'product_matches_recomputed': product_matches_recomputed,
+        'scaled_nonneg': scaled_nonneg,
+        'scaled_le': scaled_le,
+        'down_bits_encoded': down_bits_encoded,
+        'up_bits_encoded': up_bits_encoded,
+        'down_mantissa_valid': down_mantissa_valid,
+        'up_mantissa_valid': up_mantissa_valid,
+        'down_decodes': down_decodes,
+        'up_decodes': up_decodes,
+        'down_le_product': down_le_product,
+        'product_le_up': product_le_up,
+        'outward_multiplication_holds': holds,
+    }
+
+
+@_binary64_normalized_checker
+def check_binary64_cross_binade_multiplication_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean cross-binade multiplication core in Python."""
+    envelope = check_certificate(
+        certificate,
+        BINARY64_CROSS_BINADE_MULTIPLICATION_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False,
+            ('binary64 cross-binade multiplication inputs must be a '
+             'dictionary',),
+            False,
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _BINARY64_CROSS_BINADE_MULTIPLICATION_SPEC, errors
+    )
+    facts = binary64_cross_binade_multiplication_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in ('left_exponent', 'right_exponent', 'output_exponent'):
+        if _binary64_exact_integer(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed integer field')
+    for field in ('left_bits', 'right_bits', 'down_bits', 'up_bits'):
+        if _binary64_bits_shape(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed bit pattern')
+    for field, recomputed in (
+        ('left_value', 'left_decoded'),
+        ('right_value', 'right_decoded'),
+        ('product_value', 'product_recomputed'),
+        ('down_value', 'down_decoded'),
+        ('up_value', 'up_decoded'),
+    ):
+        if _binary64_fraction_value(inputs.get(field)) != facts[recomputed]:
+            errors.append(f'{field} does not match the recomputed rational')
+    for field in _BINARY64_CROSS_BINADE_MULTIPLICATION_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed cross-binade '
+                'multiplication fact'
+            )
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} must be true for a cross-binade multiplication '
+                'certificate'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['outward_multiplication_holds']),
+    )
+
+
 @_binary64_normalized_facts
 def binary64_positive_normal_division_facts(inputs: Any) -> Dict[str, Any]:
     """Recompute the same-binade positive-normal division enclosure contract."""
@@ -26413,6 +26705,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     BINARY64_CROSS_BINADE_SUBTRACTION_POSITIVE_CLAIM: (
         check_binary64_cross_binade_subtraction_positive_proof
+    ),
+    BINARY64_CROSS_BINADE_MULTIPLICATION_CLAIM: (
+        check_binary64_cross_binade_multiplication_proof
     ),
     BINARY64_POSITIVE_NORMAL_MULTIPLICATION_CLAIM: (
         check_binary64_positive_normal_multiplication_proof

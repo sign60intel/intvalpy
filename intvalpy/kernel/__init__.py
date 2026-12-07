@@ -487,6 +487,10 @@ from .proof_carrying import binary64_cross_binade_subtraction_positive_facts
 from .proof_carrying import (
     check_binary64_cross_binade_subtraction_positive_proof,
 )
+from .proof_carrying import BINARY64_CROSS_BINADE_MULTIPLICATION_CLAIM
+from .proof_carrying import binary64_cross_binade_multiplication_spec_facts
+from .proof_carrying import binary64_cross_binade_multiplication_facts
+from .proof_carrying import check_binary64_cross_binade_multiplication_proof
 from .proof_carrying import BINARY64_POSITIVE_NORMAL_MULTIPLICATION_CLAIM
 from .proof_carrying import binary64_positive_normal_multiplication_spec_facts
 from .proof_carrying import binary64_positive_normal_multiplication_facts

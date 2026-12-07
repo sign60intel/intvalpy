@@ -1070,6 +1070,33 @@ def render() -> str:
         + _json_block(binary64_cross_binade_subtraction_positive),
     )
 
+    binary64_cross_binade_multiplication = dict(
+        ip.binary64_cross_binade_multiplication_spec_facts()
+    )
+    binary64_cross_binade_multiplication['claim'] = (
+        ip.BINARY64_CROSS_BINADE_MULTIPLICATION_CLAIM
+    )
+    lines += _section(
+        'Binary64 cross-binade multiplication enclosure contract',
+        '=',
+        [
+            'Source: ``ip.binary64_cross_binade_multiplication_spec_facts``.',
+            '',
+            '``ip.check_binary64_cross_binade_multiplication_proof``',
+            'recomputes the exact signed decodes of two positive normal',
+            'patterns (possibly different input binades), their exact',
+            'product, the checked output-binade witness, the scaled',
+            'mantissa range and the floor/ceil bit containers, then verifies',
+            'down <= product <= up. The output binade is supplied as a',
+            'checked witness. This is not same-binade-only multiplication,',
+            'division, addition, subtraction, IEEE rounding-mode,',
+            'overflow/underflow, subnormal, NaN/Infinity, fenv or compiled',
+            'conformance.',
+            '',
+        ]
+        + _json_block(binary64_cross_binade_multiplication),
+    )
+
     binary64_mixed_sign_subtraction_negative = dict(
         ip.binary64_mixed_sign_subtraction_negative_spec_facts()
     )
