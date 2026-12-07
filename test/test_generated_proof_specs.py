@@ -697,6 +697,24 @@ class GeneratedProofSpecs(unittest.TestCase):
         for non_claim in spec['excluded_claims']:
             self.assertIn('"' + non_claim + '"', self.document)
 
+    def test_binary64_mixed_sign_addition_nonpositive_contract_is_documented(
+        self,
+    ):
+        spec = ip.binary64_mixed_sign_addition_nonpositive_spec_facts()
+        self.assertIn(
+            'Binary64 mixed-sign addition (nonpositive result) enclosure '
+            'contract',
+            self.document,
+        )
+        self.assertIn(
+            ip.BINARY64_MIXED_SIGN_ADDITION_NONPOSITIVE_CLAIM,
+            self.document,
+        )
+        self.assertIn(spec['theorem_name'], self.document)
+        self.assertIn('"conclusion": "' + spec['conclusion'] + '"', self.document)
+        for non_claim in spec['excluded_claims']:
+            self.assertIn('"' + non_claim + '"', self.document)
+
     def test_binary64_positive_normal_subtraction_contract_is_documented(self):
         spec = ip.binary64_positive_normal_subtraction_spec_facts()
         self.assertIn(
