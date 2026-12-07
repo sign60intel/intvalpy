@@ -869,6 +869,36 @@ def render() -> str:
         + _json_block(binary64_negative_multiplication),
     )
 
+    binary64_negative_division = dict(
+        ip.binary64_negative_normal_division_spec_facts()
+    )
+    binary64_negative_division['claim'] = (
+        ip.BINARY64_NEGATIVE_NORMAL_DIVISION_CLAIM
+    )
+    lines += _section(
+        'Binary64 negative-normal division enclosure contract',
+        '=',
+        [
+            'Source: ``ip.binary64_negative_normal_division_spec_facts``.',
+            '',
+            '``ip.check_binary64_negative_normal_division_proof``',
+            'recomputes the exact signed decodes of two same-binade negative',
+            'normal patterns, their positive magnitude quotient, the checked',
+            'output-binade witness, the shifted significand-quotient range and',
+            'the positive floor/ceil bit containers of the magnitude quotient,',
+            'then verifies down <= quotient <= up. Because',
+            '(-mL) / (-mR) = mL / mR the accepted positive-normal division',
+            'core is reused unchanged. This is not mixed-sign division,',
+            'multiplication, addition, subtraction, division by zero,',
+            'improper denominators, cross-binade renormalization,',
+            'exact-quotient representability, IEEE rounding-mode,',
+            'overflow/underflow, subnormal, NaN/Infinity, fenv or compiled',
+            'conformance.',
+            '',
+        ]
+        + _json_block(binary64_negative_division),
+    )
+
     binary64_subtraction = dict(
         ip.binary64_positive_normal_subtraction_spec_facts()
     )
