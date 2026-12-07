@@ -71,6 +71,7 @@ Registered claims:
      "kernel.binary64_infinity_nan_exclusion.v1",
      "kernel.binary64_mixed_sign_addition_nonpositive.v1",
      "kernel.binary64_mixed_sign_addition_positive.v1",
+     "kernel.binary64_mixed_sign_subtraction_positive.v1",
      "kernel.binary64_negative_normal_addition.v1",
      "kernel.binary64_negative_normal_division.v1",
      "kernel.binary64_negative_normal_multiplication.v1",
@@ -208,6 +209,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/Binary64InfinityNanExclusion.lean": "9bac66fdc992d93705cc1583ccabb9fb907c447956d568ee24cfd0106b4cd38c",
        "kernel/Binary64MixedSignAdditionNonpositive.lean": "484a1e6e1fe359575b280b394681f774ef00c2c379c40530ef15ef2b68ebd965",
        "kernel/Binary64MixedSignAdditionPositive.lean": "0d469bd839aa566e00269f8308a71b6550c35a06b6aedc94c5cfdcfe94297424",
+       "kernel/Binary64MixedSignSubtractionPositive.lean": "9ac6bff563403074d178e1d6edd1ff4325061e085e3c0ab9ad853d92f16ad481",
        "kernel/Binary64NegativeNormalAddition.lean": "666f681caa974ff4425be0e2d4334f8c76a9412b351684188b50a1cd421eebba",
        "kernel/Binary64NegativeNormalDivision.lean": "8bea1c2807d5f37e81f7e1e46fd92cff9e77373079228cb384fc31eebcb47f6e",
        "kernel/Binary64NegativeNormalMultiplication.lean": "aa80f15264310cf9bd5f6728179648c59f85c2d1219b658c4a06e62c21349f45",
@@ -712,6 +714,61 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "0d469bd839aa566e00269f8308a71b6550c35a06b6aedc94c5cfdcfe94297424",
          "statement_sha256": "0e0bd480a1c7103aea233725263f55a44c23e21eb2c2d131619cabc33436c253",
          "theorem_id": "kernel.binary64_mixed_sign_addition_positive.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.binary64_mixed_sign_subtraction_positive.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "full_binary64_conformance",
+           "binary64_arithmetic",
+           "full_binary64_addition",
+           "full_binary64_subtraction",
+           "full_binary64_multiplication",
+           "full_binary64_division",
+           "binary64_negative_addition",
+           "binary64_negative_subtraction",
+           "binary64_negative_multiplication",
+           "binary64_negative_division",
+           "binary64_subtraction",
+           "binary64_multiplication",
+           "binary64_division",
+           "mixed_sign_binary64_addition",
+           "mixed_sign_binary64_multiplication",
+           "mixed_sign_binary64_division",
+           "cross_binade_renormalization",
+           "binary64_negative_difference",
+           "binary64_zero_difference",
+           "full_binary64_outward_rounding",
+           "rounding_mode_conformance",
+           "fraction_to_binary64_conversion",
+           "overflow_underflow_subnormal",
+           "NaN_infinity_enclosure",
+           "fenv_state",
+           "observed_endpoints_produced_by_the_declared_binary",
+           "compiler_flags_conformance",
+           "observed_float_inputs"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "For mixed-sign normal binary64 patterns in one binade with left sign = false, right sign = true, 1 <= E <= 2044, mantissas < 2^52, the exact difference a - (-b) = a + b is positive and enclosed by the positive floor/ceil containers of the accepted positive-normal addition core in binade E + 1. This is not the nonpositive-result case, mixed-sign addition, multiplication, division, cross-binade renormalization, IEEE rounding-mode conformance, overflow/underflow, subnormal, NaN/Infinity, fenv or compiled conformance.",
+         "proof_file": "kernel/Binary64MixedSignSubtractionPositive.lean",
+         "proof_sha256": "9ac6bff563403074d178e1d6edd1ff4325061e085e3c0ab9ad853d92f16ad481",
+         "statement_sha256": "7a4aa5ad257f6b4136eedc975e9d21da28a0a05468e87884c9df6be5aba13b9b",
+         "theorem_id": "kernel.binary64_mixed_sign_subtraction_positive.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -3736,11 +3793,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "9e4108d4b0ad6343145a733530e9895b8fcaafa1252d887d79fc57943b7cb1ce",
+           "lakefile.toml": "e03a53fe1507c6d496cc714c026050b673f410338dac475e73b225a5d79bd799",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "847191c35c3c8632440bbdb262ad8ac0d60fa92dcee5584cdde77a21efb726cb"
+           "toolchain.json": "3d36bc56b58d6ea0ba0156c58b23e8e2490b1ed933602d70d6e45a9472251603"
          },
-         "sha256": "2a305fc5a67c940016f8e49df9b4e290cc7b378c0ca617f34a9ece82d1fe3bc2"
+         "sha256": "0ef55abc2d31a9f3e0a06d38f07faaf2ce00729f399ae2dfba0abdc28483f610"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -6680,6 +6737,93 @@ conformance.
      ],
      "external_hypotheses": [],
      "theorem_name": "binary64_mixed_sign_addition_nonpositive_outward"
+   }
+
+
+Binary64 mixed-sign subtraction (positive result) enclosure contract
+====================================================================
+
+Source: ``ip.binary64_mixed_sign_subtraction_positive_spec_facts``.
+
+``ip.check_binary64_mixed_sign_subtraction_positive_proof``
+recomputes the exact signed decodes of a positive left and a
+negative right same-binade normal pattern, their positive
+difference, the positive-normal addition core in binade E + 1
+and the positive floor/ceil bit containers, then verifies
+down <= difference <= up. This is not mixed-sign addition,
+multiplication, division, cross-binade renormalization, IEEE
+rounding-mode, overflow/underflow, subnormal, NaN/Infinity,
+fenv or compiled conformance.
+
+::
+
+   {
+     "checked_facts": [
+       "exponent_normal_holds",
+       "left_sign_positive",
+       "right_sign_negative",
+       "left_pattern_valid",
+       "right_pattern_valid",
+       "left_decode_matches",
+       "right_decode_matches",
+       "difference_matches_recomputed",
+       "scaled_matches_average",
+       "scaled_in_range",
+       "down_bits_encoded",
+       "up_bits_encoded",
+       "down_mantissa_valid",
+       "up_mantissa_valid",
+       "down_decodes",
+       "up_decodes",
+       "down_le_difference",
+       "difference_le_up",
+       "outward_subtraction_holds"
+     ],
+     "claim": "kernel.binary64_mixed_sign_subtraction_positive.v1",
+     "conclusion": "exact_mixed_sign_difference_enclosed_by_binary64_floor_ceil",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "division_support",
+       "integer_power_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "full_binary64_conformance",
+       "binary64_arithmetic",
+       "full_binary64_addition",
+       "full_binary64_subtraction",
+       "full_binary64_multiplication",
+       "full_binary64_division",
+       "binary64_negative_addition",
+       "binary64_negative_subtraction",
+       "binary64_negative_multiplication",
+       "binary64_negative_division",
+       "binary64_subtraction",
+       "binary64_multiplication",
+       "binary64_division",
+       "mixed_sign_binary64_addition",
+       "mixed_sign_binary64_multiplication",
+       "mixed_sign_binary64_division",
+       "cross_binade_renormalization",
+       "binary64_negative_difference",
+       "binary64_zero_difference",
+       "full_binary64_outward_rounding",
+       "rounding_mode_conformance",
+       "fraction_to_binary64_conversion",
+       "overflow_underflow_subnormal",
+       "NaN_infinity_enclosure",
+       "fenv_state",
+       "observed_endpoints_produced_by_the_declared_binary",
+       "compiler_flags_conformance",
+       "observed_float_inputs"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "binary64_mixed_sign_subtraction_positive_outward"
    }
 
 

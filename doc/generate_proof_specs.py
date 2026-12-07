@@ -988,6 +988,33 @@ def render() -> str:
         + _json_block(binary64_mixed_sign_addition_nonpositive),
     )
 
+    binary64_mixed_sign_subtraction_positive = dict(
+        ip.binary64_mixed_sign_subtraction_positive_spec_facts()
+    )
+    binary64_mixed_sign_subtraction_positive['claim'] = (
+        ip.BINARY64_MIXED_SIGN_SUBTRACTION_POSITIVE_CLAIM
+    )
+    lines += _section(
+        'Binary64 mixed-sign subtraction (positive result) enclosure contract',
+        '=',
+        [
+            'Source: '
+            '``ip.binary64_mixed_sign_subtraction_positive_spec_facts``.',
+            '',
+            '``ip.check_binary64_mixed_sign_subtraction_positive_proof``',
+            'recomputes the exact signed decodes of a positive left and a',
+            'negative right same-binade normal pattern, their positive',
+            'difference, the positive-normal addition core in binade E + 1',
+            'and the positive floor/ceil bit containers, then verifies',
+            'down <= difference <= up. This is not mixed-sign addition,',
+            'multiplication, division, cross-binade renormalization, IEEE',
+            'rounding-mode, overflow/underflow, subnormal, NaN/Infinity,',
+            'fenv or compiled conformance.',
+            '',
+        ]
+        + _json_block(binary64_mixed_sign_subtraction_positive),
+    )
+
     binary64_subtraction = dict(
         ip.binary64_positive_normal_subtraction_spec_facts()
     )

@@ -459,6 +459,14 @@ from .proof_carrying import binary64_mixed_sign_addition_nonpositive_facts
 from .proof_carrying import (
     check_binary64_mixed_sign_addition_nonpositive_proof,
 )
+from .proof_carrying import BINARY64_MIXED_SIGN_SUBTRACTION_POSITIVE_CLAIM
+from .proof_carrying import (
+    binary64_mixed_sign_subtraction_positive_spec_facts,
+)
+from .proof_carrying import binary64_mixed_sign_subtraction_positive_facts
+from .proof_carrying import (
+    check_binary64_mixed_sign_subtraction_positive_proof,
+)
 from .proof_carrying import BINARY64_POSITIVE_NORMAL_MULTIPLICATION_CLAIM
 from .proof_carrying import binary64_positive_normal_multiplication_spec_facts
 from .proof_carrying import binary64_positive_normal_multiplication_facts
