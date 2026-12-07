@@ -74,6 +74,7 @@ Registered claims:
      "kernel.binary64_negative_normal_multiplication.v1",
      "kernel.binary64_negative_normal_subtraction.v1",
      "kernel.binary64_negative_normal_subtraction_positive.v1",
+     "kernel.binary64_negative_normal_zero_difference.v1",
      "kernel.binary64_normal_outward_rounding.v1",
      "kernel.binary64_out_of_range_boundary.v1",
      "kernel.binary64_positive_normal_addition.v1",
@@ -208,6 +209,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/Binary64NegativeNormalMultiplication.lean": "aa80f15264310cf9bd5f6728179648c59f85c2d1219b658c4a06e62c21349f45",
        "kernel/Binary64NegativeNormalSubtraction.lean": "33ebf0fb557752e9c5c060c45f1a6adfc22403f665997bd06ea3cda936775ee9",
        "kernel/Binary64NegativeNormalSubtractionPositive.lean": "714f1e9dd61a4cb244294fd17f1f9087c7fd5b982ba31d089422b79b9654eb96",
+       "kernel/Binary64NegativeNormalZeroDifference.lean": "0b1248133b6396da8dd9d1b4c582c46a4d14f46b12033093c03f879a65d892f9",
        "kernel/Binary64OutOfRangeBoundary.lean": "59537d1b9bc5775320e0d623d91324da36ebc0208d86b178f02876e32411739d",
        "kernel/Binary64OutwardRounding.lean": "f14e0284960e6da15d64125460729b6da27ca50940ee5338d0efe5dff9bd2f95",
        "kernel/Binary64PositiveNormal.lean": "9a1ea0e5ea67239a54826c70b2dd9853e4f2f221d77e247e3734cb898b58be62",
@@ -839,6 +841,60 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "714f1e9dd61a4cb244294fd17f1f9087c7fd5b982ba31d089422b79b9654eb96",
          "statement_sha256": "635f253c7ce37a52b1e48ba2509724fbb67baaa19218608afaaeac0f96f750ae",
          "theorem_id": "kernel.binary64_negative_normal_subtraction_positive.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.binary64_negative_normal_zero_difference.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "full_binary64_conformance",
+           "binary64_arithmetic",
+           "full_binary64_addition",
+           "full_binary64_subtraction",
+           "binary64_negative_addition",
+           "binary64_negative_subtraction",
+           "binary64_negative_multiplication",
+           "binary64_negative_division",
+           "mixed_sign_binary64_arithmetic",
+           "binary64_subtraction",
+           "binary64_multiplication",
+           "binary64_division",
+           "cross_binade_renormalization",
+           "full_binary64_outward_rounding",
+           "rounding_mode_conformance",
+           "fraction_to_binary64_conversion",
+           "overflow_underflow_subnormal",
+           "binary64_exact_subnormal",
+           "normal_subnormal_transition",
+           "NaN_infinity_enclosure",
+           "fenv_state",
+           "observed_endpoints_produced_by_the_declared_binary",
+           "compiler_flags_conformance",
+           "observed_float_inputs",
+           "binary64_positive_result_difference",
+           "binary64_negative_result_difference",
+           "signed_zero_semantics"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "For same-binade negative normal binary64 patterns (sign = true, 1 <= E <= 2044, mantissas < 2^52) with equal mantissas, the exact signed difference (-mL) - (-mR) is exactly zero, and the canonical positive zero container on the zero/subnormal grid (sign = false, exponent = 0, mantissa = 0) encloses it from both sides. The theorem uses the accepted zero/subnormal decode because the normal floor/ceil containers cannot represent zero. This is not nonzero difference, mixed-sign arithmetic, signed-zero semantics, multiplication, division, cross-binade renormalization, IEEE rounding-mode conformance, overflow/underflow, subnormal arithmetic, NaN/Infinity, fenv or compiled conformance.",
+         "proof_file": "kernel/Binary64NegativeNormalZeroDifference.lean",
+         "proof_sha256": "0b1248133b6396da8dd9d1b4c582c46a4d14f46b12033093c03f879a65d892f9",
+         "statement_sha256": "4a8573431cb658cf7c22bf9cdb8698c42e3f56d6582c9ac59b2a133e0b2820fd",
+         "theorem_id": "kernel.binary64_negative_normal_zero_difference.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -3566,11 +3622,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "ea412c4e24729de42058e22f072352c9ee422bec14e75fc176215779c1f9605b",
+           "lakefile.toml": "79cdfa27147d91ffed49bd54a1429b7251103826e19006a41e2cec2d6c748bca",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "f7388dca94f8cf46a8b46cf964a9ce1b3fea52e47af4907c27f62e67606f464c"
+           "toolchain.json": "be4ae020e2c70b8f6fd4fd8e258e479564c175b131ae9666aa69f5e2bf73ba50"
          },
-         "sha256": "3640905a3640197f968ba8091eaadf5694934073db51fe6e038ab9166296cdea"
+         "sha256": "ed3ae1d59a403d1da7e767249f81a79a312041c714b87512d6167e2ea92f85bd"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -6230,6 +6286,97 @@ conformance.
      ],
      "external_hypotheses": [],
      "theorem_name": "binary64_negative_normal_division_outward"
+   }
+
+
+Binary64 negative-normal zero-difference enclosure contract
+===========================================================
+
+Source: ``ip.binary64_negative_normal_zero_difference_spec_facts``.
+
+``ip.check_binary64_negative_normal_zero_difference_proof``
+recomputes the exact signed decodes of two same-binade negative
+normal patterns with equal mantissas, their exact zero
+difference and the canonical positive zero container on the
+zero/subnormal grid, then verifies that the zero container
+encloses the difference from both sides. The normal floor/ceil
+containers cannot represent zero, so the accepted zero/subnormal
+decode is used. This is not nonzero difference, mixed-sign
+arithmetic, signed-zero semantics, multiplication, division,
+cross-binade renormalization, IEEE rounding-mode,
+overflow/underflow, subnormal arithmetic, NaN/Infinity, fenv or
+compiled conformance.
+
+::
+
+   {
+     "checked_facts": [
+       "exponent_normal_holds",
+       "left_sign_negative",
+       "right_sign_negative",
+       "left_pattern_valid",
+       "right_pattern_valid",
+       "left_decode_matches",
+       "right_decode_matches",
+       "equal_mantissas_hold",
+       "difference_matches_recomputed",
+       "difference_zero_holds",
+       "down_exponent_zero_holds",
+       "up_exponent_zero_holds",
+       "down_bits_encoded",
+       "up_bits_encoded",
+       "down_kind_matches",
+       "up_kind_matches",
+       "down_decodes",
+       "up_decodes",
+       "down_le_difference",
+       "difference_le_up",
+       "zero_difference_enclosure_holds"
+     ],
+     "claim": "kernel.binary64_negative_normal_zero_difference.v1",
+     "conclusion": "exact_zero_difference_enclosed_by_binary64_zero_container",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "division_support",
+       "integer_power_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "full_binary64_conformance",
+       "binary64_arithmetic",
+       "full_binary64_addition",
+       "full_binary64_subtraction",
+       "binary64_negative_addition",
+       "binary64_negative_subtraction",
+       "binary64_negative_multiplication",
+       "binary64_negative_division",
+       "mixed_sign_binary64_arithmetic",
+       "binary64_subtraction",
+       "binary64_multiplication",
+       "binary64_division",
+       "cross_binade_renormalization",
+       "full_binary64_outward_rounding",
+       "rounding_mode_conformance",
+       "fraction_to_binary64_conversion",
+       "overflow_underflow_subnormal",
+       "binary64_exact_subnormal",
+       "normal_subnormal_transition",
+       "NaN_infinity_enclosure",
+       "fenv_state",
+       "observed_endpoints_produced_by_the_declared_binary",
+       "compiler_flags_conformance",
+       "observed_float_inputs",
+       "binary64_positive_result_difference",
+       "binary64_negative_result_difference",
+       "signed_zero_semantics"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "binary64_negative_normal_zero_difference_outward"
    }
 
 

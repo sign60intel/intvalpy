@@ -292,6 +292,10 @@ __all__ = [
     'binary64_negative_normal_division_spec_facts',
     'binary64_negative_normal_division_facts',
     'check_binary64_negative_normal_division_proof',
+    'BINARY64_NEGATIVE_NORMAL_ZERO_DIFFERENCE_CLAIM',
+    'binary64_negative_normal_zero_difference_spec_facts',
+    'binary64_negative_normal_zero_difference_facts',
+    'check_binary64_negative_normal_zero_difference_proof',
     'BINARY64_POSITIVE_NORMAL_MULTIPLICATION_CLAIM',
     'binary64_positive_normal_multiplication_spec_facts',
     'binary64_positive_normal_multiplication_facts',
@@ -723,6 +727,9 @@ BINARY64_NEGATIVE_NORMAL_MULTIPLICATION_CLAIM = (
 )
 BINARY64_NEGATIVE_NORMAL_DIVISION_CLAIM = (
     'kernel.binary64_negative_normal_division.v1'
+)
+BINARY64_NEGATIVE_NORMAL_ZERO_DIFFERENCE_CLAIM = (
+    'kernel.binary64_negative_normal_zero_difference.v1'
 )
 BINARY64_POSITIVE_NORMAL_MULTIPLICATION_CLAIM = (
     'kernel.binary64_positive_normal_multiplication.v1'
@@ -22501,6 +22508,340 @@ def check_binary64_negative_normal_division_proof(
     )
 
 
+# C4-strict slice 6: exact zero difference for two same-binade negative normal
+# bit patterns with equal mantissas. The checker recomputes the signed decodes,
+# the exact zero difference, the canonical positive zero container on the
+# zero/subnormal grid and both enclosure inequalities from exact built-in wire
+# values. The Lean theorem uses the accepted zero/subnormal decode for the
+# canonical zero container because the normal containers cannot represent zero.
+# This is not nonzero difference, mixed-sign arithmetic, signed-zero semantics,
+# multiplication, division, cross-binade renormalization, IEEE rounding-mode
+# conformance, overflow/underflow, subnormal arithmetic, NaN/Infinity, fenv or
+# compiled conformance.
+_BINARY64_NEGATIVE_NORMAL_ZERO_DIFFERENCE_NON_CLAIMS: Tuple[str, ...] = (
+    (
+        'verified_compiled_kernel',
+        'IEEE_754_rounding',
+        'Cython_extension_conformance',
+        'verified_libm_conformance',
+        'compiled_fenv_conformance',
+        'compiled_binary64_conformance',
+        'transcendental_operations',
+        'division_support',
+        'integer_power_support',
+        'machine_checked_mean_value_theorem',
+        'compiled_kernel_verification',
+    )
+    + (
+        'full_binary64_conformance',
+        'binary64_arithmetic',
+        'full_binary64_addition',
+        'full_binary64_subtraction',
+        'binary64_negative_addition',
+        'binary64_negative_subtraction',
+        'binary64_negative_multiplication',
+        'binary64_negative_division',
+        'mixed_sign_binary64_arithmetic',
+        'binary64_subtraction',
+        'binary64_multiplication',
+        'binary64_division',
+        'cross_binade_renormalization',
+        'full_binary64_outward_rounding',
+        'rounding_mode_conformance',
+        'fraction_to_binary64_conversion',
+        'overflow_underflow_subnormal',
+        'binary64_exact_subnormal',
+        'normal_subnormal_transition',
+        'NaN_infinity_enclosure',
+        'fenv_state',
+        'observed_endpoints_produced_by_the_declared_binary',
+        'compiler_flags_conformance',
+        'observed_float_inputs',
+        'binary64_positive_result_difference',
+        'binary64_negative_result_difference',
+        'signed_zero_semantics',
+    )
+)
+
+
+_BINARY64_NEGATIVE_NORMAL_ZERO_DIFFERENCE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'binary64_negative_normal_zero_difference_outward',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'exponent_normal_holds',
+        'left_sign_negative',
+        'right_sign_negative',
+        'left_pattern_valid',
+        'right_pattern_valid',
+        'left_decode_matches',
+        'right_decode_matches',
+        'equal_mantissas_hold',
+        'difference_matches_recomputed',
+        'difference_zero_holds',
+        'down_exponent_zero_holds',
+        'up_exponent_zero_holds',
+        'down_bits_encoded',
+        'up_bits_encoded',
+        'down_kind_matches',
+        'up_kind_matches',
+        'down_decodes',
+        'up_decodes',
+        'down_le_difference',
+        'difference_le_up',
+        'zero_difference_enclosure_holds',
+    ),
+    'excluded_claims': _BINARY64_NEGATIVE_NORMAL_ZERO_DIFFERENCE_NON_CLAIMS,
+    'conclusion': 'exact_zero_difference_enclosed_by_binary64_zero_container',
+}
+
+
+def binary64_negative_normal_zero_difference_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the zero-difference core."""
+    return dict(_BINARY64_NEGATIVE_NORMAL_ZERO_DIFFERENCE_SPEC)
+
+
+@_binary64_normalized_facts
+def binary64_negative_normal_zero_difference_facts(
+    inputs: Any,
+) -> Dict[str, Any]:
+    """Recompute the same-binade negative-normal zero-difference contract."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': (
+                'binary64 zero-difference inputs must be a dictionary',
+            )
+        }
+    exponent = _binary64_exact_integer(inputs.get('exponent'))
+    left_bits = _binary64_negative_bits_shape(inputs.get('left_bits'))
+    right_bits = _binary64_negative_bits_shape(inputs.get('right_bits'))
+    down_bits = _binary64_bits_shape(inputs.get('down_bits'))
+    up_bits = _binary64_bits_shape(inputs.get('up_bits'))
+    left_value = _binary64_fraction_value(inputs.get('left_value'))
+    right_value = _binary64_fraction_value(inputs.get('right_value'))
+    difference_value = _binary64_fraction_value(
+        inputs.get('difference_value')
+    )
+    down_value = _binary64_fraction_value(inputs.get('down_value'))
+    up_value = _binary64_fraction_value(inputs.get('up_value'))
+    down_kind = inputs.get('down_kind')
+    up_kind = inputs.get('up_kind')
+    errors: List[str] = []
+    if exponent is None:
+        errors.append('exponent must be an exact integer')
+    for name, bits in (
+        ('left_bits', left_bits),
+        ('right_bits', right_bits),
+        ('down_bits', down_bits),
+        ('up_bits', up_bits),
+    ):
+        if bits is None:
+            errors.append(f'{name} has the wrong binary64 bit shape')
+    for name, value in (
+        ('left_value', left_value),
+        ('right_value', right_value),
+        ('difference_value', difference_value),
+        ('down_value', down_value),
+        ('up_value', up_value),
+    ):
+        if value is None:
+            errors.append(f'{name} must be an exact rational value')
+    for name, kind in (('down_kind', down_kind), ('up_kind', up_kind)):
+        if not isinstance(kind, str):
+            errors.append(f'{name} must be an exact string')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert exponent is not None
+    assert left_bits is not None and right_bits is not None
+    assert down_bits is not None and up_bits is not None
+    assert left_value is not None and right_value is not None
+    assert difference_value is not None
+    assert down_value is not None and up_value is not None
+    assert isinstance(down_kind, str) and isinstance(up_kind, str)
+    if not (
+        0 <= left_bits[1] < 2 ** 52 and 0 <= right_bits[1] < 2 ** 52
+    ):
+        return {
+            'errors': (
+                'binary64 input mantissa outside the declared range',
+            )
+        }
+    if not (0 <= down_bits[1] < 2 ** 52 and 0 <= up_bits[1] < 2 ** 52):
+        return {
+            'errors': (
+                'binary64 zero container mantissa outside the declared range',
+            )
+        }
+    exponent_normal_holds = 1 <= exponent <= 2044
+    left_sign_negative = True
+    right_sign_negative = True
+    left_pattern_valid = (
+        left_bits[0] == exponent and 0 <= left_bits[1] < 2 ** 52
+    )
+    right_pattern_valid = (
+        right_bits[0] == exponent and 0 <= right_bits[1] < 2 ** 52
+    )
+    _, left_magnitude = _binary64_decode_from_fields(
+        exponent, left_bits[1]
+    )
+    _, right_magnitude = _binary64_decode_from_fields(
+        exponent, right_bits[1]
+    )
+    left_signed = -left_magnitude
+    right_signed = -right_magnitude
+    difference_recomputed = left_signed - right_signed
+    equal_mantissas_hold = left_bits[1] == right_bits[1]
+    difference_matches_recomputed = (
+        difference_value == difference_recomputed
+    )
+    difference_zero_holds = difference_recomputed == 0
+    step0 = Fraction(1, 2 ** 1074)
+    down_exponent_zero_holds = down_bits[0] == 0
+    up_exponent_zero_holds = up_bits[0] == 0
+    down_bits_encoded = down_bits == (0, 0)
+    up_bits_encoded = up_bits == (0, 0)
+    down_kind_expected = 'zero' if down_bits[1] == 0 else 'subnormal'
+    up_kind_expected = 'zero' if up_bits[1] == 0 else 'subnormal'
+    down_kind_matches = down_kind == down_kind_expected
+    up_kind_matches = up_kind == up_kind_expected
+    down_decoded = Fraction(down_bits[1]) * step0
+    up_decoded = Fraction(up_bits[1]) * step0
+    down_decodes = down_value == down_decoded
+    up_decodes = up_value == up_decoded
+    down_le_difference = down_decoded <= difference_recomputed
+    difference_le_up = difference_recomputed <= up_decoded
+    holds = all(
+        (
+            exponent_normal_holds,
+            left_sign_negative,
+            right_sign_negative,
+            left_pattern_valid,
+            right_pattern_valid,
+            equal_mantissas_hold,
+            difference_matches_recomputed,
+            difference_zero_holds,
+            down_exponent_zero_holds,
+            up_exponent_zero_holds,
+            down_bits_encoded,
+            up_bits_encoded,
+            down_kind_matches,
+            up_kind_matches,
+            down_decodes,
+            up_decodes,
+            down_le_difference,
+            difference_le_up,
+        )
+    )
+    return {
+        'errors': (),
+        'exponent': exponent,
+        'left_bits': left_bits,
+        'right_bits': right_bits,
+        'down_bits': down_bits,
+        'up_bits': up_bits,
+        'left_signed': left_signed,
+        'right_signed': right_signed,
+        'difference_recomputed': difference_recomputed,
+        'step0': step0,
+        'down_decoded': down_decoded,
+        'up_decoded': up_decoded,
+        'down_kind': down_kind,
+        'up_kind': up_kind,
+        'exponent_normal_holds': exponent_normal_holds,
+        'left_sign_negative': left_sign_negative,
+        'right_sign_negative': right_sign_negative,
+        'left_pattern_valid': left_pattern_valid,
+        'right_pattern_valid': right_pattern_valid,
+        'left_decode_matches': left_value == left_signed,
+        'right_decode_matches': right_value == right_signed,
+        'equal_mantissas_hold': equal_mantissas_hold,
+        'difference_matches_recomputed': difference_matches_recomputed,
+        'difference_zero_holds': difference_zero_holds,
+        'down_exponent_zero_holds': down_exponent_zero_holds,
+        'up_exponent_zero_holds': up_exponent_zero_holds,
+        'down_bits_encoded': down_bits_encoded,
+        'up_bits_encoded': up_bits_encoded,
+        'down_kind_matches': down_kind_matches,
+        'up_kind_matches': up_kind_matches,
+        'down_decodes': down_decodes,
+        'up_decodes': up_decodes,
+        'down_le_difference': down_le_difference,
+        'difference_le_up': difference_le_up,
+        'zero_difference_enclosure_holds': holds,
+    }
+
+
+@_binary64_normalized_checker
+def check_binary64_negative_normal_zero_difference_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean negative-normal zero-difference core in Python."""
+    envelope = check_certificate(
+        certificate,
+        BINARY64_NEGATIVE_NORMAL_ZERO_DIFFERENCE_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False,
+            ('binary64 zero-difference inputs must be a dictionary',),
+            False,
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _BINARY64_NEGATIVE_NORMAL_ZERO_DIFFERENCE_SPEC, errors
+    )
+    facts = binary64_negative_normal_zero_difference_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    if _binary64_exact_integer(inputs.get('exponent')) != facts['exponent']:
+        errors.append(
+            'exponent does not match the recomputed integer field'
+        )
+    for field in ('left_bits', 'right_bits'):
+        if _binary64_negative_bits_shape(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed bit pattern')
+    for field in ('down_bits', 'up_bits'):
+        if _binary64_bits_shape(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed bit pattern')
+    for field, recomputed in (
+        ('left_value', 'left_signed'),
+        ('right_value', 'right_signed'),
+        ('difference_value', 'difference_recomputed'),
+        ('down_value', 'down_decoded'),
+        ('up_value', 'up_decoded'),
+    ):
+        if _binary64_fraction_value(inputs.get(field)) != facts[recomputed]:
+            errors.append(f'{field} does not match the recomputed rational')
+    for field in ('down_kind', 'up_kind'):
+        if not isinstance(inputs.get(field), str):
+            errors.append(f'{field} must be an exact string')
+        elif inputs.get(field) != facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed classification'
+            )
+    for field in _BINARY64_NEGATIVE_NORMAL_ZERO_DIFFERENCE_SPEC[
+        'checked_facts'
+    ]:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed zero-difference fact'
+            )
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} must be true for a zero-difference certificate'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['zero_difference_enclosure_holds']),
+    )
+
+
 @_binary64_normalized_facts
 def binary64_positive_normal_division_facts(inputs: Any) -> Dict[str, Any]:
     """Recompute the same-binade positive-normal division enclosure contract."""
@@ -24151,6 +24492,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     BINARY64_NEGATIVE_NORMAL_DIVISION_CLAIM: (
         check_binary64_negative_normal_division_proof
+    ),
+    BINARY64_NEGATIVE_NORMAL_ZERO_DIFFERENCE_CLAIM: (
+        check_binary64_negative_normal_zero_difference_proof
     ),
     BINARY64_POSITIVE_NORMAL_MULTIPLICATION_CLAIM: (
         check_binary64_positive_normal_multiplication_proof

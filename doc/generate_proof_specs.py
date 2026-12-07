@@ -899,6 +899,36 @@ def render() -> str:
         + _json_block(binary64_negative_division),
     )
 
+    binary64_negative_zero_difference = dict(
+        ip.binary64_negative_normal_zero_difference_spec_facts()
+    )
+    binary64_negative_zero_difference['claim'] = (
+        ip.BINARY64_NEGATIVE_NORMAL_ZERO_DIFFERENCE_CLAIM
+    )
+    lines += _section(
+        'Binary64 negative-normal zero-difference enclosure contract',
+        '=',
+        [
+            'Source: '
+            '``ip.binary64_negative_normal_zero_difference_spec_facts``.',
+            '',
+            '``ip.check_binary64_negative_normal_zero_difference_proof``',
+            'recomputes the exact signed decodes of two same-binade negative',
+            'normal patterns with equal mantissas, their exact zero',
+            'difference and the canonical positive zero container on the',
+            'zero/subnormal grid, then verifies that the zero container',
+            'encloses the difference from both sides. The normal floor/ceil',
+            'containers cannot represent zero, so the accepted zero/subnormal',
+            'decode is used. This is not nonzero difference, mixed-sign',
+            'arithmetic, signed-zero semantics, multiplication, division,',
+            'cross-binade renormalization, IEEE rounding-mode,',
+            'overflow/underflow, subnormal arithmetic, NaN/Infinity, fenv or',
+            'compiled conformance.',
+            '',
+        ]
+        + _json_block(binary64_negative_zero_difference),
+    )
+
     binary64_subtraction = dict(
         ip.binary64_positive_normal_subtraction_spec_facts()
     )

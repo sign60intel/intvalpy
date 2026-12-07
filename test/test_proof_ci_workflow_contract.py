@@ -62,6 +62,7 @@ PROOF_MODULES = (
     'test_binary64_negative_normal_subtraction_positive_core',
     'test_binary64_negative_normal_multiplication_core',
     'test_binary64_negative_normal_division_core',
+    'test_binary64_negative_normal_zero_difference_core',
     'test_binary64_positive_normal_decode_core',
     'test_binary64_positive_normal_division_core',
     'test_binary64_positive_normal_multiplication_core',
