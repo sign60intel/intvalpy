@@ -98,6 +98,7 @@ PROOF_MODULES = (
     'test_log_full_outward_enclosure_core',
     'test_sqrt_full_outward_enclosure_core',
     'test_sqrt_tight_outward_enclosure_core',
+    'test_sqrt_tight_full_outward_enclosure_core',
     'test_rational_witness_role',
     # WP-5 extracted/reference/bridge/wire role slices.
     'test_stage5_bridge_role',

@@ -1412,6 +1412,27 @@
       ]
     },
     {
+      "theorem_id": "kernel.sqrt_tight_full_outward_enclosure.v1",
+      "bound_claim": "kernel.sqrt_tight_full_outward_enclosure.v1",
+      "formal_statement": "For a rational argument x >= 1 split exactly as x = y * 4^k with 1 <= y <= 4 and a bounded scaling shift k, Mathlib proves roundDown lo <= Real.sqrt x <= roundUp hi where lo <= 2^k * branch_low(y) and 2^k * branch_high(y) <= hi with the tight branch bounds [1, 3/2] for y <= 9/4 and [3/2, 2] otherwise, by monotonicity of Real.sqrt. The reduction uses the exact scaling identity sqrt x = 2^k * sqrt y (Real.sqrt_mul and Real.sqrt_sq_eq_abs). This is not a compiled square root, IEEE-754 rounding, fenv, libm conformance or a non-quartic argument reduction claim.",
+      "proof_file": "kernel/SqrtTightFullOutwardEnclosure.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "machine_checked_series_remainders",
+        "verified_libm_conformance",
+        "global_argument_reduction"
+      ]
+    },
+    {
       "theorem_id": "kernel.elementary_bound_transfer.v1",
       "bound_claim": "kernel.outward_rounding_elementary.v1",
       "formal_statement": "For exp and log, explicit rational bounds are transferred through Stage 3 directed rounding; for sin and cos, Mathlib sign-reduction identities are proved and magnitude bounds are flipped or preserved; for dyadic log reduction, an explicit affine equality plus component enclosures is transferred. Series remainders and the dyadic reduction equality remain explicit theorem hypotheses, not machine-checked analytic proofs.",

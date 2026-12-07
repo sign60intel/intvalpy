@@ -152,6 +152,7 @@ Registered claims:
      "kernel.sqrt_full_outward_enclosure.v1",
      "kernel.sqrt_outward_rounding.v1",
      "kernel.sqrt_rational_witness_enclosure.v1",
+     "kernel.sqrt_tight_full_outward_enclosure.v1",
      "kernel.sqrt_tight_outward_enclosure.v1",
      "kernel.stage5_bridge_role.v1",
      "kernel.stage5_exported_endpoint_order.v1",
@@ -310,6 +311,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/SqrtOutwardRounding.lean": "1904f710a9dfcf64f48d8b6ae89283e7f379f3f1ba9caa76957a20afee597989",
        "kernel/SqrtRationalWitness.lean": "9448485182ca60c15f739f6b34a46da9e2ce86da9c19ef7b99560d632ba6dbdc",
        "kernel/SqrtTightEnclosure.lean": "ee6e19da1fb1a69a69bb247675e4dc51c34e25f78328aff575120c157a82e25a",
+       "kernel/SqrtTightFullOutwardEnclosure.lean": "f85440cc958346013291b60fbe058db4e0b281db087c93700e751c2221af9fea",
        "kernel/Stage1Scope.lean": "b66b0c7213d3de0fe3fe4e5276544eed6892beccf43088917938e96fdb324c03",
        "kernel/Stage5BridgeRole.lean": "4b4ef8c4a951029cee4d1a5ed69cfb4354d3a002b8ee4311628625764a9270c7",
        "kernel/Stage5EndpointOrder.lean": "35387c0ebd9616310659df3fe86f05f7a8991844ea9709d7971e5b00e8210433",
@@ -3521,6 +3523,29 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.sqrt_tight_full_outward_enclosure.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "machine_checked_series_remainders",
+           "verified_libm_conformance",
+           "global_argument_reduction"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "For a rational argument x >= 1 split exactly as x = y * 4^k with 1 <= y <= 4 and a bounded scaling shift k, Mathlib proves roundDown lo <= Real.sqrt x <= roundUp hi where lo <= 2^k * branch_low(y) and 2^k * branch_high(y) <= hi with the tight branch bounds [1, 3/2] for y <= 9/4 and [3/2, 2] otherwise, by monotonicity of Real.sqrt. The reduction uses the exact scaling identity sqrt x = 2^k * sqrt y (Real.sqrt_mul and Real.sqrt_sq_eq_abs). This is not a compiled square root, IEEE-754 rounding, fenv, libm conformance or a non-quartic argument reduction claim.",
+         "proof_file": "kernel/SqrtTightFullOutwardEnclosure.lean",
+         "proof_sha256": "f85440cc958346013291b60fbe058db4e0b281db087c93700e751c2221af9fea",
+         "statement_sha256": "7d41200654b26de487b7f6d7d5f30aeba2e9bd684531e859e73fc9792030a9e0",
+         "theorem_id": "kernel.sqrt_tight_full_outward_enclosure.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.sqrt_tight_outward_enclosure.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -4167,11 +4192,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "7f9552ff7113073ae87bdbb70559910c635b5812fc4341515f8b4300e7e2e5fc",
+           "lakefile.toml": "9adac63ac0c78c91619719d4099889bff6fda5c1ee8bde15c317238aba972577",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "e9cb0b4a2a43d07dea0e4b496b58d74ace023b734fe0babd913ab8d05f1b3d8b"
+           "toolchain.json": "b7e6aac22a23a29c65dbfe1fb8b5508e099be8fc4cc1ea52b0576bd8dac8f298"
          },
-         "sha256": "d7835741ca6a7588a9750ab590920fec6060c543330305f2ab2e9892ea31cb3a"
+         "sha256": "4fb54b956452318c3f272366b5a03cebdf973805863fb2508698b6e3ef9b0934"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -9262,6 +9287,56 @@ argument reduction claim.
      ],
      "external_hypotheses": [],
      "theorem_name": "sqrt_tight_outward_enclosure"
+   }
+
+
+Sqrt tight full outward enclosure contract
+==========================================
+
+Source: ``ip.sqrt_tight_full_outward_enclosure_spec_facts``.
+
+``ip.check_sqrt_tight_full_outward_enclosure_proof`` recomputes
+the exact split ``x = y * 4^k`` (with a bounded shift), the
+reduced bracket ``1 <= y <= 4``, the tight branch combination
+``2^k * low`` / ``2^k * high`` with ``[1, 3/2]`` below ``9/4``
+and ``[3/2, 2]`` above, the two endpoint hypotheses and the
+bounded-format range facts from exact built-in wire values.
+The Lean theorem composes the exact scaling identity with the
+tight branch bracket by monotonicity. It is not a compiled
+square root, IEEE-754 rounding, fenv, libm conformance or a
+non-quartic argument reduction claim.
+
+::
+
+   {
+     "checked_facts": [
+       "rational_wire_parsed",
+       "format_unit_positive",
+       "format_steps_positive",
+       "scaling_shift_bounded",
+       "doubling_equation_recomputed",
+       "argument_ge_one",
+       "reduced_in_bracket",
+       "reduced_nonnegative",
+       "lower_combined_recomputed",
+       "upper_combined_recomputed",
+       "lower_in_range",
+       "upper_in_range",
+       "sqrt_tight_full_outward_enclosure_holds"
+     ],
+     "claim": "kernel.sqrt_tight_full_outward_enclosure.v1",
+     "conclusion": "sqrt_tight_full_outward_enclosure",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "transcendental_operations",
+       "machine_checked_series_remainders",
+       "verified_libm_conformance",
+       "global_argument_reduction"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "sqrt_tight_full_outward_enclosure"
    }
 
 

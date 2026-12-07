@@ -1840,6 +1840,33 @@ def render() -> str:
         + _json_block(sqrt_tight_outward_enclosure),
     )
 
+    sqrt_tight_full_outward_enclosure = dict(
+        ip.sqrt_tight_full_outward_enclosure_spec_facts()
+    )
+    sqrt_tight_full_outward_enclosure['claim'] = (
+        ip.SQRT_TIGHT_FULL_OUTWARD_ENCLOSURE_CLAIM
+    )
+    lines += _section(
+        'Sqrt tight full outward enclosure contract',
+        '=',
+        [
+            'Source: ``ip.sqrt_tight_full_outward_enclosure_spec_facts``.',
+            '',
+            '``ip.check_sqrt_tight_full_outward_enclosure_proof`` recomputes',
+            'the exact split ``x = y * 4^k`` (with a bounded shift), the',
+            'reduced bracket ``1 <= y <= 4``, the tight branch combination',
+            '``2^k * low`` / ``2^k * high`` with ``[1, 3/2]`` below ``9/4``',
+            'and ``[3/2, 2]`` above, the two endpoint hypotheses and the',
+            'bounded-format range facts from exact built-in wire values.',
+            'The Lean theorem composes the exact scaling identity with the',
+            'tight branch bracket by monotonicity. It is not a compiled',
+            'square root, IEEE-754 rounding, fenv, libm conformance or a',
+            'non-quartic argument reduction claim.',
+            '',
+        ]
+        + _json_block(sqrt_tight_full_outward_enclosure),
+    )
+
     stage5_endpoint_order = dict(
         ip.stage5_extracted_endpoint_order_spec_facts()
     )
