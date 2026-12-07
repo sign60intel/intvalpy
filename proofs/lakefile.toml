@@ -49,6 +49,7 @@ roots = [
   "kernel.Binary64CrossBinadeAddition",
   "kernel.Binary64CrossBinadeSubtractionPositive",
   "kernel.Binary64CrossBinadeMultiplication",
+  "kernel.Binary64CrossBinadeDivision",
   "kernel.ElementaryTransfer",
   "kernel.Stage5Mirror",
   "kernel.Stage5Reference",
