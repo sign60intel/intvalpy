@@ -11,6 +11,15 @@ Slice: `4f2ca64` (C4-strict slice 40: cross-binade neg-neg division).
 - Приём произведён на основании 2/3 OS (ubuntu + macos) по решению
   владельца — не ждать windows-раннер, переходить к slice-41.
 
+## Поглощение отклонения (closure, 3/3)
+
+- Финальный итог `48102501483`: `completed/success`, все три джоба
+  (`ubuntu`, `macos`, `windows`) — success, `headSha 4f2ca64` совпадает.
+  Watcher: `✓ Complete job`, `Proof tests on ubuntu-latest: .github#2`
+  (аннотация только про Node.js 20 deprecation).
+- Отклонение «2/3» ПОГЛОЩЕНО: slice 40 зелёный на 3 OS + Tests 3/3.
+  Зелёность macOS для slice 39 по-прежнему НЕ заявлена (отдельная запись).
+
 ## Решение владельца
 
 Slice 40 ПРИНЯТ при 2/3 OS + Tests на основании:
@@ -26,5 +35,5 @@ ubuntu/macos-исполнения полного proof-сьюта на том ж
   без изменений.
 - Если поздний windows-джоб позеленеет, эта запись считается поглощённой
   (факт 3/3 фиксируется отдельно по `gh run view`).
-- Фоновый `gh run watch` Proof-прогона продолжает работать; итог
-  будет доложен отдельно.
+  → Наступило: см. раздел «Поглощение» выше.
+- Фоновый `gh run watch` Proof-прогона завершён итогом success 3/3.
