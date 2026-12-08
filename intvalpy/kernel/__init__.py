@@ -515,6 +515,10 @@ from .proof_carrying import BINARY64_CROSS_BINADE_ADDITION_CLAIM
 from .proof_carrying import binary64_cross_binade_addition_spec_facts
 from .proof_carrying import binary64_cross_binade_addition_facts
 from .proof_carrying import check_binary64_cross_binade_addition_proof
+from .proof_carrying import BINARY64_CROSS_BINADE_NEGATIVE_ADDITION_CLAIM
+from .proof_carrying import binary64_cross_binade_negative_addition_spec_facts
+from .proof_carrying import binary64_cross_binade_negative_addition_facts
+from .proof_carrying import check_binary64_cross_binade_negative_addition_proof
 from .proof_carrying import BINARY64_CROSS_BINADE_SUBTRACTION_POSITIVE_CLAIM
 from .proof_carrying import (
     binary64_cross_binade_subtraction_positive_spec_facts,

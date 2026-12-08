@@ -1232,6 +1232,37 @@ def render() -> str:
         + _json_block(binary64_cross_binade_addition),
     )
 
+    binary64_cross_binade_negative_addition = dict(
+        ip.binary64_cross_binade_negative_addition_spec_facts()
+    )
+    binary64_cross_binade_negative_addition['claim'] = (
+        ip.BINARY64_CROSS_BINADE_NEGATIVE_ADDITION_CLAIM
+    )
+    lines += _section(
+        'Binary64 cross-binade negative addition enclosure contract',
+        '=',
+        [
+            'Source: '
+            '``ip.binary64_cross_binade_negative_addition_spec_facts``.',
+            '',
+            '``ip.check_binary64_cross_binade_negative_addition_proof``',
+            'recomputes the exact signed decodes of two negative normal',
+            'patterns (possibly different input binades), their exact',
+            'negative sum, the checked output-binade witness, the scaled',
+            'magnitude range and the sign-flipped order-swapped negative',
+            'containers, then verifies down <= sum <= up. The accepted',
+            'positive-normal outward rounding core is reused on the magnitude',
+            'sum. The output binade is supplied as a checked witness;',
+            'automatic binade selection is not claimed. This is not the',
+            'positive-operand case, same-binade-only neg/neg addition,',
+            'subtraction, multiplication, division, mixed-sign operations,',
+            'IEEE rounding-mode, overflow/underflow, subnormal, NaN/Infinity,',
+            'fenv or compiled conformance.',
+            '',
+        ]
+        + _json_block(binary64_cross_binade_negative_addition),
+    )
+
     binary64_cross_binade_subtraction_positive = dict(
         ip.binary64_cross_binade_subtraction_positive_spec_facts()
     )
