@@ -1018,6 +1018,37 @@ def render() -> str:
         + _json_block(binary64_mixed_sign_addition_reversed_positive),
     )
 
+    binary64_mixed_sign_addition_reversed_nonpositive = dict(
+        ip.binary64_mixed_sign_addition_reversed_nonpositive_spec_facts()
+    )
+    binary64_mixed_sign_addition_reversed_nonpositive['claim'] = (
+        ip.BINARY64_MIXED_SIGN_ADDITION_REVERSED_NONPOSITIVE_CLAIM
+    )
+    lines += _section(
+        'Binary64 reversed mixed-sign addition (nonpositive result) '
+        'enclosure contract',
+        '=',
+        [
+            'Source: '
+            '``ip.binary64_mixed_sign_addition_reversed_nonpositive_spec_facts``.',
+            '',
+            '``ip.check_binary64_mixed_sign_addition_reversed_nonpositive_proof``',
+            'recomputes the exact signed decodes of a positive left and a',
+            'negative right same-binade normal pattern, their nonpositive',
+            'sum, the checked output-binade witness, the shifted difference',
+            'range and the sign-flipped order-swapped negative containers,',
+            'then verifies down <= sum <= up. The accepted positive-normal',
+            'subtraction core is reused on the swapped pair (right, left).',
+            'This is not the positive-result case, the left-negative',
+            'orientation, same-binade mixed-sign subtraction,',
+            'multiplication, division, cross-binade renormalization, IEEE',
+            'rounding-mode, overflow/underflow, subnormal, NaN/Infinity,',
+            'fenv or compiled conformance.',
+            '',
+        ]
+        + _json_block(binary64_mixed_sign_addition_reversed_nonpositive),
+    )
+
     binary64_mixed_sign_multiplication_negative = dict(
         ip.binary64_mixed_sign_multiplication_negative_spec_facts()
     )

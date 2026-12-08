@@ -187,6 +187,7 @@ jobs:
             test_binary64_mixed_sign_addition_positive_core \
             test_binary64_mixed_sign_addition_nonpositive_core \
             test_binary64_mixed_sign_addition_reversed_positive_core \
+            test_binary64_mixed_sign_addition_reversed_nonpositive_core \
             test_binary64_mixed_sign_multiplication_negative_core \
             test_binary64_mixed_sign_multiplication_reversed_negative_core \
             test_binary64_mixed_sign_division_negative_core \

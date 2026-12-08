@@ -483,6 +483,14 @@ from .proof_carrying import binary64_mixed_sign_addition_reversed_positive_facts
 from .proof_carrying import (
     check_binary64_mixed_sign_addition_reversed_positive_proof,
 )
+from .proof_carrying import BINARY64_MIXED_SIGN_ADDITION_REVERSED_NONPOSITIVE_CLAIM
+from .proof_carrying import (
+    binary64_mixed_sign_addition_reversed_nonpositive_spec_facts,
+)
+from .proof_carrying import binary64_mixed_sign_addition_reversed_nonpositive_facts
+from .proof_carrying import (
+    check_binary64_mixed_sign_addition_reversed_nonpositive_proof,
+)
 from .proof_carrying import BINARY64_MIXED_SIGN_SUBTRACTION_POSITIVE_CLAIM
 from .proof_carrying import (
     binary64_mixed_sign_subtraction_positive_spec_facts,

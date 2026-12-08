@@ -230,6 +230,9 @@ EXPECTED_CLAIMS = {
     'kernel.binary64_mixed_sign_addition_reversed_positive.v1': (
         ip.BINARY64_MIXED_SIGN_ADDITION_REVERSED_POSITIVE_CLAIM
     ),
+    'kernel.binary64_mixed_sign_addition_reversed_nonpositive.v1': (
+        ip.BINARY64_MIXED_SIGN_ADDITION_REVERSED_NONPOSITIVE_CLAIM
+    ),
     'kernel.binary64_mixed_sign_multiplication_negative.v1': (
         ip.BINARY64_MIXED_SIGN_MULTIPLICATION_NEGATIVE_CLAIM
     ),
@@ -1104,6 +1107,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.BINARY64_MIXED_SIGN_ADDITION_REVERSED_POSITIVE_CLAIM: (
                 ip.binary64_mixed_sign_addition_reversed_positive_spec_facts()
+            ),
+            ip.BINARY64_MIXED_SIGN_ADDITION_REVERSED_NONPOSITIVE_CLAIM: (
+                ip.binary64_mixed_sign_addition_reversed_nonpositive_spec_facts()
             ),
             ip.BINARY64_MIXED_SIGN_MULTIPLICATION_NEGATIVE_CLAIM: (
                 ip.binary64_mixed_sign_multiplication_negative_spec_facts()

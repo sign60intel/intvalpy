@@ -80,6 +80,7 @@
     "kernel.binary64_mixed_sign_addition_positive.v1",
     "kernel.binary64_mixed_sign_addition_nonpositive.v1",
     "kernel.binary64_mixed_sign_addition_reversed_positive.v1",
+    "kernel.binary64_mixed_sign_addition_reversed_nonpositive.v1",
     "kernel.binary64_mixed_sign_multiplication_negative.v1",
     "kernel.binary64_mixed_sign_multiplication_reversed_negative.v1",
     "kernel.binary64_mixed_sign_division_negative.v1",
