@@ -67,6 +67,7 @@ roots = [
   "kernel.Binary64CrossBinadeMixedSignSubtractionReversedPositive",
   "kernel.Binary64CrossBinadeMixedSignAdditionReversedPositive",
   "kernel.Binary64CrossBinadeMixedSignAdditionNonpositive",
+  "kernel.Binary64CrossBinadeMixedSignAdditionReversedNonpositive",
   "kernel.ElementaryTransfer",
   "kernel.Stage5Mirror",
   "kernel.Stage5Reference",
