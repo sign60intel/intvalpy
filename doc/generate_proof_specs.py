@@ -1255,6 +1255,37 @@ def render() -> str:
         + _json_block(binary64_cross_binade_mixed_sign_division_reversed_negative),
     )
 
+    binary64_cross_binade_mixed_sign_subtraction_reversed_positive = dict(
+        ip.binary64_cross_binade_mixed_sign_subtraction_reversed_positive_spec_facts()
+    )
+    binary64_cross_binade_mixed_sign_subtraction_reversed_positive['claim'] = (
+        ip.BINARY64_CROSS_BINADE_MIXED_SIGN_SUBTRACTION_REVERSED_POSITIVE_CLAIM
+    )
+    lines += _section(
+        'Binary64 cross-binade reversed mixed-sign subtraction (positive '
+        'result) enclosure contract',
+        '=',
+        [
+            'Source: '
+            '``ip.binary64_cross_binade_mixed_sign_subtraction_reversed_positive_spec_facts``.',
+            '',
+            '``ip.check_binary64_cross_binade_mixed_sign_subtraction_reversed_positive_proof``',
+            'recomputes the exact signed decodes of a positive left pattern',
+            'and a negative right pattern (possibly different input binades),',
+            'their exact positive difference, the checked output-binade',
+            'witness, the scaled mantissa range of the magnitude sum and the',
+            'positive floor/ceil bit containers, then verifies',
+            'down <= difference <= up. The output binade is supplied',
+            'as a checked witness. This is not the nonpositive-result case,',
+            'same-binade-only mixed-sign arithmetic, cross-binade',
+            'mixed-sign addition/multiplication/division, the left-negative',
+            'orientation, IEEE rounding-mode, overflow/underflow, subnormal,',
+            'NaN/Infinity, fenv or compiled conformance.',
+            '',
+        ]
+        + _json_block(binary64_cross_binade_mixed_sign_subtraction_reversed_positive),
+    )
+
     binary64_cross_binade_multiplication = dict(
         ip.binary64_cross_binade_multiplication_spec_facts()
     )
