@@ -126,6 +126,7 @@ roots = [
   "kernel.Binary64OutwardRounding",
   "kernel.Binary64PositiveNormalAddition",
   "kernel.Binary64PositiveNormalSubtraction",
+  "kernel.Binary64PositiveNormalSubtractionNegative",
   "kernel.Binary64PositiveNormalMultiplication",
   "kernel.Binary64PositiveNormalDivision",
   "kernel.Binary64ZeroSubnormal",

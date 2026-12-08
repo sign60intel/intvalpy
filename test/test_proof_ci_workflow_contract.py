@@ -95,6 +95,7 @@ PROOF_MODULES = (
     'test_binary64_positive_normal_division_core',
     'test_binary64_positive_normal_multiplication_core',
     'test_binary64_positive_normal_subtraction_core',
+    'test_binary64_positive_normal_subtraction_negative_core',
     'test_binary64_zero_subnormal_core',
     # WP-4 rational witnesses and the scoped WP-6 role theorem.
     'test_sqrt_rational_witness_enclosure_core',
