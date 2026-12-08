@@ -1323,6 +1323,38 @@ def render() -> str:
         + _json_block(binary64_cross_binade_negative_subtraction),
     )
 
+    binary64_cross_binade_negative_normal_subtraction = dict(
+        ip.binary64_cross_binade_negative_normal_subtraction_spec_facts()
+    )
+    binary64_cross_binade_negative_normal_subtraction['claim'] = (
+        ip.BINARY64_CROSS_BINADE_NEGATIVE_NORMAL_SUBTRACTION_CLAIM
+    )
+    lines += _section(
+        'Binary64 cross-binade negative-normal subtraction enclosure '
+        'contract',
+        '=',
+        [
+            'Source: '
+            '``ip.binary64_cross_binade_negative_normal_subtraction_spec_facts``.',
+            '',
+            '``ip.check_binary64_cross_binade_negative_normal_subtraction_proof``',
+            'recomputes the exact signed decodes of two negative normal',
+            'patterns (possibly different input binades), their exact',
+            'negative difference, the checked output-binade witness, the',
+            'scaled magnitude range and the sign-flipped order-swapped',
+            'negative containers, then verifies down <= difference <= up.',
+            'The accepted positive-normal outward rounding core is reused',
+            'on the magnitude difference. The output binade is supplied as',
+            'a checked witness. This is not the positive-result case, other',
+            'operand orientations, same-binade-only subtraction, addition,',
+            'multiplication, division, mixed-sign operations, automatic',
+            'binade selection, IEEE rounding-mode, overflow/underflow,',
+            'subnormal, NaN/Infinity, fenv or compiled conformance.',
+            '',
+        ]
+        + _json_block(binary64_cross_binade_negative_normal_subtraction),
+    )
+
     binary64_cross_binade_mixed_sign_addition_positive = dict(
         ip.binary64_cross_binade_mixed_sign_addition_positive_spec_facts()
     )
