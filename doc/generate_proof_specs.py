@@ -1748,6 +1748,37 @@ def render() -> str:
         + _json_block(binary64_cross_binade_division),
     )
 
+    binary64_cross_binade_negative_normal_division = dict(
+        ip.binary64_cross_binade_negative_normal_division_spec_facts()
+    )
+    binary64_cross_binade_negative_normal_division['claim'] = (
+        ip.BINARY64_CROSS_BINADE_NEGATIVE_NORMAL_DIVISION_CLAIM
+    )
+    lines += _section(
+        'Binary64 cross-binade neg-neg division enclosure contract',
+        '=',
+        [
+            'Source: '
+            '``ip.binary64_cross_binade_negative_normal_division_spec_facts``.',
+            '',
+            '``ip.check_binary64_cross_binade_negative_normal_division_proof``',
+            'recomputes the exact signed decodes of two negative normal',
+            'patterns (possibly different input binades), their exact',
+            'positive quotient, the checked output-binade witness, the scaled',
+            'mantissa range and the floor/ceil bit containers, then verifies',
+            'down <= quotient <= up. The negative signs cancel',
+            '(neg_div_neg_eq) and the accepted positive-normal outward',
+            'rounding core is reused on the magnitude quotient. The output',
+            'binade is supplied as a checked witness. This is not the',
+            'mixed-sign or positive-operand case, same-binade-only division,',
+            'addition, subtraction, multiplication, IEEE rounding-mode,',
+            'overflow/underflow, subnormal, NaN/Infinity, fenv or compiled',
+            'conformance.',
+            '',
+        ]
+        + _json_block(binary64_cross_binade_negative_normal_division),
+    )
+
     binary64_automatic_binade_selection = dict(
         ip.binary64_automatic_binade_selection_spec_facts()
     )
