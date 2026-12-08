@@ -91,6 +91,7 @@
     "kernel.binary64_cross_binade_mixed_sign_division_reversed_negative.v1",
     "kernel.binary64_cross_binade_mixed_sign_subtraction_reversed_positive.v1",
     "kernel.binary64_cross_binade_mixed_sign_addition_reversed_positive.v1",
+    "kernel.binary64_cross_binade_mixed_sign_addition_nonpositive.v1",
     "kernel.binary64_cross_binade_multiplication.v1",
     "kernel.binary64_cross_binade_division.v1",
     "kernel.binary64_positive_normal_subtraction.v1",
