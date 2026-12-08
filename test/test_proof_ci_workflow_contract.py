@@ -65,6 +65,7 @@ PROOF_MODULES = (
     'test_binary64_negative_normal_zero_difference_core',
     'test_binary64_mixed_sign_addition_positive_core',
     'test_binary64_mixed_sign_addition_nonpositive_core',
+    'test_binary64_mixed_sign_addition_reversed_positive_core',
     'test_binary64_mixed_sign_multiplication_negative_core',
     'test_binary64_mixed_sign_multiplication_reversed_negative_core',
     'test_binary64_mixed_sign_division_negative_core',
