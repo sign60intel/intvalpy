@@ -988,6 +988,38 @@ def render() -> str:
         + _json_block(binary64_mixed_sign_addition_nonpositive),
     )
 
+    binary64_mixed_sign_multiplication_negative = dict(
+        ip.binary64_mixed_sign_multiplication_negative_spec_facts()
+    )
+    binary64_mixed_sign_multiplication_negative['claim'] = (
+        ip.BINARY64_MIXED_SIGN_MULTIPLICATION_NEGATIVE_CLAIM
+    )
+    lines += _section(
+        'Binary64 mixed-sign multiplication (negative result) enclosure '
+        'contract',
+        '=',
+        [
+            'Source: '
+            '``ip.binary64_mixed_sign_multiplication_negative_spec_facts``.',
+            '',
+            '``ip.check_binary64_mixed_sign_multiplication_negative_proof``',
+            'recomputes the exact signed decodes of a negative left and a',
+            'positive right same-binade normal pattern, their negative product,',
+            'the checked output-binade witness, the shifted significand-product',
+            'range and the sign-flipped order-swapped floor/ceil bit containers,',
+            'then verifies down <= product <= up. The accepted',
+            'positive-normal multiplication core is reused on (left, right)',
+            'with sign flip. This is not the positive-result case, the',
+            'reversed orientation, same-sign multiplication, division,',
+            'addition, subtraction, cross-binade renormalization, exact',
+            'product representability, IEEE rounding-mode,',
+            'overflow/underflow, subnormal, NaN/Infinity, fenv or compiled',
+            'conformance.',
+            '',
+        ]
+        + _json_block(binary64_mixed_sign_multiplication_negative),
+    )
+
     binary64_mixed_sign_subtraction_positive = dict(
         ip.binary64_mixed_sign_subtraction_positive_spec_facts()
     )

@@ -360,6 +360,10 @@ __all__ = [
     'binary64_cross_binade_mixed_sign_addition_reversed_nonpositive_spec_facts',
     'binary64_cross_binade_mixed_sign_addition_reversed_nonpositive_facts',
     'check_binary64_cross_binade_mixed_sign_addition_reversed_nonpositive_proof',
+    'BINARY64_MIXED_SIGN_MULTIPLICATION_NEGATIVE_CLAIM',
+    'binary64_mixed_sign_multiplication_negative_spec_facts',
+    'binary64_mixed_sign_multiplication_negative_facts',
+    'check_binary64_mixed_sign_multiplication_negative_proof',
     'BINARY64_CROSS_BINADE_MULTIPLICATION_CLAIM',
     'binary64_cross_binade_multiplication_spec_facts',
     'binary64_cross_binade_multiplication_facts',
@@ -882,6 +886,9 @@ BINARY64_CROSS_BINADE_MIXED_SIGN_ADDITION_NONPOSITIVE_CLAIM = (
 )
 BINARY64_CROSS_BINADE_MIXED_SIGN_ADDITION_REVERSED_NONPOSITIVE_CLAIM = (
     'kernel.binary64_cross_binade_mixed_sign_addition_reversed_nonpositive.v1'
+)
+BINARY64_MIXED_SIGN_MULTIPLICATION_NEGATIVE_CLAIM = (
+    'kernel.binary64_mixed_sign_multiplication_negative.v1'
 )
 BINARY64_CROSS_BINADE_MULTIPLICATION_CLAIM = (
     'kernel.binary64_cross_binade_multiplication.v1'
@@ -28969,6 +28976,350 @@ def check_binary64_cross_binade_mixed_sign_addition_reversed_nonpositive_proof(
     )
 
 
+# C4-strict slice 29: same-binade mixed-sign multiplication (left
+# negative, right positive), negative result.
+_BINARY64_MIXED_SIGN_MULTIPLICATION_NEGATIVE_NON_CLAIMS: Tuple[str, ...] = (
+    _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS
+    + (
+        'full_binary64_conformance',
+        'binary64_arithmetic',
+        'full_binary64_addition',
+        'full_binary64_subtraction',
+        'full_binary64_multiplication',
+        'full_binary64_division',
+        'binary64_negative_addition',
+        'binary64_negative_subtraction',
+        'binary64_negative_multiplication',
+        'binary64_negative_division',
+        'binary64_subtraction',
+        'binary64_multiplication',
+        'binary64_division',
+        'mixed_sign_binary64_addition',
+        'mixed_sign_binary64_subtraction',
+        'mixed_sign_binary64_multiplication',
+        'mixed_sign_binary64_division',
+        'binary64_negative_difference',
+        'binary64_zero_difference',
+        'full_binary64_outward_rounding',
+        'rounding_mode_conformance',
+        'fraction_to_binary64_conversion',
+        'overflow_underflow_subnormal',
+        'NaN_infinity_enclosure',
+        'fenv_state',
+        'observed_endpoints_produced_by_the_declared_binary',
+        'compiler_flags_conformance',
+        'observed_float_inputs',
+    )
+)
+_BINARY64_MIXED_SIGN_MULTIPLICATION_NEGATIVE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'binary64_mixed_sign_multiplication_negative_outward',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'exponent_normal_holds',
+        'output_exponent_normal_holds',
+        'shift_nonnegative_holds',
+        'exponent_relation_holds',
+        'left_sign_negative',
+        'right_sign_positive',
+        'left_pattern_valid',
+        'right_pattern_valid',
+        'left_decode_matches',
+        'right_decode_matches',
+        'product_matches_recomputed',
+        'product_negative_holds',
+        'shifted_product_in_range',
+        'scaled_matches_shifted_product',
+        'scaled_in_range',
+        'down_bits_encoded',
+        'up_bits_encoded',
+        'down_mantissa_valid',
+        'up_mantissa_valid',
+        'down_decodes',
+        'up_decodes',
+        'down_le_product',
+        'product_le_up',
+        'outward_multiplication_holds',
+    ),
+    'excluded_claims': _BINARY64_MIXED_SIGN_MULTIPLICATION_NEGATIVE_NON_CLAIMS,
+    'conclusion': 'exact_mixed_sign_negative_product_enclosed_by_binary64_floor_ceil',
+}
+
+
+def binary64_mixed_sign_multiplication_negative_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the mixed-sign multiplication core."""
+    return dict(_BINARY64_MIXED_SIGN_MULTIPLICATION_NEGATIVE_SPEC)
+
+
+@_binary64_normalized_facts
+def binary64_mixed_sign_multiplication_negative_facts(
+    inputs: Any,
+) -> Dict[str, Any]:
+    """Recompute the same-binade mixed-sign multiplication (negative result) contract."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': (
+                'binary64 mixed-sign multiplication inputs must be a dictionary',
+            )
+        }
+    exponent = _binary64_exact_integer(inputs.get('exponent'))
+    output_exponent = _binary64_exact_integer(inputs.get('output_exponent'))
+    shift = _binary64_exact_integer(inputs.get('shift'))
+    left_bits = _binary64_negative_bits_shape(inputs.get('left_bits'))
+    right_bits = _binary64_bits_shape(inputs.get('right_bits'))
+    down_bits = _binary64_negative_bits_shape(inputs.get('down_bits'))
+    up_bits = _binary64_negative_bits_shape(inputs.get('up_bits'))
+    left_value = _binary64_fraction_value(inputs.get('left_value'))
+    right_value = _binary64_fraction_value(inputs.get('right_value'))
+    product_value = _binary64_fraction_value(inputs.get('product_value'))
+    down_value = _binary64_fraction_value(inputs.get('down_value'))
+    up_value = _binary64_fraction_value(inputs.get('up_value'))
+    errors: List[str] = []
+    for name, value in (
+        ('exponent', exponent),
+        ('output_exponent', output_exponent),
+        ('shift', shift),
+    ):
+        if value is None:
+            errors.append(f'{name} must be an exact integer')
+    for name, bits in (
+        ('left_bits', left_bits),
+        ('right_bits', right_bits),
+        ('down_bits', down_bits),
+        ('up_bits', up_bits),
+    ):
+        if bits is None:
+            errors.append(f'{name} has the wrong binary64 bit shape')
+    for name, value in (
+        ('left_value', left_value),
+        ('right_value', right_value),
+        ('product_value', product_value),
+        ('down_value', down_value),
+        ('up_value', up_value),
+    ):
+        if value is None:
+            errors.append(f'{name} must be an exact rational value')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert exponent is not None
+    assert output_exponent is not None and shift is not None
+    assert left_bits is not None and right_bits is not None
+    assert down_bits is not None and up_bits is not None
+    assert left_value is not None and right_value is not None
+    assert product_value is not None
+    assert down_value is not None and up_value is not None
+    # Mirror the positive multiplication guard: the lower bound follows from
+    # 1 <= E <= 2044 and 1 <= F <= 2045; the upper bound guards exponentiation.
+    if shift < -3012 or shift > 1075:
+        return {'errors': ('shift outside the declared binade range',)}
+    exponent_normal_holds = 1 <= exponent <= 2044
+    output_exponent_normal_holds = 1 <= output_exponent <= 2045
+    shift_nonnegative_holds = shift >= 0
+    exponent_relation_holds = output_exponent + 1075 == 2 * exponent + shift
+    left_sign_negative = True
+    right_sign_positive = True
+    left_pattern_valid = (
+        left_bits[0] == exponent and 0 <= left_bits[1] < 2 ** 52
+    )
+    right_pattern_valid = (
+        right_bits[0] == exponent and 0 <= right_bits[1] < 2 ** 52
+    )
+    left_step, left_magnitude = _binary64_decode_from_fields(
+        exponent, left_bits[1]
+    )
+    right_step, right_magnitude = _binary64_decode_from_fields(
+        exponent, right_bits[1]
+    )
+    left_signed = -left_magnitude
+    right_signed = right_magnitude
+    product_recomputed = left_signed * right_signed
+    product_negative_holds = product_recomputed < Fraction(0)
+    magnitude_product = left_magnitude * right_magnitude
+    significand_product = (2 ** 52 + left_bits[1]) * (
+        2 ** 52 + right_bits[1]
+    )
+    shifted_product = Fraction(significand_product) / (Fraction(2) ** shift)
+    shifted_product_in_range = (
+        Fraction(2 ** 52) <= shifted_product <= Fraction(2 ** 53 - 1)
+    )
+    out_step = Fraction(2) ** (output_exponent - 1075)
+    # The Lean scaled mantissa is taken on the positive magnitude product.
+    scaled = magnitude_product / out_step - Fraction(2 ** 52)
+    scaled_shifted = shifted_product - Fraction(2 ** 52)
+    scaled_matches_shifted_product = scaled == scaled_shifted
+    scaled_in_range = Fraction(0) <= scaled <= Fraction(2 ** 52 - 1)
+    # Sign-flipped order-swapped containers: the down container stores
+    # the ceil mantissa (negated), the up container the floor mantissa.
+    down_mantissa = math.ceil(scaled)
+    up_mantissa = math.floor(scaled)
+    down_mantissa_valid = 0 <= down_mantissa < 2 ** 52
+    up_mantissa_valid = 0 <= up_mantissa < 2 ** 52
+    down_bits_encoded = down_bits == (output_exponent, down_mantissa)
+    up_bits_encoded = up_bits == (output_exponent, up_mantissa)
+    _, down_magnitude = _binary64_decode_from_fields(
+        output_exponent, down_mantissa
+    )
+    _, up_magnitude = _binary64_decode_from_fields(
+        output_exponent, up_mantissa
+    )
+    down_signed = -down_magnitude
+    up_signed = -up_magnitude
+    left_decode_matches = left_value == left_signed
+    right_decode_matches = right_value == right_signed
+    product_matches_recomputed = product_value == product_recomputed
+    down_decodes = down_value == down_signed
+    up_decodes = up_value == up_signed
+    down_le_product = down_signed <= product_recomputed
+    product_le_up = product_recomputed <= up_signed
+    holds = all(
+        (
+            exponent_normal_holds,
+            output_exponent_normal_holds,
+            shift_nonnegative_holds,
+            exponent_relation_holds,
+            left_sign_negative,
+            right_sign_positive,
+            left_pattern_valid,
+            right_pattern_valid,
+            left_decode_matches,
+            right_decode_matches,
+            product_matches_recomputed,
+            product_negative_holds,
+            shifted_product_in_range,
+            scaled_matches_shifted_product,
+            scaled_in_range,
+            down_bits_encoded,
+            up_bits_encoded,
+            down_mantissa_valid,
+            up_mantissa_valid,
+            down_decodes,
+            up_decodes,
+            down_le_product,
+            product_le_up,
+        )
+    )
+    return {
+        'errors': (),
+        'exponent': exponent,
+        'output_exponent': output_exponent,
+        'shift': shift,
+        'left_bits': left_bits,
+        'right_bits': right_bits,
+        'down_bits': down_bits,
+        'up_bits': up_bits,
+        'left_step': left_step,
+        'right_step': right_step,
+        'left_magnitude': left_magnitude,
+        'right_magnitude': right_magnitude,
+        'left_signed': left_signed,
+        'right_signed': right_signed,
+        'product_recomputed': product_recomputed,
+        'magnitude_product': magnitude_product,
+        'significand_product': significand_product,
+        'shifted_product': shifted_product,
+        'out_exponent': output_exponent,
+        'out_step': out_step,
+        'scaled': scaled,
+        'scaled_shifted': scaled_shifted,
+        'down_mantissa': down_mantissa,
+        'up_mantissa': up_mantissa,
+        'down_magnitude': down_magnitude,
+        'up_magnitude': up_magnitude,
+        'down_signed': down_signed,
+        'up_signed': up_signed,
+        'exponent_normal_holds': exponent_normal_holds,
+        'output_exponent_normal_holds': output_exponent_normal_holds,
+        'shift_nonnegative_holds': shift_nonnegative_holds,
+        'exponent_relation_holds': exponent_relation_holds,
+        'left_sign_negative': left_sign_negative,
+        'right_sign_positive': right_sign_positive,
+        'left_pattern_valid': left_pattern_valid,
+        'right_pattern_valid': right_pattern_valid,
+        'left_decode_matches': left_decode_matches,
+        'right_decode_matches': right_decode_matches,
+        'product_matches_recomputed': product_matches_recomputed,
+        'product_negative_holds': product_negative_holds,
+        'shifted_product_in_range': shifted_product_in_range,
+        'scaled_matches_shifted_product': scaled_matches_shifted_product,
+        'scaled_in_range': scaled_in_range,
+        'down_bits_encoded': down_bits_encoded,
+        'up_bits_encoded': up_bits_encoded,
+        'down_mantissa_valid': down_mantissa_valid,
+        'up_mantissa_valid': up_mantissa_valid,
+        'down_decodes': down_decodes,
+        'up_decodes': up_decodes,
+        'down_le_product': down_le_product,
+        'product_le_up': product_le_up,
+        'outward_multiplication_holds': holds,
+    }
+
+
+@_binary64_normalized_checker
+def check_binary64_mixed_sign_multiplication_negative_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean mixed-sign multiplication (negative result) core in Python."""
+    envelope = check_certificate(
+        certificate,
+        BINARY64_MIXED_SIGN_MULTIPLICATION_NEGATIVE_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False,
+            ('binary64 mixed-sign multiplication inputs must be a dictionary',),
+            False,
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _BINARY64_MIXED_SIGN_MULTIPLICATION_NEGATIVE_SPEC, errors
+    )
+    facts = binary64_mixed_sign_multiplication_negative_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in ('exponent', 'output_exponent', 'shift'):
+        if _binary64_exact_integer(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed integer field')
+    if _binary64_negative_bits_shape(inputs.get('left_bits')) != facts['left_bits']:
+        errors.append('left_bits does not match the recomputed bit pattern')
+    if _binary64_bits_shape(inputs.get('right_bits')) != facts['right_bits']:
+        errors.append('right_bits does not match the recomputed bit pattern')
+    for field in ('down_bits', 'up_bits'):
+        if _binary64_negative_bits_shape(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed bit pattern')
+    for field, recomputed in (
+        ('left_value', 'left_signed'),
+        ('right_value', 'right_signed'),
+        ('product_value', 'product_recomputed'),
+        ('down_value', 'down_signed'),
+        ('up_value', 'up_signed'),
+    ):
+        if _binary64_fraction_value(inputs.get(field)) != facts[recomputed]:
+            errors.append(f'{field} does not match the recomputed rational')
+    for field in _BINARY64_MIXED_SIGN_MULTIPLICATION_NEGATIVE_SPEC[
+        'checked_facts'
+    ]:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed mixed-sign '
+                'multiplication fact'
+            )
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} must be true for a mixed-sign multiplication '
+                'certificate'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['outward_multiplication_holds']),
+    )
+
+
 # C4-strict slice 13: cross-binade multiplication enclosure.
 _BINARY64_CROSS_BINADE_MULTIPLICATION_NON_CLAIMS: Tuple[str, ...] = (
     _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS
@@ -32423,6 +32774,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     BINARY64_CROSS_BINADE_MIXED_SIGN_ADDITION_REVERSED_NONPOSITIVE_CLAIM: (
         check_binary64_cross_binade_mixed_sign_addition_reversed_nonpositive_proof
+    ),
+    BINARY64_MIXED_SIGN_MULTIPLICATION_NEGATIVE_CLAIM: (
+        check_binary64_mixed_sign_multiplication_negative_proof
     ),
     BINARY64_CROSS_BINADE_MULTIPLICATION_CLAIM: (
         check_binary64_cross_binade_multiplication_proof
