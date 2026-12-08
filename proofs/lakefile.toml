@@ -71,6 +71,7 @@ roots = [
   "kernel.Binary64MixedSignMultiplicationNegative",
   "kernel.Binary64MixedSignMultiplicationReversedNegative",
   "kernel.Binary64MixedSignDivisionNegative",
+  "kernel.Binary64MixedSignDivisionReversedNegative",
   "kernel.ElementaryTransfer",
   "kernel.Stage5Mirror",
   "kernel.Stage5Reference",
