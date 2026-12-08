@@ -1759,6 +1759,39 @@ def render() -> str:
         + _json_block(binary64_cross_binade_mixed_sign_addition_reversed_nonpositive),
     )
 
+    binary64_automatic_binade_mixed_sign_addition_reversed_nonpositive = dict(
+        ip.binary64_automatic_binade_mixed_sign_addition_reversed_nonpositive_spec_facts()
+    )
+    binary64_automatic_binade_mixed_sign_addition_reversed_nonpositive['claim'] = (
+        ip.BINARY64_AUTOMATIC_BINADE_MIXED_SIGN_ADDITION_REVERSED_NONPOSITIVE_CLAIM
+    )
+    lines += _section(
+        'Binary64 automatic-binade reversed mixed-sign addition (nonpositive '
+        'result) enclosure contract',
+        '=',
+        [
+            'Source: '
+            '``ip.binary64_automatic_binade_mixed_sign_addition_reversed_nonpositive_spec_facts``.',
+            '',
+            '``ip.check_binary64_automatic_binade_mixed_sign_addition_reversed_nonpositive_proof``',
+            'recomputes the exact signed decodes of a positive left pattern',
+            'and a negative right pattern (possibly different input binades),',
+            'their exact nonpositive sum, the derived output binade (read',
+            'from the sign-flipped containers, both must agree), the scaled',
+            'mantissa range of the magnitude difference and the',
+            'sign-flipped floor/ceil bit containers, then verifies',
+            'down <= sum <= up. This is not the positive-result case',
+            '(slice 43), the non-reversed orientation (slices 41/42),',
+            'same-binade-only mixed-sign arithmetic, cross-binade mixed-sign',
+            'subtraction/multiplication/division, an automatic policy for',
+            'choosing F beyond the checked range, IEEE rounding-mode,',
+            'overflow/underflow, subnormal, NaN/Infinity,',
+            'fenv or compiled conformance.',
+            '',
+        ]
+        + _json_block(binary64_automatic_binade_mixed_sign_addition_reversed_nonpositive),
+    )
+
     binary64_cross_binade_multiplication = dict(
         ip.binary64_cross_binade_multiplication_spec_facts()
     )

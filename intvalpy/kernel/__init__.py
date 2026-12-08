@@ -639,6 +639,14 @@ from .proof_carrying import binary64_cross_binade_mixed_sign_addition_reversed_n
 from .proof_carrying import (
     check_binary64_cross_binade_mixed_sign_addition_reversed_nonpositive_proof,
 )
+from .proof_carrying import BINARY64_AUTOMATIC_BINADE_MIXED_SIGN_ADDITION_REVERSED_NONPOSITIVE_CLAIM
+from .proof_carrying import (
+    binary64_automatic_binade_mixed_sign_addition_reversed_nonpositive_spec_facts,
+)
+from .proof_carrying import binary64_automatic_binade_mixed_sign_addition_reversed_nonpositive_facts
+from .proof_carrying import (
+    check_binary64_automatic_binade_mixed_sign_addition_reversed_nonpositive_proof,
+)
 from .proof_carrying import BINARY64_MIXED_SIGN_MULTIPLICATION_NEGATIVE_CLAIM
 from .proof_carrying import (
     binary64_mixed_sign_multiplication_negative_spec_facts,

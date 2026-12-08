@@ -90,6 +90,7 @@ PROOF_MODULES = (
     'test_binary64_cross_binade_mixed_sign_addition_nonpositive_core',
     'test_binary64_automatic_binade_mixed_sign_addition_nonpositive_core',
     'test_binary64_cross_binade_mixed_sign_addition_reversed_nonpositive_core',
+    'test_binary64_automatic_binade_mixed_sign_addition_reversed_nonpositive_core',
     'test_binary64_cross_binade_multiplication_core',
     'test_binary64_cross_binade_negative_normal_multiplication_core',
     'test_binary64_cross_binade_division_core',
