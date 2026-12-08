@@ -543,6 +543,14 @@ from .proof_carrying import binary64_cross_binade_mixed_sign_addition_positive_f
 from .proof_carrying import (
     check_binary64_cross_binade_mixed_sign_addition_positive_proof,
 )
+from .proof_carrying import BINARY64_AUTOMATIC_BINADE_MIXED_SIGN_ADDITION_CLAIM
+from .proof_carrying import (
+    binary64_automatic_binade_mixed_sign_addition_spec_facts,
+)
+from .proof_carrying import binary64_automatic_binade_mixed_sign_addition_facts
+from .proof_carrying import (
+    check_binary64_automatic_binade_mixed_sign_addition_proof,
+)
 from .proof_carrying import BINARY64_CROSS_BINADE_MIXED_SIGN_SUBTRACTION_NEGATIVE_CLAIM
 from .proof_carrying import (
     binary64_cross_binade_mixed_sign_subtraction_negative_spec_facts,

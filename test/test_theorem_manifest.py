@@ -269,6 +269,9 @@ EXPECTED_CLAIMS = {
     'kernel.binary64_cross_binade_mixed_sign_addition_positive.v1': (
         ip.BINARY64_CROSS_BINADE_MIXED_SIGN_ADDITION_POSITIVE_CLAIM
     ),
+    'kernel.binary64_automatic_binade_mixed_sign_addition.v1': (
+        ip.BINARY64_AUTOMATIC_BINADE_MIXED_SIGN_ADDITION_CLAIM
+    ),
     'kernel.binary64_cross_binade_mixed_sign_subtraction_negative.v1': (
         ip.BINARY64_CROSS_BINADE_MIXED_SIGN_SUBTRACTION_NEGATIVE_CLAIM
     ),
@@ -1164,6 +1167,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.BINARY64_CROSS_BINADE_MIXED_SIGN_ADDITION_POSITIVE_CLAIM: (
                 ip.binary64_cross_binade_mixed_sign_addition_positive_spec_facts()
+            ),
+            ip.BINARY64_AUTOMATIC_BINADE_MIXED_SIGN_ADDITION_CLAIM: (
+                ip.binary64_automatic_binade_mixed_sign_addition_spec_facts()
             ),
             ip.BINARY64_CROSS_BINADE_MIXED_SIGN_SUBTRACTION_NEGATIVE_CLAIM: (
                 ip.binary64_cross_binade_mixed_sign_subtraction_negative_spec_facts()

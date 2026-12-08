@@ -1385,6 +1385,36 @@ def render() -> str:
         + _json_block(binary64_cross_binade_mixed_sign_addition_positive),
     )
 
+    binary64_automatic_binade_mixed_sign_addition = dict(
+        ip.binary64_automatic_binade_mixed_sign_addition_spec_facts()
+    )
+    binary64_automatic_binade_mixed_sign_addition['claim'] = (
+        ip.BINARY64_AUTOMATIC_BINADE_MIXED_SIGN_ADDITION_CLAIM
+    )
+    lines += _section(
+        'Binary64 automatic-binade mixed-sign addition enclosure contract',
+        '=',
+        [
+            'Source: '
+            '``ip.binary64_automatic_binade_mixed_sign_addition_spec_facts``.',
+            '',
+            '``ip.check_binary64_automatic_binade_mixed_sign_addition_proof``',
+            'recomputes the exact signed decodes of a negative left pattern',
+            'and a positive right pattern (possibly different input binades),',
+            'their exact positive sum, the derived output binade (read from',
+            'the containers, both must agree), the scaled mantissa range and',
+            'the floor/ceil bit containers, then verifies down <= sum <= up.',
+            'This is not the nonpositive result, the reversed orientation,',
+            'same-binade-only mixed-sign arithmetic, cross-binade',
+            'mixed-sign subtraction, multiplication, division, an automatic',
+            'policy for choosing F beyond the checked range, IEEE',
+            'rounding-mode, overflow/underflow, subnormal, NaN/Infinity,',
+            'fenv or compiled conformance.',
+            '',
+        ]
+        + _json_block(binary64_automatic_binade_mixed_sign_addition),
+    )
+
     binary64_cross_binade_mixed_sign_subtraction_negative = dict(
         ip.binary64_cross_binade_mixed_sign_subtraction_negative_spec_facts()
     )
