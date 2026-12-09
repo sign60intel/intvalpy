@@ -230,6 +230,9 @@ EXPECTED_CLAIMS = {
     'kernel.binary64_negative_normal_division.v1': (
         ip.BINARY64_NEGATIVE_NORMAL_DIVISION_CLAIM
     ),
+    'kernel.binary64_positive_same_binade_division.v1': (
+        ip.BINARY64_POSITIVE_SAME_BINADE_DIVISION_CLAIM
+    ),
     'kernel.binary64_negative_normal_zero_difference.v1': (
         ip.BINARY64_NEGATIVE_NORMAL_ZERO_DIFFERENCE_CLAIM
     ),
@@ -1179,6 +1182,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.BINARY64_NEGATIVE_NORMAL_DIVISION_CLAIM: (
                 ip.binary64_negative_normal_division_spec_facts()
+            ),
+            ip.BINARY64_POSITIVE_SAME_BINADE_DIVISION_CLAIM: (
+                ip.binary64_positive_same_binade_division_spec_facts()
             ),
             ip.BINARY64_NEGATIVE_NORMAL_ZERO_DIFFERENCE_CLAIM: (
                 ip.binary64_negative_normal_zero_difference_spec_facts()

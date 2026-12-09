@@ -993,6 +993,39 @@ def render() -> str:
         + _json_block(binary64_negative_division),
     )
 
+    binary64_positive_same_binade_division = dict(
+        ip.binary64_positive_same_binade_division_spec_facts()
+    )
+    binary64_positive_same_binade_division['claim'] = (
+        ip.BINARY64_POSITIVE_SAME_BINADE_DIVISION_CLAIM
+    )
+    lines += _section(
+        'Binary64 positive same-binade division enclosure contract',
+        '=',
+        [
+            'Source: '
+            '``ip.binary64_positive_same_binade_division_spec_facts``.',
+            '',
+            '``ip.check_binary64_positive_same_binade_division_proof``',
+            'recomputes the exact signed decodes of two same-binade positive',
+            'normal patterns, their positive magnitude quotient, the checked',
+            'output-binade witness, the shifted significand-quotient range',
+            'and the positive floor/ceil bit containers of the magnitude',
+            'quotient, then verifies down <= quotient <= up. The Lean',
+            'statement restates the accepted positive-normal division core',
+            'through the identity sign bridge, because mL / mR needs no',
+            'negation. This is not the negative-operand case (slice 5),',
+            'mixed-sign division, multiplication, addition, subtraction,',
+            'division by zero, improper denominators, cross-binade',
+            'renormalization, exact-quotient representability, an automatic',
+            'policy for choosing the output binade, IEEE rounding-mode',
+            'conformance, overflow/underflow, subnormal, NaN/Infinity, fenv',
+            'or compiled conformance.',
+            '',
+        ]
+        + _json_block(binary64_positive_same_binade_division),
+    )
+
     binary64_negative_zero_difference = dict(
         ip.binary64_negative_normal_zero_difference_spec_facts()
     )

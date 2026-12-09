@@ -68,6 +68,7 @@
     "kernel/Binary64PositiveNormalSubtraction.lean": "a2e418c875d33a21bb102a2e409fc92a59af344815e24cbcdbb274364da441ac",
     "kernel/Binary64PositiveNormalSubtractionNegative.lean": "76967c700e89546c07324a42c80bc31da7b3e59b9295cdc54aafd1e7d22f42f5",
     "kernel/Binary64PositiveSameBinadeAddition.lean": "b0106b2ca4f0f881cdcace97a28320eacc628e01e34e3484dfb8e7c862ebe5d4",
+    "kernel/Binary64PositiveSameBinadeDivision.lean": "1bcce82707f5d2183aae6354328d0e8e53746e2f87702332376c3e02969a1741",
     "kernel/Binary64PositiveSameBinadeMultiplication.lean": "0782688b3d0d7b5535c0bb2b4feb99aa222ed8a810347039d2c2935cc6eafc2c",
     "kernel/Binary64PositiveSameBinadeSubtractionPositive.lean": "60f3fe8709ded59ee8f767d5b3f4df2ba013e57786b6acd08ae1cbc67db3acb8",
     "kernel/Binary64ZeroSubnormal.lean": "00864ff3d367b769ae946cecb2128e7ae082930f961c6f12ed431f600cd2daef",
@@ -3819,6 +3820,61 @@
       ]
     },
     {
+      "bound_claim": "kernel.binary64_positive_same_binade_division.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "full_binary64_conformance",
+        "binary64_arithmetic",
+        "full_binary64_addition",
+        "full_binary64_subtraction",
+        "full_binary64_multiplication",
+        "full_binary64_division",
+        "binary64_negative_addition",
+        "binary64_negative_subtraction",
+        "binary64_negative_multiplication",
+        "binary64_negative_division",
+        "binary64_subtraction",
+        "binary64_multiplication",
+        "binary64_division",
+        "mixed_sign_binary64_addition",
+        "mixed_sign_binary64_subtraction",
+        "mixed_sign_binary64_multiplication",
+        "mixed_sign_binary64_division",
+        "binary64_negative_difference",
+        "binary64_zero_difference",
+        "full_binary64_outward_rounding",
+        "rounding_mode_conformance",
+        "fraction_to_binary64_conversion",
+        "overflow_underflow_subnormal",
+        "NaN_infinity_enclosure",
+        "fenv_state",
+        "observed_endpoints_produced_by_the_declared_binary",
+        "compiler_flags_conformance",
+        "observed_float_inputs"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "For same-binade positive normal binary64 patterns (both sign false, shared input exponent E in [1, 2044], mantissas < 2^52) with a checked output binade F in [1, 2045] and shift k with F + k = 1023 such that the shifted quotient 2^(52+k) * (mL / mR) lies in [2^52, 2^53 - 1], the exact positive quotient is enclosed by the positive floor/ceil containers in binade F. This is not the negative-operand case (slice 5), mixed-sign division, multiplication, addition, subtraction, division by zero, improper denominators, cross-binade renormalization, exact-quotient representability, an automatic policy for choosing the output binade, IEEE rounding-mode conformance, overflow/underflow, subnormal, NaN/Infinity, fenv or compiled conformance.",
+      "proof_file": "kernel/Binary64PositiveSameBinadeDivision.lean",
+      "proof_sha256": "1bcce82707f5d2183aae6354328d0e8e53746e2f87702332376c3e02969a1741",
+      "statement_sha256": "b4e9dd854b79eaf14b1217049b4a836fc50dbd77b8a5ae9b05ad2277a5763f74",
+      "theorem_id": "kernel.binary64_positive_same_binade_division.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.binary64_positive_same_binade_multiplication.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -6438,11 +6494,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "e5eff44c2d8869d7acf50f049f93a83cffc49a81884a1a92785a3a300b5396e2",
+        "lakefile.toml": "8843f80dc26558ad8caa61cebcd45174618e7e1f0c98e911e45f7362f5fb950f",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "665d8b3f7e94b8457f81e1f11ec3006a88a4f8ed1430a1ac8f32e0b92b388ce4"
+        "toolchain.json": "d81ead135f82f3a2e9e13dffccc666601293a32def98ab265ad8e09888de54ec"
       },
-      "sha256": "977be1cedfddf975693e0253df59246ad9d61f97cfd113459610818711424e6c"
+      "sha256": "b44b8ee628d13a48724d7d6d2245da1f1b83a1a51b39b5bf7d8f98080ed3284a"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",
