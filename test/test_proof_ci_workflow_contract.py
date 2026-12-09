@@ -74,6 +74,7 @@ PROOF_MODULES = (
     'test_binary64_mixed_sign_subtraction_positive_core',
     'test_binary64_cross_binade_addition_core',
     'test_binary64_cross_binade_negative_addition_core',
+    'test_binary64_automatic_binade_negative_addition_core',
     'test_binary64_cross_binade_subtraction_positive_core',
     'test_binary64_cross_binade_negative_subtraction_core',
     'test_binary64_cross_binade_negative_normal_subtraction_core',
