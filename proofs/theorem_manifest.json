@@ -69,6 +69,7 @@
     "kernel/Binary64PositiveNormalMultiplication.lean": "32891bb0284fca35eb17379ba0fa68da929eef7223b038895523e25cff873ff1",
     "kernel/Binary64PositiveNormalSubtraction.lean": "a2e418c875d33a21bb102a2e409fc92a59af344815e24cbcdbb274364da441ac",
     "kernel/Binary64PositiveNormalSubtractionNegative.lean": "76967c700e89546c07324a42c80bc31da7b3e59b9295cdc54aafd1e7d22f42f5",
+    "kernel/Binary64PositiveNormalZeroDifference.lean": "660bb3315222b18638de52d68576254f94935a5f522cb03235df5be814118457",
     "kernel/Binary64PositiveSameBinadeAddition.lean": "b0106b2ca4f0f881cdcace97a28320eacc628e01e34e3484dfb8e7c862ebe5d4",
     "kernel/Binary64PositiveSameBinadeDivision.lean": "1bcce82707f5d2183aae6354328d0e8e53746e2f87702332376c3e02969a1741",
     "kernel/Binary64PositiveSameBinadeMultiplication.lean": "0782688b3d0d7b5535c0bb2b4feb99aa222ed8a810347039d2c2935cc6eafc2c",
@@ -3877,6 +3878,60 @@
       ]
     },
     {
+      "bound_claim": "kernel.binary64_positive_normal_zero_difference.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "full_binary64_conformance",
+        "binary64_arithmetic",
+        "full_binary64_addition",
+        "full_binary64_subtraction",
+        "binary64_negative_addition",
+        "binary64_negative_subtraction",
+        "binary64_negative_multiplication",
+        "binary64_negative_division",
+        "mixed_sign_binary64_arithmetic",
+        "binary64_subtraction",
+        "binary64_multiplication",
+        "binary64_division",
+        "cross_binade_renormalization",
+        "full_binary64_outward_rounding",
+        "rounding_mode_conformance",
+        "fraction_to_binary64_conversion",
+        "overflow_underflow_subnormal",
+        "binary64_exact_subnormal",
+        "normal_subnormal_transition",
+        "NaN_infinity_enclosure",
+        "fenv_state",
+        "observed_endpoints_produced_by_the_declared_binary",
+        "compiler_flags_conformance",
+        "observed_float_inputs",
+        "binary64_positive_result_difference",
+        "binary64_negative_result_difference",
+        "signed_zero_semantics"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "For same-binade positive normal binary64 patterns (both sign false, input exponent E in [1, 2044], mantissas < 2^52) with equal mantissas, the exact signed difference is zero and is enclosed by the canonical positive zero container on the zero/subnormal grid. This is not nonzero difference, mixed-sign arithmetic, signed-zero semantics, multiplication, division, cross-binade renormalization, IEEE rounding-mode conformance, overflow/underflow, subnormal arithmetic, NaN/Infinity, fenv or compiled conformance.",
+      "proof_file": "kernel/Binary64PositiveNormalZeroDifference.lean",
+      "proof_sha256": "660bb3315222b18638de52d68576254f94935a5f522cb03235df5be814118457",
+      "statement_sha256": "2407841eec421969ff522e91c2b350876d860fa3aefbb308470b937be1063e45",
+      "theorem_id": "kernel.binary64_positive_normal_zero_difference.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.binary64_positive_same_binade_addition.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -6606,11 +6661,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "945a8bf69d78f67ead9fe31a39ea0dd5d91c678fab060dee341cf0b850920fc7",
+        "lakefile.toml": "b44d8898e010c86e94723a9e4102c0a8920f58f6a88a290b9657800909322840",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "e79032a7b1605c0f9e469585c1bafeb8cc4c3e90651e313f64cb4e1dbb14c331"
+        "toolchain.json": "5fc4e3a2efbd17663ee2c3e4ffc0d042c90f6cfbb51678825c0570c8bf454303"
       },
-      "sha256": "726fc4810bb4fc4bf83c3e5fe1e707dd349f2ac18df7977917312a166ac9c889"
+      "sha256": "0246b15d82d5e364f03dabc47a7d8b1c98d755791bb097f596eda1ac624e410e"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",
