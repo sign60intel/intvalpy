@@ -424,6 +424,10 @@ __all__ = [
     'binary64_automatic_binade_negative_subtraction_positive_spec_facts',
     'binary64_automatic_binade_negative_subtraction_positive_facts',
     'check_binary64_automatic_binade_negative_subtraction_positive_proof',
+    'BINARY64_CROSS_BINADE_NEGATIVE_NORMAL_SUBTRACTION_POSITIVE_CLAIM',
+    'binary64_cross_binade_negative_normal_subtraction_positive_spec_facts',
+    'binary64_cross_binade_negative_normal_subtraction_positive_facts',
+    'check_binary64_cross_binade_negative_normal_subtraction_positive_proof',
     'BINARY64_AUTOMATIC_BINADE_MIXED_SIGN_SUBTRACTION_REVERSED_POSITIVE_CLAIM',
     'binary64_automatic_binade_mixed_sign_subtraction_reversed_positive_spec_facts',
     'binary64_automatic_binade_mixed_sign_subtraction_reversed_positive_facts',
@@ -1054,6 +1058,9 @@ BINARY64_CROSS_BINADE_MIXED_SIGN_SUBTRACTION_REVERSED_POSITIVE_CLAIM = (
 )
 BINARY64_AUTOMATIC_BINADE_NEGATIVE_SUBTRACTION_POSITIVE_CLAIM = (
     'kernel.binary64_automatic_binade_negative_subtraction_positive.v1'
+)
+BINARY64_CROSS_BINADE_NEGATIVE_NORMAL_SUBTRACTION_POSITIVE_CLAIM = (
+    'kernel.binary64_cross_binade_negative_normal_subtraction_positive.v1'
 )
 BINARY64_AUTOMATIC_BINADE_MIXED_SIGN_SUBTRACTION_REVERSED_POSITIVE_CLAIM = (
     'kernel.binary64_automatic_binade_mixed_sign_subtraction_reversed_positive.v1'
@@ -34721,6 +34728,325 @@ def check_binary64_automatic_binade_negative_subtraction_positive_proof(
 
 
 
+# C4-strict slice 60 (G5): witnessed cross-binade neg/neg subtraction,
+# positive difference (both negative, possibly different input binades,
+# checked output-binade witness). The checker recomputes the signed decodes,
+# the positive difference, the output-binade witness, the scaled magnitude
+# range, the positive floor/ceil containers and both outward inequalities
+# from exact built-in wire values. This closes the witnessed cross-binade
+# neg/neg family (slices 36-40) with its fifth member; the Lean proof is a
+# fresh composition of the accepted slice-12 core (simpler than slice 53:
+# the core takes no sign hypotheses, so no sign-stripped copies are needed).
+# This is not the negative-difference case (slices 38/52), same-binade-only
+# subtraction, auto neg/neg addition (slice 51), multiplication, division,
+# mixed-sign operations, an automatic policy for choosing F beyond the
+# checked range, IEEE rounding-mode conformance, overflow/underflow,
+# subnormal, NaN/Infinity, fenv or compiled conformance.
+_BINARY64_CROSS_BINADE_NEGATIVE_NORMAL_SUBTRACTION_POSITIVE_NON_CLAIMS: Tuple[str, ...] = (
+    _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS
+    + (
+        'full_binary64_conformance',
+        'binary64_arithmetic',
+        'full_binary64_addition',
+        'full_binary64_subtraction',
+        'full_binary64_multiplication',
+        'full_binary64_division',
+        'binary64_negative_addition',
+        'binary64_negative_subtraction',
+        'binary64_negative_multiplication',
+        'binary64_negative_division',
+        'binary64_subtraction',
+        'binary64_multiplication',
+        'binary64_division',
+        'mixed_sign_binary64_addition',
+        'mixed_sign_binary64_subtraction',
+        'mixed_sign_binary64_multiplication',
+        'mixed_sign_binary64_division',
+        'binary64_negative_difference',
+        'binary64_zero_difference',
+        'full_binary64_outward_rounding',
+        'rounding_mode_conformance',
+        'fraction_to_binary64_conversion',
+        'overflow_underflow_subnormal',
+        'NaN_infinity_enclosure',
+        'fenv_state',
+        'observed_endpoints_produced_by_the_declared_binary',
+        'compiler_flags_conformance',
+        'observed_float_inputs',
+    )
+)
+_BINARY64_CROSS_BINADE_NEGATIVE_NORMAL_SUBTRACTION_POSITIVE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'binary64_cross_binade_negative_normal_subtraction_positive_outward',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'left_exponent_normal_holds',
+        'right_exponent_normal_holds',
+        'output_exponent_normal_holds',
+        'left_sign_negative',
+        'right_sign_negative',
+        'left_pattern_valid',
+        'right_pattern_valid',
+        'left_decode_matches',
+        'right_decode_matches',
+        'difference_matches_recomputed',
+        'difference_positive_holds',
+        'scaled_nonneg',
+        'scaled_le',
+        'down_bits_encoded',
+        'up_bits_encoded',
+        'down_mantissa_valid',
+        'up_mantissa_valid',
+        'down_decodes',
+        'up_decodes',
+        'down_le_difference',
+        'difference_le_up',
+        'outward_subtraction_holds',
+    ),
+    'excluded_claims': _BINARY64_CROSS_BINADE_NEGATIVE_NORMAL_SUBTRACTION_POSITIVE_NON_CLAIMS,
+    'conclusion': 'exact_cross_binade_negative_normal_positive_difference_enclosed_by_binary64_floor_ceil',
+}
+
+
+def binary64_cross_binade_negative_normal_subtraction_positive_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the cross-binade neg/neg subtraction (positive difference) core."""
+    return dict(_BINARY64_CROSS_BINADE_NEGATIVE_NORMAL_SUBTRACTION_POSITIVE_SPEC)
+
+
+@_binary64_normalized_facts
+def binary64_cross_binade_negative_normal_subtraction_positive_facts(
+    inputs: Any,
+) -> Dict[str, Any]:
+    """Recompute the cross-binade neg/neg subtraction (positive difference) contract; the output binade is a checked witness."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': (
+                'binary64 cross-binade negative normal subtraction inputs must be a dictionary',
+            )
+        }
+    left_exponent = _binary64_exact_integer(inputs.get('left_exponent'))
+    right_exponent = _binary64_exact_integer(inputs.get('right_exponent'))
+    left_bits = _binary64_negative_bits_shape(inputs.get('left_bits'))
+    right_bits = _binary64_negative_bits_shape(inputs.get('right_bits'))
+    down_bits = _binary64_bits_shape(inputs.get('down_bits'))
+    up_bits = _binary64_bits_shape(inputs.get('up_bits'))
+    left_value = _binary64_fraction_value(inputs.get('left_value'))
+    right_value = _binary64_fraction_value(inputs.get('right_value'))
+    difference_value = _binary64_fraction_value(inputs.get('difference_value'))
+    down_value = _binary64_fraction_value(inputs.get('down_value'))
+    up_value = _binary64_fraction_value(inputs.get('up_value'))
+    errors: List[str] = []
+    output_exponent = _binary64_exact_integer(inputs.get('output_exponent'))
+    for name, value in (
+        ('left_exponent', left_exponent),
+        ('right_exponent', right_exponent),
+        ('output_exponent', output_exponent),
+    ):
+        if value is None:
+            errors.append(f'{name} must be an exact integer')
+    for name, bits in (
+        ('left_bits', left_bits),
+        ('right_bits', right_bits),
+        ('down_bits', down_bits),
+        ('up_bits', up_bits),
+    ):
+        if bits is None:
+            errors.append(f'{name} has the wrong binary64 bit shape')
+    for name, value in (
+        ('left_value', left_value),
+        ('right_value', right_value),
+        ('difference_value', difference_value),
+        ('down_value', down_value),
+        ('up_value', up_value),
+    ):
+        if value is None:
+            errors.append(f'{name} must be an exact rational value')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert left_exponent is not None
+    assert right_exponent is not None and output_exponent is not None
+    assert left_bits is not None and right_bits is not None
+    assert down_bits is not None and up_bits is not None
+    assert left_value is not None and right_value is not None
+    assert difference_value is not None
+    assert down_value is not None and up_value is not None
+    left_exponent_normal_holds = 1 <= left_exponent <= 2044
+    right_exponent_normal_holds = 1 <= right_exponent <= 2044
+    output_exponent_normal_holds = 1 <= output_exponent <= 2045
+    left_pattern_valid = (
+        left_bits[0] == left_exponent and 0 <= left_bits[1] < 2 ** 52
+    )
+    right_pattern_valid = (
+        right_bits[0] == right_exponent and 0 <= right_bits[1] < 2 ** 52
+    )
+    left_sign_negative = True
+    right_sign_negative = True
+    left_step, left_decoded = _binary64_decode_from_fields(
+        left_exponent, left_bits[1]
+    )
+    right_step, right_decoded = _binary64_decode_from_fields(
+        right_exponent, right_bits[1]
+    )
+    left_signed = -left_decoded
+    right_signed = -right_decoded
+    difference_recomputed = left_signed - right_signed
+    out_step = Fraction(2) ** (output_exponent - 1075)
+    scaled = difference_recomputed / out_step - Fraction(2 ** 52)
+    scaled_nonneg = Fraction(0) <= scaled
+    scaled_le = scaled <= Fraction(2 ** 52 - 1)
+    difference_positive_holds = Fraction(0) < difference_recomputed
+    down_mantissa = math.floor(scaled)
+    up_mantissa = math.ceil(scaled)
+    down_mantissa_valid = 0 <= down_mantissa < 2 ** 52
+    up_mantissa_valid = 0 <= up_mantissa < 2 ** 52
+    down_bits_encoded = down_bits == (output_exponent, down_mantissa)
+    up_bits_encoded = up_bits == (output_exponent, up_mantissa)
+    _, down_decoded = _binary64_decode_from_fields(
+        output_exponent, down_mantissa
+    )
+    _, up_decoded = _binary64_decode_from_fields(output_exponent, up_mantissa)
+    left_decode_matches = left_value == left_signed
+    right_decode_matches = right_value == right_signed
+    difference_matches_recomputed = (
+        difference_value == difference_recomputed
+    )
+    down_decodes = down_value == down_decoded
+    up_decodes = up_value == up_decoded
+    down_le_difference = down_decoded <= difference_recomputed
+    difference_le_up = difference_recomputed <= up_decoded
+    holds = all(
+        (
+            left_exponent_normal_holds,
+            right_exponent_normal_holds,
+            output_exponent_normal_holds,
+            left_sign_negative,
+            right_sign_negative,
+            left_pattern_valid,
+            right_pattern_valid,
+            left_decode_matches,
+            right_decode_matches,
+            difference_matches_recomputed,
+            difference_positive_holds,
+            scaled_nonneg,
+            scaled_le,
+            down_bits_encoded,
+            up_bits_encoded,
+            down_mantissa_valid,
+            up_mantissa_valid,
+            down_decodes,
+            up_decodes,
+            down_le_difference,
+            difference_le_up,
+        )
+    )
+    return {
+        'errors': (),
+        'left_exponent': left_exponent,
+        'right_exponent': right_exponent,
+        'output_exponent': output_exponent,
+        'left_bits': left_bits,
+        'right_bits': right_bits,
+        'down_bits': down_bits,
+        'up_bits': up_bits,
+        'left_decoded': left_decoded,
+        'right_decoded': right_decoded,
+        'left_signed': left_signed,
+        'right_signed': right_signed,
+        'difference_recomputed': difference_recomputed,
+        'out_step': out_step,
+        'scaled': scaled,
+        'down_mantissa': down_mantissa,
+        'up_mantissa': up_mantissa,
+        'down_decoded': down_decoded,
+        'up_decoded': up_decoded,
+        'left_exponent_normal_holds': left_exponent_normal_holds,
+        'right_exponent_normal_holds': right_exponent_normal_holds,
+        'output_exponent_normal_holds': output_exponent_normal_holds,
+        'left_sign_negative': left_sign_negative,
+        'right_sign_negative': right_sign_negative,
+        'left_pattern_valid': left_pattern_valid,
+        'right_pattern_valid': right_pattern_valid,
+        'left_decode_matches': left_decode_matches,
+        'right_decode_matches': right_decode_matches,
+        'difference_matches_recomputed': difference_matches_recomputed,
+        'difference_positive_holds': difference_positive_holds,
+        'scaled_nonneg': scaled_nonneg,
+        'scaled_le': scaled_le,
+        'down_bits_encoded': down_bits_encoded,
+        'up_bits_encoded': up_bits_encoded,
+        'down_mantissa_valid': down_mantissa_valid,
+        'up_mantissa_valid': up_mantissa_valid,
+        'down_decodes': down_decodes,
+        'up_decodes': up_decodes,
+        'down_le_difference': down_le_difference,
+        'difference_le_up': difference_le_up,
+        'outward_subtraction_holds': holds,
+    }
+
+
+@_binary64_normalized_checker
+def check_binary64_cross_binade_negative_normal_subtraction_positive_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean cross-binade neg/neg subtraction (positive difference) core in Python."""
+    envelope = check_certificate(
+        certificate,
+        BINARY64_CROSS_BINADE_NEGATIVE_NORMAL_SUBTRACTION_POSITIVE_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False,
+            ('binary64 cross-binade negative normal subtraction inputs must be a dictionary',),
+            False,
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _BINARY64_CROSS_BINADE_NEGATIVE_NORMAL_SUBTRACTION_POSITIVE_SPEC, errors
+    )
+    facts = binary64_cross_binade_negative_normal_subtraction_positive_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in ('left_exponent', 'right_exponent', 'output_exponent'):
+        if _binary64_exact_integer(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed integer field')
+    if _binary64_negative_bits_shape(inputs.get('left_bits')) != facts['left_bits']:
+        errors.append('left_bits does not match the recomputed bit pattern')
+    if _binary64_negative_bits_shape(inputs.get('right_bits')) != facts['right_bits']:
+        errors.append('right_bits does not match the recomputed bit pattern')
+    for field in ('down_bits', 'up_bits'):
+        if _binary64_bits_shape(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed bit pattern')
+    for field, recomputed in (
+        ('left_value', 'left_signed'),
+        ('right_value', 'right_signed'),
+        ('difference_value', 'difference_recomputed'),
+        ('down_value', 'down_decoded'),
+        ('up_value', 'up_decoded'),
+    ):
+        if _binary64_fraction_value(inputs.get(field)) != facts[recomputed]:
+            errors.append(f'{field} does not match the recomputed rational')
+    for field in _BINARY64_CROSS_BINADE_NEGATIVE_NORMAL_SUBTRACTION_POSITIVE_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed cross-binade negative normal '
+                'subtraction fact'
+            )
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} must be true for a cross-binade negative normal subtraction certificate'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['outward_subtraction_holds']),
+    )
+
+
 # C4-strict slice 46: automatic binade selection for cross-binade
 # mixed-sign subtraction, reversed orientation (left positive, right
 # negative), positive result; derived output binade.
@@ -43095,6 +43421,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     BINARY64_AUTOMATIC_BINADE_NEGATIVE_SUBTRACTION_POSITIVE_CLAIM: (
         check_binary64_automatic_binade_negative_subtraction_positive_proof
+    ),
+    BINARY64_CROSS_BINADE_NEGATIVE_NORMAL_SUBTRACTION_POSITIVE_CLAIM: (
+        check_binary64_cross_binade_negative_normal_subtraction_positive_proof
     ),
     BINARY64_AUTOMATIC_BINADE_MIXED_SIGN_SUBTRACTION_REVERSED_POSITIVE_CLAIM: (
         check_binary64_automatic_binade_mixed_sign_subtraction_reversed_positive_proof
