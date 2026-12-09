@@ -783,6 +783,36 @@ def render() -> str:
         + _json_block(binary64_negative_addition),
     )
 
+    binary64_positive_same_binade_addition = dict(
+        ip.binary64_positive_same_binade_addition_spec_facts()
+    )
+    binary64_positive_same_binade_addition['claim'] = (
+        ip.BINARY64_POSITIVE_SAME_BINADE_ADDITION_CLAIM
+    )
+    lines += _section(
+        'Binary64 positive same-binade addition enclosure contract',
+        '=',
+        [
+            'Source: '
+            '``ip.binary64_positive_same_binade_addition_spec_facts``.',
+            '',
+            '``ip.check_binary64_positive_same_binade_addition_proof``',
+            'recomputes the exact signed decodes of two same-binade positive',
+            'normal patterns, their rational sum, the magnitude average and',
+            'the positive floor/ceil bit containers in binade E+1 (down',
+            'holds the magnitude floor, up the magnitude ceil), then verifies',
+            'down <= sum <= up. The Lean statement restates the accepted',
+            'same-binade positive-normal addition core through the identity',
+            'sign bridge. This is not the negative-operand (slice 1) or',
+            'mixed-sign cases, subtraction, multiplication, division,',
+            'cross-binade renormalization, an automatic policy for choosing',
+            'the output binade, IEEE rounding-mode, overflow/underflow,',
+            'subnormal, NaN/Infinity, fenv or compiled conformance.',
+            '',
+        ]
+        + _json_block(binary64_positive_same_binade_addition),
+    )
+
     binary64_negative_subtraction = dict(
         ip.binary64_negative_normal_subtraction_spec_facts()
     )

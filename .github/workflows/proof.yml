@@ -179,6 +179,7 @@ jobs:
             test_binary64_out_of_range_boundary_core \
             test_binary64_positive_normal_addition_core \
             test_binary64_negative_normal_addition_core \
+            test_binary64_positive_same_binade_addition_core \
             test_binary64_negative_normal_subtraction_core \
             test_binary64_negative_normal_subtraction_positive_core \
             test_binary64_negative_normal_multiplication_core \
