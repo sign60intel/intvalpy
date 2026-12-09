@@ -2231,6 +2231,39 @@ def render() -> str:
         + _json_block(binary64_cross_binade_negative_normal_division),
     )
 
+    binary64_automatic_binade_negative_normal_division = dict(
+        ip.binary64_automatic_binade_negative_normal_division_spec_facts()
+    )
+    binary64_automatic_binade_negative_normal_division['claim'] = (
+        ip.BINARY64_AUTOMATIC_BINADE_NEGATIVE_NORMAL_DIVISION_CLAIM
+    )
+    lines += _section(
+        'Binary64 automatic-binade neg-neg division enclosure contract',
+        '=',
+        [
+            'Source: '
+            '``ip.binary64_automatic_binade_negative_normal_division_spec_facts``.',
+            '',
+            '``ip.check_binary64_automatic_binade_negative_normal_division_proof``',
+            'recomputes the exact signed decodes of two negative normal',
+            'patterns (possibly different input binades), their exact',
+            'positive quotient, the derived output binade (read from the',
+            'positive containers, both must agree), the scaled mantissa',
+            'range and the floor/ceil bit containers, then verifies',
+            'down <= quotient <= up. The negative signs cancel',
+            '(neg_div_neg_eq) and the accepted positive-normal outward',
+            'rounding core is reused on the magnitude quotient. This is not',
+            'the mixed-sign or positive-operand cases, same-binade-only',
+            'division, auto neg/neg addition (slice 51), subtraction',
+            '(slices 52/53), multiplication (slice 54), an automatic policy',
+            'for choosing F beyond the checked range, IEEE rounding-mode,',
+            'overflow/underflow, subnormal, NaN/Infinity, fenv or compiled',
+            'conformance.',
+            '',
+        ]
+        + _json_block(binary64_automatic_binade_negative_normal_division),
+    )
+
     binary64_automatic_binade_selection = dict(
         ip.binary64_automatic_binade_selection_spec_facts()
     )

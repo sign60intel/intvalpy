@@ -350,6 +350,9 @@ EXPECTED_CLAIMS = {
     'kernel.binary64_cross_binade_negative_normal_division.v1': (
         ip.BINARY64_CROSS_BINADE_NEGATIVE_NORMAL_DIVISION_CLAIM
     ),
+    'kernel.binary64_automatic_binade_negative_normal_division.v1': (
+        ip.BINARY64_AUTOMATIC_BINADE_NEGATIVE_NORMAL_DIVISION_CLAIM
+    ),
     'kernel.binary64_automatic_binade_selection.v1': (
         ip.BINARY64_AUTOMATIC_BINADE_SELECTION_CLAIM
     ),
@@ -1287,6 +1290,9 @@ class TheoremManifestTests(unittest.TestCase):
             ),
             ip.BINARY64_CROSS_BINADE_NEGATIVE_NORMAL_DIVISION_CLAIM: (
                 ip.binary64_cross_binade_negative_normal_division_spec_facts()
+            ),
+            ip.BINARY64_AUTOMATIC_BINADE_NEGATIVE_NORMAL_DIVISION_CLAIM: (
+                ip.binary64_automatic_binade_negative_normal_division_spec_facts()
             ),
             ip.BINARY64_AUTOMATIC_BINADE_SELECTION_CLAIM: (
                 ip.binary64_automatic_binade_selection_spec_facts()
