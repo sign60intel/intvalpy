@@ -1698,6 +1698,38 @@ def render() -> str:
         + _json_block(binary64_cross_binade_mixed_sign_division_reversed_negative),
     )
 
+    binary64_automatic_binade_mixed_sign_division_reversed_negative = dict(
+        ip.binary64_automatic_binade_mixed_sign_division_reversed_negative_spec_facts()
+    )
+    binary64_automatic_binade_mixed_sign_division_reversed_negative['claim'] = (
+        ip.BINARY64_AUTOMATIC_BINADE_MIXED_SIGN_DIVISION_REVERSED_NEGATIVE_CLAIM
+    )
+    lines += _section(
+        'Binary64 automatic-binade reversed mixed-sign division (negative '
+        'result) enclosure contract',
+        '=',
+        [
+            'Source: '
+            '``ip.binary64_automatic_binade_mixed_sign_division_reversed_negative_spec_facts``.',
+            '',
+            '``ip.check_binary64_automatic_binade_mixed_sign_division_reversed_negative_proof``',
+            'recomputes the exact signed decodes of a positive left pattern',
+            'and a negative right pattern (possibly different input binades),',
+            'their exact negative quotient, the derived output binade (read',
+            'from the sign-flipped containers, both must agree), the scaled',
+            'mantissa range of the magnitude quotient and the sign-flipped',
+            'floor/ceil bit containers, then verifies down <= quotient <= up.',
+            'This is not the non-reversed orientation (slice 49),',
+            'same-binade-only mixed-sign arithmetic, cross-binade',
+            'mixed-sign addition/subtraction/multiplication, an automatic',
+            'policy for choosing F beyond the checked range, IEEE',
+            'rounding-mode, overflow/underflow, subnormal, NaN/Infinity,',
+            'fenv or compiled conformance.',
+            '',
+        ]
+        + _json_block(binary64_automatic_binade_mixed_sign_division_reversed_negative),
+    )
+
     binary64_cross_binade_mixed_sign_subtraction_reversed_positive = dict(
         ip.binary64_cross_binade_mixed_sign_subtraction_reversed_positive_spec_facts()
     )

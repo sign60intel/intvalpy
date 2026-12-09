@@ -72,6 +72,7 @@ Registered claims:
      "kernel.binary64_automatic_binade_mixed_sign_addition_reversed_nonpositive.v1",
      "kernel.binary64_automatic_binade_mixed_sign_addition_reversed_positive.v1",
      "kernel.binary64_automatic_binade_mixed_sign_division_negative.v1",
+     "kernel.binary64_automatic_binade_mixed_sign_division_reversed_negative.v1",
      "kernel.binary64_automatic_binade_mixed_sign_multiplication_negative.v1",
      "kernel.binary64_automatic_binade_mixed_sign_multiplication_reversed_negative.v1",
      "kernel.binary64_automatic_binade_mixed_sign_subtraction_negative.v1",
@@ -254,6 +255,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/Binary64AutomaticBinadeMixedSignAdditionReversedNonpositive.lean": "788df931c342e541deaa934fecb74ed33ca084a1f5c045738bd792b1368b8d4e",
        "kernel/Binary64AutomaticBinadeMixedSignAdditionReversedPositive.lean": "4b993949b78013bebb3f2a35053a008a15861446e0a37120a71607fa85769d5d",
        "kernel/Binary64AutomaticBinadeMixedSignDivisionNegative.lean": "52d19248ed4beb23756d4291af3020c487fad4f946b8fbf545c1f2e3ef89641c",
+       "kernel/Binary64AutomaticBinadeMixedSignDivisionReversedNegative.lean": "c9ebf54c3983683ffeea26862fc74d75db662d4a585770f2d379ecb1e10ff1aa",
        "kernel/Binary64AutomaticBinadeMixedSignMultiplicationNegative.lean": "3de9ecc8bbe55d2425e379d0974e33a78a54417bee0c191d0e14726b9b03f92c",
        "kernel/Binary64AutomaticBinadeMixedSignMultiplicationReversedNegative.lean": "ef7096ce21eeb53edbe389c94a66e196f27169b6e73201461d5d6ba8670db2b3",
        "kernel/Binary64AutomaticBinadeMixedSignSubtractionNegative.lean": "a647378631b5c19bc34689388e6fcb9fee43495552ac441069ff51aca933d5ec",
@@ -851,6 +853,61 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "52d19248ed4beb23756d4291af3020c487fad4f946b8fbf545c1f2e3ef89641c",
          "statement_sha256": "2b965dc3bc103c616452a4fc21655c9c935c1a5fd6328c59ed3046326b14b532",
          "theorem_id": "kernel.binary64_automatic_binade_mixed_sign_division_negative.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.binary64_automatic_binade_mixed_sign_division_reversed_negative.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "full_binary64_conformance",
+           "binary64_arithmetic",
+           "full_binary64_addition",
+           "full_binary64_subtraction",
+           "full_binary64_multiplication",
+           "full_binary64_division",
+           "binary64_negative_addition",
+           "binary64_negative_subtraction",
+           "binary64_negative_multiplication",
+           "binary64_negative_division",
+           "binary64_subtraction",
+           "binary64_multiplication",
+           "binary64_division",
+           "mixed_sign_binary64_addition",
+           "mixed_sign_binary64_subtraction",
+           "mixed_sign_binary64_multiplication",
+           "mixed_sign_binary64_division",
+           "binary64_negative_difference",
+           "binary64_zero_difference",
+           "full_binary64_outward_rounding",
+           "rounding_mode_conformance",
+           "fraction_to_binary64_conversion",
+           "overflow_underflow_subnormal",
+           "NaN_infinity_enclosure",
+           "fenv_state",
+           "observed_endpoints_produced_by_the_declared_binary",
+           "compiler_flags_conformance",
+           "observed_float_inputs"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "For cross-binade mixed-sign normal binary64 patterns (left sign false, right sign true, input exponents E1, E2 in [1, 2044], mantissas < 2^52) with a derived output binade F in [1, 2045] read from the sign-flipped order-swapped floor/ceil containers (both containers agree on F) such that the scaled mantissa of the magnitude quotient mL / mR lies in [0, 2^52 - 1], the exact signed quotient (negative) is enclosed by the negated containers in binade F. This is not the non-reversed orientation (slice 49), same-binade-only mixed-sign arithmetic, cross-binade mixed-sign addition, subtraction, multiplication, an automatic policy for choosing F beyond the checked range, IEEE rounding-mode conformance, overflow/underflow, subnormal, NaN/Infinity, fenv or compiled conformance.",
+         "proof_file": "kernel/Binary64AutomaticBinadeMixedSignDivisionReversedNegative.lean",
+         "proof_sha256": "c9ebf54c3983683ffeea26862fc74d75db662d4a585770f2d379ecb1e10ff1aa",
+         "statement_sha256": "44dc3d08b71c23765e24481a45bf9d12a7e8798353da9211165288b95e838556",
+         "theorem_id": "kernel.binary64_automatic_binade_mixed_sign_division_reversed_negative.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -6180,11 +6237,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "c506bed660a45e244179886790a69f2649435bbdd479c85937766f3dff373260",
+           "lakefile.toml": "997240a10d38fa75d5df83b13e7dfbecad2822e4df819b7ba2614c551495ce92",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "a31a973cadf8b541f09d32c29354a834e6e63b5fd3b8a1c4a6deb3867e8468e1"
+           "toolchain.json": "28f32d43ef659e6892de2f6e8075d51c3d08e7147a6a441ffa1f9a6d8a972358"
          },
-         "sha256": "4909d8ba5ff5c97a6b7b118a5c05f8b8f282e99d249e6bb4c576a73a99d35e6f"
+         "sha256": "12be45b7b04ed062ab1afffd7c7595840ec291a1e51063eb0e3796d92d15046a"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -11275,6 +11332,101 @@ NaN/Infinity, fenv or compiled conformance.
      ],
      "external_hypotheses": [],
      "theorem_name": "binary64_cross_binade_mixed_sign_division_reversed_negative_outward"
+   }
+
+
+Binary64 automatic-binade reversed mixed-sign division (negative result) enclosure contract
+===========================================================================================
+
+Source: ``ip.binary64_automatic_binade_mixed_sign_division_reversed_negative_spec_facts``.
+
+``ip.check_binary64_automatic_binade_mixed_sign_division_reversed_negative_proof``
+recomputes the exact signed decodes of a positive left pattern
+and a negative right pattern (possibly different input binades),
+their exact negative quotient, the derived output binade (read
+from the sign-flipped containers, both must agree), the scaled
+mantissa range of the magnitude quotient and the sign-flipped
+floor/ceil bit containers, then verifies down <= quotient <= up.
+This is not the non-reversed orientation (slice 49),
+same-binade-only mixed-sign arithmetic, cross-binade
+mixed-sign addition/subtraction/multiplication, an automatic
+policy for choosing F beyond the checked range, IEEE
+rounding-mode, overflow/underflow, subnormal, NaN/Infinity,
+fenv or compiled conformance.
+
+::
+
+   {
+     "checked_facts": [
+       "left_exponent_normal_holds",
+       "right_exponent_normal_holds",
+       "output_exponent_normal_holds",
+       "output_exponent_consistent",
+       "left_sign_positive",
+       "right_sign_negative",
+       "left_pattern_valid",
+       "right_pattern_valid",
+       "left_decode_matches",
+       "right_decode_matches",
+       "quotient_matches_recomputed",
+       "quotient_negative_holds",
+       "scaled_nonneg",
+       "scaled_le",
+       "down_bits_encoded",
+       "up_bits_encoded",
+       "down_mantissa_valid",
+       "up_mantissa_valid",
+       "down_decodes",
+       "up_decodes",
+       "down_le_quotient",
+       "quotient_le_up",
+       "outward_division_holds"
+     ],
+     "claim": "kernel.binary64_automatic_binade_mixed_sign_division_reversed_negative.v1",
+     "conclusion": "exact_automatic_binade_reversed_mixed_sign_quotient_enclosed_by_binary64_floor_ceil",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "division_support",
+       "integer_power_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "full_binary64_conformance",
+       "binary64_arithmetic",
+       "full_binary64_addition",
+       "full_binary64_subtraction",
+       "full_binary64_multiplication",
+       "full_binary64_division",
+       "binary64_negative_addition",
+       "binary64_negative_subtraction",
+       "binary64_negative_multiplication",
+       "binary64_negative_division",
+       "binary64_subtraction",
+       "binary64_multiplication",
+       "binary64_division",
+       "mixed_sign_binary64_addition",
+       "mixed_sign_binary64_subtraction",
+       "mixed_sign_binary64_multiplication",
+       "mixed_sign_binary64_division",
+       "binary64_negative_difference",
+       "binary64_zero_difference",
+       "full_binary64_outward_rounding",
+       "rounding_mode_conformance",
+       "fraction_to_binary64_conversion",
+       "overflow_underflow_subnormal",
+       "NaN_infinity_enclosure",
+       "fenv_state",
+       "observed_endpoints_produced_by_the_declared_binary",
+       "compiler_flags_conformance",
+       "observed_float_inputs"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "binary64_automatic_binade_mixed_sign_division_reversed_negative_outward"
    }
 
 
