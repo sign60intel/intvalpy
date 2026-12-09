@@ -1859,6 +1859,40 @@ def render() -> str:
         + _json_block(binary64_automatic_binade_mixed_sign_subtraction_reversed_positive),
     )
 
+    binary64_automatic_binade_negative_subtraction_positive = dict(
+        ip.binary64_automatic_binade_negative_subtraction_positive_spec_facts()
+    )
+    binary64_automatic_binade_negative_subtraction_positive['claim'] = (
+        ip.BINARY64_AUTOMATIC_BINADE_NEGATIVE_SUBTRACTION_POSITIVE_CLAIM
+    )
+    lines += _section(
+        'Binary64 automatic-binade neg/neg subtraction (positive '
+        'difference) enclosure contract',
+        '=',
+        [
+            'Source: '
+            '``ip.binary64_automatic_binade_negative_subtraction_positive_spec_facts``.',
+            '',
+            '``ip.check_binary64_automatic_binade_negative_subtraction_positive_proof``',
+            'recomputes the exact signed decodes of two negative normal',
+            'patterns (possibly different input binades), their exact',
+            'positive difference, the derived output binade (read from the',
+            'positive containers, both must agree), the scaled mantissa',
+            'range of the magnitude difference and the positive floor/ceil',
+            'bit containers, then verifies down <= difference <= up. This',
+            'sign pattern has no witnessed cross-binade mirror; the proof',
+            'is a fresh composition of the accepted slice-12 core. This is',
+            'not the negative-difference case (slice 52), other operand',
+            'orientations, same-binade-only subtraction, auto neg/neg',
+            'addition (slice 51), multiplication, division, mixed-sign',
+            'operations, an automatic policy for choosing F beyond the',
+            'checked range, IEEE rounding-mode, overflow/underflow,',
+            'subnormal, NaN/Infinity, fenv or compiled conformance.',
+            '',
+        ]
+        + _json_block(binary64_automatic_binade_negative_subtraction_positive),
+    )
+
     binary64_cross_binade_mixed_sign_addition_reversed_positive = dict(
         ip.binary64_cross_binade_mixed_sign_addition_reversed_positive_spec_facts()
     )

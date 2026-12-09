@@ -77,6 +77,7 @@ roots = [
   "kernel.Binary64AutomaticBinadeMixedSignDivisionReversedNegative",
   "kernel.Binary64AutomaticBinadeNegativeAddition",
   "kernel.Binary64AutomaticBinadeNegativeNormalSubtraction",
+  "kernel.Binary64AutomaticBinadeNegativeSubtractionPositive",
   "kernel.Binary64CrossBinadeMixedSignAdditionPositive",
   "kernel.Binary64CrossBinadeMixedSignSubtractionNegative",
   "kernel.Binary64CrossBinadeMixedSignMultiplicationNegative",

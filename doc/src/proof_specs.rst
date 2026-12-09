@@ -79,6 +79,7 @@ Registered claims:
      "kernel.binary64_automatic_binade_mixed_sign_subtraction_reversed_positive.v1",
      "kernel.binary64_automatic_binade_negative_addition.v1",
      "kernel.binary64_automatic_binade_negative_normal_subtraction.v1",
+     "kernel.binary64_automatic_binade_negative_subtraction_positive.v1",
      "kernel.binary64_automatic_binade_selection.v1",
      "kernel.binary64_automatic_binade_selection_division.v1",
      "kernel.binary64_automatic_binade_selection_multiplication.v1",
@@ -264,6 +265,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/Binary64AutomaticBinadeMixedSignSubtractionReversedPositive.lean": "8b4e0643be7a832571a012704fbd02dc5e181eb8dd8ab8e72f504f738ca90bc1",
        "kernel/Binary64AutomaticBinadeNegativeAddition.lean": "052f51162b2e90db5ceaaf2488802c486f2b4f6ce1dc123bb631158f25ce5db6",
        "kernel/Binary64AutomaticBinadeNegativeNormalSubtraction.lean": "af8b305f31afc5a00dd4c8ec2bd91abb59b62a7f0839ac99978ebe6b6572eb85",
+       "kernel/Binary64AutomaticBinadeNegativeSubtractionPositive.lean": "11501dbb167da1af16aaf83e56a9eb0d2bb27e711106e122a0f240246c735b78",
        "kernel/Binary64AutomaticBinadeSelection.lean": "13af1c84f63e28cd3fab2d1b640adcfcebce011ce41ec57740d9a3125c7758e6",
        "kernel/Binary64AutomaticBinadeSelectionDivision.lean": "19db24dd62fb79585353767dafa770bc41f96b20994232a050161296768ad028",
        "kernel/Binary64AutomaticBinadeSelectionMultiplication.lean": "0a1eadcec70595614a586ba061d5c374c9532f130af3064da76ea771ba35da96",
@@ -1242,6 +1244,61 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "af8b305f31afc5a00dd4c8ec2bd91abb59b62a7f0839ac99978ebe6b6572eb85",
          "statement_sha256": "3fa05ca68ad39d36f36830a7c5f437c8eb5152b07a507c6539d2445c4f9f8ea3",
          "theorem_id": "kernel.binary64_automatic_binade_negative_normal_subtraction.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.binary64_automatic_binade_negative_subtraction_positive.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "full_binary64_conformance",
+           "binary64_arithmetic",
+           "full_binary64_addition",
+           "full_binary64_subtraction",
+           "full_binary64_multiplication",
+           "full_binary64_division",
+           "binary64_negative_addition",
+           "binary64_negative_subtraction",
+           "binary64_negative_multiplication",
+           "binary64_negative_division",
+           "binary64_subtraction",
+           "binary64_multiplication",
+           "binary64_division",
+           "mixed_sign_binary64_addition",
+           "mixed_sign_binary64_subtraction",
+           "mixed_sign_binary64_multiplication",
+           "mixed_sign_binary64_division",
+           "binary64_negative_difference",
+           "binary64_zero_difference",
+           "full_binary64_outward_rounding",
+           "rounding_mode_conformance",
+           "fraction_to_binary64_conversion",
+           "overflow_underflow_subnormal",
+           "NaN_infinity_enclosure",
+           "fenv_state",
+           "observed_endpoints_produced_by_the_declared_binary",
+           "compiler_flags_conformance",
+           "observed_float_inputs"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "For cross-binade negative normal binary64 patterns (both sign true, input exponents E1, E2 in [1, 2044], mantissas < 2^52) with a derived output binade F in [1, 2045] read from the positive floor/ceil containers (both containers agree on F) such that the scaled mantissa of the magnitude difference mR - mL lies in [0, 2^52 - 1], the exact signed difference (positive) is enclosed by the positive floor/ceil containers in binade F. This sign pattern has no witnessed cross-binade mirror; the proof is a fresh composition of the accepted slice-12 core. This is not the negative-difference case (slice 52), other operand orientations, same-binade-only subtraction, auto neg/neg addition (slice 51), multiplication, division, mixed-sign operations, an automatic policy for choosing F beyond the checked range, IEEE rounding-mode conformance, overflow/underflow, subnormal, NaN/Infinity, fenv or compiled conformance.",
+         "proof_file": "kernel/Binary64AutomaticBinadeNegativeSubtractionPositive.lean",
+         "proof_sha256": "11501dbb167da1af16aaf83e56a9eb0d2bb27e711106e122a0f240246c735b78",
+         "statement_sha256": "0f400bb6f5a746b2c5eea67ea7a6bd89af111d05d8d723d99a292335bda1d902",
+         "theorem_id": "kernel.binary64_automatic_binade_negative_subtraction_positive.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -6351,11 +6408,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "9bb3fa772dda8b5a0fc82d595237aff0410855217c7f7e1d8e090c28c122c51d",
+           "lakefile.toml": "b486fb4c17f9c8d7fca13b0e49c0bf70f5542dc3bd292b5ec1e15b1e06b4bf6e",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "cf5bde9e195aa696e525613217e28fd7960b9b368320dbbb5bd68fa87458d3ac"
+           "toolchain.json": "b9818d6bc2d898147e3ab60df216dfba353964bd834c7c58e22c39738ea5b12e"
          },
-         "sha256": "5210098d52367c25c2ea5f5334682452222fbb09effb88a5b454f988fb925367"
+         "sha256": "c165c91974d6eeb0ab655dfd18ee87062fd829cc445392f7841b554cf63d31d4"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -11920,6 +11977,103 @@ fenv or compiled conformance.
      ],
      "external_hypotheses": [],
      "theorem_name": "binary64_automatic_binade_mixed_sign_subtraction_reversed_positive_outward"
+   }
+
+
+Binary64 automatic-binade neg/neg subtraction (positive difference) enclosure contract
+======================================================================================
+
+Source: ``ip.binary64_automatic_binade_negative_subtraction_positive_spec_facts``.
+
+``ip.check_binary64_automatic_binade_negative_subtraction_positive_proof``
+recomputes the exact signed decodes of two negative normal
+patterns (possibly different input binades), their exact
+positive difference, the derived output binade (read from the
+positive containers, both must agree), the scaled mantissa
+range of the magnitude difference and the positive floor/ceil
+bit containers, then verifies down <= difference <= up. This
+sign pattern has no witnessed cross-binade mirror; the proof
+is a fresh composition of the accepted slice-12 core. This is
+not the negative-difference case (slice 52), other operand
+orientations, same-binade-only subtraction, auto neg/neg
+addition (slice 51), multiplication, division, mixed-sign
+operations, an automatic policy for choosing F beyond the
+checked range, IEEE rounding-mode, overflow/underflow,
+subnormal, NaN/Infinity, fenv or compiled conformance.
+
+::
+
+   {
+     "checked_facts": [
+       "left_exponent_normal_holds",
+       "right_exponent_normal_holds",
+       "output_exponent_normal_holds",
+       "output_exponent_consistent",
+       "left_sign_negative",
+       "right_sign_negative",
+       "left_pattern_valid",
+       "right_pattern_valid",
+       "left_decode_matches",
+       "right_decode_matches",
+       "difference_matches_recomputed",
+       "difference_positive_holds",
+       "scaled_nonneg",
+       "scaled_le",
+       "down_bits_encoded",
+       "up_bits_encoded",
+       "down_mantissa_valid",
+       "up_mantissa_valid",
+       "down_decodes",
+       "up_decodes",
+       "down_le_difference",
+       "difference_le_up",
+       "outward_subtraction_holds"
+     ],
+     "claim": "kernel.binary64_automatic_binade_negative_subtraction_positive.v1",
+     "conclusion": "exact_automatic_binade_negative_positive_difference_enclosed_by_binary64_floor_ceil",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "verified_libm_conformance",
+       "compiled_fenv_conformance",
+       "compiled_binary64_conformance",
+       "transcendental_operations",
+       "division_support",
+       "integer_power_support",
+       "machine_checked_mean_value_theorem",
+       "compiled_kernel_verification",
+       "full_binary64_conformance",
+       "binary64_arithmetic",
+       "full_binary64_addition",
+       "full_binary64_subtraction",
+       "full_binary64_multiplication",
+       "full_binary64_division",
+       "binary64_negative_addition",
+       "binary64_negative_subtraction",
+       "binary64_negative_multiplication",
+       "binary64_negative_division",
+       "binary64_subtraction",
+       "binary64_multiplication",
+       "binary64_division",
+       "mixed_sign_binary64_addition",
+       "mixed_sign_binary64_subtraction",
+       "mixed_sign_binary64_multiplication",
+       "mixed_sign_binary64_division",
+       "binary64_negative_difference",
+       "binary64_zero_difference",
+       "full_binary64_outward_rounding",
+       "rounding_mode_conformance",
+       "fraction_to_binary64_conversion",
+       "overflow_underflow_subnormal",
+       "NaN_infinity_enclosure",
+       "fenv_state",
+       "observed_endpoints_produced_by_the_declared_binary",
+       "compiler_flags_conformance",
+       "observed_float_inputs"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "binary64_automatic_binade_negative_subtraction_positive_outward"
    }
 
 
