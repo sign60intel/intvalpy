@@ -575,6 +575,14 @@ from .proof_carrying import binary64_cross_binade_mixed_sign_multiplication_nega
 from .proof_carrying import (
     check_binary64_cross_binade_mixed_sign_multiplication_negative_proof,
 )
+from .proof_carrying import BINARY64_AUTOMATIC_BINADE_MIXED_SIGN_MULTIPLICATION_NEGATIVE_CLAIM
+from .proof_carrying import (
+    binary64_automatic_binade_mixed_sign_multiplication_negative_spec_facts,
+)
+from .proof_carrying import binary64_automatic_binade_mixed_sign_multiplication_negative_facts
+from .proof_carrying import (
+    check_binary64_automatic_binade_mixed_sign_multiplication_negative_proof,
+)
 from .proof_carrying import BINARY64_CROSS_BINADE_MIXED_SIGN_DIVISION_NEGATIVE_CLAIM
 from .proof_carrying import (
     binary64_cross_binade_mixed_sign_division_negative_spec_facts,

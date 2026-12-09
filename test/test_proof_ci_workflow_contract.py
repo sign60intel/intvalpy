@@ -82,6 +82,7 @@ PROOF_MODULES = (
     'test_binary64_cross_binade_mixed_sign_subtraction_negative_core',
     'test_binary64_automatic_binade_mixed_sign_subtraction_negative_core',
     'test_binary64_cross_binade_mixed_sign_multiplication_negative_core',
+    'test_binary64_automatic_binade_mixed_sign_multiplication_negative_core',
     'test_binary64_cross_binade_mixed_sign_division_negative_core',
     'test_binary64_cross_binade_mixed_sign_multiplication_reversed_negative_core',
     'test_binary64_cross_binade_mixed_sign_division_reversed_negative_core',
