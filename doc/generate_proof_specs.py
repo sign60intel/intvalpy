@@ -931,6 +931,38 @@ def render() -> str:
         + _json_block(binary64_negative_multiplication),
     )
 
+    binary64_positive_same_binade_multiplication = dict(
+        ip.binary64_positive_same_binade_multiplication_spec_facts()
+    )
+    binary64_positive_same_binade_multiplication['claim'] = (
+        ip.BINARY64_POSITIVE_SAME_BINADE_MULTIPLICATION_CLAIM
+    )
+    lines += _section(
+        'Binary64 positive same-binade multiplication enclosure contract',
+        '=',
+        [
+            'Source: '
+            '``ip.binary64_positive_same_binade_multiplication_spec_facts``.',
+            '',
+            '``ip.check_binary64_positive_same_binade_multiplication_proof``',
+            'recomputes the exact signed decodes of two same-binade positive',
+            'normal patterns, their positive magnitude product, the checked',
+            'output-binade witness, the shifted significand-product range and',
+            'the positive floor/ceil bit containers of the magnitude product,',
+            'then verifies down <= product <= up. The Lean statement',
+            'restates the accepted positive-normal multiplication core',
+            'through the identity sign bridge, because mL * mR needs no',
+            'negation. This is not the negative-operand case (slice 4),',
+            'mixed-sign multiplication, division, addition, subtraction,',
+            'cross-binade renormalization, exact-product representability,',
+            'an automatic policy for choosing the output binade, IEEE',
+            'rounding-mode conformance, overflow/underflow, subnormal,',
+            'NaN/Infinity, fenv or compiled conformance.',
+            '',
+        ]
+        + _json_block(binary64_positive_same_binade_multiplication),
+    )
+
     binary64_negative_division = dict(
         ip.binary64_negative_normal_division_spec_facts()
     )

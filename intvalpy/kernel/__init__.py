@@ -463,6 +463,12 @@ from .proof_carrying import (
 )
 from .proof_carrying import binary64_negative_normal_multiplication_facts
 from .proof_carrying import check_binary64_negative_normal_multiplication_proof
+from .proof_carrying import BINARY64_POSITIVE_SAME_BINADE_MULTIPLICATION_CLAIM
+from .proof_carrying import (
+    binary64_positive_same_binade_multiplication_spec_facts,
+)
+from .proof_carrying import binary64_positive_same_binade_multiplication_facts
+from .proof_carrying import check_binary64_positive_same_binade_multiplication_proof
 from .proof_carrying import BINARY64_NEGATIVE_NORMAL_DIVISION_CLAIM
 from .proof_carrying import binary64_negative_normal_division_spec_facts
 from .proof_carrying import binary64_negative_normal_division_facts

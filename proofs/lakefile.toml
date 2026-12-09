@@ -46,6 +46,7 @@ roots = [
   "kernel.Binary64NegativeNormalSubtractionPositive",
   "kernel.Binary64PositiveSameBinadeSubtractionPositive",
   "kernel.Binary64NegativeNormalMultiplication",
+  "kernel.Binary64PositiveSameBinadeMultiplication",
   "kernel.Binary64NegativeNormalDivision",
   "kernel.Binary64NegativeNormalZeroDifference",
   "kernel.Binary64MixedSignAdditionPositive",
