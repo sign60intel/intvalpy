@@ -869,6 +869,38 @@ def render() -> str:
         + _json_block(binary64_negative_subtraction_positive),
     )
 
+    binary64_positive_same_binade_subtraction_positive = dict(
+        ip.binary64_positive_same_binade_subtraction_positive_spec_facts()
+    )
+    binary64_positive_same_binade_subtraction_positive['claim'] = (
+        ip.BINARY64_POSITIVE_SAME_BINADE_SUBTRACTION_POSITIVE_CLAIM
+    )
+    lines += _section(
+        'Binary64 positive same-binade positive-result subtraction enclosure contract',
+        '=',
+        [
+            'Source: '
+            '``ip.binary64_positive_same_binade_subtraction_positive_spec_facts``.',
+            '',
+            '``ip.check_binary64_positive_same_binade_subtraction_positive_proof``',
+            'recomputes the exact signed decodes of two same-binade positive',
+            'normal patterns, their positive rational difference, the',
+            'checked output-binade witness, the shifted magnitude difference',
+            'range and the positive floor/ceil bit containers, then verifies',
+            'down <= difference <= up. The Lean statement restates the',
+            'accepted same-binade positive-normal subtraction core through',
+            'the identity sign bridge, with no operand swap. The',
+            'nonpositive-result case belongs to slice 35 (and zero to the',
+            'G7a domain). This is not the negative-operand case (slice 3),',
+            'mixed-sign arithmetic, multiplication, division, cross-binade',
+            'renormalization, an automatic policy for choosing the output',
+            'binade, IEEE rounding-mode, overflow/underflow, subnormal,',
+            'NaN/Infinity, fenv or compiled conformance.',
+            '',
+        ]
+        + _json_block(binary64_positive_same_binade_subtraction_positive),
+    )
+
     binary64_negative_multiplication = dict(
         ip.binary64_negative_normal_multiplication_spec_facts()
     )

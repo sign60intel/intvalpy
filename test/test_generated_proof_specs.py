@@ -645,6 +645,24 @@ class GeneratedProofSpecs(unittest.TestCase):
         for non_claim in spec['excluded_claims']:
             self.assertIn('"' + non_claim + '"', self.document)
 
+    def test_binary64_positive_same_binade_subtraction_positive_contract_is_documented(
+        self,
+    ):
+        spec = ip.binary64_positive_same_binade_subtraction_positive_spec_facts()
+        self.assertIn(
+            'Binary64 positive same-binade positive-result subtraction '
+            'enclosure contract',
+            self.document,
+        )
+        self.assertIn(
+            ip.BINARY64_POSITIVE_SAME_BINADE_SUBTRACTION_POSITIVE_CLAIM,
+            self.document,
+        )
+        self.assertIn(spec['theorem_name'], self.document)
+        self.assertIn('"conclusion": "' + spec['conclusion'] + '"', self.document)
+        for non_claim in spec['excluded_claims']:
+            self.assertIn('"' + non_claim + '"', self.document)
+
     def test_binary64_negative_normal_multiplication_contract_is_documented(
         self,
     ):
