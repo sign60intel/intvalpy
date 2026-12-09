@@ -1572,6 +1572,38 @@ def render() -> str:
         + _json_block(binary64_cross_binade_mixed_sign_division_negative),
     )
 
+    binary64_automatic_binade_mixed_sign_division_negative = dict(
+        ip.binary64_automatic_binade_mixed_sign_division_negative_spec_facts()
+    )
+    binary64_automatic_binade_mixed_sign_division_negative['claim'] = (
+        ip.BINARY64_AUTOMATIC_BINADE_MIXED_SIGN_DIVISION_NEGATIVE_CLAIM
+    )
+    lines += _section(
+        'Binary64 automatic-binade mixed-sign division (negative result) '
+        'enclosure contract',
+        '=',
+        [
+            'Source: '
+            '``ip.binary64_automatic_binade_mixed_sign_division_negative_spec_facts``.',
+            '',
+            '``ip.check_binary64_automatic_binade_mixed_sign_division_negative_proof``',
+            'recomputes the exact signed decodes of a negative left pattern',
+            'and a positive right pattern (possibly different input binades),',
+            'their exact negative quotient, the derived output binade (read',
+            'from the sign-flipped containers, both must agree), the scaled',
+            'mantissa range of the magnitude quotient and the sign-flipped',
+            'floor/ceil bit containers, then verifies down <= quotient <= up.',
+            'This is not the reversed orientation (slice 50),',
+            'same-binade-only mixed-sign arithmetic, cross-binade',
+            'mixed-sign addition/subtraction/multiplication, an automatic',
+            'policy for choosing F beyond the checked range, IEEE',
+            'rounding-mode, overflow/underflow, subnormal, NaN/Infinity,',
+            'fenv or compiled conformance.',
+            '',
+        ]
+        + _json_block(binary64_automatic_binade_mixed_sign_division_negative),
+    )
+
     binary64_cross_binade_mixed_sign_multiplication_reversed_negative = dict(
         ip.binary64_cross_binade_mixed_sign_multiplication_reversed_negative_spec_facts()
     )
