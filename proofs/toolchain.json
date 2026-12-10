@@ -156,6 +156,7 @@
     "kernel.sin_cos_tight_full_outward_enclosure.v1",
     "kernel.sin_cos_tight_full_outward_enclosure_q.v1",
     "kernel.exp_full_outward_enclosure.v1",
+    "kernel.exp_tight_full_outward_enclosure.v1",
     "kernel.log_full_outward_enclosure.v1",
     "kernel.sqrt_full_outward_enclosure.v1",
     "kernel.sqrt_tight_outward_enclosure.v1",

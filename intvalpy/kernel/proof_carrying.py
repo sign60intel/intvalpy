@@ -642,6 +642,10 @@ __all__ = [
     'exp_full_outward_enclosure_spec_facts',
     'exp_full_outward_enclosure_facts',
     'check_exp_full_outward_enclosure_proof',
+    'EXP_TIGHT_FULL_OUTWARD_ENCLOSURE_CLAIM',
+    'exp_tight_full_outward_enclosure_spec_facts',
+    'exp_tight_full_outward_enclosure_facts',
+    'check_exp_tight_full_outward_enclosure_proof',
     'LOG_FULL_OUTWARD_ENCLOSURE_CLAIM',
     'log_full_outward_enclosure_spec_facts',
     'log_full_outward_enclosure_facts',
@@ -1237,6 +1241,9 @@ SIN_COS_TIGHT_FULL_OUTWARD_ENCLOSURE_Q_CLAIM = (
 )
 EXP_FULL_OUTWARD_ENCLOSURE_CLAIM = (
     'kernel.exp_full_outward_enclosure.v1'
+)
+EXP_TIGHT_FULL_OUTWARD_ENCLOSURE_CLAIM = (
+    'kernel.exp_tight_full_outward_enclosure.v1'
 )
 LOG_FULL_OUTWARD_ENCLOSURE_CLAIM = (
     'kernel.log_full_outward_enclosure.v1'
@@ -11034,6 +11041,230 @@ def check_exp_full_outward_enclosure_proof(
         not errors,
         tuple(errors),
         bool(facts['exp_full_outward_enclosure_holds']),
+    )
+
+
+# C3-strict slice 14: tight full-range outward enclosure for `Real.exp`.
+# The checker recomputes the exact split `x = y * 2^k`, the fixed rational
+# branch bracket on the reduced unit ball (no witness bracket is supplied),
+# the computed endpoints `lower = low(y)^(2^k)` and `upper = high(y)^(2^k)`,
+# and the bounded-format range facts from exact built-in wire values. The Lean
+# theorem proves the branch bracket from `exp_one_gt_d9`, `exp_one_lt_three`
+# and the half-angle identity, composes it with the accepted doubling
+# reduction and rounds the computed endpoints outward. This is not a compiled
+# exponential, IEEE-754 rounding, fenv, libm conformance, a general
+# libm-style argument reduction or a global series-remainder claim.
+_EXP_TIGHT_NON_CLAIMS: Tuple[str, ...] = (
+    'verified_compiled_kernel',
+    'IEEE_754_rounding',
+    'Cython_extension_conformance',
+    'transcendental_operations',
+    'machine_checked_series_remainders',
+    'verified_libm_conformance',
+    'global_argument_reduction',
+)
+_EXP_TIGHT_SHIFT_MAX = _EXP_FULL_SHIFT_MAX
+_EXP_TIGHT_SPEC: Dict[str, Any] = {
+    'theorem_name': 'exp_tight_full_outward_enclosure',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'rational_wire_parsed',
+        'format_unit_positive',
+        'format_steps_positive',
+        'doubling_shift_bounded',
+        'doubling_equation_recomputed',
+        'reduced_in_unit_ball',
+        'lower_branch_recomputed',
+        'upper_branch_recomputed',
+        'lower_power_matches',
+        'upper_power_matches',
+        'lower_power_nonnegative',
+        'lower_in_range',
+        'upper_in_range',
+        'exp_tight_full_outward_enclosure_holds',
+    ),
+    'excluded_claims': _EXP_TIGHT_NON_CLAIMS,
+    'conclusion': 'exp_tight_full_outward_enclosure',
+}
+
+
+def exp_tight_full_outward_enclosure_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the exp tight full enclosure theorem."""
+    return dict(_EXP_TIGHT_SPEC)
+
+
+def _exp_tight_branch(reduced: Fraction) -> Tuple[Fraction, Fraction]:
+    """Return the fixed rational branch bracket on the reduced unit ball."""
+    if reduced <= Fraction(-1, 2):
+        return Fraction(1, 3), Fraction(2, 3)
+    if reduced <= 0:
+        return Fraction(1, 2), Fraction(1)
+    if reduced <= Fraction(1, 2):
+        return Fraction(1), Fraction(2)
+    return Fraction(3, 2), Fraction(3)
+
+
+def exp_tight_full_outward_enclosure_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the exp tight full-range outward enclosure contract exactly."""
+    result: Dict[str, Any] = {
+        'errors': (),
+        'rational_wire_parsed': False,
+        'format_unit_positive': False,
+        'format_steps_positive': False,
+        'doubling_shift_bounded': False,
+        'doubling_equation_recomputed': False,
+        'reduced_in_unit_ball': False,
+        'lower_branch_recomputed': False,
+        'upper_branch_recomputed': False,
+        'lower_power_matches': False,
+        'upper_power_matches': False,
+        'lower_power_nonnegative': False,
+        'lower_in_range': False,
+        'upper_in_range': False,
+        'exp_tight_full_outward_enclosure_holds': False,
+    }
+    if type(inputs) is not dict:
+        result['errors'] = (
+            'exp tight full outward enclosure inputs must be a dictionary',
+        )
+        return result
+    argument = _exp_witness_rational(dict.get(inputs, 'argument'))
+    reduced = _exp_witness_rational(dict.get(inputs, 'reduced'))
+    lower_power = _exp_witness_rational(dict.get(inputs, 'lower_power'))
+    upper_power = _exp_witness_rational(dict.get(inputs, 'upper_power'))
+    unit = _exp_witness_rational(dict.get(inputs, 'format_unit'))
+    steps = _exp_witness_order(dict.get(inputs, 'format_steps'))
+    shift = _exp_full_shift(dict.get(inputs, 'doubling'))
+    missing = []
+    for name, value in (
+        ('argument', argument),
+        ('reduced', reduced),
+        ('lower_power', lower_power),
+        ('upper_power', upper_power),
+        ('format_unit', unit),
+    ):
+        if value is None:
+            missing.append(name + ' must be an exact rational wire value')
+    if missing:
+        result['errors'] = tuple(missing)
+        return result
+    if steps is None:
+        result['errors'] = (
+            'format_steps must be an exact built-in positive integer',
+        )
+        return result
+    if shift is None:
+        result['errors'] = (
+            'doubling must be an exact built-in nonnegative integer',
+        )
+        return result
+
+    result['rational_wire_parsed'] = True
+    result['format_unit_positive'] = bool(unit > 0)
+    result['format_steps_positive'] = bool(steps > 0)
+    result['doubling_shift_bounded'] = bool(shift <= _EXP_TIGHT_SHIFT_MAX)
+    if not result['doubling_shift_bounded']:
+        return result
+    result['doubling_equation_recomputed'] = bool(
+        argument == reduced * (2 ** shift)
+    )
+    result['reduced_in_unit_ball'] = bool(abs(reduced) <= 1)
+    low, high = _exp_tight_branch(reduced)
+    result['lower_branch_recomputed'] = True
+    result['upper_branch_recomputed'] = True
+    power = 2 ** shift
+    result['lower_power_matches'] = bool(lower_power == low ** power)
+    result['upper_power_matches'] = bool(upper_power == high ** power)
+    result['lower_power_nonnegative'] = bool(lower_power >= 0)
+    if not (result['format_unit_positive'] and result['format_steps_positive']):
+        return result
+
+    limit = _format_limit(unit, steps)
+    result['lower_in_range'] = bool(-limit <= lower_power <= limit)
+    result['upper_in_range'] = bool(-limit <= upper_power <= limit)
+    result['exp_tight_full_outward_enclosure_holds'] = bool(
+        result['rational_wire_parsed']
+        and result['format_unit_positive']
+        and result['format_steps_positive']
+        and result['doubling_shift_bounded']
+        and result['doubling_equation_recomputed']
+        and result['reduced_in_unit_ball']
+        and result['lower_branch_recomputed']
+        and result['upper_branch_recomputed']
+        and result['lower_power_matches']
+        and result['upper_power_matches']
+        and result['lower_power_nonnegative']
+        and result['lower_in_range']
+        and result['upper_in_range']
+    )
+    return result
+
+
+def check_exp_tight_full_outward_enclosure_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the exp tight full-range outward enclosure contract in Python."""
+    if type(certificate) is not Certificate:
+        return CertificateCheck(
+            False, ('certificate must be a built-in Certificate instance',), False
+        )
+    clean, expected, errors = _plain_exact_builtin_envelope(
+        certificate, expected_inputs_hash
+    )
+    if errors:
+        return CertificateCheck(False, errors, False)
+    assert clean is not None
+    try:
+        raw_inputs = dict.__getitem__(clean.proof, 'inputs')
+    except KeyError:
+        return CertificateCheck(False, ('proof has no inputs',), False)
+    try:
+        plain_inputs = _plain_exact_builtin_wire(
+            raw_inputs,
+            'exp tight full outward enclosure wire keys must be plain strings',
+            'exp tight full outward enclosure checker inputs must use plain built-in wire values',
+        )
+    except ValueError as error:
+        return CertificateCheck(False, (str(error),), False)
+    if type(plain_inputs) is not dict:
+        return CertificateCheck(
+            False,
+            ('exp tight full outward enclosure inputs must be a dictionary',),
+            False,
+        )
+    clean = Certificate(
+        claim=clean.claim,
+        proof={'inputs': plain_inputs},
+        checker_version=clean.checker_version,
+        inputs_hash=clean.inputs_hash,
+    )
+    envelope = check_certificate(
+        clean, EXP_TIGHT_FULL_OUTWARD_ENCLOSURE_CLAIM, expected
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    errors = []
+    _check_declared_core_contract_fields(
+        plain_inputs, _EXP_TIGHT_SPEC, errors
+    )
+    facts = exp_tight_full_outward_enclosure_facts(plain_inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _EXP_TIGHT_SPEC['checked_facts']:
+        if plain_inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed exp tight full outward enclosure fact'
+            )
+        if plain_inputs.get(field) is not True:
+            errors.append(
+                f'{field} must be true for an exp tight full outward enclosure certificate'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['exp_tight_full_outward_enclosure_holds']),
     )
 
 
@@ -44586,6 +44817,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     EXP_FULL_OUTWARD_ENCLOSURE_CLAIM: (
         check_exp_full_outward_enclosure_proof
+    ),
+    EXP_TIGHT_FULL_OUTWARD_ENCLOSURE_CLAIM: (
+        check_exp_tight_full_outward_enclosure_proof
     ),
     LOG_FULL_OUTWARD_ENCLOSURE_CLAIM: (
         check_log_full_outward_enclosure_proof

@@ -145,6 +145,7 @@ PROOF_MODULES = (
     'test_sin_cos_tight_full_outward_enclosure_core',
     'test_sin_cos_tight_full_outward_enclosure_q_core',
     'test_exp_full_outward_enclosure_core',
+    'test_exp_tight_full_outward_enclosure_core',
     'test_log_full_outward_enclosure_core',
     'test_sqrt_full_outward_enclosure_core',
     'test_sqrt_tight_outward_enclosure_core',

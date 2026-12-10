@@ -3318,6 +3318,36 @@ def render() -> str:
         + _json_block(exp_full_outward_enclosure),
     )
 
+    exp_tight_full_outward_enclosure = dict(
+        ip.exp_tight_full_outward_enclosure_spec_facts()
+    )
+    exp_tight_full_outward_enclosure['claim'] = (
+        ip.EXP_TIGHT_FULL_OUTWARD_ENCLOSURE_CLAIM
+    )
+    lines += _section(
+        'Exp tight full outward enclosure contract',
+        '=',
+        [
+            'Source: ``ip.exp_tight_full_outward_enclosure_spec_facts``.',
+            '',
+            '``ip.check_exp_tight_full_outward_enclosure_proof`` recomputes',
+            'the exact split ``x = y * 2^k`` (with a bounded shift), the',
+            'fixed rational branch bracket on the reduced unit ball',
+            '(``[1/3, 2/3]``, ``[1/2, 1]``, ``[1, 2]``, ``[3/2, 3]``), the',
+            'computed endpoints ``low(y)^(2^k)`` and ``high(y)^(2^k)`` and',
+            'the bounded-format range facts from exact built-in wire values.',
+            'The Lean theorem proves the branch bracket from',
+            '``exp_one_gt_d9``, ``exp_one_lt_three`` and the half-angle',
+            'identity, composes it with the accepted doubling reduction and',
+            'rounds the computed endpoints outward. It is not a compiled',
+            'exponential, IEEE-754 rounding, fenv, libm conformance, a',
+            'general libm-style argument reduction or a global',
+            'series-remainder claim.',
+            '',
+        ]
+        + _json_block(exp_tight_full_outward_enclosure),
+    )
+
     log_full_outward_enclosure = dict(
         ip.log_full_outward_enclosure_spec_facts()
     )

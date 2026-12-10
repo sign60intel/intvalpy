@@ -138,6 +138,10 @@ from .proof_carrying import EXP_FULL_OUTWARD_ENCLOSURE_CLAIM
 from .proof_carrying import exp_full_outward_enclosure_spec_facts
 from .proof_carrying import exp_full_outward_enclosure_facts
 from .proof_carrying import check_exp_full_outward_enclosure_proof
+from .proof_carrying import EXP_TIGHT_FULL_OUTWARD_ENCLOSURE_CLAIM
+from .proof_carrying import exp_tight_full_outward_enclosure_spec_facts
+from .proof_carrying import exp_tight_full_outward_enclosure_facts
+from .proof_carrying import check_exp_tight_full_outward_enclosure_proof
 from .proof_carrying import LOG_FULL_OUTWARD_ENCLOSURE_CLAIM
 from .proof_carrying import log_full_outward_enclosure_spec_facts
 from .proof_carrying import log_full_outward_enclosure_facts

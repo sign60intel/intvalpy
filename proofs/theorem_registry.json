@@ -580,6 +580,27 @@
       ]
     },
     {
+      "theorem_id": "kernel.exp_tight_full_outward_enclosure.v1",
+      "bound_claim": "kernel.exp_tight_full_outward_enclosure.v1",
+      "formal_statement": "For exact rational arguments x = y * 2^k with |y| ≤ 1 and the fixed rational branch bracket on [-1, 1] ([-1,-1/2] -> [1/3,2/3], [-1/2,0] -> [1/2,1], [0,1/2] -> [1,2], [1/2,1] -> [3/2,3]), the computed endpoints low(y)^(2^k) and high(y)^(2^k) are rounded outward by the bounded format and enclose Real.exp x. No witness bracket is supplied. This is not a compiled exponential, IEEE-754 rounding, fenv, libm conformance, a general libm-style argument reduction or a global series-remainder claim.",
+      "proof_file": "kernel/ExpTightFullOutwardEnclosure.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "machine_checked_series_remainders",
+        "verified_libm_conformance",
+        "global_argument_reduction"
+      ]
+    },
+    {
       "theorem_id": "kernel.log_full_outward_enclosure.v1",
       "bound_claim": "kernel.log_full_outward_enclosure.v1",
       "formal_statement": "For a positive rational argument x split exactly as x = y * 2^k with 1 <= y <= 2 and a bounded integer shift k, a positive artanh-tail order, exact [1, 2] log witnesses [lo_y, hi_y] at y and [lo2, hi2] at 2, rational endpoints lo hi inside the bounded format range, and lo <= lo_y + k*lo2_or_hi2, hi_y + k*hi2_or_lo2 <= hi with the endpoint selected by the sign of k, Mathlib proves roundDown lo <= Real.log x <= roundUp hi. The reduction uses the exact dyadic identity log x = log y + k * log 2 (Real.log_mul and Real.log_zpow). This is not a compiled logarithm, IEEE-754 rounding, fenv, libm conformance or a non-dyadic argument reduction claim.",
