@@ -494,6 +494,9 @@ EXPECTED_CLAIMS = {
     'kernel.stage5_exported_endpoint_order.v1': (
         ip.KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM
     ),
+    'kernel.stage5_pinned_native_conformance.v1': (
+        ip.KERNEL_STAGE5_PINNED_NATIVE_CONFORMANCE_CLAIM
+    ),
     'kernel.stage5_bridge_role.v1': ip.KERNEL_STAGE5_BRIDGE_ROLE_CLAIM,
     'kernel.stage5_wire_serialization.v1': (
         ip.KERNEL_STAGE5_WIRE_SERIALIZATION_CLAIM
@@ -1446,9 +1449,27 @@ class TheoremManifestTests(unittest.TestCase):
                 self.assertNotIn('verified', theorem['theorem_id'].lower())
                 self.assertNotIn('verified', theorem['bound_claim'].lower())
                 self.assertTrue(theorem['excluded_claims'])
-                self.assertIn(
-                    'verified_compiled_kernel', theorem['excluded_claims']
-                )
+                if (
+                    theorem['theorem_id']
+                    == 'kernel.stage5_pinned_native_conformance.v1'
+                ):
+                    # Strict C5 ADR: this claim is exactly the attested
+                    # conformance statement for the pinned native build, so
+                    # the generic token is dropped here only; the broader
+                    # implementation and platform non-claims remain.
+                    self.assertNotIn(
+                        'verified_compiled_kernel',
+                        theorem['excluded_claims'],
+                    )
+                    self.assertIn(
+                        'stage5_extracted_kernel_implementation',
+                        theorem['excluded_claims'],
+                    )
+                else:
+                    self.assertIn(
+                        'verified_compiled_kernel',
+                        theorem['excluded_claims'],
+                    )
 
     def test_declared_proof_files_are_tracked_and_hashed(self):
         for name in EXPECTED_PROOF_FILES:

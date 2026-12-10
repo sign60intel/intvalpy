@@ -119,6 +119,7 @@ class Stage5ClaimGuardMutationTests(unittest.TestCase):
                 ip.KERNEL_STAGE5_BRIDGE_ROLE_CLAIM,
                 ip.KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM,
                 ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM,
+                ip.KERNEL_STAGE5_PINNED_NATIVE_CONFORMANCE_CLAIM,
                 ip.KERNEL_STAGE5_REFERENCE_CLAIM,
                 ip.KERNEL_STAGE5_WIRE_SERIALIZATION_CLAIM,
             ],
@@ -128,6 +129,13 @@ class Stage5ClaimGuardMutationTests(unittest.TestCase):
         for theorem in registry['theorems']:
             for identifier in (theorem['theorem_id'], theorem['bound_claim']):
                 lowered = identifier.lower()
+                if (
+                    lowered
+                    == 'kernel.stage5_pinned_native_conformance.v1'
+                ):
+                    # Strict C5 ADR: the owner authorized exactly this one
+                    # pinned-native conformance claim.
+                    continue
                 if 'stage5' in lowered:
                     self.assertNotIn('conformance', lowered)
                     self.assertNotIn('cython', lowered)

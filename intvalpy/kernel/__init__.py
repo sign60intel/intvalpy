@@ -172,6 +172,10 @@ from .proof_carrying import Stage5NativeAttestation
 from .proof_carrying import stage5_exported_endpoint_order_spec_facts
 from .proof_carrying import stage5_exported_endpoint_order_facts
 from .proof_carrying import check_stage5_exported_endpoint_order_proof
+from .proof_carrying import KERNEL_STAGE5_PINNED_NATIVE_CONFORMANCE_CLAIM
+from .proof_carrying import stage5_pinned_native_conformance_spec_facts
+from .proof_carrying import stage5_pinned_native_conformance_facts
+from .proof_carrying import check_stage5_pinned_native_conformance_proof
 from .proof_carrying import KERNEL_STAGE5_BRIDGE_ROLE_CLAIM
 from .proof_carrying import stage5_bridge_role_spec_facts
 from .proof_carrying import stage5_bridge_role_facts

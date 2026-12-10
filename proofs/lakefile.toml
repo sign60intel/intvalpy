@@ -108,6 +108,7 @@ roots = [
   "kernel.ElementaryTransfer",
   "kernel.Stage5Mirror",
   "kernel.Stage5Reference",
+  "kernel.Stage5PinnedNativeConformance",
   "kernel.Stage5EndpointOrder",
   "kernel.Stage5ExportedOrder",
   "kernel.Stage5BridgeRole",

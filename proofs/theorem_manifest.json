@@ -159,6 +159,7 @@
     "kernel/Stage5EndpointOrder.lean": "35387c0ebd9616310659df3fe86f05f7a8991844ea9709d7971e5b00e8210433",
     "kernel/Stage5ExportedOrder.lean": "80334c4fefda3df794dc8870324187165e63b12dc58e6a2e1f226189d883a408",
     "kernel/Stage5Mirror.lean": "92b9eee19652cf01a3e6ae7593e5a40553127a9bebe37e127ba1c224c51630cb",
+    "kernel/Stage5PinnedNativeConformance.lean": "378f8e671a4765e99e321bf8f82466887bb78d8dfe4c9c8bfb3240f472615c38",
     "kernel/Stage5Reference.lean": "040948084a2bc3fdcabbfbc6a798147b4e02f22b3ed3e21d108f80431318be61",
     "kernel/Stage5WireSerialization.lean": "e5686a2b2cf32db3da426e119b976d961a2c4fcbb01736474973d6c1bdfb670a",
     "kernel/SubdivisionHullCore.lean": "269baaf9a88280939332f2547369b6e515933611a87c44a26876796b405e195e",
@@ -6215,6 +6216,29 @@
       ]
     },
     {
+      "bound_claim": "kernel.stage5_pinned_native_conformance.v1",
+      "excluded_claims": [
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "full_binary64_conformance",
+        "compiled_fenv_conformance",
+        "out_of_range_overflow_enclosure",
+        "stage5_extracted_kernel_implementation"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "For positive Int64 bit patterns, both exported Stage 5 entry points are exactly the proved integer mirror (composed from the two exported refinement lemmas). The Python checker accepts only a live trusted-harness attestation of the pinned Linux x86_64 shared library whose digest and symbols match STAGE5_NATIVE_BUILD_PIN, whose inputs match the wire, whose endpoints equal the recomputed mirror, and whose endpoints enclose the exact rational value inside the bounded format range. This is not real double arithmetic, IEEE-754 rounding modes, hardware fenv, libm, Cython, LLVM, overflow/underflow, NaN/Infinity or non-Linux native conformance.",
+      "proof_file": "kernel/Stage5PinnedNativeConformance.lean",
+      "proof_sha256": "378f8e671a4765e99e321bf8f82466887bb78d8dfe4c9c8bfb3240f472615c38",
+      "statement_sha256": "6c61db01f9f20cfc6acf042a2bb240d7cd98d45ac0efc67bc2b0b952d777d93c",
+      "theorem_id": "kernel.stage5_pinned_native_conformance.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.stage5_reference_rounding.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -6765,11 +6789,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "a647f572d603aa661a8a138204a883b1c369a32254550be6f89bb1d7b91de9f8",
+        "lakefile.toml": "362eabcf0e560b0850ac1c3b8c4e1c464e887b0629b37718cf58f713fe252eb1",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "a2bc68562d254bda461f4ecb758f8c9113d2916a9915f98e59f1079144fec7ad"
+        "toolchain.json": "93425e027c3202e267e807b619ee6ba80a35de2e4e4c8449035b5997b7a936c7"
       },
-      "sha256": "b9b492e4d2eb9bd3ec32f77a1c1833824e3518cc117828a734622fa98c9a0315"
+      "sha256": "225a1faedc2b1ae8da6d7b6615500100606886d1cc1f070e2820604b2500228d"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

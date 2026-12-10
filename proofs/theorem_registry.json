@@ -4127,6 +4127,27 @@
       ]
     },
     {
+      "theorem_id": "kernel.stage5_pinned_native_conformance.v1",
+      "bound_claim": "kernel.stage5_pinned_native_conformance.v1",
+      "formal_statement": "For positive Int64 bit patterns, both exported Stage 5 entry points are exactly the proved integer mirror (composed from the two exported refinement lemmas). The Python checker accepts only a live trusted-harness attestation of the pinned Linux x86_64 shared library whose digest and symbols match STAGE5_NATIVE_BUILD_PIN, whose inputs match the wire, whose endpoints equal the recomputed mirror, and whose endpoints enclose the exact rational value inside the bounded format range. This is not real double arithmetic, IEEE-754 rounding modes, hardware fenv, libm, Cython, LLVM, overflow/underflow, NaN/Infinity or non-Linux native conformance.",
+      "proof_file": "kernel/Stage5PinnedNativeConformance.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "transcendental_operations",
+        "full_binary64_conformance",
+        "compiled_fenv_conformance",
+        "out_of_range_overflow_enclosure",
+        "stage5_extracted_kernel_implementation"
+      ]
+    },
+    {
       "theorem_id": "kernel.stage5_bridge_role.v1",
       "bound_claim": "kernel.stage5_bridge_role.v1",
       "formal_statement": "stage5_bridge_claims_are_not_kernel_conformance_proofs: for the finite tags of the registered Cython conformance bridge claim and the Stage 5 reference rounding claim, the role classifier never returns kernelConformanceProof. The theorem is a finite role classification; the Python checker binds these tags to the real registered claim IDs, requires their checkers to be check_kernel_bridge_proof and check_stage5_reference_proof, and requires compiled-conformance tokens to remain excluded from the trusted base. No claim is made about Cython, C, LLVM, generated C, compiler flags, a loaded binary, IEEE-754 rounding, fenv, real double, libm or universal compiled conformance.",

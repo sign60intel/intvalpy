@@ -671,11 +671,15 @@ __all__ = [
     'stage5_extracted_endpoint_order_facts',
     'check_stage5_extracted_endpoint_order_proof',
     'KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM',
+    'KERNEL_STAGE5_PINNED_NATIVE_CONFORMANCE_CLAIM',
     'STAGE5_NATIVE_BUILD_PIN',
     'Stage5NativeAttestation',
     'stage5_exported_endpoint_order_spec_facts',
     'stage5_exported_endpoint_order_facts',
     'check_stage5_exported_endpoint_order_proof',
+    'stage5_pinned_native_conformance_spec_facts',
+    'stage5_pinned_native_conformance_facts',
+    'check_stage5_pinned_native_conformance_proof',
     'KERNEL_STAGE5_BRIDGE_ROLE_CLAIM',
     'stage5_bridge_role_spec_facts',
     'stage5_bridge_role_facts',
@@ -1269,6 +1273,9 @@ KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM = (
 )
 KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM = (
     'kernel.stage5_exported_endpoint_order.v1'
+)
+KERNEL_STAGE5_PINNED_NATIVE_CONFORMANCE_CLAIM = (
+    'kernel.stage5_pinned_native_conformance.v1'
 )
 KERNEL_STAGE5_BRIDGE_ROLE_CLAIM = 'kernel.stage5_bridge_role.v1'
 KERNEL_STAGE5_WIRE_SERIALIZATION_CLAIM = (
@@ -13065,6 +13072,223 @@ def check_stage5_exported_endpoint_order_proof(
         not errors,
         tuple(errors),
         bool(facts['stage5_exported_endpoint_order_holds']),
+    )
+
+
+# WP-5 strict C5 slice: pinned native conformance of the extracted integer
+# kernel. The checker accepts only a live `Stage5NativeAttestation` whose
+# library digest and exported symbols equal the pinned build, whose observed
+# inputs and endpoints equal the certificate wire and the recomputed integer
+# mirror, and whose endpoints enclose the exact rational value inside the
+# bounded format range. This is the strict claim for the pinned Linux x86_64
+# extracted kernel only; real `double`, IEEE-754 rounding, hardware `fenv`,
+# libm, Cython, LLVM, overflow and NaN/Infinity remain non-claims.
+_STAGE5_PINNED_NATIVE_NON_CLAIMS: Tuple[str, ...] = (
+    'IEEE_754_rounding',
+    'Cython_extension_conformance',
+    'transcendental_operations',
+    'full_binary64_conformance',
+    'compiled_fenv_conformance',
+    'out_of_range_overflow_enclosure',
+    'stage5_extracted_kernel_implementation',
+)
+_STAGE5_PINNED_NATIVE_FACTS: Tuple[str, ...] = (
+    'native_attestation_matches_pin',
+    'native_wire_parsed',
+    'positive_format_parameters',
+    'attestation_inputs_match_wire',
+    'native_endpoints_match_mirror',
+    'outward_enclosure_holds',
+    'stage5_pinned_native_conformance_holds',
+)
+_STAGE5_PINNED_NATIVE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'stage5_pinned_native_endpoints_match_mirror',
+    'external_hypotheses': (),
+    'checked_facts': _STAGE5_PINNED_NATIVE_FACTS,
+    'excluded_claims': _STAGE5_PINNED_NATIVE_NON_CLAIMS,
+    'conclusion': 'stage5_pinned_native_conformance',
+}
+
+
+def stage5_pinned_native_conformance_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the strict native-conformance slice."""
+    return dict(_STAGE5_PINNED_NATIVE_SPEC)
+
+
+def stage5_pinned_native_conformance_facts(
+    inputs: Any, attestation: Any = None
+) -> Dict[str, Any]:
+    """Recompute the pinned native-conformance contract from exact values."""
+    result: Dict[str, Any] = {
+        'errors': (),
+        **{field: False for field in _STAGE5_PINNED_NATIVE_FACTS},
+    }
+    errors: List[str] = []
+    plain_attestation = _plain_stage5_native_attestation(attestation, errors)
+    if plain_attestation is None:
+        if not errors:
+            errors.append('stage5 native attestation is required')
+        result['errors'] = tuple(errors)
+        return result
+    if (
+        plain_attestation['library_sha256']
+        != STAGE5_NATIVE_BUILD_PIN.library_sha256
+    ):
+        errors.append('attestation library digest does not match the pin')
+    if (
+        plain_attestation['exported_symbols']
+        != STAGE5_NATIVE_BUILD_PIN.exported_symbols
+    ):
+        errors.append('attestation exported symbols do not match the pin')
+    if errors:
+        result['errors'] = tuple(errors)
+        return result
+    result['native_attestation_matches_pin'] = True
+
+    if type(inputs) is not dict:
+        result['errors'] = (
+            'stage5 pinned native conformance inputs must be a dictionary',
+        )
+        return result
+    fields: Dict[str, int] = {}
+    for name in (
+        'unit_den', 'steps', 'numerator', 'denominator',
+        'down_scaled', 'up_scaled',
+    ):
+        value = dict.get(inputs, name)
+        if type(value) is not int:
+            errors.append(f'{name} must be an exact built-in integer')
+        elif not _STAGE5_INT64_MIN <= value < _STAGE5_INT64_LIMIT:
+            errors.append(f'{name} must fit in signed Int64')
+        else:
+            fields[name] = value
+    if errors:
+        result['errors'] = tuple(errors)
+        return result
+    result['native_wire_parsed'] = True
+
+    positive = (
+        fields['unit_den'] > 0
+        and fields['steps'] > 0
+        and fields['denominator'] > 0
+    )
+    result['positive_format_parameters'] = bool(positive)
+    if not positive:
+        result['errors'] = (
+            'quantum denominator, steps and denominator must be positive',
+        )
+        return result
+
+    matches = all(
+        fields[name] == plain_attestation[name]
+        for name in ('unit_den', 'steps', 'numerator', 'denominator')
+    )
+    result['attestation_inputs_match_wire'] = bool(matches)
+    if not matches:
+        result['errors'] = ('attestation inputs do not match the wire',)
+        return result
+
+    scaled = Fraction(fields['numerator'], fields['denominator']) * fields[
+        'unit_den'
+    ]
+    steps = fields['steps']
+    expected_down = max(-steps, min(steps, int(_floor_fraction(scaled))))
+    expected_up = max(-steps, min(steps, int(_ceil_fraction(scaled))))
+    endpoints_match = (
+        plain_attestation['native_down_scaled'] == expected_down
+        and plain_attestation['native_up_scaled'] == expected_up
+        and fields['down_scaled'] == expected_down
+        and fields['up_scaled'] == expected_up
+    )
+    result['native_endpoints_match_mirror'] = bool(endpoints_match)
+    if not endpoints_match:
+        result['errors'] = (
+            'native endpoints do not match the proved integer mirror',
+        )
+        return result
+
+    value = Fraction(fields['numerator'], fields['denominator'])
+    limit = Fraction(steps, fields['unit_den'])
+    in_range = -limit <= value <= limit
+    down_value = Fraction(expected_down, fields['unit_den'])
+    up_value = Fraction(expected_up, fields['unit_den'])
+    result['outward_enclosure_holds'] = bool(
+        in_range and down_value <= value <= up_value
+    )
+    result['stage5_pinned_native_conformance_holds'] = all(
+        result[field] is True for field in _STAGE5_PINNED_NATIVE_FACTS[:-1]
+    )
+    return result
+
+
+def check_stage5_pinned_native_conformance_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+    native_attestation: Optional[Stage5NativeAttestation] = None,
+) -> CertificateCheck:
+    """Decide the pinned native-conformance claim from exact integers."""
+    if type(certificate) is not Certificate:
+        return CertificateCheck(
+            False, ('certificate must be a built-in Certificate instance',), False
+        )
+    clean, expected, errors = _plain_exact_builtin_envelope(
+        certificate, expected_inputs_hash
+    )
+    if errors:
+        return CertificateCheck(False, errors, False)
+    assert clean is not None
+    try:
+        raw_inputs = dict.__getitem__(clean.proof, 'inputs')
+    except KeyError:
+        return CertificateCheck(False, ('proof has no inputs',), False)
+    try:
+        plain_inputs = _plain_exact_builtin_wire(
+            raw_inputs,
+            _STAGE5_EXPORTED_WIRE_KEY_ERROR,
+            _STAGE5_EXPORTED_WIRE_VALUE_ERROR,
+        )
+    except ValueError as error:
+        return CertificateCheck(False, (str(error),), False)
+    if type(plain_inputs) is not dict:
+        return CertificateCheck(
+            False,
+            ('stage5 pinned native conformance inputs must be a dictionary',),
+            False,
+        )
+    clean = Certificate(
+        claim=clean.claim,
+        proof={'inputs': plain_inputs},
+        checker_version=clean.checker_version,
+        inputs_hash=clean.inputs_hash,
+    )
+    envelope = check_certificate(
+        clean, KERNEL_STAGE5_PINNED_NATIVE_CONFORMANCE_CLAIM, expected
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    errors = []
+    _check_declared_core_contract_fields(
+        plain_inputs, _STAGE5_PINNED_NATIVE_SPEC, errors
+    )
+    facts = stage5_pinned_native_conformance_facts(
+        plain_inputs, native_attestation
+    )
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _STAGE5_PINNED_NATIVE_SPEC['checked_facts']:
+        if plain_inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed pinned-native fact'
+            )
+        if plain_inputs.get(field) is not True:
+            errors.append(
+                f'{field} must be true for a pinned native conformance certificate'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['stage5_pinned_native_conformance_holds']),
     )
 
 
@@ -45087,6 +45311,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM: (
         check_stage5_exported_endpoint_order_proof
     ),
+    KERNEL_STAGE5_PINNED_NATIVE_CONFORMANCE_CLAIM: (
+        check_stage5_pinned_native_conformance_proof
+    ),
     KERNEL_STAGE5_BRIDGE_ROLE_CLAIM: check_stage5_bridge_role_proof,
     KERNEL_STAGE5_WIRE_SERIALIZATION_CLAIM: (
         check_stage5_wire_serialization_proof
@@ -45179,7 +45406,10 @@ def check_certificate_by_trusted_base(
         )
     if (
         type(claim) is str
-        and claim == KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM
+        and claim in (
+            KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM,
+            KERNEL_STAGE5_PINNED_NATIVE_CONFORMANCE_CLAIM,
+        )
     ):
         if expected_inputs_hash is None:
             return checker(certificate, native_attestation=native_attestation)

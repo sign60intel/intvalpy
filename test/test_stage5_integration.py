@@ -155,6 +155,7 @@ class Stage5IntegrationTests(unittest.TestCase):
                 ip.KERNEL_STAGE5_BRIDGE_ROLE_CLAIM,
                 ip.KERNEL_STAGE5_EXPORTED_ENDPOINT_ORDER_CLAIM,
                 ip.KERNEL_STAGE5_ENDPOINT_ORDER_CLAIM,
+                ip.KERNEL_STAGE5_PINNED_NATIVE_CONFORMANCE_CLAIM,
                 ip.KERNEL_STAGE5_REFERENCE_CLAIM,
                 ip.KERNEL_STAGE5_WIRE_SERIALIZATION_CLAIM,
             ],

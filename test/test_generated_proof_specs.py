@@ -2113,6 +2113,19 @@ class GeneratedProofSpecs(unittest.TestCase):
         for non_claim in spec['excluded_claims']:
             self.assertIn('"' + non_claim + '"', self.document)
 
+    def test_stage5_pinned_native_conformance_contract_is_documented(self):
+        spec = ip.stage5_pinned_native_conformance_spec_facts()
+        self.assertIn(
+            'Stage 5 pinned native conformance contract', self.document
+        )
+        self.assertIn(
+            ip.KERNEL_STAGE5_PINNED_NATIVE_CONFORMANCE_CLAIM, self.document
+        )
+        self.assertIn(spec['theorem_name'], self.document)
+        self.assertIn('"conclusion": "' + spec['conclusion'] + '"', self.document)
+        for non_claim in spec['excluded_claims']:
+            self.assertIn('"' + non_claim + '"', self.document)
+
     def test_stage5_bridge_role_contract_is_documented(self):
         spec = ip.stage5_bridge_role_spec_facts()
         self.assertIn('Stage 5 bridge role boundary contract', self.document)

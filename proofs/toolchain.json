@@ -164,6 +164,7 @@
     "kernel.sqrt_tight_full_outward_enclosure.v1",
     "kernel.stage5_extracted_endpoint_order.v1",
     "kernel.stage5_exported_endpoint_order.v1",
+    "kernel.stage5_pinned_native_conformance.v1",
     "kernel.stage5_bridge_role.v1",
     "kernel.stage5_wire_serialization.v1",
     "kernel.rational_witness_role.v1",

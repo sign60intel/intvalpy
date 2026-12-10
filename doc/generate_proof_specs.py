@@ -3534,6 +3534,33 @@ def render() -> str:
         + _json_block(stage5_exported_order),
     )
 
+    stage5_pinned_native = dict(
+        ip.stage5_pinned_native_conformance_spec_facts()
+    )
+    stage5_pinned_native['claim'] = (
+        ip.KERNEL_STAGE5_PINNED_NATIVE_CONFORMANCE_CLAIM
+    )
+    lines += _section(
+        'Stage 5 pinned native conformance contract',
+        '=',
+        [
+            'Source: ``ip.stage5_pinned_native_conformance_spec_facts``.',
+            '',
+            '``ip.check_stage5_pinned_native_conformance_proof`` accepts only',
+            'a live trusted-harness attestation of the pinned shared library,',
+            'verifies the digest, exported symbols, inputs and endpoints',
+            'against the recomputed integer mirror, and requires the mirrored',
+            'endpoints to enclose the exact rational value inside the',
+            'bounded format range. The theorem composes the two exported',
+            '``Int64`` refinement lemmas into one mirror statement. This is',
+            'the strict claim for the pinned Linux x86_64 extracted kernel',
+            'only; real ``double``, IEEE-754 rounding, hardware fenv, libm,',
+            'Cython, LLVM, overflow and NaN/Infinity remain non-claims.',
+            '',
+        ]
+        + _json_block(stage5_pinned_native),
+    )
+
     stage5_bridge_role = dict(ip.stage5_bridge_role_spec_facts())
     stage5_bridge_role['claim'] = ip.KERNEL_STAGE5_BRIDGE_ROLE_CLAIM
     lines += _section(
