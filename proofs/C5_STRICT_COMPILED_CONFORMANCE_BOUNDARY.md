@@ -72,9 +72,10 @@ owner-решения. Это аналог `C3_ELEMENTARY_COMPLETENESS.md` и
 ## 4. Статусы
 
 ```text
-C5 scoped        : SCOPED_SATISFIED (WP-5 completion review)
-strict C5        : OPEN
-verified_compiled_kernel : remains excluded (until explicit WP-9/owner decision)
+C5 scoped                    : SCOPED_SATISFIED (WP-5 completion review)
+strict C5 (pinned scope)     : CLOSED_BY_D10 (proofs/D10_STRICT_C5_CLOSURE_RECORD.md)
+strict C5 (broad compiled)   : OPEN (non-claim)
+verified_compiled_kernel     : remains excluded globally and for other theorems
 GATE-3 strict    : BLOCKER
 GATE-4           : NOT PASSED
 GATE-5 strict    : NOT PASSED
@@ -82,7 +83,7 @@ Level 3          : DECLARED_SCOPED (strict NOT CLAIMED)
 Level 4          : NOT DECLARED
 ```
 
-## 5. Что нужно для strict C5 (owner-решение)
+## 5. Что было нужно для strict C5 (owner-решение; D10 закрыл pinned scope)
 
 1. Явное решение о снятии или сужении `verified_compiled_kernel` и
    `extracted_c_binary_conformance` (WP-9 territory).
@@ -94,7 +95,6 @@ Level 4          : NOT DECLARED
    либо non-claim.
 5. Completion audit и явное решение владельца.
 
-Настоящий документ — измерение, не разрешение. GATE-3/GATE-4/GATE-5 strict
-не пройдены; Level 3/4 не объявляются.
-EOF
-echo done
+Настоящий документ — измерение, не разрешение. D10 закрыл strict C5 только
+в pinned native scope; broad compiled conformance остаётся non-claim.
+GATE-3/GATE-4/GATE-5 strict не пройдены; Level 3/4 не объявляются.

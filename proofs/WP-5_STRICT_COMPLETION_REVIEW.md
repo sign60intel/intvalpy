@@ -60,8 +60,9 @@ integer-mirror path и attested exported endpoints; strict C5 остаётся O
 
 ```text
 WP-5: SCOPED_SATISFIED (C5 scoped)
-strict C5: OPEN
-verified_compiled_kernel: remains excluded
+strict C5 (pinned scope): CLOSED_BY_D10
+strict C5 (broad compiled): OPEN (non-claim)
+verified_compiled_kernel: remains excluded globally
 GATE-3 strict: BLOCKER
 GATE-4: NOT PASSED
 GATE-5 strict: NOT PASSED
@@ -69,8 +70,5 @@ Level 3: DECLARED_SCOPED (strict NOT CLAIMED)
 Level 4: NOT DECLARED
 ```
 
-WP-5 strict не может быть закрыт proof-срезом без изменения non-claims и
-owner-решения. Дальше: owner-решение о снятии/сужении
-`verified_compiled_kernel`, либо переход к GATE-5 strict/Level 4.
-EOF
-echo done
+WP-5 strict закрыт в pinned native scope решением D10. Broad compiled
+conformance остаётся non-claim. Дальше: strict C9 и GATE-5 strict/Level 4.
