@@ -146,6 +146,10 @@ from .proof_carrying import LOG_FULL_OUTWARD_ENCLOSURE_CLAIM
 from .proof_carrying import log_full_outward_enclosure_spec_facts
 from .proof_carrying import log_full_outward_enclosure_facts
 from .proof_carrying import check_log_full_outward_enclosure_proof
+from .proof_carrying import LOG_TIGHT_FULL_OUTWARD_ENCLOSURE_CLAIM
+from .proof_carrying import log_tight_full_outward_enclosure_spec_facts
+from .proof_carrying import log_tight_full_outward_enclosure_facts
+from .proof_carrying import check_log_tight_full_outward_enclosure_proof
 from .proof_carrying import SQRT_FULL_OUTWARD_ENCLOSURE_CLAIM
 from .proof_carrying import sqrt_full_outward_enclosure_spec_facts
 from .proof_carrying import sqrt_full_outward_enclosure_facts

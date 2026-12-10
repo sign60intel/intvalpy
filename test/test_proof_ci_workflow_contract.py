@@ -147,6 +147,7 @@ PROOF_MODULES = (
     'test_exp_full_outward_enclosure_core',
     'test_exp_tight_full_outward_enclosure_core',
     'test_log_full_outward_enclosure_core',
+    'test_log_tight_full_outward_enclosure_core',
     'test_sqrt_full_outward_enclosure_core',
     'test_sqrt_tight_outward_enclosure_core',
     'test_sqrt_tight_full_outward_enclosure_core',

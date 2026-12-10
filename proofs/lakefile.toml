@@ -38,6 +38,8 @@ roots = [
   "kernel.ExpFullOutwardEnclosure",
   "kernel.ExpTightFullOutwardEnclosure",
   "kernel.LogFullOutwardEnclosure",
+  "kernel.LogTightFullOutwardEnclosure",
+  "kernel.LogTightFullOutwardEnclosure",
   "kernel.SqrtFullOutwardEnclosure",
   "kernel.SqrtTightEnclosure",
   "kernel.SqrtTightFullOutwardEnclosure",

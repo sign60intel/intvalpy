@@ -158,6 +158,7 @@
     "kernel.exp_full_outward_enclosure.v1",
     "kernel.exp_tight_full_outward_enclosure.v1",
     "kernel.log_full_outward_enclosure.v1",
+    "kernel.log_tight_full_outward_enclosure.v1",
     "kernel.sqrt_full_outward_enclosure.v1",
     "kernel.sqrt_tight_outward_enclosure.v1",
     "kernel.sqrt_tight_full_outward_enclosure.v1",

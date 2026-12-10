@@ -650,6 +650,10 @@ __all__ = [
     'log_full_outward_enclosure_spec_facts',
     'log_full_outward_enclosure_facts',
     'check_log_full_outward_enclosure_proof',
+    'LOG_TIGHT_FULL_OUTWARD_ENCLOSURE_CLAIM',
+    'log_tight_full_outward_enclosure_spec_facts',
+    'log_tight_full_outward_enclosure_facts',
+    'check_log_tight_full_outward_enclosure_proof',
     'SQRT_FULL_OUTWARD_ENCLOSURE_CLAIM',
     'sqrt_full_outward_enclosure_spec_facts',
     'sqrt_full_outward_enclosure_facts',
@@ -1247,6 +1251,9 @@ EXP_TIGHT_FULL_OUTWARD_ENCLOSURE_CLAIM = (
 )
 LOG_FULL_OUTWARD_ENCLOSURE_CLAIM = (
     'kernel.log_full_outward_enclosure.v1'
+)
+LOG_TIGHT_FULL_OUTWARD_ENCLOSURE_CLAIM = (
+    'kernel.log_tight_full_outward_enclosure.v1'
 )
 SQRT_FULL_OUTWARD_ENCLOSURE_CLAIM = (
     'kernel.sqrt_full_outward_enclosure.v1'
@@ -11528,6 +11535,241 @@ def check_log_full_outward_enclosure_proof(
         not errors,
         tuple(errors),
         bool(facts['log_full_outward_enclosure_holds']),
+    )
+
+
+# C3-strict slice 15: tight full-range outward enclosure for `Real.log`.
+# The checker recomputes the exact split `x = y * 2^k` (with a bounded
+# dyadic shift), the fixed rational branch bracket on the reduced interval
+# (`[1, 3/2] -> [0, 1/2]`, `[3/2, 2] -> [3/10, 7/10]`), the
+# sign-selected combined endpoints
+# `low + k*lo2` / `high + k*hi2` (or the swapped combination for
+# negative k), and the bounded-format range facts from exact built-in wire
+# values. The Lean theorem proves the branch bracket from
+# `log_le_sub_one_of_pos`, `le_log_iff_exp_le` with `exp_one_lt_three` and
+# `log_two_lt_d9`, composes it with the accepted dyadic reduction and
+# rounds the computed endpoints outward. This is not a compiled logarithm,
+# IEEE-754 rounding, fenv, libm conformance, a general libm-style
+# argument reduction or a global series-remainder claim.
+_LOG_TIGHT_FULL_NON_CLAIMS: Tuple[str, ...] = (
+    'verified_compiled_kernel',
+    'IEEE_754_rounding',
+    'Cython_extension_conformance',
+    'transcendental_operations',
+    'machine_checked_series_remainders',
+    'verified_libm_conformance',
+    'global_argument_reduction',
+)
+_LOG_TIGHT_FULL_SHIFT_MAX = _LOG_FULL_SHIFT_MAX
+_LOG_TIGHT_FULL_SPEC: Dict[str, Any] = {
+    'theorem_name': 'log_tight_full_outward_enclosure',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'rational_wire_parsed',
+        'format_unit_positive',
+        'format_steps_positive',
+        'dyadic_shift_bounded',
+        'doubling_equation_recomputed',
+        'argument_positive',
+        'reduced_in_bracket',
+        'lower_branch_recomputed',
+        'upper_branch_recomputed',
+        'lower_combined_matches',
+        'upper_combined_matches',
+        'lower_in_range',
+        'upper_in_range',
+        'log_tight_full_outward_enclosure_holds',
+    ),
+    'excluded_claims': _LOG_TIGHT_FULL_NON_CLAIMS,
+    'conclusion': 'log_tight_full_outward_enclosure',
+}
+
+
+def log_tight_full_outward_enclosure_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the log tight full enclosure theorem."""
+    return dict(_LOG_TIGHT_FULL_SPEC)
+
+
+def _log_tight_branch(reduced: Fraction) -> Tuple[Fraction, Fraction]:
+    """Return the fixed rational branch bracket on the reduced interval."""
+    if reduced <= Fraction(3, 2):
+        return Fraction(0), Fraction(1, 2)
+    return Fraction(3, 10), Fraction(7, 10)
+
+
+def log_tight_full_outward_enclosure_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the log tight full-range outward enclosure contract exactly."""
+    result: Dict[str, Any] = {
+        'errors': (),
+        'rational_wire_parsed': False,
+        'format_unit_positive': False,
+        'format_steps_positive': False,
+        'dyadic_shift_bounded': False,
+        'doubling_equation_recomputed': False,
+        'argument_positive': False,
+        'reduced_in_bracket': False,
+        'lower_branch_recomputed': False,
+        'upper_branch_recomputed': False,
+        'lower_combined_matches': False,
+        'upper_combined_matches': False,
+        'lower_in_range': False,
+        'upper_in_range': False,
+        'log_tight_full_outward_enclosure_holds': False,
+    }
+    if type(inputs) is not dict:
+        result['errors'] = (
+            'log tight full outward enclosure inputs must be a dictionary',
+        )
+        return result
+    argument = _log_artanh_tail_witness_rational(dict.get(inputs, 'argument'))
+    reduced = _log_artanh_tail_witness_rational(dict.get(inputs, 'reduced'))
+    lower_combined = _log_artanh_tail_witness_rational(dict.get(inputs, 'lower_combined'))
+    upper_combined = _log_artanh_tail_witness_rational(dict.get(inputs, 'upper_combined'))
+    unit = _log_artanh_tail_witness_rational(dict.get(inputs, 'format_unit'))
+    steps = _log_artanh_tail_witness_order(dict.get(inputs, 'format_steps'))
+    shift = _log_full_shift(dict.get(inputs, 'dyadic'))
+    missing = []
+    for name, value in (
+        ('argument', argument),
+        ('reduced', reduced),
+        ('lower_combined', lower_combined),
+        ('upper_combined', upper_combined),
+        ('format_unit', unit),
+    ):
+        if value is None:
+            missing.append(name + ' must be an exact rational wire value')
+    if missing:
+        result['errors'] = tuple(missing)
+        return result
+    if steps is None:
+        result['errors'] = (
+            'format_steps must be an exact built-in positive integer',
+        )
+        return result
+    if shift is None:
+        result['errors'] = (
+            'dyadic must be an exact built-in integer',
+        )
+        return result
+
+    result['rational_wire_parsed'] = True
+    result['format_unit_positive'] = bool(unit > 0)
+    result['format_steps_positive'] = bool(steps > 0)
+    result['dyadic_shift_bounded'] = bool(abs(shift) <= _LOG_TIGHT_FULL_SHIFT_MAX)
+    if not result['dyadic_shift_bounded']:
+        return result
+    result['doubling_equation_recomputed'] = bool(
+        argument == reduced * (2 ** shift)
+    )
+    result['argument_positive'] = bool(argument > 0)
+    result['reduced_in_bracket'] = bool(1 <= reduced <= 2)
+    if not result['reduced_in_bracket']:
+        result['errors'] = ('reduced must lie in [1, 2]',)
+        return result
+    low, high = _log_tight_branch(reduced)
+    result['lower_branch_recomputed'] = True
+    result['upper_branch_recomputed'] = True
+    if shift >= 0:
+        recomputed_lower = low + shift * Fraction(693, 1000)
+        recomputed_upper = high + shift * Fraction(7, 10)
+    else:
+        recomputed_lower = low + shift * Fraction(7, 10)
+        recomputed_upper = high + shift * Fraction(693, 1000)
+    result['lower_combined_matches'] = bool(
+        lower_combined == recomputed_lower
+    )
+    result['upper_combined_matches'] = bool(
+        upper_combined == recomputed_upper
+    )
+    if not (result['format_unit_positive'] and result['format_steps_positive']):
+        return result
+
+    limit = _format_limit(unit, steps)
+    result['lower_in_range'] = bool(-limit <= lower_combined <= limit)
+    result['upper_in_range'] = bool(-limit <= upper_combined <= limit)
+    result['log_tight_full_outward_enclosure_holds'] = bool(
+        result['rational_wire_parsed']
+        and result['format_unit_positive']
+        and result['format_steps_positive']
+        and result['dyadic_shift_bounded']
+        and result['doubling_equation_recomputed']
+        and result['argument_positive']
+        and result['reduced_in_bracket']
+        and result['lower_branch_recomputed']
+        and result['upper_branch_recomputed']
+        and result['lower_combined_matches']
+        and result['upper_combined_matches']
+        and result['lower_in_range']
+        and result['upper_in_range']
+    )
+    return result
+
+
+def check_log_tight_full_outward_enclosure_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the log tight full-range outward enclosure contract in Python."""
+    if type(certificate) is not Certificate:
+        return CertificateCheck(
+            False, ('certificate must be a built-in Certificate instance',), False
+        )
+    clean, expected, errors = _plain_exact_builtin_envelope(
+        certificate, expected_inputs_hash
+    )
+    if errors:
+        return CertificateCheck(False, errors, False)
+    assert clean is not None
+    try:
+        raw_inputs = dict.__getitem__(clean.proof, 'inputs')
+    except KeyError:
+        return CertificateCheck(False, ('proof has no inputs',), False)
+    try:
+        plain_inputs = _plain_exact_builtin_wire(
+            raw_inputs,
+            'log tight full outward enclosure wire keys must be plain strings',
+            'log tight full outward enclosure checker inputs must use plain built-in wire values',
+        )
+    except ValueError as error:
+        return CertificateCheck(False, (str(error),), False)
+    if type(plain_inputs) is not dict:
+        return CertificateCheck(
+            False,
+            ('log tight full outward enclosure inputs must be a dictionary',),
+            False,
+        )
+    clean = Certificate(
+        claim=clean.claim,
+        proof={'inputs': plain_inputs},
+        checker_version=clean.checker_version,
+        inputs_hash=clean.inputs_hash,
+    )
+    envelope = check_certificate(
+        clean, LOG_TIGHT_FULL_OUTWARD_ENCLOSURE_CLAIM, expected
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    errors = []
+    _check_declared_core_contract_fields(
+        plain_inputs, _LOG_TIGHT_FULL_SPEC, errors
+    )
+    facts = log_tight_full_outward_enclosure_facts(plain_inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _LOG_TIGHT_FULL_SPEC['checked_facts']:
+        if plain_inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed log tight full outward enclosure fact'
+            )
+        if plain_inputs.get(field) is not True:
+            errors.append(
+                f'{field} must be true for a log tight full outward enclosure certificate'
+            )
+    return CertificateCheck(
+        not errors,
+        tuple(errors),
+        bool(facts['log_tight_full_outward_enclosure_holds']),
     )
 
 
@@ -44823,6 +45065,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     LOG_FULL_OUTWARD_ENCLOSURE_CLAIM: (
         check_log_full_outward_enclosure_proof
+    ),
+    LOG_TIGHT_FULL_OUTWARD_ENCLOSURE_CLAIM: (
+        check_log_tight_full_outward_enclosure_proof
     ),
     SQRT_FULL_OUTWARD_ENCLOSURE_CLAIM: (
         check_sqrt_full_outward_enclosure_proof

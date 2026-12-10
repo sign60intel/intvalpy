@@ -3375,6 +3375,36 @@ def render() -> str:
         + _json_block(log_full_outward_enclosure),
     )
 
+    log_tight_full_outward_enclosure = dict(
+        ip.log_tight_full_outward_enclosure_spec_facts()
+    )
+    log_tight_full_outward_enclosure['claim'] = (
+        ip.LOG_TIGHT_FULL_OUTWARD_ENCLOSURE_CLAIM
+    )
+    lines += _section(
+        'Log tight full outward enclosure contract',
+        '=',
+        [
+            'Source: ``ip.log_tight_full_outward_enclosure_spec_facts``.',
+            '',
+            '``ip.check_log_tight_full_outward_enclosure_proof`` recomputes',
+            'the exact split ``x = y * 2^k`` (with a bounded dyadic shift),',
+            'the fixed rational branch bracket on the reduced interval',
+            '(``[1, 3/2] -> [0, 1/2]``, ``[3/2, 2] -> [3/10, 7/10]``),',
+            'the sign-selected combined endpoints and the bounded-format',
+            'range facts from exact built-in wire values. The Lean theorem',
+            'proves the branch bracket from ``log_le_sub_one_of_pos``,',
+            '``le_log_iff_exp_le`` with ``exp_one_lt_three`` and',
+            '``log_two_lt_d9``, composes it with the accepted dyadic',
+            'reduction and rounds the computed endpoints outward. It is not',
+            'a compiled logarithm, IEEE-754 rounding, fenv, libm',
+            'conformance, a general libm-style argument reduction or a',
+            'global series-remainder claim.',
+            '',
+        ]
+        + _json_block(log_tight_full_outward_enclosure),
+    )
+
     sqrt_full_outward_enclosure = dict(
         ip.sqrt_full_outward_enclosure_spec_facts()
     )

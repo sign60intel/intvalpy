@@ -176,6 +176,7 @@ Registered claims:
      "kernel.log_artanh_tail_rational_witness_enclosure.v1",
      "kernel.log_full_outward_enclosure.v1",
      "kernel.log_outward_rounding.v1",
+     "kernel.log_tight_full_outward_enclosure.v1",
      "kernel.negative_proper_natural_power.v1",
      "kernel.negative_proper_negative_power.v1",
      "kernel.nonnegative_proper_natural_power.v1",
@@ -374,6 +375,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/LogArtanhTailWitness.lean": "9a355998978eb1c11a8665034402dbd87829bfeddb94f9e3d36bd7862168cea0",
        "kernel/LogFullOutwardEnclosure.lean": "c6c97731329162fc9dbaacb4eaa382bb3573219bd2cccb61e7fc678927164d81",
        "kernel/LogOutwardRounding.lean": "4eac8dcc94606e16f19bd264d9a65d6d3fc84e8458d2b357a58aad5c850b5578",
+       "kernel/LogTightFullOutwardEnclosure.lean": "0de439b55dd65b3f182ac2bb63b7c5e9bdaf5f80471d11cd7dc711200f12264b",
        "kernel/MultiBoxHullEnclosure.lean": "ed1f494ee1b10b90fb6492fdea26f0a5bf20c0388c6324758a7bf88beb74aee1",
        "kernel/NegativeProperNaturalPower.lean": "4bc5666ebf1b932fbae9de9ecd767f55de3f1e04820cdb4490ab2592785f9a35",
        "kernel/NegativeProperNegativePower.lean": "ce1fe9b49dac7d5f2f6891ab5080797331f4cdc12e8ee756763df4364d75c0a8",
@@ -5603,6 +5605,29 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.log_tight_full_outward_enclosure.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "transcendental_operations",
+           "machine_checked_series_remainders",
+           "verified_libm_conformance",
+           "global_argument_reduction"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "For exact rational positive arguments x = y * 2^k with 1 ≤ y ≤ 2 and the fixed rational branch bracket on the reduced interval ([1,3/2] -> [0,1/2], [3/2,2] -> [3/10,7/10]), with log 2 bounded by [693/1000,7/10], the sign-selected combined endpoints are rounded outward by the bounded format and enclose Real.log x. No witness bracket is supplied. This is not a compiled logarithm, IEEE-754 rounding, fenv, libm conformance, a general libm-style argument reduction or a global series-remainder claim.",
+         "proof_file": "kernel/LogTightFullOutwardEnclosure.lean",
+         "proof_sha256": "0de439b55dd65b3f182ac2bb63b7c5e9bdaf5f80471d11cd7dc711200f12264b",
+         "statement_sha256": "6f8fb6097621baeaf7db3dfc25507af66a92875e818578cabcc5ae7d406c403f",
+         "theorem_id": "kernel.log_tight_full_outward_enclosure.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.negative_proper_natural_power.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -7002,11 +7027,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "aac628b61fe61eb14af94ab4f02bc1228f538812dcab7bebd48e6a88b2e83f67",
+           "lakefile.toml": "a647f572d603aa661a8a138204a883b1c369a32254550be6f89bb1d7b91de9f8",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "3418c4fd9779c844f07cbf78bbeda66d1ac52565474623d51006be1f1bde4e36"
+           "toolchain.json": "a2bc68562d254bda461f4ecb758f8c9113d2916a9915f98e59f1079144fec7ad"
          },
-         "sha256": "d4d96e2d06633b3b25fa493805bcef1c55d5b47d23c4ffe151f3204a8ceb07f1"
+         "sha256": "b9b492e4d2eb9bd3ec32f77a1c1833824e3518cc117828a734622fa98c9a0315"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -16678,6 +16703,60 @@ reduction claim.
      ],
      "external_hypotheses": [],
      "theorem_name": "log_full_outward_enclosure"
+   }
+
+
+Log tight full outward enclosure contract
+=========================================
+
+Source: ``ip.log_tight_full_outward_enclosure_spec_facts``.
+
+``ip.check_log_tight_full_outward_enclosure_proof`` recomputes
+the exact split ``x = y * 2^k`` (with a bounded dyadic shift),
+the fixed rational branch bracket on the reduced interval
+(``[1, 3/2] -> [0, 1/2]``, ``[3/2, 2] -> [3/10, 7/10]``),
+the sign-selected combined endpoints and the bounded-format
+range facts from exact built-in wire values. The Lean theorem
+proves the branch bracket from ``log_le_sub_one_of_pos``,
+``le_log_iff_exp_le`` with ``exp_one_lt_three`` and
+``log_two_lt_d9``, composes it with the accepted dyadic
+reduction and rounds the computed endpoints outward. It is not
+a compiled logarithm, IEEE-754 rounding, fenv, libm
+conformance, a general libm-style argument reduction or a
+global series-remainder claim.
+
+::
+
+   {
+     "checked_facts": [
+       "rational_wire_parsed",
+       "format_unit_positive",
+       "format_steps_positive",
+       "dyadic_shift_bounded",
+       "doubling_equation_recomputed",
+       "argument_positive",
+       "reduced_in_bracket",
+       "lower_branch_recomputed",
+       "upper_branch_recomputed",
+       "lower_combined_matches",
+       "upper_combined_matches",
+       "lower_in_range",
+       "upper_in_range",
+       "log_tight_full_outward_enclosure_holds"
+     ],
+     "claim": "kernel.log_tight_full_outward_enclosure.v1",
+     "conclusion": "log_tight_full_outward_enclosure",
+     "excluded_claims": [
+       "verified_compiled_kernel",
+       "IEEE_754_rounding",
+       "Cython_extension_conformance",
+       "transcendental_operations",
+       "machine_checked_series_remainders",
+       "verified_libm_conformance",
+       "global_argument_reduction"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "log_tight_full_outward_enclosure"
    }
 
 

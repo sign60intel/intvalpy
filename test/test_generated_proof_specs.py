@@ -1996,6 +1996,19 @@ class GeneratedProofSpecs(unittest.TestCase):
         for non_claim in spec['excluded_claims']:
             self.assertIn('"' + non_claim + '"', self.document)
 
+    def test_log_tight_full_outward_enclosure_contract_is_documented(self):
+        spec = ip.log_tight_full_outward_enclosure_spec_facts()
+        self.assertIn(
+            'Log tight full outward enclosure contract', self.document
+        )
+        self.assertIn(
+            ip.LOG_TIGHT_FULL_OUTWARD_ENCLOSURE_CLAIM, self.document
+        )
+        self.assertIn(spec['theorem_name'], self.document)
+        self.assertIn('"conclusion": "' + spec['conclusion'] + '"', self.document)
+        for non_claim in spec['excluded_claims']:
+            self.assertIn('"' + non_claim + '"', self.document)
+
     def test_log_full_outward_enclosure_contract_is_documented(self):
         spec = ip.log_full_outward_enclosure_spec_facts()
         self.assertIn('Log full outward enclosure contract', self.document)

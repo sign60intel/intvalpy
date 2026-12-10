@@ -476,6 +476,9 @@ EXPECTED_CLAIMS = {
     'kernel.log_full_outward_enclosure.v1': (
         ip.LOG_FULL_OUTWARD_ENCLOSURE_CLAIM
     ),
+    'kernel.log_tight_full_outward_enclosure.v1': (
+        ip.LOG_TIGHT_FULL_OUTWARD_ENCLOSURE_CLAIM
+    ),
     'kernel.sqrt_full_outward_enclosure.v1': (
         ip.SQRT_FULL_OUTWARD_ENCLOSURE_CLAIM
     ),
