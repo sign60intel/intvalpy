@@ -1,0 +1,145 @@
+# BOOK_THEOREM_INDEX — курируемый указатель теорем монографии Шарого
+
+Дата: 2026-12-10.
+База: `b145dee` (manifest `stage6` / `scoped_only`, 173 теоремы,
+191 live claim, 168 Lean-backed).
+Статус: **измерительный документ**. Не доказательство, не governance-переход.
+Не меняет manifest, claims, non-claims, stage/status, freeze-tag, CI и гейты.
+
+Источник: `book/shary_finite_dimensional_interval_analysis.md`
+(С.П. Шарый, «Конечномерный интервальный анализ», ред. 2026).
+
+Назначение: дать **theorem-level** базу для `BOOK_COVERAGE_MAP.md` и
+`tools/book_coverage.py`. `PACKAGE_ANALYSIS.md` отвечает «что реализовано»;
+этот файл — «какие теоремы книги доказаны и на каком уровне».
+
+## 1. Правила
+
+- Список фиксирован: 60 позиций. Расширение — отдельным решением, чтобы BCI
+  нельзя было улучшить добавлением лёгких теорем.
+- Каждая позиция привязана к конкретному номеру теоремы/предложения книги.
+- `claim` — точный идентификатор из `intvalpy/kernel/proof_carrying.py`.
+- `status` вычисляется из кода, а не назначается вручную:
+  - **M** — claim есть в `proofs/theorem_manifest.json` (Lean-теорема);
+  - **C** — claim есть в registry, но не в manifest (контракт);
+  - **W** — claim нет, есть реализация/тесты;
+  - **A** — нет ни реализации, ни claim.
+- `scope`:
+  - `full` — claim покрывает утверждение книги целиком;
+  - `partial` — покрыт фрагмент (оговорён в `note`);
+  - `none` — покрытия нет.
+
+## 2. Вес и BCI
+
+```text
+w(M, full)    = 1.0
+w(M, partial) = 0.5
+w(C, partial) = 0.5
+w(W, none)    = 0.1
+w(A, none)    = 0.0
+
+BCI = Σ w / 60
+```
+
+Текущий baseline: **BCI ≈ 0.203** (12.2 / 60 после округления весов).
+Уточняется скриптом, не вручную.
+
+## 3. Замечание о главе 4
+
+В главе 4 («Постановки интервальных задач») нет нумерованных теорем или
+предложений: это определения и классификация трёх парадигм. Поэтому глава 4
+не входит в 60 позиций; её покрытие измеряется отдельно по наличию
+`ae_uncertainty.py` и characterization-контрактов (статус W) в
+`BOOK_COVERAGE_MAP.md`.
+
+## 4. Индекс (машиночитаемый)
+
+```json
+{
+  "book": {
+    "title": "Конечномерный интервальный анализ",
+    "author": "С.П. Шарый",
+    "edition": "2026",
+    "source": "book/shary_finite_dimensional_interval_analysis.md"
+  },
+  "theorems": [
+    {"id": "1.2.1", "kind": "proposition", "chapter": 1, "title": "Развёрнутые формулы концов интервальных операций", "claim": "kernel.operation_endpoint.v1", "status": "M", "scope": "full", "note": "рациональные концы; не compiled-арифметика"},
+    {"id": "1.2.2", "kind": "proposition", "chapter": 1, "title": "Монотонность интервальных операций по включению", "claim": "kernel.inclusion_isotone.v1", "status": "M", "scope": "partial", "note": "доказана изотонность умножения; остальные операции — вне claim"},
+    {"id": "1.4.1", "kind": "theorem", "chapter": 1, "title": "Основная теорема интервальной арифметики", "claim": "expression.rational_polynomial_dag_inclusion.v1", "status": "M", "scope": "partial", "note": "рациональные полиномиальные DAG; произвольные рациональные функции — вне claim"},
+    {"id": "1.7.1", "kind": "proposition", "chapter": 1, "title": "Формулы Лакеева для умножения в KR", "claim": null, "status": "W", "scope": "none", "note": "formal_kaucher.py + тесты; Lean-теоремы о формулах нет"},
+    {"id": "1.8.1", "kind": "theorem", "chapter": 1, "title": "Основная теорема для комплексных интервальных арифметик", "claim": null, "status": "W", "scope": "none", "note": "complex_interval_arithmetic.py; witness-сертификаты"},
+    {"id": "1.9.2", "kind": "proposition", "chapter": 1, "title": "Метрика dist на IR и KR", "claim": null, "status": "W", "scope": "none", "note": "interval_metric_topology.py; без claim"},
+    {"id": "2.5.3", "kind": "theorem", "chapter": 2, "title": "Критерий Баумана неособенности интервальной матрицы", "claim": null, "status": "W", "scope": "none", "note": "regularity.py; без claim"},
+    {"id": "2.5.6", "kind": "theorem", "chapter": 2, "title": "Признак Бека: ρ(|(mid A)^-1| rad A) < 1", "claim": null, "status": "W", "scope": "none", "note": "regularity.py; без claim"},
+    {"id": "2.6.1", "kind": "proposition", "chapter": 2, "title": "Критерий сильной неособенности", "claim": null, "status": "W", "scope": "none", "note": "regularity.py; без claim"},
+    {"id": "2.8.2", "kind": "theorem", "chapter": 2, "title": "Интервальная M-матрица: критерий через граничные матрицы", "claim": null, "status": "W", "scope": "none", "note": "matrix_type_certificates.py; без claim"},
+    {"id": "2.9.2", "kind": "theorem", "chapter": 2, "title": "H-матрица: критерий через mid A и спектральный радиус", "claim": null, "status": "W", "scope": "none", "note": "matrix_type_certificates.py; без claim"},
+    {"id": "2.9.4", "kind": "theorem", "chapter": 2, "title": "Сильная неособенность ⇔ (mid A)^-1 A есть H-матрица", "claim": null, "status": "W", "scope": "none", "note": "regularity.py; без claim"},
+    {"id": "3.2.2", "kind": "theorem", "chapter": 3, "title": "Точность естественного расширения при липшицевости по форме", "claim": null, "status": "W", "scope": "none", "note": "оценка dist ≤ C‖wid x‖ не формализована; DAG покрывает только включение"},
+    {"id": "3.3.2", "kind": "theorem", "chapter": 3, "title": "Центрированная форма включает образ функции", "claim": "expression.centered_form_evaluation.v1", "status": "C", "scope": "partial", "note": "контракт проверяет включение; аналитика — external hypothesis"},
+    {"id": "3.5.1", "kind": "theorem", "chapter": 3, "title": "Теорема Баумана (бицентрированная форма)", "claim": "expression.bicentric_form_evaluation.v1", "status": "C", "scope": "partial", "note": "контракт; Lean-теоремы нет"},
+    {"id": "3.6.1", "kind": "theorem", "chapter": 3, "title": "Сходимость ширин ведущих брусов GlobOpt", "claim": null, "status": "W", "scope": "none", "note": "globopt.py; эвристики и тесты, без claim"},
+    {"id": "3.6.2", "kind": "theorem", "chapter": 3, "title": "Сходимость GlobOpt при wid f(x) → 0", "claim": null, "status": "W", "scope": "none", "note": "globopt.py; без claim"},
+    {"id": "5.2.2", "kind": "theorem", "chapter": 5, "title": "AE-характеризация: A∀x − b∀ ⊆ b∃ − A∃x", "claim": null, "status": "W", "scope": "none", "note": "ae_uncertainty.py; AE-membership claim отсутствует"},
+    {"id": "5.2.4", "kind": "theorem", "chapter": 5, "title": "Характеризация Рона множеств AE-решений", "claim": null, "status": "W", "scope": "none", "note": "ae_characterization_certificates.py; witness"},
+    {"id": "5.2.5", "kind": "theorem", "chapter": 5, "title": "Пересечение AE-множества с ортантами", "claim": null, "status": "W", "scope": "none", "note": "solution_set_enumeration.py покрывает united-случай, не AE"},
+    {"id": "5.4.1", "kind": "theorem", "chapter": 5, "title": "Теорема Лакеева–Носкова (управляемое множество)", "claim": null, "status": "W", "scope": "none", "note": "controlled_set_certificates.py; без claim"},
+    {"id": "5.4.2", "kind": "theorem", "chapter": 5, "title": "Характеризация управляемого множества решений", "claim": null, "status": "W", "scope": "none", "note": "controlled_set_certificates.py; без claim"},
+    {"id": "5.8.1", "kind": "proposition", "chapter": 5, "title": "Явная начальная оценка при η = ‖I − ΛA‖ < 1", "claim": null, "status": "W", "scope": "none", "note": "krawczyk_linear_certificates.py; без claim"},
+    {"id": "6.2.1", "kind": "theorem", "chapter": 6, "title": "Теорема И.А. Шарой о строении допускового множества", "claim": null, "status": "W", "scope": "none", "note": "tolerance_set_certificates.py; без claim"},
+    {"id": "6.2.2", "kind": "theorem", "chapter": 6, "title": "Теорема Рона о допусковом множестве решений", "claim": null, "status": "W", "scope": "none", "note": "tolerance_set_certificates.py; без claim"},
+    {"id": "6.4.1", "kind": "theorem", "chapter": 6, "title": "Критерий грубой разрешимости задачи о допусках", "claim": null, "status": "W", "scope": "none", "note": "tolerance_solver_certificates.py; без claim"},
+    {"id": "6.5.1", "kind": "theorem", "chapter": 6, "title": "Распознающий функционал Tol", "claim": null, "status": "W", "scope": "none", "note": "tolerance_solver_certificates.py; без claim"},
+    {"id": "6.7.1", "kind": "theorem", "chapter": 6, "title": "Формула размеров бруса решения", "claim": null, "status": "W", "scope": "none", "note": "inner_parameter_correction.py / tolerance-модули; без claim"},
+    {"id": "6.8.1", "kind": "proposition", "chapter": 6, "title": "Корректность переборного алгоритма (таблица 6.5)", "claim": null, "status": "W", "scope": "none", "note": "tolerance_box_certificates.py; без claim"},
+    {"id": "7.1.1", "kind": "theorem", "chapter": 7, "title": "Характеризация Бека", "claim": null, "status": "W", "scope": "none", "note": "solution_set_property_certificates.py; без claim"},
+    {"id": "7.2.1", "kind": "theorem", "chapter": 7, "title": "Теорема Алефельда: применимость интервального Гаусса", "claim": null, "status": "W", "scope": "none", "note": "Gauss.py; без claim"},
+    {"id": "7.2.2", "kind": "theorem", "chapter": 7, "title": "Теорема Барта–Нудинга–Бека", "claim": null, "status": "W", "scope": "none", "note": "Gauss.py; без claim"},
+    {"id": "7.3.1", "kind": "theorem", "chapter": 7, "title": "Предел интервального метода Гаусса–Зейделя", "claim": null, "status": "W", "scope": "none", "note": "Gauss_Seidel.py; без claim"},
+    {"id": "7.4.1", "kind": "theorem", "chapter": 7, "title": "Теорема Майера–Варнке", "claim": null, "status": "W", "scope": "none", "note": "formal_kaucher.py; без claim"},
+    {"id": "7.6.1", "kind": "theorem", "chapter": 7, "title": "Сходимость стационарной итерации x(k+1) = Cx(k) + d", "claim": "solver.core.affine_iteration_nsteps.v1", "status": "M", "scope": "partial", "note": "доказано включение n шагов; сходимость к пределу — нет"},
+    {"id": "7.6.2", "kind": "theorem", "chapter": 7, "title": "Оценка качества предела при η < 1", "claim": null, "status": "W", "scope": "none", "note": "krawczyk_linear_certificates.py; без claim"},
+    {"id": "7.7.1", "kind": "theorem", "chapter": 7, "title": "Оценка Хансена–Блика–Рона", "claim": null, "status": "W", "scope": "none", "note": "HBR.py / hbr_certificates.py; без claim"},
+    {"id": "8.2.1", "kind": "theorem", "chapter": 8, "title": "Существование и единственность нуля (метод Ньютона)", "claim": null, "status": "W", "scope": "none", "note": "nonlinear_operator_certificates.py; witness"},
+    {"id": "8.3.2", "kind": "proposition", "chapter": 8, "title": "K(X, x̃) ⊆ X влечёт существование решения", "claim": "solver.theorem.krawczyk_uniqueness.v1", "status": "C", "scope": "partial", "note": "контракт; krawczyk_fixed_point_theorem — external hypothesis"},
+    {"id": "8.3.3", "kind": "proposition", "chapter": 8, "title": "K(X, x̃) ⊆ int X влечёт единственность", "claim": "solver.theorem.krawczyk_uniqueness.v1", "status": "C", "scope": "partial", "note": "тот же контракт; uniqueness вне бруса — excluded"},
+    {"id": "8.4.1", "kind": "theorem", "chapter": 8, "title": "Модификации многомерного метода Ньютона", "claim": null, "status": "W", "scope": "none", "note": "nonlinear_operator_certificates.py; witness"},
+    {"id": "9.3.1", "kind": "theorem", "chapter": 9, "title": "Теорема Рона об экстремальных решениях", "claim": null, "status": "W", "scope": "none", "note": "Rohn.py; без claim"},
+    {"id": "9.4.1", "kind": "theorem", "chapter": 9, "title": "Сходимость метода дробления решений", "claim": "subdivision.pss_pps_bounds_guarantee.v1", "status": "C", "scope": "partial", "note": "pss_pps_methods_are_sequentially_guaranteeing — external hypothesis"},
+    {"id": "10.1.1", "kind": "theorem", "chapter": 10, "title": "Формальная характеризация множества AE-решений", "claim": "formal_ae.inner_estimate.v1", "status": "C", "scope": "partial", "note": "характеристическая система проверяется; кванторная семантика — гипотеза"},
+    {"id": "10.1.3", "kind": "theorem", "chapter": 10, "title": "Формальное решение через Ac и bc", "claim": "formal_ae.inner_estimate.v1", "status": "C", "scope": "partial", "note": "residual-free система; существование в общем случае — нет"},
+    {"id": "10.2.1", "kind": "theorem", "chapter": 10, "title": "Оптимальность внешнего оценивания AE-множеств", "claim": "formal_ae.inner_maximality.v1", "status": "C", "scope": "partial", "note": "theorem 11.4.2 — external hypothesis"},
+    {"id": "10.2.3", "kind": "theorem", "chapter": 10, "title": "Неотрицательная матрица и ρ(|I − A|) < 1", "claim": null, "status": "A", "scope": "none", "note": "отдельной реализации/claim нет"},
+    {"id": "11.2.1", "kind": "theorem", "chapter": 11, "title": "Формальное решение ⊆ объединённое множество решений", "claim": "formal_ae.inner_estimate.v1", "status": "C", "scope": "partial", "note": "контракт; inclusion-семантика — гипотеза"},
+    {"id": "11.2.2", "kind": "theorem", "chapter": 11, "title": "AE: внутренняя оценка через характеристическую систему", "claim": "formal_ae.inner_estimate.v1", "status": "C", "scope": "partial", "note": "тот же контракт"},
+    {"id": "11.3.2", "kind": "theorem", "chapter": 11, "title": "Допусковое: формальное решение", "claim": null, "status": "W", "scope": "none", "note": "formal_ae покрывает AE, не tolerance; отдельного claim нет"},
+    {"id": "11.4.2", "kind": "theorem", "chapter": 11, "title": "Теорема И.А. Шарой о максимальности внутренней оценки", "claim": "formal_ae.inner_maximality.v1", "status": "C", "scope": "partial", "note": "column conditions проверяются; сама теорема — external hypothesis"},
+    {"id": "11.5.2", "kind": "theorem", "chapter": 11, "title": "Сжатие и раздутие интервальных параметров", "claim": null, "status": "W", "scope": "none", "note": "inner_parameter_correction.py; без claim"},
+    {"id": "11.6.1", "kind": "theorem", "chapter": 11, "title": "Неотрицательная матрица: монотонность решений", "claim": null, "status": "W", "scope": "none", "note": "nonnegative_systems.py; без claim"},
+    {"id": "11.7.1", "kind": "theorem", "chapter": 11, "title": "Центровой подход к внутреннему оцениванию", "claim": null, "status": "W", "scope": "none", "note": "centered_inner.py; без claim"},
+    {"id": "12.2.2", "kind": "theorem", "chapter": 12, "title": "Эквивалентности для точечной матрицы Q", "claim": null, "status": "A", "scope": "none", "note": "погружение реализовано частично, claim нет"},
+    {"id": "12.3.1", "kind": "theorem", "chapter": 12, "title": "Субдифференциал выпуклой функции", "claim": null, "status": "A", "scope": "none", "note": "вне proof-границы"},
+    {"id": "12.4.1", "kind": "theorem", "chapter": 12, "title": "Теорема В.С. Зюзина о существовании формального решения", "claim": null, "status": "W", "scope": "none", "note": "formal_solver_certificates.py; witness"},
+    {"id": "12.4.2", "kind": "theorem", "chapter": 12, "title": "Достаточно узкая матрица C", "claim": null, "status": "W", "scope": "none", "note": "formal_solver_certificates.py; witness"},
+    {"id": "12.5.1", "kind": "theorem", "chapter": 12, "title": "Субдифференциальный метод Ньютона", "claim": null, "status": "W", "scope": "none", "note": "Subdiff.py / subdiff_certificates.py; без claim"},
+    {"id": "12.7.1", "kind": "theorem", "chapter": 12, "title": "Стационарные одношаговые расщепления", "claim": null, "status": "W", "scope": "none", "note": "stationary_splittings.py; без claim"}
+  ]
+}
+```
+
+## 5. Как читать baseline
+
+- 60 позиций, из них **M** — 4 (1 full + 3 partial), **C** — 11, **W** — 42,
+  **A** — 3.
+- BCI ≈ 0.203. Это честный старт: почти вся solver-теория книги —
+  witness-only или контракты с гипотезами.
+- Цель плана (`BOOK_COVERAGE_PLAN.md`) — BCI ≥ 0.55 при том же N.
+
+## 6. Правило изменения
+
+- `theorems` — единственный источник истины; `BOOK_COVERAGE_MAP.md`
+  генерируется из него.
+- `status` и `scope` обязаны совпадать с кодом; `tools/book_coverage.py
+  --check` падает при расхождении.
+- Добавление/удаление позиции — отдельным коммитом с обоснованием.
+- Документ сам по себе ничего не доказывает и не меняет статусы.

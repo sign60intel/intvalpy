@@ -17,6 +17,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Check book coverage index
+        run: python tools/book_coverage.py --check
+
       - name: Install package with optional visualization support
         run: |
           python -m pip install --upgrade pip
