@@ -873,6 +873,8 @@ from .proof_carrying import check_end_to_end_pipeline_proof
 from .proof_carrying import check_regression_baseline_proof
 from .proof_carrying import trusted_base_claims, trusted_base_checkers
 from .proof_carrying import trusted_base_boundary_facts
+from .proof_carrying import claim_kind, claim_book_references, claim_metadata
+from .proof_carrying import trusted_base_claim_metadata, CLAIM_KINDS
 from .proof_carrying import check_certificate_by_trusted_base
 from .stage5_reference import ReferenceFormat, reference_rounding
 from .stage5_reference import Stage5ReferenceBinding, bind_library

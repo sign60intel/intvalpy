@@ -45386,6 +45386,93 @@ def trusted_base_checkers() -> Dict[str, Any]:
     return dict(_TRUSTED_BASE_CHECKERS)
 
 
+CLAIM_KINDS: Tuple[str, ...] = ('theorem', 'contract', 'applicability')
+
+# Contracts whose external hypotheses already contain the book theorem they
+# are named after. They check applicability, not the theorem itself.
+_APPLICABILITY_CLAIMS = frozenset({
+    'solver.theorem.preconditioning_section_7_5.v1',
+    'solver.theorem.krawczyk_uniqueness.v1',
+    'solver.theorem.oettli_membership.v1',
+    'solver.theorem.oettli_section_9_1_cell_feasibility.v1',
+    'solver.theorem.checked_cell_prefix.v1',
+    'solver.theorem.pss_pps_bounds_guarantee.v1',
+    'solver.theorem.formal_ae_inner.v1',
+    'solver.theorem.formal_ae_maximality.v1',
+})
+
+# Proof-carrying contracts that are not Lean theorems.
+_CONTRACT_CLAIMS = frozenset({
+    'kernel.cython_conformance_bridge.v1',
+    'expression.centered_form_evaluation.v1',
+    'expression.bicentric_form_evaluation.v1',
+    'expression.dag_inclusion_pair.v1',
+    'expression.widened_centered_form.v1',
+    'oettli.membership.v1',
+    'oettli.section_9_1_orthant_cell_feasibility.v1',
+    'formal_ae.inner_estimate.v1',
+    'formal_ae.inner_maximality.v1',
+    'preconditioning.section_7_5_applicability.v1',
+    'enumeration.checked_cell_prefix.v1',
+    'existence.krawczyk_uniqueness.v1',
+    'subdivision.pss_pps_bounds_guarantee.v1',
+    'pipeline.expression_solver_contract.v1',
+    'oracle.regression_baseline_audit.v1',
+}) | _APPLICABILITY_CLAIMS
+
+# Claim -> book theorem numbers from BOOK_THEOREM_INDEX.md. A claim may cover
+# more than one book statement; the first one is the primary reference.
+_BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
+    'kernel.operation_endpoint.v1': ('1.2.1',),
+    'kernel.inclusion_isotone.v1': ('1.2.2',),
+    'expression.rational_polynomial_dag_inclusion.v1': ('1.4.1',),
+    'expression.centered_form_evaluation.v1': ('3.3.2',),
+    'expression.bicentric_form_evaluation.v1': ('3.5.1',),
+    'solver.core.affine_iteration_nsteps.v1': ('7.6.1',),
+    'solver.theorem.krawczyk_uniqueness.v1': ('8.3.2', '8.3.3'),
+    'subdivision.pss_pps_bounds_guarantee.v1': ('9.4.1',),
+    'formal_ae.inner_estimate.v1': ('10.1.1', '10.1.3', '11.2.1', '11.2.2'),
+    'formal_ae.inner_maximality.v1': ('10.2.1', '11.4.2'),
+}
+
+
+def claim_kind(claim: str) -> str:
+    """Return ``theorem``, ``contract`` or ``applicability`` for a claim."""
+    if claim not in _TRUSTED_BASE_CHECKERS:
+        raise KeyError(f'unknown trusted-base claim: {claim}')
+    if claim in _APPLICABILITY_CLAIMS:
+        return 'applicability'
+    if claim in _CONTRACT_CLAIMS:
+        return 'contract'
+    return 'theorem'
+
+
+def claim_book_references(claim: str) -> Tuple[str, ...]:
+    """Return the book theorem numbers a claim is mapped to, if any."""
+    if claim not in _TRUSTED_BASE_CHECKERS:
+        raise KeyError(f'unknown trusted-base claim: {claim}')
+    return _BOOK_REFERENCES.get(claim, ())
+
+
+def claim_metadata(claim: str) -> Dict[str, Any]:
+    """Return non-wire metadata for a claim: kind and book references."""
+    references = claim_book_references(claim)
+    return {
+        'claim': claim,
+        'kind': claim_kind(claim),
+        'book_reference': references[0] if references else None,
+        'book_references': references,
+    }
+
+
+def trusted_base_claim_metadata() -> Dict[str, Dict[str, Any]]:
+    """Return claim metadata for every claim accepted by the trusted base."""
+    return {
+        claim: claim_metadata(claim)
+        for claim in sorted(_TRUSTED_BASE_CHECKERS)
+    }
+
+
 def trusted_base_boundary_facts() -> Dict[str, Any]:
     """Return what the trusted base checks and what it explicitly leaves open."""
     return dict(_TRUSTED_BASE_BOUNDARY)
