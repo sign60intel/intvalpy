@@ -189,6 +189,7 @@ jobs:
             test_binary64_positive_same_binade_division_core \
             test_binary64_negative_normal_zero_difference_core \
             test_binary64_positive_normal_zero_difference_core \
+            test_binary64_mixed_sign_zero_sum_core \
             test_binary64_mixed_sign_addition_positive_core \
             test_binary64_mixed_sign_addition_nonpositive_core \
             test_binary64_mixed_sign_addition_reversed_positive_core \

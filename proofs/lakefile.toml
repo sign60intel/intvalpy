@@ -51,6 +51,7 @@ roots = [
   "kernel.Binary64PositiveSameBinadeDivision",
   "kernel.Binary64NegativeNormalZeroDifference",
   "kernel.Binary64PositiveNormalZeroDifference",
+  "kernel.Binary64MixedSignZeroSum",
   "kernel.Binary64MixedSignAdditionPositive",
   "kernel.Binary64MixedSignAdditionNonpositive",
   "kernel.Binary64MixedSignAdditionReversedPositive",

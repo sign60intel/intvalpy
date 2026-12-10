@@ -83,6 +83,7 @@
     "kernel.binary64_positive_same_binade_division.v1",
     "kernel.binary64_negative_normal_zero_difference.v1",
     "kernel.binary64_positive_normal_zero_difference.v1",
+    "kernel.binary64_mixed_sign_zero_sum.v1",
     "kernel.binary64_mixed_sign_addition_positive.v1",
     "kernel.binary64_mixed_sign_addition_nonpositive.v1",
     "kernel.binary64_mixed_sign_addition_reversed_positive.v1",

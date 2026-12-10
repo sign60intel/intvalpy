@@ -1086,6 +1086,37 @@ def render() -> str:
         + _json_block(binary64_positive_zero_difference),
     )
 
+    binary64_mixed_sign_zero_sum = dict(
+        ip.binary64_mixed_sign_zero_sum_spec_facts()
+    )
+    binary64_mixed_sign_zero_sum['claim'] = (
+        ip.BINARY64_MIXED_SIGN_ZERO_SUM_CLAIM
+    )
+    lines += _section(
+        'Binary64 mixed-sign zero-sum enclosure contract',
+        '=',
+        [
+            'Source: '
+            '``ip.binary64_mixed_sign_zero_sum_spec_facts``.',
+            '',
+            '``ip.check_binary64_mixed_sign_zero_sum_proof``',
+            'recomputes the exact signed decodes of two same-binade',
+            'mixed-sign normal patterns with equal mantissas, their exact',
+            'zero sum and the canonical positive zero container on the',
+            'zero/subnormal grid, then verifies that the zero container',
+            'encloses the sum from both sides. The statement is',
+            'orientation-free: exactly one operand is negative. The normal',
+            'floor/ceil containers cannot represent zero, so the accepted',
+            'zero/subnormal decode is used. This is not nonzero sums,',
+            'same-sign addition, subtraction, multiplication, division,',
+            'signed-zero semantics, cross-binade renormalization, IEEE',
+            'rounding-mode, overflow/underflow, subnormal arithmetic,',
+            'NaN/Infinity, fenv or compiled conformance.',
+            '',
+        ]
+        + _json_block(binary64_mixed_sign_zero_sum),
+    )
+
     binary64_mixed_sign_addition_positive = dict(
         ip.binary64_mixed_sign_addition_positive_spec_facts()
     )

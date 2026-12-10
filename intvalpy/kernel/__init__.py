@@ -493,6 +493,14 @@ from .proof_carrying import binary64_positive_normal_zero_difference_facts
 from .proof_carrying import (
     check_binary64_positive_normal_zero_difference_proof,
 )
+from .proof_carrying import BINARY64_MIXED_SIGN_ZERO_SUM_CLAIM
+from .proof_carrying import (
+    binary64_mixed_sign_zero_sum_spec_facts,
+)
+from .proof_carrying import binary64_mixed_sign_zero_sum_facts
+from .proof_carrying import (
+    check_binary64_mixed_sign_zero_sum_proof,
+)
 from .proof_carrying import BINARY64_MIXED_SIGN_ADDITION_POSITIVE_CLAIM
 from .proof_carrying import (
     binary64_mixed_sign_addition_positive_spec_facts,
