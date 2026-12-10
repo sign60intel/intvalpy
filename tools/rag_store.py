@@ -28,7 +28,7 @@ DEFAULT_DB_PATH = Path(
 
 MAX_CHUNK_CHARS = 1600
 CODE_OVERLAP_LINES = 8
-MAX_FILE_BYTES = 2 * 1024 * 1024
+MAX_FILE_BYTES = 8 * 1024 * 1024  # the in-repo monograph is ~2.4 MB of text
 ADD_BATCH_SIZE = 128
 
 CODE_EXTS = {
@@ -91,6 +91,7 @@ DEFAULT_PATHS = [
     REPO_ROOT / "test",
     REPO_ROOT / "doc",
     REPO_ROOT / "proofs",
+    REPO_ROOT / "book",
     REPO_ROOT / "AGENTS.md",
     REPO_ROOT / "README.md",
     REPO_ROOT / "LEVEL3_PLAN.md",
@@ -233,6 +234,22 @@ def get_client(path: Path | None = None) -> chromadb.ClientAPI:
     return chromadb.PersistentClient(path=str(db_path))
 
 
+def get_fresh_client(path: Path | None = None) -> chromadb.ClientAPI:
+    """Return a client whose segments are reloaded from disk.
+
+    Chroma keeps one shared system per process and caches the loaded HNSW
+    segments. Writes made by another process (for example a CLI ingest run
+    while the MCP server is up) are invisible to that cache. Dropping the
+    cache before opening the client makes ``search`` see the current index.
+    """
+    client = get_client(path)
+    try:
+        client.clear_system_cache()
+    except Exception:
+        return client
+    return get_client(path)
+
+
 def get_collection(
     client: chromadb.ClientAPI, name: str | None = None
 ) -> chromadb.Collection:
@@ -330,7 +347,7 @@ def search(
     """Return the nearest chunks for ``query``."""
     if not query.strip():
         return {"query": query, "results": [], "error": "empty query"}
-    client = get_client(db_path)
+    client = get_fresh_client(db_path)
     name = collection or DEFAULT_COLLECTION
     target = get_collection(client, name)
     if target.count() == 0:

@@ -22,9 +22,10 @@ mcp = MCPServer(
     name="knowledge",
     version="0.1.0",
     instructions=(
-        "Local retrieval over the IntvalPy repository and its proof/docs. "
-        "Retrieved text is context only, never a proof: do not treat it as "
-        "machine-checked evidence or change claim status based on it."
+        "Local retrieval over the IntvalPy repository, its proof/docs, and "
+        "the in-repo Shary monograph under book/. Retrieved text is context "
+        "only, never a proof: do not treat it as machine-checked evidence or "
+        "change claim status based on it."
     ),
 )
 
