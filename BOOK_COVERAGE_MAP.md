@@ -7,9 +7,9 @@
 Не меняет manifest, claims, non-claims, stage/status, freeze-tag, CI и гейты.
 Level 3 strict / Level 4 не объявляются.
 
-Источник книги (вне репозитория):
-`/home/serg/WORK/ELCUTV2/books/Intervals/shary_finite_dimensional_interval_analysis.md`
-(С.П. Шарый, «Конечномерный интервальный анализ», ред. 2026).
+Источник книги (в репозитории):
+`book/shary_finite_dimensional_interval_analysis.md`
+(С.П. Шарый, «Конечномерный интервальный анализ», ред. 2026; PDF рядом).
 
 Связанные документы: `SUITE_RESPONSIBILITY_MAP.md` (кто за что отвечает),
 `SUITE_PATHS.md` (что делать дальше), `SUITE_THESAURUS.md` (термины),

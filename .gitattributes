@@ -2,3 +2,7 @@
 # Proof-file and toolchain digests are byte-exact, so CRLF checkout on Windows
 # would otherwise make the frozen theorem manifest appear stale.
 * text=auto eol=lf
+
+# Extracted book text is kept verbatim: trailing spaces are part of the
+# source page layout and must not be treated as whitespace errors.
+book/*.md -whitespace
