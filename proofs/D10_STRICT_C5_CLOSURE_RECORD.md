@@ -1,17 +1,19 @@
 # D10 — Strict C5 closure (pinned native conformance scope)
 
 Дата: 2026-12-10.
-Статус: `ACCEPTED (EXPLICIT_USER_DECISION)` (2026-12-10).
-Основание: владелец явно объявил "объявляем strict С5 closure" после
-зелёного CI на `ce8cdad` и принятого ADR `LEVEL3_WP5_STRICT_C5_ADR.md`.
+Статус: `WITHDRAWN (OWNER CORRECTION)` (2026-12-10).
+Основание: владелец объявил "я ошибся - возвращаем C5". Решение D10
+отозвано; strict C5 возвращён в `OPEN`. Slice `ce8cdad` и ADR
+`LEVEL3_WP5_STRICT_C5_ADR.md` остаются в истории как scoped-артефакты,
+но closure не объявлен.
 
 Это волевое governance-решение, не новый proof и не независимый review.
 
 ## 1. Решение
 
 ```text
-D10                         : ACCEPTED (EXPLICIT_USER_DECISION)
-strict C5 (pinned scope)    : CLOSED_BY_D10
+D10                         : WITHDRAWN (OWNER CORRECTION)
+strict C5 (pinned scope)    : OPEN (D10 withdrawn)
 strict C5 (broad compiled)  : OPEN (remains non-claim)
 claim                       : kernel.stage5_pinned_native_conformance.v1
 ADR                         : LEVEL3_WP5_STRICT_C5_ADR.md
@@ -68,7 +70,7 @@ full suite     : 5134 OK (skipped=4)
 
 ```text
 C5 scoped                    : SCOPED_SATISFIED (WP-5)
-C5 strict (pinned scope)     : CLOSED_BY_D10
+C5 strict (pinned scope)     : OPEN (D10 withdrawn)
 C5 strict (broad compiled)   : OPEN (non-claim)
 GATE-3 strict                : BLOCKER
 GATE-4                       : NOT PASSED
@@ -77,7 +79,14 @@ Level 3                      : DECLARED_SCOPED (strict NOT CLAIMED)
 Level 4                      : NOT DECLARED
 ```
 
-## 6. Governance-инварианты
+## 6. Причина отзыва
+
+Владелец счёл объявление closure ошибочным. Отзыв не меняет доказательные
+артефакты и не расширяет non-claims; он только возвращает статус strict C5
+в `OPEN`. Повторное closure-решение возможно только отдельным явным
+решением владельца.
+
+## 7. Governance-инварианты
 
 - `stage6` / `scoped_only` — без изменений.
 - `stage6-scoped-only-freeze` — не двигается.

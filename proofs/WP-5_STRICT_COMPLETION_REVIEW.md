@@ -60,7 +60,7 @@ integer-mirror path и attested exported endpoints; strict C5 остаётся O
 
 ```text
 WP-5: SCOPED_SATISFIED (C5 scoped)
-strict C5 (pinned scope): CLOSED_BY_D10
+strict C5 (pinned scope): OPEN (D10 withdrawn)
 strict C5 (broad compiled): OPEN (non-claim)
 verified_compiled_kernel: remains excluded globally
 GATE-3 strict: BLOCKER
@@ -70,5 +70,6 @@ Level 3: DECLARED_SCOPED (strict NOT CLAIMED)
 Level 4: NOT DECLARED
 ```
 
-WP-5 strict закрыт в pinned native scope решением D10. Broad compiled
-conformance остаётся non-claim. Дальше: strict C9 и GATE-5 strict/Level 4.
+WP-5 strict остаётся OPEN: D10 отозван. Slice `ce8cdad` остаётся
+scoped-артефактом, closure не объявлен. Дальше: strict C9, GATE-5 strict
+и отдельное решение владельца.
