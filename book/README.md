@@ -6,8 +6,8 @@ proof- и governance-документы репозитория.
 | Файл | Что это | SHA-256 |
 |---|---|---|
 | `С.П. Шарый КОНЕЧНОМЕРНЫЙ ИНТЕРВАЛЬНЫЙ АНАЛИЗ.pdf` | оригинал, 677 страниц | `48a4b363dd17778f0df4cec1cb001f0abd380b72ebf2b66ce5aa4d2f5d5adabe` |
-| `shary_finite_dimensional_interval_analysis.md` | full-text извлечение (ru) | `1999b14d80b2f567a615f6598197bb122f267712fb4a29e26a9531bf36ca163c` |
-| `shary_finite_dimensional_interval_analysis.en.md` | англоязычный digest (не перевод) | `4ad5bb273f82cbe3038767318c24613356d99819ee9be5efb7eb02db9c9c8268` |
+| `shary_finite_dimensional_interval_analysis.md` | full-text извлечение (ru) | `05ea64c8fdbfa4477053b2ecaf81e7aa72bb8cc79a4787fa25c0878e77586a89` |
+| `shary_finite_dimensional_interval_analysis.en.md` | англоязычный digest (не перевод) | `392389d30aaea91d89da59300bc43c27115e9ead2af93d8299d0edc532e40ba6` |
 
 ## Библиография
 

@@ -1,8 +1,11 @@
 # BOOK_COVERAGE_MAP — покрытие монографии С.П. Шарого
 
 Дата: 2026-12-10.
-База: `c722fe0` (manifest `stage6` / `scoped_only`, 173 теоремы,
+База: `f8806ca` (manifest `stage6` / `scoped_only`, 173 теоремы,
 166 proof files, 191 live claim/checker, 168 Lean-backed claims).
+Редакция книги: 2026, 677 стр.; SHA-256 ниже фиксирует файлы, а не издание.
+SHA-256 md: `05ea64c8fdbfa4477053b2ecaf81e7aa72bb8cc79a4787fa25c0878e77586a89`.
+SHA-256 pdf: `48a4b363dd17778f0df4cec1cb001f0abd380b72ebf2b66ce5aa4d2f5d5adabe`.
 Статус: **измерительный документ**. Не доказательство, не governance-переход.
 Не меняет manifest, claims, non-claims, stage/status, freeze-tag, CI и гейты.
 Level 3 strict / Level 4 не объявляются.
@@ -68,8 +71,8 @@ expression-полиномы + 15 solver-лемм). Solver-теория книг�
 | 4 | Постановки задач | **W** | семантика solution sets как данные + тесты |
 | 5 | Множества решений | **W** + 1 **C** | Oettli membership — контракт; остальное witness |
 | 6 | Допусковые множества | **W** | ни одного trusted-base claim |
-| 7 | Внешнее оценивание | **M/C** для 7.4/7.5, **W** остальное | 15 core-лемм + 8 контрактов на всю solver-теорию |
-| 8 | Нелинейные системы | **M/C** для Кравчика, **W** остальное | core-итерация + uniqueness-контракт |
+| 7 | Внешнее оценивание | **M/C** для 7.4–7.6, **W** остальное | 15 core-лемм + 8 контрактов на всю solver-теорию |
+| 8 | Нелинейные системы | **C** для Кравчика, **W** остальное | uniqueness-контракт; Lean-ядро — линейный Кравчик §7.6 |
 | 9 | Оптимальное внешнее | **M/C** для 9.1/9.4–9.8, **W** 9.3/9.9 | Oettli/FM/orthant/subdivision core + контракты |
 | 10 | AE-решения | **C** + M-фрагмент | formal AE контракты, 1 Lean-лемма о residual |
 | 11 | Внутренние оценки | **C** для 11.2–11.4, **W** 11.5–11.7 | inner estimate/maximality контракты |
@@ -167,7 +170,7 @@ trusted-base claim. Это кандидат на отдельную сюиту, 
 | 7.3 Гаусс–Зейдель | W | `linear/Gauss_Seidel.py` |
 | 7.4 Формально-алгебраический подход | M + C | `kernel.kaucher_*` (M), `formal_ae.inner_estimate.v1` (C) |
 | 7.5 Предобуславливание | M + C | `solver.core.preconditioning_weighted.v1`, `solver.core.preconditioning_weighted_iterate.v1`, `preconditioning.section_7_5_applicability.v1`, `solver.theorem.preconditioning_section_7_5.v1` |
-| 7.6 Стационарные итерации | W | `stationary_splittings.py` (формально гл. 12) |
+| 7.6 Стационарные итерации | M + W | `solver.core.krawczyk_iteration.v1`, `solver.core.krawczyk_iteration_nsteps.v1`, `solver.core.affine_iteration_nsteps.v1`; `krawczyk_linear_certificates.py` — quality bound (W) |
 | 7.7 Хансен–Блик–Рон | W | `linear/HBR.py`, `hbr_certificates.py` |
 | 7.8 Локальные оценки | W | `local_estimation.py`, `multimethod.py` |
 
@@ -177,7 +180,7 @@ trusted-base claim. Это кандидат на отдельную сюиту, 
 |---|---|---|
 | 8.1 Интервальный Ньютон | W | `nonlinear_operator_certificates.py` |
 | 8.2 Многомерный Ньютон | W | то же |
-| 8.3 Кравчик | M + C | `solver.core.krawczyk_iteration.v1`, `solver.core.krawczyk_iteration_nsteps.v1`, `solver.theorem.krawczyk_uniqueness.v1`, `existence.krawczyk_uniqueness.v1` |
+| 8.3 Кравчик | C | `solver.theorem.krawczyk_uniqueness.v1`, `existence.krawczyk_uniqueness.v1` — контракт; Lean-ядро `solver.core.krawczyk_*` относится к линейному Кравчику §7.6 |
 | 8.4 Модификации Ньютона | W | `nonlinear_operator_certificates.py` |
 | 8.5 Внешнее оценивание уравнений | W | `external_evaluation.py` |
 | 8.6 Глобальное решение | W | `solution_existence.py` |
@@ -187,6 +190,10 @@ trusted-base claim. Это кандидат на отдельную сюиту, 
 `krawczyk_fixed_point_theorem` и `jacobian_box_encloses_true` остаются
 `external_hypotheses`. Hansen–Sengupta явно `witness_only`
 (`test_hansen_sengupta_is_witness_only_not_proof_carrying`).
+
+Erratum (P0.6): в первой редакции карты `solver.core.krawczyk_iteration*`
+были отнесены к §8.3. Это **линейный** Кравчик (7.45), то есть §7.6;
+нелинейный §8.3 — только `C`. Исправлено.
 
 ### Глава 9 — Оптимальное внешнее оценивание
 
@@ -262,6 +269,21 @@ guarantee, AE ↔ solution set, теорема 11.4.2. Все они — `extern
 Книга — 12 глав, сотни теорем. Пакет формализует **ядро** и **тонкий срез
 solver-ядра**. Утверждение «книга покрыта» неверно на proof-уровне; верно
 только «API покрыт, граница объявлена».
+
+### 6.5 Глобальный non-claim `book_theorems_are_not_machine_checked`
+
+В `_TRUSTED_BASE_BOUNDARY['excluded_claims']` добавлен токен
+`book_theorems_are_not_machine_checked` с точной семантикой:
+
+> корпус теорем монографии не формализован; machine-checked являются только
+> позиции, отмеченные `M` в `BOOK_THEOREM_INDEX.md`; остальное — контракт
+> (`C`), witness-only (`W`) или отсутствует (`A`).
+
+Это **не** утверждение «в книге нет верных теорем» и не отмена уже
+доказанных `M`-позиций. Это запрет читать «173 теоремы + `stage6`» как
+«книга покрыта». Токен не проверяется checker'ом; его присутствие и
+согласованность с индексом проверяются тестами
+(`test_claim_metadata.py`).
 
 ## 7. Что нужно для повышения статуса
 

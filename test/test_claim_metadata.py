@@ -125,6 +125,22 @@ class ClaimMetadataTests(unittest.TestCase):
         for claim, metadata in table.items():
             self.assertEqual(metadata['claim'], claim)
 
+    def test_global_book_non_claim_is_declared(self):
+        boundary = ip.trusted_base_boundary_facts()
+        token = 'book_theorems_are_not_machine_checked'
+        self.assertIn(token, boundary['excluded_claims'])
+        note = boundary['excluded_claim_notes'][token]
+        self.assertIn('BOOK_THEOREM_INDEX.md', note)
+        self.assertIn('M', note)
+
+    def test_book_non_claim_matches_index(self):
+        index = load_index()
+        machine_checked = [
+            entry for entry in index['theorems'] if entry['status'] == 'M'
+        ]
+        self.assertTrue(machine_checked)
+        self.assertLess(len(machine_checked), len(index['theorems']))
+
 
 if __name__ == '__main__':
     unittest.main()

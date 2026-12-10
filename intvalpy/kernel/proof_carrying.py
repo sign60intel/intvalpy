@@ -45338,6 +45338,15 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
 for _theorem_claim in SOLVER_THEOREM_CLAIMS:
     _TRUSTED_BASE_CHECKERS[_theorem_claim] = check_solver_theorem_contract_proof
 
+_EXCLUDED_CLAIM_NOTES = {
+    'book_theorems_are_not_machine_checked': (
+        'the monograph theorem corpus is not formalized: only the entries '
+        'marked M in BOOK_THEOREM_INDEX.md are machine-checked; the rest is '
+        'contract, witness-only, or absent'
+    ),
+}
+
+
 _TRUSTED_BASE_BOUNDARY = {
     'checker_module': __name__,
     'decision_rule': (
@@ -45359,7 +45368,9 @@ _TRUSTED_BASE_BOUNDARY = {
         'global_argument_reduction',
         'stage5_extracted_kernel_implementation',
         'extracted_c_binary_conformance',
+        'book_theorems_are_not_machine_checked',
     ),
+    'excluded_claim_notes': _EXCLUDED_CLAIM_NOTES,
     'stage5_native_attestation': {
         'source': (
             'intvalpy.kernel.stage5_reference.stage5_native_attestation'
@@ -45475,7 +45486,9 @@ def trusted_base_claim_metadata() -> Dict[str, Dict[str, Any]]:
 
 def trusted_base_boundary_facts() -> Dict[str, Any]:
     """Return what the trusted base checks and what it explicitly leaves open."""
-    return dict(_TRUSTED_BASE_BOUNDARY)
+    facts = dict(_TRUSTED_BASE_BOUNDARY)
+    facts['excluded_claim_notes'] = dict(_EXCLUDED_CLAIM_NOTES)
+    return facts
 
 
 def check_certificate_by_trusted_base(

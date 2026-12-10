@@ -31,7 +31,7 @@
 | refinement | уточнение (refinement) |
 | attestation | аттестация (runtime-наблюдение) |
 
-## 2. Глобальные non-claims (10)
+## 2. Глобальные non-claims (11)
 
 | Идентификатор | По-русски |
 |---|---|
@@ -45,6 +45,7 @@
 | `global_argument_reduction` | глобальная редукция аргумента (libm-style) |
 | `stage5_extracted_kernel_implementation` | реализация extracted-ядра Stage 5 как таковая |
 | `extracted_c_binary_conformance` | соответствие извлечённого C-бинаря |
+| `book_theorems_are_not_machine_checked` | корпус теорем книги не формализован (кроме позиций `M` в `BOOK_THEOREM_INDEX.md`) |
 
 ## 3. ORACLE_NON_CLAIMS (5)
 

@@ -63,7 +63,7 @@ C5 strict  : OPEN
 ## 5. Наследование non-claims
 
 Каждая сюита объявляет non-claims в своём spec/registry; глобальная граница
-(`_TRUSTED_BASE_BOUNDARY`) перечисляет 10 токенов, включая:
+(`_TRUSTED_BASE_BOUNDARY`) перечисляет 11 токенов, включая:
 
 ```text
 machine_checked_transcendental_theorems
@@ -76,6 +76,7 @@ global_argument_reduction
 stage5_extracted_kernel_implementation
 extracted_c_binary_conformance
 solver_decides_its_own_acceptance
+book_theorems_are_not_machine_checked
 ```
 
 Правило: сюита не снимает чужой non-claim. Снятие — только отдельным
