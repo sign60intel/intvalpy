@@ -23,6 +23,9 @@ Sources: ``ip.trusted_base_boundary_facts`` and
    {
      "checker_module": "intvalpy.kernel.proof_carrying",
      "decision_rule": "every proof-carrying is_certified calls check_certificate_by_trusted_base",
+     "excluded_claim_notes": {
+       "book_theorems_are_not_machine_checked": "the monograph theorem corpus is not formalized: only the entries marked M in BOOK_THEOREM_INDEX.md are machine-checked; the rest is contract, witness-only, or absent"
+     },
      "excluded_claims": [
        "machine_checked_transcendental_theorems",
        "verified_compiled_kernel",
@@ -33,7 +36,8 @@ Sources: ``ip.trusted_base_boundary_facts`` and
        "verified_libm_conformance",
        "global_argument_reduction",
        "stage5_extracted_kernel_implementation",
-       "extracted_c_binary_conformance"
+       "extracted_c_binary_conformance",
+       "book_theorems_are_not_machine_checked"
      ],
      "external_hypotheses": [
        "legacy_non_stage5_proof_inputs_are_outside_stage5_kernel_decision_path",
