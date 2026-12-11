@@ -132,6 +132,11 @@
    автоматически.
 5. Governance-документ сам по себе ничего не доказывает и не разрешает —
    он только фиксирует уже принятое решение.
+6. Изменение `_TRUSTED_BASE_BOUNDARY`, spec-функций или claim-метаданных
+   требует регенерации `doc/src/proof_specs.rst` и проверки покрытия **тем же
+   коммитом**: `python doc/generate_proof_specs.py` +
+   `python tools/book_coverage.py --check`. Иначе CI падает на stale-документе
+   (урок `3d29f50`/`2e9b3ec`).
 
 Примеры governance-решений в этой сюите: D5 (F-05), D6 (`stage6` /
 `scoped_only`), D7/D8 (C6/F-04), D9 (новая frozen boundary), D10 (strict C5

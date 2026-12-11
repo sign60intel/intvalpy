@@ -281,6 +281,16 @@ commit (только конкретные пути)
 Правила:
 
 - `.lean`-изменение → регенерация manifest и docs тем же коммитом;
+- изменение `_TRUSTED_BASE_BOUNDARY`, любой spec-функции (`*_spec_facts`)
+  или claim-метаданных → регенерация `doc/src/proof_specs.rst` тем же
+  коммитом:
+  ```bash
+  python doc/generate_proof_specs.py
+  python doc/generate_proof_specs.py --check
+  python tools/book_coverage.py --check
+  ```
+  Иначе `test_generated_proof_specs` и шаг `Check generated proof
+  specifications` падают на stale-документе (урок `3d29f50`/`2e9b3ec`);
 - новые non-claims/снятие — только отдельным ADR/owner-решением;
 - push только в `personal`;
 - code-failure в CI не rerun'ится, infra-only — можно.
