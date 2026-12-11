@@ -353,6 +353,10 @@ from .proof_carrying import INTERVAL_METRIC_AXIOMS_CLAIM
 from .proof_carrying import interval_metric_axioms_spec_facts
 from .proof_carrying import interval_metric_axioms_facts
 from .proof_carrying import check_interval_metric_axioms_proof
+from .proof_carrying import NEUMANN_REGULARITY_CLAIM
+from .proof_carrying import neumann_regularity_spec_facts
+from .proof_carrying import neumann_regularity_facts
+from .proof_carrying import check_neumann_regularity_proof
 from .proof_carrying import ADD_PROPER_CLAIM
 from .proof_carrying import add_proper_spec_facts
 from .proof_carrying import add_proper_facts

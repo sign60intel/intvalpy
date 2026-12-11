@@ -188,6 +188,10 @@ __all__ = [
     'interval_metric_axioms_spec_facts',
     'interval_metric_axioms_facts',
     'check_interval_metric_axioms_proof',
+    'NEUMANN_REGULARITY_CLAIM',
+    'neumann_regularity_spec_facts',
+    'neumann_regularity_facts',
+    'check_neumann_regularity_proof',
     'ADD_PROPER_CLAIM',
     'add_proper_spec_facts',
     'add_proper_facts',
@@ -913,6 +917,9 @@ INTERVAL_NORM_MONOTONE_CLAIM = (
 )
 INTERVAL_METRIC_AXIOMS_CLAIM = (
     'kernel.interval_metric_axioms.v1'
+)
+NEUMANN_REGULARITY_CLAIM = (
+    'kernel.neumann_regularity.v1'
 )
 ADD_PROPER_CLAIM = (
     'kernel.add_proper.v1'
@@ -15353,6 +15360,32 @@ def interval_metric_axioms_spec_facts() -> Dict[str, Any]:
     return dict(_INTERVAL_METRIC_AXIOMS_SPEC)
 
 
+_NEUMANN_REGULARITY_SPEC: Dict[str, Any] = {
+    'theorem_name': 'neumann_regularity',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'matrices_square_and_nonempty',
+        'contraction_holds',
+        'annihilator_is_zero',
+        'vector_is_zero',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'spectral_radius_conformance',
+        'inverse_matrix_enclosure',
+        'solution_set_preservation',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': (
+        'neumann_norm_contraction_implies_matrix_injectivity'
+    ),
+}
+
+
+def neumann_regularity_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the Neumann regularity criterion."""
+    return dict(_NEUMANN_REGULARITY_SPEC)
+
+
 _ADD_PROPER_SPEC: Dict[str, Any] = {
     'theorem_name': 'add_proper',
     'external_hypotheses': (),
@@ -20017,6 +20050,126 @@ def check_interval_metric_axioms_proof(
             'symmetry',
             'triangle_inequality',
         )
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def neumann_regularity_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the Neumann row-sum contraction criterion."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Neumann regularity inputs must be a dictionary',)}
+
+    def point_vector(value: Any) -> Optional[List[Fraction]]:
+        if not isinstance(value, (list, tuple)) or not value:
+            return None
+        parsed = [_fraction(item) for item in value]
+        return None if any(item is None for item in parsed) else parsed
+
+    def square_matrix(value: Any) -> Optional[List[List[Fraction]]]:
+        if not isinstance(value, (list, tuple)) or not value:
+            return None
+        width = len(value[0]) if isinstance(value[0], (list, tuple)) else 0
+        if width == 0:
+            return None
+        result = []
+        for row in value:
+            if not isinstance(row, (list, tuple)) or len(row) != width:
+                return None
+            parsed = [_fraction(item) for item in row]
+            if any(item is None for item in parsed):
+                return None
+            result.append(parsed)
+        return result
+
+    preconditioner = square_matrix(inputs.get('preconditioner'))
+    matrix = square_matrix(inputs.get('matrix'))
+    vector = point_vector(inputs.get('vector'))
+    errors: List[str] = []
+    if preconditioner is None:
+        errors.append('preconditioner matrix has the wrong shape')
+    if matrix is None:
+        errors.append('matrix has the wrong shape')
+    if vector is None:
+        errors.append('vector has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert preconditioner is not None and matrix is not None and vector is not None
+    size = len(preconditioner)
+    if (
+        size == 0
+        or len(matrix) != size
+        or len(vector) != size
+        or any(len(row) != size for row in preconditioner)
+        or any(len(row) != size for row in matrix)
+    ):
+        return {
+            'errors': (
+                'preconditioner, matrix and vector must be square and nonempty',
+            )
+        }
+    difference = [
+        [
+            (Fraction(1) if row == column else Fraction(0))
+            - sum(
+                preconditioner[row][index] * matrix[index][column]
+                for index in range(size)
+            )
+            for column in range(size)
+        ]
+        for row in range(size)
+    ]
+    norm = max(
+        sum(abs(value) for value in row) for row in difference
+    )
+    product = [
+        sum(matrix[row][column] * vector[column] for column in range(size))
+        for row in range(size)
+    ]
+    contraction = norm < 1
+    annihilator = all(value == 0 for value in product)
+    vector_zero = all(value == 0 for value in vector)
+    return {
+        'errors': (),
+        'preconditioner': preconditioner,
+        'matrix': matrix,
+        'vector': vector,
+        'norm': norm,
+        'matrices_square_and_nonempty': True,
+        'contraction_holds': contraction,
+        'annihilator_is_zero': annihilator,
+        'vector_is_zero': vector_zero,
+    }
+
+
+def check_neumann_regularity_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean Neumann regularity theorem in Python."""
+    envelope = check_certificate(
+        certificate, NEUMANN_REGULARITY_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _NEUMANN_REGULARITY_SPEC, errors
+    )
+    for field in _NEUMANN_REGULARITY_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the Neumann contract')
+    facts = neumann_regularity_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _NEUMANN_REGULARITY_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed Neumann fact')
+    holds = (
+        bool(facts['contraction_holds'])
+        and bool(facts['annihilator_is_zero'])
+        and bool(facts['vector_is_zero'])
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -45254,6 +45407,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     INTERVAL_WIDTH_MONO_CLAIM: check_interval_width_mono_proof,
     INTERVAL_NORM_MONOTONE_CLAIM: check_interval_norm_monotone_proof,
     INTERVAL_METRIC_AXIOMS_CLAIM: check_interval_metric_axioms_proof,
+    NEUMANN_REGULARITY_CLAIM: check_neumann_regularity_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
     FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
         check_family_hull_contains_member_proof
@@ -45726,6 +45880,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.inclusion_isotone.v1': ('1.2.2',),
     'kernel.interval_norm_monotone.v1': ('2.3',),
     'kernel.interval_metric_axioms.v1': ('1.9.3',),
+    'kernel.neumann_regularity.v1': ('2.5',),
     'expression.rational_polynomial_dag_inclusion.v1': ('1.4.1',),
     'expression.centered_form_evaluation.v1': ('3.3.2',),
     'expression.bicentric_form_evaluation.v1': ('3.5.1',),

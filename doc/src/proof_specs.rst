@@ -185,6 +185,7 @@ Registered claims:
      "kernel.log_tight_full_outward_enclosure.v1",
      "kernel.negative_proper_natural_power.v1",
      "kernel.negative_proper_negative_power.v1",
+     "kernel.neumann_regularity.v1",
      "kernel.nonnegative_proper_natural_power.v1",
      "kernel.operation_endpoint.v1",
      "kernel.outward_rounding_arithmetic.v1",
@@ -388,6 +389,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/MultiBoxHullEnclosure.lean": "ed1f494ee1b10b90fb6492fdea26f0a5bf20c0388c6324758a7bf88beb74aee1",
        "kernel/NegativeProperNaturalPower.lean": "4bc5666ebf1b932fbae9de9ecd767f55de3f1e04820cdb4490ab2592785f9a35",
        "kernel/NegativeProperNegativePower.lean": "ce1fe9b49dac7d5f2f6891ab5080797331f4cdc12e8ee756763df4364d75c0a8",
+       "kernel/NeumannRegularity.lean": "0226e49678adef169915a6acdd28b6a5fff95eb3596cecff8d4d6b025794e222",
        "kernel/NonnegativeProperNaturalPower.lean": "cb85de9818f79309a4574005754b9f0d4bdc84d42519676d63f6db65982dd47e",
        "kernel/OettliCore.lean": "95d489c04b0788c6528023746849a5fd0e59518a6d051e2d1d95e70cb131cbf6",
        "kernel/OrthantEliminationCore.lean": "457c40b5ceed630543b744c630b02f20d8f0b027ef32f1abe290467b1cb27560",
@@ -5772,6 +5774,37 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.neumann_regularity.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "spectral_radius_conformance",
+           "inverse_matrix_enclosure",
+           "solution_set_preservation",
+           "optimal_or_sharp_enclosure"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "neumann_regularity: for point rational matrices C and A of size n+1, if the row-sum operator norm of I - C*A is less than 1, then the map x -> A x is injective: A x = 0 implies x = 0. Lean: kernel/NeumannRegularity.lean. No spectral-radius criterion, inverse-matrix enclosure, solution-set preservation, binary64 or compiled conformance is claimed.",
+         "proof_file": "kernel/NeumannRegularity.lean",
+         "proof_sha256": "0226e49678adef169915a6acdd28b6a5fff95eb3596cecff8d4d6b025794e222",
+         "statement_sha256": "f5da8bb412a82aac62c1eaca06cadd47f06483042bfa0cd9ccdbcde5f17b9309",
+         "theorem_id": "kernel.neumann_regularity.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.nonnegative_proper_natural_power.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -7120,11 +7153,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "291b5dcfc93de04022a1f5036d0a3452109c3ed7b7aacb7c2a5138496f4357cd",
+           "lakefile.toml": "ddadfb7ea517dec69e6eabae849004df4395d705a77a23bf4cae69c412b99bc1",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "e585a5c5980b0a07c58eec742a61fc31f81f3e44cbcb57c973d06c98d850a298"
+           "toolchain.json": "9a990c3d1416a7c7a9bc70d519d05cb20b52e4c547537c1c4878e4d33b0042c0"
          },
-         "sha256": "ed8cbf6493ff62d488b3d481a574db0d346aacf8e9b9d04e5b5c39acdcdb2f8f"
+         "sha256": "c4962a0473cbe416dc373b41880cbd380cde84c6509a5d8591aaeb5dbcfa5b43"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

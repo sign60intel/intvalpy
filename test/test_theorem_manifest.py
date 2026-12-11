@@ -140,6 +140,9 @@ EXPECTED_CLAIMS = {
     'kernel.interval_metric_axioms.v1': (
         ip.INTERVAL_METRIC_AXIOMS_CLAIM
     ),
+    'kernel.neumann_regularity.v1': (
+        ip.NEUMANN_REGULARITY_CLAIM
+    ),
     'kernel.add_proper.v1': (
         ip.ADD_PROPER_CLAIM
     ),

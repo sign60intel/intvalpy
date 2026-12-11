@@ -6324,6 +6324,35 @@
         "topological_completeness",
         "optimal_or_sharp_enclosure"
       ]
+    },
+    {
+      "theorem_id": "kernel.neumann_regularity.v1",
+      "bound_claim": "kernel.neumann_regularity.v1",
+      "formal_statement": "neumann_regularity: for point rational matrices C and A of size n+1, if the row-sum operator norm of I - C*A is less than 1, then the map x -> A x is injective: A x = 0 implies x = 0. Lean: kernel/NeumannRegularity.lean. No spectral-radius criterion, inverse-matrix enclosure, solution-set preservation, binary64 or compiled conformance is claimed.",
+      "proof_file": "kernel/NeumannRegularity.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "spectral_radius_conformance",
+        "inverse_matrix_enclosure",
+        "solution_set_preservation",
+        "optimal_or_sharp_enclosure"
+      ]
     }
   ]
 }

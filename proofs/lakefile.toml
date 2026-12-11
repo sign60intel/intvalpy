@@ -129,6 +129,7 @@ roots = [
   "kernel.IntervalWidthAdditivity",
   "kernel.IntervalNormCore",
   "kernel.IntervalMetricCore",
+  "kernel.NeumannRegularity",
   "kernel.FamilyHullMonotonicity",
   "kernel.BoxLatticeLaws",
   "kernel.PolynomialDagPointEvaluation",
