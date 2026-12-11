@@ -361,6 +361,10 @@ from .proof_carrying import NEUMANN_INVERSE_BOUND_CLAIM
 from .proof_carrying import neumann_inverse_bound_spec_facts
 from .proof_carrying import neumann_inverse_bound_facts
 from .proof_carrying import check_neumann_inverse_bound_proof
+from .proof_carrying import M_MATRIX_NORMALIZED_CLAIM
+from .proof_carrying import m_matrix_normalized_spec_facts
+from .proof_carrying import m_matrix_normalized_facts
+from .proof_carrying import check_m_matrix_normalized_proof
 from .proof_carrying import ADD_PROPER_CLAIM
 from .proof_carrying import add_proper_spec_facts
 from .proof_carrying import add_proper_facts

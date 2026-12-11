@@ -6382,6 +6382,36 @@
         "solution_set_preservation",
         "optimal_or_sharp_enclosure"
       ]
+    },
+    {
+      "theorem_id": "kernel.m_matrix_normalized_criterion.v1",
+      "bound_claim": "kernel.m_matrix_normalized_criterion.v1",
+      "formal_statement": "m_matrix_normalized: for a rational Z-matrix A of size n+1 with A*1 > 0 (nonpositive off-diagonal entries and positive row sums), A is nonsingular and A^{-1} is entrywise nonnegative. The proof uses the splitting A = D (I - E) with D = diag(A) and a nonnegative contraction E, plus a maximum principle for (I - E)^{-1}. Lean: kernel/MMatrix.lean. Only the normalized case A*1 > 0 is machine-checked; the general positive-vector case follows by diagonal scaling and is documented, not separately machine-checked. No interval matrix, spectral-radius, binary64 or compiled conformance is claimed.",
+      "proof_file": "kernel/MMatrix.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "spectral_radius_conformance",
+        "general_positive_vector_criterion",
+        "interval_matrix_m_matrix_criterion",
+        "solution_set_preservation",
+        "optimal_or_sharp_enclosure"
+      ]
     }
   ]
 }

@@ -175,7 +175,8 @@
     "kernel.interval_norm_monotone.v1",
     "kernel.interval_metric_axioms.v1",
     "kernel.neumann_regularity.v1",
-    "kernel.neumann_inverse_bound.v1"
+    "kernel.neumann_inverse_bound.v1",
+    "kernel.m_matrix_normalized_criterion.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",

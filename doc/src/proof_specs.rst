@@ -183,6 +183,7 @@ Registered claims:
      "kernel.log_full_outward_enclosure.v1",
      "kernel.log_outward_rounding.v1",
      "kernel.log_tight_full_outward_enclosure.v1",
+     "kernel.m_matrix_normalized_criterion.v1",
      "kernel.negative_proper_natural_power.v1",
      "kernel.negative_proper_negative_power.v1",
      "kernel.neumann_inverse_bound.v1",
@@ -387,6 +388,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/LogFullOutwardEnclosure.lean": "c6c97731329162fc9dbaacb4eaa382bb3573219bd2cccb61e7fc678927164d81",
        "kernel/LogOutwardRounding.lean": "4eac8dcc94606e16f19bd264d9a65d6d3fc84e8458d2b357a58aad5c850b5578",
        "kernel/LogTightFullOutwardEnclosure.lean": "0de439b55dd65b3f182ac2bb63b7c5e9bdaf5f80471d11cd7dc711200f12264b",
+       "kernel/MMatrix.lean": "45db4df1bb928a11f55eabc73bd5d392b68013793f4e176e35cbb2e5114e9211",
        "kernel/MultiBoxHullEnclosure.lean": "ed1f494ee1b10b90fb6492fdea26f0a5bf20c0388c6324758a7bf88beb74aee1",
        "kernel/NegativeProperNaturalPower.lean": "4bc5666ebf1b932fbae9de9ecd767f55de3f1e04820cdb4490ab2592785f9a35",
        "kernel/NegativeProperNegativePower.lean": "ce1fe9b49dac7d5f2f6891ab5080797331f4cdc12e8ee756763df4364d75c0a8",
@@ -5702,6 +5704,38 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.m_matrix_normalized_criterion.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "spectral_radius_conformance",
+           "general_positive_vector_criterion",
+           "interval_matrix_m_matrix_criterion",
+           "solution_set_preservation",
+           "optimal_or_sharp_enclosure"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "m_matrix_normalized: for a rational Z-matrix A of size n+1 with A*1 > 0 (nonpositive off-diagonal entries and positive row sums), A is nonsingular and A^{-1} is entrywise nonnegative. The proof uses the splitting A = D (I - E) with D = diag(A) and a nonnegative contraction E, plus a maximum principle for (I - E)^{-1}. Lean: kernel/MMatrix.lean. Only the normalized case A*1 > 0 is machine-checked; the general positive-vector case follows by diagonal scaling and is documented, not separately machine-checked. No interval matrix, spectral-radius, binary64 or compiled conformance is claimed.",
+         "proof_file": "kernel/MMatrix.lean",
+         "proof_sha256": "45db4df1bb928a11f55eabc73bd5d392b68013793f4e176e35cbb2e5114e9211",
+         "statement_sha256": "e146e366aa7d197f920a4ba61dcb70286a1a907f1fdbf021b450f13d75d0bc81",
+         "theorem_id": "kernel.m_matrix_normalized_criterion.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.negative_proper_natural_power.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -7186,11 +7220,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "cb2192f41a766a35033fe17bf8d4fda1bc1cb48babbea3775926615ec4bcca6c",
+           "lakefile.toml": "a97dd2363029bd5701f44ee8515900564de6b8e64ff13666841443386b4543d0",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "be2dff98b388657fb461b0557b219798123aa2a022b0184d2c6c986b76126f41"
+           "toolchain.json": "fce6a3d22f77579b666b422e83770857ce4d7cb53907e29f08598fe2400c27d1"
          },
-         "sha256": "3e4b61a3095ceed409b8e1fb9e0c50dc30473516e4118ca48f12eaa04e85468b"
+         "sha256": "f1e41e38e9119f95e403b2e4d8460eaca680e685958fd6f3ecdbfba993299db1"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

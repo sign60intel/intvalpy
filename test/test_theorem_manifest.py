@@ -146,6 +146,9 @@ EXPECTED_CLAIMS = {
     'kernel.neumann_inverse_bound.v1': (
         ip.NEUMANN_INVERSE_BOUND_CLAIM
     ),
+    'kernel.m_matrix_normalized_criterion.v1': (
+        ip.M_MATRIX_NORMALIZED_CLAIM
+    ),
     'kernel.add_proper.v1': (
         ip.ADD_PROPER_CLAIM
     ),

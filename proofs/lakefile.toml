@@ -131,6 +131,7 @@ roots = [
   "kernel.IntervalMetricCore",
   "kernel.NeumannRegularity",
   "kernel.NeumannInverse",
+  "kernel.MMatrix",
   "kernel.FamilyHullMonotonicity",
   "kernel.BoxLatticeLaws",
   "kernel.PolynomialDagPointEvaluation",

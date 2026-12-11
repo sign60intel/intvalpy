@@ -43,7 +43,7 @@ w(A, none)    = 0.0
 BCI = Σ w / 60
 ```
 
-Текущий baseline: **BCI ≈ 0.222** (14.2 / 64 после округления весов).
+Текущий baseline: **BCI ≈ 0.228** (14.6 / 64 после округления весов).
 Уточняется скриптом, не вручную.
 
 ## 3. Замечание о главе 4
@@ -78,7 +78,7 @@ BCI = Σ w / 60
     {"id": "2.5.6", "kind": "theorem", "chapter": 2, "title": "Признак Бека: ρ(|(mid A)^-1| rad A) < 1", "claim": null, "status": "W", "scope": "none", "note": "regularity.py; без claim"},
     {"id": "2.6.1", "kind": "proposition", "chapter": 2, "title": "Критерий сильной неособенности", "claim": null, "status": "W", "scope": "none", "note": "regularity.py; без claim"},
     {"id": "2.7", "kind": "section", "chapter": 2, "title": "Обратные интервальные матрицы: норменная оценка обратной", "claim": "kernel.neumann_inverse_bound.v1", "status": "M", "scope": "partial", "note": "‖I−A‖∞<1 ⇒ A⁻¹ существует и ‖A⁻¹‖∞ ≤ 1/(1−‖I−A‖∞); интервальный enclosure и ρ-критерий — вне claim"},
-    {"id": "2.8.2", "kind": "theorem", "chapter": 2, "title": "Интервальная M-матрица: критерий через граничные матрицы", "claim": null, "status": "W", "scope": "none", "note": "matrix_type_certificates.py; без claim"},
+    {"id": "2.8.2", "kind": "theorem", "chapter": 2, "title": "Интервальная M-матрица: критерий через граничные матрицы", "claim": "kernel.m_matrix_normalized_criterion.v1", "status": "M", "scope": "partial", "note": "нормализованный случай: Z-матрица с A·1>0 ⇒ A⁻¹≥0; общий случай через диагональное масштабирование — вне claim; интервальный критерий через граничные матрицы — вне claim"},
     {"id": "2.9.2", "kind": "theorem", "chapter": 2, "title": "H-матрица: критерий через mid A и спектральный радиус", "claim": null, "status": "W", "scope": "none", "note": "matrix_type_certificates.py; без claim"},
     {"id": "2.9.4", "kind": "theorem", "chapter": 2, "title": "Сильная неособенность ⇔ (mid A)^-1 A есть H-матрица", "claim": null, "status": "W", "scope": "none", "note": "regularity.py; без claim"},
     {"id": "3.2.2", "kind": "theorem", "chapter": 3, "title": "Точность естественного расширения при липшицевости по форме", "claim": null, "status": "W", "scope": "none", "note": "оценка dist ≤ C‖wid x‖ не формализована; DAG покрывает только включение"},
@@ -135,9 +135,9 @@ BCI = Σ w / 60
 
 ## 5. Как читать baseline
 
-- 64 позиции, из них **M** — 8 (1 full + 7 partial), **C** — 11, **W** — 42,
+- 64 позиции, из них **M** — 9 (1 full + 8 partial), **C** — 11, **W** — 41,
   **A** — 3.
-- BCI ≈ 0.222. Это честный старт: почти вся solver-теория книги —
+- BCI ≈ 0.228. Это честный старт: почти вся solver-теория книги —
   witness-only или контракты с гипотезами.
 - Цель плана (`BOOK_COVERAGE_PLAN.md`) — BCI ≥ 0.55 при том же N.
 
