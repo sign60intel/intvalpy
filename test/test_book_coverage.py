@@ -94,6 +94,24 @@ class BookCoverageTests(unittest.TestCase):
         self.assertEqual(self.tool.weight({'status': 'W', 'scope': 'none'}), 0.1)
         self.assertEqual(self.tool.weight({'status': 'A', 'scope': 'none'}), 0.0)
 
+    def test_generated_map_is_current(self):
+        text = self.tool.MAP_PATH.read_text(encoding='utf-8')
+        current = self.tool.extract_map_block(text)
+        expected = self.tool.render_map_block(self.index).strip()
+        self.assertEqual(current, expected)
+
+    def test_write_map_is_idempotent(self):
+        text = self.tool.MAP_PATH.read_text(encoding='utf-8')
+        block = self.tool.render_map_block(self.index)
+        updated = self.tool.update_map_text(text, block)
+        self.assertEqual(updated, text)
+
+    def test_missing_markers_are_rejected(self):
+        with self.assertRaises(self.tool.CoverageError):
+            self.tool.update_map_text('no markers here', 'block')
+        with self.assertRaises(self.tool.CoverageError):
+            self.tool.extract_map_block('no markers here')
+
 
 if __name__ == '__main__':
     unittest.main()

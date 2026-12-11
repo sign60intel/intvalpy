@@ -135,6 +135,7 @@
 6. Изменение `_TRUSTED_BASE_BOUNDARY`, spec-функций или claim-метаданных
    требует регенерации `doc/src/proof_specs.rst` и проверки покрытия **тем же
    коммитом**: `python doc/generate_proof_specs.py` +
+   `python tools/book_coverage.py --write-map` (если менялся индекс) +
    `python tools/book_coverage.py --check`. Иначе CI падает на stale-документе
    (урок `3d29f50`/`2e9b3ec`).
 

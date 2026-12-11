@@ -287,6 +287,7 @@ commit (только конкретные пути)
   ```bash
   python doc/generate_proof_specs.py
   python doc/generate_proof_specs.py --check
+  python tools/book_coverage.py --write-map   # если менялся индекс
   python tools/book_coverage.py --check
   ```
   Иначе `test_generated_proof_specs` и шаг `Check generated proof
