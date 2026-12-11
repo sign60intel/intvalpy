@@ -192,6 +192,10 @@ __all__ = [
     'neumann_regularity_spec_facts',
     'neumann_regularity_facts',
     'check_neumann_regularity_proof',
+    'NEUMANN_INVERSE_BOUND_CLAIM',
+    'neumann_inverse_bound_spec_facts',
+    'neumann_inverse_bound_facts',
+    'check_neumann_inverse_bound_proof',
     'ADD_PROPER_CLAIM',
     'add_proper_spec_facts',
     'add_proper_facts',
@@ -920,6 +924,9 @@ INTERVAL_METRIC_AXIOMS_CLAIM = (
 )
 NEUMANN_REGULARITY_CLAIM = (
     'kernel.neumann_regularity.v1'
+)
+NEUMANN_INVERSE_BOUND_CLAIM = (
+    'kernel.neumann_inverse_bound.v1'
 )
 ADD_PROPER_CLAIM = (
     'kernel.add_proper.v1'
@@ -15386,6 +15393,33 @@ def neumann_regularity_spec_facts() -> Dict[str, Any]:
     return dict(_NEUMANN_REGULARITY_SPEC)
 
 
+_NEUMANN_INVERSE_BOUND_SPEC: Dict[str, Any] = {
+    'theorem_name': 'neumann_inverse_bound',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'matrices_square_and_nonempty',
+        'contraction_holds',
+        'right_inverse_holds',
+        'left_inverse_holds',
+        'norm_bound_holds',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'spectral_radius_conformance',
+        'interval_matrix_inverse_enclosure',
+        'solution_set_preservation',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': (
+        'neumann_norm_contraction_gives_inverse_norm_bound'
+    ),
+}
+
+
+def neumann_inverse_bound_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the Neumann inverse norm bound."""
+    return dict(_NEUMANN_INVERSE_BOUND_SPEC)
+
+
 _ADD_PROPER_SPEC: Dict[str, Any] = {
     'theorem_name': 'add_proper',
     'external_hypotheses': (),
@@ -20170,6 +20204,143 @@ def check_neumann_regularity_proof(
         bool(facts['contraction_holds'])
         and bool(facts['annihilator_is_zero'])
         and bool(facts['vector_is_zero'])
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def neumann_inverse_bound_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the Neumann inverse norm bound for a rational witness."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Neumann inverse inputs must be a dictionary',)}
+
+    def square_matrix(value: Any) -> Optional[List[List[Fraction]]]:
+        if not isinstance(value, (list, tuple)) or not value:
+            return None
+        width = len(value[0]) if isinstance(value[0], (list, tuple)) else 0
+        if width == 0:
+            return None
+        result = []
+        for row in value:
+            if not isinstance(row, (list, tuple)) or len(row) != width:
+                return None
+            parsed = [_fraction(item) for item in row]
+            if any(item is None for item in parsed):
+                return None
+            result.append(parsed)
+        return result
+
+    matrix = square_matrix(inputs.get('matrix'))
+    inverse = square_matrix(inputs.get('inverse'))
+    errors: List[str] = []
+    if matrix is None:
+        errors.append('matrix has the wrong shape')
+    if inverse is None:
+        errors.append('inverse has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert matrix is not None and inverse is not None
+    size = len(matrix)
+    if (
+        size == 0
+        or len(inverse) != size
+        or any(len(row) != size for row in matrix)
+        or any(len(row) != size for row in inverse)
+    ):
+        return {
+            'errors': ('matrix and inverse must be square and nonempty',)
+        }
+
+    def product(left: List[List[Fraction]], right: List[List[Fraction]]):
+        return [
+            [
+                sum(
+                    left[row][index] * right[index][column]
+                    for index in range(size)
+                )
+                for column in range(size)
+            ]
+            for row in range(size)
+        ]
+
+    def row_sum_norm(matrix_value: List[List[Fraction]]) -> Fraction:
+        return max(sum(abs(item) for item in row) for row in matrix_value)
+
+    identity = [
+        [Fraction(1) if row == column else Fraction(0) for column in range(size)]
+        for row in range(size)
+    ]
+    residual = [
+        [
+            (Fraction(1) if row == column else Fraction(0))
+            - matrix[row][column]
+            for column in range(size)
+        ]
+        for row in range(size)
+    ]
+    residual_norm = row_sum_norm(residual)
+    right = product(matrix, inverse)
+    left = product(inverse, matrix)
+    right_inverse_holds = right == identity
+    left_inverse_holds = left == identity
+    contraction_holds = residual_norm < 1
+    inverse_norm = row_sum_norm(inverse)
+    if contraction_holds:
+        bound = Fraction(1) / (Fraction(1) - residual_norm)
+        norm_bound_holds = inverse_norm <= bound
+    else:
+        bound = None
+        norm_bound_holds = False
+    return {
+        'errors': (),
+        'matrix': matrix,
+        'inverse': inverse,
+        'residual_norm': residual_norm,
+        'inverse_norm': inverse_norm,
+        'bound': bound,
+        'matrices_square_and_nonempty': True,
+        'contraction_holds': contraction_holds,
+        'right_inverse_holds': right_inverse_holds,
+        'left_inverse_holds': left_inverse_holds,
+        'norm_bound_holds': norm_bound_holds,
+    }
+
+
+def check_neumann_inverse_bound_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean Neumann inverse norm bound in Python."""
+    envelope = check_certificate(
+        certificate, NEUMANN_INVERSE_BOUND_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Neumann inverse inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _NEUMANN_INVERSE_BOUND_SPEC, errors
+    )
+    for field in _NEUMANN_INVERSE_BOUND_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the Neumann inverse contract')
+    facts = neumann_inverse_bound_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _NEUMANN_INVERSE_BOUND_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed Neumann inverse fact'
+            )
+    holds = (
+        bool(facts['contraction_holds'])
+        and bool(facts['right_inverse_holds'])
+        and bool(facts['left_inverse_holds'])
+        and bool(facts['norm_bound_holds'])
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -45408,6 +45579,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     INTERVAL_NORM_MONOTONE_CLAIM: check_interval_norm_monotone_proof,
     INTERVAL_METRIC_AXIOMS_CLAIM: check_interval_metric_axioms_proof,
     NEUMANN_REGULARITY_CLAIM: check_neumann_regularity_proof,
+    NEUMANN_INVERSE_BOUND_CLAIM: check_neumann_inverse_bound_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
     FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
         check_family_hull_contains_member_proof
@@ -45881,6 +46053,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.interval_norm_monotone.v1': ('2.3',),
     'kernel.interval_metric_axioms.v1': ('1.9.3',),
     'kernel.neumann_regularity.v1': ('2.5',),
+    'kernel.neumann_inverse_bound.v1': ('2.7',),
     'expression.rational_polynomial_dag_inclusion.v1': ('1.4.1',),
     'expression.centered_form_evaluation.v1': ('3.3.2',),
     'expression.bicentric_form_evaluation.v1': ('3.5.1',),

@@ -120,11 +120,12 @@ HBR, PSS/PPS. Сейчас гл. 2 — 0 trusted-base claims.
 | P1.7 | 2.5–2.6 сильная неособенность | критерий сильной неособенности (C или M) | C→M | высокий |
 | P1.8 | 7.1.1 / Collatz–Wielandt | spectral radius bound — явная гипотеза, не аксиома | C | высокий |
 
-Статус: **P1.1–P1.3 закрыты** —
+Статус: **P1.1–P1.4 закрыты** —
 `kernel.interval_norm_monotone.v1` (`IntervalNormCore.lean`),
-`kernel.interval_metric_axioms.v1` (`IntervalMetricCore.lean`) и
-`kernel.neumann_regularity.v1` (`NeumannRegularity.lean`).
-Индекс: 63 позиции, BCI ≈ 0.218. Остальные P1.x — открыты.
+`kernel.interval_metric_axioms.v1` (`IntervalMetricCore.lean`),
+`kernel.neumann_regularity.v1` (`NeumannRegularity.lean`) и
+`kernel.neumann_inverse_bound.v1` (`NeumannInverse.lean`).
+Индекс: 64 позиции, BCI ≈ 0.222. Остальные P1.x — открыты.
 
 Lean-путь: **избегать Perron–Frobenius**. Использовать sup-норму и
 Neumann-ряд: это уже доступно в текущем Mathlib-наборе (ряды, суммы,

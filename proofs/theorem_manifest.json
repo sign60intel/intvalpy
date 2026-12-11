@@ -107,7 +107,7 @@
     "kernel/IntervalWidthNegationSubtraction.lean": "567f10ae0d86b2d94b77910bc90689e855ac0eb57bb98f009f60015e7d34214d",
     "kernel/KRMultiplication.lean": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
     "kernel/KaucherZeroDivisorIff.lean": "6e4763e1a31380c60d856e8c9208ab403c619f77c0cd1568c927c5c4092e93ca",
-    "kernel/KernelMathlib.lean": "a2e8c2ebfb859f24e6ff84f1a7132ad2d77b80179a6b79cdee3e8e38dc2b1e9f",
+    "kernel/KernelMathlib.lean": "6ce972308f3993b7c5c6bdbbde08b1c9fe87a2020d7393ffacf81e5107f9e9fc",
     "kernel/LatticeAssociativity.lean": "9ce45a6f730dd170b3e44a498c633d51e1168d587cedf5f487f87cefc39d60b0",
     "kernel/LatticeDistributivity.lean": "10b6556097a2ec91ed344961b93dd5f9f652e7200cf79b1b644c63bd58c95bf6",
     "kernel/LatticeDuality.lean": "62e3f468e943313a1827166cd5987f5115691e9dd8e7d888011af04296383d9d",
@@ -119,6 +119,7 @@
     "kernel/MultiBoxHullEnclosure.lean": "ed1f494ee1b10b90fb6492fdea26f0a5bf20c0388c6324758a7bf88beb74aee1",
     "kernel/NegativeProperNaturalPower.lean": "4bc5666ebf1b932fbae9de9ecd767f55de3f1e04820cdb4490ab2592785f9a35",
     "kernel/NegativeProperNegativePower.lean": "ce1fe9b49dac7d5f2f6891ab5080797331f4cdc12e8ee756763df4364d75c0a8",
+    "kernel/NeumannInverse.lean": "8b4150a2a624937e8c087731f64184d358162a78f8031549f92f303cae784797",
     "kernel/NeumannRegularity.lean": "0226e49678adef169915a6acdd28b6a5fff95eb3596cecff8d4d6b025794e222",
     "kernel/NonnegativeProperNaturalPower.lean": "cb85de9818f79309a4574005754b9f0d4bdc84d42519676d63f6db65982dd47e",
     "kernel/OettliCore.lean": "95d489c04b0788c6528023746849a5fd0e59518a6d051e2d1d95e70cb131cbf6",
@@ -5504,6 +5505,37 @@
       ]
     },
     {
+      "bound_claim": "kernel.neumann_inverse_bound.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "spectral_radius_conformance",
+        "interval_matrix_inverse_enclosure",
+        "solution_set_preservation",
+        "optimal_or_sharp_enclosure"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "neumann_inverse_bound: for a point rational matrix E of size n+1 with row-sum operator norm below 1, the matrix A = I - E has a two-sided rational inverse B (A*B = B*A = I) whose row-sum norm is at most 1/(1-||E||). Lean: kernel/NeumannInverse.lean. No interval matrix enclosure, spectral-radius criterion, solution-set preservation, binary64 or compiled conformance is claimed.",
+      "proof_file": "kernel/NeumannInverse.lean",
+      "proof_sha256": "8b4150a2a624937e8c087731f64184d358162a78f8031549f92f303cae784797",
+      "statement_sha256": "56338045df3a5c7a1b5eb953f05691782f19bf3db3408288e021dc4351b2391c",
+      "theorem_id": "kernel.neumann_inverse_bound.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.neumann_regularity.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -6883,11 +6915,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "ddadfb7ea517dec69e6eabae849004df4395d705a77a23bf4cae69c412b99bc1",
+        "lakefile.toml": "cb2192f41a766a35033fe17bf8d4fda1bc1cb48babbea3775926615ec4bcca6c",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "9a990c3d1416a7c7a9bc70d519d05cb20b52e4c547537c1c4878e4d33b0042c0"
+        "toolchain.json": "be2dff98b388657fb461b0557b219798123aa2a022b0184d2c6c986b76126f41"
       },
-      "sha256": "c4962a0473cbe416dc373b41880cbd380cde84c6509a5d8591aaeb5dbcfa5b43"
+      "sha256": "3e4b61a3095ceed409b8e1fb9e0c50dc30473516e4118ca48f12eaa04e85468b"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

@@ -39,12 +39,12 @@ class BookCoverageTests(unittest.TestCase):
         self.assertEqual(errors, [])
 
     def test_index_has_curated_size(self):
-        self.assertEqual(len(self.index['theorems']), 63)
+        self.assertEqual(len(self.index['theorems']), 64)
 
     def test_baseline_statuses_and_bci(self):
         summary = self.tool.summarize(self.index)
-        self.assertEqual(summary['n'], 63)
-        self.assertEqual(summary['statuses'], {'M': 7, 'C': 11, 'W': 42, 'A': 3})
+        self.assertEqual(summary['n'], 64)
+        self.assertEqual(summary['statuses'], {'M': 8, 'C': 11, 'W': 42, 'A': 3})
         self.assertGreaterEqual(summary['bci'], 0.15)
         self.assertLess(summary['bci'], 0.35)
 

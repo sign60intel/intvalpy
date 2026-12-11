@@ -29,6 +29,9 @@ import Mathlib.Algebra.Order.Field.Power
 -- Finite sets: lattice extrema over finsets (`Finset.min'`/`max'`).
 import Mathlib.Data.Finset.Max
 
+-- Finite-dimensional linear algebra (injective ↔ surjective, Pi instances).
+import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+
 -- Finite sums and sets (Finset.range/univ/image/sum_*).
 import Mathlib.Data.Finset.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic

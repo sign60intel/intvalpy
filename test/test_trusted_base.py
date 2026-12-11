@@ -200,6 +200,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.INTERVAL_NORM_MONOTONE_CLAIM,
             ip.INTERVAL_METRIC_AXIOMS_CLAIM,
             ip.NEUMANN_REGULARITY_CLAIM,
+            ip.NEUMANN_INVERSE_BOUND_CLAIM,
             ip.BRIDGE_CASE_CORE_CLAIM,
             ip.PRECONDITIONING_CORE_CLAIM,
             ip.PRECONDITIONING_ITERATE_CORE_CLAIM,

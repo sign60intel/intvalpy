@@ -143,6 +143,9 @@ EXPECTED_CLAIMS = {
     'kernel.neumann_regularity.v1': (
         ip.NEUMANN_REGULARITY_CLAIM
     ),
+    'kernel.neumann_inverse_bound.v1': (
+        ip.NEUMANN_INVERSE_BOUND_CLAIM
+    ),
     'kernel.add_proper.v1': (
         ip.ADD_PROPER_CLAIM
     ),
