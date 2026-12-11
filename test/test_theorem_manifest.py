@@ -149,6 +149,9 @@ EXPECTED_CLAIMS = {
     'kernel.m_matrix_normalized_criterion.v1': (
         ip.M_MATRIX_NORMALIZED_CLAIM
     ),
+    'kernel.h_matrix_regular.v1': (
+        ip.H_MATRIX_REGULAR_CLAIM
+    ),
     'kernel.add_proper.v1': (
         ip.ADD_PROPER_CLAIM
     ),

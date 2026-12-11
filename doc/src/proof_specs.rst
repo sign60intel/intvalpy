@@ -159,6 +159,7 @@ Registered claims:
      "kernel.family_hull_join_of_two.v1",
      "kernel.family_hull_monotonicity.v1",
      "kernel.family_hull_refinement_monotonicity.v1",
+     "kernel.h_matrix_regular.v1",
      "kernel.improper_crossing_touching_zero_divisor.v1",
      "kernel.improper_crossing_zero_divisor.v1",
      "kernel.improper_touching_zero_zero_divisor.v1",
@@ -365,6 +366,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/FamilyHullJoinOfTwo.lean": "24743da11f6bc7059d0b1da9dd30499f067fe77ac63f8d125c5406e780cc9ef6",
        "kernel/FamilyHullMonotonicity.lean": "2eb4a7f73c18df95250fab17e37cd118c56c7df73c792f05dd2c517255c6d7bf",
        "kernel/FormalAECore.lean": "f31c1764206f5f5b37c75290b9fd623c128ba99996bbe426eb55d12acc766a8d",
+       "kernel/HMatrix.lean": "3500fb2764e044f20576f22bb593a28cb2aee16005bff5c04fe4c1af8317a6ed",
        "kernel/IdentityLaws.lean": "e339383f34d74f824e7623b24bb47258a4fdaa804cd9b2dbe98e165426882abb",
        "kernel/ImproperCrossingTouchingDivisors.lean": "0a683c0cf0133a99009b0493b0f56ae7ac603937bb19ab4b7fe4978d10425f78",
        "kernel/ImproperTouchingZeroDivisors.lean": "74ba285da2cc68362745df1658739f5fe16c3d02e0b29a3656f382c70299f85e",
@@ -4988,6 +4990,39 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.h_matrix_regular.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "spectral_radius_conformance",
+           "general_positive_vector_comparant_criterion",
+           "interval_h_matrix_regularity",
+           "inverse_norm_bound_by_comparant",
+           "solution_set_preservation",
+           "optimal_or_sharp_enclosure"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "h_matrix_regular: for a rational matrix A of size n+1, if its comparant M(A) (diagonal |a_ii|, off-diagonal -|a_ij|) has positive row sums M(A)*1 > 0, then A has a two-sided rational inverse (A*B = B*A = I), i.e. A is nonsingular. The proof uses the P1.5 normalized M-matrix inverse nonnegativity: from A x = 0 one gets M(A)|x| <= 0, hence |x| = M(A)^{-1} M(A)|x| <= 0. Lean: kernel/HMatrix.lean. Only the point rational case is machine-checked; the interval H-matrix criterion, the norm bound ||A^{-1}|| <= <A>^{-1}, the spectral-radius criterion and solution-set preservation are not claimed.",
+         "proof_file": "kernel/HMatrix.lean",
+         "proof_sha256": "3500fb2764e044f20576f22bb593a28cb2aee16005bff5c04fe4c1af8317a6ed",
+         "statement_sha256": "a69bb6eefd89613602eeadbcd750092a7f56510312aaefd8da8585cb2aa0c526",
+         "theorem_id": "kernel.h_matrix_regular.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.improper_crossing_touching_zero_divisor.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -7220,11 +7255,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "a97dd2363029bd5701f44ee8515900564de6b8e64ff13666841443386b4543d0",
+           "lakefile.toml": "95293a0c476d7c8929b01ab65ce87e2acac166ec06dc54e209c87c2ba2e55c92",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "fce6a3d22f77579b666b422e83770857ce4d7cb53907e29f08598fe2400c27d1"
+           "toolchain.json": "3b07497d0cfcec25309e7b9ed12068d87d359dfff86c350371dc238b63cf22a8"
          },
-         "sha256": "f1e41e38e9119f95e403b2e4d8460eaca680e685958fd6f3ecdbfba993299db1"
+         "sha256": "c66358f8a1589a88e2bba2c20454c9dafac8db9d3dbc826acb0ad3ef338c1c68"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

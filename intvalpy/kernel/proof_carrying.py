@@ -200,6 +200,10 @@ __all__ = [
     'm_matrix_normalized_spec_facts',
     'm_matrix_normalized_facts',
     'check_m_matrix_normalized_proof',
+    'H_MATRIX_REGULAR_CLAIM',
+    'h_matrix_regular_spec_facts',
+    'h_matrix_regular_facts',
+    'check_h_matrix_regular_proof',
     'ADD_PROPER_CLAIM',
     'add_proper_spec_facts',
     'add_proper_facts',
@@ -934,6 +938,9 @@ NEUMANN_INVERSE_BOUND_CLAIM = (
 )
 M_MATRIX_NORMALIZED_CLAIM = (
     'kernel.m_matrix_normalized_criterion.v1'
+)
+H_MATRIX_REGULAR_CLAIM = (
+    'kernel.h_matrix_regular.v1'
 )
 ADD_PROPER_CLAIM = (
     'kernel.add_proper.v1'
@@ -15455,6 +15462,32 @@ def m_matrix_normalized_spec_facts() -> Dict[str, Any]:
     return dict(_M_MATRIX_NORMALIZED_SPEC)
 
 
+_H_MATRIX_REGULAR_SPEC: Dict[str, Any] = {
+    'theorem_name': 'h_matrix_regular',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'comparant_z_matrix',
+        'comparant_positive_row_sums',
+        'right_inverse_holds',
+        'left_inverse_holds',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'spectral_radius_conformance',
+        'general_positive_vector_comparant_criterion',
+        'interval_h_matrix_regularity',
+        'inverse_norm_bound_by_comparant',
+        'solution_set_preservation',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'positive_comparant_implies_nonsingular',
+}
+
+
+def h_matrix_regular_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the H-matrix regularity criterion."""
+    return dict(_H_MATRIX_REGULAR_SPEC)
+
+
 _ADD_PROPER_SPEC: Dict[str, Any] = {
     'theorem_name': 'add_proper',
     'external_hypotheses': (),
@@ -20503,6 +20536,132 @@ def check_m_matrix_normalized_proof(
         and bool(facts['right_inverse_holds'])
         and bool(facts['left_inverse_holds'])
         and bool(facts['inverse_nonnegative'])
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def h_matrix_regular_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the rational H-matrix regularity criterion for a witness."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('H-matrix inputs must be a dictionary',)}
+
+    def square_matrix(value: Any) -> Optional[List[List[Fraction]]]:
+        if not isinstance(value, (list, tuple)) or not value:
+            return None
+        width = len(value[0]) if isinstance(value[0], (list, tuple)) else 0
+        if width == 0:
+            return None
+        result = []
+        for row in value:
+            if not isinstance(row, (list, tuple)) or len(row) != width:
+                return None
+            parsed = [_fraction(item) for item in row]
+            if any(item is None for item in parsed):
+                return None
+            result.append(parsed)
+        return result
+
+    matrix = square_matrix(inputs.get('matrix'))
+    inverse = square_matrix(inputs.get('inverse'))
+    errors: List[str] = []
+    if matrix is None:
+        errors.append('matrix has the wrong shape')
+    if inverse is None:
+        errors.append('inverse has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert matrix is not None and inverse is not None
+    size = len(matrix)
+    if (
+        size == 0
+        or len(inverse) != size
+        or any(len(row) != size for row in matrix)
+        or any(len(row) != size for row in inverse)
+    ):
+        return {'errors': ('matrix and inverse must be square and nonempty',)}
+
+    def product(left, right):
+        return [
+            [
+                sum(left[row][index] * right[index][column] for index in range(size))
+                for column in range(size)
+            ]
+            for row in range(size)
+        ]
+
+    identity = [
+        [Fraction(1) if row == column else Fraction(0) for column in range(size)]
+        for row in range(size)
+    ]
+    comparant = [
+        [
+            abs(matrix[row][column])
+            if row == column
+            else -abs(matrix[row][column])
+            for column in range(size)
+        ]
+        for row in range(size)
+    ]
+    comparant_z_matrix = all(
+        comparant[row][column] <= 0
+        for row in range(size)
+        for column in range(size)
+        if row != column
+    )
+    comparant_positive_row_sums = all(
+        sum(comparant[row]) > 0 for row in range(size)
+    )
+    right = product(matrix, inverse)
+    left = product(inverse, matrix)
+    return {
+        'errors': (),
+        'matrix': matrix,
+        'inverse': inverse,
+        'comparant': comparant,
+        'matrices_square_and_nonempty': True,
+        'comparant_z_matrix': comparant_z_matrix,
+        'comparant_positive_row_sums': comparant_positive_row_sums,
+        'right_inverse_holds': right == identity,
+        'left_inverse_holds': left == identity,
+    }
+
+
+def check_h_matrix_regular_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean H-matrix regularity criterion in Python."""
+    envelope = check_certificate(
+        certificate, H_MATRIX_REGULAR_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('H-matrix inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _H_MATRIX_REGULAR_SPEC, errors
+    )
+    for field in _H_MATRIX_REGULAR_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the H-matrix contract')
+    facts = h_matrix_regular_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _H_MATRIX_REGULAR_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed H-matrix fact'
+            )
+    holds = (
+        bool(facts['comparant_z_matrix'])
+        and bool(facts['comparant_positive_row_sums'])
+        and bool(facts['right_inverse_holds'])
+        and bool(facts['left_inverse_holds'])
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -45743,6 +45902,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     NEUMANN_REGULARITY_CLAIM: check_neumann_regularity_proof,
     NEUMANN_INVERSE_BOUND_CLAIM: check_neumann_inverse_bound_proof,
     M_MATRIX_NORMALIZED_CLAIM: check_m_matrix_normalized_proof,
+    H_MATRIX_REGULAR_CLAIM: check_h_matrix_regular_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
     FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
         check_family_hull_contains_member_proof
@@ -46218,6 +46378,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.neumann_regularity.v1': ('2.5',),
     'kernel.neumann_inverse_bound.v1': ('2.7',),
     'kernel.m_matrix_normalized_criterion.v1': ('2.8.2',),
+    'kernel.h_matrix_regular.v1': ('2.9',),
     'expression.rational_polynomial_dag_inclusion.v1': ('1.4.1',),
     'expression.centered_form_evaluation.v1': ('3.3.2',),
     'expression.bicentric_form_evaluation.v1': ('3.5.1',),

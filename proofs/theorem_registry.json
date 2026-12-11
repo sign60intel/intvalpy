@@ -6412,6 +6412,37 @@
         "solution_set_preservation",
         "optimal_or_sharp_enclosure"
       ]
+    },
+    {
+      "theorem_id": "kernel.h_matrix_regular.v1",
+      "bound_claim": "kernel.h_matrix_regular.v1",
+      "formal_statement": "h_matrix_regular: for a rational matrix A of size n+1, if its comparant M(A) (diagonal |a_ii|, off-diagonal -|a_ij|) has positive row sums M(A)*1 > 0, then A has a two-sided rational inverse (A*B = B*A = I), i.e. A is nonsingular. The proof uses the P1.5 normalized M-matrix inverse nonnegativity: from A x = 0 one gets M(A)|x| <= 0, hence |x| = M(A)^{-1} M(A)|x| <= 0. Lean: kernel/HMatrix.lean. Only the point rational case is machine-checked; the interval H-matrix criterion, the norm bound ||A^{-1}|| <= <A>^{-1}, the spectral-radius criterion and solution-set preservation are not claimed.",
+      "proof_file": "kernel/HMatrix.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "spectral_radius_conformance",
+        "general_positive_vector_comparant_criterion",
+        "interval_h_matrix_regularity",
+        "inverse_norm_bound_by_comparant",
+        "solution_set_preservation",
+        "optimal_or_sharp_enclosure"
+      ]
     }
   ]
 }

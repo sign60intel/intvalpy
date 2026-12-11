@@ -365,6 +365,10 @@ from .proof_carrying import M_MATRIX_NORMALIZED_CLAIM
 from .proof_carrying import m_matrix_normalized_spec_facts
 from .proof_carrying import m_matrix_normalized_facts
 from .proof_carrying import check_m_matrix_normalized_proof
+from .proof_carrying import H_MATRIX_REGULAR_CLAIM
+from .proof_carrying import h_matrix_regular_spec_facts
+from .proof_carrying import h_matrix_regular_facts
+from .proof_carrying import check_h_matrix_regular_proof
 from .proof_carrying import ADD_PROPER_CLAIM
 from .proof_carrying import add_proper_spec_facts
 from .proof_carrying import add_proper_facts
