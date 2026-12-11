@@ -6268,6 +6268,62 @@
         "global_range_optimality",
         "sequential_subdivision_guarantee"
       ]
+    },
+    {
+      "theorem_id": "kernel.interval_norm_monotone.v1",
+      "bound_claim": "kernel.interval_norm_monotone.v1",
+      "formal_statement": "interval_norm_monotone: for a nonempty finite family of proper rational intervals inner_i included in outer_i, mag(inner_i)=max(|lower|,|upper|) <= mag(outer_i) and the sup-norm is monotone. Lean: kernel/IntervalNormCore.lean, theorem normInf_monotone. No matrix norm submultiplicativity, solution-set enclosure, binary64 or compiled conformance is claimed.",
+      "proof_file": "kernel/IntervalNormCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "matrix_norm_submultiplicativity",
+        "solution_set_enclosure",
+        "optimal_or_sharp_enclosure"
+      ]
+    },
+    {
+      "theorem_id": "kernel.interval_metric_axioms.v1",
+      "bound_claim": "kernel.interval_metric_axioms.v1",
+      "formal_statement": "interval_metric_axioms: for rational interval pairs with dist(a,b)=max(|a.lower-b.lower|,|a.upper-b.upper|), the distance is nonnegative, zero iff the pairs are equal, symmetric and satisfies the triangle inequality. Lean: kernel/IntervalMetricCore.lean. No KR metric formula, topological completeness, binary64 or compiled conformance is claimed.",
+      "proof_file": "kernel/IntervalMetricCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "kr_metric_formula",
+        "topological_completeness",
+        "optimal_or_sharp_enclosure"
+      ]
     }
   ]
 }

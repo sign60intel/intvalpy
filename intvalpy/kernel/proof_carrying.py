@@ -180,6 +180,14 @@ __all__ = [
     'interval_width_mono_spec_facts',
     'interval_width_mono_facts',
     'check_interval_width_mono_proof',
+    'INTERVAL_NORM_MONOTONE_CLAIM',
+    'interval_norm_monotone_spec_facts',
+    'interval_norm_monotone_facts',
+    'check_interval_norm_monotone_proof',
+    'INTERVAL_METRIC_AXIOMS_CLAIM',
+    'interval_metric_axioms_spec_facts',
+    'interval_metric_axioms_facts',
+    'check_interval_metric_axioms_proof',
     'ADD_PROPER_CLAIM',
     'add_proper_spec_facts',
     'add_proper_facts',
@@ -899,6 +907,12 @@ RATIONAL_MIDPOINT_BISECTION_CLAIM = (
 )
 INTERVAL_WIDTH_MONO_CLAIM = (
     'kernel.interval_width_mono.v1'
+)
+INTERVAL_NORM_MONOTONE_CLAIM = (
+    'kernel.interval_norm_monotone.v1'
+)
+INTERVAL_METRIC_AXIOMS_CLAIM = (
+    'kernel.interval_metric_axioms.v1'
 )
 ADD_PROPER_CLAIM = (
     'kernel.add_proper.v1'
@@ -15283,6 +15297,62 @@ def interval_width_mono_spec_facts() -> Dict[str, Any]:
     return dict(_INTERVAL_WIDTH_MONO_SPEC)
 
 
+_INTERVAL_NORM_MONOTONE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'interval_norm_monotone',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'entries_nonempty',
+        'inner_entries_proper',
+        'inclusion_holds',
+        'inner_magnitudes_recomputed',
+        'outer_magnitudes_recomputed',
+        'inner_norm_recomputed',
+        'outer_norm_recomputed',
+        'norm_monotone',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'matrix_norm_submultiplicativity',
+        'solution_set_enclosure',
+        'optimal_or_sharp_enclosure',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': (
+        'entrywise_inclusion_of_rational_interval_vectors_implies_sup_norm_monotonicity'
+    ),
+}
+
+
+def interval_norm_monotone_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the interval sup-norm monotonicity."""
+    return dict(_INTERVAL_NORM_MONOTONE_SPEC)
+
+
+_INTERVAL_METRIC_AXIOMS_SPEC: Dict[str, Any] = {
+    'theorem_name': 'interval_metric_axioms',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'distances_recomputed',
+        'distance_nonnegative',
+        'zero_iff_equal',
+        'symmetry',
+        'triangle_inequality',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'kr_metric_formula',
+        'topological_completeness',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': (
+        'endpoint_distance_on_rational_interval_pairs_satisfies_metric_axioms'
+    ),
+}
+
+
+def interval_metric_axioms_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the interval endpoint metric."""
+    return dict(_INTERVAL_METRIC_AXIOMS_SPEC)
+
+
 _ADD_PROPER_SPEC: Dict[str, Any] = {
     'theorem_name': 'add_proper',
     'external_hypotheses': (),
@@ -19733,6 +19803,222 @@ def check_interval_width_mono_proof(
         if inputs.get(field) is not facts[field]:
             errors.append(f'{field} does not match the recomputed helper fact')
     return CertificateCheck(not errors, tuple(errors), bool(facts['width_monotone']))
+
+
+def _interval_magnitude(pair: Any) -> Fraction:
+    """Magnitude of one interval entry: max(|lower|, |upper|)."""
+    lower, upper = pair
+    return max(abs(lower), abs(upper))
+
+
+def _interval_distance(left: Any, right: Any) -> Fraction:
+    """Endpoint distance between two interval entries."""
+    return max(abs(left[0] - right[0]), abs(left[1] - right[1]))
+
+
+def interval_norm_monotone_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the sup-norm monotonicity of rational interval vectors."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': ('interval norm monotonicity inputs must be a dictionary',)
+        }
+    inner = _fraction_interval_vector(inputs.get('inner'))
+    outer = _fraction_interval_vector(inputs.get('outer'))
+    errors: List[str] = []
+    if inner is None:
+        errors.append('inner vector has the wrong shape')
+    if outer is None:
+        errors.append('outer vector has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert inner is not None and outer is not None
+    if not inner or len(inner) != len(outer):
+        return {
+            'errors': (
+                'inner and outer must be nonempty vectors of the same length',
+            )
+        }
+    inner_magnitudes = [_interval_magnitude(pair) for pair in inner]
+    outer_magnitudes = [_interval_magnitude(pair) for pair in outer]
+    inner_norm = max(inner_magnitudes)
+    outer_norm = max(outer_magnitudes)
+    inclusion = all(
+        outer_pair[0] <= inner_pair[0] and inner_pair[1] <= outer_pair[1]
+        for inner_pair, outer_pair in zip(inner, outer)
+    )
+    inner_proper = all(lower <= upper for lower, upper in inner)
+
+    def declared_magnitudes(value: Any) -> Optional[List[Fraction]]:
+        if not isinstance(value, (list, tuple)) or len(value) != len(inner):
+            return None
+        parsed = []
+        for item in value:
+            fraction = _fraction(item)
+            if fraction is None:
+                return None
+            parsed.append(fraction)
+        return parsed
+
+    declared_inner = declared_magnitudes(inputs.get('inner_magnitudes'))
+    declared_outer = declared_magnitudes(inputs.get('outer_magnitudes'))
+    return {
+        'errors': (),
+        'inner': inner,
+        'outer': outer,
+        'inner_magnitudes': inner_magnitudes,
+        'outer_magnitudes': outer_magnitudes,
+        'inner_norm': inner_norm,
+        'outer_norm': outer_norm,
+        'entries_nonempty': True,
+        'inner_entries_proper': inner_proper,
+        'inclusion_holds': inclusion,
+        'inner_magnitudes_recomputed': declared_inner == inner_magnitudes,
+        'outer_magnitudes_recomputed': declared_outer == outer_magnitudes,
+        'inner_norm_recomputed': _fraction(inputs.get('inner_norm')) == inner_norm,
+        'outer_norm_recomputed': _fraction(inputs.get('outer_norm')) == outer_norm,
+        'norm_monotone': inclusion and inner_norm <= outer_norm,
+    }
+
+
+def check_interval_norm_monotone_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean sup-norm monotonicity theorem in Python."""
+    envelope = check_certificate(
+        certificate, INTERVAL_NORM_MONOTONE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _INTERVAL_NORM_MONOTONE_SPEC, errors
+    )
+    for field in _INTERVAL_NORM_MONOTONE_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the norm monotonicity contract'
+            )
+    facts = interval_norm_monotone_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in ('inner', 'outer'):
+        if _fraction_interval_vector(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed endpoints')
+    for field in ('inner_magnitudes', 'outer_magnitudes'):
+        declared = inputs.get(field)
+        if not isinstance(declared, (list, tuple)) or [
+            _fraction(item) for item in declared
+        ] != facts[field]:
+            errors.append(f'{field} does not match the recomputed magnitudes')
+    for field in ('inner_norm', 'outer_norm'):
+        if _fraction(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed norm')
+    for field in _INTERVAL_NORM_MONOTONE_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed norm fact')
+    return CertificateCheck(
+        not errors, tuple(errors), bool(facts['norm_monotone'])
+    )
+
+
+def interval_metric_axioms_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the metric axioms for the rational endpoint distance."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': ('interval metric inputs must be a dictionary',)
+        }
+    first = _rational_kaucher_pair(inputs.get('first'))
+    second = _rational_kaucher_pair(inputs.get('second'))
+    third = _rational_kaucher_pair(inputs.get('third'))
+    errors: List[str] = []
+    if first is None:
+        errors.append('first interval has the wrong shape')
+    if second is None:
+        errors.append('second interval has the wrong shape')
+    if third is None:
+        errors.append('third interval has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert first is not None and second is not None and third is not None
+    dist_first_second = _interval_distance(first, second)
+    dist_second_first = _interval_distance(second, first)
+    dist_first_third = _interval_distance(first, third)
+    dist_second_third = _interval_distance(second, third)
+    declared = {
+        'dist_first_second': dist_first_second,
+        'dist_second_first': dist_second_first,
+        'dist_first_third': dist_first_third,
+        'dist_second_third': dist_second_third,
+    }
+    recomputed = all(
+        _fraction(inputs.get(field)) == value
+        for field, value in declared.items()
+    )
+    return {
+        'errors': (),
+        'first': first,
+        'second': second,
+        'third': third,
+        **declared,
+        'distances_recomputed': recomputed,
+        'distance_nonnegative': all(value >= 0 for value in declared.values()),
+        'zero_iff_equal': (dist_first_second == 0) == (first == second),
+        'symmetry': dist_first_second == dist_second_first,
+        'triangle_inequality': (
+            dist_first_third <= dist_first_second + dist_second_third
+        ),
+    }
+
+
+def check_interval_metric_axioms_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean metric-axioms theorem for interval endpoints."""
+    envelope = check_certificate(
+        certificate, INTERVAL_METRIC_AXIOMS_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _INTERVAL_METRIC_AXIOMS_SPEC, errors
+    )
+    for field in _INTERVAL_METRIC_AXIOMS_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the metric contract')
+    facts = interval_metric_axioms_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in ('first', 'second', 'third'):
+        if _rational_kaucher_pair(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed endpoints')
+    for field in (
+        'dist_first_second',
+        'dist_second_first',
+        'dist_first_third',
+        'dist_second_third',
+    ):
+        if _fraction(inputs.get(field)) != facts[field]:
+            errors.append(f'{field} does not match the recomputed distance')
+    for field in _INTERVAL_METRIC_AXIOMS_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed metric fact')
+    holds = all(
+        bool(facts[field])
+        for field in (
+            'distance_nonnegative',
+            'zero_iff_equal',
+            'symmetry',
+            'triangle_inequality',
+        )
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
 
 
 def add_proper_facts(inputs: Any) -> Dict[str, Any]:
@@ -44966,6 +45252,8 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
         check_rational_midpoint_bisection_proof
     ),
     INTERVAL_WIDTH_MONO_CLAIM: check_interval_width_mono_proof,
+    INTERVAL_NORM_MONOTONE_CLAIM: check_interval_norm_monotone_proof,
+    INTERVAL_METRIC_AXIOMS_CLAIM: check_interval_metric_axioms_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
     FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
         check_family_hull_contains_member_proof
@@ -45436,6 +45724,8 @@ _CONTRACT_CLAIMS = frozenset({
 _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.operation_endpoint.v1': ('1.2.1',),
     'kernel.inclusion_isotone.v1': ('1.2.2',),
+    'kernel.interval_norm_monotone.v1': ('2.3',),
+    'kernel.interval_metric_axioms.v1': ('1.9.3',),
     'expression.rational_polynomial_dag_inclusion.v1': ('1.4.1',),
     'expression.centered_form_evaluation.v1': ('3.3.2',),
     'expression.bicentric_form_evaluation.v1': ('3.5.1',),

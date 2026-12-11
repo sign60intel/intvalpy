@@ -197,6 +197,8 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.KERNEL_ROUNDING_CONTEXT_CLAIM,
             ip.KERNEL_STAGE5_REFERENCE_CLAIM,
             ip.KERNEL_BRIDGE_CLAIM,
+            ip.INTERVAL_NORM_MONOTONE_CLAIM,
+            ip.INTERVAL_METRIC_AXIOMS_CLAIM,
             ip.BRIDGE_CASE_CORE_CLAIM,
             ip.PRECONDITIONING_CORE_CLAIM,
             ip.PRECONDITIONING_ITERATE_CORE_CLAIM,

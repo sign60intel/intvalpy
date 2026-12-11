@@ -171,7 +171,9 @@
     "kernel.binary64_automatic_binade_selection.v1",
     "kernel.binary64_automatic_binade_selection_subtraction.v1",
     "kernel.binary64_automatic_binade_selection_multiplication.v1",
-    "kernel.binary64_automatic_binade_selection_division.v1"
+    "kernel.binary64_automatic_binade_selection_division.v1",
+    "kernel.interval_norm_monotone.v1",
+    "kernel.interval_metric_axioms.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",

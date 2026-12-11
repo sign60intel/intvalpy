@@ -168,6 +168,8 @@ Registered claims:
      "kernel.interval_lattice_associativity.v1",
      "kernel.interval_lattice_distributivity.v1",
      "kernel.interval_lattice_duality.v1",
+     "kernel.interval_metric_axioms.v1",
+     "kernel.interval_norm_monotone.v1",
      "kernel.interval_subdistributivity_proper.v1",
      "kernel.interval_subdistributivity_right.v1",
      "kernel.interval_width_additivity.v1",
@@ -366,6 +368,8 @@ conformance or machine-checked transcendental series remainders.
        "kernel/ImproperZeroDivisors.lean": "a60349a173aefd5a6f9b2b724682eabc8488a2b2edbd994a29a6d2b9181bdb38",
        "kernel/InclusionMonotonicity.lean": "4d1cd7d70f909722b22783e53ce9526f6a4225f1981c05ff23deaf421c5340cd",
        "kernel/InclusionOrderLaws.lean": "c79b358c828da1277d12c47a8c26b6793ea0f4b3b5f3e644516d17b67ebd386f",
+       "kernel/IntervalMetricCore.lean": "d5e860838514cb2190d56181e7825af0f2ab8ca13af073835e445063d73dc0ba",
+       "kernel/IntervalNormCore.lean": "4f5f9e0a53b80b12973cff537ec93f1c600c6b27599d24b196cc6789281f4d53",
        "kernel/IntervalSubdistributivity.lean": "29dfe05d0330e65c1c220cdbc74e1e395dfc9cd32bc87a98001558bd152e9843",
        "kernel/IntervalSubdistributivityRight.lean": "cc9b006142255d98a4bd9244eb111eaf725aaabf211de1573dce488d5c5df4cb",
        "kernel/IntervalWidthAdditivity.lean": "38ebcf88c1e862ed5d3c894f6247abc81989bc10f7e2f04a7ca59500e9caf413",
@@ -5251,6 +5255,66 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.interval_metric_axioms.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "kr_metric_formula",
+           "topological_completeness",
+           "optimal_or_sharp_enclosure"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "interval_metric_axioms: for rational interval pairs with dist(a,b)=max(|a.lower-b.lower|,|a.upper-b.upper|), the distance is nonnegative, zero iff the pairs are equal, symmetric and satisfies the triangle inequality. Lean: kernel/IntervalMetricCore.lean. No KR metric formula, topological completeness, binary64 or compiled conformance is claimed.",
+         "proof_file": "kernel/IntervalMetricCore.lean",
+         "proof_sha256": "d5e860838514cb2190d56181e7825af0f2ab8ca13af073835e445063d73dc0ba",
+         "statement_sha256": "2f624f34b34cd600a460fc9c740459e84fc97c1764c9c583a7c02a23f3e6e42a",
+         "theorem_id": "kernel.interval_metric_axioms.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.interval_norm_monotone.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "matrix_norm_submultiplicativity",
+           "solution_set_enclosure",
+           "optimal_or_sharp_enclosure"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "interval_norm_monotone: for a nonempty finite family of proper rational intervals inner_i included in outer_i, mag(inner_i)=max(|lower|,|upper|) <= mag(outer_i) and the sup-norm is monotone. Lean: kernel/IntervalNormCore.lean, theorem normInf_monotone. No matrix norm submultiplicativity, solution-set enclosure, binary64 or compiled conformance is claimed.",
+         "proof_file": "kernel/IntervalNormCore.lean",
+         "proof_sha256": "4f5f9e0a53b80b12973cff537ec93f1c600c6b27599d24b196cc6789281f4d53",
+         "statement_sha256": "3dadbad16fa1eff86e525a2dcd5c223410389a08608ee45523b2ea8c9e7af242",
+         "theorem_id": "kernel.interval_norm_monotone.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.interval_subdistributivity_proper.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -7056,11 +7120,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "362eabcf0e560b0850ac1c3b8c4e1c464e887b0629b37718cf58f713fe252eb1",
+           "lakefile.toml": "291b5dcfc93de04022a1f5036d0a3452109c3ed7b7aacb7c2a5138496f4357cd",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "93425e027c3202e267e807b619ee6ba80a35de2e4e4c8449035b5997b7a936c7"
+           "toolchain.json": "e585a5c5980b0a07c58eec742a61fc31f81f3e44cbcb57c973d06c98d850a298"
          },
-         "sha256": "225a1faedc2b1ae8da6d7b6615500100606886d1cc1f070e2820604b2500228d"
+         "sha256": "ed8cbf6493ff62d488b3d481a574db0d346aacf8e9b9d04e5b5c39acdcdb2f8f"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

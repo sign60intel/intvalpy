@@ -127,6 +127,8 @@ roots = [
   "kernel.SplitRefinementEnclosure",
   "kernel.MultiBoxHullEnclosure",
   "kernel.IntervalWidthAdditivity",
+  "kernel.IntervalNormCore",
+  "kernel.IntervalMetricCore",
   "kernel.FamilyHullMonotonicity",
   "kernel.BoxLatticeLaws",
   "kernel.PolynomialDagPointEvaluation",

@@ -345,6 +345,14 @@ from .proof_carrying import INTERVAL_WIDTH_MONO_CLAIM
 from .proof_carrying import interval_width_mono_spec_facts
 from .proof_carrying import interval_width_mono_facts
 from .proof_carrying import check_interval_width_mono_proof
+from .proof_carrying import INTERVAL_NORM_MONOTONE_CLAIM
+from .proof_carrying import interval_norm_monotone_spec_facts
+from .proof_carrying import interval_norm_monotone_facts
+from .proof_carrying import check_interval_norm_monotone_proof
+from .proof_carrying import INTERVAL_METRIC_AXIOMS_CLAIM
+from .proof_carrying import interval_metric_axioms_spec_facts
+from .proof_carrying import interval_metric_axioms_facts
+from .proof_carrying import check_interval_metric_axioms_proof
 from .proof_carrying import ADD_PROPER_CLAIM
 from .proof_carrying import add_proper_spec_facts
 from .proof_carrying import add_proper_facts

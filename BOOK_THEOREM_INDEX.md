@@ -15,7 +15,8 @@
 
 ## 1. Правила
 
-- Список фиксирован: 60 позиций. Расширение — отдельным решением, чтобы BCI
+- Список фиксирован: **62 позиции** (60 на Phase 0 + 2 добавлены в P1:
+  §2.3 нормы и §1.9.3 метрика). Расширение — отдельным решением, чтобы BCI
   нельзя было улучшить добавлением лёгких теорем.
 - Каждая позиция привязана к конкретному номеру теоремы/предложения книги.
 - `claim` — точный идентификатор из `intvalpy/kernel/proof_carrying.py`.
@@ -41,14 +42,14 @@ w(A, none)    = 0.0
 BCI = Σ w / 60
 ```
 
-Текущий baseline: **BCI ≈ 0.203** (12.2 / 60 после округления весов).
+Текущий baseline: **BCI ≈ 0.213** (13.2 / 62 после округления весов).
 Уточняется скриптом, не вручную.
 
 ## 3. Замечание о главе 4
 
 В главе 4 («Постановки интервальных задач») нет нумерованных теорем или
 предложений: это определения и классификация трёх парадигм. Поэтому глава 4
-не входит в 60 позиций; её покрытие измеряется отдельно по наличию
+не входит в 62 позиции; её покрытие измеряется отдельно по наличию
 `ae_uncertainty.py` и characterization-контрактов (статус W) в
 `BOOK_COVERAGE_MAP.md`.
 
@@ -69,6 +70,8 @@ BCI = Σ w / 60
     {"id": "1.7.1", "kind": "proposition", "chapter": 1, "title": "Формулы Лакеева для умножения в KR", "claim": null, "status": "W", "scope": "none", "note": "formal_kaucher.py + тесты; Lean-теоремы о формулах нет"},
     {"id": "1.8.1", "kind": "theorem", "chapter": 1, "title": "Основная теорема для комплексных интервальных арифметик", "claim": null, "status": "W", "scope": "none", "note": "complex_interval_arithmetic.py; witness-сертификаты"},
     {"id": "1.9.2", "kind": "proposition", "chapter": 1, "title": "Метрика dist на IR и KR", "claim": null, "status": "W", "scope": "none", "note": "interval_metric_topology.py; без claim"},
+    {"id": "1.9.3", "kind": "proposition", "chapter": 1, "title": "Свойства dist: неотрицательность, симметрия, треугольник", "claim": "kernel.interval_metric_axioms.v1", "status": "M", "scope": "partial", "note": "аксиомы метрики для endpoint-расстояния на рациональных парах; KR-формула и топология — вне claim"},
+    {"id": "2.3", "kind": "section", "chapter": 2, "title": "Нормы интервальных векторов и матриц: монотонность по включению", "claim": "kernel.interval_norm_monotone.v1", "status": "M", "scope": "partial", "note": "sup-норма непустого конечного семейства; субмультипликативность и согласованность норм — вне claim"},
     {"id": "2.5.3", "kind": "theorem", "chapter": 2, "title": "Критерий Баумана неособенности интервальной матрицы", "claim": null, "status": "W", "scope": "none", "note": "regularity.py; без claim"},
     {"id": "2.5.6", "kind": "theorem", "chapter": 2, "title": "Признак Бека: ρ(|(mid A)^-1| rad A) < 1", "claim": null, "status": "W", "scope": "none", "note": "regularity.py; без claim"},
     {"id": "2.6.1", "kind": "proposition", "chapter": 2, "title": "Критерий сильной неособенности", "claim": null, "status": "W", "scope": "none", "note": "regularity.py; без claim"},
@@ -129,9 +132,9 @@ BCI = Σ w / 60
 
 ## 5. Как читать baseline
 
-- 60 позиций, из них **M** — 4 (1 full + 3 partial), **C** — 11, **W** — 42,
+- 62 позиции, из них **M** — 6 (1 full + 5 partial), **C** — 11, **W** — 42,
   **A** — 3.
-- BCI ≈ 0.203. Это честный старт: почти вся solver-теория книги —
+- BCI ≈ 0.213. Это честный старт: почти вся solver-теория книги —
   witness-only или контракты с гипотезами.
 - Цель плана (`BOOK_COVERAGE_PLAN.md`) — BCI ≥ 0.55 при том же N.
 

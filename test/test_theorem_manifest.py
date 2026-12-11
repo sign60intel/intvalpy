@@ -134,6 +134,12 @@ EXPECTED_CLAIMS = {
     'kernel.interval_width_mono.v1': (
         ip.INTERVAL_WIDTH_MONO_CLAIM
     ),
+    'kernel.interval_norm_monotone.v1': (
+        ip.INTERVAL_NORM_MONOTONE_CLAIM
+    ),
+    'kernel.interval_metric_axioms.v1': (
+        ip.INTERVAL_METRIC_AXIOMS_CLAIM
+    ),
     'kernel.add_proper.v1': (
         ip.ADD_PROPER_CLAIM
     ),
