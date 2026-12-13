@@ -6474,6 +6474,36 @@
         "solution_set_preservation",
         "optimal_or_sharp_enclosure"
       ]
+    },
+    {
+      "theorem_id": "kernel.tolerance_recognizing_functional.v1",
+      "bound_claim": "kernel.tolerance_recognizing_functional.v1",
+      "formal_statement": "tolerance_membership_iff_nonnegative: for a proper rational interval matrix A of size (m+1) x n, a rational interval right-hand side b of length m+1 and a rational point x in Q^n, define the row functional Tol_i(x) = rad b_i - sum_j rad A_ij |x_j| - |sum_j mid A_ij x_j - mid b_i| and Tol(x) = min_i Tol_i(x). Then x lies in the tolerance solution set (every interval row product sum_j A_ij x_j is included in b_i) if and only if Tol(x) >= 0 (theorem 6.5.1). The same file machine-checks the equality between the endpoint (interval) form and the point form of each row, and the concavity of Tol (proposition 6.5.1). Lean: kernel/ToleranceFunctional.lean. Only rational finite data and proper intervals are covered; real-valued points, polyhedral piecewise form, maximum attainment, interior characterization, solution-set enumeration, binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/ToleranceFunctional.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "polyhedral_piecewise_form",
+        "maximum_attainment",
+        "interior_characterization",
+        "solution_set_enumeration",
+        "optimal_or_sharp_enclosure"
+      ]
     }
   ]
 }

@@ -128,7 +128,7 @@ HBR, PSS/PPS. Сейчас гл. 2 — 0 trusted-base claims.
 `kernel.m_matrix_normalized_criterion.v1` (`MMatrix.lean`),
 `kernel.h_matrix_regular.v1` (`HMatrix.lean`) и
 `kernel.strong_nonsingularity.v1` (`StrongRegularity.lean`).
-Индекс: 65 позиций, BCI ≈ 0.238. Остальные P1.x — открыты.
+Индекс: 65 позиций, BCI ≈ 0.2446. Остальные P1.x — открыты.
 
 Lean-путь: **избегать Perron–Frobenius**. Использовать sup-норму и
 Neumann-ряд: это уже доступно в текущем Mathlib-наборе (ряды, суммы,
@@ -152,6 +152,13 @@ Neumann-ряд: это уже доступно в текущем Mathlib-наб�
 | P2.7 | 6.9 | branch-and-bound: sequential guarantee | C |
 
 `Tol` — центральный объект книги; P2.3 должен стать «лицом» сюиты.
+
+Статус: **P2.3 закрыт (scoped)** —
+`kernel.tolerance_recognizing_functional.v1`
+(`ToleranceFunctional.lean`): рациональный срез теоремы 6.5.1
+(`Tol(x) ≥ 0 ⇔ Ax ⊆ b`) и вогнутость `Tol` (предложение 6.5.1).
+Полиэдральность (6.5.2), максимум (6.5.3), interior (6.5.4–6.5.5),
+непрерывность/липшицевость и вещественные `x` — вне claim.
 
 **Exit P2:** гл. 6: ≥ 4 M + 2 C; BCI +0.04–0.05.
 

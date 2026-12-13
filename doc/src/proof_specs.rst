@@ -223,6 +223,7 @@ Registered claims:
      "kernel.stage5_reference_rounding.v1",
      "kernel.stage5_wire_serialization.v1",
      "kernel.strong_nonsingularity.v1",
+     "kernel.tolerance_recognizing_functional.v1",
      "kernel.true_zero_interval_division.v1",
      "kernel.zero_free_improper_division.v1",
      "kernel.zero_free_product_nonzero.v1",
@@ -444,6 +445,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/Stage5WireSerialization.lean": "e5686a2b2cf32db3da426e119b976d961a2c4fcbb01736474973d6c1bdfb670a",
        "kernel/StrongRegularity.lean": "e4e8ecb3de28f9a017289f2913d2a070180b545b4588e124530226ee5a54ebde",
        "kernel/SubdivisionHullCore.lean": "269baaf9a88280939332f2547369b6e515933611a87c44a26876796b405e195e",
+       "kernel/ToleranceFunctional.lean": "260580655d85185ee6bcc1bf71c8a3651b1efe93b9f81f461e8bbb8705849fbd",
        "kernel/TrueZeroIntervalDivision.lean": "f4abcbde87d0223317a7c01f8f5febef7ce6d360cdd8674aec7cf079f3b93774",
        "kernel/ZeroDivisorLaws.lean": "d193dadf69422649f62f811cbe3ef396e0a4ea644d5cc39d5ff86cda2feae5c0",
        "kernel/ZeroFreeImproperDivision.lean": "0128e9be72488a01c517cbc91f08b0ab623aaae7b2323251d15b06a7fa9e696d",
@@ -6789,6 +6791,38 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.tolerance_recognizing_functional.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "polyhedral_piecewise_form",
+           "maximum_attainment",
+           "interior_characterization",
+           "solution_set_enumeration",
+           "optimal_or_sharp_enclosure"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "tolerance_membership_iff_nonnegative: for a proper rational interval matrix A of size (m+1) x n, a rational interval right-hand side b of length m+1 and a rational point x in Q^n, define the row functional Tol_i(x) = rad b_i - sum_j rad A_ij |x_j| - |sum_j mid A_ij x_j - mid b_i| and Tol(x) = min_i Tol_i(x). Then x lies in the tolerance solution set (every interval row product sum_j A_ij x_j is included in b_i) if and only if Tol(x) >= 0 (theorem 6.5.1). The same file machine-checks the equality between the endpoint (interval) form and the point form of each row, and the concavity of Tol (proposition 6.5.1). Lean: kernel/ToleranceFunctional.lean. Only rational finite data and proper intervals are covered; real-valued points, polyhedral piecewise form, maximum attainment, interior characterization, solution-set enumeration, binary64 and compiled conformance are not claimed.",
+         "proof_file": "kernel/ToleranceFunctional.lean",
+         "proof_sha256": "260580655d85185ee6bcc1bf71c8a3651b1efe93b9f81f461e8bbb8705849fbd",
+         "statement_sha256": "90b38cf11a7acad9426b4aba64cb9df605aa8134eb6f17324f474f2ef77d085b",
+         "theorem_id": "kernel.tolerance_recognizing_functional.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.true_zero_interval_division.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -7290,11 +7324,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "4db6a7581543819010cf347e95e1a3d05f0dbe98590372278c5f38aa45e9e729",
+           "lakefile.toml": "19dccf89a1537b35a08e136e1a1fa6f8e3683a738f5f7b91ec6c0422e9ef4d45",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "9e82abdbe772599101496498ca6e44c123d7c9349caddcea7e2f3d75ef13cf0f"
+           "toolchain.json": "df3c3eecf24d1dea64cbf3a3eea9121563232540eab2ee32eea69c1dcca8befe"
          },
-         "sha256": "b0b6f246668066813b153749a839641c0fbea9c10be329a2650ca04725e8cd63"
+         "sha256": "7990885d400cf497b3ec26eb9cca5d20086c2af96bcb61d5802eaf633e2bd001"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

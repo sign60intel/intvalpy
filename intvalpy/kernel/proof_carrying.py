@@ -208,6 +208,10 @@ __all__ = [
     'strong_nonsingularity_spec_facts',
     'strong_nonsingularity_facts',
     'check_strong_nonsingularity_proof',
+    'TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM',
+    'tolerance_recognizing_functional_spec_facts',
+    'tolerance_recognizing_functional_facts',
+    'check_tolerance_recognizing_functional_proof',
     'ADD_PROPER_CLAIM',
     'add_proper_spec_facts',
     'add_proper_facts',
@@ -948,6 +952,9 @@ H_MATRIX_REGULAR_CLAIM = (
 )
 STRONG_NONSINGULARITY_CLAIM = (
     'kernel.strong_nonsingularity.v1'
+)
+TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
+    'kernel.tolerance_recognizing_functional.v1'
 )
 ADD_PROPER_CLAIM = (
     'kernel.add_proper.v1'
@@ -15523,6 +15530,32 @@ def strong_nonsingularity_spec_facts() -> Dict[str, Any]:
     return dict(_STRONG_NONSINGULARITY_SPEC)
 
 
+_TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC: Dict[str, Any] = {
+    'theorem_name': 'tolerance_membership_iff_value_nonnegative',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'row_inclusions_hold',
+        'functional_nonnegative',
+        'characterization_agrees',
+        'concavity_holds',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'polyhedral_piecewise_form',
+        'maximum_attainment',
+        'interior_characterization',
+        'solution_set_enumeration',
+    ),
+    'conclusion': (
+        'tolerance_membership_iff_nonnegative_recognizing_functional'
+    ),
+}
+
+
+def tolerance_recognizing_functional_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the recognizing-functional slice."""
+    return dict(_TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC)
+
+
 _ADD_PROPER_SPEC: Dict[str, Any] = {
     'theorem_name': 'add_proper',
     'external_hypotheses': (),
@@ -20853,6 +20886,170 @@ def check_strong_nonsingularity_proof(
     holds = all(
         bool(facts[field])
         for field in _STRONG_NONSINGULARITY_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _fraction_point_vector(value: Any) -> Optional[List[Fraction]]:
+    if not isinstance(value, (list, tuple)) or not value:
+        return None
+    result = [_fraction(item) for item in value]
+    if any(item is None for item in result):
+        return None
+    return list(result)
+
+
+def tolerance_recognizing_functional_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the rational recognizing functional ``Tol`` for a witness."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': (
+                'tolerance recognizing-functional inputs must be a dictionary',
+            )
+        }
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    rhs = _fraction_interval_vector(inputs.get('rhs'))
+    point = _fraction_point_vector(inputs.get('point'))
+    second_point = _fraction_point_vector(inputs.get('secondPoint'))
+    weight = _fraction(inputs.get('weight'))
+    errors: List[str] = []
+    for name, value in (
+        ('matrix', matrix),
+        ('rhs', rhs),
+        ('point', point),
+        ('secondPoint', second_point),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if weight is None:
+        errors.append('weight must be a rational number')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        matrix is not None
+        and rhs is not None
+        and point is not None
+        and second_point is not None
+        and weight is not None
+    )
+    rows = len(matrix)
+    columns = len(matrix[0])
+    if len(rhs) != rows:
+        return {'errors': ('rhs must have one interval per matrix row',)}
+    if len(point) != columns or len(second_point) != columns:
+        return {
+            'errors': (
+                'point and secondPoint must have one entry per matrix column',
+            )
+        }
+    if not 0 <= weight <= 1:
+        return {'errors': ('weight must lie in [0, 1]',)}
+
+    def midpoint(pair: Tuple[Fraction, Fraction]) -> Fraction:
+        return (pair[0] + pair[1]) / 2
+
+    def radius(pair: Tuple[Fraction, Fraction]) -> Fraction:
+        return (pair[1] - pair[0]) / 2
+
+    def row_values(
+        row_index: int, candidate: Sequence[Fraction]
+    ) -> Tuple[Tuple[Fraction, Fraction], Fraction, Fraction]:
+        product = (Fraction(0), Fraction(0))
+        center_term = Fraction(0)
+        radius_term = Fraction(0)
+        for column in range(columns):
+            entry = matrix[row_index][column]
+            product = _interval_add(
+                product, _interval_mul(entry, (candidate[column], candidate[column]))
+            )
+            center_term += midpoint(entry) * candidate[column]
+            radius_term += radius(entry) * abs(candidate[column])
+        return product, center_term, radius_term
+
+    def functional(candidate: Sequence[Fraction]) -> Fraction:
+        values = []
+        for row_index in range(rows):
+            _, center_term, radius_term = row_values(row_index, candidate)
+            values.append(
+                radius(rhs[row_index])
+                - radius_term
+                - abs(center_term - midpoint(rhs[row_index]))
+            )
+        return min(values)
+
+    tolerance_value = functional(point)
+    row_inclusions_hold = True
+    for row_index in range(rows):
+        product, _, _ = row_values(row_index, point)
+        if not _interval_contains(rhs[row_index], product):
+            row_inclusions_hold = False
+            break
+    functional_nonnegative = tolerance_value >= 0
+    characterization_agrees = row_inclusions_hold == functional_nonnegative
+    combined = [
+        weight * point[column] + (1 - weight) * second_point[column]
+        for column in range(columns)
+    ]
+    concavity_holds = (
+        weight * tolerance_value
+        + (1 - weight) * functional(second_point)
+        <= functional(combined)
+    )
+    return {
+        'errors': (),
+        'tolerance_value': tolerance_value,
+        'row_inclusions_hold': row_inclusions_hold,
+        'functional_nonnegative': functional_nonnegative,
+        'characterization_agrees': characterization_agrees,
+        'concavity_holds': concavity_holds,
+    }
+
+
+def check_tolerance_recognizing_functional_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean recognizing-functional slice in Python."""
+    envelope = check_certificate(
+        certificate,
+        TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False,
+            ('tolerance recognizing-functional inputs must be a dictionary',),
+            False,
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC, errors
+    )
+    for field in _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the recognizing-functional contract'
+            )
+    facts = tolerance_recognizing_functional_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    declared_value = _fraction(inputs.get('tolerance_value'))
+    if declared_value is None:
+        errors.append('tolerance_value must be a rational number')
+    elif declared_value != facts['tolerance_value']:
+        errors.append('tolerance_value does not match the recomputed value')
+    for field in _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed recognizing-functional fact'
+            )
+    holds = all(
+        bool(facts[field])
+        for field in _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -46095,6 +46292,9 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     M_MATRIX_NORMALIZED_CLAIM: check_m_matrix_normalized_proof,
     H_MATRIX_REGULAR_CLAIM: check_h_matrix_regular_proof,
     STRONG_NONSINGULARITY_CLAIM: check_strong_nonsingularity_proof,
+    TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
+        check_tolerance_recognizing_functional_proof
+    ),
     ADD_PROPER_CLAIM: check_add_proper_proof,
     FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
         check_family_hull_contains_member_proof
@@ -46572,6 +46772,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.m_matrix_normalized_criterion.v1': ('2.8.2',),
     'kernel.h_matrix_regular.v1': ('2.9',),
     'kernel.strong_nonsingularity.v1': ('2.6.1',),
+    'kernel.tolerance_recognizing_functional.v1': ('6.5.1',),
     'expression.rational_polynomial_dag_inclusion.v1': ('1.4.1',),
     'expression.centered_form_evaluation.v1': ('3.3.2',),
     'expression.bicentric_form_evaluation.v1': ('3.5.1',),

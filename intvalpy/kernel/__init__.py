@@ -373,6 +373,10 @@ from .proof_carrying import STRONG_NONSINGULARITY_CLAIM
 from .proof_carrying import strong_nonsingularity_spec_facts
 from .proof_carrying import strong_nonsingularity_facts
 from .proof_carrying import check_strong_nonsingularity_proof
+from .proof_carrying import TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM
+from .proof_carrying import tolerance_recognizing_functional_spec_facts
+from .proof_carrying import tolerance_recognizing_functional_facts
+from .proof_carrying import check_tolerance_recognizing_functional_proof
 from .proof_carrying import ADD_PROPER_CLAIM
 from .proof_carrying import add_proper_spec_facts
 from .proof_carrying import add_proper_facts

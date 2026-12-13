@@ -44,7 +44,7 @@ w(A, none)    = 0.0
 BCI = Σ w / 65
 ```
 
-Текущий baseline: **BCI ≈ 0.2385** (15.5 / 65 после округления весов).
+Текущий baseline: **BCI ≈ 0.2446** (15.9 / 65 после округления весов).
 Уточняется скриптом, не вручную.
 
 ## 3. Замечание о главе 4
@@ -97,7 +97,7 @@ BCI = Σ w / 65
     {"id": "6.2.1", "kind": "theorem", "chapter": 6, "title": "Теорема И.А. Шарой о строении допускового множества", "claim": null, "status": "W", "scope": "none", "note": "tolerance_set_certificates.py; без claim"},
     {"id": "6.2.2", "kind": "theorem", "chapter": 6, "title": "Теорема Рона о допусковом множестве решений", "claim": null, "status": "W", "scope": "none", "note": "tolerance_set_certificates.py; без claim"},
     {"id": "6.4.1", "kind": "theorem", "chapter": 6, "title": "Критерий грубой разрешимости задачи о допусках", "claim": null, "status": "W", "scope": "none", "note": "tolerance_solver_certificates.py; без claim"},
-    {"id": "6.5.1", "kind": "theorem", "chapter": 6, "title": "Распознающий функционал Tol", "claim": null, "status": "W", "scope": "none", "note": "tolerance_solver_certificates.py; без claim"},
+    {"id": "6.5.1", "kind": "theorem", "chapter": 6, "title": "Распознающий функционал Tol", "claim": "kernel.tolerance_recognizing_functional.v1", "status": "M", "scope": "partial", "note": "рациональный срез: proper интервальная A, x∈ℚⁿ; Tol(x)≥0 ⇔ Ax⊆b (теорема 6.5.1) и вогнутость Tol (предложение 6.5.1); вещественные x, непрерывность/липшицевость, полиэдральность, максимум, interior — вне claim"},
     {"id": "6.7.1", "kind": "theorem", "chapter": 6, "title": "Формула размеров бруса решения", "claim": null, "status": "W", "scope": "none", "note": "inner_parameter_correction.py / tolerance-модули; без claim"},
     {"id": "6.8.1", "kind": "proposition", "chapter": 6, "title": "Корректность переборного алгоритма (таблица 6.5)", "claim": null, "status": "W", "scope": "none", "note": "tolerance_box_certificates.py; без claim"},
     {"id": "7.1.1", "kind": "theorem", "chapter": 7, "title": "Характеризация Бека", "claim": null, "status": "W", "scope": "none", "note": "solution_set_property_certificates.py; без claim"},
@@ -137,9 +137,9 @@ BCI = Σ w / 65
 
 ## 5. Как читать baseline
 
-- 65 позиций, из них **M** — 11 (1 full + 10 partial), **C** — 11, **W** — 40,
+- 65 позиций, из них **M** — 12 (1 full + 11 partial), **C** — 11, **W** — 39,
   **A** — 3.
-- BCI ≈ 0.2385. Это честный старт: почти вся solver-теория книги —
+- BCI ≈ 0.2446. Это честный старт: почти вся solver-теория книги —
   witness-only или контракты с гипотезами.
 - Цель плана (`BOOK_COVERAGE_PLAN.md`) — BCI ≥ 0.55 при том же N.
 
