@@ -6780,6 +6780,36 @@
         "complexity_of_ae_sets",
         "optimal_or_sharp_enclosure"
       ]
+    },
+    {
+      "theorem_id": "kernel.ae_orthant_convexity.v1",
+      "bound_claim": "kernel.ae_orthant_convexity.v1",
+      "formal_statement": "ae_orthant_convex: for proper rational interval matrices A_all and A_exist, proper interval vectors b_all and b_exist, a sign vector and two points x and y in the corresponding orthant that both lie in the AE solution set (A_all x - b_all included in b_exist - A_exist x), every convex combination t x + (1-t) y with 0 <= t <= 1 stays in the orthant and in the AE solution set (convexity part of theorem 5.2.5). The file also machine-checks that on a fixed orthant the endpoints of an interval row product are linear in the point. Lean: kernel/AeOrthant.lean. Only finite rational data and proper intervals are covered; the vertex characterization of 5.2.5, polyhedral algorithms, enumeration of AE sets, controllable sets (5.4), binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/AeOrthant.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "vertex_characterization_5_2_5",
+        "polyhedral_algorithms",
+        "ae_set_enumeration",
+        "controllable_set_5_4",
+        "optimal_or_sharp_enclosure"
+      ]
     }
   ]
 }

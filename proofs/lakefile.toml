@@ -143,6 +143,7 @@ roots = [
   "kernel.GrayEnumeration",
   "kernel.BranchAndBoundBounds",
   "kernel.AeCharacterization",
+  "kernel.AeOrthant",
   "kernel.FamilyHullMonotonicity",
   "kernel.BoxLatticeLaws",
   "kernel.PolynomialDagPointEvaluation",

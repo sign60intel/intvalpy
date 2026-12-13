@@ -185,6 +185,9 @@ EXPECTED_CLAIMS = {
     'kernel.ae_modulus_characterization.v1': (
         ip.AE_MODULUS_CLAIM
     ),
+    'kernel.ae_orthant_convexity.v1': (
+        ip.AE_ORTHANT_CLAIM
+    ),
     'kernel.add_proper.v1': (
         ip.ADD_PROPER_CLAIM
     ),

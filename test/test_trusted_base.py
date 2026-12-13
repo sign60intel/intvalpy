@@ -214,6 +214,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.BRANCH_AND_BOUND_BOUNDS_CLAIM,
             ip.AE_CHARACTERIZATION_CLAIM,
             ip.AE_MODULUS_CLAIM,
+            ip.AE_ORTHANT_CLAIM,
             ip.BRIDGE_CASE_CORE_CLAIM,
             ip.PRECONDITIONING_CORE_CLAIM,
             ip.PRECONDITIONING_ITERATE_CORE_CLAIM,

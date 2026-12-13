@@ -248,6 +248,10 @@ __all__ = [
     'ae_modulus_spec_facts',
     'ae_modulus_facts',
     'check_ae_modulus_proof',
+    'AE_ORTHANT_CLAIM',
+    'ae_orthant_spec_facts',
+    'ae_orthant_facts',
+    'check_ae_orthant_proof',
     'ADD_PROPER_CLAIM',
     'add_proper_spec_facts',
     'add_proper_facts',
@@ -1018,6 +1022,9 @@ AE_CHARACTERIZATION_CLAIM = (
 )
 AE_MODULUS_CLAIM = (
     'kernel.ae_modulus_characterization.v1'
+)
+AE_ORTHANT_CLAIM = (
+    'kernel.ae_orthant_convexity.v1'
 )
 ADD_PROPER_CLAIM = (
     'kernel.add_proper.v1'
@@ -15832,6 +15839,29 @@ def ae_modulus_spec_facts() -> Dict[str, Any]:
     return dict(_AE_MODULUS_SPEC)
 
 
+_AE_ORTHANT_SPEC: Dict[str, Any] = {
+    'theorem_name': 'ae_orthant_convex',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'orthant_membership',
+        'ae_membership',
+        'convexity_holds',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'vertex_characterization_5_2_5',
+        'polyhedral_algorithms',
+        'ae_set_enumeration',
+        'controllable_set_5_4',
+    ),
+    'conclusion': 'ae_set_intersection_with_orthant_is_convex',
+}
+
+
+def ae_orthant_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the orthant convexity slice."""
+    return dict(_AE_ORTHANT_SPEC)
+
+
 _ADD_PROPER_SPEC: Dict[str, Any] = {
     'theorem_name': 'add_proper',
     'external_hypotheses': (),
@@ -22596,6 +22626,150 @@ def check_ae_modulus_proof(
     holds = all(
         bool(facts[field])
         for field in _AE_MODULUS_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _orthant_membership(
+    sign: Sequence[int], point: Sequence[Fraction]
+) -> bool:
+    """Membership in the orthant selected by ``sign`` (1 = nonnegative)."""
+    for column, value in enumerate(point):
+        if sign[column] == 1:
+            if value < 0:
+                return False
+        elif value > 0:
+            return False
+    return True
+
+
+def _ae_inclusion(
+    a_all: Sequence[Sequence[Tuple[Fraction, Fraction]]],
+    a_exist: Sequence[Sequence[Tuple[Fraction, Fraction]]],
+    b_all: Sequence[Tuple[Fraction, Fraction]],
+    b_exist: Sequence[Tuple[Fraction, Fraction]],
+    point: Sequence[Fraction],
+) -> bool:
+    for row in range(len(a_all)):
+        all_low, all_up = _row_sum_values(a_all[row], point)
+        exist_low, exist_up = _row_sum_values(a_exist[row], point)
+        if not (
+            b_exist[row][0] - exist_up <= all_low - b_all[row][1]
+            and all_up - b_all[row][0] <= b_exist[row][1] - exist_low
+        ):
+            return False
+    return True
+
+
+def ae_orthant_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the orthant convexity of an AE set on a witness."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('AE orthant inputs must be a dictionary',)}
+    a_all = _fraction_interval_matrix(inputs.get('matrixAll'))
+    a_exist = _fraction_interval_matrix(inputs.get('matrixExist'))
+    b_all = _fraction_interval_vector(inputs.get('rhsAll'))
+    b_exist = _fraction_interval_vector(inputs.get('rhsExist'))
+    left = _fraction_point_vector(inputs.get('left'))
+    right = _fraction_point_vector(inputs.get('right'))
+    weight = _fraction(inputs.get('weight'))
+    sign_raw = inputs.get('sign')
+    errors: List[str] = []
+    for name, value in (
+        ('matrixAll', a_all),
+        ('matrixExist', a_exist),
+        ('rhsAll', b_all),
+        ('rhsExist', b_exist),
+        ('left', left),
+        ('right', right),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if weight is None:
+        errors.append('weight must be a rational number')
+    if (
+        not isinstance(sign_raw, (list, tuple))
+        or not sign_raw
+        or any(item not in (0, 1, True, False) for item in sign_raw)
+    ):
+        errors.append('sign must be a list of booleans')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        a_all is not None and a_exist is not None and b_all is not None
+        and b_exist is not None and left is not None and right is not None
+        and weight is not None and isinstance(sign_raw, (list, tuple))
+    )
+    sign = [1 if item else 0 for item in sign_raw]
+    rows = len(a_all)
+    columns = len(a_all[0])
+    if (
+        len(a_exist) != rows
+        or len(b_all) != rows
+        or len(b_exist) != rows
+        or any(len(row) != columns for row in a_all)
+        or any(len(row) != columns for row in a_exist)
+        or len(left) != columns
+        or len(right) != columns
+        or len(sign) != columns
+    ):
+        return {'errors': ('the AE data dimensions are inconsistent',)}
+    if not 0 <= weight <= 1:
+        return {'errors': ('weight must lie in [0, 1]',)}
+    combination = [
+        weight * left[column] + (1 - weight) * right[column]
+        for column in range(columns)
+    ]
+    orthant_membership = (
+        _orthant_membership(sign, left) and _orthant_membership(sign, right)
+    )
+    ae_membership = (
+        _ae_inclusion(a_all, a_exist, b_all, b_exist, left)
+        and _ae_inclusion(a_all, a_exist, b_all, b_exist, right)
+    )
+    convexity_holds = (
+        _orthant_membership(sign, combination)
+        and _ae_inclusion(a_all, a_exist, b_all, b_exist, combination)
+    )
+    return {
+        'errors': (),
+        'orthant_membership': orthant_membership,
+        'ae_membership': ae_membership,
+        'convexity_holds': convexity_holds,
+    }
+
+
+def check_ae_orthant_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean orthant convexity slice in Python."""
+    envelope = check_certificate(
+        certificate,
+        AE_ORTHANT_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('AE orthant inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _AE_ORTHANT_SPEC, errors)
+    for field in _AE_ORTHANT_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the orthant contract')
+    facts = ae_orthant_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _AE_ORTHANT_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed orthant fact')
+    holds = all(
+        bool(facts[field])
+        for field in _AE_ORTHANT_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -47850,6 +48024,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     BRANCH_AND_BOUND_BOUNDS_CLAIM: check_branch_and_bound_bounds_proof,
     AE_CHARACTERIZATION_CLAIM: check_ae_characterization_proof,
     AE_MODULUS_CLAIM: check_ae_modulus_proof,
+    AE_ORTHANT_CLAIM: check_ae_orthant_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
     FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
         check_family_hull_contains_member_proof
@@ -48335,6 +48510,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.gray_enumeration.v1': ('6.8.1',),
     'kernel.ae_characterization.v1': ('5.2.2',),
     'kernel.ae_modulus_characterization.v1': ('5.2.4',),
+    'kernel.ae_orthant_convexity.v1': ('5.2.5',),
     'expression.rational_polynomial_dag_inclusion.v1': ('1.4.1',),
     'expression.centered_form_evaluation.v1': ('3.3.2',),
     'expression.bicentric_form_evaluation.v1': ('3.5.1',),
