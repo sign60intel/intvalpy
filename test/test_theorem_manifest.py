@@ -200,6 +200,9 @@ EXPECTED_CLAIMS = {
     'kernel.lakaev_multiplication.v1': (
         ip.LAKAEV_MULTIPLICATION_CLAIM
     ),
+    'kernel.lakeev_noskov_decomposition.v1': (
+        ip.LAKEEV_NOSKOV_CLAIM
+    ),
     'kernel.add_proper.v1': (
         ip.ADD_PROPER_CLAIM
     ),

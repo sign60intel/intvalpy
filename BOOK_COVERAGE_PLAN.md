@@ -128,7 +128,7 @@ HBR, PSS/PPS. Сейчас гл. 2 — 0 trusted-base claims.
 `kernel.m_matrix_normalized_criterion.v1` (`MMatrix.lean`),
 `kernel.h_matrix_regular.v1` (`HMatrix.lean`) и
 `kernel.strong_nonsingularity.v1` (`StrongRegularity.lean`).
-Индекс: 65 позиций, BCI ≈ 0.3123. Остальные P1.x — открыты.
+Индекс: 65 позиций, BCI ≈ 0.3185. Остальные P1.x — открыты.
 
 Lean-путь: **избегать Perron–Frobenius**. Использовать sup-норму и
 Neumann-ряд: это уже доступно в текущем Mathlib-наборе (ряды, суммы,
@@ -229,8 +229,13 @@ P2.7 (`BranchAndBoundBounds.lean`) закрыт как scoped claim
 Статус: **P3.4 закрыт (scoped)** для 5.4.2 —
 `kernel.controllable_midpoint_member.v1` (`ControllableSet.lean`):
 теорема 5.4.2 (решение средней системы лежит в `Ξctl`) и предложение
-5.4.1; теорема Лакеева–Носкова (5.4.1, представление (5.31)),
-NP-трудность и критерии по ортантам остаются открытыми.
+5.4.1; NP-трудность и критерии по ортантам остаются открытыми.
+
+Статус: **5.4.1 закрыт (scoped)** — `kernel.lakeev_noskov_decomposition.v1`
+(`LakeevNoskov.lean`): теорема Лакеева–Носкова, представление (5.31) с
+дополнительностью `(x′)ᵀx′′ = 0` и endpoint-неравенствами
+`A̲x′−Āx′′≤b̲`, `Āx′−A̲x′′≥b̄`; критерии пустоты, NP-трудность и ортанты
+остаются открытыми.
 
 Дополнение к 5.2.5: `kernel.ae_kaucher_characteristic.v1`
 (`AeKaucher.lean`) закрывает теорему 5.2.3 (характеристическая матрица

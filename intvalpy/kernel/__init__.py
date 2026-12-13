@@ -433,6 +433,10 @@ from .proof_carrying import LAKAEV_MULTIPLICATION_CLAIM
 from .proof_carrying import lakaev_multiplication_spec_facts
 from .proof_carrying import lakaev_multiplication_facts
 from .proof_carrying import check_lakaev_multiplication_proof
+from .proof_carrying import LAKEEV_NOSKOV_CLAIM
+from .proof_carrying import lakeev_noskov_spec_facts
+from .proof_carrying import lakeev_noskov_facts
+from .proof_carrying import check_lakeev_noskov_proof
 from .proof_carrying import ADD_PROPER_CLAIM
 from .proof_carrying import add_proper_spec_facts
 from .proof_carrying import add_proper_facts

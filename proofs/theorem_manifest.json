@@ -117,6 +117,7 @@
     "kernel/KaucherZeroDivisorIff.lean": "6e4763e1a31380c60d856e8c9208ab403c619f77c0cd1568c927c5c4092e93ca",
     "kernel/KernelMathlib.lean": "6ce972308f3993b7c5c6bdbbde08b1c9fe87a2020d7393ffacf81e5107f9e9fc",
     "kernel/LakaevProduct.lean": "2c1f48625edbeed865ec30436ffb72d009977edf3ea533789be92b0436d97b4f",
+    "kernel/LakeevNoskov.lean": "6eb74f5067febb0456f7ce82e6d0c1e8442d09421116b728c590a86d44537c85",
     "kernel/LatticeAssociativity.lean": "9ce45a6f730dd170b3e44a498c633d51e1168d587cedf5f487f87cefc39d60b0",
     "kernel/LatticeDistributivity.lean": "10b6556097a2ec91ed344961b93dd5f9f652e7200cf79b1b644c63bd58c95bf6",
     "kernel/LatticeDuality.lean": "62e3f468e943313a1827166cd5987f5115691e9dd8e7d888011af04296383d9d",
@@ -5647,6 +5648,38 @@
       ]
     },
     {
+      "bound_claim": "kernel.lakeev_noskov_decomposition.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "emptiness_criteria",
+        "np_hardness_of_emptiness",
+        "orthant_emptiness_criteria",
+        "binary64_interval_arithmetic",
+        "optimal_or_sharp_enclosure"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "lakeev_noskov_decomposition: for a rational interval matrix A with proper entries, an interval right-hand side b and a rational point x, the controllable inclusion b ⊆ A·x (row-wise, where A·x is the interval hull of {A x : A ∈ A}) holds if and only if there are nonnegative vectors x′ and x′′ with x = x′ − x′′, (x′)ᵀx′′ = 0 and the endpoint inequalities A_lower x′ − A_upper x′′ ≤ b_lower, b_upper ≤ A_upper x′ − A_lower x′′ (theorem 5.4.1, representation (5.31)). Lean: kernel/LakeevNoskov.lean. Only finite rational data and proper interval matrix entries are covered; emptiness criteria, NP-hardness of deciding emptiness, orthant-wise criteria, binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/LakeevNoskov.lean",
+      "proof_sha256": "6eb74f5067febb0456f7ce82e6d0c1e8442d09421116b728c590a86d44537c85",
+      "statement_sha256": "b2a33a3dfa5f5912c81677a4b946acd976c900d0044e9ba3f7258255e6ff0f7a",
+      "theorem_id": "kernel.lakeev_noskov_decomposition.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.log_artanh_tail_rational_witness_enclosure.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -7513,11 +7546,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "55c6f4015495d68b0bcc5e71488615efa0c678fb018379421127d8c4b7e36df7",
+        "lakefile.toml": "c2b0c66f1ba536bbbb6d1909f7c94dd654c2969425afd085ef6fd552cb66c47b",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "e176d4bae4d348b59e7d87988115c52be2e8ce5d90ae097ce1aacc8342ff5ac0"
+        "toolchain.json": "e911e1b2679e4701a7bd78a70061a279a590a881d5e25f1d0b09f11b38df0414"
       },
-      "sha256": "576fca25801a208784bcee2b4cd30ee1a5443f33a8fbd4af390ec00fb641fa88"
+      "sha256": "e513ab27d3725094468f2de606b8169098a926e5cd75b82f4fa82b9c277daad4"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

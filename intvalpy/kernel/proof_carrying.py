@@ -268,6 +268,10 @@ __all__ = [
     'lakaev_multiplication_spec_facts',
     'lakaev_multiplication_facts',
     'check_lakaev_multiplication_proof',
+    'LAKEEV_NOSKOV_CLAIM',
+    'lakeev_noskov_spec_facts',
+    'lakeev_noskov_facts',
+    'check_lakeev_noskov_proof',
     'ADD_PROPER_CLAIM',
     'add_proper_spec_facts',
     'add_proper_facts',
@@ -1053,6 +1057,9 @@ NEUMANN_INITIAL_ESTIMATE_CLAIM = (
 )
 LAKAEV_MULTIPLICATION_CLAIM = (
     'kernel.lakaev_multiplication.v1'
+)
+LAKEEV_NOSKOV_CLAIM = (
+    'kernel.lakeev_noskov_decomposition.v1'
 )
 ADD_PROPER_CLAIM = (
     'kernel.add_proper.v1'
@@ -15979,6 +15986,30 @@ def lakaev_multiplication_spec_facts() -> Dict[str, Any]:
     return dict(_LAKAEV_MULTIPLICATION_SPEC)
 
 
+_LAKEEV_NOSKOV_SPEC: Dict[str, Any] = {
+    'theorem_name': 'lakeev_noskov_decomposition',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'controlled_member',
+        'decomposition_holds',
+        'endpoint_inequalities_hold',
+        'equivalence_holds',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'emptiness_criteria',
+        'np_hardness_of_emptiness',
+        'orthant_emptiness_criteria',
+        'binary64_interval_arithmetic',
+    ),
+    'conclusion': 'controlled_member_iff_complementary_decomposition_endpoint_system',
+}
+
+
+def lakeev_noskov_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the theorem 5.4.1 slice."""
+    return dict(_LAKEEV_NOSKOV_SPEC)
+
+
 _ADD_PROPER_SPEC: Dict[str, Any] = {
     'theorem_name': 'add_proper',
     'external_hypotheses': (),
@@ -23410,6 +23441,156 @@ def check_lakaev_multiplication_proof(
     holds = all(
         bool(facts[field])
         for field in _LAKAEV_MULTIPLICATION_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _point_positive(vector: Sequence[Fraction]) -> List[Fraction]:
+    return [max(value, Fraction(0)) for value in vector]
+
+
+def _point_negative(vector: Sequence[Fraction]) -> List[Fraction]:
+    return [max(-value, Fraction(0)) for value in vector]
+
+
+def _lakeev_noskov_row_bounds(
+    matrix: Sequence[Sequence[Tuple[Fraction, Fraction]]],
+    positive: Sequence[Fraction],
+    negative: Sequence[Fraction],
+) -> Tuple[List[Fraction], List[Fraction]]:
+    product_lower: List[Fraction] = []
+    product_upper: List[Fraction] = []
+    for row in matrix:
+        product_lower.append(
+            sum(
+                (
+                    entry[0] * positive[column] - entry[1] * negative[column]
+                    for column, entry in enumerate(row)
+                ),
+                Fraction(0),
+            )
+        )
+        product_upper.append(
+            sum(
+                (
+                    entry[1] * positive[column] - entry[0] * negative[column]
+                    for column, entry in enumerate(row)
+                ),
+                Fraction(0),
+            )
+        )
+    return product_lower, product_upper
+
+
+def lakeev_noskov_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute theorem 5.4.1's decomposition system on a witness."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Lakaev-Noskov inputs must be a dictionary',)}
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    rhs = _fraction_interval_vector(inputs.get('rhs'))
+    point = _fraction_point_vector(inputs.get('point'))
+    positive = _fraction_point_vector(inputs.get('positive'))
+    negative = _fraction_point_vector(inputs.get('negative'))
+    errors: List[str] = []
+    for name, value in (
+        ('matrix', matrix),
+        ('rhs', rhs),
+        ('point', point),
+        ('positive', positive),
+        ('negative', negative),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        matrix is not None and rhs is not None and point is not None
+        and positive is not None and negative is not None
+    )
+    rows = len(matrix)
+    columns = len(matrix[0])
+    if (
+        len(rhs) != rows
+        or len(point) != columns
+        or len(positive) != columns
+        or len(negative) != columns
+    ):
+        return {'errors': ('the Lakaev-Noskov data dimensions are inconsistent',)}
+    canonical_positive = _point_positive(point)
+    canonical_negative = _point_negative(point)
+    controlled_lower, controlled_upper = _lakeev_noskov_row_bounds(
+        matrix, canonical_positive, canonical_negative
+    )
+    controlled_member = all(
+        controlled_lower[row] <= rhs[row][0]
+        and rhs[row][1] <= controlled_upper[row]
+        for row in range(rows)
+    )
+    decomposition_holds = (
+        list(point) == [
+            first - second for first, second in zip(positive, negative)
+        ]
+        and all(value >= 0 for value in positive)
+        and all(value >= 0 for value in negative)
+        and sum(
+            (first * second for first, second in zip(positive, negative)),
+            Fraction(0),
+        ) == 0
+    )
+    given_lower, given_upper = _lakeev_noskov_row_bounds(
+        matrix, positive, negative
+    )
+    endpoint_inequalities_hold = all(
+        given_lower[row] <= rhs[row][0]
+        and rhs[row][1] <= given_upper[row]
+        for row in range(rows)
+    )
+    return {
+        'errors': (),
+        'canonical_decomposition': (
+            list(positive) == canonical_positive
+            and list(negative) == canonical_negative
+        ),
+        'controlled_member': controlled_member,
+        'decomposition_holds': decomposition_holds,
+        'endpoint_inequalities_hold': endpoint_inequalities_hold,
+        'equivalence_holds': controlled_member
+        == (decomposition_holds and endpoint_inequalities_hold),
+    }
+
+
+def check_lakeev_noskov_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean Lakaev-Noskov slice in Python."""
+    envelope = check_certificate(
+        certificate,
+        LAKEEV_NOSKOV_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Lakaev-Noskov inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _LAKEEV_NOSKOV_SPEC, errors)
+    for field in _LAKEEV_NOSKOV_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = lakeev_noskov_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _LAKEEV_NOSKOV_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed Lakaev-Noskov fact')
+    holds = all(
+        bool(facts[field])
+        for field in _LAKEEV_NOSKOV_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -48669,6 +48850,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     AE_KAUCHER_CLAIM: check_ae_kaucher_proof,
     NEUMANN_INITIAL_ESTIMATE_CLAIM: check_neumann_initial_estimate_proof,
     LAKAEV_MULTIPLICATION_CLAIM: check_lakaev_multiplication_proof,
+    LAKEEV_NOSKOV_CLAIM: check_lakeev_noskov_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
     FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
         check_family_hull_contains_member_proof
@@ -49158,6 +49340,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.controllable_midpoint_member.v1': ('5.4.2',),
     'kernel.neumann_initial_estimate.v1': ('5.8.1',),
     'kernel.lakaev_multiplication.v1': ('1.7.1',),
+    'kernel.lakeev_noskov_decomposition.v1': ('5.4.1',),
     'expression.rational_polynomial_dag_inclusion.v1': ('1.4.1',),
     'expression.centered_form_evaluation.v1': ('3.3.2',),
     'expression.bicentric_form_evaluation.v1': ('3.5.1',),

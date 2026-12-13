@@ -6926,6 +6926,36 @@
         "binary64_interval_arithmetic",
         "optimal_or_sharp_enclosure"
       ]
+    },
+    {
+      "theorem_id": "kernel.lakeev_noskov_decomposition.v1",
+      "bound_claim": "kernel.lakeev_noskov_decomposition.v1",
+      "formal_statement": "lakeev_noskov_decomposition: for a rational interval matrix A with proper entries, an interval right-hand side b and a rational point x, the controllable inclusion b ⊆ A·x (row-wise, where A·x is the interval hull of {A x : A ∈ A}) holds if and only if there are nonnegative vectors x′ and x′′ with x = x′ − x′′, (x′)ᵀx′′ = 0 and the endpoint inequalities A_lower x′ − A_upper x′′ ≤ b_lower, b_upper ≤ A_upper x′ − A_lower x′′ (theorem 5.4.1, representation (5.31)). Lean: kernel/LakeevNoskov.lean. Only finite rational data and proper interval matrix entries are covered; emptiness criteria, NP-hardness of deciding emptiness, orthant-wise criteria, binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/LakeevNoskov.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "emptiness_criteria",
+        "np_hardness_of_emptiness",
+        "orthant_emptiness_criteria",
+        "binary64_interval_arithmetic",
+        "optimal_or_sharp_enclosure"
+      ]
     }
   ]
 }

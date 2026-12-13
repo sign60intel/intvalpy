@@ -44,7 +44,7 @@ w(A, none)    = 0.0
 BCI = Σ w / 65
 ```
 
-Текущий baseline: **BCI ≈ 0.3123** (20.3 / 65 после округления весов).
+Текущий baseline: **BCI ≈ 0.3185** (20.7 / 65 после округления весов).
 Уточняется скриптом, не вручную.
 
 ## 3. Замечание о главе 4
@@ -91,7 +91,7 @@ BCI = Σ w / 65
     {"id": "5.2.2", "kind": "theorem", "chapter": 5, "title": "AE-характеризация: A∀x − b∀ ⊆ b∃ − A∃x", "claim": "kernel.ae_characterization.v1", "status": "M", "scope": "partial", "note": "рациональный срез: ΞAE ∋ x ⇔ A∀x−b∀ ⊆ b∃−A∃x (5.15) с точным диапазоном интервального произведения по точечному x; перечисление AE-множеств, 5.2.3–5.2.5, управляемые множества и сложность — вне claim"},
     {"id": "5.2.4", "kind": "theorem", "chapter": 5, "title": "Характеризация Рона множеств AE-решений", "claim": "kernel.ae_modulus_characterization.v1", "status": "M", "scope": "partial", "note": "рациональный срез (5.18): x∈ΞAE ⇔ |(mid A)x−mid b| ≤ (rad A∃−rad A∀)|x| + (rad b∃−rad b∀); перечисление AE-множеств, 5.2.5, управляемые множества и сложность — вне claim"},
     {"id": "5.2.5", "kind": "theorem", "chapter": 5, "title": "Пересечение AE-множества с ортантами", "claim": "kernel.ae_orthant_convexity.v1", "status": "M", "scope": "partial", "note": "рациональный срез: пересечение ΞAE с ортантом выпукло (линейность концов row-product на ортанте); характеризация вершин (вершинные уравнения или x_i=0) и полиэдральные алгоритмы — вне claim"},
-    {"id": "5.4.1", "kind": "theorem", "chapter": 5, "title": "Теорема Лакеева–Носкова (управляемое множество)", "claim": null, "status": "W", "scope": "none", "note": "controlled_set_certificates.py; без claim"},
+    {"id": "5.4.1", "kind": "theorem", "chapter": 5, "title": "Теорема Лакеева–Носкова (управляемое множество)", "claim": "kernel.lakeev_noskov_decomposition.v1", "status": "M", "scope": "partial", "note": "рациональный срез (5.31): x∈Ξctl ⟺ ∃ x′,x′′≥0, x=x′−x′′, (x′)ᵀx′′=0, A̲x′−Āx′′≤b̲, Āx′−A̲x′′≥b̄; критерии пустоты, NP-трудность, ортанты и binary64 — вне claim"},
     {"id": "5.4.2", "kind": "theorem", "chapter": 5, "title": "Характеризация управляемого множества решений", "claim": "kernel.controllable_midpoint_member.v1", "status": "M", "scope": "partial", "note": "рациональный срез: при b_i≠0, −1<max χ(a_ij)≤χ(b_i) решение средней системы (mid A)x=mid b лежит в Ξctl (b⊆A·x); также предложение 5.4.1 (mid p=mid q≠0, χ(p)≤χ(q) ⇒ p⊇q); NP-трудность, (5.31) и критерии по ортантам — вне claim"},
     {"id": "5.8.1", "kind": "proposition", "chapter": 5, "title": "Явная начальная оценка при η = ‖I − ΛA‖ < 1", "claim": "kernel.neumann_initial_estimate.v1", "status": "M", "scope": "partial", "note": "рациональный срез (5.43): Ax=b и ‖I−ΛA‖∞<1 ⇒ ‖x‖∞ ≤ ‖Λb‖∞/(1−η); интервальное включение Ξuni (5.8.2), Krawczyk-уточнение и выбор нормы — вне claim"},
     {"id": "6.2.1", "kind": "theorem", "chapter": 6, "title": "Теорема И.А. Шарой о строении допускового множества", "claim": "kernel.tolerance_row_vertex_description.v1", "status": "M", "scope": "partial", "note": "рациональный срез (6.12): x∈Ξtol ⇔ все вершинные строки vert A_i: удовлетворяют b̲_i≤ax≤b̄_i; вершинная форма (6.10), полиэдральность, ограниченность (гл. 6.3) и представление Рона (6.13) — вне claim"},
@@ -137,9 +137,9 @@ BCI = Σ w / 65
 
 ## 5. Как читать baseline
 
-- 65 позиций, из них **M** — 23 (1 full + 22 partial), **C** — 11, **W** — 28,
+- 65 позиций, из них **M** — 24 (1 full + 23 partial), **C** — 11, **W** — 27,
   **A** — 3.
-- BCI ≈ 0.3123. Это честный старт: почти вся solver-теория книги —
+- BCI ≈ 0.3185. Это честный старт: почти вся solver-теория книги —
   witness-only или контракты с гипотезами.
 - Цель плана (`BOOK_COVERAGE_PLAN.md`) — BCI ≥ 0.55 при том же N.
 
