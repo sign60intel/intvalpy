@@ -44,7 +44,7 @@ w(A, none)    = 0.0
 BCI = Σ w / 65
 ```
 
-Текущий baseline: **BCI ≈ 0.2569** (16.7 / 65 после округления весов).
+Текущий baseline: **BCI ≈ 0.2631** (17.1 / 65 после округления весов).
 Уточняется скриптом, не вручную.
 
 ## 3. Замечание о главе 4
@@ -95,7 +95,7 @@ BCI = Σ w / 65
     {"id": "5.4.2", "kind": "theorem", "chapter": 5, "title": "Характеризация управляемого множества решений", "claim": null, "status": "W", "scope": "none", "note": "controlled_set_certificates.py; без claim"},
     {"id": "5.8.1", "kind": "proposition", "chapter": 5, "title": "Явная начальная оценка при η = ‖I − ΛA‖ < 1", "claim": null, "status": "W", "scope": "none", "note": "krawczyk_linear_certificates.py; без claim"},
     {"id": "6.2.1", "kind": "theorem", "chapter": 6, "title": "Теорема И.А. Шарой о строении допускового множества", "claim": "kernel.tolerance_row_vertex_description.v1", "status": "M", "scope": "partial", "note": "рациональный срез (6.12): x∈Ξtol ⇔ все вершинные строки vert A_i: удовлетворяют b̲_i≤ax≤b̄_i; вершинная форма (6.10), полиэдральность, ограниченность (гл. 6.3) и представление Рона (6.13) — вне claim"},
-    {"id": "6.2.2", "kind": "theorem", "chapter": 6, "title": "Теорема Рона о допусковом множестве решений", "claim": null, "status": "W", "scope": "none", "note": "tolerance_set_certificates.py; без claim"},
+    {"id": "6.2.2", "kind": "theorem", "chapter": 6, "title": "Теорема Рона о допусковом множестве решений", "claim": "kernel.tolerance_rohn_representation.v1", "status": "M", "scope": "partial", "note": "рациональный срез (6.13): x∈Ξtol ⇔ x=x′−x′′, x′,x′′≥0, Ax′−Ax′′⊆b; также тождества Ax=[(mid A)x−(rad A)|x|, (mid A)x+(rad A)|x|]; полиэдральность, ограниченность, перечисление решений и LP-алгоритмы — вне claim"},
     {"id": "6.4.1", "kind": "theorem", "chapter": 6, "title": "Критерий грубой разрешимости задачи о допусках", "claim": "kernel.tolerance_inconsistency_criterion.v1", "status": "M", "scope": "partial", "note": "рациональный срез: proper A, b; 0∉b_k и χ(a_kj)<χ(b_k) ⇒ Ξtol=∅ (теорема 6.4.1); также χ суммы ≤ max χ (1.43), монотонность χ по включению (1.46), инвариантность χ при умножении на точку (1.42); обратное направление, D(A,b), T(A,b), коррекция — вне claim"},
     {"id": "6.5.1", "kind": "theorem", "chapter": 6, "title": "Распознающий функционал Tol", "claim": "kernel.tolerance_recognizing_functional.v1", "status": "M", "scope": "partial", "note": "рациональный срез: proper интервальная A, x∈ℚⁿ; Tol(x)≥0 ⇔ Ax⊆b (теорема 6.5.1) и вогнутость Tol (предложение 6.5.1); вещественные x, непрерывность/липшицевость, полиэдральность, максимум, interior — вне claim"},
     {"id": "6.7.1", "kind": "theorem", "chapter": 6, "title": "Формула размеров бруса решения", "claim": null, "status": "W", "scope": "none", "note": "inner_parameter_correction.py / tolerance-модули; без claim"},
@@ -137,9 +137,9 @@ BCI = Σ w / 65
 
 ## 5. Как читать baseline
 
-- 65 позиций, из них **M** — 14 (1 full + 13 partial), **C** — 11, **W** — 37,
+- 65 позиций, из них **M** — 15 (1 full + 14 partial), **C** — 11, **W** — 36,
   **A** — 3.
-- BCI ≈ 0.2569. Это честный старт: почти вся solver-теория книги —
+- BCI ≈ 0.2631. Это честный старт: почти вся solver-теория книги —
   witness-only или контракты с гипотезами.
 - Цель плана (`BOOK_COVERAGE_PLAN.md`) — BCI ≥ 0.55 при том же N.
 

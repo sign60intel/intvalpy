@@ -172,6 +172,7 @@
     "kernel/SubdivisionHullCore.lean": "269baaf9a88280939332f2547369b6e515933611a87c44a26876796b405e195e",
     "kernel/ToleranceFunctional.lean": "260580655d85185ee6bcc1bf71c8a3651b1efe93b9f81f461e8bbb8705849fbd",
     "kernel/ToleranceInconsistency.lean": "c5840624a0994d4759a53ac5c95e123fb46958283ae230a9f5c8a688cce9fe0a",
+    "kernel/ToleranceRohn.lean": "bbe63dd5c9b2c385918c74d947a40124727bed91ebc6e2b0f8ec5f67f0995216",
     "kernel/ToleranceRowVertex.lean": "ff590ae97750cb2301b21e869ee6b0e1b604debdb1d6868e8c1aa6aab79ea2d6",
     "kernel/TrueZeroIntervalDivision.lean": "f4abcbde87d0223317a7c01f8f5febef7ce6d360cdd8674aec7cf079f3b93774",
     "kernel/ZeroDivisorLaws.lean": "d193dadf69422649f62f811cbe3ef396e0a4ea644d5cc39d5ff86cda2feae5c0",
@@ -6584,6 +6585,38 @@
       ]
     },
     {
+      "bound_claim": "kernel.tolerance_rohn_representation.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "polyhedrality",
+        "boundedness",
+        "solution_set_enumeration",
+        "linear_programming_algorithms",
+        "optimal_or_sharp_enclosure"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "tolerance_rohn_iff: for a proper rational interval matrix A, a rational interval right-hand side b and a rational point x, x lies in the tolerance solution set if and only if there are nonnegative rational vectors x' and x'' with x = x' - x'' such that the interval A x' - A x'' (endpoints A.lower x' - A.upper x'', A.upper x' - A.lower x'') is included in b (theorem 6.2.2, Rohn's representation 6.13). The file also machine-checks the endpoint identities A x = [(mid A) x - (rad A)|x|, (mid A) x + (rad A)|x|]. Lean: kernel/ToleranceRohn.lean. Only finite rational data and proper interval rows are covered; polyhedrality, boundedness, enumeration of solutions, linear-programming algorithms, binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/ToleranceRohn.lean",
+      "proof_sha256": "bbe63dd5c9b2c385918c74d947a40124727bed91ebc6e2b0f8ec5f67f0995216",
+      "statement_sha256": "a24c0a96ef2a9f5026f1b9af6e812995b96bbfdf9cda5c77db14349c2cbcca45",
+      "theorem_id": "kernel.tolerance_rohn_representation.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.tolerance_row_vertex_description.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -7118,11 +7151,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "8781885127fb30b780781e8ab9a7af28c27a520c270baa9444440f8a3714cf0c",
+        "lakefile.toml": "66cf6a9a4212ef7c0449684c29fe9c799b5ed96998a2c34a918ff8bade6f7515",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "d8ecd9b791c11014ea3772d37b71b0c98654682a788c09daec064a67ff26bbb0"
+        "toolchain.json": "0b8080f9c6b5fc1b6dfd64fb88c2ef1261bd5fec1d8b2ec6eadbe4cd7035bfe7"
       },
-      "sha256": "0fc045c602c893933b047e1dd9397212f030bc4bf74e0df563ab73b9a4d1b094"
+      "sha256": "2812027c1df54191a024cf96f8abe9aaa3e8da5076c5cda75c5aa44c2806db93"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

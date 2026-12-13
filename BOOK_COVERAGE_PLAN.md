@@ -128,7 +128,7 @@ HBR, PSS/PPS. Сейчас гл. 2 — 0 trusted-base claims.
 `kernel.m_matrix_normalized_criterion.v1` (`MMatrix.lean`),
 `kernel.h_matrix_regular.v1` (`HMatrix.lean`) и
 `kernel.strong_nonsingularity.v1` (`StrongRegularity.lean`).
-Индекс: 65 позиций, BCI ≈ 0.2569. Остальные P1.x — открыты.
+Индекс: 65 позиций, BCI ≈ 0.2631. Остальные P1.x — открыты.
 
 Lean-путь: **избегать Perron–Frobenius**. Использовать sup-норму и
 Neumann-ряд: это уже доступно в текущем Mathlib-наборе (ряды, суммы,
@@ -153,12 +153,15 @@ Neumann-ряд: это уже доступно в текущем Mathlib-наб�
 
 `Tol` — центральный объект книги; P2.3 должен стать «лицом» сюиты.
 
-Статус: **P2.1 (6.2.1), P2.2 и P2.3 закрыты (scoped)**,
+Статус: **P2.1 (6.2.1, 6.2.2), P2.2 и P2.3 закрыты (scoped)**,
 `kernel.tolerance_row_vertex_description.v1` (`ToleranceRowVertex.lean`):
 рациональный срез (6.12) — `x ∈ Ξtol` тогда и только тогда, когда каждая
 вершинная строка каждого интервального ряда удовлетворяет
-`b̲_i ≤ a x ≤ b̄_i`; вершинная форма (6.10), полиэдральность,
-ограниченность и представление Рона (6.13) остаются вне claim'а.
+`b̲_i ≤ a x ≤ b̄_i`, а также `kernel.tolerance_rohn_representation.v1`
+(`ToleranceRohn.lean`): представление Рона (6.13) — `x ∈ Ξtol` тогда и
+только тогда, когда `x = x′ − x′′`, `x′,x′′ ≥ 0` и `A x′ − A x′′ ⊆ b`;
+вершинная форма (6.10), полиэдральность и ограниченность остаются вне
+claim'а.
 Далее: —
 `kernel.tolerance_inconsistency_criterion.v1`
 (`ToleranceInconsistency.lean`): рациональный срез теоремы 6.4.1

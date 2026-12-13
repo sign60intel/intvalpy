@@ -6567,6 +6567,36 @@
         "solution_set_enumeration",
         "optimal_or_sharp_enclosure"
       ]
+    },
+    {
+      "theorem_id": "kernel.tolerance_rohn_representation.v1",
+      "bound_claim": "kernel.tolerance_rohn_representation.v1",
+      "formal_statement": "tolerance_rohn_iff: for a proper rational interval matrix A, a rational interval right-hand side b and a rational point x, x lies in the tolerance solution set if and only if there are nonnegative rational vectors x' and x'' with x = x' - x'' such that the interval A x' - A x'' (endpoints A.lower x' - A.upper x'', A.upper x' - A.lower x'') is included in b (theorem 6.2.2, Rohn's representation 6.13). The file also machine-checks the endpoint identities A x = [(mid A) x - (rad A)|x|, (mid A) x + (rad A)|x|]. Lean: kernel/ToleranceRohn.lean. Only finite rational data and proper interval rows are covered; polyhedrality, boundedness, enumeration of solutions, linear-programming algorithms, binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/ToleranceRohn.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "polyhedrality",
+        "boundedness",
+        "solution_set_enumeration",
+        "linear_programming_algorithms",
+        "optimal_or_sharp_enclosure"
+      ]
     }
   ]
 }

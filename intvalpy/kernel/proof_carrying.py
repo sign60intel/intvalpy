@@ -220,6 +220,10 @@ __all__ = [
     'tolerance_row_vertex_spec_facts',
     'tolerance_row_vertex_facts',
     'check_tolerance_row_vertex_proof',
+    'TOLERANCE_ROHN_CLAIM',
+    'tolerance_rohn_spec_facts',
+    'tolerance_rohn_facts',
+    'check_tolerance_rohn_proof',
     'ADD_PROPER_CLAIM',
     'add_proper_spec_facts',
     'add_proper_facts',
@@ -969,6 +973,9 @@ TOLERANCE_INCONSISTENCY_CLAIM = (
 )
 TOLERANCE_ROW_VERTEX_CLAIM = (
     'kernel.tolerance_row_vertex_description.v1'
+)
+TOLERANCE_ROHN_CLAIM = (
+    'kernel.tolerance_rohn_representation.v1'
 )
 ADD_PROPER_CLAIM = (
     'kernel.add_proper.v1'
@@ -15619,6 +15626,30 @@ def tolerance_row_vertex_spec_facts() -> Dict[str, Any]:
     return dict(_TOLERANCE_ROW_VERTEX_SPEC)
 
 
+_TOLERANCE_ROHN_SPEC: Dict[str, Any] = {
+    'theorem_name': 'tolerance_rohn_iff',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'decomposition_holds',
+        'rohn_inclusion_holds',
+        'tolerance_membership',
+        'representation_agrees',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'polyhedrality',
+        'boundedness',
+        'solution_set_enumeration',
+        'linear_programming_algorithms',
+    ),
+    'conclusion': 'tolerance_set_is_projection_of_rohn_system',
+}
+
+
+def tolerance_rohn_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the Rohn representation slice."""
+    return dict(_TOLERANCE_ROHN_SPEC)
+
+
 _ADD_PROPER_SPEC: Dict[str, Any] = {
     'theorem_name': 'add_proper',
     'external_hypotheses': (),
@@ -21442,6 +21473,121 @@ def check_tolerance_row_vertex_proof(
         if inputs.get(field) is not facts[field]:
             errors.append(f'{field} does not match the recomputed row-vertex fact')
     holds = bool(facts['description_agrees'])
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _rohn_product(
+    matrix: Sequence[Sequence[Tuple[Fraction, Fraction]]],
+    positive: Sequence[Fraction],
+    negative: Sequence[Fraction],
+) -> List[Tuple[Fraction, Fraction]]:
+    """Endpoint form of ``A x' - A x''`` for nonnegative ``x'`` and ``x''``."""
+    result: List[Tuple[Fraction, Fraction]] = []
+    for row in matrix:
+        lower = sum(
+            (entry[0] * positive[column] for column, entry in enumerate(row)),
+            Fraction(0),
+        ) - sum(
+            (entry[1] * negative[column] for column, entry in enumerate(row)),
+            Fraction(0),
+        )
+        upper = sum(
+            (entry[1] * positive[column] for column, entry in enumerate(row)),
+            Fraction(0),
+        ) - sum(
+            (entry[0] * negative[column] for column, entry in enumerate(row)),
+            Fraction(0),
+        )
+        result.append((lower, upper))
+    return result
+
+
+def tolerance_rohn_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute Rohn's representation (6.13) for a witness point."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Rohn inputs must be a dictionary',)}
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    rhs = _fraction_interval_vector(inputs.get('rhs'))
+    point = _fraction_point_vector(inputs.get('point'))
+    errors: List[str] = []
+    for name, value in (('matrix', matrix), ('rhs', rhs), ('point', point)):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert matrix is not None and rhs is not None and point is not None
+    rows = len(matrix)
+    columns = len(matrix[0])
+    if len(rhs) != rows:
+        return {'errors': ('rhs must have one interval per matrix row',)}
+    if any(len(row) != columns for row in matrix):
+        return {'errors': ('matrix rows must have equal length',)}
+    if len(point) != columns:
+        return {'errors': ('point must have one entry per matrix column',)}
+
+    positive = [max(value, Fraction(0)) for value in point]
+    negative = [max(-value, Fraction(0)) for value in point]
+    decomposition_holds = all(
+        point[column] == positive[column] - negative[column]
+        for column in range(columns)
+    )
+    product = _rohn_product(matrix, positive, negative)
+    rohn_inclusion_holds = all(
+        rhs[index][0] <= product[index][0]
+        and product[index][1] <= rhs[index][1]
+        for index in range(rows)
+    )
+    tolerance_membership = True
+    for row_index in range(rows):
+        lower = Fraction(0)
+        upper = Fraction(0)
+        for column in range(columns):
+            entry = matrix[row_index][column]
+            value = point[column]
+            lower += min(entry[0] * value, entry[1] * value)
+            upper += max(entry[0] * value, entry[1] * value)
+        if not (rhs[row_index][0] <= lower and upper <= rhs[row_index][1]):
+            tolerance_membership = False
+            break
+    return {
+        'errors': (),
+        'decomposition_holds': decomposition_holds,
+        'rohn_inclusion_holds': rohn_inclusion_holds,
+        'tolerance_membership': tolerance_membership,
+        'representation_agrees': tolerance_membership == rohn_inclusion_holds,
+    }
+
+
+def check_tolerance_rohn_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean Rohn representation slice in Python."""
+    envelope = check_certificate(
+        certificate,
+        TOLERANCE_ROHN_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Rohn inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _TOLERANCE_ROHN_SPEC, errors)
+    for field in _TOLERANCE_ROHN_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = tolerance_rohn_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _TOLERANCE_ROHN_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed Rohn fact')
+    holds = bool(facts['representation_agrees'])
     return CertificateCheck(not errors, tuple(errors), holds)
 
 
@@ -46688,6 +46834,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ),
     TOLERANCE_INCONSISTENCY_CLAIM: check_tolerance_inconsistency_proof,
     TOLERANCE_ROW_VERTEX_CLAIM: check_tolerance_row_vertex_proof,
+    TOLERANCE_ROHN_CLAIM: check_tolerance_rohn_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
     FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
         check_family_hull_contains_member_proof
@@ -47168,6 +47315,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.tolerance_recognizing_functional.v1': ('6.5.1',),
     'kernel.tolerance_inconsistency_criterion.v1': ('6.4.1',),
     'kernel.tolerance_row_vertex_description.v1': ('6.2.1',),
+    'kernel.tolerance_rohn_representation.v1': ('6.2.2',),
     'expression.rational_polynomial_dag_inclusion.v1': ('1.4.1',),
     'expression.centered_form_evaluation.v1': ('3.3.2',),
     'expression.bicentric_form_evaluation.v1': ('3.5.1',),
