@@ -409,6 +409,10 @@ from .proof_carrying import AE_CHARACTERIZATION_CLAIM
 from .proof_carrying import ae_characterization_spec_facts
 from .proof_carrying import ae_characterization_facts
 from .proof_carrying import check_ae_characterization_proof
+from .proof_carrying import AE_MODULUS_CLAIM
+from .proof_carrying import ae_modulus_spec_facts
+from .proof_carrying import ae_modulus_facts
+from .proof_carrying import check_ae_modulus_proof
 from .proof_carrying import ADD_PROPER_CLAIM
 from .proof_carrying import add_proper_spec_facts
 from .proof_carrying import add_proper_facts

@@ -6750,6 +6750,36 @@
         "complexity_of_ae_sets",
         "optimal_or_sharp_enclosure"
       ]
+    },
+    {
+      "theorem_id": "kernel.ae_modulus_characterization.v1",
+      "bound_claim": "kernel.ae_modulus_characterization.v1",
+      "formal_statement": "ae_modulus_characterization: for proper rational interval matrices A_all and A_exist, proper interval vectors b_all and b_exist and a rational point x, the AE membership predicate (for every am in A_all and bm in b_all there are ae in A_exist and be in b_exist with (am+ae) x = bm+be) holds if and only if for every row |(sum_j mid(A_all_ij + A_exist_ij)) x_j - mid(b_all_i + b_exist_i)| <= (sum_j rad(A_exist_ij) |x_j| - sum_j rad(A_all_ij) |x_j|) + (rad b_exist_i - rad b_all_i) (theorem 5.2.4, formula 5.18). Lean: kernel/AeModulus.lean. Only finite rational data and proper intervals are covered; enumeration of AE sets, the orthant intersection (5.2.5), controllable sets (5.4), the complexity of AE sets, binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/AeModulus.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "ae_set_enumeration",
+        "orthant_intersection_5_2_5",
+        "controllable_set_5_4",
+        "complexity_of_ae_sets",
+        "optimal_or_sharp_enclosure"
+      ]
     }
   ]
 }

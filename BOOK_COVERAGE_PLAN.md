@@ -128,7 +128,7 @@ HBR, PSS/PPS. Сейчас гл. 2 — 0 trusted-base claims.
 `kernel.m_matrix_normalized_criterion.v1` (`MMatrix.lean`),
 `kernel.h_matrix_regular.v1` (`HMatrix.lean`) и
 `kernel.strong_nonsingularity.v1` (`StrongRegularity.lean`).
-Индекс: 65 позиций, BCI ≈ 0.2815. Остальные P1.x — открыты.
+Индекс: 65 позиций, BCI ≈ 0.2877. Остальные P1.x — открыты.
 
 Lean-путь: **избегать Perron–Frobenius**. Использовать sup-норму и
 Neumann-ряд: это уже доступно в текущем Mathlib-наборе (ряды, суммы,
@@ -214,6 +214,11 @@ P2.7 (`BranchAndBoundBounds.lean`) закрыт как scoped claim
 по точечному `x` и эквивалентность `ΞAE ∋ x ⇔ A∀x − b∀ ⊆ b∃ − A∃x`
 (теорема 5.2.2); перечисление AE-множеств, 5.2.3–5.2.5 и управляемые
 множества остаются открытыми.
+
+Статус: **P3.2 закрыт (scoped)** для 5.2.4 —
+`kernel.ae_modulus_characterization.v1` (`AeModulus.lean`): модульная
+характеризация Рона (5.18) выведена из 5.2.2; 5.2.3 (матрица Каухера) и
+5.2.5 (пересечение с ортантами) остаются открытыми.
 
 **Exit P3:** `oettli.membership` становится полноценной эквивалентностью
 (M) либо разделяется на `necessity`/`converse` с честными статусами.

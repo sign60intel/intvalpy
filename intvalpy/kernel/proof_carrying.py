@@ -244,6 +244,10 @@ __all__ = [
     'ae_characterization_spec_facts',
     'ae_characterization_facts',
     'check_ae_characterization_proof',
+    'AE_MODULUS_CLAIM',
+    'ae_modulus_spec_facts',
+    'ae_modulus_facts',
+    'check_ae_modulus_proof',
     'ADD_PROPER_CLAIM',
     'add_proper_spec_facts',
     'add_proper_facts',
@@ -1011,6 +1015,9 @@ BRANCH_AND_BOUND_BOUNDS_CLAIM = (
 )
 AE_CHARACTERIZATION_CLAIM = (
     'kernel.ae_characterization.v1'
+)
+AE_MODULUS_CLAIM = (
+    'kernel.ae_modulus_characterization.v1'
 )
 ADD_PROPER_CLAIM = (
     'kernel.add_proper.v1'
@@ -15802,6 +15809,29 @@ def ae_characterization_spec_facts() -> Dict[str, Any]:
     return dict(_AE_CHARACTERIZATION_SPEC)
 
 
+_AE_MODULUS_SPEC: Dict[str, Any] = {
+    'theorem_name': 'ae_modulus_characterization',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'inclusion_holds',
+        'modulus_holds',
+        'characterization_agrees',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'ae_set_enumeration',
+        'orthant_intersection_5_2_5',
+        'controllable_set_5_4',
+        'complexity_of_ae_sets',
+    ),
+    'conclusion': 'ae_solution_set_equals_rohn_modulus_condition',
+}
+
+
+def ae_modulus_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the Rohn modulus slice."""
+    return dict(_AE_MODULUS_SPEC)
+
+
 _ADD_PROPER_SPEC: Dict[str, Any] = {
     'theorem_name': 'add_proper',
     'external_hypotheses': (),
@@ -22440,6 +22470,132 @@ def check_ae_characterization_proof(
     holds = all(
         bool(facts[field])
         for field in _AE_CHARACTERIZATION_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _modulus_row_values(
+    matrix: Sequence[Sequence[Tuple[Fraction, Fraction]]],
+    rhs: Sequence[Tuple[Fraction, Fraction]],
+    point: Sequence[Fraction],
+) -> Tuple[List[Fraction], List[Fraction]]:
+    mid_values = []
+    rad_values = []
+    for row in matrix:
+        midpoint = Fraction(0)
+        radius = Fraction(0)
+        for column, entry in enumerate(row):
+            midpoint += ((entry[0] + entry[1]) / 2) * point[column]
+            radius += ((entry[1] - entry[0]) / 2) * abs(point[column])
+        mid_values.append(midpoint)
+        rad_values.append(radius)
+    return mid_values, rad_values
+
+
+def ae_modulus_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute Rohn's modulus condition (5.18) for a witness point."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('AE modulus inputs must be a dictionary',)}
+    a_all = _fraction_interval_matrix(inputs.get('matrixAll'))
+    a_exist = _fraction_interval_matrix(inputs.get('matrixExist'))
+    b_all = _fraction_interval_vector(inputs.get('rhsAll'))
+    b_exist = _fraction_interval_vector(inputs.get('rhsExist'))
+    point = _fraction_point_vector(inputs.get('point'))
+    errors: List[str] = []
+    for name, value in (
+        ('matrixAll', a_all),
+        ('matrixExist', a_exist),
+        ('rhsAll', b_all),
+        ('rhsExist', b_exist),
+        ('point', point),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        a_all is not None and a_exist is not None and b_all is not None
+        and b_exist is not None and point is not None
+    )
+    rows = len(a_all)
+    columns = len(a_all[0])
+    if (
+        len(a_exist) != rows
+        or len(b_all) != rows
+        or len(b_exist) != rows
+        or any(len(row) != columns for row in a_all)
+        or any(len(row) != columns for row in a_exist)
+        or len(point) != columns
+    ):
+        return {'errors': ('the AE data dimensions are inconsistent',)}
+
+    inclusion_holds = True
+    modulus_holds = True
+    for row in range(rows):
+        all_low, all_up = _row_sum_values(a_all[row], point)
+        exist_low, exist_up = _row_sum_values(a_exist[row], point)
+        if not (
+            b_exist[row][0] - exist_up <= all_low - b_all[row][1]
+            and all_up - b_all[row][0] <= b_exist[row][1] - exist_low
+        ):
+            inclusion_holds = False
+        mid_all, rad_all = _modulus_row_values(
+            [a_all[row]], [b_all[row]], point
+        )
+        mid_exist, rad_exist = _modulus_row_values(
+            [a_exist[row]], [b_exist[row]], point
+        )
+        if not (
+            abs(
+                (mid_all[0] + mid_exist[0])
+                - ((b_all[row][0] + b_all[row][1]) / 2
+                   + (b_exist[row][0] + b_exist[row][1]) / 2)
+            )
+            <= (rad_exist[0] - rad_all[0])
+            + ((b_exist[row][1] - b_exist[row][0]) / 2
+               - (b_all[row][1] - b_all[row][0]) / 2)
+        ):
+            modulus_holds = False
+    return {
+        'errors': (),
+        'inclusion_holds': inclusion_holds,
+        'modulus_holds': modulus_holds,
+        'characterization_agrees': inclusion_holds == modulus_holds,
+    }
+
+
+def check_ae_modulus_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean Rohn modulus characterization slice in Python."""
+    envelope = check_certificate(
+        certificate,
+        AE_MODULUS_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('AE modulus inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _AE_MODULUS_SPEC, errors)
+    for field in _AE_MODULUS_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = ae_modulus_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _AE_MODULUS_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed modulus fact')
+    holds = all(
+        bool(facts[field])
+        for field in _AE_MODULUS_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -47693,6 +47849,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     GRAY_ENUMERATION_CLAIM: check_gray_enumeration_proof,
     BRANCH_AND_BOUND_BOUNDS_CLAIM: check_branch_and_bound_bounds_proof,
     AE_CHARACTERIZATION_CLAIM: check_ae_characterization_proof,
+    AE_MODULUS_CLAIM: check_ae_modulus_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
     FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
         check_family_hull_contains_member_proof
@@ -48177,6 +48334,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.tolerance_box_radius.v1': ('6.7.1',),
     'kernel.gray_enumeration.v1': ('6.8.1',),
     'kernel.ae_characterization.v1': ('5.2.2',),
+    'kernel.ae_modulus_characterization.v1': ('5.2.4',),
     'expression.rational_polynomial_dag_inclusion.v1': ('1.4.1',),
     'expression.centered_form_evaluation.v1': ('3.3.2',),
     'expression.bicentric_form_evaluation.v1': ('3.5.1',),

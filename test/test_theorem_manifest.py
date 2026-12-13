@@ -182,6 +182,9 @@ EXPECTED_CLAIMS = {
     'kernel.ae_characterization.v1': (
         ip.AE_CHARACTERIZATION_CLAIM
     ),
+    'kernel.ae_modulus_characterization.v1': (
+        ip.AE_MODULUS_CLAIM
+    ),
     'kernel.add_proper.v1': (
         ip.ADD_PROPER_CLAIM
     ),
