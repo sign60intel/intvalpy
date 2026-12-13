@@ -179,6 +179,9 @@ EXPECTED_CLAIMS = {
     'kernel.branch_and_bound_bounds.v1': (
         ip.BRANCH_AND_BOUND_BOUNDS_CLAIM
     ),
+    'kernel.ae_characterization.v1': (
+        ip.AE_CHARACTERIZATION_CLAIM
+    ),
     'kernel.add_proper.v1': (
         ip.ADD_PROPER_CLAIM
     ),

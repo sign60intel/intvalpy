@@ -6719,6 +6719,37 @@
         "book_index_position",
         "optimal_or_sharp_enclosure"
       ]
+    },
+    {
+      "theorem_id": "kernel.ae_characterization.v1",
+      "bound_claim": "kernel.ae_characterization.v1",
+      "formal_statement": "ae_characterization: for proper rational interval matrices A_all and A_exist, proper rational interval vectors b_all and b_exist and a rational point x, the quantified AE membership predicate (for every point matrix am in A_all and every bm in b_all there are ae in A_exist and be in b_exist with (am + ae) x = bm + be) holds if and only if A_all x - b_all is included in b_exist - A_exist x (theorem 5.2.2). The same file machine-checks the exact-range property of an interval row times a point vector, which is the core of the proof. Lean: kernel/AeCharacterization.lean. Only finite rational data is covered; enumeration of AE sets, Rohn's modulus characterization (5.2.4), the orthant intersection (5.2.5), controllable sets (5.4) and the complexity of AE sets are not claimed.",
+      "proof_file": "kernel/AeCharacterization.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "ae_set_enumeration",
+        "rohn_characterization_5_2_4",
+        "orthant_intersection_5_2_5",
+        "controllable_set_5_4",
+        "complexity_of_ae_sets",
+        "optimal_or_sharp_enclosure"
+      ]
     }
   ]
 }

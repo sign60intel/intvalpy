@@ -405,6 +405,10 @@ from .proof_carrying import BRANCH_AND_BOUND_BOUNDS_CLAIM
 from .proof_carrying import branch_and_bound_bounds_spec_facts
 from .proof_carrying import branch_and_bound_bounds_facts
 from .proof_carrying import check_branch_and_bound_bounds_proof
+from .proof_carrying import AE_CHARACTERIZATION_CLAIM
+from .proof_carrying import ae_characterization_spec_facts
+from .proof_carrying import ae_characterization_facts
+from .proof_carrying import check_ae_characterization_proof
 from .proof_carrying import ADD_PROPER_CLAIM
 from .proof_carrying import add_proper_spec_facts
 from .proof_carrying import add_proper_facts

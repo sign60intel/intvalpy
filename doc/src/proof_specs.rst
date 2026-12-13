@@ -71,6 +71,7 @@ Registered claims:
      "formal_ae.inner_estimate.v1",
      "formal_ae.inner_maximality.v1",
      "kernel.add_proper.v1",
+     "kernel.ae_characterization.v1",
      "kernel.binary64_automatic_binade_mixed_sign_addition.v1",
      "kernel.binary64_automatic_binade_mixed_sign_addition_nonpositive.v1",
      "kernel.binary64_automatic_binade_mixed_sign_addition_reversed_nonpositive.v1",
@@ -283,6 +284,7 @@ conformance or machine-checked transcendental series remainders.
    {
      "manifest_version": "1.0.0",
      "proof_files": {
+       "kernel/AeCharacterization.lean": "cdfce27bcf0d782bd2336b8b0cb6eb702873c368a32ee53a6d396e1f68e1d40c",
        "kernel/ArithmeticLaws.lean": "6b13ba77e37d173fb68bf622aa363b86bf5a5a527d3ba15870faf3f2f4150c91",
        "kernel/Basic.lean": "5937cc0869636e4e60cee32690fe6156c4004e020fed578e199c82861b3176d4",
        "kernel/Binary64AutomaticBinadeMixedSignAddition.lean": "f5a7507a325913dd1e553d8c60197778785568f5c29161804d11e38dfcb0ceb3",
@@ -644,6 +646,39 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "38ebcf88c1e862ed5d3c894f6247abc81989bc10f7e2f04a7ca59500e9caf413",
          "statement_sha256": "9d45f76f6bd74c475b6b828ad3c832d1d0371a1908b8824a0a9e53a07baef8a5",
          "theorem_id": "kernel.add_proper.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.ae_characterization.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "ae_set_enumeration",
+           "rohn_characterization_5_2_4",
+           "orthant_intersection_5_2_5",
+           "controllable_set_5_4",
+           "complexity_of_ae_sets",
+           "optimal_or_sharp_enclosure"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "ae_characterization: for proper rational interval matrices A_all and A_exist, proper rational interval vectors b_all and b_exist and a rational point x, the quantified AE membership predicate (for every point matrix am in A_all and every bm in b_all there are ae in A_exist and be in b_exist with (am + ae) x = bm + be) holds if and only if A_all x - b_all is included in b_exist - A_exist x (theorem 5.2.2). The same file machine-checks the exact-range property of an interval row times a point vector, which is the core of the proof. Lean: kernel/AeCharacterization.lean. Only finite rational data is covered; enumeration of AE sets, Rohn's modulus characterization (5.2.4), the orthant intersection (5.2.5), controllable sets (5.4) and the complexity of AE sets are not claimed.",
+         "proof_file": "kernel/AeCharacterization.lean",
+         "proof_sha256": "cdfce27bcf0d782bd2336b8b0cb6eb702873c368a32ee53a6d396e1f68e1d40c",
+         "statement_sha256": "58270aecd7a82fff751eaac991a6e6d8bc5d99c6ac95e333c76ba0ad858e0eda",
+         "theorem_id": "kernel.ae_characterization.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -7567,11 +7602,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "df2c298160122ff9bc19fbd684294697b0dd989a6099519ab733583aca01bbd2",
+           "lakefile.toml": "cb61a7b95346ec8cc2f5eacc8ecd6b261794f8de2a9d73cd8f06900455900905",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "3d3af91d3b94dc13eb2f3290e90008bd347ea2a2fc998ebdb7cf64ed437b484c"
+           "toolchain.json": "0b65f01c8ab6ee410b82ace8d98fd21190a8ae89d9502c1d15346e59baca5dc6"
          },
-         "sha256": "89646a2a0f85a280da365c7770ebdcb064b0e50d25284d2858e89b4a9ffebd64"
+         "sha256": "3919549c39e2dbf5501a3ed05802896c2e7e5b6263bfee4743cfa623c61b163f"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

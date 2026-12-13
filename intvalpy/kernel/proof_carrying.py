@@ -240,6 +240,10 @@ __all__ = [
     'branch_and_bound_bounds_spec_facts',
     'branch_and_bound_bounds_facts',
     'check_branch_and_bound_bounds_proof',
+    'AE_CHARACTERIZATION_CLAIM',
+    'ae_characterization_spec_facts',
+    'ae_characterization_facts',
+    'check_ae_characterization_proof',
     'ADD_PROPER_CLAIM',
     'add_proper_spec_facts',
     'add_proper_facts',
@@ -1004,6 +1008,9 @@ GRAY_ENUMERATION_CLAIM = (
 )
 BRANCH_AND_BOUND_BOUNDS_CLAIM = (
     'kernel.branch_and_bound_bounds.v1'
+)
+AE_CHARACTERIZATION_CLAIM = (
+    'kernel.ae_characterization.v1'
 )
 ADD_PROPER_CLAIM = (
     'kernel.add_proper.v1'
@@ -15772,6 +15779,29 @@ def branch_and_bound_bounds_spec_facts() -> Dict[str, Any]:
     return dict(_BRANCH_AND_BOUND_BOUNDS_SPEC)
 
 
+_AE_CHARACTERIZATION_SPEC: Dict[str, Any] = {
+    'theorem_name': 'ae_characterization',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'inclusion_holds',
+        'challenge_answers_valid',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'ae_set_enumeration',
+        'rohn_characterization_5_2_4',
+        'orthant_intersection_5_2_5',
+        'controllable_set_5_4',
+        'complexity_of_ae_sets',
+    ),
+    'conclusion': 'ae_solution_set_equals_row_interval_inclusion',
+}
+
+
+def ae_characterization_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the AE characterization slice."""
+    return dict(_AE_CHARACTERIZATION_SPEC)
+
+
 _ADD_PROPER_SPEC: Dict[str, Any] = {
     'theorem_name': 'add_proper',
     'external_hypotheses': (),
@@ -22216,6 +22246,200 @@ def check_branch_and_bound_bounds_proof(
     holds = all(
         bool(facts[field])
         for field in _BRANCH_AND_BOUND_BOUNDS_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _row_sum_values(
+    row: Sequence[Tuple[Fraction, Fraction]], point: Sequence[Fraction]
+) -> Tuple[Fraction, Fraction]:
+    lower = Fraction(0)
+    upper = Fraction(0)
+    for column, entry in enumerate(row):
+        value = point[column]
+        lower += min(entry[0] * value, entry[1] * value)
+        upper += max(entry[0] * value, entry[1] * value)
+    return lower, upper
+
+
+def _vertex_rows(
+    row: Sequence[Tuple[Fraction, Fraction]]
+) -> List[List[Fraction]]:
+    return [
+        [
+            row[column][1] if (mask >> column) & 1 else row[column][0]
+            for column in range(len(row))
+        ]
+        for mask in range(1 << len(row))
+    ]
+
+
+def ae_characterization_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute theorem 5.2.2's inclusion and answer sample challenges."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('AE characterization inputs must be a dictionary',)}
+    a_all = _fraction_interval_matrix(inputs.get('matrixAll'))
+    a_exist = _fraction_interval_matrix(inputs.get('matrixExist'))
+    b_all = _fraction_interval_vector(inputs.get('rhsAll'))
+    b_exist = _fraction_interval_vector(inputs.get('rhsExist'))
+    point = _fraction_point_vector(inputs.get('point'))
+    errors: List[str] = []
+    for name, value in (
+        ('matrixAll', a_all),
+        ('matrixExist', a_exist),
+        ('rhsAll', b_all),
+        ('rhsExist', b_exist),
+        ('point', point),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        a_all is not None and a_exist is not None and b_all is not None
+        and b_exist is not None and point is not None
+    )
+    rows = len(a_all)
+    columns = len(a_all[0])
+    if (
+        len(a_exist) != rows
+        or len(b_all) != rows
+        or len(b_exist) != rows
+        or any(len(row) != columns for row in a_all)
+        or any(len(row) != columns for row in a_exist)
+        or len(point) != columns
+    ):
+        return {'errors': ('the AE data dimensions are inconsistent',)}
+
+    inclusion_holds = True
+    for row in range(rows):
+        all_low, all_up = _row_sum_values(a_all[row], point)
+        exist_low, exist_up = _row_sum_values(a_exist[row], point)
+        if not (
+            b_exist[row][0] - exist_up <= all_low - b_all[row][1]
+            and all_up - b_all[row][0] <= b_exist[row][1] - exist_low
+        ):
+            inclusion_holds = False
+            break
+
+    challenges = inputs.get('challenges')
+    if not isinstance(challenges, (list, tuple)):
+        return {'errors': ('challenges must be a list',)}
+    challenge_answers_valid = True
+    for challenge in challenges:
+        if not isinstance(challenge, dict):
+            challenge_answers_valid = False
+            continue
+        am_raw = challenge.get('am')
+        bm = _fraction_point_vector(challenge.get('bm'))
+        if not isinstance(am_raw, (list, tuple)) or not am_raw:
+            challenge_answers_valid = False
+            continue
+        am = [_fraction_point_vector(entry) for entry in am_raw]
+        if (
+            any(entry is None for entry in am)
+            or bm is None
+            or len(am) != rows
+            or len(bm) != rows
+        ):
+            challenge_answers_valid = False
+            continue
+        assert all(entry is not None for entry in am) and bm is not None
+        if any(len(entry) != columns for entry in am):
+            challenge_answers_valid = False
+            continue
+        am_member = all(
+            a_all[row][column][0] <= am[row][column] <= a_all[row][column][1]
+            for row in range(rows)
+            for column in range(columns)
+        )
+        bm_member = all(
+            b_all[row][0] <= bm[row] <= b_all[row][1] for row in range(rows)
+        )
+        if not (am_member and bm_member):
+            challenge_answers_valid = False
+            continue
+        for row in range(rows):
+            exist_low, exist_up = _row_sum_values(a_exist[row], point)
+            value = sum(am[row][column] * point[column] for column in range(columns))
+            z = value - bm[row]
+            w = max(exist_low, b_exist[row][0] - z)
+            if not (w <= exist_up and w <= b_exist[row][1] - z):
+                challenge_answers_valid = False
+                break
+            vertices = _vertex_rows(a_exist[row])
+            low_row = min(vertices, key=lambda vertex: sum(
+                vertex[column] * point[column] for column in range(columns)))
+            up_row = max(vertices, key=lambda vertex: sum(
+                vertex[column] * point[column] for column in range(columns)))
+            low_value = sum(low_row[column] * point[column] for column in range(columns))
+            up_value = sum(up_row[column] * point[column] for column in range(columns))
+            if up_value == low_value:
+                weight = Fraction(0)
+            else:
+                weight = (w - low_value) / (up_value - low_value)
+            ae = [
+                (1 - weight) * low_row[column] + weight * up_row[column]
+                for column in range(columns)
+            ]
+            if not all(
+                a_exist[row][column][0] <= ae[column] <= a_exist[row][column][1]
+                for column in range(columns)
+            ):
+                challenge_answers_valid = False
+                break
+            if sum(ae[column] * point[column] for column in range(columns)) != w:
+                challenge_answers_valid = False
+                break
+            be = z + w
+            if not (b_exist[row][0] <= be and be <= b_exist[row][1]):
+                challenge_answers_valid = False
+                break
+            if sum(
+                (am[row][column] + ae[column]) * point[column]
+                for column in range(columns)
+            ) != bm[row] + be:
+                challenge_answers_valid = False
+                break
+    return {
+        'errors': (),
+        'inclusion_holds': inclusion_holds,
+        'challenge_answers_valid': challenge_answers_valid,
+    }
+
+
+def check_ae_characterization_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean AE characterization slice in Python."""
+    envelope = check_certificate(
+        certificate,
+        AE_CHARACTERIZATION_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('AE characterization inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _AE_CHARACTERIZATION_SPEC, errors)
+    for field in _AE_CHARACTERIZATION_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the AE contract')
+    facts = ae_characterization_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _AE_CHARACTERIZATION_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed AE fact')
+    holds = all(
+        bool(facts[field])
+        for field in _AE_CHARACTERIZATION_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -47468,6 +47692,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     TOLERANCE_BOX_RADIUS_CLAIM: check_tolerance_box_radius_proof,
     GRAY_ENUMERATION_CLAIM: check_gray_enumeration_proof,
     BRANCH_AND_BOUND_BOUNDS_CLAIM: check_branch_and_bound_bounds_proof,
+    AE_CHARACTERIZATION_CLAIM: check_ae_characterization_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
     FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
         check_family_hull_contains_member_proof
@@ -47951,6 +48176,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.tolerance_rohn_representation.v1': ('6.2.2',),
     'kernel.tolerance_box_radius.v1': ('6.7.1',),
     'kernel.gray_enumeration.v1': ('6.8.1',),
+    'kernel.ae_characterization.v1': ('5.2.2',),
     'expression.rational_polynomial_dag_inclusion.v1': ('1.4.1',),
     'expression.centered_form_evaluation.v1': ('3.3.2',),
     'expression.bicentric_form_evaluation.v1': ('3.5.1',),

@@ -186,7 +186,8 @@
     "kernel.tolerance_correction_core.v1",
     "kernel.tolerance_box_radius.v1",
     "kernel.gray_enumeration.v1",
-    "kernel.branch_and_bound_bounds.v1"
+    "kernel.branch_and_bound_bounds.v1",
+    "kernel.ae_characterization.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",

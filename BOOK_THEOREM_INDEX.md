@@ -44,7 +44,7 @@ w(A, none)    = 0.0
 BCI = Σ w / 65
 ```
 
-Текущий baseline: **BCI ≈ 0.2754** (17.9 / 65 после округления весов).
+Текущий baseline: **BCI ≈ 0.2815** (18.3 / 65 после округления весов).
 Уточняется скриптом, не вручную.
 
 ## 3. Замечание о главе 4
@@ -88,7 +88,7 @@ BCI = Σ w / 65
     {"id": "3.5.1", "kind": "theorem", "chapter": 3, "title": "Теорема Баумана (бицентрированная форма)", "claim": "expression.bicentric_form_evaluation.v1", "status": "C", "scope": "partial", "note": "контракт; Lean-теоремы нет"},
     {"id": "3.6.1", "kind": "theorem", "chapter": 3, "title": "Сходимость ширин ведущих брусов GlobOpt", "claim": null, "status": "W", "scope": "none", "note": "globopt.py; эвристики и тесты, без claim"},
     {"id": "3.6.2", "kind": "theorem", "chapter": 3, "title": "Сходимость GlobOpt при wid f(x) → 0", "claim": null, "status": "W", "scope": "none", "note": "globopt.py; без claim"},
-    {"id": "5.2.2", "kind": "theorem", "chapter": 5, "title": "AE-характеризация: A∀x − b∀ ⊆ b∃ − A∃x", "claim": null, "status": "W", "scope": "none", "note": "ae_uncertainty.py; AE-membership claim отсутствует"},
+    {"id": "5.2.2", "kind": "theorem", "chapter": 5, "title": "AE-характеризация: A∀x − b∀ ⊆ b∃ − A∃x", "claim": "kernel.ae_characterization.v1", "status": "M", "scope": "partial", "note": "рациональный срез: ΞAE ∋ x ⇔ A∀x−b∀ ⊆ b∃−A∃x (5.15) с точным диапазоном интервального произведения по точечному x; перечисление AE-множеств, 5.2.3–5.2.5, управляемые множества и сложность — вне claim"},
     {"id": "5.2.4", "kind": "theorem", "chapter": 5, "title": "Характеризация Рона множеств AE-решений", "claim": null, "status": "W", "scope": "none", "note": "ae_characterization_certificates.py; witness"},
     {"id": "5.2.5", "kind": "theorem", "chapter": 5, "title": "Пересечение AE-множества с ортантами", "claim": null, "status": "W", "scope": "none", "note": "solution_set_enumeration.py покрывает united-случай, не AE"},
     {"id": "5.4.1", "kind": "theorem", "chapter": 5, "title": "Теорема Лакеева–Носкова (управляемое множество)", "claim": null, "status": "W", "scope": "none", "note": "controlled_set_certificates.py; без claim"},
@@ -137,9 +137,9 @@ BCI = Σ w / 65
 
 ## 5. Как читать baseline
 
-- 65 позиций, из них **M** — 17 (1 full + 16 partial), **C** — 11, **W** — 34,
+- 65 позиций, из них **M** — 18 (1 full + 17 partial), **C** — 11, **W** — 33,
   **A** — 3.
-- BCI ≈ 0.2754. Это честный старт: почти вся solver-теория книги —
+- BCI ≈ 0.2815. Это честный старт: почти вся solver-теория книги —
   witness-only или контракты с гипотезами.
 - Цель плана (`BOOK_COVERAGE_PLAN.md`) — BCI ≥ 0.55 при том же N.
 
