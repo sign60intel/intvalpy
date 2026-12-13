@@ -216,6 +216,10 @@ __all__ = [
     'tolerance_inconsistency_spec_facts',
     'tolerance_inconsistency_facts',
     'check_tolerance_inconsistency_proof',
+    'TOLERANCE_ROW_VERTEX_CLAIM',
+    'tolerance_row_vertex_spec_facts',
+    'tolerance_row_vertex_facts',
+    'check_tolerance_row_vertex_proof',
     'ADD_PROPER_CLAIM',
     'add_proper_spec_facts',
     'add_proper_facts',
@@ -962,6 +966,9 @@ TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
 )
 TOLERANCE_INCONSISTENCY_CLAIM = (
     'kernel.tolerance_inconsistency_criterion.v1'
+)
+TOLERANCE_ROW_VERTEX_CLAIM = (
+    'kernel.tolerance_row_vertex_description.v1'
 )
 ADD_PROPER_CLAIM = (
     'kernel.add_proper.v1'
@@ -15588,6 +15595,30 @@ def tolerance_inconsistency_spec_facts() -> Dict[str, Any]:
     return dict(_TOLERANCE_INCONSISTENCY_SPEC)
 
 
+_TOLERANCE_ROW_VERTEX_SPEC: Dict[str, Any] = {
+    'theorem_name': 'tolerance_row_vertex_iff',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'row_inclusions_hold',
+        'vertex_conditions_hold',
+        'description_agrees',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'matrix_vertex_form',
+        'polyhedrality',
+        'boundedness',
+        'rohn_linear_programming_representation',
+        'solution_set_enumeration',
+    ),
+    'conclusion': 'tolerance_set_equals_row_vertex_description',
+}
+
+
+def tolerance_row_vertex_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the row-vertex description slice."""
+    return dict(_TOLERANCE_ROW_VERTEX_SPEC)
+
+
 _ADD_PROPER_SPEC: Dict[str, Any] = {
     'theorem_name': 'add_proper',
     'external_hypotheses': (),
@@ -21286,6 +21317,131 @@ def check_tolerance_inconsistency_proof(
         bool(facts[field])
         for field in _TOLERANCE_INCONSISTENCY_SPEC['checked_facts']
     )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _vertex_row_values(
+    row: Sequence[Tuple[Fraction, Fraction]],
+    point: Sequence[Fraction],
+) -> List[List[Fraction]]:
+    """Enumerate the vertex rows of an interval row.
+
+    A vertex row chooses one endpoint per entry; the enumeration is the
+    binary expansion of the mask, lower endpoint for a zero bit.
+    """
+    vertices: List[List[Fraction]] = []
+    for mask in range(1 << len(row)):
+        vertices.append([
+            row[column][0] if not (mask >> column) & 1 else row[column][1]
+            for column in range(len(row))
+        ])
+    return vertices
+
+
+def tolerance_row_vertex_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the book (6.12) row-vertex description for a witness."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': (
+                'row-vertex inputs must be a dictionary',
+            )
+        }
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    rhs = _fraction_interval_vector(inputs.get('rhs'))
+    point = _fraction_point_vector(inputs.get('point'))
+    errors: List[str] = []
+    for name, value in (('matrix', matrix), ('rhs', rhs), ('point', point)):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert matrix is not None and rhs is not None and point is not None
+    rows = len(matrix)
+    columns = len(matrix[0])
+    if len(rhs) != rows:
+        return {'errors': ('rhs must have one interval per matrix row',)}
+    if any(len(row) != columns for row in matrix):
+        return {'errors': ('matrix rows must have equal length',)}
+    if len(point) != columns:
+        return {'errors': ('point must have one entry per matrix column',)}
+    if columns > 12:
+        return {
+            'errors': (
+                'the vertex enumeration requires at most twelve columns',
+            )
+        }
+
+    row_inclusions_hold = True
+    vertex_conditions_hold = True
+    vertex_rows_checked = 0
+    for row_index in range(rows):
+        product_lower = Fraction(0)
+        product_upper = Fraction(0)
+        for column in range(columns):
+            entry = matrix[row_index][column]
+            value = point[column]
+            product_lower += min(entry[0] * value, entry[1] * value)
+            product_upper += max(entry[0] * value, entry[1] * value)
+        bound = rhs[row_index]
+        if not (
+            bound[0] <= product_lower and product_upper <= bound[1]
+        ):
+            row_inclusions_hold = False
+        for vertex in _vertex_row_values(matrix[row_index], point):
+            vertex_rows_checked += 1
+            value = sum(
+                vertex[column] * point[column] for column in range(columns)
+            )
+            if not (bound[0] <= value and value <= bound[1]):
+                vertex_conditions_hold = False
+    return {
+        'errors': (),
+        'row_inclusions_hold': row_inclusions_hold,
+        'vertex_conditions_hold': vertex_conditions_hold,
+        'description_agrees': row_inclusions_hold == vertex_conditions_hold,
+        'vertex_rows_checked': vertex_rows_checked,
+    }
+
+
+def check_tolerance_row_vertex_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean row-vertex description slice in Python."""
+    envelope = check_certificate(
+        certificate,
+        TOLERANCE_ROW_VERTEX_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('row-vertex inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _TOLERANCE_ROW_VERTEX_SPEC, errors
+    )
+    for field in _TOLERANCE_ROW_VERTEX_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = tolerance_row_vertex_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    declared_count = inputs.get('vertex_rows_checked')
+    if (
+        not isinstance(declared_count, int)
+        or isinstance(declared_count, bool)
+        or declared_count != facts['vertex_rows_checked']
+    ):
+        errors.append('vertex_rows_checked does not match the enumeration')
+    for field in _TOLERANCE_ROW_VERTEX_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed row-vertex fact')
+    holds = bool(facts['description_agrees'])
     return CertificateCheck(not errors, tuple(errors), holds)
 
 
@@ -46531,6 +46687,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
         check_tolerance_recognizing_functional_proof
     ),
     TOLERANCE_INCONSISTENCY_CLAIM: check_tolerance_inconsistency_proof,
+    TOLERANCE_ROW_VERTEX_CLAIM: check_tolerance_row_vertex_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
     FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
         check_family_hull_contains_member_proof
@@ -47010,6 +47167,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.strong_nonsingularity.v1': ('2.6.1',),
     'kernel.tolerance_recognizing_functional.v1': ('6.5.1',),
     'kernel.tolerance_inconsistency_criterion.v1': ('6.4.1',),
+    'kernel.tolerance_row_vertex_description.v1': ('6.2.1',),
     'expression.rational_polynomial_dag_inclusion.v1': ('1.4.1',),
     'expression.centered_form_evaluation.v1': ('3.3.2',),
     'expression.bicentric_form_evaluation.v1': ('3.5.1',),

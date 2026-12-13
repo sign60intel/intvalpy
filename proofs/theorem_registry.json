@@ -6536,6 +6536,37 @@
         "floating_point_evaluation",
         "optimal_or_sharp_enclosure"
       ]
+    },
+    {
+      "theorem_id": "kernel.tolerance_row_vertex_description.v1",
+      "bound_claim": "kernel.tolerance_row_vertex_description.v1",
+      "formal_statement": "tolerance_row_vertex_iff: for a proper rational interval matrix A, a rational interval right-hand side b and a rational point x, x lies in the tolerance solution set (every interval row product sum_j A_ij x_j is included in b_i) if and only if every vertex row a of every interval row A_i: (each a_j is an endpoint of A_ij) satisfies b_i.lower <= a x <= b_i.upper (theorem 6.2.1, representation 6.12). The file also machine-checks that the sign-selected lower and upper vertex rows realize the endpoints of the interval row product. Lean: kernel/ToleranceRowVertex.lean. Only finite rational data and proper interval rows are covered; the matrix-vertex form (6.10), polyhedrality, boundedness, Rohn's linear-programming representation (6.13), solution-set enumeration, binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/ToleranceRowVertex.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "matrix_vertex_form",
+        "polyhedrality",
+        "boundedness",
+        "rohn_linear_programming_representation",
+        "solution_set_enumeration",
+        "optimal_or_sharp_enclosure"
+      ]
     }
   ]
 }

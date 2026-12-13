@@ -161,6 +161,9 @@ EXPECTED_CLAIMS = {
     'kernel.tolerance_inconsistency_criterion.v1': (
         ip.TOLERANCE_INCONSISTENCY_CLAIM
     ),
+    'kernel.tolerance_row_vertex_description.v1': (
+        ip.TOLERANCE_ROW_VERTEX_CLAIM
+    ),
     'kernel.add_proper.v1': (
         ip.ADD_PROPER_CLAIM
     ),

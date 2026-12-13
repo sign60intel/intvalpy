@@ -44,7 +44,7 @@ class BookCoverageTests(unittest.TestCase):
     def test_baseline_statuses_and_bci(self):
         summary = self.tool.summarize(self.index)
         self.assertEqual(summary['n'], 65)
-        self.assertEqual(summary['statuses'], {'M': 13, 'C': 11, 'W': 38, 'A': 3})
+        self.assertEqual(summary['statuses'], {'M': 14, 'C': 11, 'W': 37, 'A': 3})
         self.assertGreaterEqual(summary['bci'], 0.15)
         self.assertLess(summary['bci'], 0.35)
 

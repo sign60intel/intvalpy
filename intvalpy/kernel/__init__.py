@@ -381,6 +381,10 @@ from .proof_carrying import TOLERANCE_INCONSISTENCY_CLAIM
 from .proof_carrying import tolerance_inconsistency_spec_facts
 from .proof_carrying import tolerance_inconsistency_facts
 from .proof_carrying import check_tolerance_inconsistency_proof
+from .proof_carrying import TOLERANCE_ROW_VERTEX_CLAIM
+from .proof_carrying import tolerance_row_vertex_spec_facts
+from .proof_carrying import tolerance_row_vertex_facts
+from .proof_carrying import check_tolerance_row_vertex_proof
 from .proof_carrying import ADD_PROPER_CLAIM
 from .proof_carrying import add_proper_spec_facts
 from .proof_carrying import add_proper_facts
