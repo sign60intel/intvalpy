@@ -425,6 +425,10 @@ from .proof_carrying import AE_KAUCHER_CLAIM
 from .proof_carrying import ae_kaucher_spec_facts
 from .proof_carrying import ae_kaucher_facts
 from .proof_carrying import check_ae_kaucher_proof
+from .proof_carrying import NEUMANN_INITIAL_ESTIMATE_CLAIM
+from .proof_carrying import neumann_initial_estimate_spec_facts
+from .proof_carrying import neumann_initial_estimate_facts
+from .proof_carrying import check_neumann_initial_estimate_proof
 from .proof_carrying import ADD_PROPER_CLAIM
 from .proof_carrying import add_proper_spec_facts
 from .proof_carrying import add_proper_facts

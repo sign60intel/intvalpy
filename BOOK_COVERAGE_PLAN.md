@@ -128,7 +128,7 @@ HBR, PSS/PPS. Сейчас гл. 2 — 0 trusted-base claims.
 `kernel.m_matrix_normalized_criterion.v1` (`MMatrix.lean`),
 `kernel.h_matrix_regular.v1` (`HMatrix.lean`) и
 `kernel.strong_nonsingularity.v1` (`StrongRegularity.lean`).
-Индекс: 65 позиций, BCI ≈ 0.3000. Остальные P1.x — открыты.
+Индекс: 65 позиций, BCI ≈ 0.3062. Остальные P1.x — открыты.
 
 Lean-путь: **избегать Perron–Frobenius**. Использовать sup-норму и
 Neumann-ряд: это уже доступно в текущем Mathlib-наборе (ряды, суммы,
@@ -237,6 +237,11 @@ NP-трудность и критерии по ортантам остаются
 Каухера `Ac = A∀ + dual A∃`, `bc = dual b∀ + b∃`) как первый шаг к системе
 (5.22) и вершинной характеризации; §5.2.3 не входит в индекс, BCI не
 меняется.
+
+Статус: **5.8.1 закрыт (scoped)** — `kernel.neumann_initial_estimate.v1`
+(`NeumannInitialEstimate.lean`): предложение 5.8.1 (5.43); интервальное
+включение `Ξuni` (предложение 5.8.2) и Krawczyk-уточнение остаются
+открытыми.
 
 **Exit P3:** `oettli.membership` становится полноценной эквивалентностью
 (M) либо разделяется на `necessity`/`converse` с честными статусами.

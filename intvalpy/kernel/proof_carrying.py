@@ -260,6 +260,10 @@ __all__ = [
     'ae_kaucher_spec_facts',
     'ae_kaucher_facts',
     'check_ae_kaucher_proof',
+    'NEUMANN_INITIAL_ESTIMATE_CLAIM',
+    'neumann_initial_estimate_spec_facts',
+    'neumann_initial_estimate_facts',
+    'check_neumann_initial_estimate_proof',
     'ADD_PROPER_CLAIM',
     'add_proper_spec_facts',
     'add_proper_facts',
@@ -1039,6 +1043,9 @@ CONTROLLABLE_MIDPOINT_CLAIM = (
 )
 AE_KAUCHER_CLAIM = (
     'kernel.ae_kaucher_characteristic.v1'
+)
+NEUMANN_INITIAL_ESTIMATE_CLAIM = (
+    'kernel.neumann_initial_estimate.v1'
 )
 ADD_PROPER_CLAIM = (
     'kernel.add_proper.v1'
@@ -15921,6 +15928,28 @@ def ae_kaucher_spec_facts() -> Dict[str, Any]:
     return dict(_AE_KAUCHER_SPEC)
 
 
+_NEUMANN_INITIAL_ESTIMATE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'neumann_initial_estimate',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'contractive',
+        'solution_holds',
+        'estimate_holds',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'interval_enclosure_proposition_5_8_2',
+        'krawczyk_refinement',
+        'optimal_norm_choice',
+    ),
+    'conclusion': 'neumann_contraction_bounds_the_solution_norm',
+}
+
+
+def neumann_initial_estimate_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the proposition 5.8.1 slice."""
+    return dict(_NEUMANN_INITIAL_ESTIMATE_SPEC)
+
+
 _ADD_PROPER_SPEC: Dict[str, Any] = {
     'theorem_name': 'add_proper',
     'external_hypotheses': (),
@@ -23074,6 +23103,151 @@ def check_ae_kaucher_proof(
     holds = all(
         bool(facts[field])
         for field in _AE_KAUCHER_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _square_rational_matrix(value: Any) -> Optional[List[List[Fraction]]]:
+    if not isinstance(value, (list, tuple)) or not value:
+        return None
+    size = len(value)
+    result = []
+    for row in value:
+        if not isinstance(row, (list, tuple)) or len(row) != size:
+            return None
+        parsed = [_fraction(item) for item in row]
+        if any(item is None for item in parsed):
+            return None
+        result.append(parsed)
+    return result
+
+
+def _vector_norm(vector: Sequence[Fraction]) -> Fraction:
+    return max(abs(value) for value in vector)
+
+
+def _matrix_norm(matrix: Sequence[Sequence[Fraction]]) -> Fraction:
+    return max(sum(abs(entry) for entry in row) for row in matrix)
+
+
+def _matrix_vector(
+    matrix: Sequence[Sequence[Fraction]], vector: Sequence[Fraction]
+) -> List[Fraction]:
+    return [
+        sum(
+            (matrix[index][column] * vector[column]
+             for column in range(len(vector))),
+            Fraction(0),
+        )
+        for index in range(len(matrix))
+    ]
+
+
+def _matrix_times_matrix(
+    left: Sequence[Sequence[Fraction]], right: Sequence[Sequence[Fraction]]
+) -> List[List[Fraction]]:
+    size = len(left)
+    return [
+        [
+            sum(
+                (left[row][index] * right[index][column]
+                 for index in range(size)),
+                Fraction(0),
+            )
+            for column in range(size)
+        ]
+        for row in range(size)
+    ]
+
+
+def neumann_initial_estimate_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute proposition 5.8.1's norm estimate on a witness."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('initial estimate inputs must be a dictionary',)}
+    matrix = _square_rational_matrix(inputs.get('matrix'))
+    precondition = _square_rational_matrix(inputs.get('precondition'))
+    rhs = _fraction_point_vector(inputs.get('rhs'))
+    point = _fraction_point_vector(inputs.get('point'))
+    errors: List[str] = []
+    if matrix is None:
+        errors.append('matrix has the wrong shape')
+    if precondition is None:
+        errors.append('precondition has the wrong shape')
+    if matrix is not None and precondition is not None and len(matrix) != len(precondition):
+        errors.append('matrix and precondition must have the same order')
+    if rhs is None:
+        errors.append('rhs has the wrong shape')
+    if point is None:
+        errors.append('point has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        matrix is not None and precondition is not None
+        and rhs is not None and point is not None
+    )
+    size = len(matrix)
+    if len(rhs) != size or len(point) != size:
+        return {'errors': ('rhs and point must match the matrix order',)}
+    identity = [
+        [Fraction(1) if row == column else Fraction(0) for column in range(size)]
+        for row in range(size)
+    ]
+    product = _matrix_times_matrix(precondition, matrix)
+    contraction = [
+        [identity[row][column] - product[row][column] for column in range(size)]
+        for row in range(size)
+    ]
+    eta = _matrix_norm(contraction)
+    contractive = eta < 1
+    solution_holds = _matrix_vector(matrix, point) == list(rhs)
+    estimate_holds = True
+    if contractive and solution_holds:
+        preconditioned_rhs = _matrix_vector(precondition, rhs)
+        estimate_holds = (
+            _vector_norm(point) <= _vector_norm(preconditioned_rhs) / (1 - eta)
+        )
+    return {
+        'errors': (),
+        'contractive': contractive,
+        'solution_holds': solution_holds,
+        'estimate_holds': estimate_holds,
+    }
+
+
+def check_neumann_initial_estimate_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean proposition 5.8.1 slice in Python."""
+    envelope = check_certificate(
+        certificate,
+        NEUMANN_INITIAL_ESTIMATE_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('initial estimate inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _NEUMANN_INITIAL_ESTIMATE_SPEC, errors
+    )
+    for field in _NEUMANN_INITIAL_ESTIMATE_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the initial-estimate contract')
+    facts = neumann_initial_estimate_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _NEUMANN_INITIAL_ESTIMATE_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed estimate fact')
+    holds = all(
+        bool(facts[field])
+        for field in _NEUMANN_INITIAL_ESTIMATE_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -48331,6 +48505,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     AE_ORTHANT_CLAIM: check_ae_orthant_proof,
     CONTROLLABLE_MIDPOINT_CLAIM: check_controllable_midpoint_proof,
     AE_KAUCHER_CLAIM: check_ae_kaucher_proof,
+    NEUMANN_INITIAL_ESTIMATE_CLAIM: check_neumann_initial_estimate_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
     FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
         check_family_hull_contains_member_proof
@@ -48818,6 +48993,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.ae_modulus_characterization.v1': ('5.2.4',),
     'kernel.ae_orthant_convexity.v1': ('5.2.5',),
     'kernel.controllable_midpoint_member.v1': ('5.4.2',),
+    'kernel.neumann_initial_estimate.v1': ('5.8.1',),
     'expression.rational_polynomial_dag_inclusion.v1': ('1.4.1',),
     'expression.centered_form_evaluation.v1': ('3.3.2',),
     'expression.bicentric_form_evaluation.v1': ('3.5.1',),

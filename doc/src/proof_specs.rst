@@ -194,6 +194,7 @@ Registered claims:
      "kernel.m_matrix_normalized_criterion.v1",
      "kernel.negative_proper_natural_power.v1",
      "kernel.negative_proper_negative_power.v1",
+     "kernel.neumann_initial_estimate.v1",
      "kernel.neumann_inverse_bound.v1",
      "kernel.neumann_regularity.v1",
      "kernel.nonnegative_proper_natural_power.v1",
@@ -415,6 +416,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/MultiBoxHullEnclosure.lean": "ed1f494ee1b10b90fb6492fdea26f0a5bf20c0388c6324758a7bf88beb74aee1",
        "kernel/NegativeProperNaturalPower.lean": "4bc5666ebf1b932fbae9de9ecd767f55de3f1e04820cdb4490ab2592785f9a35",
        "kernel/NegativeProperNegativePower.lean": "ce1fe9b49dac7d5f2f6891ab5080797331f4cdc12e8ee756763df4364d75c0a8",
+       "kernel/NeumannInitialEstimate.lean": "cc74b197ff89845a3606eacd90f214f3df824037e13c9ab2f9ecf6d947238e86",
        "kernel/NeumannInverse.lean": "8b4150a2a624937e8c087731f64184d358162a78f8031549f92f303cae784797",
        "kernel/NeumannRegularity.lean": "0226e49678adef169915a6acdd28b6a5fff95eb3596cecff8d4d6b025794e222",
        "kernel/NonnegativeProperNaturalPower.lean": "cb85de9818f79309a4574005754b9f0d4bdc84d42519676d63f6db65982dd47e",
@@ -6098,6 +6100,37 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.neumann_initial_estimate.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "interval_enclosure_proposition_5_8_2",
+           "krawczyk_refinement",
+           "optimal_norm_choice",
+           "optimal_or_sharp_enclosure"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "neumann_initial_estimate: for point rational matrices A and Lambda of order n+1, vectors b and x with A x = b, if the row-sum norm of I - Lambda A is strictly below 1, then the Chebyshev norm of x is at most the Chebyshev norm of Lambda b divided by 1 - ||I - Lambda A|| (proposition 5.8.1, formula 5.43). Lean: kernel/NeumannInitialEstimate.lean. Only finite rational data is covered; the interval enclosure of proposition 5.8.2, Krawczyk refinement, optimal norm choice, binary64 and compiled conformance are not claimed.",
+         "proof_file": "kernel/NeumannInitialEstimate.lean",
+         "proof_sha256": "cc74b197ff89845a3606eacd90f214f3df824037e13c9ab2f9ecf6d947238e86",
+         "statement_sha256": "b4c0350da7d100594f44f4d1ec1f2b09c5a77f2122976b58c3a1c636be1eebf7",
+         "theorem_id": "kernel.neumann_initial_estimate.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.neumann_inverse_bound.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -7737,11 +7770,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "955926eed75f5ef351d8ddc3e1b1b648d3d1c76039fb1aafd5276942db11a311",
+           "lakefile.toml": "10527630e7d7cd9011497d1451e6b86f234ac89efe701ab8eb464961fa17cc33",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "27ede6f19b193bc2b89fc1aa27cc1cc50d3b4ac310cbc086a1d27221aa4b49ac"
+           "toolchain.json": "ddb82decc7ae08f634d4cfef45d064a8a6835000414459b94ac017f6961b5973"
          },
-         "sha256": "863a13b8751827c449d293db5fd7b6e08e4e99872b6e1331e5439d775f05c4ab"
+         "sha256": "9af441e33c14b67032ada6fa5b829da2cf369609c7284103d90445a9996fc63c"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

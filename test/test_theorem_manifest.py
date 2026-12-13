@@ -194,6 +194,9 @@ EXPECTED_CLAIMS = {
     'kernel.ae_kaucher_characteristic.v1': (
         ip.AE_KAUCHER_CLAIM
     ),
+    'kernel.neumann_initial_estimate.v1': (
+        ip.NEUMANN_INITIAL_ESTIMATE_CLAIM
+    ),
     'kernel.add_proper.v1': (
         ip.ADD_PROPER_CLAIM
     ),

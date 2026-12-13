@@ -146,6 +146,7 @@ roots = [
   "kernel.AeOrthant",
   "kernel.ControllableSet",
   "kernel.AeKaucher",
+  "kernel.NeumannInitialEstimate",
   "kernel.FamilyHullMonotonicity",
   "kernel.BoxLatticeLaws",
   "kernel.PolynomialDagPointEvaluation",
