@@ -6688,6 +6688,37 @@
         "arbitrary_starting_vertex",
         "optimal_or_sharp_enclosure"
       ]
+    },
+    {
+      "theorem_id": "kernel.branch_and_bound_bounds.v1",
+      "bound_claim": "kernel.branch_and_bound_bounds.v1",
+      "formal_statement": "phi_lower_bound: for a proper rational box X, a rational coefficient vector c, a point x in X and rationals R and M, if Psi(x) = R - |M - sum_j c_j x_j| is nonnegative and the point and box sums are positive, then the box lower bound (R - mag(M - sum_j X_j c_j)) / sum_j mag X_j is at most Psi(x) / sum_j |x_j|. The same file machine-checks that Theta(X) = sum_j mag X_j is the maximum of Theta over X and is attained at the vertex choosing the endpoint of larger magnitude, and that the minimum and maximum of a linear form over X are the sums of endpoint extrema, attained at the sign-selected vertices. Lean: kernel/BranchAndBoundBounds.lean. Section 6.9 has no position in the fixed 65-position book index, so this claim carries no index reference. The branch-and-bound algorithm of table 6.6, its finiteness in at most 2l steps, the monotonicity of the leading estimates and the exactness of the bound on the intersection of the argument sets are not claimed.",
+      "proof_file": "kernel/BranchAndBoundBounds.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "branch_and_bound_algorithm",
+        "two_l_step_finiteness",
+        "leading_estimate_monotonicity",
+        "bound_exactness_on_argument_intersection",
+        "book_index_position",
+        "optimal_or_sharp_enclosure"
+      ]
     }
   ]
 }

@@ -211,6 +211,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.TOLERANCE_CORRECTION_CLAIM,
             ip.TOLERANCE_BOX_RADIUS_CLAIM,
             ip.GRAY_ENUMERATION_CLAIM,
+            ip.BRANCH_AND_BOUND_BOUNDS_CLAIM,
             ip.BRIDGE_CASE_CORE_CLAIM,
             ip.PRECONDITIONING_CORE_CLAIM,
             ip.PRECONDITIONING_ITERATE_CORE_CLAIM,

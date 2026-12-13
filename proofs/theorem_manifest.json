@@ -78,6 +78,7 @@
     "kernel/Binary64ZeroSubnormal.lean": "00864ff3d367b769ae946cecb2128e7ae082930f961c6f12ed431f600cd2daef",
     "kernel/BoundaryStateModel.lean": "fb4396a5305a90066e89d3f7a04a05ee910508531f51d44d376f97d3d88d980a",
     "kernel/BoxLatticeLaws.lean": "7ebb4c0eedf95eb5b5ca7fbccc3c4ecc63d25f00442515a7de413c178a4c5a8d",
+    "kernel/BranchAndBoundBounds.lean": "a18b3771dddb1ffd5169d9fb6acdc7e3a631db2ae8602bec9b5565621ab4890e",
     "kernel/BridgeCaseCore.lean": "69c782c8790f213e6d228084b1f9e1196915ea8fae62790ad3813c55de641e23",
     "kernel/CosOutwardRounding.lean": "0a3d803d12b5f0facaf8fc12d327a6c5fd8c8f52acd69f0347c40aacbedd9c99",
     "kernel/CosRationalWitness.lean": "acaa4ba3526439f60f455b2598a159f83bae2933eb772421964d65f85777bb58",
@@ -4302,6 +4303,39 @@
       ]
     },
     {
+      "bound_claim": "kernel.branch_and_bound_bounds.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "branch_and_bound_algorithm",
+        "two_l_step_finiteness",
+        "leading_estimate_monotonicity",
+        "bound_exactness_on_argument_intersection",
+        "book_index_position",
+        "optimal_or_sharp_enclosure"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "phi_lower_bound: for a proper rational box X, a rational coefficient vector c, a point x in X and rationals R and M, if Psi(x) = R - |M - sum_j c_j x_j| is nonnegative and the point and box sums are positive, then the box lower bound (R - mag(M - sum_j X_j c_j)) / sum_j mag X_j is at most Psi(x) / sum_j |x_j|. The same file machine-checks that Theta(X) = sum_j mag X_j is the maximum of Theta over X and is attained at the vertex choosing the endpoint of larger magnitude, and that the minimum and maximum of a linear form over X are the sums of endpoint extrema, attained at the sign-selected vertices. Lean: kernel/BranchAndBoundBounds.lean. Section 6.9 has no position in the fixed 65-position book index, so this claim carries no index reference. The branch-and-bound algorithm of table 6.6, its finiteness in at most 2l steps, the monotonicity of the leading estimates and the exactness of the bound on the intersection of the argument sets are not claimed.",
+      "proof_file": "kernel/BranchAndBoundBounds.lean",
+      "proof_sha256": "a18b3771dddb1ffd5169d9fb6acdc7e3a631db2ae8602bec9b5565621ab4890e",
+      "statement_sha256": "9a7a6dd3745af83878b5292a0fa92be580dc96cd1731a3ae5acf9f5aee141a94",
+      "theorem_id": "kernel.branch_and_bound_bounds.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.bridge_case_rational_enclosure.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -7251,11 +7285,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "1d657fb43e8824c797e894c2e6bbf6499d4fb0ba8f8776b067bc6e77d74d4cf3",
+        "lakefile.toml": "df2c298160122ff9bc19fbd684294697b0dd989a6099519ab733583aca01bbd2",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "f6c26439035dac7647c16c058ee9ad7cd6c90243490098441e2cd3fc61e32c7f"
+        "toolchain.json": "3d3af91d3b94dc13eb2f3290e90008bd347ea2a2fc998ebdb7cf64ed437b484c"
       },
-      "sha256": "bc29d56d8b8d0806f00c0774f5f9db45316b409eb581baf780fae0ee65db09f5"
+      "sha256": "89646a2a0f85a280da365c7770ebdcb064b0e50d25284d2858e89b4a9ffebd64"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

@@ -236,6 +236,10 @@ __all__ = [
     'gray_enumeration_spec_facts',
     'gray_enumeration_facts',
     'check_gray_enumeration_proof',
+    'BRANCH_AND_BOUND_BOUNDS_CLAIM',
+    'branch_and_bound_bounds_spec_facts',
+    'branch_and_bound_bounds_facts',
+    'check_branch_and_bound_bounds_proof',
     'ADD_PROPER_CLAIM',
     'add_proper_spec_facts',
     'add_proper_facts',
@@ -997,6 +1001,9 @@ TOLERANCE_BOX_RADIUS_CLAIM = (
 )
 GRAY_ENUMERATION_CLAIM = (
     'kernel.gray_enumeration.v1'
+)
+BRANCH_AND_BOUND_BOUNDS_CLAIM = (
+    'kernel.branch_and_bound_bounds.v1'
 )
 ADD_PROPER_CLAIM = (
     'kernel.add_proper.v1'
@@ -15741,6 +15748,30 @@ def gray_enumeration_spec_facts() -> Dict[str, Any]:
     return dict(_GRAY_ENUMERATION_SPEC)
 
 
+_BRANCH_AND_BOUND_BOUNDS_SPEC: Dict[str, Any] = {
+    'theorem_name': 'phi_lower_bound',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'theta_maximum_attained',
+        'linear_bounds_hold',
+        'phi_bound_holds',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'branch_and_bound_algorithm',
+        'two_l_step_finiteness',
+        'leading_estimate_monotonicity',
+        'bound_exactness_on_argument_intersection',
+        'book_index_position',
+    ),
+    'conclusion': 'box_bound_tracks_theta_and_psi_argument_extrema',
+}
+
+
+def branch_and_bound_bounds_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the §6.9 bounds-tracking slice."""
+    return dict(_BRANCH_AND_BOUND_BOUNDS_SPEC)
+
+
 _ADD_PROPER_SPEC: Dict[str, Any] = {
     'theorem_name': 'add_proper',
     'external_hypotheses': (),
@@ -22037,6 +22068,154 @@ def check_gray_enumeration_proof(
     holds = all(
         bool(facts[field])
         for field in _GRAY_ENUMERATION_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _interval_magnitude_value(pair: Tuple[Fraction, Fraction]) -> Fraction:
+    return max(abs(pair[0]), abs(pair[1]))
+
+
+def branch_and_bound_bounds_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the §6.9 bounds-tracking facts on a witness."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('branch-and-bound inputs must be a dictionary',)}
+    box = _fraction_interval_vector(inputs.get('box'))
+    coefficient = _fraction_point_vector(inputs.get('coefficient'))
+    point = _fraction_point_vector(inputs.get('point'))
+    constant = _fraction(inputs.get('constant'))
+    center = _fraction(inputs.get('center'))
+    errors: List[str] = []
+    for name, value in (
+        ('box', box),
+        ('coefficient', coefficient),
+        ('point', point),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if constant is None:
+        errors.append('constant must be a rational number')
+    if center is None:
+        errors.append('center must be a rational number')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert box is not None and coefficient is not None and point is not None
+    assert constant is not None and center is not None
+    dimension = len(box)
+    if len(coefficient) != dimension or len(point) != dimension:
+        return {'errors': ('coefficient and point must match the box dimension',)}
+    if not all(box[index][0] <= point[index] <= box[index][1] for index in range(dimension)):
+        return {'errors': ('point must lie in the box',)}
+
+    theta_box = sum(_interval_magnitude_value(entry) for entry in box)
+    theta_point = sum(abs(value) for value in point)
+    if theta_point == 0 or theta_box == 0:
+        return {'errors': ('point and box must be nonzero',)}
+
+    magnitude_endpoint = [
+        entry[1] if abs(entry[0]) <= abs(entry[1]) else entry[0]
+        for entry in box
+    ]
+    theta_maximum_attained = (
+        all(
+            box[index][0] <= magnitude_endpoint[index] <= box[index][1]
+            for index in range(dimension)
+        )
+        and sum(abs(value) for value in magnitude_endpoint) == theta_box
+        and theta_point <= theta_box
+    )
+
+    lower_terms = [
+        min(coefficient[index] * box[index][0], coefficient[index] * box[index][1])
+        for index in range(dimension)
+    ]
+    upper_terms = [
+        max(coefficient[index] * box[index][0], coefficient[index] * box[index][1])
+        for index in range(dimension)
+    ]
+    lower_vertex = [
+        box[index][0] if 0 <= coefficient[index] else box[index][1]
+        for index in range(dimension)
+    ]
+    upper_vertex = [
+        box[index][1] if 0 <= coefficient[index] else box[index][0]
+        for index in range(dimension)
+    ]
+    linear_value = sum(
+        coefficient[index] * point[index] for index in range(dimension)
+    )
+    linear_bounds_hold = (
+        sum(lower_terms) <= linear_value <= sum(upper_terms)
+        and all(
+            box[index][0] <= lower_vertex[index] <= box[index][1]
+            and box[index][0] <= upper_vertex[index] <= box[index][1]
+            for index in range(dimension)
+        )
+        and sum(
+            coefficient[index] * lower_vertex[index]
+            for index in range(dimension)
+        ) == sum(lower_terms)
+        and sum(
+            coefficient[index] * upper_vertex[index]
+            for index in range(dimension)
+        ) == sum(upper_terms)
+    )
+
+    box_dot = (sum(lower_terms), sum(upper_terms))
+    subtracted_magnitude = max(
+        abs(center - box_dot[1]), abs(center - box_dot[0])
+    )
+    psi_point = constant - abs(center - linear_value)
+    phi_bound_holds = psi_point < 0 or (
+        (constant - subtracted_magnitude) / theta_box
+        <= psi_point / theta_point
+    )
+    return {
+        'errors': (),
+        'theta_box': theta_box,
+        'theta_maximum_attained': theta_maximum_attained,
+        'linear_bounds_hold': linear_bounds_hold,
+        'phi_bound_holds': phi_bound_holds,
+    }
+
+
+def check_branch_and_bound_bounds_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean §6.9 bounds-tracking slice in Python."""
+    envelope = check_certificate(
+        certificate,
+        BRANCH_AND_BOUND_BOUNDS_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('branch-and-bound inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _BRANCH_AND_BOUND_BOUNDS_SPEC, errors
+    )
+    for field in _BRANCH_AND_BOUND_BOUNDS_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the bounds-tracking contract')
+    facts = branch_and_bound_bounds_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    declared_theta = _fraction(inputs.get('theta_box'))
+    if declared_theta is None or declared_theta != facts['theta_box']:
+        errors.append('theta_box does not match the recomputed maximum')
+    for field in _BRANCH_AND_BOUND_BOUNDS_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed bounds fact')
+    holds = all(
+        bool(facts[field])
+        for field in _BRANCH_AND_BOUND_BOUNDS_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -47288,6 +47467,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     TOLERANCE_CORRECTION_CLAIM: check_tolerance_correction_proof,
     TOLERANCE_BOX_RADIUS_CLAIM: check_tolerance_box_radius_proof,
     GRAY_ENUMERATION_CLAIM: check_gray_enumeration_proof,
+    BRANCH_AND_BOUND_BOUNDS_CLAIM: check_branch_and_bound_bounds_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
     FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
         check_family_hull_contains_member_proof

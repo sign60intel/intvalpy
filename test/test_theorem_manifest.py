@@ -176,6 +176,9 @@ EXPECTED_CLAIMS = {
     'kernel.gray_enumeration.v1': (
         ip.GRAY_ENUMERATION_CLAIM
     ),
+    'kernel.branch_and_bound_bounds.v1': (
+        ip.BRANCH_AND_BOUND_BOUNDS_CLAIM
+    ),
     'kernel.add_proper.v1': (
         ip.ADD_PROPER_CLAIM
     ),
