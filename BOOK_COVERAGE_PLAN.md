@@ -162,6 +162,11 @@ Neumann-ряд: это уже доступно в текущем Mathlib-наб�
 только тогда, когда `x = x′ − x′′`, `x′,x′′ ≥ 0` и `A x′ − A x′′ ⊆ b`;
 вершинная форма (6.10), полиэдральность и ограниченность остаются вне
 claim'а.
+P2.4 (`ToleranceCorrection.lean`) закрыт как scoped claim
+`kernel.tolerance_correction_core.v1`: предложение 6.6.1 и сдвиг
+`Tol(x, A, b + K·e) = K + Tol(x, A, b)` со следствиями. §6.6 не входит в
+фиксированный индекс 65 позиций, поэтому claim без book reference и BCI
+не меняется.
 Далее: —
 `kernel.tolerance_inconsistency_criterion.v1`
 (`ToleranceInconsistency.lean`): рациональный срез теоремы 6.4.1

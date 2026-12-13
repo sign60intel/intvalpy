@@ -6597,6 +6597,36 @@
         "linear_programming_algorithms",
         "optimal_or_sharp_enclosure"
       ]
+    },
+    {
+      "theorem_id": "kernel.tolerance_correction_core.v1",
+      "bound_claim": "kernel.tolerance_correction_core.v1",
+      "formal_statement": "tolValue_rhs_widen: for a proper rational interval matrix A, a rational interval right-hand side b, a rational point x and a rational radius K >= 0, widening every component of b by K * [-1, 1] adds K to the recognizing functional, Tol(x, A, b + K e) = K + Tol(x, A, b); consequently a point with Tol(x, A, b) >= -K solves the widened problem, and the set of maximizers of Tol is unchanged. The same file machine-checks proposition 6.6.1: for a balanced interval s = [-K, K] and a proper interval x with rad x >= K, the inner subtraction x (-) s = [x.lower + K, x.upper - K] is proper and |x (-) s| = |x| - |s|. Lean: kernel/ToleranceCorrection.lean. Section 6.6 has no position in the fixed 65-position book index, so this claim carries no index reference. Only finite rational data is covered; existence and numerical computation of the maximum T(A, b), the general scaling vector, the matrix-correction linear program, and binary64 or compiled conformance are not claimed.",
+      "proof_file": "kernel/ToleranceCorrection.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "maximum_attainment",
+        "scaling_vector_general_case",
+        "matrix_correction_linear_program",
+        "book_index_position",
+        "optimal_or_sharp_enclosure"
+      ]
     }
   ]
 }

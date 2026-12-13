@@ -389,6 +389,10 @@ from .proof_carrying import TOLERANCE_ROHN_CLAIM
 from .proof_carrying import tolerance_rohn_spec_facts
 from .proof_carrying import tolerance_rohn_facts
 from .proof_carrying import check_tolerance_rohn_proof
+from .proof_carrying import TOLERANCE_CORRECTION_CLAIM
+from .proof_carrying import tolerance_correction_spec_facts
+from .proof_carrying import tolerance_correction_facts
+from .proof_carrying import check_tolerance_correction_proof
 from .proof_carrying import ADD_PROPER_CLAIM
 from .proof_carrying import add_proper_spec_facts
 from .proof_carrying import add_proper_facts

@@ -223,6 +223,7 @@ Registered claims:
      "kernel.stage5_reference_rounding.v1",
      "kernel.stage5_wire_serialization.v1",
      "kernel.strong_nonsingularity.v1",
+     "kernel.tolerance_correction_core.v1",
      "kernel.tolerance_inconsistency_criterion.v1",
      "kernel.tolerance_recognizing_functional.v1",
      "kernel.tolerance_rohn_representation.v1",
@@ -448,6 +449,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/Stage5WireSerialization.lean": "e5686a2b2cf32db3da426e119b976d961a2c4fcbb01736474973d6c1bdfb670a",
        "kernel/StrongRegularity.lean": "e4e8ecb3de28f9a017289f2913d2a070180b545b4588e124530226ee5a54ebde",
        "kernel/SubdivisionHullCore.lean": "269baaf9a88280939332f2547369b6e515933611a87c44a26876796b405e195e",
+       "kernel/ToleranceCorrection.lean": "281ed2b6dcb5258fd7a09e24976852debc09fdedc9454bff23d3a9ccd6fc2333",
        "kernel/ToleranceFunctional.lean": "260580655d85185ee6bcc1bf71c8a3651b1efe93b9f81f461e8bbb8705849fbd",
        "kernel/ToleranceInconsistency.lean": "c5840624a0994d4759a53ac5c95e123fb46958283ae230a9f5c8a688cce9fe0a",
        "kernel/ToleranceRohn.lean": "bbe63dd5c9b2c385918c74d947a40124727bed91ebc6e2b0f8ec5f67f0995216",
@@ -6797,6 +6799,38 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.tolerance_correction_core.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "maximum_attainment",
+           "scaling_vector_general_case",
+           "matrix_correction_linear_program",
+           "book_index_position",
+           "optimal_or_sharp_enclosure"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "tolValue_rhs_widen: for a proper rational interval matrix A, a rational interval right-hand side b, a rational point x and a rational radius K >= 0, widening every component of b by K * [-1, 1] adds K to the recognizing functional, Tol(x, A, b + K e) = K + Tol(x, A, b); consequently a point with Tol(x, A, b) >= -K solves the widened problem, and the set of maximizers of Tol is unchanged. The same file machine-checks proposition 6.6.1: for a balanced interval s = [-K, K] and a proper interval x with rad x >= K, the inner subtraction x (-) s = [x.lower + K, x.upper - K] is proper and |x (-) s| = |x| - |s|. Lean: kernel/ToleranceCorrection.lean. Section 6.6 has no position in the fixed 65-position book index, so this claim carries no index reference. Only finite rational data is covered; existence and numerical computation of the maximum T(A, b), the general scaling vector, the matrix-correction linear program, and binary64 or compiled conformance are not claimed.",
+         "proof_file": "kernel/ToleranceCorrection.lean",
+         "proof_sha256": "281ed2b6dcb5258fd7a09e24976852debc09fdedc9454bff23d3a9ccd6fc2333",
+         "statement_sha256": "23d3c51042e898fdb54f1de0633e08dd5de37a322721e74333d2dfc120b4741d",
+         "theorem_id": "kernel.tolerance_correction_core.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.tolerance_inconsistency_criterion.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -7429,11 +7463,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "66cf6a9a4212ef7c0449684c29fe9c799b5ed96998a2c34a918ff8bade6f7515",
+           "lakefile.toml": "a403cd16cfa9ec254a34111ac44170fd78b5f0e3dfe4f731522862d1ae231cd5",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "0b8080f9c6b5fc1b6dfd64fb88c2ef1261bd5fec1d8b2ec6eadbe4cd7035bfe7"
+           "toolchain.json": "05c5d083f13a5096767a47e91f0b68090ce0e37ee0560a953104dc0bcfc91a72"
          },
-         "sha256": "2812027c1df54191a024cf96f8abe9aaa3e8da5076c5cda75c5aa44c2806db93"
+         "sha256": "73dccf3da82d05c6ca7293c80bf9575f258ab589879343e14eea1f29970267ce"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

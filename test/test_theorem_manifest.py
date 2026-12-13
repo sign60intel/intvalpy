@@ -167,6 +167,9 @@ EXPECTED_CLAIMS = {
     'kernel.tolerance_rohn_representation.v1': (
         ip.TOLERANCE_ROHN_CLAIM
     ),
+    'kernel.tolerance_correction_core.v1': (
+        ip.TOLERANCE_CORRECTION_CLAIM
+    ),
     'kernel.add_proper.v1': (
         ip.ADD_PROPER_CLAIM
     ),

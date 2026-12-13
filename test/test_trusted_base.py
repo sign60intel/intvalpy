@@ -208,6 +208,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.TOLERANCE_INCONSISTENCY_CLAIM,
             ip.TOLERANCE_ROW_VERTEX_CLAIM,
             ip.TOLERANCE_ROHN_CLAIM,
+            ip.TOLERANCE_CORRECTION_CLAIM,
             ip.BRIDGE_CASE_CORE_CLAIM,
             ip.PRECONDITIONING_CORE_CLAIM,
             ip.PRECONDITIONING_ITERATE_CORE_CLAIM,

@@ -224,6 +224,10 @@ __all__ = [
     'tolerance_rohn_spec_facts',
     'tolerance_rohn_facts',
     'check_tolerance_rohn_proof',
+    'TOLERANCE_CORRECTION_CLAIM',
+    'tolerance_correction_spec_facts',
+    'tolerance_correction_facts',
+    'check_tolerance_correction_proof',
     'ADD_PROPER_CLAIM',
     'add_proper_spec_facts',
     'add_proper_facts',
@@ -976,6 +980,9 @@ TOLERANCE_ROW_VERTEX_CLAIM = (
 )
 TOLERANCE_ROHN_CLAIM = (
     'kernel.tolerance_rohn_representation.v1'
+)
+TOLERANCE_CORRECTION_CLAIM = (
+    'kernel.tolerance_correction_core.v1'
 )
 ADD_PROPER_CLAIM = (
     'kernel.add_proper.v1'
@@ -15650,6 +15657,30 @@ def tolerance_rohn_spec_facts() -> Dict[str, Any]:
     return dict(_TOLERANCE_ROHN_SPEC)
 
 
+_TOLERANCE_CORRECTION_SPEC: Dict[str, Any] = {
+    'theorem_name': 'tolValue_rhs_widen',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'inner_sub_balanced',
+        'tol_value_shift',
+        'widened_membership',
+        'correction_applies',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'maximum_attainment',
+        'scaling_vector_general_case',
+        'matrix_correction_linear_program',
+        'book_index_position',
+    ),
+    'conclusion': 'uniform_rhs_widening_shifts_tol_and_preserves_maximizers',
+}
+
+
+def tolerance_correction_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the §6.6 correction slice."""
+    return dict(_TOLERANCE_CORRECTION_SPEC)
+
+
 _ADD_PROPER_SPEC: Dict[str, Any] = {
     'theorem_name': 'add_proper',
     'external_hypotheses': (),
@@ -21588,6 +21619,139 @@ def check_tolerance_rohn_proof(
         if inputs.get(field) is not facts[field]:
             errors.append(f'{field} does not match the recomputed Rohn fact')
     holds = bool(facts['representation_agrees'])
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _tolerance_row_value(
+    row: Sequence[Tuple[Fraction, Fraction]],
+    point: Sequence[Fraction],
+    bound: Tuple[Fraction, Fraction],
+) -> Fraction:
+    center_term = sum(
+        ((entry[0] + entry[1]) / 2) * point[column]
+        for column, entry in enumerate(row)
+    )
+    radius_term = sum(
+        ((entry[1] - entry[0]) / 2) * abs(point[column])
+        for column, entry in enumerate(row)
+    )
+    midpoint = (bound[0] + bound[1]) / 2
+    return (bound[1] - bound[0]) / 2 - radius_term - abs(center_term - midpoint)
+
+
+def _tolerance_value(
+    matrix: Sequence[Sequence[Tuple[Fraction, Fraction]]],
+    rhs: Sequence[Tuple[Fraction, Fraction]],
+    point: Sequence[Fraction],
+) -> Fraction:
+    return min(
+        _tolerance_row_value(row, point, rhs[index])
+        for index, row in enumerate(matrix)
+    )
+
+
+def _tolerance_membership(
+    matrix: Sequence[Sequence[Tuple[Fraction, Fraction]]],
+    rhs: Sequence[Tuple[Fraction, Fraction]],
+    point: Sequence[Fraction],
+) -> bool:
+    for row_index, row in enumerate(matrix):
+        lower = Fraction(0)
+        upper = Fraction(0)
+        for column, entry in enumerate(row):
+            value = point[column]
+            lower += min(entry[0] * value, entry[1] * value)
+            upper += max(entry[0] * value, entry[1] * value)
+        if not (rhs[row_index][0] <= lower and upper <= rhs[row_index][1]):
+            return False
+    return True
+
+
+def tolerance_correction_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the §6.6 correction identities on a witness."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('correction inputs must be a dictionary',)}
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    rhs = _fraction_interval_vector(inputs.get('rhs'))
+    point = _fraction_point_vector(inputs.get('point'))
+    radius = _fraction(inputs.get('radius'))
+    errors: List[str] = []
+    for name, value in (('matrix', matrix), ('rhs', rhs), ('point', point)):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if radius is None or radius < 0:
+        errors.append('radius must be a nonnegative rational number')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert matrix is not None and rhs is not None and point is not None
+    assert radius is not None
+    rows = len(matrix)
+    columns = len(matrix[0])
+    if len(rhs) != rows:
+        return {'errors': ('rhs must have one interval per matrix row',)}
+    if any(len(row) != columns for row in matrix):
+        return {'errors': ('matrix rows must have equal length',)}
+    if len(point) != columns:
+        return {'errors': ('point must have one entry per matrix column',)}
+
+    widened = [(bound[0] - radius, bound[1] + radius) for bound in rhs]
+    inner_sub_balanced = True
+    for row in matrix:
+        for entry in row:
+            entry_radius = (entry[1] - entry[0]) / 2
+            if radius <= entry_radius:
+                shifted = (entry[0] + radius, entry[1] - radius)
+                if not (
+                    shifted[0] <= shifted[1]
+                    and max(abs(shifted[0]), abs(shifted[1]))
+                    == max(abs(entry[0]), abs(entry[1])) - radius
+                ):
+                    inner_sub_balanced = False
+    value = _tolerance_value(matrix, rhs, point)
+    widened_value = _tolerance_value(matrix, widened, point)
+    widened_membership = _tolerance_membership(matrix, widened, point)
+    return {
+        'errors': (),
+        'inner_sub_balanced': inner_sub_balanced,
+        'tol_value_shift': widened_value == radius + value,
+        'widened_membership': widened_membership,
+        'correction_applies': (not (-radius <= value)) or widened_membership,
+    }
+
+
+def check_tolerance_correction_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean §6.6 correction slice in Python."""
+    envelope = check_certificate(
+        certificate,
+        TOLERANCE_CORRECTION_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('correction inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _TOLERANCE_CORRECTION_SPEC, errors)
+    for field in _TOLERANCE_CORRECTION_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = tolerance_correction_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _TOLERANCE_CORRECTION_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed correction fact')
+    holds = all(
+        bool(facts[field])
+        for field in _TOLERANCE_CORRECTION_SPEC['checked_facts']
+    )
     return CertificateCheck(not errors, tuple(errors), holds)
 
 
@@ -46835,6 +46999,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     TOLERANCE_INCONSISTENCY_CLAIM: check_tolerance_inconsistency_proof,
     TOLERANCE_ROW_VERTEX_CLAIM: check_tolerance_row_vertex_proof,
     TOLERANCE_ROHN_CLAIM: check_tolerance_rohn_proof,
+    TOLERANCE_CORRECTION_CLAIM: check_tolerance_correction_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
     FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
         check_family_hull_contains_member_proof
