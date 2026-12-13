@@ -189,7 +189,8 @@
     "kernel.branch_and_bound_bounds.v1",
     "kernel.ae_characterization.v1",
     "kernel.ae_modulus_characterization.v1",
-    "kernel.ae_orthant_convexity.v1"
+    "kernel.ae_orthant_convexity.v1",
+    "kernel.controllable_midpoint_member.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",

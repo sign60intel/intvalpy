@@ -6810,6 +6810,36 @@
         "controllable_set_5_4",
         "optimal_or_sharp_enclosure"
       ]
+    },
+    {
+      "theorem_id": "kernel.controllable_midpoint_member.v1",
+      "bound_claim": "kernel.controllable_midpoint_member.v1",
+      "formal_statement": "controllable_midpoint_member: for a proper rational interval matrix A, a proper rational interval right-hand side b and a rational point y, if every b_i is nonzero, -1 < max_j chi(A_ij) <= chi(b_i) for every row (Rachek relative narrowness), and y solves the midpoint system (mid A) y = mid b, then for every row b_i is included in the interval row product sum_j A_ij y_j, i.e. y lies in the controllable solution set (theorem 5.4.2). The same file machine-checks proposition 5.4.1: if mid p = mid q, mid p != 0 and chi(p) <= chi(q), then p contains q. Lean: kernel/ControllableSet.lean. Only finite rational data and proper intervals are covered; the NP-hardness of emptiness, the Lakes-Noskov representation (5.31), orthant emptiness criteria, binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/ControllableSet.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "emptiness_np_hardness",
+        "lakes_noskov_representation_5_31",
+        "orthant_emptiness_criteria",
+        "recognizing_functional_maximum",
+        "optimal_or_sharp_enclosure"
+      ]
     }
   ]
 }

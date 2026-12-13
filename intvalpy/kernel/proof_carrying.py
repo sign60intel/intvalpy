@@ -252,6 +252,10 @@ __all__ = [
     'ae_orthant_spec_facts',
     'ae_orthant_facts',
     'check_ae_orthant_proof',
+    'CONTROLLABLE_MIDPOINT_CLAIM',
+    'controllable_midpoint_spec_facts',
+    'controllable_midpoint_facts',
+    'check_controllable_midpoint_proof',
     'ADD_PROPER_CLAIM',
     'add_proper_spec_facts',
     'add_proper_facts',
@@ -1025,6 +1029,9 @@ AE_MODULUS_CLAIM = (
 )
 AE_ORTHANT_CLAIM = (
     'kernel.ae_orthant_convexity.v1'
+)
+CONTROLLABLE_MIDPOINT_CLAIM = (
+    'kernel.controllable_midpoint_member.v1'
 )
 ADD_PROPER_CLAIM = (
     'kernel.add_proper.v1'
@@ -15862,6 +15869,29 @@ def ae_orthant_spec_facts() -> Dict[str, Any]:
     return dict(_AE_ORTHANT_SPEC)
 
 
+_CONTROLLABLE_MIDPOINT_SPEC: Dict[str, Any] = {
+    'theorem_name': 'controllable_midpoint_member',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'criterion_applies',
+        'controllable_membership',
+        'conclusion_agrees',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'emptiness_np_hardness',
+        'lakes_noskov_representation_5_31',
+        'orthant_emptiness_criteria',
+        'recognizing_functional_maximum',
+    ),
+    'conclusion': 'midpoint_solution_lies_in_controllable_solution_set',
+}
+
+
+def controllable_midpoint_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the controllable-set slice."""
+    return dict(_CONTROLLABLE_MIDPOINT_SPEC)
+
+
 _ADD_PROPER_SPEC: Dict[str, Any] = {
     'theorem_name': 'add_proper',
     'external_hypotheses': (),
@@ -22770,6 +22800,129 @@ def check_ae_orthant_proof(
     holds = all(
         bool(facts[field])
         for field in _AE_ORTHANT_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _controllable_row_included(
+    row: Sequence[Tuple[Fraction, Fraction]], point: Sequence[Fraction],
+    bound: Tuple[Fraction, Fraction],
+) -> bool:
+    """Check ``bound ⊆ Σ_j row_j * point_j`` for one interval row."""
+    lower = Fraction(0)
+    upper = Fraction(0)
+    for column, entry in enumerate(row):
+        value = point[column]
+        lower += min(entry[0] * value, entry[1] * value)
+        upper += max(entry[0] * value, entry[1] * value)
+    return lower <= bound[0] and bound[1] <= upper
+
+
+def controllable_midpoint_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute theorem 5.4.2's criterion on a witness point."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('controllable inputs must be a dictionary',)}
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    rhs = _fraction_interval_vector(inputs.get('rhs'))
+    point = _fraction_point_vector(inputs.get('point'))
+    errors: List[str] = []
+    for name, value in (('matrix', matrix), ('rhs', rhs), ('point', point)):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert matrix is not None and rhs is not None and point is not None
+    rows = len(matrix)
+    columns = len(matrix[0])
+    if len(rhs) != rows:
+        return {'errors': ('rhs must have one interval per matrix row',)}
+    if any(len(row) != columns for row in matrix):
+        return {'errors': ('matrix rows must have equal length',)}
+    if len(point) != columns:
+        return {'errors': ('point must have one entry per matrix column',)}
+
+    def midpoint(pair: Tuple[Fraction, Fraction]) -> Fraction:
+        return (pair[0] + pair[1]) / 2
+
+    def radius(pair: Tuple[Fraction, Fraction]) -> Fraction:
+        return (pair[1] - pair[0]) / 2
+
+    def narrowness(pair: Tuple[Fraction, Fraction]) -> Optional[Fraction]:
+        magnitude = max(abs(pair[0]), abs(pair[1]))
+        if magnitude == 0:
+            return None
+        return 1 - (pair[1] - pair[0]) / magnitude
+
+    midpoint_system_holds = all(
+        sum(midpoint(entry) * point[column] for column, entry in enumerate(matrix[row]))
+        == midpoint(rhs[row])
+        for row in range(rows)
+    )
+    rhs_nonzero = all(rhs[row] != (Fraction(0), Fraction(0)) for row in range(rows))
+    chi_rhs = [narrowness(entry) for entry in rhs]
+    narrowness_condition = all(
+        matrix[row][column] == (Fraction(0), Fraction(0))
+        or (
+            chi_rhs[row] is not None
+            and narrowness(matrix[row][column]) is not None
+            and narrowness(matrix[row][column]) <= chi_rhs[row]
+        )
+        for row in range(rows)
+        for column in range(columns)
+    )
+    strict_narrowness = all(
+        value is not None and -1 < value for value in chi_rhs
+    )
+    criterion_applies = (
+        midpoint_system_holds and rhs_nonzero and narrowness_condition
+        and strict_narrowness
+    )
+    controllable_membership = all(
+        _controllable_row_included(matrix[row], point, rhs[row])
+        for row in range(rows)
+    )
+    return {
+        'errors': (),
+        'criterion_applies': criterion_applies,
+        'controllable_membership': controllable_membership,
+        'conclusion_agrees': (not criterion_applies) or controllable_membership,
+    }
+
+
+def check_controllable_midpoint_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean controllable-set midpoint slice in Python."""
+    envelope = check_certificate(
+        certificate,
+        CONTROLLABLE_MIDPOINT_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('controllable inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _CONTROLLABLE_MIDPOINT_SPEC, errors
+    )
+    for field in _CONTROLLABLE_MIDPOINT_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the controllable contract')
+    facts = controllable_midpoint_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _CONTROLLABLE_MIDPOINT_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed controllable fact')
+    holds = all(
+        bool(facts[field])
+        for field in _CONTROLLABLE_MIDPOINT_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -48025,6 +48178,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     AE_CHARACTERIZATION_CLAIM: check_ae_characterization_proof,
     AE_MODULUS_CLAIM: check_ae_modulus_proof,
     AE_ORTHANT_CLAIM: check_ae_orthant_proof,
+    CONTROLLABLE_MIDPOINT_CLAIM: check_controllable_midpoint_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
     FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
         check_family_hull_contains_member_proof
@@ -48511,6 +48665,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.ae_characterization.v1': ('5.2.2',),
     'kernel.ae_modulus_characterization.v1': ('5.2.4',),
     'kernel.ae_orthant_convexity.v1': ('5.2.5',),
+    'kernel.controllable_midpoint_member.v1': ('5.4.2',),
     'expression.rational_polynomial_dag_inclusion.v1': ('1.4.1',),
     'expression.centered_form_evaluation.v1': ('3.3.2',),
     'expression.bicentric_form_evaluation.v1': ('3.5.1',),

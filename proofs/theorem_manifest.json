@@ -83,6 +83,7 @@
     "kernel/BoxLatticeLaws.lean": "7ebb4c0eedf95eb5b5ca7fbccc3c4ecc63d25f00442515a7de413c178a4c5a8d",
     "kernel/BranchAndBoundBounds.lean": "a18b3771dddb1ffd5169d9fb6acdc7e3a631db2ae8602bec9b5565621ab4890e",
     "kernel/BridgeCaseCore.lean": "69c782c8790f213e6d228084b1f9e1196915ea8fae62790ad3813c55de641e23",
+    "kernel/ControllableSet.lean": "5c00543ba393e0a7d715539ee8567cc59bda4ee5dca8b745e710f3aba5133b63",
     "kernel/CosOutwardRounding.lean": "0a3d803d12b5f0facaf8fc12d327a6c5fd8c8f52acd69f0347c40aacbedd9c99",
     "kernel/CosRationalWitness.lean": "acaa4ba3526439f60f455b2598a159f83bae2933eb772421964d65f85777bb58",
     "kernel/DecoratedAddBoundary.lean": "51062fd6b51d2949b1f18b37427fab4db6c35e23bfcd84562d533921367d221f",
@@ -4464,6 +4465,38 @@
       ]
     },
     {
+      "bound_claim": "kernel.controllable_midpoint_member.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "emptiness_np_hardness",
+        "lakes_noskov_representation_5_31",
+        "orthant_emptiness_criteria",
+        "recognizing_functional_maximum",
+        "optimal_or_sharp_enclosure"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "controllable_midpoint_member: for a proper rational interval matrix A, a proper rational interval right-hand side b and a rational point y, if every b_i is nonzero, -1 < max_j chi(A_ij) <= chi(b_i) for every row (Rachek relative narrowness), and y solves the midpoint system (mid A) y = mid b, then for every row b_i is included in the interval row product sum_j A_ij y_j, i.e. y lies in the controllable solution set (theorem 5.4.2). The same file machine-checks proposition 5.4.1: if mid p = mid q, mid p != 0 and chi(p) <= chi(q), then p contains q. Lean: kernel/ControllableSet.lean. Only finite rational data and proper intervals are covered; the NP-hardness of emptiness, the Lakes-Noskov representation (5.31), orthant emptiness criteria, binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/ControllableSet.lean",
+      "proof_sha256": "5c00543ba393e0a7d715539ee8567cc59bda4ee5dca8b745e710f3aba5133b63",
+      "statement_sha256": "8014b662e5c7c1384e699b97b7539a698f22d9042ee872a0ff491314e6ae084a",
+      "theorem_id": "kernel.controllable_midpoint_member.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.cos_outward_rounding.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -7385,11 +7418,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "67b84a0d1aa5402bf3477c3841cecdfe530305a51b833e0945597149257e3bff",
+        "lakefile.toml": "d122586e31b825ce79d3a38babc2da4b9000c862ccc51998df9d9cccaf6d218b",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "3be43f942f8967274dcf364da99bf80631df4ce1a7d97cb74a737f72225bba25"
+        "toolchain.json": "28bd875dcd187baeb06ab8a09c33346284a368e55815e65181cdc4b83a24d83a"
       },
-      "sha256": "14fb2236236ede14de2a531b5cc1f0246b5274c9f1e8174c391a3492f5fac3f1"
+      "sha256": "bc51f190cadfc3c1011d00c09f9fd403b7c4912a7f7c2e3d81ae95f8fb960d36"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

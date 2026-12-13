@@ -44,7 +44,7 @@ w(A, none)    = 0.0
 BCI = Σ w / 65
 ```
 
-Текущий baseline: **BCI ≈ 0.2938** (19.1 / 65 после округления весов).
+Текущий baseline: **BCI ≈ 0.3000** (19.5 / 65 после округления весов).
 Уточняется скриптом, не вручную.
 
 ## 3. Замечание о главе 4
@@ -92,7 +92,7 @@ BCI = Σ w / 65
     {"id": "5.2.4", "kind": "theorem", "chapter": 5, "title": "Характеризация Рона множеств AE-решений", "claim": "kernel.ae_modulus_characterization.v1", "status": "M", "scope": "partial", "note": "рациональный срез (5.18): x∈ΞAE ⇔ |(mid A)x−mid b| ≤ (rad A∃−rad A∀)|x| + (rad b∃−rad b∀); перечисление AE-множеств, 5.2.5, управляемые множества и сложность — вне claim"},
     {"id": "5.2.5", "kind": "theorem", "chapter": 5, "title": "Пересечение AE-множества с ортантами", "claim": "kernel.ae_orthant_convexity.v1", "status": "M", "scope": "partial", "note": "рациональный срез: пересечение ΞAE с ортантом выпукло (линейность концов row-product на ортанте); характеризация вершин (вершинные уравнения или x_i=0) и полиэдральные алгоритмы — вне claim"},
     {"id": "5.4.1", "kind": "theorem", "chapter": 5, "title": "Теорема Лакеева–Носкова (управляемое множество)", "claim": null, "status": "W", "scope": "none", "note": "controlled_set_certificates.py; без claim"},
-    {"id": "5.4.2", "kind": "theorem", "chapter": 5, "title": "Характеризация управляемого множества решений", "claim": null, "status": "W", "scope": "none", "note": "controlled_set_certificates.py; без claim"},
+    {"id": "5.4.2", "kind": "theorem", "chapter": 5, "title": "Характеризация управляемого множества решений", "claim": "kernel.controllable_midpoint_member.v1", "status": "M", "scope": "partial", "note": "рациональный срез: при b_i≠0, −1<max χ(a_ij)≤χ(b_i) решение средней системы (mid A)x=mid b лежит в Ξctl (b⊆A·x); также предложение 5.4.1 (mid p=mid q≠0, χ(p)≤χ(q) ⇒ p⊇q); NP-трудность, (5.31) и критерии по ортантам — вне claim"},
     {"id": "5.8.1", "kind": "proposition", "chapter": 5, "title": "Явная начальная оценка при η = ‖I − ΛA‖ < 1", "claim": null, "status": "W", "scope": "none", "note": "krawczyk_linear_certificates.py; без claim"},
     {"id": "6.2.1", "kind": "theorem", "chapter": 6, "title": "Теорема И.А. Шарой о строении допускового множества", "claim": "kernel.tolerance_row_vertex_description.v1", "status": "M", "scope": "partial", "note": "рациональный срез (6.12): x∈Ξtol ⇔ все вершинные строки vert A_i: удовлетворяют b̲_i≤ax≤b̄_i; вершинная форма (6.10), полиэдральность, ограниченность (гл. 6.3) и представление Рона (6.13) — вне claim"},
     {"id": "6.2.2", "kind": "theorem", "chapter": 6, "title": "Теорема Рона о допусковом множестве решений", "claim": "kernel.tolerance_rohn_representation.v1", "status": "M", "scope": "partial", "note": "рациональный срез (6.13): x∈Ξtol ⇔ x=x′−x′′, x′,x′′≥0, Ax′−Ax′′⊆b; также тождества Ax=[(mid A)x−(rad A)|x|, (mid A)x+(rad A)|x|]; полиэдральность, ограниченность, перечисление решений и LP-алгоритмы — вне claim"},
@@ -137,9 +137,9 @@ BCI = Σ w / 65
 
 ## 5. Как читать baseline
 
-- 65 позиций, из них **M** — 20 (1 full + 19 partial), **C** — 11, **W** — 31,
+- 65 позиций, из них **M** — 21 (1 full + 20 partial), **C** — 11, **W** — 30,
   **A** — 3.
-- BCI ≈ 0.2938. Это честный старт: почти вся solver-теория книги —
+- BCI ≈ 0.3000. Это честный старт: почти вся solver-теория книги —
   witness-only или контракты с гипотезами.
 - Цель плана (`BOOK_COVERAGE_PLAN.md`) — BCI ≥ 0.55 при том же N.
 

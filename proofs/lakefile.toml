@@ -144,6 +144,7 @@ roots = [
   "kernel.BranchAndBoundBounds",
   "kernel.AeCharacterization",
   "kernel.AeOrthant",
+  "kernel.ControllableSet",
   "kernel.FamilyHullMonotonicity",
   "kernel.BoxLatticeLaws",
   "kernel.PolynomialDagPointEvaluation",

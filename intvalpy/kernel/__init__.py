@@ -417,6 +417,10 @@ from .proof_carrying import AE_ORTHANT_CLAIM
 from .proof_carrying import ae_orthant_spec_facts
 from .proof_carrying import ae_orthant_facts
 from .proof_carrying import check_ae_orthant_proof
+from .proof_carrying import CONTROLLABLE_MIDPOINT_CLAIM
+from .proof_carrying import controllable_midpoint_spec_facts
+from .proof_carrying import controllable_midpoint_facts
+from .proof_carrying import check_controllable_midpoint_proof
 from .proof_carrying import ADD_PROPER_CLAIM
 from .proof_carrying import add_proper_spec_facts
 from .proof_carrying import add_proper_facts

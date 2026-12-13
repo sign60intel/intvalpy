@@ -188,6 +188,9 @@ EXPECTED_CLAIMS = {
     'kernel.ae_orthant_convexity.v1': (
         ip.AE_ORTHANT_CLAIM
     ),
+    'kernel.controllable_midpoint_member.v1': (
+        ip.CONTROLLABLE_MIDPOINT_CLAIM
+    ),
     'kernel.add_proper.v1': (
         ip.ADD_PROPER_CLAIM
     ),
