@@ -222,6 +222,7 @@ Registered claims:
      "kernel.stage5_pinned_native_conformance.v1",
      "kernel.stage5_reference_rounding.v1",
      "kernel.stage5_wire_serialization.v1",
+     "kernel.strong_nonsingularity.v1",
      "kernel.true_zero_interval_division.v1",
      "kernel.zero_free_improper_division.v1",
      "kernel.zero_free_product_nonzero.v1",
@@ -441,6 +442,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/Stage5PinnedNativeConformance.lean": "378f8e671a4765e99e321bf8f82466887bb78d8dfe4c9c8bfb3240f472615c38",
        "kernel/Stage5Reference.lean": "040948084a2bc3fdcabbfbc6a798147b4e02f22b3ed3e21d108f80431318be61",
        "kernel/Stage5WireSerialization.lean": "e5686a2b2cf32db3da426e119b976d961a2c4fcbb01736474973d6c1bdfb670a",
+       "kernel/StrongRegularity.lean": "e4e8ecb3de28f9a017289f2913d2a070180b545b4588e124530226ee5a54ebde",
        "kernel/SubdivisionHullCore.lean": "269baaf9a88280939332f2547369b6e515933611a87c44a26876796b405e195e",
        "kernel/TrueZeroIntervalDivision.lean": "f4abcbde87d0223317a7c01f8f5febef7ce6d360cdd8674aec7cf079f3b93774",
        "kernel/ZeroDivisorLaws.lean": "d193dadf69422649f62f811cbe3ef396e0a4ea644d5cc39d5ff86cda2feae5c0",
@@ -6754,6 +6756,39 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.strong_nonsingularity.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "spectral_radius_conformance",
+           "exact_book_criterion_necessity",
+           "interval_arithmetic_mid_rad_construction",
+           "interval_inverse_enclosure",
+           "solution_set_preservation",
+           "optimal_or_sharp_enclosure"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "interval_strongly_nonsingular: for rational matrices mid, inverseMid, radius of size n+1, if inverseMid * mid = I, radius is entrywise nonnegative and the row-sum norm || |inverseMid| * radius ||_inf is strictly less than 1, then for every rational deviation D with |D_ij| <= radius_ij the point matrix mid + D has a two-sided rational inverse ((mid+D)*B = B*(mid+D) = I). The proof bounds ||inverseMid*D||_inf <= || |inverseMid|*radius ||_inf < 1, applies the P1.4 Neumann inverse bound to I + inverseMid*D, and converts the resulting left inverse of mid+D into a two-sided inverse by finite-dimensional regularity. Lean: kernel/StrongRegularity.lean. This is a row-sum sufficient condition, not the exact book spectral-radius criterion rho(|(mid A)^-1| rad A) < 1: necessity, the spectral-radius formulation, interval-arithmetic mid/rad construction, inverse enclosure and solution-set preservation are not claimed.",
+         "proof_file": "kernel/StrongRegularity.lean",
+         "proof_sha256": "e4e8ecb3de28f9a017289f2913d2a070180b545b4588e124530226ee5a54ebde",
+         "statement_sha256": "df6507043366b623087b907d8783426ffe32869cdb4a1dcd8e273923ef5fa821",
+         "theorem_id": "kernel.strong_nonsingularity.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.true_zero_interval_division.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -7255,11 +7290,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "95293a0c476d7c8929b01ab65ce87e2acac166ec06dc54e209c87c2ba2e55c92",
+           "lakefile.toml": "4db6a7581543819010cf347e95e1a3d05f0dbe98590372278c5f38aa45e9e729",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "3b07497d0cfcec25309e7b9ed12068d87d359dfff86c350371dc238b63cf22a8"
+           "toolchain.json": "9e82abdbe772599101496498ca6e44c123d7c9349caddcea7e2f3d75ef13cf0f"
          },
-         "sha256": "c66358f8a1589a88e2bba2c20454c9dafac8db9d3dbc826acb0ad3ef338c1c68"
+         "sha256": "b0b6f246668066813b153749a839641c0fbea9c10be329a2650ca04725e8cd63"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

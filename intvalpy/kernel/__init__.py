@@ -369,6 +369,10 @@ from .proof_carrying import H_MATRIX_REGULAR_CLAIM
 from .proof_carrying import h_matrix_regular_spec_facts
 from .proof_carrying import h_matrix_regular_facts
 from .proof_carrying import check_h_matrix_regular_proof
+from .proof_carrying import STRONG_NONSINGULARITY_CLAIM
+from .proof_carrying import strong_nonsingularity_spec_facts
+from .proof_carrying import strong_nonsingularity_facts
+from .proof_carrying import check_strong_nonsingularity_proof
 from .proof_carrying import ADD_PROPER_CLAIM
 from .proof_carrying import add_proper_spec_facts
 from .proof_carrying import add_proper_facts

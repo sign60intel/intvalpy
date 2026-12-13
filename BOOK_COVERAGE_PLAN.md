@@ -117,23 +117,24 @@ HBR, PSS/PPS. Сейчас гл. 2 — 0 trusted-base claims.
 | P1.4 | 2.7 обратные матрицы | Schultz/Neumann enclosure как следствие P1.3 | M | средний |
 | P1.5 | 2.8 M-матрицы | положительный вектор ⇒ `A⁻¹ ≥ 0` (через расщепление) | M | средний |
 | P1.6 | 2.9 H-матрицы | comparison matrix M ⇒ регулярность | M | средний |
-| P1.7 | 2.5–2.6 сильная неособенность | критерий сильной неособенности (C или M) | C→M | высокий |
+| P1.7 | 2.5–2.6 сильная неособенность | критерий сильной неособенности (C или M) | M (scoped) | высокий |
 | P1.8 | 7.1.1 / Collatz–Wielandt | spectral radius bound — явная гипотеза, не аксиома | C | высокий |
 
-Статус: **P1.1–P1.6 закрыты** —
+Статус: **P1.1–P1.7 закрыты** —
 `kernel.interval_norm_monotone.v1` (`IntervalNormCore.lean`),
 `kernel.interval_metric_axioms.v1` (`IntervalMetricCore.lean`),
 `kernel.neumann_regularity.v1` (`NeumannRegularity.lean`),
 `kernel.neumann_inverse_bound.v1` (`NeumannInverse.lean`),
-`kernel.m_matrix_normalized_criterion.v1` (`MMatrix.lean`) и
-`kernel.h_matrix_regular.v1` (`HMatrix.lean`).
-Индекс: 65 позиций, BCI ≈ 0.232. Остальные P1.x — открыты.
+`kernel.m_matrix_normalized_criterion.v1` (`MMatrix.lean`),
+`kernel.h_matrix_regular.v1` (`HMatrix.lean`) и
+`kernel.strong_nonsingularity.v1` (`StrongRegularity.lean`).
+Индекс: 65 позиций, BCI ≈ 0.238. Остальные P1.x — открыты.
 
 Lean-путь: **избегать Perron–Frobenius**. Использовать sup-норму и
 Neumann-ряд: это уже доступно в текущем Mathlib-наборе (ряды, суммы,
 порядок). Spectral radius optimality оставить C с явной гипотезой.
 
-**Exit P1:** 5 M-claim'ов в гл. 2; preconditioning-контракт больше не
+**Exit P1:** 6 M-claim'ов в гл. 2; preconditioning-контракт больше не
 ссылается на недоказанную матричную теорию без пометки.
 
 ## 7. Phase 2 — допусковые множества (гл. 6), signature-теория

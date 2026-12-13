@@ -152,6 +152,9 @@ EXPECTED_CLAIMS = {
     'kernel.h_matrix_regular.v1': (
         ip.H_MATRIX_REGULAR_CLAIM
     ),
+    'kernel.strong_nonsingularity.v1': (
+        ip.STRONG_NONSINGULARITY_CLAIM
+    ),
     'kernel.add_proper.v1': (
         ip.ADD_PROPER_CLAIM
     ),

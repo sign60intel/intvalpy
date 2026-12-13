@@ -204,6 +204,10 @@ __all__ = [
     'h_matrix_regular_spec_facts',
     'h_matrix_regular_facts',
     'check_h_matrix_regular_proof',
+    'STRONG_NONSINGULARITY_CLAIM',
+    'strong_nonsingularity_spec_facts',
+    'strong_nonsingularity_facts',
+    'check_strong_nonsingularity_proof',
     'ADD_PROPER_CLAIM',
     'add_proper_spec_facts',
     'add_proper_facts',
@@ -941,6 +945,9 @@ M_MATRIX_NORMALIZED_CLAIM = (
 )
 H_MATRIX_REGULAR_CLAIM = (
     'kernel.h_matrix_regular.v1'
+)
+STRONG_NONSINGULARITY_CLAIM = (
+    'kernel.strong_nonsingularity.v1'
 )
 ADD_PROPER_CLAIM = (
     'kernel.add_proper.v1'
@@ -15488,6 +15495,34 @@ def h_matrix_regular_spec_facts() -> Dict[str, Any]:
     return dict(_H_MATRIX_REGULAR_SPEC)
 
 
+_STRONG_NONSINGULARITY_SPEC: Dict[str, Any] = {
+    'theorem_name': 'interval_strongly_nonsingular',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'mid_left_inverse_holds',
+        'radius_nonnegative',
+        'row_sum_contraction_holds',
+        'deviation_within_radius',
+        'right_inverse_holds',
+        'left_inverse_holds',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'spectral_radius_conformance',
+        'exact_book_criterion_necessity',
+        'interval_arithmetic_mid_rad_construction',
+        'interval_inverse_enclosure',
+        'solution_set_preservation',
+        'optimal_or_sharp_enclosure',
+    ),
+    'conclusion': 'row_sum_contraction_implies_pointwise_strong_nonsingularity',
+}
+
+
+def strong_nonsingularity_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the strong-nonsingularity slice."""
+    return dict(_STRONG_NONSINGULARITY_SPEC)
+
+
 _ADD_PROPER_SPEC: Dict[str, Any] = {
     'theorem_name': 'add_proper',
     'external_hypotheses': (),
@@ -20662,6 +20697,162 @@ def check_h_matrix_regular_proof(
         and bool(facts['comparant_positive_row_sums'])
         and bool(facts['right_inverse_holds'])
         and bool(facts['left_inverse_holds'])
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def strong_nonsingularity_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the rational strong-nonsingularity witness."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': ('strong-nonsingularity inputs must be a dictionary',)
+        }
+
+    def square_matrix(value: Any) -> Optional[List[List[Fraction]]]:
+        if not isinstance(value, (list, tuple)) or not value:
+            return None
+        width = len(value[0]) if isinstance(value[0], (list, tuple)) else 0
+        if width == 0:
+            return None
+        result = []
+        for row in value:
+            if not isinstance(row, (list, tuple)) or len(row) != width:
+                return None
+            parsed = [_fraction(item) for item in row]
+            if any(item is None for item in parsed):
+                return None
+            result.append(parsed)
+        return result
+
+    mid = square_matrix(inputs.get('mid'))
+    inverse_mid = square_matrix(inputs.get('inverseMid'))
+    radius = square_matrix(inputs.get('radius'))
+    deviation = square_matrix(inputs.get('deviation'))
+    inverse = square_matrix(inputs.get('inverse'))
+    errors: List[str] = []
+    for name, value in (
+        ('mid', mid),
+        ('inverseMid', inverse_mid),
+        ('radius', radius),
+        ('deviation', deviation),
+        ('inverse', inverse),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        mid is not None
+        and inverse_mid is not None
+        and radius is not None
+        and deviation is not None
+        and inverse is not None
+    )
+    size = len(mid)
+    matrices = (mid, inverse_mid, radius, deviation, inverse)
+    if (
+        size == 0
+        or any(len(matrix) != size for matrix in matrices)
+        or any(len(row) != size for matrix in matrices for row in matrix)
+    ):
+        return {
+            'errors': (
+                'mid, inverseMid, radius, deviation and inverse must be square '
+                'and nonempty',
+            )
+        }
+
+    def product(left, right):
+        return [
+            [
+                sum(
+                    left[row][index] * right[index][column]
+                    for index in range(size)
+                )
+                for column in range(size)
+            ]
+            for row in range(size)
+        ]
+
+    identity = [
+        [Fraction(1) if row == column else Fraction(0) for column in range(size)]
+        for row in range(size)
+    ]
+    absolute_inverse_mid = [
+        [abs(entry) for entry in row] for row in inverse_mid
+    ]
+    contraction_matrix = product(absolute_inverse_mid, radius)
+    row_sum_norm = max(
+        sum(abs(entry) for entry in row) for row in contraction_matrix
+    )
+    perturbed = [
+        [mid[row][column] + deviation[row][column] for column in range(size)]
+        for row in range(size)
+    ]
+    right = product(perturbed, inverse)
+    left = product(inverse, perturbed)
+    return {
+        'errors': (),
+        'mid': mid,
+        'inverseMid': inverse_mid,
+        'radius': radius,
+        'deviation': deviation,
+        'inverse': inverse,
+        'perturbed': perturbed,
+        'row_sum_norm': row_sum_norm,
+        'mid_left_inverse_holds': product(inverse_mid, mid) == identity,
+        'radius_nonnegative': all(
+            radius[row][column] >= 0
+            for row in range(size)
+            for column in range(size)
+        ),
+        'row_sum_contraction_holds': row_sum_norm < 1,
+        'deviation_within_radius': all(
+            abs(deviation[row][column]) <= radius[row][column]
+            for row in range(size)
+            for column in range(size)
+        ),
+        'right_inverse_holds': right == identity,
+        'left_inverse_holds': left == identity,
+    }
+
+
+def check_strong_nonsingularity_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean row-sum strong-nonsingularity slice in Python."""
+    envelope = check_certificate(
+        certificate, STRONG_NONSINGULARITY_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('strong-nonsingularity inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _STRONG_NONSINGULARITY_SPEC, errors
+    )
+    for field in _STRONG_NONSINGULARITY_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the strong-nonsingularity contract'
+            )
+    facts = strong_nonsingularity_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _STRONG_NONSINGULARITY_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed strong-nonsingularity fact'
+            )
+    holds = all(
+        bool(facts[field])
+        for field in _STRONG_NONSINGULARITY_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -45903,6 +46094,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     NEUMANN_INVERSE_BOUND_CLAIM: check_neumann_inverse_bound_proof,
     M_MATRIX_NORMALIZED_CLAIM: check_m_matrix_normalized_proof,
     H_MATRIX_REGULAR_CLAIM: check_h_matrix_regular_proof,
+    STRONG_NONSINGULARITY_CLAIM: check_strong_nonsingularity_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
     FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
         check_family_hull_contains_member_proof
@@ -46379,6 +46571,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.neumann_inverse_bound.v1': ('2.7',),
     'kernel.m_matrix_normalized_criterion.v1': ('2.8.2',),
     'kernel.h_matrix_regular.v1': ('2.9',),
+    'kernel.strong_nonsingularity.v1': ('2.6.1',),
     'expression.rational_polynomial_dag_inclusion.v1': ('1.4.1',),
     'expression.centered_form_evaluation.v1': ('3.3.2',),
     'expression.bicentric_form_evaluation.v1': ('3.5.1',),

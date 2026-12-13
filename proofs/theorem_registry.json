@@ -6443,6 +6443,37 @@
         "solution_set_preservation",
         "optimal_or_sharp_enclosure"
       ]
+    },
+    {
+      "theorem_id": "kernel.strong_nonsingularity.v1",
+      "bound_claim": "kernel.strong_nonsingularity.v1",
+      "formal_statement": "interval_strongly_nonsingular: for rational matrices mid, inverseMid, radius of size n+1, if inverseMid * mid = I, radius is entrywise nonnegative and the row-sum norm || |inverseMid| * radius ||_inf is strictly less than 1, then for every rational deviation D with |D_ij| <= radius_ij the point matrix mid + D has a two-sided rational inverse ((mid+D)*B = B*(mid+D) = I). The proof bounds ||inverseMid*D||_inf <= || |inverseMid|*radius ||_inf < 1, applies the P1.4 Neumann inverse bound to I + inverseMid*D, and converts the resulting left inverse of mid+D into a two-sided inverse by finite-dimensional regularity. Lean: kernel/StrongRegularity.lean. This is a row-sum sufficient condition, not the exact book spectral-radius criterion rho(|(mid A)^-1| rad A) < 1: necessity, the spectral-radius formulation, interval-arithmetic mid/rad construction, inverse enclosure and solution-set preservation are not claimed.",
+      "proof_file": "kernel/StrongRegularity.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "spectral_radius_conformance",
+        "exact_book_criterion_necessity",
+        "interval_arithmetic_mid_rad_construction",
+        "interval_inverse_enclosure",
+        "solution_set_preservation",
+        "optimal_or_sharp_enclosure"
+      ]
     }
   ]
 }

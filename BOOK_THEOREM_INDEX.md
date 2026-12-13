@@ -41,17 +41,17 @@ w(C, partial) = 0.5
 w(W, none)    = 0.1
 w(A, none)    = 0.0
 
-BCI = Σ w / 60
+BCI = Σ w / 65
 ```
 
-Текущий baseline: **BCI ≈ 0.232** (15.1 / 65 после округления весов).
+Текущий baseline: **BCI ≈ 0.2385** (15.5 / 65 после округления весов).
 Уточняется скриптом, не вручную.
 
 ## 3. Замечание о главе 4
 
 В главе 4 («Постановки интервальных задач») нет нумерованных теорем или
 предложений: это определения и классификация трёх парадигм. Поэтому глава 4
-не входит в 64 позиции; её покрытие измеряется отдельно по наличию
+не входит в 65 позиций; её покрытие измеряется отдельно по наличию
 `ae_uncertainty.py` и characterization-контрактов (статус W) в
 `BOOK_COVERAGE_MAP.md`.
 
@@ -77,7 +77,7 @@ BCI = Σ w / 60
     {"id": "2.5", "kind": "section", "chapter": 2, "title": "Неособенные матрицы: норменный критерий Неймана", "claim": "kernel.neumann_regularity.v1", "status": "M", "scope": "partial", "note": "‖I−CA‖∞<1 ⇒ A инъективна; ρ-критерий и enclosure обратной — вне claim"},
     {"id": "2.5.3", "kind": "theorem", "chapter": 2, "title": "Критерий Баумана неособенности интервальной матрицы", "claim": null, "status": "W", "scope": "none", "note": "regularity.py; без claim"},
     {"id": "2.5.6", "kind": "theorem", "chapter": 2, "title": "Признак Бека: ρ(|(mid A)^-1| rad A) < 1", "claim": null, "status": "W", "scope": "none", "note": "regularity.py; без claim"},
-    {"id": "2.6.1", "kind": "proposition", "chapter": 2, "title": "Критерий сильной неособенности", "claim": null, "status": "W", "scope": "none", "note": "regularity.py; без claim"},
+    {"id": "2.6.1", "kind": "proposition", "chapter": 2, "title": "Критерий сильной неособенности", "claim": "kernel.strong_nonsingularity.v1", "status": "M", "scope": "partial", "note": "достаточное условие ‖|(mid A)⁻¹|·rad A‖∞<1 ⇒ каждая точечная mid A+D (|D|≤rad A) обратима; точный ρ-критерий и необходимость — вне claim"},
     {"id": "2.7", "kind": "section", "chapter": 2, "title": "Обратные интервальные матрицы: норменная оценка обратной", "claim": "kernel.neumann_inverse_bound.v1", "status": "M", "scope": "partial", "note": "‖I−A‖∞<1 ⇒ A⁻¹ существует и ‖A⁻¹‖∞ ≤ 1/(1−‖I−A‖∞); интервальный enclosure и ρ-критерий — вне claim"},
     {"id": "2.8.2", "kind": "theorem", "chapter": 2, "title": "Интервальная M-матрица: критерий через граничные матрицы", "claim": "kernel.m_matrix_normalized_criterion.v1", "status": "M", "scope": "partial", "note": "нормализованный случай: Z-матрица с A·1>0 ⇒ A⁻¹≥0; общий случай через диагональное масштабирование — вне claim; интервальный критерий через граничные матрицы — вне claim"},
     {"id": "2.9", "kind": "section", "chapter": 2, "title": "Интервальные H-матрицы: компарант и регулярность", "claim": "kernel.h_matrix_regular.v1", "status": "M", "scope": "partial", "note": "точечная рациональная H-матрица: компарант — нормированная M-матрица (⟨A⟩·1>0) ⇒ A неособенна; интервальный случай, оценка ‖A⁻¹‖≤⟨A⟩⁻¹ и ρ-критерий — вне claim"},
@@ -137,9 +137,9 @@ BCI = Σ w / 60
 
 ## 5. Как читать baseline
 
-- 65 позиций, из них **M** — 10 (1 full + 9 partial), **C** — 11, **W** — 41,
+- 65 позиций, из них **M** — 11 (1 full + 10 partial), **C** — 11, **W** — 40,
   **A** — 3.
-- BCI ≈ 0.232. Это честный старт: почти вся solver-теория книги —
+- BCI ≈ 0.2385. Это честный старт: почти вся solver-теория книги —
   witness-only или контракты с гипотезами.
 - Цель плана (`BOOK_COVERAGE_PLAN.md`) — BCI ≥ 0.55 при том же N.
 
