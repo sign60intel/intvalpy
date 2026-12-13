@@ -72,6 +72,7 @@ Registered claims:
      "formal_ae.inner_maximality.v1",
      "kernel.add_proper.v1",
      "kernel.ae_characterization.v1",
+     "kernel.ae_kaucher_characteristic.v1",
      "kernel.ae_modulus_characterization.v1",
      "kernel.ae_orthant_convexity.v1",
      "kernel.binary64_automatic_binade_mixed_sign_addition.v1",
@@ -288,6 +289,7 @@ conformance or machine-checked transcendental series remainders.
      "manifest_version": "1.0.0",
      "proof_files": {
        "kernel/AeCharacterization.lean": "cdfce27bcf0d782bd2336b8b0cb6eb702873c368a32ee53a6d396e1f68e1d40c",
+       "kernel/AeKaucher.lean": "d9a59e026c17b31cad136c4f5984e566e0d49f398902449753b2f2b85b45101b",
        "kernel/AeModulus.lean": "b404159ee5916a22fd73bb8b766749c640dc8fae2a190c0baf8138fd47a5795d",
        "kernel/AeOrthant.lean": "72dcd9402810f99fcb90daddd5764e2fa4c8992851185a88cc0099ae47e6ba38",
        "kernel/ArithmeticLaws.lean": "6b13ba77e37d173fb68bf622aa363b86bf5a5a527d3ba15870faf3f2f4150c91",
@@ -685,6 +687,37 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "cdfce27bcf0d782bd2336b8b0cb6eb702873c368a32ee53a6d396e1f68e1d40c",
          "statement_sha256": "58270aecd7a82fff751eaac991a6e6d8bc5d99c6ac95e333c76ba0ad858e0eda",
          "theorem_id": "kernel.ae_characterization.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.ae_kaucher_characteristic.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "polyhedral_system_5_22",
+           "vertex_characterization_5_2_5",
+           "book_index_position",
+           "optimal_or_sharp_enclosure"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "ae_characterization_kaucher: for proper rational interval matrices A_all and A_exist, interval vectors b_all and b_exist and a rational point x, the inclusion A_all x - b_all in b_exist - A_exist x holds if and only if the Kaucher inclusion Ac x in bc holds, where Ac_ij = [A_all_ij.lower + A_exist_ij.upper, A_all_ij.upper + A_exist_ij.lower] and bc_i = [b_all_i.upper + b_exist_i.lower, b_all_i.lower + b_exist_i.upper] and the Kaucher product with the point x selects the upper (lower) endpoint for a negative (nonnegative) coordinate (theorem 5.2.3, definition 5.2.3). Lean: kernel/AeKaucher.lean. Section 5.2.3 has no position in the fixed 65-position book index, so this claim carries no index reference. Only finite rational data and proper intervals are covered; the polyhedral system (5.22), the vertex characterization of 5.2.5, binary64 and compiled conformance are not claimed.",
+         "proof_file": "kernel/AeKaucher.lean",
+         "proof_sha256": "d9a59e026c17b31cad136c4f5984e566e0d49f398902449753b2f2b85b45101b",
+         "statement_sha256": "cf191d6f59926b99db2d38623691e2a00040c92b4911511c80ef01d45beb1887",
+         "theorem_id": "kernel.ae_kaucher_characteristic.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -7704,11 +7737,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "d122586e31b825ce79d3a38babc2da4b9000c862ccc51998df9d9cccaf6d218b",
+           "lakefile.toml": "955926eed75f5ef351d8ddc3e1b1b648d3d1c76039fb1aafd5276942db11a311",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "28bd875dcd187baeb06ab8a09c33346284a368e55815e65181cdc4b83a24d83a"
+           "toolchain.json": "27ede6f19b193bc2b89fc1aa27cc1cc50d3b4ac310cbc086a1d27221aa4b49ac"
          },
-         "sha256": "bc51f190cadfc3c1011d00c09f9fd403b7c4912a7f7c2e3d81ae95f8fb960d36"
+         "sha256": "863a13b8751827c449d293db5fd7b6e08e4e99872b6e1331e5439d775f05c4ab"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

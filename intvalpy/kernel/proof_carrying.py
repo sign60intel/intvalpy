@@ -256,6 +256,10 @@ __all__ = [
     'controllable_midpoint_spec_facts',
     'controllable_midpoint_facts',
     'check_controllable_midpoint_proof',
+    'AE_KAUCHER_CLAIM',
+    'ae_kaucher_spec_facts',
+    'ae_kaucher_facts',
+    'check_ae_kaucher_proof',
     'ADD_PROPER_CLAIM',
     'add_proper_spec_facts',
     'add_proper_facts',
@@ -1032,6 +1036,9 @@ AE_ORTHANT_CLAIM = (
 )
 CONTROLLABLE_MIDPOINT_CLAIM = (
     'kernel.controllable_midpoint_member.v1'
+)
+AE_KAUCHER_CLAIM = (
+    'kernel.ae_kaucher_characteristic.v1'
 )
 ADD_PROPER_CLAIM = (
     'kernel.add_proper.v1'
@@ -15892,6 +15899,28 @@ def controllable_midpoint_spec_facts() -> Dict[str, Any]:
     return dict(_CONTROLLABLE_MIDPOINT_SPEC)
 
 
+_AE_KAUCHER_SPEC: Dict[str, Any] = {
+    'theorem_name': 'ae_characterization_kaucher',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'inclusion_holds',
+        'kaucher_inclusion_holds',
+        'characterization_agrees',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'polyhedral_system_5_22',
+        'vertex_characterization_5_2_5',
+        'book_index_position',
+    ),
+    'conclusion': 'ae_set_equals_kaucher_characteristic_inclusion',
+}
+
+
+def ae_kaucher_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the characteristic-matrix slice."""
+    return dict(_AE_KAUCHER_SPEC)
+
+
 _ADD_PROPER_SPEC: Dict[str, Any] = {
     'theorem_name': 'add_proper',
     'external_hypotheses': (),
@@ -22923,6 +22952,128 @@ def check_controllable_midpoint_proof(
     holds = all(
         bool(facts[field])
         for field in _CONTROLLABLE_MIDPOINT_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _kaucher_row_product(
+    row: Sequence[Tuple[Fraction, Fraction]], point: Sequence[Fraction]
+) -> Tuple[Fraction, Fraction]:
+    """Point specialization of the Kaucher product, in endpoint form."""
+    lower = Fraction(0)
+    upper = Fraction(0)
+    for column, entry in enumerate(row):
+        value = point[column]
+        if value >= 0:
+            lower += entry[0] * value
+            upper += entry[1] * value
+        else:
+            lower += entry[1] * value
+            upper += entry[0] * value
+    return lower, upper
+
+
+def ae_kaucher_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute theorem 5.2.3's characteristic inclusion on a witness."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Kaucher inputs must be a dictionary',)}
+    a_all = _fraction_interval_matrix(inputs.get('matrixAll'))
+    a_exist = _fraction_interval_matrix(inputs.get('matrixExist'))
+    b_all = _fraction_interval_vector(inputs.get('rhsAll'))
+    b_exist = _fraction_interval_vector(inputs.get('rhsExist'))
+    point = _fraction_point_vector(inputs.get('point'))
+    errors: List[str] = []
+    for name, value in (
+        ('matrixAll', a_all),
+        ('matrixExist', a_exist),
+        ('rhsAll', b_all),
+        ('rhsExist', b_exist),
+        ('point', point),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        a_all is not None and a_exist is not None and b_all is not None
+        and b_exist is not None and point is not None
+    )
+    rows = len(a_all)
+    columns = len(a_all[0])
+    if (
+        len(a_exist) != rows
+        or len(b_all) != rows
+        or len(b_exist) != rows
+        or any(len(row) != columns for row in a_all)
+        or any(len(row) != columns for row in a_exist)
+        or len(point) != columns
+    ):
+        return {'errors': ('the AE data dimensions are inconsistent',)}
+
+    inclusion_holds = True
+    kaucher_inclusion_holds = True
+    for row in range(rows):
+        all_low, all_up = _row_sum_values(a_all[row], point)
+        exist_low, exist_up = _row_sum_values(a_exist[row], point)
+        if not (
+            b_exist[row][0] - exist_up <= all_low - b_all[row][1]
+            and all_up - b_all[row][0] <= b_exist[row][1] - exist_low
+        ):
+            inclusion_holds = False
+        characteristic = [
+            (entry_all[0] + entry_exist[1], entry_all[1] + entry_exist[0])
+            for entry_all, entry_exist in zip(a_all[row], a_exist[row])
+        ]
+        kaucher_low, kaucher_up = _kaucher_row_product(characteristic, point)
+        characteristic_rhs = (
+            b_all[row][1] + b_exist[row][0],
+            b_all[row][0] + b_exist[row][1],
+        )
+        if not (
+            characteristic_rhs[0] <= kaucher_low
+            and kaucher_up <= characteristic_rhs[1]
+        ):
+            kaucher_inclusion_holds = False
+    return {
+        'errors': (),
+        'inclusion_holds': inclusion_holds,
+        'kaucher_inclusion_holds': kaucher_inclusion_holds,
+        'characterization_agrees': inclusion_holds == kaucher_inclusion_holds,
+    }
+
+
+def check_ae_kaucher_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean characteristic-matrix slice in Python."""
+    envelope = check_certificate(
+        certificate,
+        AE_KAUCHER_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Kaucher inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _AE_KAUCHER_SPEC, errors)
+    for field in _AE_KAUCHER_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = ae_kaucher_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _AE_KAUCHER_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed Kaucher fact')
+    holds = all(
+        bool(facts[field])
+        for field in _AE_KAUCHER_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -48179,6 +48330,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     AE_MODULUS_CLAIM: check_ae_modulus_proof,
     AE_ORTHANT_CLAIM: check_ae_orthant_proof,
     CONTROLLABLE_MIDPOINT_CLAIM: check_controllable_midpoint_proof,
+    AE_KAUCHER_CLAIM: check_ae_kaucher_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
     FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
         check_family_hull_contains_member_proof

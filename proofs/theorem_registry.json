@@ -6840,6 +6840,35 @@
         "recognizing_functional_maximum",
         "optimal_or_sharp_enclosure"
       ]
+    },
+    {
+      "theorem_id": "kernel.ae_kaucher_characteristic.v1",
+      "bound_claim": "kernel.ae_kaucher_characteristic.v1",
+      "formal_statement": "ae_characterization_kaucher: for proper rational interval matrices A_all and A_exist, interval vectors b_all and b_exist and a rational point x, the inclusion A_all x - b_all in b_exist - A_exist x holds if and only if the Kaucher inclusion Ac x in bc holds, where Ac_ij = [A_all_ij.lower + A_exist_ij.upper, A_all_ij.upper + A_exist_ij.lower] and bc_i = [b_all_i.upper + b_exist_i.lower, b_all_i.lower + b_exist_i.upper] and the Kaucher product with the point x selects the upper (lower) endpoint for a negative (nonnegative) coordinate (theorem 5.2.3, definition 5.2.3). Lean: kernel/AeKaucher.lean. Section 5.2.3 has no position in the fixed 65-position book index, so this claim carries no index reference. Only finite rational data and proper intervals are covered; the polyhedral system (5.22), the vertex characterization of 5.2.5, binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/AeKaucher.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "polyhedral_system_5_22",
+        "vertex_characterization_5_2_5",
+        "book_index_position",
+        "optimal_or_sharp_enclosure"
+      ]
     }
   ]
 }

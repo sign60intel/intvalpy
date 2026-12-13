@@ -191,6 +191,9 @@ EXPECTED_CLAIMS = {
     'kernel.controllable_midpoint_member.v1': (
         ip.CONTROLLABLE_MIDPOINT_CLAIM
     ),
+    'kernel.ae_kaucher_characteristic.v1': (
+        ip.AE_KAUCHER_CLAIM
+    ),
     'kernel.add_proper.v1': (
         ip.ADD_PROPER_CLAIM
     ),
