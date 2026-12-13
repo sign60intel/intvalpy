@@ -139,6 +139,7 @@ roots = [
   "kernel.ToleranceRowVertex",
   "kernel.ToleranceRohn",
   "kernel.ToleranceCorrection",
+  "kernel.ToleranceBoxRadius",
   "kernel.FamilyHullMonotonicity",
   "kernel.BoxLatticeLaws",
   "kernel.PolynomialDagPointEvaluation",

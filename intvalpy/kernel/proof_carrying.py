@@ -228,6 +228,10 @@ __all__ = [
     'tolerance_correction_spec_facts',
     'tolerance_correction_facts',
     'check_tolerance_correction_proof',
+    'TOLERANCE_BOX_RADIUS_CLAIM',
+    'tolerance_box_radius_spec_facts',
+    'tolerance_box_radius_facts',
+    'check_tolerance_box_radius_proof',
     'ADD_PROPER_CLAIM',
     'add_proper_spec_facts',
     'add_proper_facts',
@@ -983,6 +987,9 @@ TOLERANCE_ROHN_CLAIM = (
 )
 TOLERANCE_CORRECTION_CLAIM = (
     'kernel.tolerance_correction_core.v1'
+)
+TOLERANCE_BOX_RADIUS_CLAIM = (
+    'kernel.tolerance_box_radius.v1'
 )
 ADD_PROPER_CLAIM = (
     'kernel.add_proper.v1'
@@ -15681,6 +15688,30 @@ def tolerance_correction_spec_facts() -> Dict[str, Any]:
     return dict(_TOLERANCE_CORRECTION_SPEC)
 
 
+_TOLERANCE_BOX_RADIUS_SPEC: Dict[str, Any] = {
+    'theorem_name': 'tolerance_member_box_vertex_radius',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'center_membership',
+        'radius_nonnegative',
+        'corner_inclusions_hold',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'weighted_scaling_vector',
+        'neumaier_procedure',
+        'shaydurov_procedure',
+        'optimal_center_choice',
+        'numerical_radius_optimization',
+    ),
+    'conclusion': 'box_with_vertex_radius_is_included_in_tolerance_set',
+}
+
+
+def tolerance_box_radius_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the theorem 6.7.1 slice."""
+    return dict(_TOLERANCE_BOX_RADIUS_SPEC)
+
+
 _ADD_PROPER_SPEC: Dict[str, Any] = {
     'theorem_name': 'add_proper',
     'external_hypotheses': (),
@@ -21751,6 +21782,140 @@ def check_tolerance_correction_proof(
     holds = all(
         bool(facts[field])
         for field in _TOLERANCE_CORRECTION_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _mask_vertex_row(
+    row: Sequence[Tuple[Fraction, Fraction]],
+    mask: int,
+) -> List[Fraction]:
+    return [
+        entry[1] if (mask >> column) & 1 else entry[0]
+        for column, entry in enumerate(row)
+    ]
+
+
+def _box_radius(
+    matrix: Sequence[Sequence[Tuple[Fraction, Fraction]]],
+    rhs: Sequence[Tuple[Fraction, Fraction]],
+    center: Sequence[Fraction],
+) -> Fraction:
+    """Book radius (6.31) in row-vertex form, matching the Lean definition.
+
+    A term with zero row magnitude is the Lean rational ``num / 0 = 0``.
+    """
+    best = None
+    for row_index, row in enumerate(matrix):
+        midpoint = (rhs[row_index][0] + rhs[row_index][1]) / 2
+        radius = (rhs[row_index][1] - rhs[row_index][0]) / 2
+        for mask in range(1 << len(row)):
+            vertex = _mask_vertex_row(row, mask)
+            value = sum(
+                vertex[column] * center[column] for column in range(len(row))
+            )
+            magnitude = sum(abs(entry) for entry in vertex)
+            term = (
+                (radius - abs(midpoint - value)) / magnitude
+                if magnitude != 0
+                else Fraction(0)
+            )
+            if best is None or term < best:
+                best = term
+    assert best is not None
+    return best
+
+
+def tolerance_box_radius_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute theorem 6.7.1's box radius and corner membership exactly."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('box radius inputs must be a dictionary',)}
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    rhs = _fraction_interval_vector(inputs.get('rhs'))
+    center = _fraction_point_vector(inputs.get('center'))
+    errors: List[str] = []
+    for name, value in (('matrix', matrix), ('rhs', rhs), ('center', center)):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert matrix is not None and rhs is not None and center is not None
+    rows = len(matrix)
+    columns = len(matrix[0])
+    if len(rhs) != rows:
+        return {'errors': ('rhs must have one interval per matrix row',)}
+    if any(len(row) != columns for row in matrix):
+        return {'errors': ('matrix rows must have equal length',)}
+    if len(center) != columns:
+        return {'errors': ('center must have one entry per matrix column',)}
+    if columns > 10:
+        return {
+            'errors': (
+                'the corner verification requires at most ten columns',
+            )
+        }
+    center_membership = _tolerance_membership(matrix, rhs, center)
+    radius = _box_radius(matrix, rhs, center)
+    radius_nonnegative = 0 <= radius
+    corner_inclusions_hold = True
+    for mask in range(1 << columns):
+        corner = [
+            center[column] + radius
+            if (mask >> column) & 1
+            else center[column] - radius
+            for column in range(columns)
+        ]
+        if not _tolerance_membership(matrix, rhs, corner):
+            corner_inclusions_hold = False
+            break
+    return {
+        'errors': (),
+        'box_radius': radius,
+        'center_membership': center_membership,
+        'radius_nonnegative': radius_nonnegative,
+        'corner_inclusions_hold': corner_inclusions_hold,
+    }
+
+
+def check_tolerance_box_radius_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean theorem 6.7.1 slice in Python."""
+    envelope = check_certificate(
+        certificate,
+        TOLERANCE_BOX_RADIUS_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('box radius inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _TOLERANCE_BOX_RADIUS_SPEC, errors
+    )
+    for field in _TOLERANCE_BOX_RADIUS_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = tolerance_box_radius_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    declared_radius = _fraction(inputs.get('box_radius'))
+    if declared_radius is None:
+        errors.append('box_radius must be a rational number')
+    elif declared_radius != facts['box_radius']:
+        errors.append('box_radius does not match the recomputed radius')
+    for field in _TOLERANCE_BOX_RADIUS_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed box fact')
+    holds = all(
+        bool(facts[field])
+        for field in _TOLERANCE_BOX_RADIUS_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -47000,6 +47165,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     TOLERANCE_ROW_VERTEX_CLAIM: check_tolerance_row_vertex_proof,
     TOLERANCE_ROHN_CLAIM: check_tolerance_rohn_proof,
     TOLERANCE_CORRECTION_CLAIM: check_tolerance_correction_proof,
+    TOLERANCE_BOX_RADIUS_CLAIM: check_tolerance_box_radius_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
     FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
         check_family_hull_contains_member_proof
@@ -47481,6 +47647,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.tolerance_inconsistency_criterion.v1': ('6.4.1',),
     'kernel.tolerance_row_vertex_description.v1': ('6.2.1',),
     'kernel.tolerance_rohn_representation.v1': ('6.2.2',),
+    'kernel.tolerance_box_radius.v1': ('6.7.1',),
     'expression.rational_polynomial_dag_inclusion.v1': ('1.4.1',),
     'expression.centered_form_evaluation.v1': ('3.3.2',),
     'expression.bicentric_form_evaluation.v1': ('3.5.1',),

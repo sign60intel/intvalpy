@@ -6627,6 +6627,37 @@
         "book_index_position",
         "optimal_or_sharp_enclosure"
       ]
+    },
+    {
+      "theorem_id": "kernel.tolerance_box_radius.v1",
+      "bound_claim": "kernel.tolerance_box_radius.v1",
+      "formal_statement": "tolerance_member_box_vertex_radius: for a proper rational interval matrix A, a rational interval right-hand side b and a rational center y in the tolerance solution set, the radius r = min over rows i and vertex rows a of A_i: of (rad b_i - |mid b_i - a y|) / sum_j |a_j| is nonnegative and the box {x : |x_j - y_j| <= r for all j} is contained in the tolerance solution set (theorem 6.7.1). Lean: kernel/ToleranceBoxRadius.lean. Only finite rational data is covered; the weighted scaling vector, the Neumaier and Shaydurov procedures, optimal center choice, numerical optimization of the radius, binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/ToleranceBoxRadius.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "weighted_scaling_vector",
+        "neumaier_procedure",
+        "shaydurov_procedure",
+        "optimal_center_choice",
+        "numerical_radius_optimization",
+        "optimal_or_sharp_enclosure"
+      ]
     }
   ]
 }

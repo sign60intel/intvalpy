@@ -170,6 +170,9 @@ EXPECTED_CLAIMS = {
     'kernel.tolerance_correction_core.v1': (
         ip.TOLERANCE_CORRECTION_CLAIM
     ),
+    'kernel.tolerance_box_radius.v1': (
+        ip.TOLERANCE_BOX_RADIUS_CLAIM
+    ),
     'kernel.add_proper.v1': (
         ip.ADD_PROPER_CLAIM
     ),
