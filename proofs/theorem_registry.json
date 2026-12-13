@@ -6658,6 +6658,36 @@
         "numerical_radius_optimization",
         "optimal_or_sharp_enclosure"
       ]
+    },
+    {
+      "theorem_id": "kernel.gray_enumeration.v1",
+      "bound_claim": "kernel.gray_enumeration.v1",
+      "formal_statement": "gray_enumeration: for the reflected Gray sequence of n-bit Boolean vertices (the first half extends the (n)-sequence by a leading false, the second half extends its reverse by a leading true), the sequence contains no duplicates, contains every vertex of the box, and any two consecutive vertices are adjacent (differ in exactly one coordinate) (proposition 6.8.1). Lean: kernel/GrayEnumeration.lean. The sequence is the vertex order of the modified enumeration algorithm of table 6.5; starting at an arbitrary vertex is a bitwise relabelling. Only finite Boolean data is covered; the incremental sums (6.38)-(6.39), the numerical box realization, floating-point error accumulation and compiled conformance are not claimed.",
+      "proof_file": "kernel/GrayEnumeration.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "incremental_sums_6_38_6_39",
+        "numerical_box_realization",
+        "floating_point_error_accumulation",
+        "arbitrary_starting_vertex",
+        "optimal_or_sharp_enclosure"
+      ]
     }
   ]
 }

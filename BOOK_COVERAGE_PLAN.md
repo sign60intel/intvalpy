@@ -128,7 +128,7 @@ HBR, PSS/PPS. Сейчас гл. 2 — 0 trusted-base claims.
 `kernel.m_matrix_normalized_criterion.v1` (`MMatrix.lean`),
 `kernel.h_matrix_regular.v1` (`HMatrix.lean`) и
 `kernel.strong_nonsingularity.v1` (`StrongRegularity.lean`).
-Индекс: 65 позиций, BCI ≈ 0.2692. Остальные P1.x — открыты.
+Индекс: 65 позиций, BCI ≈ 0.2754. Остальные P1.x — открыты.
 
 Lean-путь: **избегать Perron–Frobenius**. Использовать sup-норму и
 Neumann-ряд: это уже доступно в текущем Mathlib-наборе (ряды, суммы,
@@ -172,6 +172,11 @@ P2.5 (`ToleranceBoxRadius.lean`) закрыт как scoped claim
 неотрицателен и брус `y + r e` целиком лежит в `Ξtol(A, b)`; весовой
 вектор, методы Ноймайера/Шайдурова и оптимальный центр остаются вне
 claim'а.
+P2.6 (`GrayEnumeration.lean`) закрыт как scoped claim
+`kernel.gray_enumeration.v1` (предложение 6.8.1): Gray-перебор таблицы
+6.5 проходит каждую вершину бруса ровно один раз, и соседние вершины
+смежны; рекуррентные суммы (6.38)–(6.39) и численная реализация
+остаются вне claim'а.
 Далее: —
 `kernel.tolerance_inconsistency_criterion.v1`
 (`ToleranceInconsistency.lean`): рациональный срез теоремы 6.4.1

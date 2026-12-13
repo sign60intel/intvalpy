@@ -232,6 +232,10 @@ __all__ = [
     'tolerance_box_radius_spec_facts',
     'tolerance_box_radius_facts',
     'check_tolerance_box_radius_proof',
+    'GRAY_ENUMERATION_CLAIM',
+    'gray_enumeration_spec_facts',
+    'gray_enumeration_facts',
+    'check_gray_enumeration_proof',
     'ADD_PROPER_CLAIM',
     'add_proper_spec_facts',
     'add_proper_facts',
@@ -990,6 +994,9 @@ TOLERANCE_CORRECTION_CLAIM = (
 )
 TOLERANCE_BOX_RADIUS_CLAIM = (
     'kernel.tolerance_box_radius.v1'
+)
+GRAY_ENUMERATION_CLAIM = (
+    'kernel.gray_enumeration.v1'
 )
 ADD_PROPER_CLAIM = (
     'kernel.add_proper.v1'
@@ -15712,6 +15719,28 @@ def tolerance_box_radius_spec_facts() -> Dict[str, Any]:
     return dict(_TOLERANCE_BOX_RADIUS_SPEC)
 
 
+_GRAY_ENUMERATION_SPEC: Dict[str, Any] = {
+    'theorem_name': 'gray_enumeration',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'visits_each_vertex_once',
+        'consecutive_vertices_adjacent',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'incremental_sums_6_38_6_39',
+        'numerical_box_realization',
+        'floating_point_error_accumulation',
+        'arbitrary_starting_vertex',
+    ),
+    'conclusion': 'gray_code_visits_every_vertex_once_with_adjacent_steps',
+}
+
+
+def gray_enumeration_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the Gray enumeration slice."""
+    return dict(_GRAY_ENUMERATION_SPEC)
+
+
 _ADD_PROPER_SPEC: Dict[str, Any] = {
     'theorem_name': 'add_proper',
     'external_hypotheses': (),
@@ -21916,6 +21945,98 @@ def check_tolerance_box_radius_proof(
     holds = all(
         bool(facts[field])
         for field in _TOLERANCE_BOX_RADIUS_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _gray_enumeration_vertices(dimension: int) -> List[int]:
+    """The vertex order of table 6.5 as bit vectors.
+
+    Starting from the zero vertex, the step from `k` to `k + 1` flips the
+    highest bit in which the binary numbers `k` and `k + 1` differ.
+    """
+    vertices: List[int] = []
+    current = 0
+    for step in range(1 << dimension):
+        vertices.append(current)
+        if step + 1 < (1 << dimension):
+            difference = step ^ (step + 1)
+            position = difference.bit_length() - 1
+            current ^= 1 << position
+    return vertices
+
+
+def gray_enumeration_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute proposition 6.8.1's Gray enumeration properties."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Gray enumeration inputs must be a dictionary',)}
+    dimension = inputs.get('dimension')
+    if (
+        not isinstance(dimension, int)
+        or isinstance(dimension, bool)
+        or not 1 <= dimension <= 12
+    ):
+        return {
+            'errors': (
+                'dimension must be an integer between 1 and 12',
+            )
+        }
+    vertices = _gray_enumeration_vertices(dimension)
+    total = 1 << dimension
+    visits_each_vertex_once = (
+        len(vertices) == total and len(set(vertices)) == total
+    )
+    consecutive_vertices_adjacent = all(
+        (vertices[index] ^ vertices[index + 1]).bit_count() == 1
+        for index in range(total - 1)
+    )
+    return {
+        'errors': (),
+        'visits_each_vertex_once': visits_each_vertex_once,
+        'consecutive_vertices_adjacent': consecutive_vertices_adjacent,
+        'vertices_checked': total,
+    }
+
+
+def check_gray_enumeration_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean Gray enumeration slice in Python."""
+    envelope = check_certificate(
+        certificate,
+        GRAY_ENUMERATION_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Gray enumeration inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _GRAY_ENUMERATION_SPEC, errors)
+    for field in _GRAY_ENUMERATION_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the Gray enumeration contract')
+    facts = gray_enumeration_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    declared_count = inputs.get('vertices_checked')
+    if (
+        not isinstance(declared_count, int)
+        or isinstance(declared_count, bool)
+        or declared_count != facts['vertices_checked']
+    ):
+        errors.append('vertices_checked does not match the enumeration')
+    for field in _GRAY_ENUMERATION_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed Gray fact')
+    holds = all(
+        bool(facts[field])
+        for field in _GRAY_ENUMERATION_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -47166,6 +47287,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     TOLERANCE_ROHN_CLAIM: check_tolerance_rohn_proof,
     TOLERANCE_CORRECTION_CLAIM: check_tolerance_correction_proof,
     TOLERANCE_BOX_RADIUS_CLAIM: check_tolerance_box_radius_proof,
+    GRAY_ENUMERATION_CLAIM: check_gray_enumeration_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
     FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
         check_family_hull_contains_member_proof
@@ -47648,6 +47770,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.tolerance_row_vertex_description.v1': ('6.2.1',),
     'kernel.tolerance_rohn_representation.v1': ('6.2.2',),
     'kernel.tolerance_box_radius.v1': ('6.7.1',),
+    'kernel.gray_enumeration.v1': ('6.8.1',),
     'expression.rational_polynomial_dag_inclusion.v1': ('1.4.1',),
     'expression.centered_form_evaluation.v1': ('3.3.2',),
     'expression.bicentric_form_evaluation.v1': ('3.5.1',),

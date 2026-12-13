@@ -44,7 +44,7 @@ w(A, none)    = 0.0
 BCI = Σ w / 65
 ```
 
-Текущий baseline: **BCI ≈ 0.2692** (17.5 / 65 после округления весов).
+Текущий baseline: **BCI ≈ 0.2754** (17.9 / 65 после округления весов).
 Уточняется скриптом, не вручную.
 
 ## 3. Замечание о главе 4
@@ -99,7 +99,7 @@ BCI = Σ w / 65
     {"id": "6.4.1", "kind": "theorem", "chapter": 6, "title": "Критерий грубой разрешимости задачи о допусках", "claim": "kernel.tolerance_inconsistency_criterion.v1", "status": "M", "scope": "partial", "note": "рациональный срез: proper A, b; 0∉b_k и χ(a_kj)<χ(b_k) ⇒ Ξtol=∅ (теорема 6.4.1); также χ суммы ≤ max χ (1.43), монотонность χ по включению (1.46), инвариантность χ при умножении на точку (1.42); обратное направление, D(A,b), T(A,b), коррекция — вне claim"},
     {"id": "6.5.1", "kind": "theorem", "chapter": 6, "title": "Распознающий функционал Tol", "claim": "kernel.tolerance_recognizing_functional.v1", "status": "M", "scope": "partial", "note": "рациональный срез: proper интервальная A, x∈ℚⁿ; Tol(x)≥0 ⇔ Ax⊆b (теорема 6.5.1) и вогнутость Tol (предложение 6.5.1); вещественные x, непрерывность/липшицевость, полиэдральность, максимум, interior — вне claim"},
     {"id": "6.7.1", "kind": "theorem", "chapter": 6, "title": "Формула размеров бруса решения", "claim": "kernel.tolerance_box_radius.v1", "status": "M", "scope": "partial", "note": "рациональный срез (6.31): y∈Ξtol ⇒ r≥0 и брус y+re ⊆ Ξtol, где r = min по строкам и вершинным строкам (rad b_i−|mid b_i−a y|)/Σ|a_j|; весовой вектор w, методы Ноймайера/Шайдурова (табл. 6.2–6.3), оптимальный центр и численная оптимизация r — вне claim"},
-    {"id": "6.8.1", "kind": "proposition", "chapter": 6, "title": "Корректность переборного алгоритма (таблица 6.5)", "claim": null, "status": "W", "scope": "none", "note": "tolerance_box_certificates.py; без claim"},
+    {"id": "6.8.1", "kind": "proposition", "chapter": 6, "title": "Корректность переборного алгоритма (таблица 6.5)", "claim": "kernel.gray_enumeration.v1", "status": "M", "scope": "partial", "note": "Gray-перебор: каждая вершина ровно один раз, соседние вершины смежны; рекуррентные суммы (6.38)–(6.39), численная реализация и накопление ошибок — вне claim"},
     {"id": "7.1.1", "kind": "theorem", "chapter": 7, "title": "Характеризация Бека", "claim": null, "status": "W", "scope": "none", "note": "solution_set_property_certificates.py; без claim"},
     {"id": "7.2.1", "kind": "theorem", "chapter": 7, "title": "Теорема Алефельда: применимость интервального Гаусса", "claim": null, "status": "W", "scope": "none", "note": "Gauss.py; без claim"},
     {"id": "7.2.2", "kind": "theorem", "chapter": 7, "title": "Теорема Барта–Нудинга–Бека", "claim": null, "status": "W", "scope": "none", "note": "Gauss.py; без claim"},
@@ -137,9 +137,9 @@ BCI = Σ w / 65
 
 ## 5. Как читать baseline
 
-- 65 позиций, из них **M** — 16 (1 full + 15 partial), **C** — 11, **W** — 35,
+- 65 позиций, из них **M** — 17 (1 full + 16 partial), **C** — 11, **W** — 34,
   **A** — 3.
-- BCI ≈ 0.2692. Это честный старт: почти вся solver-теория книги —
+- BCI ≈ 0.2754. Это честный старт: почти вся solver-теория книги —
   witness-only или контракты с гипотезами.
 - Цель плана (`BOOK_COVERAGE_PLAN.md`) — BCI ≥ 0.55 при том же N.
 

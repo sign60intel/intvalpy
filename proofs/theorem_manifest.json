@@ -93,6 +93,7 @@
     "kernel/FamilyHullJoinOfTwo.lean": "24743da11f6bc7059d0b1da9dd30499f067fe77ac63f8d125c5406e780cc9ef6",
     "kernel/FamilyHullMonotonicity.lean": "2eb4a7f73c18df95250fab17e37cd118c56c7df73c792f05dd2c517255c6d7bf",
     "kernel/FormalAECore.lean": "f31c1764206f5f5b37c75290b9fd623c128ba99996bbe426eb55d12acc766a8d",
+    "kernel/GrayEnumeration.lean": "8aef051b2d74917529ca7cccedca8ee462be7deaefaf80e68d67eb7035da2471",
     "kernel/HMatrix.lean": "3500fb2764e044f20576f22bb593a28cb2aee16005bff5c04fe4c1af8317a6ed",
     "kernel/IdentityLaws.lean": "e339383f34d74f824e7623b24bb47258a4fdaa804cd9b2dbe98e165426882abb",
     "kernel/ImproperCrossingTouchingDivisors.lean": "0a683c0cf0133a99009b0493b0f56ae7ac603937bb19ab4b7fe4978d10425f78",
@@ -4724,6 +4725,38 @@
       ]
     },
     {
+      "bound_claim": "kernel.gray_enumeration.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "incremental_sums_6_38_6_39",
+        "numerical_box_realization",
+        "floating_point_error_accumulation",
+        "arbitrary_starting_vertex",
+        "optimal_or_sharp_enclosure"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "gray_enumeration: for the reflected Gray sequence of n-bit Boolean vertices (the first half extends the (n)-sequence by a leading false, the second half extends its reverse by a leading true), the sequence contains no duplicates, contains every vertex of the box, and any two consecutive vertices are adjacent (differ in exactly one coordinate) (proposition 6.8.1). Lean: kernel/GrayEnumeration.lean. The sequence is the vertex order of the modified enumeration algorithm of table 6.5; starting at an arbitrary vertex is a bitwise relabelling. Only finite Boolean data is covered; the incremental sums (6.38)-(6.39), the numerical box realization, floating-point error accumulation and compiled conformance are not claimed.",
+      "proof_file": "kernel/GrayEnumeration.lean",
+      "proof_sha256": "8aef051b2d74917529ca7cccedca8ee462be7deaefaf80e68d67eb7035da2471",
+      "statement_sha256": "42b11e8a84fbaae2083a5baed524e6b2764a5a32f6c24b306c8d5c340cdf7389",
+      "theorem_id": "kernel.gray_enumeration.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.h_matrix_regular.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -7218,11 +7251,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "c01bc02d01a7b244d2d4390373eba7fcc5a3fb8c26dbd6a5d0b0a92dac3c6407",
+        "lakefile.toml": "1d657fb43e8824c797e894c2e6bbf6499d4fb0ba8f8776b067bc6e77d74d4cf3",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "9a972ad708554beb651f5319d3d6e3fcf84647c1e14ed514aa3a0830d527e72b"
+        "toolchain.json": "f6c26439035dac7647c16c058ee9ad7cd6c90243490098441e2cd3fc61e32c7f"
       },
-      "sha256": "ff26494667ede5825a9bb548480c68a221938b0441d354bb4be7bf59716cabc9"
+      "sha256": "bc29d56d8b8d0806f00c0774f5f9db45316b409eb581baf780fae0ee65db09f5"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

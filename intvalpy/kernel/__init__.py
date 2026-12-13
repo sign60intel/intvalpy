@@ -397,6 +397,10 @@ from .proof_carrying import TOLERANCE_BOX_RADIUS_CLAIM
 from .proof_carrying import tolerance_box_radius_spec_facts
 from .proof_carrying import tolerance_box_radius_facts
 from .proof_carrying import check_tolerance_box_radius_proof
+from .proof_carrying import GRAY_ENUMERATION_CLAIM
+from .proof_carrying import gray_enumeration_spec_facts
+from .proof_carrying import gray_enumeration_facts
+from .proof_carrying import check_gray_enumeration_proof
 from .proof_carrying import ADD_PROPER_CLAIM
 from .proof_carrying import add_proper_spec_facts
 from .proof_carrying import add_proper_facts
