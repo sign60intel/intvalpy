@@ -272,6 +272,10 @@ __all__ = [
     'lakeev_noskov_spec_facts',
     'lakeev_noskov_facts',
     'check_lakeev_noskov_proof',
+    'CONTROLLABLE_ORTHANT_CLAIM',
+    'controllable_orthant_spec_facts',
+    'controllable_orthant_facts',
+    'check_controllable_orthant_proof',
     'ADD_PROPER_CLAIM',
     'add_proper_spec_facts',
     'add_proper_facts',
@@ -1060,6 +1064,9 @@ LAKAEV_MULTIPLICATION_CLAIM = (
 )
 LAKEEV_NOSKOV_CLAIM = (
     'kernel.lakeev_noskov_decomposition.v1'
+)
+CONTROLLABLE_ORTHANT_CLAIM = (
+    'kernel.controllable_orthant_empty.v1'
 )
 ADD_PROPER_CLAIM = (
     'kernel.add_proper.v1'
@@ -16010,6 +16017,29 @@ def lakeev_noskov_spec_facts() -> Dict[str, Any]:
     return dict(_LAKEEV_NOSKOV_SPEC)
 
 
+_CONTROLLABLE_ORTHANT_SPEC: Dict[str, Any] = {
+    'theorem_name': 'controllable_orthant_empty',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'narrowness_condition',
+        'same_side_products',
+        'no_member_in_orthant',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'np_hardness_of_emptiness',
+        'full_matrix_orthant_intersection',
+        'orthant_enumeration',
+        'binary64_interval_arithmetic',
+    ),
+    'conclusion': 'narrowness_criterion_excludes_orthant_membership',
+}
+
+
+def controllable_orthant_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the theorem 5.4.3 slice."""
+    return dict(_CONTROLLABLE_ORTHANT_SPEC)
+
+
 _ADD_PROPER_SPEC: Dict[str, Any] = {
     'theorem_name': 'add_proper',
     'external_hypotheses': (),
@@ -23591,6 +23621,112 @@ def check_lakeev_noskov_proof(
     holds = all(
         bool(facts[field])
         for field in _LAKEEV_NOSKOV_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _row_point_products(
+    row: Sequence[Tuple[Fraction, Fraction]], point: Sequence[Fraction]
+) -> List[Tuple[Fraction, Fraction]]:
+    products: List[Tuple[Fraction, Fraction]] = []
+    for entry, value in zip(row, point):
+        products.append(
+            (
+                min(entry[0] * value, entry[1] * value),
+                max(entry[0] * value, entry[1] * value),
+            )
+        )
+    return products
+
+
+def controllable_orthant_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute theorem 5.4.3's narrowness exclusion on a witness."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('controllable orthant inputs must be a dictionary',)}
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    rhs = _fraction_interval_vector(inputs.get('rhs'))
+    point = _fraction_point_vector(inputs.get('point'))
+    index = inputs.get('row')
+    errors: List[str] = []
+    for name, value in (('matrix', matrix), ('rhs', rhs), ('point', point)):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert matrix is not None and rhs is not None and point is not None
+    row_count = len(matrix)
+    if (
+        not isinstance(index, int)
+        or isinstance(index, bool)
+        or not 0 <= index < row_count
+    ):
+        return {'errors': ('row must be an index of the matrix',)}
+    if len(rhs) != row_count or len(point) != len(matrix[index]):
+        return {'errors': ('the controllable orthant dimensions are inconsistent',)}
+    row = matrix[index]
+    products = _row_point_products(row, point)
+    sum_lower = sum((item[0] for item in products), Fraction(0))
+    sum_upper = sum((item[1] for item in products), Fraction(0))
+    row_member = sum_lower <= rhs[index][0] and rhs[index][1] <= sum_upper
+    nonnegative = all(item[0] >= 0 and item[1] >= 0 for item in products)
+    nonpositive = all(item[0] <= 0 and item[1] <= 0 for item in products)
+    same_side_products = nonnegative or nonpositive
+    chi_rhs = _rachek_narrowness(rhs[index])
+    narrowness_condition = chi_rhs is not None and chi_rhs >= 0
+    if narrowness_condition:
+        assert chi_rhs is not None
+        for entry in row:
+            if entry == (Fraction(0), Fraction(0)):
+                continue
+            chi_entry = _rachek_narrowness(entry)
+            if chi_entry is None or not chi_rhs < chi_entry:
+                narrowness_condition = False
+                break
+    return {
+        'errors': (),
+        'row_member': row_member,
+        'same_side_products': same_side_products,
+        'narrowness_condition': narrowness_condition,
+        'no_member_in_orthant': not (
+            narrowness_condition and same_side_products and row_member
+        ),
+    }
+
+
+def check_controllable_orthant_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean controllable-orthant slice in Python."""
+    envelope = check_certificate(
+        certificate,
+        CONTROLLABLE_ORTHANT_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('controllable orthant inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _CONTROLLABLE_ORTHANT_SPEC, errors
+    )
+    for field in _CONTROLLABLE_ORTHANT_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = controllable_orthant_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _CONTROLLABLE_ORTHANT_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed orthant fact')
+    holds = all(
+        bool(facts[field])
+        for field in _CONTROLLABLE_ORTHANT_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -48851,6 +48987,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     NEUMANN_INITIAL_ESTIMATE_CLAIM: check_neumann_initial_estimate_proof,
     LAKAEV_MULTIPLICATION_CLAIM: check_lakaev_multiplication_proof,
     LAKEEV_NOSKOV_CLAIM: check_lakeev_noskov_proof,
+    CONTROLLABLE_ORTHANT_CLAIM: check_controllable_orthant_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
     FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
         check_family_hull_contains_member_proof

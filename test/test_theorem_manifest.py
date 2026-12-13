@@ -203,6 +203,9 @@ EXPECTED_CLAIMS = {
     'kernel.lakeev_noskov_decomposition.v1': (
         ip.LAKEEV_NOSKOV_CLAIM
     ),
+    'kernel.controllable_orthant_empty.v1': (
+        ip.CONTROLLABLE_ORTHANT_CLAIM
+    ),
     'kernel.add_proper.v1': (
         ip.ADD_PROPER_CLAIM
     ),

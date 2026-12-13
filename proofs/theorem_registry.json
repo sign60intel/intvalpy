@@ -6956,6 +6956,36 @@
         "binary64_interval_arithmetic",
         "optimal_or_sharp_enclosure"
       ]
+    },
+    {
+      "theorem_id": "kernel.controllable_orthant_empty.v1",
+      "bound_claim": "kernel.controllable_orthant_empty.v1",
+      "formal_statement": "controllable_orthant_empty: for a rational interval row a with proper entries, a proper interval right-hand side b and a rational point t whose row products a_j · t_j are all nonnegative (or all nonpositive), if χ(b) ≥ 0 and χ(b) < χ(a_j) for every nonzero a_j (χ = Rachek relative narrowness, book (1.38)), then b ⊆ Σ_j a_j · t_j fails (one-row core of theorem 5.4.3). The file also machine-checks that the sum narrowness strictly exceeds the bound (book (1.45) for nonnegative families) and that inclusion with χ ≥ 0 bounds narrowness (book (1.46)). Lean: kernel/ControllableOrthant.lean. Theorem 5.4.3 has no position in the fixed 65-position book index, so this claim carries no index reference. Only finite rational data is covered; NP-hardness of emptiness, the full matrix orthant intersection, orthant enumeration, binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/ControllableOrthant.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "np_hardness_of_emptiness",
+        "full_matrix_orthant_intersection",
+        "orthant_enumeration",
+        "binary64_interval_arithmetic",
+        "optimal_or_sharp_enclosure"
+      ]
     }
   ]
 }

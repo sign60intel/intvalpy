@@ -220,6 +220,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.NEUMANN_INITIAL_ESTIMATE_CLAIM,
             ip.LAKAEV_MULTIPLICATION_CLAIM,
             ip.LAKEEV_NOSKOV_CLAIM,
+            ip.CONTROLLABLE_ORTHANT_CLAIM,
             ip.BRIDGE_CASE_CORE_CLAIM,
             ip.PRECONDITIONING_CORE_CLAIM,
             ip.PRECONDITIONING_ITERATE_CORE_CLAIM,
