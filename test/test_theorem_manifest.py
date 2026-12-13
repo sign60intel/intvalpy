@@ -158,6 +158,9 @@ EXPECTED_CLAIMS = {
     'kernel.tolerance_recognizing_functional.v1': (
         ip.TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM
     ),
+    'kernel.tolerance_inconsistency_criterion.v1': (
+        ip.TOLERANCE_INCONSISTENCY_CLAIM
+    ),
     'kernel.add_proper.v1': (
         ip.ADD_PROPER_CLAIM
     ),

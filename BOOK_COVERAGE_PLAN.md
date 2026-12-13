@@ -73,7 +73,7 @@ BCI считается скриптом и печатается в CI; расх�
 | 3 Оценивание | 5 | 4 | 4 | globopt — W |
 | 4 Постановки | 0 | 0 | 4 | семантика как данные |
 | 5 Множества решений | 0 | 1 | 7 | Oettli — половина теоремы |
-| 6 Допуски | 0 | 0 | 9 | **0 claims** |
+| 6 Допуски | 2 | 0 | 7 | 6.4.1 и 6.5.1 machine-checked (scoped) |
 | 7 Внешнее оценивание | 2 | 1 | 5 | оценка по разделам |
 | 8 Нелинейные | 0 | 2 | 5 | Lean-ядро Кравчика — линейное (7.6) |
 | 9 Оптимальное внешнее | 4 | 3 | 3 | Rohn/9.9 — W |
@@ -128,7 +128,7 @@ HBR, PSS/PPS. Сейчас гл. 2 — 0 trusted-base claims.
 `kernel.m_matrix_normalized_criterion.v1` (`MMatrix.lean`),
 `kernel.h_matrix_regular.v1` (`HMatrix.lean`) и
 `kernel.strong_nonsingularity.v1` (`StrongRegularity.lean`).
-Индекс: 65 позиций, BCI ≈ 0.2446. Остальные P1.x — открыты.
+Индекс: 65 позиций, BCI ≈ 0.2508. Остальные P1.x — открыты.
 
 Lean-путь: **избегать Perron–Frobenius**. Использовать sup-норму и
 Neumann-ряд: это уже доступно в текущем Mathlib-наборе (ряды, суммы,
@@ -153,7 +153,12 @@ Neumann-ряд: это уже доступно в текущем Mathlib-наб�
 
 `Tol` — центральный объект книги; P2.3 должен стать «лицом» сюиты.
 
-Статус: **P2.3 закрыт (scoped)** —
+Статус: **P2.2 и P2.3 закрыты (scoped)** —
+`kernel.tolerance_inconsistency_criterion.v1`
+(`ToleranceInconsistency.lean`): рациональный срез теоремы 6.4.1
+(`0∉b_k` и `χ(a_kj)<χ(b_k)` ⇒ `Ξtol = ∅`) вместе со свойствами `χ`
+(1.42), (1.43), (1.46); обратное направление, `D(A,b)`, `T(A,b)` и
+коррекция — вне claim;
 `kernel.tolerance_recognizing_functional.v1`
 (`ToleranceFunctional.lean`): рациональный срез теоремы 6.5.1
 (`Tol(x) ≥ 0 ⇔ Ax ⊆ b`) и вогнутость `Tol` (предложение 6.5.1).

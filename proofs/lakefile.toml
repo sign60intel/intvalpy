@@ -135,6 +135,7 @@ roots = [
   "kernel.HMatrix",
   "kernel.StrongRegularity",
   "kernel.ToleranceFunctional",
+  "kernel.ToleranceInconsistency",
   "kernel.FamilyHullMonotonicity",
   "kernel.BoxLatticeLaws",
   "kernel.PolynomialDagPointEvaluation",

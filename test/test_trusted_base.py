@@ -205,6 +205,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.H_MATRIX_REGULAR_CLAIM,
             ip.STRONG_NONSINGULARITY_CLAIM,
             ip.TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM,
+            ip.TOLERANCE_INCONSISTENCY_CLAIM,
             ip.BRIDGE_CASE_CORE_CLAIM,
             ip.PRECONDITIONING_CORE_CLAIM,
             ip.PRECONDITIONING_ITERATE_CORE_CLAIM,

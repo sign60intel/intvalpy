@@ -377,6 +377,10 @@ from .proof_carrying import TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM
 from .proof_carrying import tolerance_recognizing_functional_spec_facts
 from .proof_carrying import tolerance_recognizing_functional_facts
 from .proof_carrying import check_tolerance_recognizing_functional_proof
+from .proof_carrying import TOLERANCE_INCONSISTENCY_CLAIM
+from .proof_carrying import tolerance_inconsistency_spec_facts
+from .proof_carrying import tolerance_inconsistency_facts
+from .proof_carrying import check_tolerance_inconsistency_proof
 from .proof_carrying import ADD_PROPER_CLAIM
 from .proof_carrying import add_proper_spec_facts
 from .proof_carrying import add_proper_facts

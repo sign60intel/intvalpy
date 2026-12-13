@@ -6504,6 +6504,38 @@
         "solution_set_enumeration",
         "optimal_or_sharp_enclosure"
       ]
+    },
+    {
+      "theorem_id": "kernel.tolerance_inconsistency_criterion.v1",
+      "bound_claim": "kernel.tolerance_inconsistency_criterion.v1",
+      "formal_statement": "tolerance_inconsistent_of_narrowness: for a proper rational interval matrix A, a proper rational interval right-hand side b and a row k with 0 not in b_k, if every nonzero entry A_kj of that row is strictly narrower than b_k in Rachek relative narrowness chi (book 1.38), then the tolerance solution set {x | A x included in b} is empty (theorem 6.4.1). Lean: kernel/ToleranceInconsistency.lean. The file also machine-checks the auxiliary laws: chi of a sum is bounded by the maximum of the summands (1.43), chi is monotone under inclusion for zero-free inner intervals (1.46) and chi is invariant under multiplication by a nonzero point (1.42). Only finite rational data and proper intervals are covered; the converse nonemptiness direction, the incomparability measure D(A, b), the recognizing functional maximum T(A, b), correction procedures, multidimensional emptiness recomputation, binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/ToleranceInconsistency.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "converse_nonemptiness_direction",
+        "incomparability_measure_D",
+        "recognizing_functional_maximum",
+        "correction_procedures",
+        "multidimensional_emptiness_recomputation",
+        "floating_point_evaluation",
+        "optimal_or_sharp_enclosure"
+      ]
     }
   ]
 }

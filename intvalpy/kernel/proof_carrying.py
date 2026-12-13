@@ -212,6 +212,10 @@ __all__ = [
     'tolerance_recognizing_functional_spec_facts',
     'tolerance_recognizing_functional_facts',
     'check_tolerance_recognizing_functional_proof',
+    'TOLERANCE_INCONSISTENCY_CLAIM',
+    'tolerance_inconsistency_spec_facts',
+    'tolerance_inconsistency_facts',
+    'check_tolerance_inconsistency_proof',
     'ADD_PROPER_CLAIM',
     'add_proper_spec_facts',
     'add_proper_facts',
@@ -955,6 +959,9 @@ STRONG_NONSINGULARITY_CLAIM = (
 )
 TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
     'kernel.tolerance_recognizing_functional.v1'
+)
+TOLERANCE_INCONSISTENCY_CLAIM = (
+    'kernel.tolerance_inconsistency_criterion.v1'
 )
 ADD_PROPER_CLAIM = (
     'kernel.add_proper.v1'
@@ -15556,6 +15563,31 @@ def tolerance_recognizing_functional_spec_facts() -> Dict[str, Any]:
     return dict(_TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC)
 
 
+_TOLERANCE_INCONSISTENCY_SPEC: Dict[str, Any] = {
+    'theorem_name': 'tolerance_inconsistent_of_narrowness',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'rhs_avoids_zero',
+        'narrowness_bound_holds',
+        'solution_set_empty',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'converse_nonemptiness_direction',
+        'incomparability_measure_D',
+        'recognizing_functional_maximum',
+        'correction_procedures',
+        'multidimensional_emptiness_recomputation',
+        'floating_point_evaluation',
+    ),
+    'conclusion': 'row_narrowness_condition_implies_empty_tolerance_set',
+}
+
+
+def tolerance_inconsistency_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the theorem 6.4.1 slice."""
+    return dict(_TOLERANCE_INCONSISTENCY_SPEC)
+
+
 _ADD_PROPER_SPEC: Dict[str, Any] = {
     'theorem_name': 'add_proper',
     'external_hypotheses': (),
@@ -21050,6 +21082,209 @@ def check_tolerance_recognizing_functional_proof(
     holds = all(
         bool(facts[field])
         for field in _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _rachek_narrowness(pair: Tuple[Fraction, Fraction]) -> Optional[Fraction]:
+    """Rachek relative narrowness (1.38) of a proper interval.
+
+    ``(mag - width) / mag`` equals the book's endpoint ratio and is
+    undefined for the zero interval (``None``).
+    """
+    lower, upper = pair
+    magnitude = max(abs(lower), abs(upper))
+    if magnitude == 0:
+        return None
+    return 1 - (upper - lower) / magnitude
+
+
+def _one_dimensional_set(
+    constraints: Sequence[Tuple[Fraction, Fraction, str]],
+) -> Optional[Tuple[Optional[Fraction], Optional[Fraction]]]:
+    """Solve one-variable rational constraints.
+
+    Each constraint is ``(coefficient, bound, sense)`` meaning
+    ``coefficient * x >= bound`` (``'ge'``) or ``coefficient * x <= bound``
+    (``'le'``).  Returns ``None`` for the empty set, otherwise the closed
+    interval as a pair of optional endpoints (``None`` = unbounded).
+    """
+    lower: Optional[Fraction] = None
+    upper: Optional[Fraction] = None
+    for coefficient, bound, sense in constraints:
+        if sense == 'ge':
+            if coefficient > 0:
+                value = bound / coefficient
+                lower = value if lower is None else max(lower, value)
+            elif coefficient < 0:
+                value = bound / coefficient
+                upper = value if upper is None else min(upper, value)
+            elif bound > 0:
+                return None
+        else:
+            if coefficient > 0:
+                value = bound / coefficient
+                upper = value if upper is None else min(upper, value)
+            elif coefficient < 0:
+                value = bound / coefficient
+                lower = value if lower is None else max(lower, value)
+            elif bound < 0:
+                return None
+    if lower is not None and upper is not None and lower > upper:
+        return None
+    return lower, upper
+
+
+def _tolerance_set_empty_1d(
+    matrix: Sequence[Sequence[Tuple[Fraction, Fraction]]],
+    rhs: Sequence[Tuple[Fraction, Fraction]],
+) -> bool:
+    """Decide emptiness of a one-column tolerance set exactly.
+
+    For ``x >= 0`` the row product is ``[a_l x, a_u x]`` and for ``x <= 0``
+    it is ``[a_u x, a_l x]``; each orthant therefore contributes a finite
+    system of one-variable linear inequalities, solved exactly over the
+    rationals.
+    """
+    nonnegative: List[Tuple[Fraction, Fraction, str]] = [
+        (Fraction(1), Fraction(0), 'ge')
+    ]
+    nonpositive: List[Tuple[Fraction, Fraction, str]] = [
+        (Fraction(-1), Fraction(0), 'ge')
+    ]
+    for entry, bound in zip(matrix, rhs):
+        entry_lower, entry_upper = entry[0]
+        bound_lower, bound_upper = bound
+        nonnegative.extend([
+            (entry_lower, bound_lower, 'ge'),
+            (entry_upper, bound_upper, 'le'),
+        ])
+        nonpositive.extend([
+            (entry_upper, bound_lower, 'ge'),
+            (entry_lower, bound_upper, 'le'),
+        ])
+    return (
+        _one_dimensional_set(nonnegative) is None
+        and _one_dimensional_set(nonpositive) is None
+    )
+
+
+def tolerance_inconsistency_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the rational theorem 6.4.1 row condition.
+
+    The narrowness bound is recomputed for every nonzero entry of the
+    witness row; emptiness of the tolerance set is recomputed exactly for
+    one-column systems over both sign orthants.
+    """
+    if not isinstance(inputs, dict):
+        return {
+            'errors': (
+                'tolerance inconsistency inputs must be a dictionary',
+            )
+        }
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    rhs = _fraction_interval_vector(inputs.get('rhs'))
+    row_number = inputs.get('witness_row')
+    errors: List[str] = []
+    if matrix is None:
+        errors.append('matrix has the wrong shape')
+    if rhs is None:
+        errors.append('rhs has the wrong shape')
+    if not isinstance(row_number, int) or isinstance(row_number, bool):
+        errors.append('witness_row must be an integer')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert matrix is not None and rhs is not None and isinstance(row_number, int)
+    if len(rhs) != len(matrix):
+        return {'errors': ('rhs must have one interval per matrix row',)}
+    if not 0 <= row_number < len(matrix):
+        return {'errors': ('witness_row is out of range',)}
+    if any(len(row) != 1 for row in matrix):
+        return {
+            'errors': (
+                'the exact emptiness recomputation requires a single matrix column',
+            )
+        }
+    row = matrix[row_number]
+    bound = rhs[row_number]
+    rhs_avoids_zero = not (bound[0] <= 0 <= bound[1])
+    chi_rhs = _rachek_narrowness(bound)
+    entries = [
+        (column, _rachek_narrowness(entry))
+        for column, entry in enumerate(row)
+        if entry != (Fraction(0), Fraction(0))
+    ]
+    entry_values = [value for _, value in entries]
+    maximum_chi = max(entry_values) if entry_values else None
+    narrowness_bound_holds = (
+        chi_rhs is not None
+        and all(value is not None and value < chi_rhs for value in entry_values)
+    )
+    return {
+        'errors': (),
+        'chi_rhs': chi_rhs,
+        'maximum_chi_matrix': maximum_chi,
+        'rhs_avoids_zero': rhs_avoids_zero,
+        'narrowness_bound_holds': narrowness_bound_holds,
+        'solution_set_empty': _tolerance_set_empty_1d(matrix, rhs),
+    }
+
+
+def check_tolerance_inconsistency_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean theorem 6.4.1 slice in Python."""
+    envelope = check_certificate(
+        certificate,
+        TOLERANCE_INCONSISTENCY_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False,
+            ('tolerance inconsistency inputs must be a dictionary',),
+            False,
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _TOLERANCE_INCONSISTENCY_SPEC, errors
+    )
+    for field in _TOLERANCE_INCONSISTENCY_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the tolerance contract')
+    facts = tolerance_inconsistency_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for declared_name, recomputed_name in (
+        ('chi_rhs', 'chi_rhs'),
+        ('maximum_chi_matrix', 'maximum_chi_matrix'),
+    ):
+        declared = inputs.get(declared_name)
+        recomputed = facts[recomputed_name]
+        if recomputed is None:
+            if declared is not None:
+                errors.append(f'{declared_name} must be absent for a zero interval')
+        else:
+            declared_value = _fraction(declared)
+            if declared_value is None:
+                errors.append(f'{declared_name} must be a rational number')
+            elif declared_value != recomputed:
+                errors.append(
+                    f'{declared_name} does not match the recomputed narrowness'
+                )
+    for field in _TOLERANCE_INCONSISTENCY_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed tolerance fact'
+            )
+    holds = all(
+        bool(facts[field])
+        for field in _TOLERANCE_INCONSISTENCY_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -46295,6 +46530,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
         check_tolerance_recognizing_functional_proof
     ),
+    TOLERANCE_INCONSISTENCY_CLAIM: check_tolerance_inconsistency_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
     FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
         check_family_hull_contains_member_proof
@@ -46773,6 +47009,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.h_matrix_regular.v1': ('2.9',),
     'kernel.strong_nonsingularity.v1': ('2.6.1',),
     'kernel.tolerance_recognizing_functional.v1': ('6.5.1',),
+    'kernel.tolerance_inconsistency_criterion.v1': ('6.4.1',),
     'expression.rational_polynomial_dag_inclusion.v1': ('1.4.1',),
     'expression.centered_form_evaluation.v1': ('3.3.2',),
     'expression.bicentric_form_evaluation.v1': ('3.5.1',),

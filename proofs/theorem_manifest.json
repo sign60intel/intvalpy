@@ -171,6 +171,7 @@
     "kernel/StrongRegularity.lean": "e4e8ecb3de28f9a017289f2913d2a070180b545b4588e124530226ee5a54ebde",
     "kernel/SubdivisionHullCore.lean": "269baaf9a88280939332f2547369b6e515933611a87c44a26876796b405e195e",
     "kernel/ToleranceFunctional.lean": "260580655d85185ee6bcc1bf71c8a3651b1efe93b9f81f461e8bbb8705849fbd",
+    "kernel/ToleranceInconsistency.lean": "c5840624a0994d4759a53ac5c95e123fb46958283ae230a9f5c8a688cce9fe0a",
     "kernel/TrueZeroIntervalDivision.lean": "f4abcbde87d0223317a7c01f8f5febef7ce6d360cdd8674aec7cf079f3b93774",
     "kernel/ZeroDivisorLaws.lean": "d193dadf69422649f62f811cbe3ef396e0a4ea644d5cc39d5ff86cda2feae5c0",
     "kernel/ZeroFreeImproperDivision.lean": "0128e9be72488a01c517cbc91f08b0ab623aaae7b2323251d15b06a7fa9e696d",
@@ -6516,6 +6517,40 @@
       ]
     },
     {
+      "bound_claim": "kernel.tolerance_inconsistency_criterion.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "converse_nonemptiness_direction",
+        "incomparability_measure_D",
+        "recognizing_functional_maximum",
+        "correction_procedures",
+        "multidimensional_emptiness_recomputation",
+        "floating_point_evaluation",
+        "optimal_or_sharp_enclosure"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "tolerance_inconsistent_of_narrowness: for a proper rational interval matrix A, a proper rational interval right-hand side b and a row k with 0 not in b_k, if every nonzero entry A_kj of that row is strictly narrower than b_k in Rachek relative narrowness chi (book 1.38), then the tolerance solution set {x | A x included in b} is empty (theorem 6.4.1). Lean: kernel/ToleranceInconsistency.lean. The file also machine-checks the auxiliary laws: chi of a sum is bounded by the maximum of the summands (1.43), chi is monotone under inclusion for zero-free inner intervals (1.46) and chi is invariant under multiplication by a nonzero point (1.42). Only finite rational data and proper intervals are covered; the converse nonemptiness direction, the incomparability measure D(A, b), the recognizing functional maximum T(A, b), correction procedures, multidimensional emptiness recomputation, binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/ToleranceInconsistency.lean",
+      "proof_sha256": "c5840624a0994d4759a53ac5c95e123fb46958283ae230a9f5c8a688cce9fe0a",
+      "statement_sha256": "2a7bacabcb34b4e5b602a8df31c2c88b29f7cf6ef713c940dd75c5dec0971ce5",
+      "theorem_id": "kernel.tolerance_inconsistency_criterion.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.tolerance_recognizing_functional.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -7049,11 +7084,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "19dccf89a1537b35a08e136e1a1fa6f8e3683a738f5f7b91ec6c0422e9ef4d45",
+        "lakefile.toml": "3ab5183c77ef8a0f94a55e347c8ff44072eb05ee2d4ae84d8cddccaaa8456585",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "df3c3eecf24d1dea64cbf3a3eea9121563232540eab2ee32eea69c1dcca8befe"
+        "toolchain.json": "7d08a0203995a9e197beda0b391e9aad4c0b7aebb870d61dd3c3f959e9b420fe"
       },
-      "sha256": "7990885d400cf497b3ec26eb9cca5d20086c2af96bcb61d5802eaf633e2bd001"
+      "sha256": "c9b3bde0900c87f217218c31c6c1656bf4a1dbd221e053163f35777528622418"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",
