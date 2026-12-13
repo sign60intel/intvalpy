@@ -44,7 +44,7 @@ w(A, none)    = 0.0
 BCI = Σ w / 65
 ```
 
-Текущий baseline: **BCI ≈ 0.3062** (19.9 / 65 после округления весов).
+Текущий baseline: **BCI ≈ 0.3123** (20.3 / 65 после округления весов).
 Уточняется скриптом, не вручную.
 
 ## 3. Замечание о главе 4
@@ -69,7 +69,7 @@ BCI = Σ w / 65
     {"id": "1.2.1", "kind": "proposition", "chapter": 1, "title": "Развёрнутые формулы концов интервальных операций", "claim": "kernel.operation_endpoint.v1", "status": "M", "scope": "full", "note": "рациональные концы; не compiled-арифметика"},
     {"id": "1.2.2", "kind": "proposition", "chapter": 1, "title": "Монотонность интервальных операций по включению", "claim": "kernel.inclusion_isotone.v1", "status": "M", "scope": "partial", "note": "доказана изотонность умножения; остальные операции — вне claim"},
     {"id": "1.4.1", "kind": "theorem", "chapter": 1, "title": "Основная теорема интервальной арифметики", "claim": "expression.rational_polynomial_dag_inclusion.v1", "status": "M", "scope": "partial", "note": "рациональные полиномиальные DAG; произвольные рациональные функции — вне claim"},
-    {"id": "1.7.1", "kind": "proposition", "chapter": 1, "title": "Формулы Лакеева для умножения в KR", "claim": null, "status": "W", "scope": "none", "note": "formal_kaucher.py + тесты; Lean-теоремы о формулах нет"},
+    {"id": "1.7.1", "kind": "proposition", "chapter": 1, "title": "Формулы Лакеева для умножения в KR", "claim": "kernel.lakaev_multiplication.v1", "status": "M", "scope": "partial", "note": "рациональные концы: общая формула Лакеева = krMul; (1.70) при одном правильном множителе; (1.71) при ровно одном правильном; формулы деления KR, binary64 и compiled-арифметика — вне claim"},
     {"id": "1.8.1", "kind": "theorem", "chapter": 1, "title": "Основная теорема для комплексных интервальных арифметик", "claim": null, "status": "W", "scope": "none", "note": "complex_interval_arithmetic.py; witness-сертификаты"},
     {"id": "1.9.2", "kind": "proposition", "chapter": 1, "title": "Метрика dist на IR и KR", "claim": null, "status": "W", "scope": "none", "note": "interval_metric_topology.py; без claim"},
     {"id": "1.9.3", "kind": "proposition", "chapter": 1, "title": "Свойства dist: неотрицательность, симметрия, треугольник", "claim": "kernel.interval_metric_axioms.v1", "status": "M", "scope": "partial", "note": "аксиомы метрики для endpoint-расстояния на рациональных парах; KR-формула и топология — вне claim"},
@@ -137,9 +137,9 @@ BCI = Σ w / 65
 
 ## 5. Как читать baseline
 
-- 65 позиций, из них **M** — 22 (1 full + 21 partial), **C** — 11, **W** — 29,
+- 65 позиций, из них **M** — 23 (1 full + 22 partial), **C** — 11, **W** — 28,
   **A** — 3.
-- BCI ≈ 0.3062. Это честный старт: почти вся solver-теория книги —
+- BCI ≈ 0.3123. Это честный старт: почти вся solver-теория книги —
   witness-only или контракты с гипотезами.
 - Цель плана (`BOOK_COVERAGE_PLAN.md`) — BCI ≥ 0.55 при том же N.
 

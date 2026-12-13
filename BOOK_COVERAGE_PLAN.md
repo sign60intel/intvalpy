@@ -128,7 +128,7 @@ HBR, PSS/PPS. Сейчас гл. 2 — 0 trusted-base claims.
 `kernel.m_matrix_normalized_criterion.v1` (`MMatrix.lean`),
 `kernel.h_matrix_regular.v1` (`HMatrix.lean`) и
 `kernel.strong_nonsingularity.v1` (`StrongRegularity.lean`).
-Индекс: 65 позиций, BCI ≈ 0.3062. Остальные P1.x — открыты.
+Индекс: 65 позиций, BCI ≈ 0.3123. Остальные P1.x — открыты.
 
 Lean-путь: **избегать Perron–Frobenius**. Использовать sup-норму и
 Neumann-ряд: это уже доступно в текущем Mathlib-наборе (ряды, суммы,
@@ -312,6 +312,11 @@ NP-трудность и критерии по ортантам остаются
 | P8.6 | 3.2 | точность естественного расширения при одном вхождении | M |
 | P8.7 | 3.4 | корректность AD/наклонов на DAG | M |
 | P8.8 | 3.6 | soundness pruning в globopt | M |
+
+Статус: **1.7.1 закрыт (scoped)** — `kernel.lakaev_multiplication.v1`
+(`LakaevProduct.lean`): общая формула Лакеева, (1.70) при одном правильном
+множителе и (1.71) при ровно одном правильном. Формулы деления KR и
+binary64-арифметика остаются открытыми.
 
 ## 14. Последовательность и вехи
 

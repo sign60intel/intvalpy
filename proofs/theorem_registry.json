@@ -6898,6 +6898,34 @@
         "optimal_norm_choice",
         "optimal_or_sharp_enclosure"
       ]
+    },
+    {
+      "theorem_id": "kernel.lakaev_multiplication.v1",
+      "bound_claim": "kernel.lakaev_multiplication.v1",
+      "formal_statement": "lakaev_multiplication: for rational endpoint intervals a = [a_l, a_u] and b = [b_l, b_u] (proper or improper), with x+ = max x 0 and x- = max (-x) 0, the Kaucher product krMul a b equals the general Lakaev formula [max{a_l+ b_l+, a_u- b_u-} - max{a_u+ b_l-, a_l- b_u+}, max{a_u+ b_u+, a_l- b_l-} - max{a_l+ b_u-, a_u- b_l+}]; when one factor is proper it also equals formula (1.70), and when exactly one factor is proper (the other improper) it equals formula (1.71) (proposition 1.7.1). Lean: kernel/LakaevProduct.lean. Only finite rational endpoints and the multiplication formulas are covered; the Kaucher division formulas, binary64 arithmetic and compiled conformance are not claimed.",
+      "proof_file": "kernel/LakaevProduct.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "kaucher_division_formulas",
+        "binary64_interval_arithmetic",
+        "optimal_or_sharp_enclosure"
+      ]
     }
   ]
 }

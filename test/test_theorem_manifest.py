@@ -197,6 +197,9 @@ EXPECTED_CLAIMS = {
     'kernel.neumann_initial_estimate.v1': (
         ip.NEUMANN_INITIAL_ESTIMATE_CLAIM
     ),
+    'kernel.lakaev_multiplication.v1': (
+        ip.LAKAEV_MULTIPLICATION_CLAIM
+    ),
     'kernel.add_proper.v1': (
         ip.ADD_PROPER_CLAIM
     ),

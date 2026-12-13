@@ -116,6 +116,7 @@
     "kernel/KRMultiplication.lean": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
     "kernel/KaucherZeroDivisorIff.lean": "6e4763e1a31380c60d856e8c9208ab403c619f77c0cd1568c927c5c4092e93ca",
     "kernel/KernelMathlib.lean": "6ce972308f3993b7c5c6bdbbde08b1c9fe87a2020d7393ffacf81e5107f9e9fc",
+    "kernel/LakaevProduct.lean": "2c1f48625edbeed865ec30436ffb72d009977edf3ea533789be92b0436d97b4f",
     "kernel/LatticeAssociativity.lean": "9ce45a6f730dd170b3e44a498c633d51e1168d587cedf5f487f87cefc39d60b0",
     "kernel/LatticeDistributivity.lean": "10b6556097a2ec91ed344961b93dd5f9f652e7200cf79b1b644c63bd58c95bf6",
     "kernel/LatticeDuality.lean": "62e3f468e943313a1827166cd5987f5115691e9dd8e7d888011af04296383d9d",
@@ -5616,6 +5617,36 @@
       ]
     },
     {
+      "bound_claim": "kernel.lakaev_multiplication.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "kaucher_division_formulas",
+        "binary64_interval_arithmetic",
+        "optimal_or_sharp_enclosure"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "lakaev_multiplication: for rational endpoint intervals a = [a_l, a_u] and b = [b_l, b_u] (proper or improper), with x+ = max x 0 and x- = max (-x) 0, the Kaucher product krMul a b equals the general Lakaev formula [max{a_l+ b_l+, a_u- b_u-} - max{a_u+ b_l-, a_l- b_u+}, max{a_u+ b_u+, a_l- b_l-} - max{a_l+ b_u-, a_u- b_l+}]; when one factor is proper it also equals formula (1.70), and when exactly one factor is proper (the other improper) it equals formula (1.71) (proposition 1.7.1). Lean: kernel/LakaevProduct.lean. Only finite rational endpoints and the multiplication formulas are covered; the Kaucher division formulas, binary64 arithmetic and compiled conformance are not claimed.",
+      "proof_file": "kernel/LakaevProduct.lean",
+      "proof_sha256": "2c1f48625edbeed865ec30436ffb72d009977edf3ea533789be92b0436d97b4f",
+      "statement_sha256": "c5e2c21b7510a6aa683c77c1ee921e40edae18a2dc07db254e6355c3f0301f2d",
+      "theorem_id": "kernel.lakaev_multiplication.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.log_artanh_tail_rational_witness_enclosure.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -7482,11 +7513,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "10527630e7d7cd9011497d1451e6b86f234ac89efe701ab8eb464961fa17cc33",
+        "lakefile.toml": "55c6f4015495d68b0bcc5e71488615efa0c678fb018379421127d8c4b7e36df7",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "ddb82decc7ae08f634d4cfef45d064a8a6835000414459b94ac017f6961b5973"
+        "toolchain.json": "e176d4bae4d348b59e7d87988115c52be2e8ce5d90ae097ce1aacc8342ff5ac0"
       },
-      "sha256": "9af441e33c14b67032ada6fa5b829da2cf369609c7284103d90445a9996fc63c"
+      "sha256": "576fca25801a208784bcee2b4cd30ee1a5443f33a8fbd4af390ec00fb641fa88"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

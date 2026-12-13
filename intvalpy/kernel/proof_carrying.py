@@ -264,6 +264,10 @@ __all__ = [
     'neumann_initial_estimate_spec_facts',
     'neumann_initial_estimate_facts',
     'check_neumann_initial_estimate_proof',
+    'LAKAEV_MULTIPLICATION_CLAIM',
+    'lakaev_multiplication_spec_facts',
+    'lakaev_multiplication_facts',
+    'check_lakaev_multiplication_proof',
     'ADD_PROPER_CLAIM',
     'add_proper_spec_facts',
     'add_proper_facts',
@@ -1046,6 +1050,9 @@ AE_KAUCHER_CLAIM = (
 )
 NEUMANN_INITIAL_ESTIMATE_CLAIM = (
     'kernel.neumann_initial_estimate.v1'
+)
+LAKAEV_MULTIPLICATION_CLAIM = (
+    'kernel.lakaev_multiplication.v1'
 )
 ADD_PROPER_CLAIM = (
     'kernel.add_proper.v1'
@@ -15950,6 +15957,28 @@ def neumann_initial_estimate_spec_facts() -> Dict[str, Any]:
     return dict(_NEUMANN_INITIAL_ESTIMATE_SPEC)
 
 
+_LAKAEV_MULTIPLICATION_SPEC: Dict[str, Any] = {
+    'theorem_name': 'lakaev_multiplication',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'general_formula_agrees',
+        'one_proper_formula_agrees',
+        'mixed_formula_agrees',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'kaucher_division_formulas',
+        'binary64_interval_arithmetic',
+        'optimal_or_sharp_enclosure',
+    ),
+    'conclusion': 'lakaev_formulas_equal_the_kaucher_product_endpoints',
+}
+
+
+def lakaev_multiplication_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the proposition 1.7.1 slice."""
+    return dict(_LAKAEV_MULTIPLICATION_SPEC)
+
+
 _ADD_PROPER_SPEC: Dict[str, Any] = {
     'theorem_name': 'add_proper',
     'external_hypotheses': (),
@@ -23248,6 +23277,139 @@ def check_neumann_initial_estimate_proof(
     holds = all(
         bool(facts[field])
         for field in _NEUMANN_INITIAL_ESTIMATE_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _lakaev_pos(value: Fraction) -> Fraction:
+    return max(value, Fraction(0))
+
+
+def _lakaev_neg(value: Fraction) -> Fraction:
+    return max(-value, Fraction(0))
+
+
+def _lakaev_general_product(
+    left: Tuple[Fraction, Fraction], right: Tuple[Fraction, Fraction]
+) -> Tuple[Fraction, Fraction]:
+    left_lower, left_upper = left
+    right_lower, right_upper = right
+    lower = max(
+        _lakaev_pos(left_lower) * _lakaev_pos(right_lower),
+        _lakaev_neg(left_upper) * _lakaev_neg(right_upper),
+    ) - max(
+        _lakaev_pos(left_upper) * _lakaev_neg(right_lower),
+        _lakaev_neg(left_lower) * _lakaev_pos(right_upper),
+    )
+    upper = max(
+        _lakaev_pos(left_upper) * _lakaev_pos(right_upper),
+        _lakaev_neg(left_lower) * _lakaev_neg(right_lower),
+    ) - max(
+        _lakaev_pos(left_lower) * _lakaev_neg(right_upper),
+        _lakaev_neg(left_upper) * _lakaev_pos(right_lower),
+    )
+    return lower, upper
+
+
+def _lakaev_one_proper_product(
+    left: Tuple[Fraction, Fraction], right: Tuple[Fraction, Fraction]
+) -> Tuple[Fraction, Fraction]:
+    left_lower, left_upper = left
+    right_lower, right_upper = right
+    lower = (
+        _lakaev_pos(left_lower) * _lakaev_pos(right_lower)
+        + _lakaev_neg(left_upper) * _lakaev_neg(right_upper)
+        - max(
+            _lakaev_pos(left_upper) * _lakaev_neg(right_lower),
+            _lakaev_neg(left_lower) * _lakaev_pos(right_upper),
+        )
+    )
+    upper = (
+        max(
+            _lakaev_pos(left_upper) * _lakaev_pos(right_upper),
+            _lakaev_neg(left_lower) * _lakaev_neg(right_lower),
+        )
+        - _lakaev_pos(left_lower) * _lakaev_neg(right_upper)
+        - _lakaev_neg(left_upper) * _lakaev_pos(right_lower)
+    )
+    return lower, upper
+
+
+def _lakaev_mixed_product(
+    left: Tuple[Fraction, Fraction], right: Tuple[Fraction, Fraction]
+) -> Tuple[Fraction, Fraction]:
+    left_lower, left_upper = left
+    right_lower, right_upper = right
+    lower = (
+        _lakaev_pos(left_lower) * _lakaev_pos(right_lower)
+        + _lakaev_neg(left_upper) * _lakaev_neg(right_upper)
+        - _lakaev_pos(left_upper) * _lakaev_neg(right_lower)
+        - _lakaev_neg(left_lower) * _lakaev_pos(right_upper)
+    )
+    upper = (
+        _lakaev_pos(left_upper) * _lakaev_pos(right_upper)
+        + _lakaev_neg(left_lower) * _lakaev_neg(right_lower)
+        - _lakaev_pos(left_lower) * _lakaev_neg(right_upper)
+        - _lakaev_neg(left_upper) * _lakaev_pos(right_lower)
+    )
+    return lower, upper
+
+
+def lakaev_multiplication_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute proposition 1.7.1's three formulas on a witness."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Lakaev multiplication inputs must be a dictionary',)}
+    left = _rational_kaucher_pair(inputs.get('left'))
+    right = _rational_kaucher_pair(inputs.get('right'))
+    if left is None or right is None:
+        return {'errors': ('left and right must be rational endpoint pairs',)}
+    product = _kaucher_mul(left, right)
+    return {
+        'errors': (),
+        'left_proper': left[0] <= left[1],
+        'right_proper': right[0] <= right[1],
+        'general_formula_agrees': product == _lakaev_general_product(left, right),
+        'one_proper_formula_agrees': (
+            product == _lakaev_one_proper_product(left, right)
+        ),
+        'mixed_formula_agrees': product == _lakaev_mixed_product(left, right),
+    }
+
+
+def check_lakaev_multiplication_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean Lakaev multiplication slice in Python."""
+    envelope = check_certificate(
+        certificate,
+        LAKAEV_MULTIPLICATION_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Lakaev multiplication inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _LAKAEV_MULTIPLICATION_SPEC, errors
+    )
+    for field in _LAKAEV_MULTIPLICATION_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = lakaev_multiplication_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _LAKAEV_MULTIPLICATION_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed Lakaev fact')
+    holds = all(
+        bool(facts[field])
+        for field in _LAKAEV_MULTIPLICATION_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -48506,6 +48668,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     CONTROLLABLE_MIDPOINT_CLAIM: check_controllable_midpoint_proof,
     AE_KAUCHER_CLAIM: check_ae_kaucher_proof,
     NEUMANN_INITIAL_ESTIMATE_CLAIM: check_neumann_initial_estimate_proof,
+    LAKAEV_MULTIPLICATION_CLAIM: check_lakaev_multiplication_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
     FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
         check_family_hull_contains_member_proof
@@ -48994,6 +49157,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.ae_orthant_convexity.v1': ('5.2.5',),
     'kernel.controllable_midpoint_member.v1': ('5.4.2',),
     'kernel.neumann_initial_estimate.v1': ('5.8.1',),
+    'kernel.lakaev_multiplication.v1': ('1.7.1',),
     'expression.rational_polynomial_dag_inclusion.v1': ('1.4.1',),
     'expression.centered_form_evaluation.v1': ('3.3.2',),
     'expression.bicentric_form_evaluation.v1': ('3.5.1',),

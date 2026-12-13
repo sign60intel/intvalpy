@@ -192,7 +192,8 @@
     "kernel.ae_orthant_convexity.v1",
     "kernel.controllable_midpoint_member.v1",
     "kernel.ae_kaucher_characteristic.v1",
-    "kernel.neumann_initial_estimate.v1"
+    "kernel.neumann_initial_estimate.v1",
+    "kernel.lakaev_multiplication.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",

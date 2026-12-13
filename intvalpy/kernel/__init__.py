@@ -429,6 +429,10 @@ from .proof_carrying import NEUMANN_INITIAL_ESTIMATE_CLAIM
 from .proof_carrying import neumann_initial_estimate_spec_facts
 from .proof_carrying import neumann_initial_estimate_facts
 from .proof_carrying import check_neumann_initial_estimate_proof
+from .proof_carrying import LAKAEV_MULTIPLICATION_CLAIM
+from .proof_carrying import lakaev_multiplication_spec_facts
+from .proof_carrying import lakaev_multiplication_facts
+from .proof_carrying import check_lakaev_multiplication_proof
 from .proof_carrying import ADD_PROPER_CLAIM
 from .proof_carrying import add_proper_spec_facts
 from .proof_carrying import add_proper_facts
