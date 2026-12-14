@@ -2274,6 +2274,29 @@ def solver_theorem_contract_facts(claim: str) -> Optional[Dict[str, Any]]:
     }
 
 
+def _verify_oettli_source_scope(base_certificate: Any, errors: List[str]) -> bool:
+    """Restrict the Oettli theorem contract to the machine-checked united case."""
+    base_proof = getattr(base_certificate, 'proof', None)
+    base_inputs = base_proof.get('inputs') if isinstance(base_proof, dict) else None
+    if not isinstance(base_inputs, dict):
+        errors.append('Oettli scope: base proof has no inputs')
+        return False
+    if base_inputs.get('solution_set_kind') != 'united':
+        errors.append('Oettli scope: only the united solution set is machine-checked')
+        return False
+    radius = _rational_matrix(base_inputs.get('radius_matrix'))
+    rhs_radius = _rational_vector(base_inputs.get('rhs_radius'))
+    if radius is None or rhs_radius is None:
+        errors.append('Oettli scope: radius data have the wrong shape')
+        return False
+    if any(entry < 0 for row in radius for entry in row) or any(
+        entry < 0 for entry in rhs_radius
+    ):
+        errors.append('Oettli scope: radii must be nonnegative')
+        return False
+    return True
+
+
 def _check_source_data_proper(base_certificate: Any, errors: List[str]) -> bool:
     """Require proper original AE data for the 5.2.2/5.2.3 characterization."""
     base_proof = getattr(base_certificate, 'proof', None)
@@ -2456,6 +2479,9 @@ def check_solver_theorem_contract_proof(
     if 'source_data_proper' in specification['checked_facts']:
         source_ok = _check_source_data_proper(base_certificate, errors)
         claim_holds = claim_holds and source_ok
+    if claim == OETTLI_THEOREM_CLAIM:
+        scope_ok = _verify_oettli_source_scope(base_certificate, errors)
+        claim_holds = claim_holds and scope_ok
     return CertificateCheck(not errors, tuple(errors), claim_holds)
 
 
@@ -6066,7 +6092,6 @@ _SOLVER_THEOREM_SPECS = {
         'base_claim': OETTLI_MEMBERSHIP_CLAIM,
         'base_checker': check_oettli_proof,
         'external_hypotheses': (
-            'oettli_characterization_matches_the_declared_solution_set',
             'serialized_system_data_represents_the_supplied_interval_system',
         ),
         'checked_facts': (
@@ -6074,6 +6099,8 @@ _SOLVER_THEOREM_SPECS = {
             'tolerance_condition_recomputed',
             'membership_flag_recomputed',
             'batch_residual_linkage_recomputed',
+            'united_solution_set',
+            'source_radii_nonnegative',
         ),
         'excluded_claims': (
             'complete_solution_set_enumeration',

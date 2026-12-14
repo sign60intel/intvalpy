@@ -39,4 +39,5 @@ test_oettli_converse_core      : 12 OK
 
 ## 4. Вердикт
 
-`SCOPED_PASS` локально; 3-OS CI — после push.
+`SCOPED_PASS`; 3-OS CI по `4823f8e` зелёный: Proof job `49329458314` — success,
+Tests `49329458290` — success.

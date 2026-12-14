@@ -8123,7 +8123,9 @@ solver.theorem.oettli_membership.v1
        "left_and_right_sides_recomputed",
        "tolerance_condition_recomputed",
        "membership_flag_recomputed",
-       "batch_residual_linkage_recomputed"
+       "batch_residual_linkage_recomputed",
+       "united_solution_set",
+       "source_radii_nonnegative"
      ],
      "claim": "solver.theorem.oettli_membership.v1",
      "conclusion": "point_belongs_to_the_declared_solution_set",
@@ -8133,7 +8135,6 @@ solver.theorem.oettli_membership.v1
        "compiled_kernel_verification"
      ],
      "external_hypotheses": [
-       "oettli_characterization_matches_the_declared_solution_set",
        "serialized_system_data_represents_the_supplied_interval_system"
      ],
      "theorem_name": "oettli_characterization_membership"

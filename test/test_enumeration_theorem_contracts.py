@@ -112,9 +112,13 @@ class OettliMembershipTheoremContracts(unittest.TestCase):
             self.contract.conclusion,
             'point_belongs_to_the_declared_solution_set',
         )
-        self.assertIn(
+        self.assertNotIn(
             'oettli_characterization_matches_the_declared_solution_set',
             self.contract.external_hypotheses,
+        )
+        self.assertIn('united_solution_set', self.contract.checked_facts)
+        self.assertIn(
+            'source_radii_nonnegative', self.contract.checked_facts
         )
         self.assertIn(
             'complete_solution_set_enumeration', self.contract.excluded_claims
@@ -159,15 +163,16 @@ class OettliMembershipTheoremContracts(unittest.TestCase):
         self.assertFalse(report.claim_holds)
         self.assertNotIn('linkage', ' '.join(report.errors))
 
-    def test_tolerance_kind_base_keeps_valid_linkage(self):
+    def test_tolerance_kind_is_outside_the_theorem_contract(self):
         matrix, right_hand_side = scalar_interval_system()
         base = ip.oettli_membership_certificate(
             matrix, right_hand_side, [0.5], solution_set_kind='tolerance'
         )
         contract = ip.oettli_membership_theorem_certificate(base)
         report = contract.check()
-        self.assertTrue(report.is_valid, report.errors)
-        self.assertNotIn('linkage', ' '.join(report.errors))
+        self.assertFalse(report.is_valid)
+        self.assertIn('united solution set', ' '.join(report.errors))
+        self.assertTrue(base.is_certified)
 
     def test_valid_nonmembership_is_not_conclusive(self):
         base = oettli_membership_base_certificate((1.2,))

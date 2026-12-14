@@ -227,9 +227,13 @@ freeze-tag, non-claims, гейты, CI и не объявляет Level 3/4.
   (`solver.core.oettli_united_residual_sufficient.v1`,
   `OettliCore.lean`): из остаточного неравенства строится возмущённая
   система. Вместе с necessity это полная эквивалентность для `Ξuni`.
-  Осталось: ограничить theorem-level Oettli-контракт объединённым
-  множеством (tolerance/controlled остаются на core-уровне) и снять
-  гипотезу `oettli_characterization_matches_the_declared_solution_set`.
+  Theorem-level Oettli-контракт ограничен объединённым множеством
+  решений и неотрицательными радиусами (`united_solution_set`,
+  `source_radii_nonnegative`); гипотеза
+  `oettli_characterization_matches_the_declared_solution_set` снята.
+  Tolerance/controlled остаются на core-уровне. Оставшаяся гипотеза #3:
+  `serialized_system_data_represents_the_supplied_interval_system`.
+  3-OS CI по `4823f8e` зелёный.
 - Явно круговые контракты #1 (`preconditioning_section_7_5`) и #6
   (`pss_pps_bounds_guarantee`) не тронуты.
 
