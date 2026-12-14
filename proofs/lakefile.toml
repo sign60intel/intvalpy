@@ -152,6 +152,7 @@ roots = [
   "kernel.ControllableOrthant",
   "kernel.KaucherOrderedGroup",
   "kernel.FormalAEInnerEstimate",
+  "kernel.KaucherStrictMonotonicity",
   "kernel.FamilyHullMonotonicity",
   "kernel.BoxLatticeLaws",
   "kernel.PolynomialDagPointEvaluation",

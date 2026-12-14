@@ -223,6 +223,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.CONTROLLABLE_ORTHANT_CLAIM,
             ip.KAUCHER_ORDERED_GROUP_CLAIM,
             ip.FORMAL_AE_INNER_ESTIMATE_CLAIM,
+            ip.KAUCHER_STRICT_MONOTONICITY_CLAIM,
             ip.BRIDGE_CASE_CORE_CLAIM,
             ip.PRECONDITIONING_CORE_CLAIM,
             ip.PRECONDITIONING_ITERATE_CORE_CLAIM,

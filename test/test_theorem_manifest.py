@@ -212,6 +212,9 @@ EXPECTED_CLAIMS = {
     'kernel.formal_ae_inner_estimate.v1': (
         ip.FORMAL_AE_INNER_ESTIMATE_CLAIM
     ),
+    'kernel.kaucher_strict_monotonicity.v1': (
+        ip.KAUCHER_STRICT_MONOTONICITY_CLAIM
+    ),
     'kernel.add_proper.v1': (
         ip.ADD_PROPER_CLAIM
     ),

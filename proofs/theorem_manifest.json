@@ -117,6 +117,7 @@
     "kernel/IntervalWidthNegationSubtraction.lean": "567f10ae0d86b2d94b77910bc90689e855ac0eb57bb98f009f60015e7d34214d",
     "kernel/KRMultiplication.lean": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
     "kernel/KaucherOrderedGroup.lean": "f48489b668465e95fa6ea743bdecdad9c25c6a1df2bfb3452144169709ec972b",
+    "kernel/KaucherStrictMonotonicity.lean": "cc22623c2c2e87a6d9bd054bcf1ea8462ebe7fae047ebc2c9dfd171bee84a726",
     "kernel/KaucherZeroDivisorIff.lean": "6e4763e1a31380c60d856e8c9208ab403c619f77c0cd1568c927c5c4092e93ca",
     "kernel/KernelMathlib.lean": "6ce972308f3993b7c5c6bdbbde08b1c9fe87a2020d7393ffacf81e5107f9e9fc",
     "kernel/LakaevProduct.lean": "2c1f48625edbeed865ec30436ffb72d009977edf3ea533789be92b0436d97b4f",
@@ -5619,6 +5620,39 @@
       ]
     },
     {
+      "bound_claim": "kernel.kaucher_strict_monotonicity.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "strict_monotonicity_for_zero_containing_multipliers",
+        "strict_monotonicity_in_the_left_argument",
+        "full_multiplicative_group_laws",
+        "theorem_11_4_2_column_criterion",
+        "binary64_interval_arithmetic",
+        "optimal_or_sharp_enclosure"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "kaucher_strict_monotonicity: for all rational Kaucher intervals a, b, c (proper or improper), if 0 is outside the proper projection of a (avoidsZero a: both endpoints strictly positive or both strictly negative), then multiplication by a is injective in KR: a · b = a · c implies b = c. Consequently, if b is included in c and b ≠ c, then a · b is strictly included in a · c. The naive statement for a merely nonzero proper multiplier is false: a = [-3, 0], b = [-3, -3], c = [-3, -2] gives a · b = a · c = [0, 9]. Lean: kernel/KaucherStrictMonotonicity.lean. Only finite rational endpoints are covered; strictness in the left argument, zero-containing multipliers, the full multiplicative group laws, theorem 11.4.2, binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/KaucherStrictMonotonicity.lean",
+      "proof_sha256": "cc22623c2c2e87a6d9bd054bcf1ea8462ebe7fae047ebc2c9dfd171bee84a726",
+      "statement_sha256": "b6c61c22e1cb27d6aa1dfefb4723b5be6e8ef14d731e365247db6e03b094f2c0",
+      "theorem_id": "kernel.kaucher_strict_monotonicity.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.kaucher_zero_divisor.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -7644,11 +7678,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "b1a3982358b6c2a9cd684c272570202792466e456f2c096fc2f90170319fef7a",
+        "lakefile.toml": "ed3c68df8565da4590d80e752996c07e2aa3fb0971d67326bea3f3af43375935",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "61e86c33231f847ceb92e6c75c0d57400fa621cbfd0a294b93830bc717da5e74"
+        "toolchain.json": "b2abbbbfb7dd7d93cec10d673a25999c50370aed37d53856ba7bc4d33bc684fd"
       },
-      "sha256": "037b4c9147af93d2dcae20326bc8898fdbb8948aef3eef785d034d4d6b1324b5"
+      "sha256": "64d483a3b8e1fc0bbf61e792871f0171b7c77a9d565fc516b41eab4631ae791a"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

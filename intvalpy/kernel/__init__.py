@@ -449,6 +449,10 @@ from .proof_carrying import FORMAL_AE_INNER_ESTIMATE_CLAIM
 from .proof_carrying import formal_ae_inner_estimate_spec_facts
 from .proof_carrying import formal_ae_inner_estimate_facts
 from .proof_carrying import check_formal_ae_inner_estimate_proof
+from .proof_carrying import KAUCHER_STRICT_MONOTONICITY_CLAIM
+from .proof_carrying import kaucher_strict_monotonicity_spec_facts
+from .proof_carrying import kaucher_strict_monotonicity_facts
+from .proof_carrying import check_kaucher_strict_monotonicity_proof
 from .proof_carrying import ADD_PROPER_CLAIM
 from .proof_carrying import add_proper_spec_facts
 from .proof_carrying import add_proper_facts

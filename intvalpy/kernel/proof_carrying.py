@@ -284,6 +284,10 @@ __all__ = [
     'formal_ae_inner_estimate_spec_facts',
     'formal_ae_inner_estimate_facts',
     'check_formal_ae_inner_estimate_proof',
+    'KAUCHER_STRICT_MONOTONICITY_CLAIM',
+    'kaucher_strict_monotonicity_spec_facts',
+    'kaucher_strict_monotonicity_facts',
+    'check_kaucher_strict_monotonicity_proof',
     'ADD_PROPER_CLAIM',
     'add_proper_spec_facts',
     'add_proper_facts',
@@ -1081,6 +1085,9 @@ KAUCHER_ORDERED_GROUP_CLAIM = (
 )
 FORMAL_AE_INNER_ESTIMATE_CLAIM = (
     'kernel.formal_ae_inner_estimate.v1'
+)
+KAUCHER_STRICT_MONOTONICITY_CLAIM = (
+    'kernel.kaucher_strict_monotonicity.v1'
 )
 ADD_PROPER_CLAIM = (
     'kernel.add_proper.v1'
@@ -16101,6 +16108,30 @@ def formal_ae_inner_estimate_spec_facts() -> Dict[str, Any]:
     return dict(_FORMAL_AE_INNER_ESTIMATE_SPEC)
 
 
+_KAUCHER_STRICT_MONOTONICITY_SPEC: Dict[str, Any] = {
+    'theorem_name': 'kaucher_strict_monotonicity',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'left_avoids_zero',
+        'included',
+        'distinct',
+        'strict_products',
+        'strict_monotonicity',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'strict_monotonicity_for_zero_containing_multipliers',
+        'strict_monotonicity_in_the_left_argument',
+        'binary64_interval_arithmetic',
+    ),
+    'conclusion': 'kr_multiplication_by_a_zero_avoiding_interval_is_injective',
+}
+
+
+def kaucher_strict_monotonicity_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the strict-monotonicity slice."""
+    return dict(_KAUCHER_STRICT_MONOTONICITY_SPEC)
+
+
 _ADD_PROPER_SPEC: Dict[str, Any] = {
     'theorem_name': 'add_proper',
     'external_hypotheses': (),
@@ -23955,6 +23986,42 @@ def check_kaucher_ordered_group_proof(
     return CertificateCheck(not errors, tuple(errors), holds)
 
 
+def kaucher_strict_monotonicity_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the zero-avoiding strict monotonicity witness in KR."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': ('Kaucher strict-monotonicity inputs must be a dictionary',)
+        }
+    left = _rational_kaucher_pair(inputs.get('left'))
+    inner = _rational_kaucher_pair(inputs.get('inner'))
+    outer = _rational_kaucher_pair(inputs.get('outer'))
+    errors: List[str] = []
+    for name, value in (('left', left), ('inner', inner), ('outer', outer)):
+        if value is None:
+            errors.append(f'{name} interval has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert left is not None and inner is not None and outer is not None
+    left_avoids_zero = (
+        (0 < left[0] and 0 < left[1])
+        or (left[0] < 0 and left[1] < 0)
+    )
+    included = _kaucher_subset(inner, outer)
+    distinct = inner != outer
+    strict_products = _kaucher_mul(left, inner) != _kaucher_mul(left, outer)
+    strict_monotonicity = (
+        not (left_avoids_zero and included and distinct) or strict_products
+    )
+    return {
+        'errors': (),
+        'left_avoids_zero': left_avoids_zero,
+        'included': included,
+        'distinct': distinct,
+        'strict_products': strict_products,
+        'strict_monotonicity': strict_monotonicity,
+    }
+
+
 def check_formal_ae_inner_estimate_proof(
     certificate: Certificate,
     expected_inputs_hash: Optional[str] = None,
@@ -23989,6 +24056,46 @@ def check_formal_ae_inner_estimate_proof(
     holds = all(
         bool(facts[field])
         for field in _FORMAL_AE_INNER_ESTIMATE_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def check_kaucher_strict_monotonicity_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean zero-avoiding strict monotonicity slice in Python."""
+    envelope = check_certificate(
+        certificate,
+        KAUCHER_STRICT_MONOTONICITY_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False,
+            ('Kaucher strict-monotonicity inputs must be a dictionary',),
+            False,
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _KAUCHER_STRICT_MONOTONICITY_SPEC, errors
+    )
+    for field in _KAUCHER_STRICT_MONOTONICITY_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = kaucher_strict_monotonicity_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _KAUCHER_STRICT_MONOTONICITY_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed strict fact')
+    holds = all(
+        bool(facts[field])
+        for field in _KAUCHER_STRICT_MONOTONICITY_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -49252,6 +49359,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     CONTROLLABLE_ORTHANT_CLAIM: check_controllable_orthant_proof,
     KAUCHER_ORDERED_GROUP_CLAIM: check_kaucher_ordered_group_proof,
     FORMAL_AE_INNER_ESTIMATE_CLAIM: check_formal_ae_inner_estimate_proof,
+    KAUCHER_STRICT_MONOTONICITY_CLAIM: check_kaucher_strict_monotonicity_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
     FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
         check_family_hull_contains_member_proof

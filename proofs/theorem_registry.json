@@ -7045,6 +7045,37 @@
         "binary64_interval_arithmetic",
         "optimal_or_sharp_enclosure"
       ]
+    },
+    {
+      "theorem_id": "kernel.kaucher_strict_monotonicity.v1",
+      "bound_claim": "kernel.kaucher_strict_monotonicity.v1",
+      "formal_statement": "kaucher_strict_monotonicity: for all rational Kaucher intervals a, b, c (proper or improper), if 0 is outside the proper projection of a (avoidsZero a: both endpoints strictly positive or both strictly negative), then multiplication by a is injective in KR: a · b = a · c implies b = c. Consequently, if b is included in c and b ≠ c, then a · b is strictly included in a · c. The naive statement for a merely nonzero proper multiplier is false: a = [-3, 0], b = [-3, -3], c = [-3, -2] gives a · b = a · c = [0, 9]. Lean: kernel/KaucherStrictMonotonicity.lean. Only finite rational endpoints are covered; strictness in the left argument, zero-containing multipliers, the full multiplicative group laws, theorem 11.4.2, binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/KaucherStrictMonotonicity.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "strict_monotonicity_for_zero_containing_multipliers",
+        "strict_monotonicity_in_the_left_argument",
+        "full_multiplicative_group_laws",
+        "theorem_11_4_2_column_criterion",
+        "binary64_interval_arithmetic",
+        "optimal_or_sharp_enclosure"
+      ]
     }
   ]
 }

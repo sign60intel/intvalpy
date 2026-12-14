@@ -197,7 +197,8 @@
     "kernel.lakeev_noskov_decomposition.v1",
     "kernel.controllable_orthant_empty.v1",
     "kernel.kaucher_ordered_group.v1",
-    "kernel.formal_ae_inner_estimate.v1"
+    "kernel.formal_ae_inner_estimate.v1",
+    "kernel.kaucher_strict_monotonicity.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",
