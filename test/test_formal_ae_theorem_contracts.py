@@ -384,7 +384,7 @@ class FormalAEMaximalityTheoremContracts(unittest.TestCase):
         self.assertFalse(report.is_valid)
         self.assertIn('no base certificate', ' '.join(report.errors))
 
-    def test_contract_states_theorem_11_4_2_hypothesis(self):
+    def test_contract_discharges_theorem_11_4_2_hypothesis(self):
         self.assertEqual(
             self.contract.theorem_name, 'formal_ae_inner_maximality'
         )
@@ -392,9 +392,12 @@ class FormalAEMaximalityTheoremContracts(unittest.TestCase):
             self.contract.conclusion,
             'maximal_inner_box_from_checked_column_conditions',
         )
-        self.assertIn(
+        self.assertNotIn(
             'theorem_11_4_2_column_conditions_imply_maximality',
             self.contract.external_hypotheses,
+        )
+        self.assertIn(
+            'formal_ae.inner_maximality.v1', ip.trusted_base_claims()
         )
         self.assertIn(
             'maximality_for_undeclared_quantifier_distributions',

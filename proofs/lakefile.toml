@@ -153,6 +153,7 @@ roots = [
   "kernel.KaucherOrderedGroup",
   "kernel.FormalAEInnerEstimate",
   "kernel.KaucherStrictMonotonicity",
+  "kernel.FormalAEMaximality",
   "kernel.FamilyHullMonotonicity",
   "kernel.BoxLatticeLaws",
   "kernel.PolynomialDagPointEvaluation",

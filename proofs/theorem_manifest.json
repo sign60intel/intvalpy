@@ -101,6 +101,7 @@
     "kernel/FamilyHullMonotonicity.lean": "2eb4a7f73c18df95250fab17e37cd118c56c7df73c792f05dd2c517255c6d7bf",
     "kernel/FormalAECore.lean": "f31c1764206f5f5b37c75290b9fd623c128ba99996bbe426eb55d12acc766a8d",
     "kernel/FormalAEInnerEstimate.lean": "e0a59ea4b43331a341e20b5d970a082aef356d67685e9ab93effa348962ca11b",
+    "kernel/FormalAEMaximality.lean": "7eaf5f1ff13c8a72a8c8def287e006818443c62534cb743bee61454c2721c959",
     "kernel/GrayEnumeration.lean": "8aef051b2d74917529ca7cccedca8ee462be7deaefaf80e68d67eb7035da2471",
     "kernel/HMatrix.lean": "3500fb2764e044f20576f22bb593a28cb2aee16005bff5c04fe4c1af8317a6ed",
     "kernel/IdentityLaws.lean": "e339383f34d74f824e7623b24bb47258a4fdaa804cd9b2dbe98e165426882abb",
@@ -342,6 +343,37 @@
       "proof_sha256": "183cac67a60914a3baf9b42f471b82c5a882447235c005e8c6f17a21de9694e4",
       "statement_sha256": "674e83d60dca65b4cb016da025db31ad7ebfc7ae21261a22bad21e11a6143367",
       "theorem_id": "expression.rational_polynomial_dag_inclusion.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
+      "bound_claim": "formal_ae.inner_maximality.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "quantifier_semantics_beyond_characteristic_inclusion",
+        "lp_fe_solver_verification",
+        "binary64_interval_arithmetic",
+        "full_solution_set_maximality_without_criterion"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "formal_ae_inner_maximality: for an already-derived finite rational characteristic matrix Ac and right-hand side bc over Kaucher intervals, and a proper formal solution x of the dualization equation Ac x = bc, x is maximal by inclusion among inner estimates of the characteristic solution set if and only if every column k satisfies at least one of Shary conditions (i)-(iv) of theorem 11.4.2: a zero-free entry; or 0 not in x_k with an entry strictly containing zero and an entry strictly contained in zero; or x_k = 0 with an entry strictly containing zero; or 0 strictly inside x_k with an entry strictly containing zero whose Rachek narrowness is at least that of x_k. The Lean proof also machine-checks the join representation (11.15) in attained form, the strict monotonicity of Kaucher multiplication for zero-avoiding multipliers, and the constructive extension of a column when the criterion fails. Lean: kernel/FormalAEMaximality.lean. Quantifier semantics beyond the characteristic inclusion, solution-set enumeration, LP/FE solver verification, binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/FormalAEMaximality.lean",
+      "proof_sha256": "7eaf5f1ff13c8a72a8c8def287e006818443c62534cb743bee61454c2721c959",
+      "statement_sha256": "7528c18a25ed2c9f3368b93d61d4cb322483f6b3f4948d58bd878fca2460949a",
+      "theorem_id": "formal_ae.inner_maximality.v1",
       "trusted_axioms": [
         "Classical.choice",
         "propext",
@@ -7678,11 +7710,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "ed3c68df8565da4590d80e752996c07e2aa3fb0971d67326bea3f3af43375935",
+        "lakefile.toml": "0d1f8d070e8588cc83cd7dbd162daa000f916e8e29ef55a419b3f2cc7e0fa054",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "b2abbbbfb7dd7d93cec10d673a25999c50370aed37d53856ba7bc4d33bc684fd"
+        "toolchain.json": "c386e67bc505b7c5775cffe5cf139d61b9d30674cf8bbc3da80eb4e7008f4d6c"
       },
-      "sha256": "64d483a3b8e1fc0bbf61e792871f0171b7c77a9d565fc516b41eab4631ae791a"
+      "sha256": "d497cbfc7b7f078da7532c838843199fa41e5b0643039cb511c87097ef497663"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

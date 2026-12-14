@@ -7076,6 +7076,35 @@
         "binary64_interval_arithmetic",
         "optimal_or_sharp_enclosure"
       ]
+    },
+    {
+      "theorem_id": "formal_ae.inner_maximality.v1",
+      "bound_claim": "formal_ae.inner_maximality.v1",
+      "formal_statement": "formal_ae_inner_maximality: for an already-derived finite rational characteristic matrix Ac and right-hand side bc over Kaucher intervals, and a proper formal solution x of the dualization equation Ac x = bc, x is maximal by inclusion among inner estimates of the characteristic solution set if and only if every column k satisfies at least one of Shary conditions (i)-(iv) of theorem 11.4.2: a zero-free entry; or 0 not in x_k with an entry strictly containing zero and an entry strictly contained in zero; or x_k = 0 with an entry strictly containing zero; or 0 strictly inside x_k with an entry strictly containing zero whose Rachek narrowness is at least that of x_k. The Lean proof also machine-checks the join representation (11.15) in attained form, the strict monotonicity of Kaucher multiplication for zero-avoiding multipliers, and the constructive extension of a column when the criterion fails. Lean: kernel/FormalAEMaximality.lean. Quantifier semantics beyond the characteristic inclusion, solution-set enumeration, LP/FE solver verification, binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/FormalAEMaximality.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "quantifier_semantics_beyond_characteristic_inclusion",
+        "lp_fe_solver_verification",
+        "binary64_interval_arithmetic",
+        "full_solution_set_maximality_without_criterion"
+      ]
     }
   ]
 }

@@ -6152,7 +6152,6 @@ _SOLVER_THEOREM_SPECS = {
         'base_checker': check_formal_ae_proof,
         'external_hypotheses': (
             'ae_characterization_matches_the_declared_solution_set',
-            'theorem_11_4_2_column_conditions_imply_maximality',
         ),
         'checked_facts': (
             'characteristic_system_recomputed',
@@ -49816,7 +49815,6 @@ _CONTRACT_CLAIMS = frozenset({
     'oettli.membership.v1',
     'oettli.section_9_1_orthant_cell_feasibility.v1',
     'formal_ae.inner_estimate.v1',
-    'formal_ae.inner_maximality.v1',
     'preconditioning.section_7_5_applicability.v1',
     'enumeration.checked_cell_prefix.v1',
     'existence.krawczyk_uniqueness.v1',
