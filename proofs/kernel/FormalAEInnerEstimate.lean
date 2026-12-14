@@ -11,7 +11,7 @@ characteristic matrix and right-hand side. For every rational point lying in
 the interval vector `x`, the exact Kaucher product of one characteristic row
 with the point is included in the corresponding right-hand side, provided `x`
 is a formal solution of `Ac x = bc`. The proof uses monotonicity of the
-rational Kaucher product in its right argument, which is proved here for all
+rational Kaucher product in each argument, which is proved here for all
 endpoint pairs (proper or improper) together with the duality identity
 `dual (a · b) = dual a · dual b`.
 
@@ -161,6 +161,74 @@ theorem formal_solution_inner_estimate {m n : Nat}
     · exact (hformal row).1
     · exact (hformal row).2
   simpa [heq] using hsum
+
+/-- Transitivity of Kaucher inclusion. -/
+lemma Included_trans {first second third : Interval}
+    (hfirst : Included first second) (hsecond : Included second third) :
+    Included first third := by
+  rcases hfirst with ⟨h1lo, h1up⟩
+  rcases hsecond with ⟨h2lo, h2up⟩
+  exact ⟨le_trans h2lo h1lo, le_trans h1up h2up⟩
+
+/-- The lower endpoint of a Kaucher product is antitone in its left argument
+with respect to the Kaucher inclusion order. -/
+lemma krMul_lower_mono_left {right inner outer : Interval}
+    (hincluded : Included inner outer) :
+    (krMul outer right).lower ≤ (krMul inner right).lower := by
+  rcases right with ⟨rl, ru⟩
+  rcases inner with ⟨il, iu⟩
+  rcases outer with ⟨ol, ou⟩
+  rcases hincluded with ⟨hlo, hup⟩
+  change ol ≤ il at hlo
+  change iu ≤ ou at hup
+  simp only [krMul]
+  have hfirst :
+      max (Interval.posPart ol * Interval.posPart rl)
+          (Interval.negPart ou * Interval.negPart ru) ≤
+        max (Interval.posPart il * Interval.posPart rl)
+          (Interval.negPart iu * Interval.negPart ru) :=
+    max_le_max
+      (mul_le_mul_of_nonneg_right (posPart_mono hlo) (posPart_nonneg rl))
+      (mul_le_mul_of_nonneg_right (negPart_anti hup) (negPart_nonneg ru))
+  have hsecond :
+      max (Interval.posPart iu * Interval.negPart rl)
+          (Interval.negPart il * Interval.posPart ru) ≤
+        max (Interval.posPart ou * Interval.negPart rl)
+          (Interval.negPart ol * Interval.posPart ru) :=
+    max_le_max
+      (mul_le_mul_of_nonneg_right (posPart_mono hup) (negPart_nonneg rl))
+      (mul_le_mul_of_nonneg_right (negPart_anti hlo) (posPart_nonneg ru))
+  linarith
+
+/-- Kaucher multiplication is monotone in its left argument for every pair of
+endpoint intervals. -/
+lemma included_krMul_of_left {right inner outer : Interval}
+    (hincluded : Included inner outer) :
+    Included (krMul inner right) (krMul outer right) := by
+  constructor
+  · exact krMul_lower_mono_left hincluded
+  · have hdual : Included (dual outer) (dual inner) :=
+      ⟨hincluded.2, hincluded.1⟩
+    have h := krMul_lower_mono_left (right := dual right) hdual
+    have hinner : (krMul (dual inner) (dual right)).lower =
+        (krMul inner right).upper := by
+      rw [← krMul_dual]
+      rfl
+    have houter : (krMul (dual outer) (dual right)).lower =
+        (krMul outer right).upper := by
+      rw [← krMul_dual]
+      rfl
+    rw [hinner, houter] at h
+    exact h
+
+/-- Kaucher multiplication is monotone in both arguments. -/
+lemma included_krMul_both
+    {innerLeft outerLeft innerRight outerRight : Interval}
+    (hleft : Included innerLeft outerLeft)
+    (hright : Included innerRight outerRight) :
+    Included (krMul innerLeft innerRight) (krMul outerLeft outerRight) :=
+  Included_trans (included_krMul_of_left hleft)
+    (included_krMul_of_right hright)
 
 end FormalAEInnerEstimate
 

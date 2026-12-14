@@ -5,11 +5,13 @@
 
 ## 1. Артефакты
 
-- `proofs/kernel/FormalAEInnerEstimate.lean` (167 строк) —
+- `proofs/kernel/FormalAEInnerEstimate.lean` (235 строк) —
   `negPart_eq_max_neg`, `posPart_nonneg`, `negPart_nonneg`,
   `posPart_mono`, `negPart_anti`, `krMul_dual`, `krMul_lower_mono`,
-  `included_krMul_of_right`, `PointVector`, `pointInterval_proper`,
-  `included_pointInterval`, `formal_solution_inner_estimate`.
+  `included_krMul_of_right`, `Included_trans`, `krMul_lower_mono_left`,
+  `included_krMul_of_left`, `included_krMul_both`, `PointVector`,
+  `pointInterval_proper`, `included_pointInterval`,
+  `formal_solution_inner_estimate`.
 - `proofs/lakefile.toml` — root `kernel.FormalAEInnerEstimate`.
 - `proofs/theorem_registry.json` — запись (199 теорем).
 - `proofs/toolchain.json` — allowed claim (194).

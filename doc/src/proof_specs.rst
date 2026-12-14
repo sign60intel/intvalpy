@@ -393,7 +393,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/FamilyHullJoinOfTwo.lean": "24743da11f6bc7059d0b1da9dd30499f067fe77ac63f8d125c5406e780cc9ef6",
        "kernel/FamilyHullMonotonicity.lean": "2eb4a7f73c18df95250fab17e37cd118c56c7df73c792f05dd2c517255c6d7bf",
        "kernel/FormalAECore.lean": "f31c1764206f5f5b37c75290b9fd623c128ba99996bbe426eb55d12acc766a8d",
-       "kernel/FormalAEInnerEstimate.lean": "32524a21267317c7080e4dab7ddfff4b7c8c2f0bee9e489f18074179603dc2a5",
+       "kernel/FormalAEInnerEstimate.lean": "e0a59ea4b43331a341e20b5d970a082aef356d67685e9ab93effa348962ca11b",
        "kernel/GrayEnumeration.lean": "8aef051b2d74917529ca7cccedca8ee462be7deaefaf80e68d67eb7035da2471",
        "kernel/HMatrix.lean": "3500fb2764e044f20576f22bb593a28cb2aee16005bff5c04fe4c1af8317a6ed",
        "kernel/IdentityLaws.lean": "e339383f34d74f824e7623b24bb47258a4fdaa804cd9b2dbe98e165426882abb",
@@ -5275,10 +5275,10 @@ conformance or machine-checked transcendental series remainders.
            "optimal_or_sharp_enclosure"
          ],
          "external_hypotheses": [],
-         "formal_statement": "formal_ae_inner_estimate: for an already-derived finite rational characteristic matrix Ac, right-hand side bc and interval vector x (proper or improper entries), if every characteristic row is a formal Kaucher equation Ac x = bc, then for every rational point p whose coordinates lie in x, the exact Kaucher product of each row of Ac with p is included in the corresponding row of bc (book theorem 11.2.2: a proper formal solution of the dualization equation (11.7) is an inner estimate of the AE solution set). The Lean file also proves that Kaucher multiplication is monotone in its right argument for all endpoint pairs and that duality commutes with multiplication. Lean: kernel/FormalAEInnerEstimate.lean. The 11.2.2 index position remains tied to the broader contract formal_ae.inner_estimate.v1, so this claim carries no index reference. Maximality, the theorem 11.4.2 column criterion, quantifier semantics beyond the characteristic inclusion, binary64 and compiled conformance are not claimed.",
+         "formal_statement": "formal_ae_inner_estimate: for an already-derived finite rational characteristic matrix Ac, right-hand side bc and interval vector x (proper or improper entries), if every characteristic row is a formal Kaucher equation Ac x = bc, then for every rational point p whose coordinates lie in x, the exact Kaucher product of each row of Ac with p is included in the corresponding row of bc (book theorem 11.2.2: a proper formal solution of the dualization equation (11.7) is an inner estimate of the AE solution set). The Lean file also proves that Kaucher multiplication is monotone in each argument, hence in both arguments, for all endpoint pairs, and that duality commutes with multiplication. Lean: kernel/FormalAEInnerEstimate.lean. The 11.2.2 index position remains tied to the broader contract formal_ae.inner_estimate.v1, so this claim carries no index reference. Maximality, the theorem 11.4.2 column criterion, quantifier semantics beyond the characteristic inclusion, binary64 and compiled conformance are not claimed.",
          "proof_file": "kernel/FormalAEInnerEstimate.lean",
-         "proof_sha256": "32524a21267317c7080e4dab7ddfff4b7c8c2f0bee9e489f18074179603dc2a5",
-         "statement_sha256": "8d69250fee9761be752a4aa2ccdfbfc804cb58e909a0da43d77cb57a8ddc63da",
+         "proof_sha256": "e0a59ea4b43331a341e20b5d970a082aef356d67685e9ab93effa348962ca11b",
+         "statement_sha256": "66f7ec00058f0c69d746520c8274d577693e9b905d15c6fd2aed2174874191cd",
          "theorem_id": "kernel.formal_ae_inner_estimate.v1",
          "trusted_axioms": [
            "Classical.choice",
