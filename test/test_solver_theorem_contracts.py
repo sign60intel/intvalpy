@@ -61,7 +61,7 @@ class SolverTheoremContractExports(unittest.TestCase):
             with self.subTest(claim=claim):
                 facts = ip.solver_theorem_contract_facts(claim)
                 self.assertIsInstance(facts, dict)
-                self.assertTrue(facts['external_hypotheses'])
+                self.assertIsInstance(facts['external_hypotheses'], tuple)
                 self.assertTrue(facts['checked_facts'])
                 self.assertIn(
                     'compiled_kernel_verification', facts['excluded_claims']

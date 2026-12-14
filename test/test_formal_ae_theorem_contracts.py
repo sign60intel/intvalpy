@@ -64,10 +64,11 @@ class FormalAETheoremContractExports(unittest.TestCase):
             with self.subTest(claim=claim):
                 facts = ip.solver_theorem_contract_facts(claim)
                 self.assertIsInstance(facts, dict)
-                self.assertIn(
+                self.assertNotIn(
                     'ae_characterization_matches_the_declared_solution_set',
                     facts['external_hypotheses'],
                 )
+                self.assertIn('source_data_proper', facts['checked_facts'])
                 self.assertIn('max_abs_residual_recomputed', facts['checked_facts'])
                 self.assertIn(excluded, facts['excluded_claims'])
                 self.assertIn('correctness_of_lp_fe_solver', facts['excluded_claims'])

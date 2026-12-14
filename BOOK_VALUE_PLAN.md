@@ -214,9 +214,16 @@ freeze-tag, non-claims, гейты, CI и не объявляет Level 3/4.
   `bc = dual b + b = [3,3]`). Значит, гипотеза
   `ae_characterization_matches_the_declared_solution_set` — не недоказанная
   теорема, а необходимое объявление семантического моста для improper-данных.
-- Остаются: (b) ограничить theorem-level контракты (#3/#7/#8) правильными
-  исходными `A,b`, сохранив general-путь на core-уровне, либо оставить
-  гипотезу как есть. Пока гипотеза остаётся.
+- Реализован путь (b) для theorem-level контрактов #7 и #8:
+  `source_data_proper` проверяется на уровне solver-контракта (исходные
+  `matrix_endpoints` и `rhs_endpoints` должны быть правильными), core-путь
+  остаётся общим. Гипотеза
+  `ae_characterization_matches_the_declared_solution_set` снята с #7 и #8.
+  #8 теперь имеет **ноль** внешних гипотез и классифицируется как contract;
+  #7 сохраняет `kaucher_arithmetic_is_sound_for_the_declared_quantifiers`.
+- #3 (`oettli_membership`) не сделан: его база имеет другую схему входов
+  (`center_matrix`, `radius_matrix`, `rhs_center`, `rhs_radius`, точка) и
+  требует отдельного M-обоснования характеризации Оеттли. Отдельная оценка.
 - Явно круговые контракты #1 (`preconditioning_section_7_5`) и #6
   (`pss_pps_bounds_guarantee`) не тронуты.
 

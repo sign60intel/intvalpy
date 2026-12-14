@@ -2267,6 +2267,27 @@ def solver_theorem_contract_facts(claim: str) -> Optional[Dict[str, Any]]:
     }
 
 
+def _check_source_data_proper(base_certificate: Any, errors: List[str]) -> bool:
+    """Require proper original AE data for the 5.2.2/5.2.3 characterization."""
+    base_proof = getattr(base_certificate, 'proof', None)
+    base_inputs = base_proof.get('inputs') if isinstance(base_proof, dict) else None
+    if not isinstance(base_inputs, dict):
+        errors.append('source properness: base proof has no inputs')
+        return False
+    matrix = _rational_kaucher_matrix(base_inputs.get('matrix_endpoints'))
+    rhs = _rational_bounds(base_inputs.get('rhs_endpoints'))
+    if matrix is None or rhs is None:
+        errors.append('source properness: source data have the wrong shape')
+        return False
+    if any(lower > upper for row in matrix for lower, upper in row):
+        errors.append('source properness: matrix endpoints are not proper')
+        return False
+    if any(lower > upper for lower, upper in rhs):
+        errors.append('source properness: right-hand-side endpoints are not proper')
+        return False
+    return True
+
+
 def check_solver_theorem_contract_proof(
     certificate: Certificate,
     expected_inputs_hash: Optional[str] = None,
@@ -2425,6 +2446,9 @@ def check_solver_theorem_contract_proof(
             claim_holds = claim_holds and linkage_holds
         # Иначе batch-гипотезы нет (база не принята): linkage неприменим,
         # контракт остаётся валидным, но неконклюзивным.
+    if 'source_data_proper' in specification['checked_facts']:
+        source_ok = _check_source_data_proper(base_certificate, errors)
+        claim_holds = claim_holds and source_ok
     return CertificateCheck(not errors, tuple(errors), claim_holds)
 
 
@@ -6129,7 +6153,6 @@ _SOLVER_THEOREM_SPECS = {
         'base_claim': FORMAL_AE_INNER_CLAIM,
         'base_checker': check_formal_ae_proof,
         'external_hypotheses': (
-            'ae_characterization_matches_the_declared_solution_set',
             'kaucher_arithmetic_is_sound_for_the_declared_quantifiers',
         ),
         'checked_facts': (
@@ -6138,6 +6161,7 @@ _SOLVER_THEOREM_SPECS = {
             'max_abs_residual_recomputed',
             'inner_estimate_flag_recomputed',
             'formal_ae_core_linkage_recomputed',
+            'source_data_proper',
         ),
         'excluded_claims': (
             'maximality_of_the_inner_box',
@@ -6150,9 +6174,7 @@ _SOLVER_THEOREM_SPECS = {
         'theorem_name': 'formal_ae_inner_maximality',
         'base_claim': FORMAL_AE_MAXIMALITY_CLAIM,
         'base_checker': check_formal_ae_proof,
-        'external_hypotheses': (
-            'ae_characterization_matches_the_declared_solution_set',
-        ),
+        'external_hypotheses': (),
         'checked_facts': (
             'characteristic_system_recomputed',
             'per_coefficient_quantifiers_recomputed',
@@ -6160,6 +6182,7 @@ _SOLVER_THEOREM_SPECS = {
             'column_conditions_recomputed',
             'maximality_flags_recomputed',
             'formal_ae_core_linkage_recomputed',
+            'source_data_proper',
         ),
         'excluded_claims': (
             'maximality_for_undeclared_quantifier_distributions',
@@ -49802,7 +49825,6 @@ _APPLICABILITY_CLAIMS = frozenset({
     'solver.theorem.checked_cell_prefix.v1',
     'solver.theorem.pss_pps_bounds_guarantee.v1',
     'solver.theorem.formal_ae_inner.v1',
-    'solver.theorem.formal_ae_maximality.v1',
 })
 
 # Proof-carrying contracts that are not Lean theorems.
@@ -49821,6 +49843,7 @@ _CONTRACT_CLAIMS = frozenset({
     'subdivision.pss_pps_bounds_guarantee.v1',
     'pipeline.expression_solver_contract.v1',
     'oracle.regression_baseline_audit.v1',
+    'solver.theorem.formal_ae_maximality.v1',
 }) | _APPLICABILITY_CLAIMS
 
 # Claim -> book theorem numbers from BOOK_THEOREM_INDEX.md. A claim may cover

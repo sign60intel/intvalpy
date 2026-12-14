@@ -31,7 +31,6 @@ APPLICABILITY = {
     'solver.theorem.checked_cell_prefix.v1',
     'solver.theorem.pss_pps_bounds_guarantee.v1',
     'solver.theorem.formal_ae_inner.v1',
-    'solver.theorem.formal_ae_maximality.v1',
 }
 
 
