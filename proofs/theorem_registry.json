@@ -7105,6 +7105,35 @@
         "binary64_interval_arithmetic",
         "full_solution_set_maximality_without_criterion"
       ]
+    },
+    {
+      "theorem_id": "solver.core.oettli_united_residual_sufficient.v1",
+      "bound_claim": "solver.core.oettli_united_residual_sufficient.v1",
+      "formal_statement": "oettli_united_residual_sufficient: for rational center and radius matrices C, R with R >= 0, right-hand side center b and radius delta with delta >= 0, and a point x, if for every row |sum j, C i j * x j - b i| <= sum j, R i j * |x j| + delta i, then there exist a perturbed matrix A and right-hand side bp with |A i j - C i j| <= R i j for all i,j and |bp i - b i| <= delta i for all i, such that A x = bp. The witness is constructive: each row residual r is split as T * t + e with T = sum j, R i j * |x j|, |t| <= 1 and |e| <= delta, then A i j = C i j - R i j * sign(x j) * t and bp i = b i + e. Together with the existing necessity core this is the Oettli-Prager equivalence for the united solution set. Lean: kernel/OettliCore.lean. Tolerance and controlled solution sets, LP-solver verification, binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/OettliCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "oettli_characterization_for_tolerance_solution_sets",
+        "oettli_characterization_for_controlled_solution_sets",
+        "lp_solver_verification",
+        "binary64_interval_arithmetic"
+      ]
     }
   ]
 }

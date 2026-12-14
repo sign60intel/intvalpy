@@ -259,6 +259,7 @@ Registered claims:
      "solver.core.krawczyk_iteration_nsteps.v1",
      "solver.core.oettli_united_residual.v1",
      "solver.core.oettli_united_residual_batch.v1",
+     "solver.core.oettli_united_residual_sufficient.v1",
      "solver.core.orthant_elimination_contradiction.v1",
      "solver.core.preconditioning_weighted.v1",
      "solver.core.preconditioning_weighted_iterate.v1",
@@ -433,7 +434,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/NeumannInverse.lean": "8b4150a2a624937e8c087731f64184d358162a78f8031549f92f303cae784797",
        "kernel/NeumannRegularity.lean": "0226e49678adef169915a6acdd28b6a5fff95eb3596cecff8d4d6b025794e222",
        "kernel/NonnegativeProperNaturalPower.lean": "cb85de9818f79309a4574005754b9f0d4bdc84d42519676d63f6db65982dd47e",
-       "kernel/OettliCore.lean": "95d489c04b0788c6528023746849a5fd0e59518a6d051e2d1d95e70cb131cbf6",
+       "kernel/OettliCore.lean": "31f1bad028858d701234d88f9501af18885c08fac848693cfa59b24a8a1331a3",
        "kernel/OrthantEliminationCore.lean": "457c40b5ceed630543b744c630b02f20d8f0b027ef32f1abe290467b1cb27560",
        "kernel/OutwardArithmetic.lean": "71ff91ed9995f8148e135dd97fd7806a4a6eac45a9feb80f402a87974a01ef4e",
        "kernel/OutwardRounding.lean": "06ab1ec3d8d42fff89d1bf701950e74272bcecc77f6d46370856ea77fa4e4050",
@@ -7771,7 +7772,7 @@ conformance or machine-checked transcendental series remainders.
          "external_hypotheses": [],
          "formal_statement": "oettli_united_residual_necessary: for rational center and radius matrices, right-hand side center and radius, and a point, every in-radius perturbation of the coefficients and right-hand side that the point solves forces |sum j, C i j * x j - b i| <= sum j, R i j * |x j| + delta i for every row. This is only the necessary algebraic condition recomputed by the Python checker; the full Oettli equivalence, witness construction, tolerance membership and compiled execution are not claimed.",
          "proof_file": "kernel/OettliCore.lean",
-         "proof_sha256": "95d489c04b0788c6528023746849a5fd0e59518a6d051e2d1d95e70cb131cbf6",
+         "proof_sha256": "31f1bad028858d701234d88f9501af18885c08fac848693cfa59b24a8a1331a3",
          "statement_sha256": "a47800418722c0d7ef71eb83514d0dc7ea174c08431ba5fe46b0441fb3246d50",
          "theorem_id": "solver.core.oettli_united_residual.v1",
          "trusted_axioms": [
@@ -7794,9 +7795,40 @@ conformance or machine-checked transcendental series remainders.
          "external_hypotheses": [],
          "formal_statement": "oettli_united_residual_batch: for a nonnegative rational radius structure around a center interval system, every candidate point in a finite list that solves its in-radius perturbed system forces the Oettli united residual inequality on every row. This is a batch necessity core only; no Oettli converse, perturbed-system construction, enumeration completeness, LP-solver verification, nonzero tolerance or compiled execution is claimed.",
          "proof_file": "kernel/OettliCore.lean",
-         "proof_sha256": "95d489c04b0788c6528023746849a5fd0e59518a6d051e2d1d95e70cb131cbf6",
+         "proof_sha256": "31f1bad028858d701234d88f9501af18885c08fac848693cfa59b24a8a1331a3",
          "statement_sha256": "56f31d28771f0e9f2d4eb3c4f5cd6da3ccf1ab831bf431be5c36c7435b345723",
          "theorem_id": "solver.core.oettli_united_residual_batch.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "solver.core.oettli_united_residual_sufficient.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "oettli_characterization_for_tolerance_solution_sets",
+           "oettli_characterization_for_controlled_solution_sets",
+           "lp_solver_verification",
+           "binary64_interval_arithmetic"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "oettli_united_residual_sufficient: for rational center and radius matrices C, R with R >= 0, right-hand side center b and radius delta with delta >= 0, and a point x, if for every row |sum j, C i j * x j - b i| <= sum j, R i j * |x j| + delta i, then there exist a perturbed matrix A and right-hand side bp with |A i j - C i j| <= R i j for all i,j and |bp i - b i| <= delta i for all i, such that A x = bp. The witness is constructive: each row residual r is split as T * t + e with T = sum j, R i j * |x j|, |t| <= 1 and |e| <= delta, then A i j = C i j - R i j * sign(x j) * t and bp i = b i + e. Together with the existing necessity core this is the Oettli-Prager equivalence for the united solution set. Lean: kernel/OettliCore.lean. Tolerance and controlled solution sets, LP-solver verification, binary64 and compiled conformance are not claimed.",
+         "proof_file": "kernel/OettliCore.lean",
+         "proof_sha256": "31f1bad028858d701234d88f9501af18885c08fac848693cfa59b24a8a1331a3",
+         "statement_sha256": "2bccf678fb8a612b90cef2532010048cc73bb4eeaa1480a184b7d47c022324c2",
+         "theorem_id": "solver.core.oettli_united_residual_sufficient.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -8006,9 +8038,9 @@ conformance or machine-checked transcendental series remainders.
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
            "lakefile.toml": "0d1f8d070e8588cc83cd7dbd162daa000f916e8e29ef55a419b3f2cc7e0fa054",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "c386e67bc505b7c5775cffe5cf139d61b9d30674cf8bbc3da80eb4e7008f4d6c"
+           "toolchain.json": "94cde098d314241c0724464c166a020312546dfeddde81cbc7570ec2c60df6c0"
          },
-         "sha256": "d497cbfc7b7f078da7532c838843199fa41e5b0643039cb511c87097ef497663"
+         "sha256": "a6e5ee2d6a9e708ecd546794a5c0a7d1189b7d441a8adb23d8bd6cdc6017566a"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

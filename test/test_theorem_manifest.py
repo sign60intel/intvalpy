@@ -215,6 +215,9 @@ EXPECTED_CLAIMS = {
     'formal_ae.inner_maximality.v1': (
         ip.FORMAL_AE_MAXIMALITY_CLAIM
     ),
+    'solver.core.oettli_united_residual_sufficient.v1': (
+        ip.OETTLI_SUFFICIENT_CORE_CLAIM
+    ),
     'kernel.kaucher_strict_monotonicity.v1': (
         ip.KAUCHER_STRICT_MONOTONICITY_CLAIM
     ),

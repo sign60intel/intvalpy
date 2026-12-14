@@ -453,6 +453,10 @@ from .proof_carrying import KAUCHER_STRICT_MONOTONICITY_CLAIM
 from .proof_carrying import kaucher_strict_monotonicity_spec_facts
 from .proof_carrying import kaucher_strict_monotonicity_facts
 from .proof_carrying import check_kaucher_strict_monotonicity_proof
+from .proof_carrying import OETTLI_SUFFICIENT_CORE_CLAIM
+from .proof_carrying import oettli_sufficient_core_spec_facts
+from .proof_carrying import oettli_sufficient_core_facts
+from .proof_carrying import check_oettli_sufficient_core_proof
 from .proof_carrying import ADD_PROPER_CLAIM
 from .proof_carrying import add_proper_spec_facts
 from .proof_carrying import add_proper_facts

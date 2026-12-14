@@ -222,9 +222,14 @@ freeze-tag, non-claims, гейты, CI и не объявляет Level 3/4.
   #8 теперь имеет **ноль** внешних гипотез и классифицируется как contract;
   #7 сохраняет `kaucher_arithmetic_is_sound_for_the_declared_quantifiers`.
   3-OS CI по `91af963` зелёный (Proof `49310693693`, Tests `49310693936`).
-- #3 (`oettli_membership`) не сделан: его база имеет другую схему входов
-  (`center_matrix`, `radius_matrix`, `rhs_center`, `rhs_radius`, точка) и
-  требует отдельного M-обоснования характеризации Оеттли. Отдельная оценка.
+- #3 (`oettli_membership`): доказана недостающая converse-часть
+  Оеттли–Прагера для объединённого множества решений
+  (`solver.core.oettli_united_residual_sufficient.v1`,
+  `OettliCore.lean`): из остаточного неравенства строится возмущённая
+  система. Вместе с necessity это полная эквивалентность для `Ξuni`.
+  Осталось: ограничить theorem-level Oettli-контракт объединённым
+  множеством (tolerance/controlled остаются на core-уровне) и снять
+  гипотезу `oettli_characterization_matches_the_declared_solution_set`.
 - Явно круговые контракты #1 (`preconditioning_section_7_5`) и #6
   (`pss_pps_bounds_guarantee`) не тронуты.
 

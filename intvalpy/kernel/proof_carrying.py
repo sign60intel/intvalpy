@@ -288,6 +288,10 @@ __all__ = [
     'kaucher_strict_monotonicity_spec_facts',
     'kaucher_strict_monotonicity_facts',
     'check_kaucher_strict_monotonicity_proof',
+    'OETTLI_SUFFICIENT_CORE_CLAIM',
+    'oettli_sufficient_core_spec_facts',
+    'oettli_sufficient_core_facts',
+    'check_oettli_sufficient_core_proof',
     'ADD_PROPER_CLAIM',
     'add_proper_spec_facts',
     'add_proper_facts',
@@ -1088,6 +1092,9 @@ FORMAL_AE_INNER_ESTIMATE_CLAIM = (
 )
 KAUCHER_STRICT_MONOTONICITY_CLAIM = (
     'kernel.kaucher_strict_monotonicity.v1'
+)
+OETTLI_SUFFICIENT_CORE_CLAIM = (
+    'solver.core.oettli_united_residual_sufficient.v1'
 )
 ADD_PROPER_CLAIM = (
     'kernel.add_proper.v1'
@@ -16154,6 +16161,30 @@ def kaucher_strict_monotonicity_spec_facts() -> Dict[str, Any]:
     return dict(_KAUCHER_STRICT_MONOTONICITY_SPEC)
 
 
+_OETTLI_SUFFICIENT_CORE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'oettli_united_residual_sufficient',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'radius_nonnegative',
+        'residual_holds',
+        'witness_bounds',
+        'witness_solves',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'oettli_characterization_for_tolerance_solution_sets',
+        'oettli_characterization_for_controlled_solution_sets',
+        'lp_solver_verification',
+        'binary64_interval_arithmetic',
+    ),
+    'conclusion': 'oettli_residual_witness_realizes_the_perturbed_system',
+}
+
+
+def oettli_sufficient_core_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the Oettli converse core."""
+    return dict(_OETTLI_SUFFICIENT_CORE_SPEC)
+
+
 _ADD_PROPER_SPEC: Dict[str, Any] = {
     'theorem_name': 'add_proper',
     'external_hypotheses': (),
@@ -24082,6 +24113,115 @@ def check_formal_ae_inner_estimate_proof(
     return CertificateCheck(not errors, tuple(errors), holds)
 
 
+def _oettli_sign(value: Fraction) -> Fraction:
+    return Fraction(1) if 0 <= value else Fraction(-1)
+
+
+def oettli_sufficient_core_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the Oettli converse witness for the united solution set."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Oettli sufficiency inputs must be a dictionary',)}
+    center = _rational_matrix(inputs.get('center'))
+    radius = _rational_matrix(inputs.get('radius'))
+    rhs_center = _rational_vector(inputs.get('rhs_center'))
+    rhs_radius = _rational_vector(inputs.get('rhs_radius'))
+    point = _rational_vector(inputs.get('point'))
+    errors: List[str] = []
+    for name, value in (
+        ('center', center),
+        ('radius', radius),
+        ('rhs_center', rhs_center),
+        ('rhs_radius', rhs_radius),
+        ('point', point),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        center is not None and radius is not None and rhs_center is not None
+        and rhs_radius is not None and point is not None
+    )
+    dimension = len(center)
+    if any(len(row) != dimension for row in center):
+        return {'errors': ('center must be a square matrix',)}
+    if len(radius) != dimension or any(len(row) != dimension for row in radius):
+        return {'errors': ('radius must match the center matrix',)}
+    if len(rhs_center) != dimension or len(rhs_radius) != dimension:
+        return {'errors': ('right-hand sides must match the center matrix',)}
+    if len(point) != dimension:
+        return {'errors': ('point must match the center matrix',)}
+    radius_nonnegative = all(
+        entry >= 0 for row in radius for entry in row
+    ) and all(entry >= 0 for entry in rhs_radius)
+    residual_holds = all(
+        abs(
+            sum(
+                center[row][column] * point[column]
+                for column in range(dimension)
+            ) - rhs_center[row]
+        ) <= sum(
+            radius[row][column] * abs(point[column])
+            for column in range(dimension)
+        ) + rhs_radius[row]
+        for row in range(dimension)
+    )
+    perturbed: List[List[Fraction]] = []
+    perturbed_rhs: List[Fraction] = []
+    for row in range(dimension):
+        residual = sum(
+            center[row][column] * point[column]
+            for column in range(dimension)
+        ) - rhs_center[row]
+        bound = sum(
+            radius[row][column] * abs(point[column])
+            for column in range(dimension)
+        )
+        if abs(residual) <= rhs_radius[row]:
+            offset, scale = residual, Fraction(0)
+        elif rhs_radius[row] < residual:
+            offset = rhs_radius[row]
+            scale = (
+                (residual - rhs_radius[row]) / bound
+                if bound != 0 else Fraction(0)
+            )
+        else:
+            offset = -rhs_radius[row]
+            scale = (
+                (residual + rhs_radius[row]) / bound
+                if bound != 0 else Fraction(0)
+            )
+        perturbed.append([
+            center[row][column]
+            - radius[row][column] * _oettli_sign(point[column]) * scale
+            for column in range(dimension)
+        ])
+        perturbed_rhs.append(rhs_center[row] + offset)
+    witness_bounds = all(
+        abs(perturbed[row][column] - center[row][column])
+        <= radius[row][column]
+        for row in range(dimension)
+        for column in range(dimension)
+    ) and all(
+        abs(perturbed_rhs[row] - rhs_center[row]) <= rhs_radius[row]
+        for row in range(dimension)
+    )
+    witness_solves = all(
+        sum(
+            perturbed[row][column] * point[column]
+            for column in range(dimension)
+        ) == perturbed_rhs[row]
+        for row in range(dimension)
+    )
+    return {
+        'errors': (),
+        'radius_nonnegative': radius_nonnegative,
+        'residual_holds': residual_holds,
+        'witness_bounds': witness_bounds,
+        'witness_solves': witness_solves,
+    }
+
+
 def check_kaucher_strict_monotonicity_proof(
     certificate: Certificate,
     expected_inputs_hash: Optional[str] = None,
@@ -24118,6 +24258,44 @@ def check_kaucher_strict_monotonicity_proof(
     holds = all(
         bool(facts[field])
         for field in _KAUCHER_STRICT_MONOTONICITY_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def check_oettli_sufficient_core_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean Oettli converse core in Python."""
+    envelope = check_certificate(
+        certificate,
+        OETTLI_SUFFICIENT_CORE_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Oettli sufficiency inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _OETTLI_SUFFICIENT_CORE_SPEC, errors
+    )
+    for field in _OETTLI_SUFFICIENT_CORE_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = oettli_sufficient_core_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _OETTLI_SUFFICIENT_CORE_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed Oettli fact')
+    holds = all(
+        bool(facts[field])
+        for field in _OETTLI_SUFFICIENT_CORE_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -49382,6 +49560,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     KAUCHER_ORDERED_GROUP_CLAIM: check_kaucher_ordered_group_proof,
     FORMAL_AE_INNER_ESTIMATE_CLAIM: check_formal_ae_inner_estimate_proof,
     KAUCHER_STRICT_MONOTONICITY_CLAIM: check_kaucher_strict_monotonicity_proof,
+    OETTLI_SUFFICIENT_CORE_CLAIM: check_oettli_sufficient_core_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
     FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
         check_family_hull_contains_member_proof
