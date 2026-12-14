@@ -47,4 +47,5 @@ test_kaucher_strict_monotonicity_core: 11 OK
 
 ## 4. Вердикт
 
-`SCOPED_PASS` локально; 3-OS CI — после push.
+`SCOPED_PASS`; 3-OS CI по `7bbc714` зелёный: Proof job `49197214063` — success,
+Tests `49197214087` — success. S3 закрыт в scoped смысле.
