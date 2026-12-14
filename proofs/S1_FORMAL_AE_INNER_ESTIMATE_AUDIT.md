@@ -1,0 +1,48 @@
+# S1 — теорема 11.2.2 (формальное решение ⇒ внутренняя оценка): AUDIT
+
+Дата: 2026-12-14.
+Предмет: `kernel.formal_ae_inner_estimate.v1`.
+
+## 1. Артефакты
+
+- `proofs/kernel/FormalAEInnerEstimate.lean` (167 строк) —
+  `negPart_eq_max_neg`, `posPart_nonneg`, `negPart_nonneg`,
+  `posPart_mono`, `negPart_anti`, `krMul_dual`, `krMul_lower_mono`,
+  `included_krMul_of_right`, `PointVector`, `pointInterval_proper`,
+  `included_pointInterval`, `formal_solution_inner_estimate`.
+- `proofs/lakefile.toml` — root `kernel.FormalAEInnerEstimate`.
+- `proofs/theorem_registry.json` — запись (199 теорем).
+- `proofs/toolchain.json` — allowed claim (194).
+- `intvalpy/kernel/proof_carrying.py` — claim, spec, facts, checker,
+  регистрация; `_BOOK_REFERENCES` без записи.
+- `intvalpy/kernel/__init__.py` — экспорт.
+- `test/test_formal_ae_inner_estimate_core.py` — 12 тестов.
+- `test/test_theorem_manifest.py`, `test/test_trusted_base.py` — обновлены.
+- `11_4_2_PLAN.md` — статус S1; `doc/src/proof_specs.rst` — регенерирован.
+- `BOOK_THEOREM_INDEX.md`, `BOOK_COVERAGE_MAP.md`, BCI — **без изменений**.
+
+## 2. Проверки
+
+```text
+lake build IntvalpyKernel           : success (5092 jobs)
+#print axioms (главные цели)       : propext, Classical.choice, Quot.sound
+manage_theorem_manifest.py --check : current (199 теорем, 194 Lean claims)
+generate_proof_specs.py --check    : current
+book_coverage.py --check           : consistent (65, BCI 0.3185)
+test_formal_ae_inner_estimate_core: 12 OK
+```
+
+## 3. Границы
+
+- Доказана импликация 11.2.2 в форме поконцевого включения
+  характеристической строки для каждой точки интервального решения,
+  плюс общая монотонность `krMul` по правому аргументу и дуальность
+  умножения.
+- Максимальность, критерий 11.4.2, кванторная семантика, binary64 и
+  compiled-исполнение не покрыты.
+- Никаких изменений stage/status, non-claims, гейтов и Level 3/4;
+  `verified`-ID не добавлен.
+
+## 4. Вердикт
+
+`SCOPED_PASS` локально; 3-OS CI — после push.

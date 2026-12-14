@@ -209,6 +209,9 @@ EXPECTED_CLAIMS = {
     'kernel.kaucher_ordered_group.v1': (
         ip.KAUCHER_ORDERED_GROUP_CLAIM
     ),
+    'kernel.formal_ae_inner_estimate.v1': (
+        ip.FORMAL_AE_INNER_ESTIMATE_CLAIM
+    ),
     'kernel.add_proper.v1': (
         ip.ADD_PROPER_CLAIM
     ),

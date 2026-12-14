@@ -166,6 +166,7 @@ Registered claims:
      "kernel.family_hull_join_of_two.v1",
      "kernel.family_hull_monotonicity.v1",
      "kernel.family_hull_refinement_monotonicity.v1",
+     "kernel.formal_ae_inner_estimate.v1",
      "kernel.gray_enumeration.v1",
      "kernel.h_matrix_regular.v1",
      "kernel.improper_crossing_touching_zero_divisor.v1",
@@ -392,6 +393,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/FamilyHullJoinOfTwo.lean": "24743da11f6bc7059d0b1da9dd30499f067fe77ac63f8d125c5406e780cc9ef6",
        "kernel/FamilyHullMonotonicity.lean": "2eb4a7f73c18df95250fab17e37cd118c56c7df73c792f05dd2c517255c6d7bf",
        "kernel/FormalAECore.lean": "f31c1764206f5f5b37c75290b9fd623c128ba99996bbe426eb55d12acc766a8d",
+       "kernel/FormalAEInnerEstimate.lean": "32524a21267317c7080e4dab7ddfff4b7c8c2f0bee9e489f18074179603dc2a5",
        "kernel/GrayEnumeration.lean": "8aef051b2d74917529ca7cccedca8ee462be7deaefaf80e68d67eb7035da2471",
        "kernel/HMatrix.lean": "3500fb2764e044f20576f22bb593a28cb2aee16005bff5c04fe4c1af8317a6ed",
        "kernel/IdentityLaws.lean": "e339383f34d74f824e7623b24bb47258a4fdaa804cd9b2dbe98e165426882abb",
@@ -5253,6 +5255,38 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.formal_ae_inner_estimate.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "maximality_of_the_inner_box",
+           "theorem_11_4_2_column_criterion",
+           "quantifier_semantics_beyond_characteristic_inclusion",
+           "binary64_interval_arithmetic",
+           "optimal_or_sharp_enclosure"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "formal_ae_inner_estimate: for an already-derived finite rational characteristic matrix Ac, right-hand side bc and interval vector x (proper or improper entries), if every characteristic row is a formal Kaucher equation Ac x = bc, then for every rational point p whose coordinates lie in x, the exact Kaucher product of each row of Ac with p is included in the corresponding row of bc (book theorem 11.2.2: a proper formal solution of the dualization equation (11.7) is an inner estimate of the AE solution set). The Lean file also proves that Kaucher multiplication is monotone in its right argument for all endpoint pairs and that duality commutes with multiplication. Lean: kernel/FormalAEInnerEstimate.lean. The 11.2.2 index position remains tied to the broader contract formal_ae.inner_estimate.v1, so this claim carries no index reference. Maximality, the theorem 11.4.2 column criterion, quantifier semantics beyond the characteristic inclusion, binary64 and compiled conformance are not claimed.",
+         "proof_file": "kernel/FormalAEInnerEstimate.lean",
+         "proof_sha256": "32524a21267317c7080e4dab7ddfff4b7c8c2f0bee9e489f18074179603dc2a5",
+         "statement_sha256": "8d69250fee9761be752a4aa2ccdfbfc804cb58e909a0da43d77cb57a8ddc63da",
+         "theorem_id": "kernel.formal_ae_inner_estimate.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.gray_enumeration.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -7903,11 +7937,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "d9af864ca9904e9ae8de18b8643a49b254ab3093712d40770219d0224c0905e5",
+           "lakefile.toml": "b1a3982358b6c2a9cd684c272570202792466e456f2c096fc2f90170319fef7a",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "e436c2ae1483e9a5b69998576f5bb7350ac6898c4a32137273c68eebd7402490"
+           "toolchain.json": "61e86c33231f847ceb92e6c75c0d57400fa621cbfd0a294b93830bc717da5e74"
          },
-         "sha256": "2a8d2ae2d5f6b0d96d375c52b620902083fca519ee5de7d4dd629414d80609c4"
+         "sha256": "037b4c9147af93d2dcae20326bc8898fdbb8948aef3eef785d034d4d6b1324b5"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

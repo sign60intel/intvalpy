@@ -445,6 +445,10 @@ from .proof_carrying import KAUCHER_ORDERED_GROUP_CLAIM
 from .proof_carrying import kaucher_ordered_group_spec_facts
 from .proof_carrying import kaucher_ordered_group_facts
 from .proof_carrying import check_kaucher_ordered_group_proof
+from .proof_carrying import FORMAL_AE_INNER_ESTIMATE_CLAIM
+from .proof_carrying import formal_ae_inner_estimate_spec_facts
+from .proof_carrying import formal_ae_inner_estimate_facts
+from .proof_carrying import check_formal_ae_inner_estimate_proof
 from .proof_carrying import ADD_PROPER_CLAIM
 from .proof_carrying import add_proper_spec_facts
 from .proof_carrying import add_proper_facts

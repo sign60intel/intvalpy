@@ -280,6 +280,10 @@ __all__ = [
     'kaucher_ordered_group_spec_facts',
     'kaucher_ordered_group_facts',
     'check_kaucher_ordered_group_proof',
+    'FORMAL_AE_INNER_ESTIMATE_CLAIM',
+    'formal_ae_inner_estimate_spec_facts',
+    'formal_ae_inner_estimate_facts',
+    'check_formal_ae_inner_estimate_proof',
     'ADD_PROPER_CLAIM',
     'add_proper_spec_facts',
     'add_proper_facts',
@@ -1074,6 +1078,9 @@ CONTROLLABLE_ORTHANT_CLAIM = (
 )
 KAUCHER_ORDERED_GROUP_CLAIM = (
     'kernel.kaucher_ordered_group.v1'
+)
+FORMAL_AE_INNER_ESTIMATE_CLAIM = (
+    'kernel.formal_ae_inner_estimate.v1'
 )
 ADD_PROPER_CLAIM = (
     'kernel.add_proper.v1'
@@ -16070,6 +16077,30 @@ def kaucher_ordered_group_spec_facts() -> Dict[str, Any]:
     return dict(_KAUCHER_ORDERED_GROUP_SPEC)
 
 
+_FORMAL_AE_INNER_ESTIMATE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'formal_ae_inner_estimate',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'point_member',
+        'formal_solution_row',
+        'row_inclusion',
+        'inner_row_estimate',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'maximality_of_the_inner_box',
+        'theorem_11_4_2_column_criterion',
+        'quantifier_semantics_beyond_characteristic_inclusion',
+        'binary64_interval_arithmetic',
+    ),
+    'conclusion': 'formal_solution_row_yields_point_inclusion',
+}
+
+
+def formal_ae_inner_estimate_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the theorem 11.2.2 slice."""
+    return dict(_FORMAL_AE_INNER_ESTIMATE_SPEC)
+
+
 _ADD_PROPER_SPEC: Dict[str, Any] = {
     'theorem_name': 'add_proper',
     'external_hypotheses': (),
@@ -23814,6 +23845,78 @@ def check_controllable_orthant_proof(
     return CertificateCheck(not errors, tuple(errors), holds)
 
 
+def _kaucher_row_product_vector(
+    row: Sequence[Tuple[Fraction, Fraction]],
+    vector: Sequence[Tuple[Fraction, Fraction]],
+) -> Tuple[Fraction, Fraction]:
+    products = [_kaucher_mul(entry, value) for entry, value in zip(row, vector)]
+    return (
+        sum((item[0] for item in products), Fraction(0)),
+        sum((item[1] for item in products), Fraction(0)),
+    )
+
+
+def formal_ae_inner_estimate_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute theorem 11.2.2 on one characteristic row and one point."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': ('formal AE inner-estimate inputs must be a dictionary',)
+        }
+    matrix = _rational_kaucher_matrix(inputs.get('matrix'))
+    rhs = _rational_bounds(inputs.get('rhs'))
+    solution = _rational_bounds(inputs.get('solution'))
+    point = _fraction_point_vector(inputs.get('point'))
+    index = inputs.get('row')
+    errors: List[str] = []
+    for name, value in (
+        ('matrix', matrix),
+        ('rhs', rhs),
+        ('solution', solution),
+        ('point', point),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert matrix is not None and rhs is not None
+    assert solution is not None and point is not None
+    row_count = len(matrix)
+    if len(rhs) != row_count:
+        return {'errors': ('rhs length does not match the matrix',)}
+    column_count = len(matrix[0])
+    if any(len(row) != column_count for row in matrix):
+        return {'errors': ('matrix rows have inconsistent lengths',)}
+    if len(solution) != column_count or len(point) != column_count:
+        return {
+            'errors': ('solution and point must match the matrix columns',)
+        }
+    if (
+        not isinstance(index, int)
+        or isinstance(index, bool)
+        or not 0 <= index < row_count
+    ):
+        return {'errors': ('row must be an index of the matrix',)}
+    point_member = all(
+        value[0] <= coordinate <= value[1]
+        for value, coordinate in zip(solution, point)
+    )
+    formal_row = _kaucher_row_product_vector(matrix[index], solution)
+    formal_solution_row = formal_row == rhs[index]
+    point_row = _kaucher_row_product(
+        matrix[index], point
+    )
+    row_inclusion = _kaucher_subset(point_row, rhs[index])
+    return {
+        'errors': (),
+        'point_member': point_member,
+        'formal_solution_row': formal_solution_row,
+        'row_inclusion': row_inclusion,
+        'inner_row_estimate': (
+            not (point_member and formal_solution_row) or row_inclusion
+        ),
+    }
+
+
 def check_kaucher_ordered_group_proof(
     certificate: Certificate,
     expected_inputs_hash: Optional[str] = None,
@@ -23848,6 +23951,44 @@ def check_kaucher_ordered_group_proof(
     holds = all(
         bool(facts[field])
         for field in _KAUCHER_ORDERED_GROUP_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def check_formal_ae_inner_estimate_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean theorem 11.2.2 slice in Python."""
+    envelope = check_certificate(
+        certificate,
+        FORMAL_AE_INNER_ESTIMATE_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('formal AE inner-estimate inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _FORMAL_AE_INNER_ESTIMATE_SPEC, errors
+    )
+    for field in _FORMAL_AE_INNER_ESTIMATE_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = formal_ae_inner_estimate_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _FORMAL_AE_INNER_ESTIMATE_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed estimate fact')
+    holds = all(
+        bool(facts[field])
+        for field in _FORMAL_AE_INNER_ESTIMATE_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -49110,6 +49251,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     LAKEEV_NOSKOV_CLAIM: check_lakeev_noskov_proof,
     CONTROLLABLE_ORTHANT_CLAIM: check_controllable_orthant_proof,
     KAUCHER_ORDERED_GROUP_CLAIM: check_kaucher_ordered_group_proof,
+    FORMAL_AE_INNER_ESTIMATE_CLAIM: check_formal_ae_inner_estimate_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
     FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
         check_family_hull_contains_member_proof
