@@ -420,7 +420,7 @@ class JanssonGuaranteeTheoremContracts(unittest.TestCase):
         self.assertEqual(
             self.contract.conclusion, 'sequential_guarantee_from_checked_cells'
         )
-        self.assertIn(
+        self.assertNotIn(
             'checked_orthant_cell_witnesses_are_sound',
             self.contract.external_hypotheses,
         )
@@ -440,6 +440,10 @@ class JanssonGuaranteeTheoremContracts(unittest.TestCase):
         )
         self.assertIn(
             'cell_points_batch_linkage_recomputed',
+            self.contract.checked_facts,
+        )
+        self.assertIn(
+            'orthant_cell_theorem_contracts_rechecked',
             self.contract.checked_facts,
         )
 

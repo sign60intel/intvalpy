@@ -258,6 +258,13 @@ freeze-tag, non-claims, гейты, CI и не объявляет Level 3/4.
   строки ортанта; контракт строит и проверяет этот сертификат
   (`orthant_oettli_linkage_recomputed`). #4 переведён из applicability в
   contract.
+- #5 (`checked_cell_prefix`): гипотеза
+  `checked_orthant_cell_witnesses_are_sound` снята. Checker для каждой
+  обработанной ячейки строит Rohn theorem contract и проверяет его через
+  уже обнулённый #4 (новая checked fact
+  `orthant_cell_theorem_contracts_rechecked`). Осталась
+  `distinct_sign_patterns_cover_the_enumerated_cells` (порядок
+  перечисления/префикс).
 - Явно круговые контракты #1 (`preconditioning_section_7_5`) и #6
   (`pss_pps_bounds_guarantee`) не тронуты: их замыкание требует
   spectral-radius/Perron–Frobenius и теоремы сходимости, которые по

@@ -5207,6 +5207,9 @@ def check_jansson_guarantee_proof(
         errors.append('cell certificate list has the wrong length')
         return CertificateCheck(False, tuple(errors), False)
 
+    from .solver_theorem_certificates import (
+        rohn_cell_feasibility_theorem_certificate,
+    )
     sequential_guarantee = True
     for index, document in enumerate(cell_documents):
         if not isinstance(document, dict):
@@ -5242,6 +5245,12 @@ def check_jansson_guarantee_proof(
         if not report.is_valid or not report.claim_holds:
             sequential_guarantee = False
             errors.append(f'cell {index} has no valid witness')
+            continue
+        cell_contract = rohn_cell_feasibility_theorem_certificate(view)
+        contract_report = check_solver_theorem_contract_proof(cell_contract)
+        if not contract_report.is_valid or not contract_report.claim_holds:
+            sequential_guarantee = False
+            errors.append(f'cell {index} has no valid theorem contract')
 
     final_guarantee = (
         is_exhaustive and sequential_guarantee and processed_cells == total_cells
@@ -6442,11 +6451,11 @@ _SOLVER_THEOREM_SPECS = {
         'base_claim': CELL_ENUMERATION_CLAIM,
         'base_checker': check_jansson_guarantee_proof,
         'external_hypotheses': (
-            'checked_orthant_cell_witnesses_are_sound',
             'distinct_sign_patterns_cover_the_enumerated_cells',
         ),
         'checked_facts': (
             'processed_cell_witnesses_rechecked',
+            'orthant_cell_theorem_contracts_rechecked',
             'sign_patterns_distinct_and_in_range',
             'sequential_guarantee_recomputed',
             'enumeration_completion_recomputed',

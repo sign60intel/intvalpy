@@ -8210,6 +8210,7 @@ solver.theorem.checked_cell_prefix.v1
      "base_claim": "enumeration.checked_cell_prefix.v1",
      "checked_facts": [
        "processed_cell_witnesses_rechecked",
+       "orthant_cell_theorem_contracts_rechecked",
        "sign_patterns_distinct_and_in_range",
        "sequential_guarantee_recomputed",
        "enumeration_completion_recomputed",
@@ -8226,7 +8227,6 @@ solver.theorem.checked_cell_prefix.v1
        "compiled_kernel_verification"
      ],
      "external_hypotheses": [
-       "checked_orthant_cell_witnesses_are_sound",
        "distinct_sign_patterns_cover_the_enumerated_cells"
      ],
      "theorem_name": "checked_cell_prefix_sequential_guarantee"
