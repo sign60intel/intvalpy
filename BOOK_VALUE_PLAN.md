@@ -221,6 +221,7 @@ freeze-tag, non-claims, гейты, CI и не объявляет Level 3/4.
   `ae_characterization_matches_the_declared_solution_set` снята с #7 и #8.
   #8 теперь имеет **ноль** внешних гипотез и классифицируется как contract;
   #7 сохраняет `kaucher_arithmetic_is_sound_for_the_declared_quantifiers`.
+  3-OS CI по `91af963` зелёный (Proof `49310693693`, Tests `49310693936`).
 - #3 (`oettli_membership`) не сделан: его база имеет другую схему входов
   (`center_matrix`, `radius_matrix`, `rhs_center`, `rhs_radius`, точка) и
   требует отдельного M-обоснования характеризации Оеттли. Отдельная оценка.
