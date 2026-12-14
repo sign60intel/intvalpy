@@ -6986,6 +6986,35 @@
         "binary64_interval_arithmetic",
         "optimal_or_sharp_enclosure"
       ]
+    },
+    {
+      "theorem_id": "kernel.kaucher_ordered_group.v1",
+      "bound_claim": "kernel.kaucher_ordered_group.v1",
+      "formal_statement": "kaucher_ordered_group: for all rational Kaucher intervals a, b, c (proper or improper), endpointwise addition is commutative and associative, has [0, 0] as identity and the Kaucher opposite [-a_lower, -a_upper] as inverse; duality commutes with addition, dual(a + b) = dual a + dual b (book (1.64)); addition distributes over Kaucher meet and join, a + (b ∧ c) = (a + b) ∧ (a + c) and a + (b ∨ c) = (a + b) ∨ (a + c) (book (1.72)-(1.73)); and inclusion is monotone under addition (book §1.7в). Lean: kernel/KaucherOrderedGroup.lean. §1.7 has a single position 1.7.1 in the fixed 65-position book index, already tied to the Lakaev multiplication claim, so this slice carries no index reference. Only finite rational endpoints are covered; associativity of Kaucher multiplication, the full multiplicative algebra, division, binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/KaucherOrderedGroup.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "multiplicative_associativity",
+        "full_kaucher_multiplication_algebra",
+        "binary64_interval_arithmetic",
+        "optimal_or_sharp_enclosure"
+      ]
     }
   ]
 }

@@ -221,6 +221,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.LAKAEV_MULTIPLICATION_CLAIM,
             ip.LAKEEV_NOSKOV_CLAIM,
             ip.CONTROLLABLE_ORTHANT_CLAIM,
+            ip.KAUCHER_ORDERED_GROUP_CLAIM,
             ip.BRIDGE_CASE_CORE_CLAIM,
             ip.PRECONDITIONING_CORE_CLAIM,
             ip.PRECONDITIONING_ITERATE_CORE_CLAIM,

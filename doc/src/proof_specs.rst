@@ -186,6 +186,7 @@ Registered claims:
      "kernel.interval_width_negation_subtraction.v1",
      "kernel.kaucher_identity_law.v1",
      "kernel.kaucher_lattice_law.v1",
+     "kernel.kaucher_ordered_group.v1",
      "kernel.kaucher_zero_divisor.v1",
      "kernel.kaucher_zero_divisor_iff.v1",
      "kernel.lakaev_multiplication.v1",
@@ -406,6 +407,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/IntervalWidthAdditivity.lean": "38ebcf88c1e862ed5d3c894f6247abc81989bc10f7e2f04a7ca59500e9caf413",
        "kernel/IntervalWidthNegationSubtraction.lean": "567f10ae0d86b2d94b77910bc90689e855ac0eb57bb98f009f60015e7d34214d",
        "kernel/KRMultiplication.lean": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
+       "kernel/KaucherOrderedGroup.lean": "f48489b668465e95fa6ea743bdecdad9c25c6a1df2bfb3452144169709ec972b",
        "kernel/KaucherZeroDivisorIff.lean": "6e4763e1a31380c60d856e8c9208ab403c619f77c0cd1568c927c5c4092e93ca",
        "kernel/KernelMathlib.lean": "6ce972308f3993b7c5c6bdbbde08b1c9fe87a2020d7393ffacf81e5107f9e9fc",
        "kernel/LakaevProduct.lean": "2c1f48625edbeed865ec30436ffb72d009977edf3ea533789be92b0436d97b4f",
@@ -5845,6 +5847,37 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.kaucher_ordered_group.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "multiplicative_associativity",
+           "full_kaucher_multiplication_algebra",
+           "binary64_interval_arithmetic",
+           "optimal_or_sharp_enclosure"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "kaucher_ordered_group: for all rational Kaucher intervals a, b, c (proper or improper), endpointwise addition is commutative and associative, has [0, 0] as identity and the Kaucher opposite [-a_lower, -a_upper] as inverse; duality commutes with addition, dual(a + b) = dual a + dual b (book (1.64)); addition distributes over Kaucher meet and join, a + (b ∧ c) = (a + b) ∧ (a + c) and a + (b ∨ c) = (a + b) ∨ (a + c) (book (1.72)-(1.73)); and inclusion is monotone under addition (book §1.7в). Lean: kernel/KaucherOrderedGroup.lean. §1.7 has a single position 1.7.1 in the fixed 65-position book index, already tied to the Lakaev multiplication claim, so this slice carries no index reference. Only finite rational endpoints are covered; associativity of Kaucher multiplication, the full multiplicative algebra, division, binary64 and compiled conformance are not claimed.",
+         "proof_file": "kernel/KaucherOrderedGroup.lean",
+         "proof_sha256": "f48489b668465e95fa6ea743bdecdad9c25c6a1df2bfb3452144169709ec972b",
+         "statement_sha256": "4ae2bc3f26a11b9d4906b8e4df493190b0803e6d1c7d427664a8e1ff0e81b7b6",
+         "theorem_id": "kernel.kaucher_ordered_group.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.kaucher_zero_divisor.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -7870,11 +7903,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "75a86e07b33ecf8499405166af9215016f35a4a6339e1359be2c5b1ceb0b1a61",
+           "lakefile.toml": "d9af864ca9904e9ae8de18b8643a49b254ab3093712d40770219d0224c0905e5",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "55a92ec13e69fba465182d365dfeb48cc2ec9ce7ba2aca1f18193812793cd121"
+           "toolchain.json": "e436c2ae1483e9a5b69998576f5bb7350ac6898c4a32137273c68eebd7402490"
          },
-         "sha256": "c36ef72c270586bc6098c87427740a147c0f23d2a42340a84e5bdc94ed8fcfca"
+         "sha256": "2a8d2ae2d5f6b0d96d375c52b620902083fca519ee5de7d4dd629414d80609c4"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

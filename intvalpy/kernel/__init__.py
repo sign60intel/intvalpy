@@ -441,6 +441,10 @@ from .proof_carrying import CONTROLLABLE_ORTHANT_CLAIM
 from .proof_carrying import controllable_orthant_spec_facts
 from .proof_carrying import controllable_orthant_facts
 from .proof_carrying import check_controllable_orthant_proof
+from .proof_carrying import KAUCHER_ORDERED_GROUP_CLAIM
+from .proof_carrying import kaucher_ordered_group_spec_facts
+from .proof_carrying import kaucher_ordered_group_facts
+from .proof_carrying import check_kaucher_ordered_group_proof
 from .proof_carrying import ADD_PROPER_CLAIM
 from .proof_carrying import add_proper_spec_facts
 from .proof_carrying import add_proper_facts

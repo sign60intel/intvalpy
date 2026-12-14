@@ -150,6 +150,7 @@ roots = [
   "kernel.LakaevProduct",
   "kernel.LakeevNoskov",
   "kernel.ControllableOrthant",
+  "kernel.KaucherOrderedGroup",
   "kernel.FamilyHullMonotonicity",
   "kernel.BoxLatticeLaws",
   "kernel.PolynomialDagPointEvaluation",

@@ -276,6 +276,10 @@ __all__ = [
     'controllable_orthant_spec_facts',
     'controllable_orthant_facts',
     'check_controllable_orthant_proof',
+    'KAUCHER_ORDERED_GROUP_CLAIM',
+    'kaucher_ordered_group_spec_facts',
+    'kaucher_ordered_group_facts',
+    'check_kaucher_ordered_group_proof',
     'ADD_PROPER_CLAIM',
     'add_proper_spec_facts',
     'add_proper_facts',
@@ -1067,6 +1071,9 @@ LAKEEV_NOSKOV_CLAIM = (
 )
 CONTROLLABLE_ORTHANT_CLAIM = (
     'kernel.controllable_orthant_empty.v1'
+)
+KAUCHER_ORDERED_GROUP_CLAIM = (
+    'kernel.kaucher_ordered_group.v1'
 )
 ADD_PROPER_CLAIM = (
     'kernel.add_proper.v1'
@@ -16040,6 +16047,29 @@ def controllable_orthant_spec_facts() -> Dict[str, Any]:
     return dict(_CONTROLLABLE_ORTHANT_SPEC)
 
 
+_KAUCHER_ORDERED_GROUP_SPEC: Dict[str, Any] = {
+    'theorem_name': 'kaucher_ordered_group',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'addition_group_laws',
+        'dual_add_law',
+        'addition_distributes_over_lattice',
+        'inclusion_monotone',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'multiplicative_associativity',
+        'full_kaucher_multiplication_algebra',
+        'binary64_interval_arithmetic',
+    ),
+    'conclusion': 'kr_addition_is_a_lattice_ordered_abelian_group',
+}
+
+
+def kaucher_ordered_group_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the additive KR group slice."""
+    return dict(_KAUCHER_ORDERED_GROUP_SPEC)
+
+
 _ADD_PROPER_SPEC: Dict[str, Any] = {
     'theorem_name': 'add_proper',
     'external_hypotheses': (),
@@ -23693,6 +23723,59 @@ def controllable_orthant_facts(inputs: Any) -> Dict[str, Any]:
     }
 
 
+def kaucher_ordered_group_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the additive lattice-ordered group laws on a KR witness."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Kaucher ordered-group inputs must be a dictionary',)}
+    left = _rational_kaucher_pair(inputs.get('left'))
+    right = _rational_kaucher_pair(inputs.get('right'))
+    third = _rational_kaucher_pair(inputs.get('third'))
+    errors: List[str] = []
+    for name, value in (('left', left), ('right', right), ('third', third)):
+        if value is None:
+            errors.append(f'{name} interval has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert left is not None and right is not None and third is not None
+    zero = (Fraction(0), Fraction(0))
+    sum_left_right = _kaucher_add(left, right)
+    addition_group_laws = (
+        sum_left_right == _kaucher_add(right, left)
+        and _kaucher_add(sum_left_right, third)
+        == _kaucher_add(left, _kaucher_add(right, third))
+        and _kaucher_add(left, zero) == left
+        and _kaucher_add(zero, left) == left
+        and _kaucher_add(left, _kaucher_opp(left)) == zero
+    )
+    dual_add_law = (
+        _kaucher_dual(sum_left_right)
+        == _kaucher_add(_kaucher_dual(left), _kaucher_dual(right))
+    )
+    addition_distributes_over_lattice = (
+        _kaucher_add(left, _kaucher_meet(right, third))
+        == _kaucher_meet(_kaucher_add(left, right), _kaucher_add(left, third))
+        and _kaucher_add(left, _kaucher_join(right, third))
+        == _kaucher_join(_kaucher_add(left, right), _kaucher_add(left, third))
+    )
+    inclusion_premise = _kaucher_subset(left, right)
+    inclusion_monotone = (
+        not inclusion_premise
+        or _kaucher_subset(
+            _kaucher_add(left, third), _kaucher_add(right, third)
+        )
+    )
+    return {
+        'errors': (),
+        'sum_left_right': sum_left_right,
+        'dual_sum': _kaucher_dual(sum_left_right),
+        'inclusion_premise': inclusion_premise,
+        'addition_group_laws': addition_group_laws,
+        'dual_add_law': dual_add_law,
+        'addition_distributes_over_lattice': addition_distributes_over_lattice,
+        'inclusion_monotone': inclusion_monotone,
+    }
+
+
 def check_controllable_orthant_proof(
     certificate: Certificate,
     expected_inputs_hash: Optional[str] = None,
@@ -23727,6 +23810,44 @@ def check_controllable_orthant_proof(
     holds = all(
         bool(facts[field])
         for field in _CONTROLLABLE_ORTHANT_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def check_kaucher_ordered_group_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean additive lattice-ordered group laws in Python."""
+    envelope = check_certificate(
+        certificate,
+        KAUCHER_ORDERED_GROUP_CLAIM,
+        expected_inputs_hash,
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Kaucher ordered-group inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _KAUCHER_ORDERED_GROUP_SPEC, errors
+    )
+    for field in _KAUCHER_ORDERED_GROUP_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = kaucher_ordered_group_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _KAUCHER_ORDERED_GROUP_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed group fact')
+    holds = all(
+        bool(facts[field])
+        for field in _KAUCHER_ORDERED_GROUP_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -48988,6 +49109,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     LAKAEV_MULTIPLICATION_CLAIM: check_lakaev_multiplication_proof,
     LAKEEV_NOSKOV_CLAIM: check_lakeev_noskov_proof,
     CONTROLLABLE_ORTHANT_CLAIM: check_controllable_orthant_proof,
+    KAUCHER_ORDERED_GROUP_CLAIM: check_kaucher_ordered_group_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
     FAMILY_HULL_CONTAINS_MEMBER_CLAIM: (
         check_family_hull_contains_member_proof

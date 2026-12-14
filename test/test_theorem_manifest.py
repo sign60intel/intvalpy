@@ -206,6 +206,9 @@ EXPECTED_CLAIMS = {
     'kernel.controllable_orthant_empty.v1': (
         ip.CONTROLLABLE_ORTHANT_CLAIM
     ),
+    'kernel.kaucher_ordered_group.v1': (
+        ip.KAUCHER_ORDERED_GROUP_CLAIM
+    ),
     'kernel.add_proper.v1': (
         ip.ADD_PROPER_CLAIM
     ),
