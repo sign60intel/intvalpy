@@ -245,8 +245,18 @@ freeze-tag, non-claims, гейты, CI и не объявляет Level 3/4.
   A∀/A∃, b∀/b∃, AE-включения и согласия 5.2.3. Позиция 11.2.2 в
   индексе переведена на этот claim: C→M (BCI не изменился, 0.3185).
   Остальные позиции того же контракта (10.1.1, 10.1.3, 11.2.1) по-прежнему C.
+- #4 (`oettli_section_9_1_cell_feasibility`): гипотеза
+  `fourier_motzkin_elimination_is_sound` снята. Полный elimination trace
+  теперь проверяется linkage'ом через уже доказанное Lean-ядро
+  `solver.core.elimination_trace_contradiction.v1`
+  (`elimination_trace_contradiction_excludes_point`): Python-перепроверка
+  каждого шага трассы + машинно-проверенная многошаговая soundness.
+  Осталась семантическая гипотеза
+  `oettli_characterization_matches_the_orthant_constraints`.
 - Явно круговые контракты #1 (`preconditioning_section_7_5`) и #6
-  (`pss_pps_bounds_guarantee`) не тронуты.
+  (`pss_pps_bounds_guarantee`) не тронуты: их замыкание требует
+  spectral-radius/Perron–Frobenius и теоремы сходимости, которые по
+  решению явно вне границы claim'ов.
 
 **P1 — M-ядро в каждой главе, представленной в индексе (G1).** Сейчас
 `M` есть только в главах 1, 2, 5, 6, 7. Нужны центральные `M` для 3, 8,

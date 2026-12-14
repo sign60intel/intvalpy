@@ -8164,8 +8164,7 @@ solver.theorem.oettli_section_9_1_cell_feasibility.v1
        "compiled_kernel_verification"
      ],
      "external_hypotheses": [
-       "oettli_characterization_matches_the_orthant_constraints",
-       "fourier_motzkin_elimination_is_sound"
+       "oettli_characterization_matches_the_orthant_constraints"
      ],
      "theorem_name": "oettli_section_9_1_orthant_cell_feasibility"
    }

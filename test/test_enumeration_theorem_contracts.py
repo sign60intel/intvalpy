@@ -259,6 +259,22 @@ class RohnCellFeasibilityTheoremContracts(unittest.TestCase):
         self.assertTrue(report.claim_holds)
         self.assertTrue(contract.is_certified)
 
+    def test_multi_step_elimination_trace_is_certified(self):
+        matrix = ip.asinterval([
+            [ip.Interval(1, 3), ip.Interval(1, 2)],
+            [ip.Interval(1, 2), ip.Interval(1, 3)],
+        ])
+        right_hand_side = ip.asinterval(
+            [ip.Interval(1, 2), ip.Interval(1, 2)]
+        )
+        base = ip.rohn_cell_certificate(matrix, right_hand_side, (-1, -1))
+        trace = base.proof['witness']['trace']
+        self.assertGreaterEqual(len(trace), 2)
+        contract = ip.rohn_cell_feasibility_theorem_certificate(base)
+        report = contract.check()
+        self.assertTrue(report.is_valid, report.errors)
+        self.assertTrue(report.claim_holds)
+
     def test_contract_states_elimination_hypothesis_and_exclusions(self):
         self.assertEqual(
             self.contract.theorem_name,
@@ -272,7 +288,7 @@ class RohnCellFeasibilityTheoremContracts(unittest.TestCase):
             'oettli_characterization_matches_the_orthant_constraints',
             self.contract.external_hypotheses,
         )
-        self.assertIn(
+        self.assertNotIn(
             'fourier_motzkin_elimination_is_sound',
             self.contract.external_hypotheses,
         )

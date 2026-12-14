@@ -2637,10 +2637,11 @@ def _verify_rohn_fm_step_linkage(inputs, base_certificate, errors):
     """Verify the first elimination step of a Rohn infeasible witness.
 
     Re-derives the first combined Fourier--Motzkin step from the base proof
-    and checks it through the registered step-soundness checker. Applies
-    only to infeasible witnesses with a combined operation; point witnesses
-    and combination-free traces skip silently. Full-trace soundness,
-    extremal hull and enumeration completeness remain external.
+    and checks it through the registered step-soundness checker, then
+    replays the whole trace through the registered multi-step elimination
+    core. Applies only to infeasible witnesses; point witnesses skip
+    silently. The Oettli/orthant semantic bridge, extremal hull and
+    enumeration completeness remain external.
     """
     if inputs.get('fm_step_linkage') is not True:
         errors.append('fm step linkage flag is not true')
@@ -2677,7 +2678,9 @@ def _verify_rohn_fm_step_linkage(inputs, base_certificate, errors):
         constraints, witness.get('trace'), dimension
     )
     if first is None:
-        return True
+        return _verify_rohn_trace_linkage(
+            constraints, witness.get('trace'), dimension, errors
+        )
     upper_row, lower_row, variable, combined = first
     specification = _FOURIER_MOTZKIN_STEP_SOUNDNESS_CORE_SPEC
     step_inputs = {
@@ -2704,6 +2707,65 @@ def _verify_rohn_fm_step_linkage(inputs, base_certificate, errors):
     report = check_fourier_motzkin_step_soundness_core_proof(
         step_certificate
     )
+    errors.extend(report.errors)
+    step_ok = bool(report) and not report.errors
+    trace_ok = _verify_rohn_trace_linkage(
+        constraints, witness.get('trace'), dimension, errors
+    )
+    return step_ok and trace_ok
+
+
+def _verify_rohn_trace_linkage(constraints, trace, dimension, errors):
+    """Verify the whole FM trace through the registered multi-step core.
+
+    Replays the base elimination trace exactly and feeds the initial
+    constraints, the trace and a final zero-row contradiction index to
+    ``check_elimination_trace_core_proof``. The Lean trace core composes
+    single-step soundness over an arbitrary finite trace, so multi-step
+    elimination soundness is machine-checked; only the Oettli/orthant
+    semantic bridge remains an external hypothesis of the contract.
+    """
+    try:
+        remaining = _replay_elimination_trace(constraints, trace, dimension)
+    except (TypeError, ValueError) as error:
+        errors.append(f'fm trace linkage: {error}')
+        return False
+    contradiction = next(
+        (
+            index
+            for index, row in enumerate(remaining)
+            if _is_contradiction(row)
+        ),
+        None,
+    )
+    if contradiction is None:
+        errors.append('fm trace linkage: trace has no contradiction row')
+        return False
+    specification = _ELIMINATION_TRACE_CORE_SPEC
+    trace_inputs = {
+        'theorem_name': specification['theorem_name'],
+        'external_hypotheses': list(specification['external_hypotheses']),
+        'checked_facts': list(specification['checked_facts']),
+        'excluded_claims': list(specification['excluded_claims']),
+        'conclusion': specification['conclusion'],
+        'initial_constraints': [
+            {
+                'coefficients': [str(value) for value in row],
+                'bound': str(bound),
+            }
+            for row, bound in constraints
+        ],
+        'elimination_trace': trace,
+        'contradiction_index': contradiction,
+        'trace_contradiction_reached': True,
+    }
+    trace_certificate = Certificate(
+        claim=ELIMINATION_TRACE_CORE_CLAIM,
+        proof={'inputs': trace_inputs},
+        checker_version=CERTIFICATE_CHECKER_VERSION,
+        inputs_hash=canonical_digest(trace_inputs),
+    )
+    report = check_elimination_trace_core_proof(trace_certificate)
     errors.extend(report.errors)
     return bool(report) and not report.errors
 
@@ -6115,7 +6177,6 @@ _SOLVER_THEOREM_SPECS = {
         'base_checker': check_rohn_cell_proof,
         'external_hypotheses': (
             'oettli_characterization_matches_the_orthant_constraints',
-            'fourier_motzkin_elimination_is_sound',
         ),
         'checked_facts': (
             'point_constraint_violations_recomputed',
