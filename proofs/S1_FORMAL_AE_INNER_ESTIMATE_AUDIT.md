@@ -48,4 +48,5 @@ test_formal_ae_inner_estimate_core: 12 OK
 ## 4. Вердикт
 
 `SCOPED_PASS`; 3-OS CI по `1bd8de1` зелёный: Proof job `49190614308` — success,
-Tests `49190614231` — success. S1 закрыт в scoped смысле.
+Tests `49190614231` — success. Расширение S2 (`6cf9dcb`) также зелёное:
+Proof job `49192627416` — success, Tests `49192627495` — success.
