@@ -45,4 +45,5 @@ test_kaucher_ordered_group_core   : 12 OK
 
 ## 4. Вердикт
 
-`SCOPED_PASS` локально; 3-OS CI — после push.
+`SCOPED_PASS`; 3-OS CI по `c5d5ad2` зелёный: Proof job `49184847132` — success,
+Tests `49184847180` — success. P8.1-slice закрыт в scoped смысле.
