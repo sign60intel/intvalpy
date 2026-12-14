@@ -7019,7 +7019,7 @@
     {
       "theorem_id": "kernel.formal_ae_inner_estimate.v1",
       "bound_claim": "kernel.formal_ae_inner_estimate.v1",
-      "formal_statement": "formal_ae_inner_estimate: for an already-derived finite rational characteristic matrix Ac, right-hand side bc and interval vector x (proper or improper entries), if every characteristic row is a formal Kaucher equation Ac x = bc, then for every rational point p whose coordinates lie in x, the exact Kaucher product of each row of Ac with p is included in the corresponding row of bc (book theorem 11.2.2: a proper formal solution of the dualization equation (11.7) is an inner estimate of the AE solution set). The Lean file also proves that Kaucher multiplication is monotone in each argument, hence in both arguments, for all endpoint pairs, and that duality commutes with multiplication. Lean: kernel/FormalAEInnerEstimate.lean. The 11.2.2 index position remains tied to the broader contract formal_ae.inner_estimate.v1, so this claim carries no index reference. Maximality, the theorem 11.4.2 column criterion, quantifier semantics beyond the characteristic inclusion, binary64 and compiled conformance are not claimed.",
+      "formal_statement": "formal_ae_inner_estimate: for an already-derived finite rational characteristic matrix Ac, right-hand side bc and interval vector x (proper or improper entries), if every characteristic row is a formal Kaucher equation Ac x = bc, then for every rational point p whose coordinates lie in x, the exact Kaucher product of each row of Ac with p is included in the corresponding row of bc (book theorem 11.2.2: a proper formal solution of the dualization equation (11.7) is an inner estimate of the AE solution set). The Lean file also proves that Kaucher multiplication is monotone in each argument, hence in both arguments, for all endpoint pairs, and that duality commutes with multiplication. Moreover, for proper source intervals A forall, A exists, b forall, b exists it machine-checks the semantic bridge of theorems 5.2.3 and 11.2.2: the characteristic Kaucher inclusion at a point is the AE inclusion A forall p - b forall subseteq b exists - A exists p of theorem 5.2.2, and hence yields the quantified AE membership predicate. Lean: kernel/FormalAEInnerEstimate.lean. This claim backs the 11.2.2 index position. Maximality, the theorem 11.4.2 column criterion, quantifier semantics for improper source data, binary64 and compiled conformance are not claimed.",
       "proof_file": "kernel/FormalAEInnerEstimate.lean",
       "trusted_axioms": [
         "Classical.choice",
@@ -7041,7 +7041,7 @@
         "compiled_kernel_verification",
         "maximality_of_the_inner_box",
         "theorem_11_4_2_column_criterion",
-        "quantifier_semantics_beyond_characteristic_inclusion",
+        "quantifier_semantics_for_improper_source_data",
         "binary64_interval_arithmetic",
         "optimal_or_sharp_enclosure"
       ]

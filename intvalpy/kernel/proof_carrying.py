@@ -6186,9 +6186,7 @@ _SOLVER_THEOREM_SPECS = {
         'theorem_name': 'formal_ae_inner_estimate',
         'base_claim': FORMAL_AE_INNER_CLAIM,
         'base_checker': check_formal_ae_proof,
-        'external_hypotheses': (
-            'kaucher_arithmetic_is_sound_for_the_declared_quantifiers',
-        ),
+        'external_hypotheses': (),
         'checked_facts': (
             'characteristic_system_recomputed',
             'per_coefficient_quantifiers_recomputed',
@@ -16144,18 +16142,22 @@ _FORMAL_AE_INNER_ESTIMATE_SPEC: Dict[str, Any] = {
     'theorem_name': 'formal_ae_inner_estimate',
     'external_hypotheses': (),
     'checked_facts': (
+        'characteristic_matrix_matches_split',
+        'characteristic_rhs_matches_split',
         'point_member',
         'formal_solution_row',
         'row_inclusion',
+        'ae_row_inclusion',
+        'characterization_agrees',
         'inner_row_estimate',
     ),
     'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
         'maximality_of_the_inner_box',
         'theorem_11_4_2_column_criterion',
-        'quantifier_semantics_beyond_characteristic_inclusion',
+        'quantifier_semantics_for_improper_source_data',
         'binary64_interval_arithmetic',
     ),
-    'conclusion': 'formal_solution_row_yields_point_inclusion',
+    'conclusion': 'formal_solution_row_yields_ae_point_inclusion',
 }
 
 
@@ -24017,13 +24019,70 @@ def formal_ae_inner_estimate_facts(inputs: Any) -> Dict[str, Any]:
         matrix[index], point
     )
     row_inclusion = _kaucher_subset(point_row, rhs[index])
+
+    ae_matrix_all = _fraction_interval_matrix(inputs.get('ae_matrix_all'))
+    ae_matrix_exist = _fraction_interval_matrix(inputs.get('ae_matrix_exist'))
+    ae_rhs_all = _fraction_interval_vector(inputs.get('ae_rhs_all'))
+    ae_rhs_exist = _fraction_interval_vector(inputs.get('ae_rhs_exist'))
+    for name, value in (
+        ('ae_matrix_all', ae_matrix_all),
+        ('ae_matrix_exist', ae_matrix_exist),
+        ('ae_rhs_all', ae_rhs_all),
+        ('ae_rhs_exist', ae_rhs_exist),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        ae_matrix_all is not None and ae_matrix_exist is not None
+        and ae_rhs_all is not None and ae_rhs_exist is not None
+    )
+    if (
+        len(ae_matrix_all) != row_count
+        or len(ae_matrix_exist) != row_count
+        or len(ae_rhs_all) != row_count
+        or len(ae_rhs_exist) != row_count
+        or any(len(row) != column_count for row in ae_matrix_all)
+        or any(len(row) != column_count for row in ae_matrix_exist)
+    ):
+        return {'errors': ('AE split dimensions do not match the matrix',)}
+    characteristic_matrix_matches_split = all(
+        matrix[position][column] == (
+            ae_matrix_all[position][column][0] + ae_matrix_exist[position][column][1],
+            ae_matrix_all[position][column][1] + ae_matrix_exist[position][column][0],
+        )
+        for position in range(row_count)
+        for column in range(column_count)
+    )
+    characteristic_rhs_matches_split = all(
+        rhs[position] == (
+            ae_rhs_all[position][1] + ae_rhs_exist[position][0],
+            ae_rhs_all[position][0] + ae_rhs_exist[position][1],
+        )
+        for position in range(row_count)
+    )
+    ae_all_low, ae_all_up = _row_sum_values(ae_matrix_all[index], point)
+    ae_exist_low, ae_exist_up = _row_sum_values(ae_matrix_exist[index], point)
+    ae_row_inclusion = bool(
+        ae_rhs_exist[index][0] - ae_exist_up
+        <= ae_all_low - ae_rhs_all[index][1]
+        and ae_all_up - ae_rhs_all[index][0]
+        <= ae_rhs_exist[index][1] - ae_exist_low
+    )
     return {
         'errors': (),
+        'characteristic_matrix_matches_split': (
+            characteristic_matrix_matches_split
+        ),
+        'characteristic_rhs_matches_split': characteristic_rhs_matches_split,
         'point_member': point_member,
         'formal_solution_row': formal_solution_row,
         'row_inclusion': row_inclusion,
+        'ae_row_inclusion': ae_row_inclusion,
+        'characterization_agrees': row_inclusion == ae_row_inclusion,
         'inner_row_estimate': (
-            not (point_member and formal_solution_row) or row_inclusion
+            not (point_member and formal_solution_row) or ae_row_inclusion
         ),
     }
 
@@ -50030,7 +50089,6 @@ _APPLICABILITY_CLAIMS = frozenset({
     'solver.theorem.oettli_section_9_1_cell_feasibility.v1',
     'solver.theorem.checked_cell_prefix.v1',
     'solver.theorem.pss_pps_bounds_guarantee.v1',
-    'solver.theorem.formal_ae_inner.v1',
 })
 
 # Proof-carrying contracts that are not Lean theorems.
@@ -50050,6 +50108,7 @@ _CONTRACT_CLAIMS = frozenset({
     'pipeline.expression_solver_contract.v1',
     'oracle.regression_baseline_audit.v1',
     'solver.theorem.formal_ae_maximality.v1',
+    'solver.theorem.formal_ae_inner.v1',
 }) | _APPLICABILITY_CLAIMS
 
 # Claim -> book theorem numbers from BOOK_THEOREM_INDEX.md. A claim may cover
@@ -50071,6 +50130,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.tolerance_box_radius.v1': ('6.7.1',),
     'kernel.gray_enumeration.v1': ('6.8.1',),
     'kernel.ae_characterization.v1': ('5.2.2',),
+    'kernel.formal_ae_inner_estimate.v1': ('11.2.2',),
     'kernel.ae_modulus_characterization.v1': ('5.2.4',),
     'kernel.ae_orthant_convexity.v1': ('5.2.5',),
     'kernel.controllable_midpoint_member.v1': ('5.4.2',),

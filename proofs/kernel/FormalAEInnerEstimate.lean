@@ -15,9 +15,15 @@ rational Kaucher product in each argument, which is proved here for all
 endpoint pairs (proper or improper) together with the duality identity
 `dual (a · b) = dual a · dual b`.
 
+The file also machine-checks the semantic bridge of theorems 5.2.3 and 11.2.2
+for proper source intervals: the characteristic Kaucher inclusion at a point
+is the AE inclusion of theorem 5.2.2, and hence the quantified AE membership
+predicate. This connects the formal solution to the AE solution set instead of
+stopping at the characteristic inclusion.
+
 No claim is made about maximality of the inner estimate, the column criterion
-of theorem 11.4.2, quantifier semantics beyond the characteristic inclusion,
-solution-set enumeration, compiled arithmetic or floating-point conformance.
+of theorem 11.4.2, quantifier semantics for improper source data, solution-set
+enumeration, compiled arithmetic or floating-point conformance.
 -/
 
 namespace IntvalpyKernel
@@ -229,6 +235,100 @@ lemma included_krMul_both
     Included (krMul innerLeft innerRight) (krMul outerLeft outerRight) :=
   Included_trans (included_krMul_of_left hleft)
     (included_krMul_of_right hright)
+
+open _root_.IntvalpyKernel.ToleranceFunctional (pointInterval)
+
+lemma krMul_point_lower (left : Interval) (value : ℚ) :
+    (krMul left (pointInterval value)).lower =
+      (if 0 ≤ value then left.lower * value else left.upper * value) := by
+  rcases left with ⟨ll, lu⟩
+  simp only [krMul, ToleranceFunctional.pointInterval,
+    Interval.posPart_eq_ite, Interval.negPart_eq_ite, max_def]
+  split_ifs <;> nlinarith
+
+lemma krMul_point_upper (left : Interval) (value : ℚ) :
+    (krMul left (pointInterval value)).upper =
+      (if 0 ≤ value then left.upper * value else left.lower * value) := by
+  rcases left with ⟨ll, lu⟩
+  simp only [krMul, ToleranceFunctional.pointInterval,
+    Interval.posPart_eq_ite, Interval.negPart_eq_ite, max_def]
+  split_ifs <;> nlinarith
+
+lemma productAt_point_eq_kaucherRowSum {m n : Nat}
+    (Ac : FormalAECore.Matrix m n) (point : Fin n → ℚ) (row : Fin m) :
+    FormalAECore.productAt Ac (PointVector point) row =
+      AeKaucher.kaucherRowSum (Ac row) point := by
+  ext
+  · show (∑ column, (krMul (Ac row column) (pointInterval (point column))).lower) =
+      ∑ column,
+        (if 0 ≤ point column then (Ac row column).lower
+          else (Ac row column).upper) * point column
+    apply Finset.sum_congr rfl
+    intro column _
+    rw [krMul_point_lower]
+    by_cases h : 0 ≤ point column <;> simp [h]
+  · show (∑ column, (krMul (Ac row column) (pointInterval (point column))).upper) =
+      ∑ column,
+        (if 0 ≤ point column then (Ac row column).upper
+          else (Ac row column).lower) * point column
+    apply Finset.sum_congr rfl
+    intro column _
+    rw [krMul_point_upper]
+    by_cases h : 0 ≤ point column <;> simp [h]
+
+/-- The semantic bridge of book theorems 5.2.3 and 11.2.2: every point of a
+proper formal solution of the characteristic Kaucher system satisfies the
+5.2.2 AE inclusion. -/
+theorem formal_solution_ae_inclusion {m n : Nat}
+    (aAll aExist : Fin m → Fin n → Interval)
+    (bAll bExist : Fin m → Interval)
+    (x : FormalAECore.Vector n) (point : Fin n → ℚ)
+    (properAll : ∀ i j, (aAll i j).IsProper)
+    (properExist : ∀ i j, (aExist i j).IsProper)
+    (hformal : ∀ row, FormalAECore.rowFormal
+      (fun i j => AeKaucher.characteristicRow (aAll i) (aExist i) j)
+      x
+      (fun i => AeKaucher.characteristicRhs (bAll i) (bExist i)) row)
+    (hpoint : AeCharacterization.VectorMember x point) :
+    ∀ row, Included
+      (sub (AeCharacterization.rowSum (aAll row) point) (bAll row))
+      (sub (bExist row) (AeCharacterization.rowSum (aExist row) point)) := by
+  apply (AeKaucher.ae_characterization_kaucher
+    aAll aExist bAll bExist point properAll properExist).mpr
+  intro row
+  have hchar := formal_solution_inner_estimate
+    (fun i j => AeKaucher.characteristicRow (aAll i) (aExist i) j)
+    (fun i => AeKaucher.characteristicRhs (bAll i) (bExist i))
+    x hformal point hpoint row
+  rwa [productAt_point_eq_kaucherRowSum] at hchar
+
+/-- Predicate form of the same bridge: every point of the box satisfies the
+quantified AE membership predicate of theorem 5.2.2. -/
+theorem formal_solution_ae_predicate {m n : Nat}
+    (aAll aExist : Fin m → Fin n → Interval)
+    (bAll bExist : Fin m → Interval)
+    (x : FormalAECore.Vector n) (point : Fin n → ℚ)
+    (properAll : ∀ i j, (aAll i j).IsProper)
+    (properExist : ∀ i j, (aExist i j).IsProper)
+    (properRhsAll : ∀ i, (bAll i).IsProper)
+    (properRhsExist : ∀ i, (bExist i).IsProper)
+    (hformal : ∀ row, FormalAECore.rowFormal
+      (fun i j => AeKaucher.characteristicRow (aAll i) (aExist i) j)
+      x
+      (fun i => AeKaucher.characteristicRhs (bAll i) (bExist i)) row)
+    (hpoint : AeCharacterization.VectorMember x point) :
+    ∀ (am : Fin m → Fin n → ℚ) (bm : Fin m → ℚ),
+      AeCharacterization.MatrixMember aAll am →
+      AeCharacterization.VectorMember bAll bm →
+      ∃ (ae : Fin m → Fin n → ℚ) (be : Fin m → ℚ),
+        AeCharacterization.MatrixMember aExist ae ∧
+        AeCharacterization.VectorMember bExist be ∧
+        ∀ row, (∑ column, (am row column + ae row column) * point column) =
+          bm row + be row :=
+  (AeCharacterization.ae_characterization aAll aExist bAll bExist point
+    properAll properExist properRhsAll properRhsExist).mpr
+    (formal_solution_ae_inclusion aAll aExist bAll bExist x point
+      properAll properExist hformal hpoint)
 
 end FormalAEInnerEstimate
 

@@ -234,6 +234,17 @@ freeze-tag, non-claims, гейты, CI и не объявляет Level 3/4.
   Tolerance/controlled остаются на core-уровне. Оставшаяся гипотеза #3:
   `serialized_system_data_represents_the_supplied_interval_system`.
   3-OS CI по `4823f8e` зелёный.
+- #7 (`formal_ae_inner`): в `FormalAEInnerEstimate.lean` доказан
+  семантический мост теорем 5.2.3/11.2.2 для правильных исходных
+  данных: `formal_solution_ae_inclusion` (характеристическое
+  Kaucher-включение в точке даёт AE-включение 5.2.2) и
+  `formal_solution_ae_predicate` (кванторный AE-предикат). Гипотеза
+  `kaucher_arithmetic_is_sound_for_the_declared_quantifiers` снята,
+  контракт перешёл из applicability в contract. Python-контракт
+  `kernel.formal_ae_inner_estimate.v1` расширен пересчётом разбиения
+  A∀/A∃, b∀/b∃, AE-включения и согласия 5.2.3. Позиция 11.2.2 в
+  индексе переведена на этот claim: C→M (BCI не изменился, 0.3185).
+  Остальные позиции того же контракта (10.1.1, 10.1.3, 11.2.1) по-прежнему C.
 - Явно круговые контракты #1 (`preconditioning_section_7_5`) и #6
   (`pss_pps_bounds_guarantee`) не тронуты.
 

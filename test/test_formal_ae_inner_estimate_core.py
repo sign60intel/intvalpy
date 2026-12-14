@@ -14,9 +14,17 @@ def formal_ae_inner_estimate_payload():
         'solution': [['0', '1']],
         'point': ['1/2'],
         'row': 0,
+        'ae_matrix_all': [[['1', '2']]],
+        'ae_matrix_exist': [[['0', '0']]],
+        'ae_rhs_all': [['0', '0']],
+        'ae_rhs_exist': [['0', '2']],
+        'characteristic_matrix_matches_split': True,
+        'characteristic_rhs_matches_split': True,
         'point_member': True,
         'formal_solution_row': True,
         'row_inclusion': True,
+        'ae_row_inclusion': True,
+        'characterization_agrees': True,
         'inner_row_estimate': True,
     }
 
@@ -61,13 +69,14 @@ class FormalAEInnerEstimateExports(unittest.TestCase):
         for excluded in (
             'maximality_of_the_inner_box',
             'theorem_11_4_2_column_criterion',
-            'quantifier_semantics_beyond_characteristic_inclusion',
+            'quantifier_semantics_for_improper_source_data',
         ):
             self.assertIn(excluded, specification['excluded_claims'])
 
-    def test_the_slice_has_no_index_position(self):
+    def test_the_slice_backs_the_11_2_2_index_position(self):
         self.assertEqual(
-            ip.claim_book_references(ip.FORMAL_AE_INNER_ESTIMATE_CLAIM), ()
+            ip.claim_book_references(ip.FORMAL_AE_INNER_ESTIMATE_CLAIM),
+            ('11.2.2',),
         )
 
 
@@ -77,9 +86,13 @@ class FormalAEInnerEstimateFacts(unittest.TestCase):
             formal_ae_inner_estimate_payload()
         )
         self.assertEqual(facts['errors'], ())
+        self.assertTrue(facts['characteristic_matrix_matches_split'])
+        self.assertTrue(facts['characteristic_rhs_matches_split'])
         self.assertTrue(facts['point_member'])
         self.assertTrue(facts['formal_solution_row'])
         self.assertTrue(facts['row_inclusion'])
+        self.assertTrue(facts['ae_row_inclusion'])
+        self.assertTrue(facts['characterization_agrees'])
         self.assertTrue(facts['inner_row_estimate'])
 
     def test_point_outside_the_box_breaks_membership(self):
@@ -88,6 +101,8 @@ class FormalAEInnerEstimateFacts(unittest.TestCase):
         facts = ip.formal_ae_inner_estimate_facts(payload)
         self.assertEqual(facts['errors'], ())
         self.assertFalse(facts['point_member'])
+        self.assertFalse(facts['ae_row_inclusion'])
+        self.assertTrue(facts['characterization_agrees'])
         self.assertTrue(facts['inner_row_estimate'])
 
     def test_wrong_rhs_breaks_the_formal_row(self):
@@ -97,6 +112,19 @@ class FormalAEInnerEstimateFacts(unittest.TestCase):
         self.assertEqual(facts['errors'], ())
         self.assertFalse(facts['formal_solution_row'])
         self.assertTrue(facts['inner_row_estimate'])
+
+    def test_split_must_reproduce_the_characteristic_data(self):
+        payload = formal_ae_inner_estimate_payload()
+        payload['ae_matrix_exist'] = [[['0', '1']]]
+        facts = ip.formal_ae_inner_estimate_facts(payload)
+        self.assertEqual(facts['errors'], ())
+        self.assertFalse(facts['characteristic_matrix_matches_split'])
+
+    def test_improper_split_is_rejected(self):
+        payload = formal_ae_inner_estimate_payload()
+        payload['ae_rhs_exist'] = [['2', '0']]
+        facts = ip.formal_ae_inner_estimate_facts(payload)
+        self.assertIn('ae_rhs_exist', ' '.join(facts['errors']))
 
     def test_malformed_witness_is_rejected(self):
         payload = formal_ae_inner_estimate_payload()

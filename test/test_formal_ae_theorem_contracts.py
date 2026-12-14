@@ -244,10 +244,7 @@ class FormalAEInnerTheoremContracts(unittest.TestCase):
         self.assertEqual(
             self.contract.conclusion, 'inner_box_from_exact_residual_free_system'
         )
-        self.assertIn(
-            'kaucher_arithmetic_is_sound_for_the_declared_quantifiers',
-            self.contract.external_hypotheses,
-        )
+        self.assertEqual(self.contract.external_hypotheses, ())
         self.assertIn(
             'maximality_of_the_inner_box', self.contract.excluded_claims
         )

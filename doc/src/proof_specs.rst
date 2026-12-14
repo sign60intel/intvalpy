@@ -395,7 +395,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/FamilyHullJoinOfTwo.lean": "24743da11f6bc7059d0b1da9dd30499f067fe77ac63f8d125c5406e780cc9ef6",
        "kernel/FamilyHullMonotonicity.lean": "2eb4a7f73c18df95250fab17e37cd118c56c7df73c792f05dd2c517255c6d7bf",
        "kernel/FormalAECore.lean": "f31c1764206f5f5b37c75290b9fd623c128ba99996bbe426eb55d12acc766a8d",
-       "kernel/FormalAEInnerEstimate.lean": "e0a59ea4b43331a341e20b5d970a082aef356d67685e9ab93effa348962ca11b",
+       "kernel/FormalAEInnerEstimate.lean": "7b4dead1d3472066bad1acc97606b6dd832371ad4dd230af031b17881bb12dea",
        "kernel/FormalAEMaximality.lean": "7eaf5f1ff13c8a72a8c8def287e006818443c62534cb743bee61454c2721c959",
        "kernel/GrayEnumeration.lean": "8aef051b2d74917529ca7cccedca8ee462be7deaefaf80e68d67eb7035da2471",
        "kernel/HMatrix.lean": "3500fb2764e044f20576f22bb593a28cb2aee16005bff5c04fe4c1af8317a6ed",
@@ -5305,15 +5305,15 @@ conformance or machine-checked transcendental series remainders.
            "compiled_kernel_verification",
            "maximality_of_the_inner_box",
            "theorem_11_4_2_column_criterion",
-           "quantifier_semantics_beyond_characteristic_inclusion",
+           "quantifier_semantics_for_improper_source_data",
            "binary64_interval_arithmetic",
            "optimal_or_sharp_enclosure"
          ],
          "external_hypotheses": [],
-         "formal_statement": "formal_ae_inner_estimate: for an already-derived finite rational characteristic matrix Ac, right-hand side bc and interval vector x (proper or improper entries), if every characteristic row is a formal Kaucher equation Ac x = bc, then for every rational point p whose coordinates lie in x, the exact Kaucher product of each row of Ac with p is included in the corresponding row of bc (book theorem 11.2.2: a proper formal solution of the dualization equation (11.7) is an inner estimate of the AE solution set). The Lean file also proves that Kaucher multiplication is monotone in each argument, hence in both arguments, for all endpoint pairs, and that duality commutes with multiplication. Lean: kernel/FormalAEInnerEstimate.lean. The 11.2.2 index position remains tied to the broader contract formal_ae.inner_estimate.v1, so this claim carries no index reference. Maximality, the theorem 11.4.2 column criterion, quantifier semantics beyond the characteristic inclusion, binary64 and compiled conformance are not claimed.",
+         "formal_statement": "formal_ae_inner_estimate: for an already-derived finite rational characteristic matrix Ac, right-hand side bc and interval vector x (proper or improper entries), if every characteristic row is a formal Kaucher equation Ac x = bc, then for every rational point p whose coordinates lie in x, the exact Kaucher product of each row of Ac with p is included in the corresponding row of bc (book theorem 11.2.2: a proper formal solution of the dualization equation (11.7) is an inner estimate of the AE solution set). The Lean file also proves that Kaucher multiplication is monotone in each argument, hence in both arguments, for all endpoint pairs, and that duality commutes with multiplication. Moreover, for proper source intervals A forall, A exists, b forall, b exists it machine-checks the semantic bridge of theorems 5.2.3 and 11.2.2: the characteristic Kaucher inclusion at a point is the AE inclusion A forall p - b forall subseteq b exists - A exists p of theorem 5.2.2, and hence yields the quantified AE membership predicate. Lean: kernel/FormalAEInnerEstimate.lean. This claim backs the 11.2.2 index position. Maximality, the theorem 11.4.2 column criterion, quantifier semantics for improper source data, binary64 and compiled conformance are not claimed.",
          "proof_file": "kernel/FormalAEInnerEstimate.lean",
-         "proof_sha256": "e0a59ea4b43331a341e20b5d970a082aef356d67685e9ab93effa348962ca11b",
-         "statement_sha256": "66f7ec00058f0c69d746520c8274d577693e9b905d15c6fd2aed2174874191cd",
+         "proof_sha256": "7b4dead1d3472066bad1acc97606b6dd832371ad4dd230af031b17881bb12dea",
+         "statement_sha256": "b67eb720df66532fca1e20f5d8a893a388b5e35b2a9968e8f89d0bdedce0d37d",
          "theorem_id": "kernel.formal_ae_inner_estimate.v1",
          "trusted_axioms": [
            "Classical.choice",
@@ -8257,9 +8257,7 @@ solver.theorem.formal_ae_inner.v1
        "correctness_of_lp_fe_solver",
        "compiled_kernel_verification"
      ],
-     "external_hypotheses": [
-       "kaucher_arithmetic_is_sound_for_the_declared_quantifiers"
-     ],
+     "external_hypotheses": [],
      "theorem_name": "formal_ae_inner_estimate"
    }
 

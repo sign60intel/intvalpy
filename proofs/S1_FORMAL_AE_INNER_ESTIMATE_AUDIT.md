@@ -50,3 +50,13 @@ test_formal_ae_inner_estimate_core: 12 OK
 `SCOPED_PASS`; 3-OS CI по `1bd8de1` зелёный: Proof job `49190614308` — success,
 Tests `49190614231` — success. Расширение S2 (`6cf9dcb`) также зелёное:
 Proof job `49192627416` — success, Tests `49192627495` — success.
+
+## 5. Дополнение (2026-12-15)
+
+Добавлен семантический мост 5.2.3/11.2.2 для правильных исходных данных:
+`formal_solution_ae_inclusion` и `formal_solution_ae_predicate`. Гипотеза
+`kaucher_arithmetic_is_sound_for_the_declared_quantifiers` снята с
+`solver.theorem.formal_ae_inner.v1` (контракт переведён из applicability в
+contract), Python-контракт расширен пересчётом разбиения и AE-включения,
+позиция индекса 11.2.2 переведена на `kernel.formal_ae_inner_estimate.v1`
+(C→M, BCI без изменений). Registry: 202 теоремы.
