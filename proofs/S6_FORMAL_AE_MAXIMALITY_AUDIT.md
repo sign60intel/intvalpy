@@ -46,4 +46,5 @@ full suite                      : 5472 passed, 9 skipped
 
 ## 4. Вердикт
 
-`SCOPED_PASS` локально; 3-OS CI — после push.
+`SCOPED_PASS`; 3-OS CI по `ad5d318` зелёный: Proof job `49297442011` — success,
+Tests `49297441969` — success. S6 закрыт в scoped смысле.
