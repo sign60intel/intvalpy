@@ -53,6 +53,7 @@ __all__ = [
     'ORTHANT_ELIMINATION_CORE_CLAIM',
     'FOURIER_MOTZKIN_STEP_SOUNDNESS_CORE_CLAIM',
     'ELIMINATION_TRACE_CORE_CLAIM',
+    'OETTLI_ORTHANT_CORE_CLAIM',
     'SUBDIVISION_HULL_CORE_CLAIM',
     'FORMAL_AE_CORE_CLAIM',
     'SOLVER_CONTRACT_CORE_CLAIMS',
@@ -66,6 +67,9 @@ __all__ = [
     'orthant_elimination_core_spec_facts',
     'fourier_motzkin_step_soundness_core_spec_facts',
     'elimination_trace_core_spec_facts',
+    'oettli_orthant_core_spec_facts',
+    'oettli_orthant_core_facts',
+    'check_oettli_orthant_core_proof',
     'subdivision_hull_core_spec_facts',
     'formal_ae_core_spec_facts',
     'solver_core_contract_facts',
@@ -907,6 +911,9 @@ FOURIER_MOTZKIN_STEP_SOUNDNESS_CORE_CLAIM = (
 ELIMINATION_TRACE_CORE_CLAIM = (
     'solver.core.elimination_trace_contradiction.v1'
 )
+OETTLI_ORTHANT_CORE_CLAIM = (
+    'solver.core.oettli_orthant_constraints.v1'
+)
 SUBDIVISION_HULL_CORE_CLAIM = 'solver.core.subdivision_hull_inclusion.v1'
 FORMAL_AE_CORE_CLAIM = 'solver.core.formal_ae_residual_columns.v1'
 SOLVER_CONTRACT_CORE_CLAIMS = (
@@ -920,6 +927,7 @@ SOLVER_CONTRACT_CORE_CLAIMS = (
     ORTHANT_ELIMINATION_CORE_CLAIM,
     FOURIER_MOTZKIN_STEP_SOUNDNESS_CORE_CLAIM,
     ELIMINATION_TRACE_CORE_CLAIM,
+    OETTLI_ORTHANT_CORE_CLAIM,
     SUBDIVISION_HULL_CORE_CLAIM,
     FORMAL_AE_CORE_CLAIM,
 )
@@ -2449,7 +2457,10 @@ def check_solver_theorem_contract_proof(
             linkage_holds = _verify_rohn_fm_step_linkage(
                 inputs, base_certificate, errors
             )
-            claim_holds = claim_holds and linkage_holds
+            orthant_holds = _verify_rohn_orthant_linkage(
+                inputs, base_certificate, errors
+            )
+            claim_holds = claim_holds and linkage_holds and orthant_holds
         # Иначе гипотезы леммы нет (нет point-witness и нет комбинации):
         # linkage неприменим, контракт остаётся валидным, но неконклюзивным.
     if claim == SUBDIVISION_BOUNDS_THEOREM_CLAIM:
@@ -2766,6 +2777,75 @@ def _verify_rohn_trace_linkage(constraints, trace, dimension, errors):
         inputs_hash=canonical_digest(trace_inputs),
     )
     report = check_elimination_trace_core_proof(trace_certificate)
+    errors.extend(report.errors)
+    return bool(report) and not report.errors
+
+
+def _verify_rohn_orthant_linkage(inputs, base_certificate, errors):
+    """Link the orthant rows of a Rohn cell to the Oettli inequalities.
+
+    Builds the registered Oettli orthant-row certificate from the base cell
+    data and checks it. The Lean core proves that the rows generated from a
+    sign pattern are exactly the two Oettli inequalities (with the united,
+    tolerance or controlled sign pair) plus the orthant rows.
+    """
+    if inputs.get('orthant_oettli_linkage') is not True:
+        errors.append('orthant Oettli linkage flag is not true')
+        return False
+    base_proof = getattr(base_certificate, 'proof', None)
+    base_inputs = (
+        base_proof.get('inputs') if isinstance(base_proof, dict) else None
+    )
+    if not isinstance(base_inputs, dict):
+        errors.append('orthant Oettli linkage has no base inputs')
+        return False
+    center = _rational_matrix(base_inputs.get('center_matrix'))
+    radius = _rational_matrix(base_inputs.get('radius_matrix'))
+    rhs_center = _rational_vector(base_inputs.get('rhs_center'))
+    rhs_radius = _rational_vector(base_inputs.get('rhs_radius'))
+    raw_pattern = _rational_vector(base_inputs.get('sign_pattern'))
+    kind = base_inputs.get('solution_set_kind')
+    if (
+        center is None or radius is None or rhs_center is None
+        or rhs_radius is None or raw_pattern is None
+    ):
+        errors.append('orthant Oettli linkage base inputs are not finite')
+        return False
+    pair = _OETTLI_ORTHANT_KIND_PAIRS.get(kind)
+    if pair is None:
+        errors.append('orthant Oettli linkage has an unknown solution set kind')
+        return False
+    specification = _OETTLI_ORTHANT_CORE_SPEC
+    core_inputs = {
+        'theorem_name': specification['theorem_name'],
+        'external_hypotheses': list(specification['external_hypotheses']),
+        'checked_facts': list(specification['checked_facts']),
+        'excluded_claims': list(specification['excluded_claims']),
+        'conclusion': specification['conclusion'],
+        'center_matrix': [
+            [str(value) for value in row] for row in center
+        ],
+        'radius_matrix': [
+            [str(value) for value in row] for row in radius
+        ],
+        'rhs_center': [str(value) for value in rhs_center],
+        'rhs_radius': [str(value) for value in rhs_radius],
+        'sign_pattern': [str(value) for value in raw_pattern],
+        'solution_set_kind': kind,
+        'epsilon_r': str(pair[0]),
+        'epsilon_delta': str(pair[1]),
+        'epsilon_pair_matches_kind': True,
+        'oettli_rows_recomputed': True,
+        'sign_rows_recomputed': True,
+        'orthant_constraints_match_oettli': True,
+    }
+    certificate = Certificate(
+        claim=OETTLI_ORTHANT_CORE_CLAIM,
+        proof={'inputs': core_inputs},
+        checker_version=CERTIFICATE_CHECKER_VERSION,
+        inputs_hash=canonical_digest(core_inputs),
+    )
+    report = check_oettli_orthant_core_proof(certificate)
     errors.extend(report.errors)
     return bool(report) and not report.errors
 
@@ -3225,6 +3305,24 @@ _ELIMINATION_TRACE_CORE_SPEC: Dict[str, Any] = {
     'conclusion': 'trace_contradiction_excludes_initial_satisfying_point',
 }
 
+_OETTLI_ORTHANT_CORE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'orthant_constraints_iff_oettli',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'epsilon_pair_matches_kind',
+        'oettli_rows_recomputed',
+        'sign_rows_recomputed',
+        'orthant_constraints_match_oettli',
+    ),
+    'excluded_claims': (
+        'oettli_characterization_of_solution_sets',
+        'lp_solver_verification',
+        'compiled_kernel_verification',
+        'binary64_interval_arithmetic',
+    ),
+    'conclusion': 'orthant_rows_are_the_oettli_inequalities',
+}
+
 _SUBDIVISION_HULL_CORE_SPEC: Dict[str, Any] = {
     'theorem_name': 'subdivision_hull_inclusion_core',
     'external_hypotheses': (),
@@ -3358,6 +3456,11 @@ def elimination_trace_core_spec_facts() -> Dict[str, Any]:
     return dict(_ELIMINATION_TRACE_CORE_SPEC)
 
 
+def oettli_orthant_core_spec_facts() -> Dict[str, Any]:
+    """Return the public spec of the Oettli orthant-row identity core."""
+    return dict(_OETTLI_ORTHANT_CORE_SPEC)
+
+
 def subdivision_hull_core_spec_facts() -> Dict[str, Any]:
     """Return the public spec of the subdivision hull inclusion core."""
     return dict(_SUBDIVISION_HULL_CORE_SPEC)
@@ -3388,6 +3491,7 @@ def solver_core_contract_facts(claim: str) -> Optional[Dict[str, Any]]:
             _FOURIER_MOTZKIN_STEP_SOUNDNESS_CORE_SPEC
         ),
         ELIMINATION_TRACE_CORE_CLAIM: _ELIMINATION_TRACE_CORE_SPEC,
+        OETTLI_ORTHANT_CORE_CLAIM: _OETTLI_ORTHANT_CORE_SPEC,
         SUBDIVISION_HULL_CORE_CLAIM: _SUBDIVISION_HULL_CORE_SPEC,
         FORMAL_AE_CORE_CLAIM: _FORMAL_AE_CORE_SPEC,
     }
@@ -4789,6 +4893,147 @@ def _is_contradiction(row: Tuple[List[Fraction], Fraction]) -> bool:
     return all(coefficient == 0 for coefficient in row[0]) and row[1] < 0
 
 
+_OETTLI_ORTHANT_KIND_PAIRS = {
+    'united': (Fraction(1), Fraction(1)),
+    'tolerance': (Fraction(-1), Fraction(1)),
+    'controlled': (Fraction(1), Fraction(-1)),
+}
+
+
+def oettli_orthant_core_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the Oettli orthant rows of one Rohn cell exactly."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Oettli orthant inputs must be a dictionary',)}
+    center = _rational_matrix(inputs.get('center_matrix'))
+    radius = _rational_matrix(inputs.get('radius_matrix'))
+    rhs_center = _rational_vector(inputs.get('rhs_center'))
+    rhs_radius = _rational_vector(inputs.get('rhs_radius'))
+    pattern = _rational_vector(inputs.get('sign_pattern'))
+    kind = inputs.get('solution_set_kind')
+    epsilon_r = _fraction(inputs.get('epsilon_r'))
+    epsilon_delta = _fraction(inputs.get('epsilon_delta'))
+    errors: List[str] = []
+    for name, value in (
+        ('center_matrix', center),
+        ('radius_matrix', radius),
+        ('rhs_center', rhs_center),
+        ('rhs_radius', rhs_radius),
+        ('sign_pattern', pattern),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if kind not in _OETTLI_ORTHANT_KIND_PAIRS:
+        errors.append('unknown solution set kind')
+    if epsilon_r is None or epsilon_delta is None:
+        errors.append('epsilon pair has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        center is not None and radius is not None and rhs_center is not None
+        and rhs_radius is not None and pattern is not None
+        and epsilon_r is not None and epsilon_delta is not None
+    )
+    dimension = len(center)
+    if (
+        any(len(row) != dimension for row in center)
+        or len(radius) != dimension
+        or any(len(row) != dimension for row in radius)
+        or len(rhs_center) != dimension
+        or len(rhs_radius) != dimension
+        or len(pattern) != dimension
+    ):
+        return {'errors': ('the orthant data dimensions are inconsistent',)}
+    if any(value not in (-1, 1) for value in pattern):
+        return {'errors': ('sign pattern must contain only -1 and 1',)}
+    canonical = _OETTLI_ORTHANT_KIND_PAIRS[kind]
+    epsilon_pair_matches_kind = (
+        epsilon_r, epsilon_delta
+    ) == canonical
+    constraints = _exact_orthant_constraints(
+        center,
+        radius,
+        rhs_center,
+        rhs_radius,
+        [int(value) for value in pattern],
+        kind,
+    )
+    expected: List[Tuple[List[Fraction], Fraction]] = []
+    for row in range(dimension):
+        expected.append((
+            [
+                center[row][column]
+                - epsilon_r * radius[row][column] * pattern[column]
+                for column in range(dimension)
+            ],
+            rhs_center[row] + epsilon_delta * rhs_radius[row],
+        ))
+        expected.append((
+            [
+                -center[row][column]
+                - epsilon_r * radius[row][column] * pattern[column]
+                for column in range(dimension)
+            ],
+            -rhs_center[row] + epsilon_delta * rhs_radius[row],
+        ))
+    for column in range(dimension):
+        sign_row = [Fraction(0) for _ in range(dimension)]
+        sign_row[column] = -pattern[column]
+        expected.append((sign_row, Fraction(0)))
+    oettli_rows_recomputed = (
+        constraints[:2 * dimension] == expected[:2 * dimension]
+    )
+    sign_rows_recomputed = (
+        constraints[2 * dimension:] == expected[2 * dimension:]
+    )
+    return {
+        'errors': (),
+        'epsilon_pair_matches_kind': epsilon_pair_matches_kind,
+        'oettli_rows_recomputed': oettli_rows_recomputed,
+        'sign_rows_recomputed': sign_rows_recomputed,
+        'orthant_constraints_match_oettli': (
+            epsilon_pair_matches_kind
+            and oettli_rows_recomputed
+            and sign_rows_recomputed
+        ),
+    }
+
+
+def check_oettli_orthant_core_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Oettli orthant-row identity in Python."""
+    envelope = check_certificate(
+        certificate, OETTLI_ORTHANT_CORE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Oettli orthant inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _OETTLI_ORTHANT_CORE_SPEC, errors
+    )
+    for field in _OETTLI_ORTHANT_CORE_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = oettli_orthant_core_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _OETTLI_ORTHANT_CORE_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed orthant fact')
+    holds = all(
+        bool(facts[field])
+        for field in _OETTLI_ORTHANT_CORE_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
 def check_rohn_cell_proof(
     certificate: Certificate,
     expected_inputs_hash: Optional[str] = None,
@@ -6175,14 +6420,13 @@ _SOLVER_THEOREM_SPECS = {
         'theorem_name': 'oettli_section_9_1_orthant_cell_feasibility',
         'base_claim': ORTHANT_CELL_CLAIM,
         'base_checker': check_rohn_cell_proof,
-        'external_hypotheses': (
-            'oettli_characterization_matches_the_orthant_constraints',
-        ),
+        'external_hypotheses': (),
         'checked_facts': (
             'point_constraint_violations_recomputed',
             'elimination_trace_replayed',
             'cell_decision_flags_recomputed',
             'fm_step_soundness_linkage_recomputed',
+            'orthant_oettli_linkage_recomputed',
         ),
         'excluded_claims': (
             'rohn_theorem_9_3_1_extremal_hull',
@@ -50074,6 +50318,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
         check_fourier_motzkin_step_soundness_core_proof
     ),
     ELIMINATION_TRACE_CORE_CLAIM: check_elimination_trace_core_proof,
+    OETTLI_ORTHANT_CORE_CLAIM: check_oettli_orthant_core_proof,
     SUBDIVISION_HULL_CORE_CLAIM: check_subdivision_hull_core_proof,
     FORMAL_AE_CORE_CLAIM: check_formal_ae_core_proof,
 }
@@ -50147,7 +50392,6 @@ _APPLICABILITY_CLAIMS = frozenset({
     'solver.theorem.preconditioning_section_7_5.v1',
     'solver.theorem.krawczyk_uniqueness.v1',
     'solver.theorem.oettli_membership.v1',
-    'solver.theorem.oettli_section_9_1_cell_feasibility.v1',
     'solver.theorem.checked_cell_prefix.v1',
     'solver.theorem.pss_pps_bounds_guarantee.v1',
 })
@@ -50170,6 +50414,7 @@ _CONTRACT_CLAIMS = frozenset({
     'oracle.regression_baseline_audit.v1',
     'solver.theorem.formal_ae_maximality.v1',
     'solver.theorem.formal_ae_inner.v1',
+    'solver.theorem.oettli_section_9_1_cell_feasibility.v1',
 }) | _APPLICABILITY_CLAIMS
 
 # Claim -> book theorem numbers from BOOK_THEOREM_INDEX.md. A claim may cover

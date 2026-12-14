@@ -257,6 +257,7 @@ Registered claims:
      "solver.core.fourier_motzkin_step_sound.v1",
      "solver.core.krawczyk_iteration.v1",
      "solver.core.krawczyk_iteration_nsteps.v1",
+     "solver.core.oettli_orthant_constraints.v1",
      "solver.core.oettli_united_residual.v1",
      "solver.core.oettli_united_residual_batch.v1",
      "solver.core.oettli_united_residual_sufficient.v1",
@@ -435,6 +436,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/NeumannRegularity.lean": "0226e49678adef169915a6acdd28b6a5fff95eb3596cecff8d4d6b025794e222",
        "kernel/NonnegativeProperNaturalPower.lean": "cb85de9818f79309a4574005754b9f0d4bdc84d42519676d63f6db65982dd47e",
        "kernel/OettliCore.lean": "31f1bad028858d701234d88f9501af18885c08fac848693cfa59b24a8a1331a3",
+       "kernel/OettliOrthantCore.lean": "23d391c0f23a88f3210deeb9098fe8015b708d0639cc683a54870728fac0afb7",
        "kernel/OrthantEliminationCore.lean": "457c40b5ceed630543b744c630b02f20d8f0b027ef32f1abe290467b1cb27560",
        "kernel/OutwardArithmetic.lean": "71ff91ed9995f8148e135dd97fd7806a4a6eac45a9feb80f402a87974a01ef4e",
        "kernel/OutwardRounding.lean": "06ab1ec3d8d42fff89d1bf701950e74272bcecc77f6d46370856ea77fa4e4050",
@@ -7757,6 +7759,36 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "solver.core.oettli_orthant_constraints.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "oettli_characterization_of_solution_sets",
+           "lp_solver_verification",
+           "binary64_interval_arithmetic"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "oettli_orthant_constraints: for a rational center matrix C, radius matrix R, right-hand side b with radius delta, a sign pattern s with s_j in {-1,1} and a point x in the orthant s_j * x_j >= 0, and a sign pair (epsilonR, epsilonDelta) equal to (1,1) for the united, (-1,1) for the tolerance or (1,-1) for the controlled solution-set form, the orthant rows C x - epsilonR * (R s) x <= b + epsilonDelta * delta, -C x - epsilonR * (R s) x <= -b + epsilonDelta * delta and -s_j * x_j <= 0 hold exactly when |C x - b| <= epsilonR * R |x| + epsilonDelta * delta and x lies in the orthant. Lean: kernel/OettliOrthantCore.lean. This is the algebraic row identity only: it does not claim that the Oettli inequality characterizes any particular solution set and says nothing about LP solvers, binary64 or compiled conformance.",
+         "proof_file": "kernel/OettliOrthantCore.lean",
+         "proof_sha256": "23d391c0f23a88f3210deeb9098fe8015b708d0639cc683a54870728fac0afb7",
+         "statement_sha256": "cc673e58e94eeb9190773b94d44c60f9e26d89aeea40bb5e77723f77b1855b09",
+         "theorem_id": "solver.core.oettli_orthant_constraints.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "solver.core.oettli_united_residual.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -8036,11 +8068,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "0d1f8d070e8588cc83cd7dbd162daa000f916e8e29ef55a419b3f2cc7e0fa054",
+           "lakefile.toml": "79bfbb483f0db7b2debd19d1b6508d4e9a95ae69c60b4cfc32cf8468e25eeeeb",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "94cde098d314241c0724464c166a020312546dfeddde81cbc7570ec2c60df6c0"
+           "toolchain.json": "f645b83de065570e37dbe6b1a1a7b516d7035670bb33707beee7fe659afc73a1"
          },
-         "sha256": "a6e5ee2d6a9e708ecd546794a5c0a7d1189b7d441a8adb23d8bd6cdc6017566a"
+         "sha256": "d34a06d28f8c2783a6749d819bcf2ea38f03e83a7fab01e92e118cfe86fc72de"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
@@ -8152,7 +8184,8 @@ solver.theorem.oettli_section_9_1_cell_feasibility.v1
        "point_constraint_violations_recomputed",
        "elimination_trace_replayed",
        "cell_decision_flags_recomputed",
-       "fm_step_soundness_linkage_recomputed"
+       "fm_step_soundness_linkage_recomputed",
+       "orthant_oettli_linkage_recomputed"
      ],
      "claim": "solver.theorem.oettli_section_9_1_cell_feasibility.v1",
      "conclusion": "orthant_cell_feasibility_decided_by_the_witness",
@@ -8163,9 +8196,7 @@ solver.theorem.oettli_section_9_1_cell_feasibility.v1
        "lp_solver_verification",
        "compiled_kernel_verification"
      ],
-     "external_hypotheses": [
-       "oettli_characterization_matches_the_orthant_constraints"
-     ],
+     "external_hypotheses": [],
      "theorem_name": "oettli_section_9_1_orthant_cell_feasibility"
    }
 
@@ -8571,6 +8602,31 @@ solver.core.elimination_trace_contradiction.v1
      ],
      "external_hypotheses": [],
      "theorem_name": "elimination_trace_contradiction_excludes_point"
+   }
+
+
+solver.core.oettli_orthant_constraints.v1
+-----------------------------------------
+
+::
+
+   {
+     "checked_facts": [
+       "epsilon_pair_matches_kind",
+       "oettli_rows_recomputed",
+       "sign_rows_recomputed",
+       "orthant_constraints_match_oettli"
+     ],
+     "claim": "solver.core.oettli_orthant_constraints.v1",
+     "conclusion": "orthant_rows_are_the_oettli_inequalities",
+     "excluded_claims": [
+       "oettli_characterization_of_solution_sets",
+       "lp_solver_verification",
+       "compiled_kernel_verification",
+       "binary64_interval_arithmetic"
+     ],
+     "external_hypotheses": [],
+     "theorem_name": "orthant_constraints_iff_oettli"
    }
 
 

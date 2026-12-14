@@ -50,6 +50,7 @@ from .proof_carrying import OETTLI_BATCH_CORE_CLAIM
 from .proof_carrying import ORTHANT_ELIMINATION_CORE_CLAIM
 from .proof_carrying import FOURIER_MOTZKIN_STEP_SOUNDNESS_CORE_CLAIM
 from .proof_carrying import ELIMINATION_TRACE_CORE_CLAIM
+from .proof_carrying import OETTLI_ORTHANT_CORE_CLAIM
 from .proof_carrying import SUBDIVISION_HULL_CORE_CLAIM
 from .proof_carrying import FORMAL_AE_CORE_CLAIM
 from .proof_carrying import SOLVER_CONTRACT_CORE_CLAIMS
@@ -210,6 +211,9 @@ from .proof_carrying import oettli_batch_core_spec_facts
 from .proof_carrying import orthant_elimination_core_spec_facts
 from .proof_carrying import fourier_motzkin_step_soundness_core_spec_facts
 from .proof_carrying import elimination_trace_core_spec_facts
+from .proof_carrying import oettli_orthant_core_spec_facts
+from .proof_carrying import oettli_orthant_core_facts
+from .proof_carrying import check_oettli_orthant_core_proof
 from .proof_carrying import subdivision_hull_core_spec_facts
 from .proof_carrying import formal_ae_core_spec_facts
 from .proof_carrying import bridge_case_core_spec_facts

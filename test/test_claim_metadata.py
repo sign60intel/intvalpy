@@ -27,7 +27,6 @@ APPLICABILITY = {
     'solver.theorem.preconditioning_section_7_5.v1',
     'solver.theorem.krawczyk_uniqueness.v1',
     'solver.theorem.oettli_membership.v1',
-    'solver.theorem.oettli_section_9_1_cell_feasibility.v1',
     'solver.theorem.checked_cell_prefix.v1',
     'solver.theorem.pss_pps_bounds_guarantee.v1',
 }

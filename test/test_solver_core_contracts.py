@@ -431,6 +431,7 @@ class SolverCoreContractExports(unittest.TestCase):
                 ip.ORTHANT_ELIMINATION_CORE_CLAIM,
                 ip.FOURIER_MOTZKIN_STEP_SOUNDNESS_CORE_CLAIM,
                 ip.ELIMINATION_TRACE_CORE_CLAIM,
+                ip.OETTLI_ORTHANT_CORE_CLAIM,
                 ip.SUBDIVISION_HULL_CORE_CLAIM,
                 ip.FORMAL_AE_CORE_CLAIM,
             ),

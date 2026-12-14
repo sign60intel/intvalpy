@@ -118,6 +118,7 @@ roots = [
   "kernel.OettliCore",
   "kernel.OrthantEliminationCore",
   "kernel.EliminationTraceCore",
+  "kernel.OettliOrthantCore",
   "kernel.SubdivisionHullCore",
   "kernel.FormalAECore",
   "kernel.BridgeCaseCore",

@@ -334,6 +334,7 @@ def rohn_cell_feasibility_theorem_certificate(
         ROHN_THEOREM_CLAIM,
         extra_inputs={
             'fm_step_linkage': True,
+            'orthant_oettli_linkage': True,
         },
     )
 

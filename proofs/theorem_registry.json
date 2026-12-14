@@ -7134,6 +7134,34 @@
         "lp_solver_verification",
         "binary64_interval_arithmetic"
       ]
+    },
+    {
+      "theorem_id": "solver.core.oettli_orthant_constraints.v1",
+      "bound_claim": "solver.core.oettli_orthant_constraints.v1",
+      "formal_statement": "oettli_orthant_constraints: for a rational center matrix C, radius matrix R, right-hand side b with radius delta, a sign pattern s with s_j in {-1,1} and a point x in the orthant s_j * x_j >= 0, and a sign pair (epsilonR, epsilonDelta) equal to (1,1) for the united, (-1,1) for the tolerance or (1,-1) for the controlled solution-set form, the orthant rows C x - epsilonR * (R s) x <= b + epsilonDelta * delta, -C x - epsilonR * (R s) x <= -b + epsilonDelta * delta and -s_j * x_j <= 0 hold exactly when |C x - b| <= epsilonR * R |x| + epsilonDelta * delta and x lies in the orthant. Lean: kernel/OettliOrthantCore.lean. This is the algebraic row identity only: it does not claim that the Oettli inequality characterizes any particular solution set and says nothing about LP solvers, binary64 or compiled conformance.",
+      "proof_file": "kernel/OettliOrthantCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "oettli_characterization_of_solution_sets",
+        "lp_solver_verification",
+        "binary64_interval_arithmetic"
+      ]
     }
   ]
 }

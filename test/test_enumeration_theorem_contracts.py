@@ -71,7 +71,9 @@ class EnumerationTheoremContractExports(unittest.TestCase):
             with self.subTest(claim=claim):
                 facts = ip.solver_theorem_contract_facts(claim)
                 self.assertIsInstance(facts, dict)
-                self.assertTrue(facts['external_hypotheses'])
+                self.assertIsInstance(facts['external_hypotheses'], tuple)
+                if claim != ip.ORTHANT_CELL_THEOREM_CLAIM:
+                    self.assertTrue(facts['external_hypotheses'])
                 self.assertTrue(facts['checked_facts'])
                 self.assertIn('lp_solver_verification', facts['excluded_claims'])
                 self.assertIn(
@@ -284,14 +286,7 @@ class RohnCellFeasibilityTheoremContracts(unittest.TestCase):
             self.contract.conclusion,
             'orthant_cell_feasibility_decided_by_the_witness',
         )
-        self.assertIn(
-            'oettli_characterization_matches_the_orthant_constraints',
-            self.contract.external_hypotheses,
-        )
-        self.assertNotIn(
-            'fourier_motzkin_elimination_is_sound',
-            self.contract.external_hypotheses,
-        )
+        self.assertEqual(self.contract.external_hypotheses, ())
         for excluded in (
             'rohn_theorem_9_3_1_extremal_hull',
             'global_solution_set_hull_from_one_cell',
@@ -305,9 +300,16 @@ class RohnCellFeasibilityTheoremContracts(unittest.TestCase):
             'fm_step_soundness_linkage_recomputed',
             self.contract.checked_facts,
         )
+        self.assertIn(
+            'orthant_oettli_linkage_recomputed',
+            self.contract.checked_facts,
+        )
 
     def test_canonical_linkage_inputs_are_present(self):
         self.assertTrue(self.contract.proof['inputs']['fm_step_linkage'])
+        self.assertTrue(
+            self.contract.proof['inputs']['orthant_oettli_linkage']
+        )
 
     def test_point_witness_skips_linkage_without_errors(self):
         report = self.contract.check()

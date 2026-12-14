@@ -218,6 +218,9 @@ EXPECTED_CLAIMS = {
     'solver.core.oettli_united_residual_sufficient.v1': (
         ip.OETTLI_SUFFICIENT_CORE_CLAIM
     ),
+    'solver.core.oettli_orthant_constraints.v1': (
+        ip.OETTLI_ORTHANT_CORE_CLAIM
+    ),
     'kernel.kaucher_strict_monotonicity.v1': (
         ip.KAUCHER_STRICT_MONOTONICITY_CLAIM
     ),
