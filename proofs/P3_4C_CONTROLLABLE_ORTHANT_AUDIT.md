@@ -50,4 +50,5 @@ test_controllable_orthant_core    : 12 OK
 
 ## 4. Вердикт
 
-`SCOPED_PASS` локально; 3-OS CI — после push.
+`SCOPED_PASS`; 3-OS CI по `19a0a4d` зелёный: Proof job `49180714422` — success,
+Tests `49180714417` — success. P3.4c закрыт в scoped смысле.
