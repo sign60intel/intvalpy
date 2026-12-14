@@ -45,4 +45,5 @@ test_formal_ae_inner_estimate_core: 12 OK
 
 ## 4. Вердикт
 
-`SCOPED_PASS` локально; 3-OS CI — после push.
+`SCOPED_PASS`; 3-OS CI по `1bd8de1` зелёный: Proof job `49190614308` — success,
+Tests `49190614231` — success. S1 закрыт в scoped смысле.
