@@ -157,6 +157,7 @@ roots = [
   "kernel.FormalAEMaximality",
   "kernel.CenteredFormCore",
   "kernel.KrawczykUniquenessCore",
+  "kernel.RohnExtremalCore",
   "kernel.FamilyHullMonotonicity",
   "kernel.BoxLatticeLaws",
   "kernel.PolynomialDagPointEvaluation",

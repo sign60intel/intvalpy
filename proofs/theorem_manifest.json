@@ -156,6 +156,7 @@
     "kernel/RationalMidpointBisection.lean": "d7ce55917a9367908d57eba11860c3374646c68065950fae5a7a8426ecafb146",
     "kernel/RationalWitnessRole.lean": "a85fe011927fd3d336a4396c448e50c4403cf9751da3346062f1b7f779735f93",
     "kernel/RemainingIdentityLaws.lean": "2a47fc2f2f2bfdf879c0dcb25132cb142d31f355323594d7da409c839d7467d6",
+    "kernel/RohnExtremalCore.lean": "7a266b08eff131f10dd97c6c1d3d8c44767e2416cd8de4d0467b9ba2fb3d850c",
     "kernel/RoundingContext.lean": "027291ac3b202fc47516c3e7a743d244322e8b41f7464fb88f1fb768a9425250",
     "kernel/SinCosFullOutwardEnclosure.lean": "d9f537ee3188da77aabf09a995a56d203ebad273ddbe10000cb36bd85663e1d2",
     "kernel/SinCosMonotoneRing.lean": "7c0dc35de41c1f33d4847bf904d35e759863021297f4de7245e8b163fdc59696",
@@ -6482,6 +6483,38 @@
       ]
     },
     {
+      "bound_claim": "kernel.rohn_extremal_core.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "uniqueness_of_the_sign_system_solution",
+        "convex_hull_equality_with_the_solution_set",
+        "extremal_solution_enumeration",
+        "lp_solver_verification",
+        "binary64_interval_arithmetic"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "rohn_extremal_core: for rational center C and radius R matrices, right-hand side center bc and radius br, sign vectors sy and sx and a point x, if sy has entries in {-1,1}, sx is orthant consistent (sx_j * x_j = |x_j|), the radii are nonnegative, and x solves the Rohn sign system (C - sy R sx) x = bc + sy br, then |C x - bc| = R |x| + br holds componentwise (x is an extremal solution of the Oettli-Prager inequality), and there is a perturbed system A x = bp with |A - C| <= R and |bp - bc| <= br, so x belongs to the united solution set. Lean: kernel/RohnExtremalCore.lean. Uniqueness of the sign-system solution, the equality of the convex hulls and extremal solution enumeration are not claimed; binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/RohnExtremalCore.lean",
+      "proof_sha256": "7a266b08eff131f10dd97c6c1d3d8c44767e2416cd8de4d0467b9ba2fb3d850c",
+      "statement_sha256": "584e8de16ea32976bf67eb33c32ac658ad90473c890bda2ba131a0730d9d27d3",
+      "theorem_id": "kernel.rohn_extremal_core.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.rounding_context_restoration.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -7838,11 +7871,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "9d885ca8a1c574da5c20abae1c1bc28aebe341a9429f337ba193cfc9602aad71",
+        "lakefile.toml": "25a2732d39aa0380cf672e6b675276665c4d975560f9b5df666d3dfa2da23010",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "35690bcfaf3dcf7ed9ab7eefbe7c7fada55216f453eb1bb5d4d28ac32694a463"
+        "toolchain.json": "79c9cf033e008da92d50c32688fcc34b5084efbddc2e64c756b9f8e0b9b29a3e"
       },
-      "sha256": "d67da5f142adae0fad7a01ec736482e4c154744db98d47c5a6db21a7206ee2d1"
+      "sha256": "cb1bb5c6ac0ea33550193c374a1201f787cdc8564b3085984cbdeb5a9a51f2bb"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

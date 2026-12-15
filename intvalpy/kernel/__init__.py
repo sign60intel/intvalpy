@@ -461,6 +461,10 @@ from .proof_carrying import KRAWCZYK_UNIQUENESS_CORE_CLAIM
 from .proof_carrying import krawczyk_uniqueness_core_spec_facts
 from .proof_carrying import krawczyk_uniqueness_core_facts
 from .proof_carrying import check_krawczyk_uniqueness_core_proof
+from .proof_carrying import ROHN_EXTREMAL_CORE_CLAIM
+from .proof_carrying import rohn_extremal_core_spec_facts
+from .proof_carrying import rohn_extremal_core_facts
+from .proof_carrying import check_rohn_extremal_core_proof
 from .proof_carrying import KAUCHER_STRICT_MONOTONICITY_CLAIM
 from .proof_carrying import kaucher_strict_monotonicity_spec_facts
 from .proof_carrying import kaucher_strict_monotonicity_facts

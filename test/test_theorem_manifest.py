@@ -227,6 +227,9 @@ EXPECTED_CLAIMS = {
     'kernel.krawczyk_uniqueness_core.v1': (
         ip.KRAWCZYK_UNIQUENESS_CORE_CLAIM
     ),
+    'kernel.rohn_extremal_core.v1': (
+        ip.ROHN_EXTREMAL_CORE_CLAIM
+    ),
     'kernel.kaucher_strict_monotonicity.v1': (
         ip.KAUCHER_STRICT_MONOTONICITY_CLAIM
     ),

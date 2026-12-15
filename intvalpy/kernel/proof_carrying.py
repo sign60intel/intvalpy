@@ -287,9 +287,13 @@ __all__ = [
     'FORMAL_AE_INNER_ESTIMATE_CLAIM',
     'CENTERED_FORM_ENCLOSURE_CLAIM',
     'KRAWCZYK_UNIQUENESS_CORE_CLAIM',
+    'ROHN_EXTREMAL_CORE_CLAIM',
     'formal_ae_inner_estimate_spec_facts',
     'centered_form_enclosure_spec_facts',
     'krawczyk_uniqueness_core_spec_facts',
+    'rohn_extremal_core_spec_facts',
+    'rohn_extremal_core_facts',
+    'check_rohn_extremal_core_proof',
     'krawczyk_uniqueness_core_facts',
     'check_krawczyk_uniqueness_core_proof',
     'centered_form_enclosure_facts',
@@ -1111,6 +1115,9 @@ CENTERED_FORM_ENCLOSURE_CLAIM = (
 )
 KRAWCZYK_UNIQUENESS_CORE_CLAIM = (
     'kernel.krawczyk_uniqueness_core.v1'
+)
+ROHN_EXTREMAL_CORE_CLAIM = (
+    'kernel.rohn_extremal_core.v1'
 )
 KAUCHER_STRICT_MONOTONICITY_CLAIM = (
     'kernel.kaucher_strict_monotonicity.v1'
@@ -3388,6 +3395,29 @@ _KRAWCZYK_UNIQUENESS_CORE_SPEC: Dict[str, Any] = {
     'conclusion': 'a_zero_in_the_box_is_unique_under_the_checked_radius_contraction',
 }
 
+_ROHN_EXTREMAL_CORE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'rohn_extremal_core',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'sign_matrix_valid',
+        'orthant_consistent',
+        'radii_nonnegative',
+        'characteristic_equation_recomputed',
+        'oettli_equality_recomputed',
+        'oettli_inequality_recomputed',
+        'perturbed_membership_witness',
+    ),
+    'excluded_claims': (
+        'uniqueness_of_the_sign_system_solution',
+        'convex_hull_equality_with_the_solution_set',
+        'extremal_solution_enumeration',
+        'lp_solver_verification',
+        'compiled_kernel_verification',
+        'binary64_interval_arithmetic',
+    ),
+    'conclusion': 'sign_system_solution_is_extremal_and_belongs_to_the_solution_set',
+}
+
 _SUBDIVISION_HULL_CORE_SPEC: Dict[str, Any] = {
     'theorem_name': 'subdivision_hull_inclusion_core',
     'external_hypotheses': (),
@@ -3534,6 +3564,11 @@ def centered_form_enclosure_spec_facts() -> Dict[str, Any]:
 def krawczyk_uniqueness_core_spec_facts() -> Dict[str, Any]:
     """Return the public spec of the Krawczyk uniqueness core."""
     return dict(_KRAWCZYK_UNIQUENESS_CORE_SPEC)
+
+
+def rohn_extremal_core_spec_facts() -> Dict[str, Any]:
+    """Return the public spec of the Rohn extremal-solution core."""
+    return dict(_ROHN_EXTREMAL_CORE_SPEC)
 
 
 def subdivision_hull_core_spec_facts() -> Dict[str, Any]:
@@ -24747,6 +24782,140 @@ def check_krawczyk_uniqueness_core_proof(
     holds = all(
         bool(facts[field])
         for field in _KRAWCZYK_UNIQUENESS_CORE_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def rohn_extremal_core_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the Rohn extremal-solution algebraic core."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Rohn extremal inputs must be a dictionary',)}
+    center = _rational_matrix(inputs.get('center_matrix'))
+    radius = _rational_matrix(inputs.get('radius_matrix'))
+    rhs_center = _rational_vector(inputs.get('rhs_center'))
+    rhs_radius = _rational_vector(inputs.get('rhs_radius'))
+    sign_y = _rational_vector(inputs.get('sign_y'))
+    sign_x = _rational_vector(inputs.get('sign_x'))
+    point = _rational_vector(inputs.get('point'))
+    errors: List[str] = []
+    for name, value in (
+        ('center_matrix', center),
+        ('radius_matrix', radius),
+        ('rhs_center', rhs_center),
+        ('rhs_radius', rhs_radius),
+        ('sign_y', sign_y),
+        ('sign_x', sign_x),
+        ('point', point),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        center is not None and radius is not None and rhs_center is not None
+        and rhs_radius is not None and sign_y is not None
+        and sign_x is not None and point is not None
+    )
+    dimension = len(center)
+    if (
+        any(len(row) != dimension for row in center)
+        or len(radius) != dimension
+        or any(len(row) != dimension for row in radius)
+        or len(rhs_center) != dimension
+        or len(rhs_radius) != dimension
+        or len(sign_y) != dimension
+        or len(sign_x) != dimension
+        or len(point) != dimension
+    ):
+        return {'errors': ('the Rohn data dimensions are inconsistent',)}
+    radii_nonnegative = all(
+        entry >= 0 for row in radius for entry in row
+    ) and all(value >= 0 for value in rhs_radius)
+    sign_matrix_valid = all(value in (-1, 1) for value in sign_y)
+    orthant_consistent = all(
+        sign_x[j] * point[j] == abs(point[j]) for j in range(dimension)
+    )
+    characteristic_equation = all(
+        sum(
+            (center[i][j] - sign_y[i] * radius[i][j] * sign_x[j])
+            * point[j]
+            for j in range(dimension)
+        ) == rhs_center[i] + sign_y[i] * rhs_radius[i]
+        for i in range(dimension)
+    )
+    left_side = [
+        sum(
+            center[i][j] * point[j] for j in range(dimension)
+        ) - rhs_center[i]
+        for i in range(dimension)
+    ]
+    right_side = [
+        sum(
+            radius[i][j] * abs(point[j]) for j in range(dimension)
+        ) + rhs_radius[i]
+        for i in range(dimension)
+    ]
+    oettli_equality = all(
+        abs(left_side[i]) == right_side[i] for i in range(dimension)
+    )
+    oettli_inequality = all(
+        abs(left_side[i]) <= right_side[i] for i in range(dimension)
+    )
+    witness = oettli_sufficient_core_facts({
+        'center': center,
+        'radius': radius,
+        'rhs_center': rhs_center,
+        'rhs_radius': rhs_radius,
+        'point': point,
+    })
+    perturbed_membership_witness = bool(
+        not witness['errors']
+        and witness.get('radius_nonnegative')
+        and witness.get('residual_holds')
+        and witness.get('witness_bounds')
+        and witness.get('witness_solves')
+    )
+    return {
+        'errors': (),
+        'sign_matrix_valid': sign_matrix_valid,
+        'orthant_consistent': orthant_consistent,
+        'radii_nonnegative': radii_nonnegative,
+        'characteristic_equation_recomputed': characteristic_equation,
+        'oettli_equality_recomputed': oettli_equality,
+        'oettli_inequality_recomputed': oettli_inequality,
+        'perturbed_membership_witness': perturbed_membership_witness,
+    }
+
+
+def check_rohn_extremal_core_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Rohn extremal-solution core in Python."""
+    envelope = check_certificate(
+        certificate, ROHN_EXTREMAL_CORE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Rohn extremal inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _ROHN_EXTREMAL_CORE_SPEC, errors)
+    for field in _ROHN_EXTREMAL_CORE_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = rohn_extremal_core_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _ROHN_EXTREMAL_CORE_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed Rohn fact')
+    holds = all(
+        bool(facts[field]) for field in _ROHN_EXTREMAL_CORE_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -50311,6 +50480,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     FORMAL_AE_INNER_ESTIMATE_CLAIM: check_formal_ae_inner_estimate_proof,
     CENTERED_FORM_ENCLOSURE_CLAIM: check_centered_form_enclosure_proof,
     KRAWCZYK_UNIQUENESS_CORE_CLAIM: check_krawczyk_uniqueness_core_proof,
+    ROHN_EXTREMAL_CORE_CLAIM: check_rohn_extremal_core_proof,
     KAUCHER_STRICT_MONOTONICITY_CLAIM: check_kaucher_strict_monotonicity_proof,
     OETTLI_SUFFICIENT_CORE_CLAIM: check_oettli_sufficient_core_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
@@ -50800,6 +50970,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.formal_ae_inner_estimate.v1': ('11.2.2',),
     'kernel.centered_form_enclosure.v1': ('3.3.2',),
     'kernel.krawczyk_uniqueness_core.v1': ('8.3.3',),
+    'kernel.rohn_extremal_core.v1': ('9.3.1',),
     'kernel.ae_modulus_characterization.v1': ('5.2.4',),
     'kernel.ae_orthant_convexity.v1': ('5.2.5',),
     'kernel.controllable_midpoint_member.v1': ('5.4.2',),

@@ -7222,6 +7222,36 @@
         "true_jacobian_enclosure",
         "binary64_interval_arithmetic"
       ]
+    },
+    {
+      "theorem_id": "kernel.rohn_extremal_core.v1",
+      "bound_claim": "kernel.rohn_extremal_core.v1",
+      "formal_statement": "rohn_extremal_core: for rational center C and radius R matrices, right-hand side center bc and radius br, sign vectors sy and sx and a point x, if sy has entries in {-1,1}, sx is orthant consistent (sx_j * x_j = |x_j|), the radii are nonnegative, and x solves the Rohn sign system (C - sy R sx) x = bc + sy br, then |C x - bc| = R |x| + br holds componentwise (x is an extremal solution of the Oettli-Prager inequality), and there is a perturbed system A x = bp with |A - C| <= R and |bp - bc| <= br, so x belongs to the united solution set. Lean: kernel/RohnExtremalCore.lean. Uniqueness of the sign-system solution, the equality of the convex hulls and extremal solution enumeration are not claimed; binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/RohnExtremalCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "uniqueness_of_the_sign_system_solution",
+        "convex_hull_equality_with_the_solution_set",
+        "extremal_solution_enumeration",
+        "lp_solver_verification",
+        "binary64_interval_arithmetic"
+      ]
     }
   ]
 }

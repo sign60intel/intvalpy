@@ -225,6 +225,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.FORMAL_AE_INNER_ESTIMATE_CLAIM,
             ip.CENTERED_FORM_ENCLOSURE_CLAIM,
             ip.KRAWCZYK_UNIQUENESS_CORE_CLAIM,
+            ip.ROHN_EXTREMAL_CORE_CLAIM,
             ip.KAUCHER_STRICT_MONOTONICITY_CLAIM,
             ip.OETTLI_SUFFICIENT_CORE_CLAIM,
             ip.BRIDGE_CASE_CORE_CLAIM,

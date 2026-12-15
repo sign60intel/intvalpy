@@ -203,7 +203,8 @@
     "solver.core.oettli_united_residual_sufficient.v1",
     "solver.core.oettli_orthant_constraints.v1",
     "kernel.centered_form_enclosure.v1",
-    "kernel.krawczyk_uniqueness_core.v1"
+    "kernel.krawczyk_uniqueness_core.v1",
+    "kernel.rohn_extremal_core.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",
