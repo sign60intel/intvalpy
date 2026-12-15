@@ -6872,7 +6872,7 @@
     {
       "theorem_id": "kernel.neumann_initial_estimate.v1",
       "bound_claim": "kernel.neumann_initial_estimate.v1",
-      "formal_statement": "neumann_initial_estimate: for point rational matrices A and Lambda of order n+1, vectors b and x with A x = b, if the row-sum norm of I - Lambda A is strictly below 1, then the Chebyshev norm of x is at most the Chebyshev norm of Lambda b divided by 1 - ||I - Lambda A|| (proposition 5.8.1, formula 5.43). Lean: kernel/NeumannInitialEstimate.lean. Only finite rational data is covered; the interval enclosure of proposition 5.8.2, Krawczyk refinement, optimal norm choice, binary64 and compiled conformance are not claimed.",
+      "formal_statement": "neumann_initial_estimate: for point rational matrices A and Lambda of order n+1, vectors b and x with A x = b, if the row-sum norm of I - Lambda A is strictly below 1, then the Chebyshev norm of x is at most the Chebyshev norm of Lambda b divided by 1 - ||I - Lambda A|| (proposition 5.8.1, formula 5.43). The interval form of proposition 5.8.2 is also machine-checked: for an interval matrix A and interval right-hand side b, if the Chebyshev norm of I - Lambda A is below 1, then every point of the union solution set lies in the box [-theta, theta] with theta = ||Lambda b|| / (1 - ||I - Lambda A||). Lean: kernel/NeumannInitialEstimate.lean. Only finite rational data is covered; Krawczyk refinement, optimal norm choice, binary64 and compiled conformance are not claimed.",
       "proof_file": "kernel/NeumannInitialEstimate.lean",
       "trusted_axioms": [
         "Classical.choice",
@@ -6892,7 +6892,6 @@
         "integer_power_support",
         "machine_checked_mean_value_theorem",
         "compiled_kernel_verification",
-        "interval_enclosure_proposition_5_8_2",
         "krawczyk_refinement",
         "optimal_norm_choice",
         "optimal_or_sharp_enclosure"

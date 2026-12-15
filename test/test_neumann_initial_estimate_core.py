@@ -57,8 +57,11 @@ class NeumannInitialEstimateExports(unittest.TestCase):
         self.assertNotIn('verified', claim)
         specification = ip.neumann_initial_estimate_spec_facts()
         self.assertEqual(specification['external_hypotheses'], ())
-        for excluded in (
+        self.assertNotIn(
             'interval_enclosure_proposition_5_8_2',
+            specification['excluded_claims'],
+        )
+        for excluded in (
             'krawczyk_refinement',
             'optimal_norm_choice',
         ):

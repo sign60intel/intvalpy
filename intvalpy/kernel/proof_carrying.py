@@ -16586,7 +16586,6 @@ _NEUMANN_INITIAL_ESTIMATE_SPEC: Dict[str, Any] = {
         'estimate_holds',
     ),
     'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
-        'interval_enclosure_proposition_5_8_2',
         'krawczyk_refinement',
         'optimal_norm_choice',
     ),
