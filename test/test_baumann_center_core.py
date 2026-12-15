@@ -15,11 +15,15 @@ def baumann_payload():
         'slope': ['2'],
         'function_center': '0',
         'function_baumann': '-1',
+        'function_upper': '1',
         'source_data_proper': True,
         'center_member': True,
         'slope_member': True,
         'mean_value_identity_recomputed': True,
         'lower_endpoint_maximized': True,
+        'radius_minimized_at_midpoint': True,
+        'upper_mean_value_identity_recomputed': True,
+        'upper_endpoint_minimized': True,
     }
 
 
@@ -58,12 +62,16 @@ class BaumannExports(unittest.TestCase):
         self.assertNotIn('verified', claim)
         specification = ip.baumann_center_core_spec_facts()
         self.assertEqual(specification['external_hypotheses'], ())
-        for excluded in (
+        self.assertIn(
             'machine_checked_mean_value_theorem',
-            'radius_minimization_at_midpoint',
-            'upper_endpoint_minimization',
+            specification['excluded_claims'],
+        )
+        for checked in (
+            'lower_endpoint_maximized',
+            'radius_minimized_at_midpoint',
+            'upper_endpoint_minimized',
         ):
-            self.assertIn(excluded, specification['excluded_claims'])
+            self.assertIn(checked, specification['checked_facts'])
 
     def test_the_slice_backs_the_3_5_1_index_position(self):
         self.assertEqual(
@@ -100,11 +108,24 @@ class BaumannFacts(unittest.TestCase):
         self.assertEqual(facts['errors'], ())
         self.assertFalse(facts['mean_value_identity_recomputed'])
 
+    def test_wrong_upper_function_value_breaks_the_upper_identity(self):
+        payload = baumann_payload()
+        payload['function_upper'] = '5'
+        facts = ip.baumann_center_core_facts(payload)
+        self.assertEqual(facts['errors'], ())
+        self.assertFalse(facts['upper_mean_value_identity_recomputed'])
+
     def test_degenerate_box_is_rejected(self):
         payload = baumann_payload()
         payload['box'] = [['1', '1']]
         facts = ip.baumann_center_core_facts(payload)
         self.assertIn('positive radius', ' '.join(facts['errors']))
+
+    def test_missing_upper_function_value_is_rejected(self):
+        payload = baumann_payload()
+        del payload['function_upper']
+        facts = ip.baumann_center_core_facts(payload)
+        self.assertIn('function_upper', ' '.join(facts['errors']))
 
 
 class BaumannContracts(unittest.TestCase):
@@ -125,6 +146,14 @@ class BaumannContracts(unittest.TestCase):
     def test_wrong_declared_flag_is_rejected(self):
         payload = baumann_payload()
         payload['lower_endpoint_maximized'] = False
+        report = ip.check_certificate_by_trusted_base(
+            baumann_certificate(payload)
+        )
+        self.assertFalse(report.is_valid)
+
+    def test_wrong_radius_flag_is_rejected(self):
+        payload = baumann_payload()
+        payload['radius_minimized_at_midpoint'] = False
         report = ip.check_certificate_by_trusted_base(
             baumann_certificate(payload)
         )

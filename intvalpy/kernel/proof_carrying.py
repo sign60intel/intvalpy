@@ -3582,16 +3582,19 @@ _BAUMANN_CENTER_CORE_SPEC: Dict[str, Any] = {
         'slope_member',
         'mean_value_identity_recomputed',
         'lower_endpoint_maximized',
+        'radius_minimized_at_midpoint',
+        'upper_mean_value_identity_recomputed',
+        'upper_endpoint_minimized',
     ),
     'excluded_claims': (
         'machine_checked_mean_value_theorem',
-        'radius_minimization_at_midpoint',
-        'upper_endpoint_minimization',
         'derivative_enclosure_for_a_supplied_expression',
         'compiled_kernel_verification',
         'binary64_interval_arithmetic',
     ),
-    'conclusion': 'lower_centered_form_endpoint_is_maximal_at_the_baumann_center',
+    'conclusion': (
+        'centered_form_endpoints_optimized_at_baumann_centers_radius_at_midpoint'
+    ),
 }
 
 _SUBDIVISION_HULL_CORE_SPEC: Dict[str, Any] = {
@@ -25619,12 +25622,40 @@ def _baumann_center(entry: Tuple[Fraction, Fraction]) -> Fraction:
     return max(Fraction(-1), min(Fraction(1), middle / radius))
 
 
+def _baumann_upper_center(entry: Tuple[Fraction, Fraction]) -> Fraction:
+    lower, upper = entry
+    radius = (upper - lower) / 2
+    middle = (lower + upper) / 2
+    return max(Fraction(-1), min(Fraction(1), -middle / radius))
+
+
 def _baumann_alpha(entry: Tuple[Fraction, Fraction], gamma: Fraction) -> Fraction:
     return min(entry[0] * (gamma + 1), entry[1] * (gamma - 1))
 
 
+def _baumann_upper_alpha(
+    entry: Tuple[Fraction, Fraction], gamma: Fraction
+) -> Fraction:
+    return max(entry[0] * (gamma - 1), entry[1] * (gamma + 1))
+
+
+def _standard_product_radius(
+    derivative: Tuple[Fraction, Fraction],
+    box_entry: Tuple[Fraction, Fraction],
+    center: Fraction,
+) -> Fraction:
+    shifted = (box_entry[0] - center, box_entry[1] - center)
+    corners = (
+        derivative[0] * shifted[0],
+        derivative[0] * shifted[1],
+        derivative[1] * shifted[0],
+        derivative[1] * shifted[1],
+    )
+    return (max(corners) - min(corners)) / 2
+
+
 def baumann_center_core_facts(inputs: Any) -> Dict[str, Any]:
-    """Recompute the Baumann lower-endpoint witness exactly."""
+    """Recompute the Baumann bicentric witness exactly."""
     if not isinstance(inputs, dict):
         return {'errors': ('Baumann inputs must be a dictionary',)}
     box = _rational_bounds(inputs.get('box'))
@@ -25633,6 +25664,7 @@ def baumann_center_core_facts(inputs: Any) -> Dict[str, Any]:
     slope = _rational_vector(inputs.get('slope'))
     function_center = _fraction(inputs.get('function_center'))
     function_baumann = _fraction(inputs.get('function_baumann'))
+    function_upper = _fraction(inputs.get('function_upper'))
     errors: List[str] = []
     for name, value in (
         ('box', box),
@@ -25641,6 +25673,7 @@ def baumann_center_core_facts(inputs: Any) -> Dict[str, Any]:
         ('slope', slope),
         ('function_center', function_center),
         ('function_baumann', function_baumann),
+        ('function_upper', function_upper),
     ):
         if value is None:
             errors.append(f'{name} has the wrong shape')
@@ -25649,7 +25682,7 @@ def baumann_center_core_facts(inputs: Any) -> Dict[str, Any]:
     assert (
         box is not None and derivative is not None and center is not None
         and slope is not None and function_center is not None
-        and function_baumann is not None
+        and function_baumann is not None and function_upper is not None
     )
     dimension = len(box)
     if (
@@ -25697,6 +25730,31 @@ def baumann_center_core_facts(inputs: Any) -> Dict[str, Any]:
         radius_box[i] * _baumann_alpha(derivative[i], centers[i])
         for i in range(dimension)
     )
+    upper_centers = [_baumann_upper_center(entry) for entry in derivative]
+    upper_point = [
+        middle_box[i] + centers[i] * radius_box[i]
+        for i in range(dimension)
+    ]
+    upper_mean_value_identity = function_center - function_upper == sum(
+        slope[i] * (center[i] - upper_point[i])
+        for i in range(dimension)
+    )
+    radius_at_midpoint = sum(
+        _standard_product_radius(derivative[i], box[i], middle_box[i])
+        for i in range(dimension)
+    )
+    radius_at_center = sum(
+        _standard_product_radius(derivative[i], box[i], center[i])
+        for i in range(dimension)
+    )
+    upper_at_center = function_center + sum(
+        radius_box[i] * _baumann_upper_alpha(derivative[i], gammas[i])
+        for i in range(dimension)
+    )
+    upper_at_upper = function_upper + sum(
+        radius_box[i] * _baumann_upper_alpha(derivative[i], upper_centers[i])
+        for i in range(dimension)
+    )
     return {
         'errors': (),
         'source_data_proper': True,
@@ -25704,6 +25762,9 @@ def baumann_center_core_facts(inputs: Any) -> Dict[str, Any]:
         'slope_member': slope_member,
         'mean_value_identity_recomputed': mean_value_identity,
         'lower_endpoint_maximized': lower_at_center <= lower_at_baumann,
+        'radius_minimized_at_midpoint': radius_at_midpoint <= radius_at_center,
+        'upper_mean_value_identity_recomputed': upper_mean_value_identity,
+        'upper_endpoint_minimized': upper_at_upper <= upper_at_center,
     }
 
 
