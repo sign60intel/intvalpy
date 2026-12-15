@@ -7191,6 +7191,37 @@
         "global_range_optimality",
         "binary64_interval_arithmetic"
       ]
+    },
+    {
+      "theorem_id": "kernel.krawczyk_uniqueness_core.v1",
+      "bound_claim": "kernel.krawczyk_uniqueness_core.v1",
+      "formal_statement": "krawczyk_uniqueness_core: for a proper rational box X and Krawczyk box K with rad K_i < rad X_i, an interval matrix C = I - Lambda S with proper entries whose magnitude matrix contracts the radius vector (sum j, mag(C i j) * rad(X j) <= rad(K i)), and a slope witness Cx with Cx i j in C i j such that any two points x, y in X satisfy x - y = Cx (x - y), the two points coincide. The proof uses the strict Collatz vector argument (a maximal ratio |z_i|/rad(X_i) contradicts the strict contraction) instead of the spectral radius. Lean: kernel/KrawczykUniquenessCore.lean. Strong nonsingularity of S and existence of a zero (Brouwer fixed point) are not claimed; binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/KrawczykUniquenessCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "krawczyk_fixed_point_existence",
+        "strong_nonsingularity_of_the_slope_matrix",
+        "spectral_radius_criterion",
+        "collatz_wielandt_spectral_theorem",
+        "true_jacobian_enclosure",
+        "binary64_interval_arithmetic"
+      ]
     }
   ]
 }

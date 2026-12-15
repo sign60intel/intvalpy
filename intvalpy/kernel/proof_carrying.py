@@ -286,8 +286,12 @@ __all__ = [
     'check_kaucher_ordered_group_proof',
     'FORMAL_AE_INNER_ESTIMATE_CLAIM',
     'CENTERED_FORM_ENCLOSURE_CLAIM',
+    'KRAWCZYK_UNIQUENESS_CORE_CLAIM',
     'formal_ae_inner_estimate_spec_facts',
     'centered_form_enclosure_spec_facts',
+    'krawczyk_uniqueness_core_spec_facts',
+    'krawczyk_uniqueness_core_facts',
+    'check_krawczyk_uniqueness_core_proof',
     'centered_form_enclosure_facts',
     'check_centered_form_enclosure_proof',
     'formal_ae_inner_estimate_facts',
@@ -1104,6 +1108,9 @@ FORMAL_AE_INNER_ESTIMATE_CLAIM = (
 )
 CENTERED_FORM_ENCLOSURE_CLAIM = (
     'kernel.centered_form_enclosure.v1'
+)
+KRAWCZYK_UNIQUENESS_CORE_CLAIM = (
+    'kernel.krawczyk_uniqueness_core.v1'
 )
 KAUCHER_STRICT_MONOTONICITY_CLAIM = (
     'kernel.kaucher_strict_monotonicity.v1'
@@ -3356,6 +3363,31 @@ _CENTERED_FORM_ENCLOSURE_SPEC: Dict[str, Any] = {
     'conclusion': 'centered_form_contains_value_and_satisfies_distance_bound',
 }
 
+_KRAWCZYK_UNIQUENESS_CORE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'krawczyk_zero_unique',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'source_data_proper',
+        'positive_radius',
+        'krawczyk_box_refines_radius',
+        'collatz_radius_bound',
+        'slope_matrix_member',
+        'residual_identity',
+        'strict_collatz_witness',
+        'unique_zero',
+    ),
+    'excluded_claims': (
+        'krawczyk_fixed_point_existence',
+        'strong_nonsingularity_of_the_slope_matrix',
+        'spectral_radius_criterion',
+        'collatz_wielandt_spectral_theorem',
+        'true_jacobian_enclosure',
+        'compiled_kernel_verification',
+        'binary64_interval_arithmetic',
+    ),
+    'conclusion': 'a_zero_in_the_box_is_unique_under_the_checked_radius_contraction',
+}
+
 _SUBDIVISION_HULL_CORE_SPEC: Dict[str, Any] = {
     'theorem_name': 'subdivision_hull_inclusion_core',
     'external_hypotheses': (),
@@ -3497,6 +3529,11 @@ def oettli_orthant_core_spec_facts() -> Dict[str, Any]:
 def centered_form_enclosure_spec_facts() -> Dict[str, Any]:
     """Return the public spec of the centered-form enclosure core."""
     return dict(_CENTERED_FORM_ENCLOSURE_SPEC)
+
+
+def krawczyk_uniqueness_core_spec_facts() -> Dict[str, Any]:
+    """Return the public spec of the Krawczyk uniqueness core."""
+    return dict(_KRAWCZYK_UNIQUENESS_CORE_SPEC)
 
 
 def subdivision_hull_core_spec_facts() -> Dict[str, Any]:
@@ -24575,6 +24612,141 @@ def check_centered_form_enclosure_proof(
     holds = all(
         bool(facts[field])
         for field in _CENTERED_FORM_ENCLOSURE_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _pair_radius(value: Tuple[Fraction, Fraction]) -> Fraction:
+    return (value[1] - value[0]) / 2
+
+
+def krawczyk_uniqueness_core_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the Krawczyk radius-contraction uniqueness witness."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Krawczyk uniqueness inputs must be a dictionary',)}
+    box = _rational_bounds(inputs.get('box'))
+    krawczyk_box = _rational_bounds(inputs.get('krawczyk_box'))
+    slope_matrix = _fraction_interval_matrix(inputs.get('slope_matrix'))
+    point = _rational_vector(inputs.get('point'))
+    other = _rational_vector(inputs.get('other'))
+    slope_witness = _rational_matrix(inputs.get('slope_witness'))
+    errors: List[str] = []
+    for name, value in (
+        ('box', box),
+        ('krawczyk_box', krawczyk_box),
+        ('slope_matrix', slope_matrix),
+        ('point', point),
+        ('other', other),
+        ('slope_witness', slope_witness),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        box is not None and krawczyk_box is not None
+        and slope_matrix is not None and point is not None
+        and other is not None and slope_witness is not None
+    )
+    dimension = len(box)
+    if (
+        len(krawczyk_box) != dimension
+        or len(slope_matrix) != dimension
+        or any(len(row) != dimension for row in slope_matrix)
+        or len(point) != dimension
+        or len(other) != dimension
+        or len(slope_witness) != dimension
+        or any(len(row) != dimension for row in slope_witness)
+    ):
+        return {'errors': ('the Krawczyk data dimensions are inconsistent',)}
+    radius = [_pair_radius(entry) for entry in box]
+    krawczyk_radius = [_pair_radius(entry) for entry in krawczyk_box]
+    magnitude = [
+        [_mag_pair(entry) for entry in row] for row in slope_matrix
+    ]
+    positive_radius = all(value > 0 for value in radius)
+    krawczyk_box_refines_radius = all(
+        krawczyk_radius[i] < radius[i] for i in range(dimension)
+    )
+    collatz_radius_bound = all(
+        sum(
+            magnitude[i][j] * radius[j] for j in range(dimension)
+        ) <= krawczyk_radius[i]
+        for i in range(dimension)
+    )
+    slope_matrix_member = all(
+        slope_matrix[i][j][0] <= slope_witness[i][j]
+        <= slope_matrix[i][j][1]
+        for i in range(dimension)
+        for j in range(dimension)
+    )
+    difference = [point[i] - other[i] for i in range(dimension)]
+    residual_identity = all(
+        difference[i] == sum(
+            slope_witness[i][j] * difference[j] for j in range(dimension)
+        )
+        for i in range(dimension)
+    )
+    if all(value == 0 for value in difference):
+        strict_collatz_witness = True
+    elif not positive_radius:
+        strict_collatz_witness = False
+    else:
+        ratios = [
+            abs(difference[i]) / radius[i] for i in range(dimension)
+        ]
+        pivot = max(range(dimension), key=lambda index: ratios[index])
+        strict_collatz_witness = (
+            sum(
+                magnitude[pivot][j] * radius[j] for j in range(dimension)
+            ) < radius[pivot]
+        )
+    unique_zero = point == other
+    return {
+        'errors': (),
+        'source_data_proper': True,
+        'positive_radius': positive_radius,
+        'krawczyk_box_refines_radius': krawczyk_box_refines_radius,
+        'collatz_radius_bound': collatz_radius_bound,
+        'slope_matrix_member': slope_matrix_member,
+        'residual_identity': residual_identity,
+        'strict_collatz_witness': strict_collatz_witness,
+        'unique_zero': unique_zero,
+    }
+
+
+def check_krawczyk_uniqueness_core_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Krawczyk uniqueness core in Python."""
+    envelope = check_certificate(
+        certificate, KRAWCZYK_UNIQUENESS_CORE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Krawczyk uniqueness inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _KRAWCZYK_UNIQUENESS_CORE_SPEC, errors
+    )
+    for field in _KRAWCZYK_UNIQUENESS_CORE_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = krawczyk_uniqueness_core_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _KRAWCZYK_UNIQUENESS_CORE_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed Krawczyk fact')
+    holds = all(
+        bool(facts[field])
+        for field in _KRAWCZYK_UNIQUENESS_CORE_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -50138,6 +50310,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     KAUCHER_ORDERED_GROUP_CLAIM: check_kaucher_ordered_group_proof,
     FORMAL_AE_INNER_ESTIMATE_CLAIM: check_formal_ae_inner_estimate_proof,
     CENTERED_FORM_ENCLOSURE_CLAIM: check_centered_form_enclosure_proof,
+    KRAWCZYK_UNIQUENESS_CORE_CLAIM: check_krawczyk_uniqueness_core_proof,
     KAUCHER_STRICT_MONOTONICITY_CLAIM: check_kaucher_strict_monotonicity_proof,
     OETTLI_SUFFICIENT_CORE_CLAIM: check_oettli_sufficient_core_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
@@ -50626,6 +50799,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.ae_characterization.v1': ('5.2.2',),
     'kernel.formal_ae_inner_estimate.v1': ('11.2.2',),
     'kernel.centered_form_enclosure.v1': ('3.3.2',),
+    'kernel.krawczyk_uniqueness_core.v1': ('8.3.3',),
     'kernel.ae_modulus_characterization.v1': ('5.2.4',),
     'kernel.ae_orthant_convexity.v1': ('5.2.5',),
     'kernel.controllable_midpoint_member.v1': ('5.4.2',),

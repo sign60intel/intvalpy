@@ -224,6 +224,9 @@ EXPECTED_CLAIMS = {
     'kernel.centered_form_enclosure.v1': (
         ip.CENTERED_FORM_ENCLOSURE_CLAIM
     ),
+    'kernel.krawczyk_uniqueness_core.v1': (
+        ip.KRAWCZYK_UNIQUENESS_CORE_CLAIM
+    ),
     'kernel.kaucher_strict_monotonicity.v1': (
         ip.KAUCHER_STRICT_MONOTONICITY_CLAIM
     ),

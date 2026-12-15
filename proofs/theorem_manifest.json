@@ -122,6 +122,7 @@
     "kernel/KaucherStrictMonotonicity.lean": "cc22623c2c2e87a6d9bd054bcf1ea8462ebe7fae047ebc2c9dfd171bee84a726",
     "kernel/KaucherZeroDivisorIff.lean": "6e4763e1a31380c60d856e8c9208ab403c619f77c0cd1568c927c5c4092e93ca",
     "kernel/KernelMathlib.lean": "6ce972308f3993b7c5c6bdbbde08b1c9fe87a2020d7393ffacf81e5107f9e9fc",
+    "kernel/KrawczykUniquenessCore.lean": "624d6725d8a257b77045dc9c2bcf5140bb24ee77a53df8e1d378f2ea0e20b241",
     "kernel/LakaevProduct.lean": "2c1f48625edbeed865ec30436ffb72d009977edf3ea533789be92b0436d97b4f",
     "kernel/LakeevNoskov.lean": "6eb74f5067febb0456f7ce82e6d0c1e8442d09421116b728c590a86d44537c85",
     "kernel/LatticeAssociativity.lean": "9ce45a6f730dd170b3e44a498c633d51e1168d587cedf5f487f87cefc39d60b0",
@@ -5815,6 +5816,39 @@
       ]
     },
     {
+      "bound_claim": "kernel.krawczyk_uniqueness_core.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "krawczyk_fixed_point_existence",
+        "strong_nonsingularity_of_the_slope_matrix",
+        "spectral_radius_criterion",
+        "collatz_wielandt_spectral_theorem",
+        "true_jacobian_enclosure",
+        "binary64_interval_arithmetic"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "krawczyk_uniqueness_core: for a proper rational box X and Krawczyk box K with rad K_i < rad X_i, an interval matrix C = I - Lambda S with proper entries whose magnitude matrix contracts the radius vector (sum j, mag(C i j) * rad(X j) <= rad(K i)), and a slope witness Cx with Cx i j in C i j such that any two points x, y in X satisfy x - y = Cx (x - y), the two points coincide. The proof uses the strict Collatz vector argument (a maximal ratio |z_i|/rad(X_i) contradicts the strict contraction) instead of the spectral radius. Lean: kernel/KrawczykUniquenessCore.lean. Strong nonsingularity of S and existence of a zero (Brouwer fixed point) are not claimed; binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/KrawczykUniquenessCore.lean",
+      "proof_sha256": "624d6725d8a257b77045dc9c2bcf5140bb24ee77a53df8e1d378f2ea0e20b241",
+      "statement_sha256": "8cf77c49e1d8e2543c24d008cf3663a7e0349974d1fa3934920f2af2153ab861",
+      "theorem_id": "kernel.krawczyk_uniqueness_core.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.lakaev_multiplication.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -7804,11 +7838,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "f832b4fc12c9738fbed468db57283a9472c8efbc71508210be8f123bdb569917",
+        "lakefile.toml": "9d885ca8a1c574da5c20abae1c1bc28aebe341a9429f337ba193cfc9602aad71",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "3dbb164ced80abb12ca6484535dacc10b9188439aab4ff0a11f350afde63dddc"
+        "toolchain.json": "35690bcfaf3dcf7ed9ab7eefbe7c7fada55216f453eb1bb5d4d28ac32694a463"
       },
-      "sha256": "dc9f7f7eb4ca22a4eb1ec52aa22c7fa75f640dcc36b160faacebffb6cee6f19e"
+      "sha256": "d67da5f142adae0fad7a01ec736482e4c154744db98d47c5a6db21a7206ee2d1"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",
