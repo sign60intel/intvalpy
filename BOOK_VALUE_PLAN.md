@@ -317,6 +317,13 @@ freeze-tag, non-claims, гейты, CI и не объявляет Level 3/4.
 какое решение нужно». Для справочника это полноценный контент, а не
 признание поражения.
 
+2026-12-15: `BOOK_BLOCKED_REGISTRY.md` создан: 61 незакрытая позиция
+индекса, словарь решений (`D_SPECTRAL`, `D_FIXED_POINT`, `D_REAL`,
+`D_CONVEX`, `D_LP`, `D_BINARY64`, `D_SUBDIFF`, `D_CONTRACT`,
+`D_IMPLEMENTATION`, `D_ALGEBRA`, `D_TRANSCENDENTAL`, `D_BOOK_GAP`),
+консистентность с индексом и BCI проверяется
+`test/test_book_blocked_registry.py`.
+
 **P4 — W→M только для центральных и незаблокированных позиций (G4).**
 Периферийные `W` лучше оставить честными `W` с описанием реализации,
 чем доказывать ради числа.
