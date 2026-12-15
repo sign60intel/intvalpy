@@ -10,8 +10,10 @@ import intvalpy as ip
 def gray_enumeration_payload():
     return {
         'dimension': 3,
+        'start_vertex': [1, 0, 1],
         'visits_each_vertex_once': True,
         'consecutive_vertices_adjacent': True,
+        'arbitrary_start_covered': True,
         'vertices_checked': 8,
     }
 
@@ -57,7 +59,6 @@ class GrayEnumerationExports(unittest.TestCase):
             'incremental_sums_6_38_6_39',
             'numerical_box_realization',
             'floating_point_error_accumulation',
-            'arbitrary_starting_vertex',
         ):
             self.assertIn(excluded, specification['excluded_claims'])
 
@@ -74,16 +75,29 @@ class GrayEnumerationFacts(unittest.TestCase):
         self.assertEqual(facts['errors'], ())
         self.assertTrue(facts['visits_each_vertex_once'])
         self.assertTrue(facts['consecutive_vertices_adjacent'])
+        self.assertTrue(facts['arbitrary_start_covered'])
         self.assertEqual(facts['vertices_checked'], 8)
 
     def test_all_supported_dimensions(self):
         for dimension in range(1, 13):
             with self.subTest(dimension=dimension):
-                facts = ip.gray_enumeration_facts({'dimension': dimension})
+                facts = ip.gray_enumeration_facts({
+                    'dimension': dimension,
+                    'start_vertex': [index % 2 for index in range(dimension)],
+                })
                 self.assertEqual(facts['errors'], ())
                 self.assertTrue(facts['visits_each_vertex_once'])
                 self.assertTrue(facts['consecutive_vertices_adjacent'])
+                self.assertTrue(facts['arbitrary_start_covered'])
                 self.assertEqual(facts['vertices_checked'], 1 << dimension)
+
+    def test_invalid_start_vertex_is_rejected(self):
+        for start in ([0, 1], [0, 1, 2], 'abc'):
+            with self.subTest(start=start):
+                facts = ip.gray_enumeration_facts({
+                    'dimension': 3, 'start_vertex': start,
+                })
+                self.assertIn('start vertex', ' '.join(facts['errors']))
 
     def test_invalid_dimension_is_rejected(self):
         for dimension in (0, 13, -1, '3', True):

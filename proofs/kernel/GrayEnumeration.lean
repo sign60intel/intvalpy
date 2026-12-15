@@ -9,10 +9,12 @@ second half extends its reverse by a leading `true`.  Proposition 6.8.1
 states that the algorithm visits every vertex of the box exactly once and
 that consecutive vertices are adjacent (they differ in exactly one
 coordinate).  This file machine-checks both properties over finite Boolean
-data.  The numerical realization of the box, the accumulation of
-floating-point errors and any compiled execution are not claimed.  Starting
-the algorithm at an arbitrary vertex is a bitwise relabelling and is not
-separately formalized.
+data, including the book's general form with an arbitrary starting vertex
+(`gray_enumeration_from`): the sequence is the zero-start Gray sequence
+relabelled bitwise by the start vertex, which preserves distinctness,
+coverage and adjacency.  The numerical realization of the box, the
+accumulation of floating-point errors and any compiled execution are not
+claimed.
 -/
 
 namespace IntvalpyKernel
@@ -226,6 +228,79 @@ theorem gray_enumeration (n : Nat) :
     (grayList n).Nodup ∧ (∀ vertex : Fin n → Bool, vertex ∈ grayList n) ∧
       ChainAdjacent (grayList n) :=
   ⟨nodup_grayList n, mem_grayList, chainAdjacent_grayList n⟩
+
+/-- Bitwise relabelling of a vertex by the start vertex. -/
+def flipVertex {n : Nat} (start vertex : Fin n → Bool) : Fin n → Bool :=
+  fun index => start index != vertex index
+
+lemma flipVertex_involutive {n : Nat} (start : Fin n → Bool) :
+    Function.Involutive (flipVertex start) := by
+  intro vertex
+  funext index
+  simp only [flipVertex]
+  cases start index <;> cases vertex index <;> rfl
+
+lemma flipVertex_injective {n : Nat} (start : Fin n → Bool) :
+    Function.Injective (flipVertex start) :=
+  (flipVertex_involutive start).injective
+
+lemma flipVertex_adjacent {n : Nat} (start : Fin n → Bool)
+    {u v : Fin n → Bool} (h : Adjacent u v) :
+    Adjacent (flipVertex start u) (flipVertex start v) := by
+  obtain ⟨position, hdifferent, hsame⟩ := h
+  refine ⟨position, ?_, ?_⟩
+  · simp only [flipVertex]
+    intro hequal
+    apply hdifferent
+    cases hs : start position <;> cases hu : u position <;>
+      cases hv : v position <;> simp_all
+  · intro other hne
+    simp only [flipVertex]
+    rw [hsame other hne]
+
+/-- The reflected Gray sequence started at an arbitrary vertex. -/
+def grayListFrom {n : Nat} (start : Fin n → Bool) : List (Fin n → Bool) :=
+  (grayList n).map (flipVertex start)
+
+lemma head_grayList {n : Nat} :
+    (grayList n).head? = some (fun _ => false) := by
+  induction n with
+  | zero =>
+      simp only [grayList, List.head?_singleton, Option.some.injEq]
+      funext index
+      exact Fin.elim0 index
+  | succ n ih =>
+      rw [grayList, List.head?_append, List.head?_map, ih]
+      simp only [Option.map_some, Option.some_or, Option.some.injEq]
+      funext index
+      induction index using Fin.cases with
+      | zero => rfl
+      | succ index => rfl
+
+lemma head_grayListFrom {n : Nat} (start : Fin n → Bool) :
+    (grayListFrom start).head? = some start := by
+  rw [grayListFrom, List.head?_map, head_grayList]
+  simp only [Option.map_some, Option.some.injEq]
+  funext index
+  simp only [flipVertex]
+  cases start index <;> rfl
+
+/-- Proposition 6.8.1 for an arbitrary starting vertex: the enumeration
+visits every vertex exactly once, consecutive vertices are adjacent, and it
+starts at the requested vertex. -/
+theorem gray_enumeration_from {n : Nat} (start : Fin n → Bool) :
+    (grayListFrom start).Nodup ∧
+      (∀ vertex : Fin n → Bool, vertex ∈ grayListFrom start) ∧
+      ChainAdjacent (grayListFrom start) ∧
+      (grayListFrom start).head? = some start := by
+  refine ⟨?_, ?_, ?_, head_grayListFrom start⟩
+  · rw [grayListFrom, List.nodup_map_iff (flipVertex_injective start)]
+    exact nodup_grayList n
+  · intro vertex
+    rw [grayListFrom, List.mem_map]
+    exact ⟨flipVertex start vertex, mem_grayList _, flipVertex_involutive start vertex⟩
+  · exact chainAdjacent_map _ (fun u v h => flipVertex_adjacent start h)
+      (chainAdjacent_grayList n)
 
 end GrayEnumeration
 

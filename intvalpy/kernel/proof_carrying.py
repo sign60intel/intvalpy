@@ -16423,12 +16423,12 @@ _GRAY_ENUMERATION_SPEC: Dict[str, Any] = {
     'checked_facts': (
         'visits_each_vertex_once',
         'consecutive_vertices_adjacent',
+        'arbitrary_start_covered',
     ),
     'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
         'incremental_sums_6_38_6_39',
         'numerical_box_realization',
         'floating_point_error_accumulation',
-        'arbitrary_starting_vertex',
     ),
     'conclusion': 'gray_code_visits_every_vertex_once_with_adjacent_steps',
 }
@@ -23007,6 +23007,14 @@ def gray_enumeration_facts(inputs: Any) -> Dict[str, Any]:
                 'dimension must be an integer between 1 and 12',
             )
         }
+    start_raw = inputs.get('start_vertex')
+    if not isinstance(start_raw, (list, tuple)) or len(start_raw) != dimension:
+        return {'errors': ('start vertex has the wrong shape',)}
+    if any(value not in (0, 1, False, True) for value in start_raw):
+        return {'errors': ('start vertex must contain only 0 and 1',)}
+    start_mask = sum(
+        (1 << index) for index, value in enumerate(start_raw) if value
+    )
     vertices = _gray_enumeration_vertices(dimension)
     total = 1 << dimension
     visits_each_vertex_once = (
@@ -23016,10 +23024,20 @@ def gray_enumeration_facts(inputs: Any) -> Dict[str, Any]:
         (vertices[index] ^ vertices[index + 1]).bit_count() == 1
         for index in range(total - 1)
     )
+    shifted = [vertex ^ start_mask for vertex in vertices]
+    arbitrary_start_covered = bool(
+        len(set(shifted)) == total
+        and shifted[0] == start_mask
+        and all(
+            (shifted[index] ^ shifted[index + 1]).bit_count() == 1
+            for index in range(total - 1)
+        )
+    )
     return {
         'errors': (),
         'visits_each_vertex_once': visits_each_vertex_once,
         'consecutive_vertices_adjacent': consecutive_vertices_adjacent,
+        'arbitrary_start_covered': arbitrary_start_covered,
         'vertices_checked': total,
     }
 
