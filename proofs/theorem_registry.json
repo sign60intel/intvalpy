@@ -7363,6 +7363,35 @@
         "solution_set_enumeration",
         "binary64_interval_arithmetic"
       ]
+    },
+    {
+      "theorem_id": "kernel.baumann_center_core.v1",
+      "bound_claim": "kernel.baumann_center_core.v1",
+      "formal_statement": "baumann_center_core: for a box X, a derivative enclosure D with proper entries and positive radii, and a function f with a slope representation between any two points of X (f x - f y = sum i, slope_i (x_i - y_i) with slope_i in D_i), the lower endpoint of the centered mean-value form f(c) + sum i, D_i (X_i - c_i) is maximal at the Baumann center c*_i = mid X_i - p_i rad X_i with p_i = cut(mid D_i / rad D_i, [-1,1]) (book theorem 3.5.1, first assertion). The one-dimensional core is the exact inequality alpha(D,gamma) + s (p - gamma) <= alpha(D,p) for alpha(D,gamma) = min(D.lower (gamma+1), D.upper (gamma-1)) and s in D. Lean: kernel/BaumannCore.lean. The radius minimization at mid X and the upper endpoint minimization are not claimed; the mean-value theorem for a supplied expression, binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/BaumannCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "radius_minimization_at_midpoint",
+        "upper_endpoint_minimization",
+        "derivative_enclosure_for_a_supplied_expression",
+        "binary64_interval_arithmetic"
+      ]
     }
   ]
 }

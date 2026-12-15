@@ -162,6 +162,7 @@ roots = [
   "kernel.BeckCharacterization",
   "kernel.ToleranceFormalInner",
   "kernel.NonnegativeSolutionBox",
+  "kernel.BaumannCore",
   "kernel.FamilyHullMonotonicity",
   "kernel.BoxLatticeLaws",
   "kernel.PolynomialDagPointEvaluation",

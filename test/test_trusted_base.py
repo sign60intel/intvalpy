@@ -230,6 +230,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.BECK_CHARACTERIZATION_CLAIM,
             ip.TOLERANCE_FORMAL_INNER_CLAIM,
             ip.NONNEGATIVE_SOLUTION_BOX_CLAIM,
+            ip.BAUMANN_CENTER_CORE_CLAIM,
             ip.KAUCHER_STRICT_MONOTONICITY_CLAIM,
             ip.OETTLI_SUFFICIENT_CORE_CLAIM,
             ip.BRIDGE_CASE_CORE_CLAIM,

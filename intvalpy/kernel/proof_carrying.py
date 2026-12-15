@@ -289,6 +289,7 @@ __all__ = [
     'BECK_CHARACTERIZATION_CLAIM',
     'TOLERANCE_FORMAL_INNER_CLAIM',
     'NONNEGATIVE_SOLUTION_BOX_CLAIM',
+    'BAUMANN_CENTER_CORE_CLAIM',
     'KRAWCZYK_UNIQUENESS_CORE_CLAIM',
     'ROHN_EXTREMAL_CORE_CLAIM',
     'ABSOLUTE_REGULARITY_CLAIM',
@@ -297,6 +298,9 @@ __all__ = [
     'beck_characterization_spec_facts',
     'tolerance_formal_inner_spec_facts',
     'nonnegative_solution_box_spec_facts',
+    'baumann_center_core_spec_facts',
+    'baumann_center_core_facts',
+    'check_baumann_center_core_proof',
     'nonnegative_solution_box_facts',
     'check_nonnegative_solution_box_proof',
     'tolerance_formal_inner_facts',
@@ -1137,6 +1141,9 @@ TOLERANCE_FORMAL_INNER_CLAIM = (
 )
 NONNEGATIVE_SOLUTION_BOX_CLAIM = (
     'kernel.nonnegative_solution_box.v1'
+)
+BAUMANN_CENTER_CORE_CLAIM = (
+    'kernel.baumann_center_core.v1'
 )
 KRAWCZYK_UNIQUENESS_CORE_CLAIM = (
     'kernel.krawczyk_uniqueness_core.v1'
@@ -3566,6 +3573,27 @@ _NONNEGATIVE_SOLUTION_BOX_SPEC: Dict[str, Any] = {
     'conclusion': 'a_point_between_two_solutions_is_a_solution',
 }
 
+_BAUMANN_CENTER_CORE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'baumann_center_core',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'source_data_proper',
+        'center_member',
+        'slope_member',
+        'mean_value_identity_recomputed',
+        'lower_endpoint_maximized',
+    ),
+    'excluded_claims': (
+        'machine_checked_mean_value_theorem',
+        'radius_minimization_at_midpoint',
+        'upper_endpoint_minimization',
+        'derivative_enclosure_for_a_supplied_expression',
+        'compiled_kernel_verification',
+        'binary64_interval_arithmetic',
+    ),
+    'conclusion': 'lower_centered_form_endpoint_is_maximal_at_the_baumann_center',
+}
+
 _SUBDIVISION_HULL_CORE_SPEC: Dict[str, Any] = {
     'theorem_name': 'subdivision_hull_inclusion_core',
     'external_hypotheses': (),
@@ -3737,6 +3765,11 @@ def tolerance_formal_inner_spec_facts() -> Dict[str, Any]:
 def nonnegative_solution_box_spec_facts() -> Dict[str, Any]:
     """Return the public spec of the nonnegative solution-box core."""
     return dict(_NONNEGATIVE_SOLUTION_BOX_SPEC)
+
+
+def baumann_center_core_spec_facts() -> Dict[str, Any]:
+    """Return the public spec of the Baumann center core."""
+    return dict(_BAUMANN_CENTER_CORE_SPEC)
 
 
 def subdivision_hull_core_spec_facts() -> Dict[str, Any]:
@@ -25575,6 +25608,134 @@ def check_nonnegative_solution_box_proof(
             errors.append(f'{field} does not match the recomputed nonnegative fact')
     holds = all(
         bool(facts[field]) for field in _NONNEGATIVE_SOLUTION_BOX_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _baumann_center(entry: Tuple[Fraction, Fraction]) -> Fraction:
+    lower, upper = entry
+    radius = (upper - lower) / 2
+    middle = (lower + upper) / 2
+    return max(Fraction(-1), min(Fraction(1), middle / radius))
+
+
+def _baumann_alpha(entry: Tuple[Fraction, Fraction], gamma: Fraction) -> Fraction:
+    return min(entry[0] * (gamma + 1), entry[1] * (gamma - 1))
+
+
+def baumann_center_core_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the Baumann lower-endpoint witness exactly."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Baumann inputs must be a dictionary',)}
+    box = _rational_bounds(inputs.get('box'))
+    derivative = _rational_bounds(inputs.get('derivative_enclosure'))
+    center = _rational_vector(inputs.get('center'))
+    slope = _rational_vector(inputs.get('slope'))
+    function_center = _fraction(inputs.get('function_center'))
+    function_baumann = _fraction(inputs.get('function_baumann'))
+    errors: List[str] = []
+    for name, value in (
+        ('box', box),
+        ('derivative_enclosure', derivative),
+        ('center', center),
+        ('slope', slope),
+        ('function_center', function_center),
+        ('function_baumann', function_baumann),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        box is not None and derivative is not None and center is not None
+        and slope is not None and function_center is not None
+        and function_baumann is not None
+    )
+    dimension = len(box)
+    if (
+        len(derivative) != dimension
+        or len(center) != dimension
+        or len(slope) != dimension
+    ):
+        return {'errors': ('the Baumann dimensions are inconsistent',)}
+    if any(lower > upper for lower, upper in box) or any(
+        lower > upper for lower, upper in derivative
+    ):
+        return {'errors': ('box and derivative enclosure must be proper',)}
+    if any((upper - lower) / 2 <= 0 for lower, upper in box) or any(
+        (upper - lower) / 2 <= 0 for lower, upper in derivative
+    ):
+        return {'errors': ('box and derivative enclosure must have positive radius',)}
+    radius_box = [(upper - lower) / 2 for lower, upper in box]
+    middle_box = [(lower + upper) / 2 for lower, upper in box]
+    centers = [_baumann_center(entry) for entry in derivative]
+    center_member = all(
+        lower <= center[i] <= upper
+        for i, (lower, upper) in enumerate(box)
+    )
+    slope_member = all(
+        derivative[i][0] <= slope[i] <= derivative[i][1]
+        for i in range(dimension)
+    )
+    gammas = [
+        (middle_box[i] - center[i]) / radius_box[i]
+        for i in range(dimension)
+    ]
+    baumann_point = [
+        middle_box[i] - centers[i] * radius_box[i]
+        for i in range(dimension)
+    ]
+    mean_value_identity = function_center - function_baumann == sum(
+        slope[i] * (center[i] - baumann_point[i])
+        for i in range(dimension)
+    )
+    lower_at_center = function_center + sum(
+        radius_box[i] * _baumann_alpha(derivative[i], gammas[i])
+        for i in range(dimension)
+    )
+    lower_at_baumann = function_baumann + sum(
+        radius_box[i] * _baumann_alpha(derivative[i], centers[i])
+        for i in range(dimension)
+    )
+    return {
+        'errors': (),
+        'source_data_proper': True,
+        'center_member': center_member,
+        'slope_member': slope_member,
+        'mean_value_identity_recomputed': mean_value_identity,
+        'lower_endpoint_maximized': lower_at_center <= lower_at_baumann,
+    }
+
+
+def check_baumann_center_core_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Baumann center core in Python."""
+    envelope = check_certificate(
+        certificate, BAUMANN_CENTER_CORE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Baumann inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _BAUMANN_CENTER_CORE_SPEC, errors)
+    for field in _BAUMANN_CENTER_CORE_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = baumann_center_core_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _BAUMANN_CENTER_CORE_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed Baumann fact')
+    holds = all(
+        bool(facts[field]) for field in _BAUMANN_CENTER_CORE_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -51141,6 +51302,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     BECK_CHARACTERIZATION_CLAIM: check_beck_characterization_proof,
     TOLERANCE_FORMAL_INNER_CLAIM: check_tolerance_formal_inner_proof,
     NONNEGATIVE_SOLUTION_BOX_CLAIM: check_nonnegative_solution_box_proof,
+    BAUMANN_CENTER_CORE_CLAIM: check_baumann_center_core_proof,
     KRAWCZYK_UNIQUENESS_CORE_CLAIM: check_krawczyk_uniqueness_core_proof,
     ROHN_EXTREMAL_CORE_CLAIM: check_rohn_extremal_core_proof,
     ABSOLUTE_REGULARITY_CLAIM: check_absolute_regularity_proof,
@@ -51635,6 +51797,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.beck_characterization.v1': ('7.1.1',),
     'kernel.tolerance_formal_inner.v1': ('11.3.2',),
     'kernel.nonnegative_solution_box.v1': ('11.6.1',),
+    'kernel.baumann_center_core.v1': ('3.5.1',),
     'kernel.krawczyk_uniqueness_core.v1': ('8.3.3',),
     'kernel.rohn_extremal_core.v1': ('9.3.1',),
     'kernel.absolute_regularity.v1': ('12.2.2',),

@@ -280,8 +280,13 @@ freeze-tag, non-claims, гейты, CI и не объявляет Level 3/4.
 - глава 3: 3.3.2 `M` (`kernel.centered_form_enclosure.v1`);
 - глава 8: 8.3.3 `M partial` (`kernel.krawczyk_uniqueness_core.v1`);
 - глава 9: 9.3.1 `M partial` (`kernel.rohn_extremal_core.v1`, BCI 0.3246);
-- глава 12: 12.2.2 `M partial` (`kernel.absolute_regularity.v1`,
-  BCI 0.3323).
+- глава 12: 12.2.2 `M partial` (`kernel.absolute_regularity.v1`);
+- 2026-12-15: 3.5.1 (Бауман) переведена `C → M partial`
+  (`kernel.baumann_center_core.v1`, `BaumannCore.lean`): нижний конец
+  центрированной среднезначной формы максимален в точке Баумана
+  (1D-неравенство `alpha + s(p−γ) ≤ alpha(p)` с поправкой на `f(c)` и
+  многомерная теорема). Минимизация радиуса в `mid X` и минимизация
+  верхнего конца не покрыты; BCI 0.38.
 
 Главы 8 и 9 в полном объёме упираются в теоремы Брауэра/Шрёдера и
 спектральный радиус (8.3.2/8.3.3, 9.4.1), глава 12 — в полноту и

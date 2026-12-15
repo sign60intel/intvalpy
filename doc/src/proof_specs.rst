@@ -76,6 +76,7 @@ Registered claims:
      "kernel.ae_kaucher_characteristic.v1",
      "kernel.ae_modulus_characterization.v1",
      "kernel.ae_orthant_convexity.v1",
+     "kernel.baumann_center_core.v1",
      "kernel.beck_characterization.v1",
      "kernel.binary64_automatic_binade_mixed_sign_addition.v1",
      "kernel.binary64_automatic_binade_mixed_sign_addition_nonpositive.v1",
@@ -311,6 +312,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/AeOrthant.lean": "72dcd9402810f99fcb90daddd5764e2fa4c8992851185a88cc0099ae47e6ba38",
        "kernel/ArithmeticLaws.lean": "6b13ba77e37d173fb68bf622aa363b86bf5a5a527d3ba15870faf3f2f4150c91",
        "kernel/Basic.lean": "5937cc0869636e4e60cee32690fe6156c4004e020fed578e199c82861b3176d4",
+       "kernel/BaumannCore.lean": "9e904186f99d56893b7b99e562a4d9d4b50313fdcaf71b966ae4274d719699df",
        "kernel/BeckCharacterization.lean": "93bfe9d6a7b09476eef310389a570f3d30bc87342fce7e6946d683c8776276ea",
        "kernel/Binary64AutomaticBinadeMixedSignAddition.lean": "f5a7507a325913dd1e553d8c60197778785568f5c29161804d11e38dfcb0ceb3",
        "kernel/Binary64AutomaticBinadeMixedSignAdditionNonpositive.lean": "9b460c111b9d302bed2f3105eac5996938edda2fed176142e41bbc2e8c74cc7b",
@@ -875,6 +877,37 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "72dcd9402810f99fcb90daddd5764e2fa4c8992851185a88cc0099ae47e6ba38",
          "statement_sha256": "50a8ada4e8aec71011d5d453c1bb6cabfb7f966057270430e110ce93139ab5c7",
          "theorem_id": "kernel.ae_orthant_convexity.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.baumann_center_core.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "radius_minimization_at_midpoint",
+           "upper_endpoint_minimization",
+           "derivative_enclosure_for_a_supplied_expression",
+           "binary64_interval_arithmetic"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "baumann_center_core: for a box X, a derivative enclosure D with proper entries and positive radii, and a function f with a slope representation between any two points of X (f x - f y = sum i, slope_i (x_i - y_i) with slope_i in D_i), the lower endpoint of the centered mean-value form f(c) + sum i, D_i (X_i - c_i) is maximal at the Baumann center c*_i = mid X_i - p_i rad X_i with p_i = cut(mid D_i / rad D_i, [-1,1]) (book theorem 3.5.1, first assertion). The one-dimensional core is the exact inequality alpha(D,gamma) + s (p - gamma) <= alpha(D,p) for alpha(D,gamma) = min(D.lower (gamma+1), D.upper (gamma-1)) and s in D. Lean: kernel/BaumannCore.lean. The radius minimization at mid X and the upper endpoint minimization are not claimed; the mean-value theorem for a supplied expression, binary64 and compiled conformance are not claimed.",
+         "proof_file": "kernel/BaumannCore.lean",
+         "proof_sha256": "9e904186f99d56893b7b99e562a4d9d4b50313fdcaf71b966ae4274d719699df",
+         "statement_sha256": "f0f89ffa1a8507f56cf20690072cc40a67ce7df3486f1b6d08989cd4a6d9af90",
+         "theorem_id": "kernel.baumann_center_core.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -8297,11 +8330,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "f0c872004641a1bab8170d59d9a1450ab6f568e98abea6db5200c3f4c771f45c",
+           "lakefile.toml": "2843bed6a08b70797fed88c31ff4639a849a301908ffb8220189ab7561b4c215",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "33e3c9cc37c4d43db2077ada2cc0cf9cdacfe21365517e84545b4542aa6eac1c"
+           "toolchain.json": "dca4bf69c7623ffb5ce09c2fc32c58f5ef3c3aa648672abc4a9ce86351bb5682"
          },
-         "sha256": "41bf44d3515f7f6731ce4096653054e5d6afe1da699a2e7eae0bdf6875c0ba46"
+         "sha256": "d3543e71bdeb7a97c72978090659f77a314b5e32e94b2ae467efd9cd86478288"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
