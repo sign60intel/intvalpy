@@ -230,6 +230,9 @@ EXPECTED_CLAIMS = {
     'kernel.rohn_extremal_core.v1': (
         ip.ROHN_EXTREMAL_CORE_CLAIM
     ),
+    'kernel.absolute_regularity.v1': (
+        ip.ABSOLUTE_REGULARITY_CLAIM
+    ),
     'kernel.kaucher_strict_monotonicity.v1': (
         ip.KAUCHER_STRICT_MONOTONICITY_CLAIM
     ),

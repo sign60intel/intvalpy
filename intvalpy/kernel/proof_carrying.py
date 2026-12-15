@@ -288,10 +288,14 @@ __all__ = [
     'CENTERED_FORM_ENCLOSURE_CLAIM',
     'KRAWCZYK_UNIQUENESS_CORE_CLAIM',
     'ROHN_EXTREMAL_CORE_CLAIM',
+    'ABSOLUTE_REGULARITY_CLAIM',
     'formal_ae_inner_estimate_spec_facts',
     'centered_form_enclosure_spec_facts',
     'krawczyk_uniqueness_core_spec_facts',
     'rohn_extremal_core_spec_facts',
+    'absolute_regularity_spec_facts',
+    'absolute_regularity_facts',
+    'check_absolute_regularity_proof',
     'rohn_extremal_core_facts',
     'check_rohn_extremal_core_proof',
     'krawczyk_uniqueness_core_facts',
@@ -1118,6 +1122,9 @@ KRAWCZYK_UNIQUENESS_CORE_CLAIM = (
 )
 ROHN_EXTREMAL_CORE_CLAIM = (
     'kernel.rohn_extremal_core.v1'
+)
+ABSOLUTE_REGULARITY_CLAIM = (
+    'kernel.absolute_regularity.v1'
 )
 KAUCHER_STRICT_MONOTONICITY_CLAIM = (
     'kernel.kaucher_strict_monotonicity.v1'
@@ -3418,6 +3425,25 @@ _ROHN_EXTREMAL_CORE_SPEC: Dict[str, Any] = {
     'conclusion': 'sign_system_solution_is_extremal_and_belongs_to_the_solution_set',
 }
 
+_ABSOLUTE_REGULARITY_SPEC: Dict[str, Any] = {
+    'theorem_name': 'absolute_regularity',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'matrix_nonsingular_recomputed',
+        'abs_matrix_nonsingular_recomputed',
+        'endpoint_map_nonsingular_recomputed',
+        'sign_block_nonsingular_recomputed',
+        'absolute_regularity_equivalences_hold',
+    ),
+    'excluded_claims': (
+        'kaucher_arithmetic_embedding_isomorphism',
+        'sign_block_determinant_identity',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'kaucher_sign_block_and_abs_matrix_regularity_agree',
+}
+
 _SUBDIVISION_HULL_CORE_SPEC: Dict[str, Any] = {
     'theorem_name': 'subdivision_hull_inclusion_core',
     'external_hypotheses': (),
@@ -3569,6 +3595,11 @@ def krawczyk_uniqueness_core_spec_facts() -> Dict[str, Any]:
 def rohn_extremal_core_spec_facts() -> Dict[str, Any]:
     """Return the public spec of the Rohn extremal-solution core."""
     return dict(_ROHN_EXTREMAL_CORE_SPEC)
+
+
+def absolute_regularity_spec_facts() -> Dict[str, Any]:
+    """Return the public spec of the absolute-regularity core."""
+    return dict(_ABSOLUTE_REGULARITY_SPEC)
 
 
 def subdivision_hull_core_spec_facts() -> Dict[str, Any]:
@@ -24916,6 +24947,99 @@ def check_rohn_extremal_core_proof(
             errors.append(f'{field} does not match the recomputed Rohn fact')
     holds = all(
         bool(facts[field]) for field in _ROHN_EXTREMAL_CORE_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def absolute_regularity_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the three absolute-regularity forms for a point matrix."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('absolute regularity inputs must be a dictionary',)}
+    matrix = _rational_matrix(inputs.get('matrix'))
+    if matrix is None:
+        return {'errors': ('matrix has the wrong shape',)}
+    dimension = len(matrix)
+    if any(len(row) != dimension for row in matrix):
+        return {'errors': ('matrix must be square',)}
+    positive = [
+        [max(entry, Fraction(0)) for entry in row] for row in matrix
+    ]
+    negative = [
+        [max(-entry, Fraction(0)) for entry in row] for row in matrix
+    ]
+    absolute = [[abs(entry) for entry in row] for row in matrix]
+    endpoint_rows: List[List[Fraction]] = []
+    sign_block_rows: List[List[Fraction]] = []
+    for index in range(2 * dimension):
+        endpoint_row: List[Fraction] = []
+        sign_row: List[Fraction] = []
+        for column in range(2 * dimension):
+            if index < dimension and column < dimension:
+                endpoint_row.append(positive[index][column])
+                sign_row.append(positive[index][column])
+            elif index < dimension:
+                endpoint_row.append(-negative[index][column - dimension])
+                sign_row.append(negative[index][column - dimension])
+            elif column < dimension:
+                endpoint_row.append(-negative[index - dimension][column])
+                sign_row.append(negative[index - dimension][column])
+            else:
+                endpoint_row.append(
+                    positive[index - dimension][column - dimension]
+                )
+                sign_row.append(
+                    positive[index - dimension][column - dimension]
+                )
+        endpoint_rows.append(endpoint_row)
+        sign_block_rows.append(sign_row)
+    matrix_nonsingular = _nonsingular(matrix)
+    abs_matrix_nonsingular = _nonsingular(absolute)
+    endpoint_map_nonsingular = _nonsingular(endpoint_rows)
+    sign_block_nonsingular = _nonsingular(sign_block_rows)
+    return {
+        'errors': (),
+        'matrix_nonsingular_recomputed': matrix_nonsingular,
+        'abs_matrix_nonsingular_recomputed': abs_matrix_nonsingular,
+        'endpoint_map_nonsingular_recomputed': endpoint_map_nonsingular,
+        'sign_block_nonsingular_recomputed': sign_block_nonsingular,
+        'absolute_regularity_equivalences_hold': (
+            endpoint_map_nonsingular
+            == (matrix_nonsingular and abs_matrix_nonsingular)
+            and sign_block_nonsingular
+            == (matrix_nonsingular and abs_matrix_nonsingular)
+        ),
+    }
+
+
+def check_absolute_regularity_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute theorem 12.2.2 in Python."""
+    envelope = check_certificate(
+        certificate, ABSOLUTE_REGULARITY_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('absolute regularity inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _ABSOLUTE_REGULARITY_SPEC, errors)
+    for field in _ABSOLUTE_REGULARITY_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = absolute_regularity_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _ABSOLUTE_REGULARITY_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed regularity fact')
+    holds = all(
+        bool(facts[field]) for field in _ABSOLUTE_REGULARITY_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -50481,6 +50605,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     CENTERED_FORM_ENCLOSURE_CLAIM: check_centered_form_enclosure_proof,
     KRAWCZYK_UNIQUENESS_CORE_CLAIM: check_krawczyk_uniqueness_core_proof,
     ROHN_EXTREMAL_CORE_CLAIM: check_rohn_extremal_core_proof,
+    ABSOLUTE_REGULARITY_CLAIM: check_absolute_regularity_proof,
     KAUCHER_STRICT_MONOTONICITY_CLAIM: check_kaucher_strict_monotonicity_proof,
     OETTLI_SUFFICIENT_CORE_CLAIM: check_oettli_sufficient_core_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
@@ -50971,6 +51096,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.centered_form_enclosure.v1': ('3.3.2',),
     'kernel.krawczyk_uniqueness_core.v1': ('8.3.3',),
     'kernel.rohn_extremal_core.v1': ('9.3.1',),
+    'kernel.absolute_regularity.v1': ('12.2.2',),
     'kernel.ae_modulus_characterization.v1': ('5.2.4',),
     'kernel.ae_orthant_convexity.v1': ('5.2.5',),
     'kernel.controllable_midpoint_member.v1': ('5.4.2',),

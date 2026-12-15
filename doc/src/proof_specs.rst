@@ -70,6 +70,7 @@ Registered claims:
      "expression.widened_centered_form.v1",
      "formal_ae.inner_estimate.v1",
      "formal_ae.inner_maximality.v1",
+     "kernel.absolute_regularity.v1",
      "kernel.add_proper.v1",
      "kernel.ae_characterization.v1",
      "kernel.ae_kaucher_characteristic.v1",
@@ -300,6 +301,7 @@ conformance or machine-checked transcendental series remainders.
    {
      "manifest_version": "1.0.0",
      "proof_files": {
+       "kernel/AbsoluteRegularityCore.lean": "593b1c0fb563e97aa0224f5a5117aba474bb60229a87b3d09963afcca9c38205",
        "kernel/AeCharacterization.lean": "cdfce27bcf0d782bd2336b8b0cb6eb702873c368a32ee53a6d396e1f68e1d40c",
        "kernel/AeKaucher.lean": "d9a59e026c17b31cad136c4f5984e566e0d49f398902449753b2f2b85b45101b",
        "kernel/AeModulus.lean": "b404159ee5916a22fd73bb8b766749c640dc8fae2a190c0baf8138fd47a5795d",
@@ -677,6 +679,36 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "7eaf5f1ff13c8a72a8c8def287e006818443c62534cb743bee61454c2721c959",
          "statement_sha256": "7528c18a25ed2c9f3368b93d61d4cb322483f6b3f4948d58bd878fca2460949a",
          "theorem_id": "formal_ae.inner_maximality.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.absolute_regularity.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "kaucher_arithmetic_embedding_isomorphism",
+           "sign_block_determinant_identity",
+           "binary64_interval_arithmetic"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "absolute_regularity: for a rational point matrix Q, the following are equivalent: (a) Kaucher multiplication by Q on interval vectors is injective; (b) the sign-block map (alpha, beta) -> (Q+ alpha + Q- beta, Q- alpha + Q+ beta) is injective; (c) both Q and |Q| are injective on rational vectors (equivalently nonsingular). The Lean proof derives the endpoint action of Kaucher multiplication, identifies the standard embedding as (lower, upper) -> (-lower, upper), and proves the two equivalences by kernel arguments with Q = Q+ - Q- and |Q| = Q+ + Q-. Lean: kernel/AbsoluteRegularityCore.lean. Only finite rational data is covered; the determinant identity, the full embedding isomorphism, binary64 and compiled conformance are not claimed.",
+         "proof_file": "kernel/AbsoluteRegularityCore.lean",
+         "proof_sha256": "593b1c0fb563e97aa0224f5a5117aba474bb60229a87b3d09963afcca9c38205",
+         "statement_sha256": "f3b6fa15b7ce4266241d80506258affd480bef0d0bf6cd67a1a78284e3b8f7d7",
+         "theorem_id": "kernel.absolute_regularity.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -8170,11 +8202,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "25a2732d39aa0380cf672e6b675276665c4d975560f9b5df666d3dfa2da23010",
+           "lakefile.toml": "10f754deea21409e8772cc8cd14a1420817f3277b4599ac1f46fe2e3fd02d4d1",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "79c9cf033e008da92d50c32688fcc34b5084efbddc2e64c756b9f8e0b9b29a3e"
+           "toolchain.json": "78d0fce597646608dc7424c14ec67381a17fe771f73ceab4d126e0118680450d"
          },
-         "sha256": "cb1bb5c6ac0ea33550193c374a1201f787cdc8564b3085984cbdeb5a9a51f2bb"
+         "sha256": "4fc3999750afbdca94f4d48ed0c5a8eaaba571f72b375b2f4ce7dff92de764ab"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

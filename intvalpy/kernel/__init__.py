@@ -465,6 +465,10 @@ from .proof_carrying import ROHN_EXTREMAL_CORE_CLAIM
 from .proof_carrying import rohn_extremal_core_spec_facts
 from .proof_carrying import rohn_extremal_core_facts
 from .proof_carrying import check_rohn_extremal_core_proof
+from .proof_carrying import ABSOLUTE_REGULARITY_CLAIM
+from .proof_carrying import absolute_regularity_spec_facts
+from .proof_carrying import absolute_regularity_facts
+from .proof_carrying import check_absolute_regularity_proof
 from .proof_carrying import KAUCHER_STRICT_MONOTONICITY_CLAIM
 from .proof_carrying import kaucher_strict_monotonicity_spec_facts
 from .proof_carrying import kaucher_strict_monotonicity_facts
