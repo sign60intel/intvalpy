@@ -77,12 +77,19 @@ class ExpressionFormExports(unittest.TestCase):
                 self.assertTrue(spec['external_hypotheses'])
                 self.assertTrue(spec['checked_facts'])
                 self.assertTrue(spec['excluded_claims'])
-                self.assertTrue(
-                    any(
-                        'mean_value_identity' in item
-                        for item in spec['external_hypotheses']
+                mean_value_hypotheses = [
+                    item
+                    for item in spec['external_hypotheses']
+                    if 'mean_value_identity' in item
+                ]
+                if claim == ip.EXPRESSION_CENTERED_FORM_CLAIM:
+                    self.assertEqual(mean_value_hypotheses, [])
+                    self.assertIn(
+                        'divided_differences_enclosed_by_the_jacobian',
+                        spec['checked_facts'],
                     )
-                )
+                else:
+                    self.assertTrue(mean_value_hypotheses)
                 self.assertTrue(
                     any(
                         item.startswith('machine_checked_')
@@ -90,6 +97,19 @@ class ExpressionFormExports(unittest.TestCase):
                     )
                 )
                 self.assertNotIn('verified', ' '.join(spec['checked_facts']))
+
+    def test_centered_form_discharges_the_mean_value_identity(self):
+        specification = ip.expression_form_spec_facts(
+            ip.EXPRESSION_CENTERED_FORM_CLAIM
+        )
+        self.assertEqual(
+            specification['external_hypotheses'],
+            ('serialized_dag_represents_the_supplied_expression',),
+        )
+        self.assertNotIn(
+            'centered_form_mean_value_identity_for_the_supplied_expression',
+            specification['external_hypotheses'],
+        )
 
 
 class AcceptedFormCertificates(unittest.TestCase):

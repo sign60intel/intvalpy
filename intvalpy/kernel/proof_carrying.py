@@ -15582,12 +15582,12 @@ _EXPRESSION_FORM_SPECS = {
         'form': 'centered',
         'external_hypotheses': (
             'serialized_dag_represents_the_supplied_expression',
-            'centered_form_mean_value_identity_for_the_supplied_expression',
         ),
         'checked_facts': (
             'center_belongs_to_the_box',
             'dag_value_at_center_recomputed',
             'jacobian_partials_recomputed',
+            'divided_differences_enclosed_by_the_jacobian',
             'form_value_recomputed',
             'observed_form_encloses_exact_value',
         ),
@@ -18841,6 +18841,179 @@ def _rational_vertex_slope(
     return min(item[0] for item in candidates), max(item[1] for item in candidates)
 
 
+def _rational_divided_difference_dag(
+    node: Any,
+    index: int,
+    box: Sequence[Tuple[Fraction, Fraction]],
+    center: Sequence[Fraction],
+) -> Optional[Tuple[
+    Tuple[Fraction, Fraction],
+    Tuple[Fraction, Fraction],
+    Tuple[Fraction, Fraction],
+]]:
+    """Enclose one coordinate divided difference of a rational expression DAG.
+
+    With the center ``c`` fixed, the exact identity
+    ``f(x) - f(c) = sum_i (x_i - c_i) q_i(x, c)`` is propagated through the
+    DAG by the sum, product, quotient and integer-power rules. Returns the
+    value enclosure over ``box``, the exact value at ``c`` and an enclosure of
+    ``q_index(x, c)`` for ``x`` in ``box``, or ``None`` outside the fragment.
+    """
+    if not isinstance(node, dict):
+        return None
+    kind = node.get('kind')
+    if kind == 'constant':
+        endpoints = _rational_kaucher_pair(node.get('endpoints'))
+        if endpoints is None or endpoints[0] > endpoints[1]:
+            return None
+        return endpoints, endpoints, (Fraction(0), Fraction(0))
+    if kind == 'variable':
+        position = node.get('index')
+        if isinstance(position, bool) or not isinstance(position, int):
+            return None
+        if position < 0 or position >= len(box):
+            return None
+        value = box[position]
+        point = (center[position], center[position])
+        difference = (
+            (Fraction(1), Fraction(1))
+            if position == index
+            else (Fraction(0), Fraction(0))
+        )
+        return value, point, difference
+    if kind == 'unary':
+        if node.get('operation') != 'negation':
+            return None
+        operand = _rational_divided_difference_dag(
+            node.get('operand'), index, box, center
+        )
+        if operand is None:
+            return None
+        value, point, difference = operand
+        return (
+            _proper_interval_negate(value),
+            _proper_interval_negate(point),
+            _proper_interval_negate(difference),
+        )
+    if kind != 'binary':
+        return None
+    left = _rational_divided_difference_dag(
+        node.get('left'), index, box, center
+    )
+    right = _rational_divided_difference_dag(
+        node.get('right'), index, box, center
+    )
+    if left is None or right is None:
+        return None
+    left_value, left_point, left_difference = left
+    right_value, right_point, right_difference = right
+    operation = node.get('operation')
+    if operation == 'addition':
+        return (
+            _kaucher_add(left_value, right_value),
+            _kaucher_add(left_point, right_point),
+            _kaucher_add(left_difference, right_difference),
+        )
+    if operation == 'subtraction':
+        return (
+            _kaucher_add(left_value, _proper_interval_negate(right_value)),
+            _kaucher_add(left_point, _proper_interval_negate(right_point)),
+            _kaucher_add(
+                left_difference, _proper_interval_negate(right_difference)
+            ),
+        )
+    if operation == 'multiplication':
+        return (
+            _proper_interval_mul(left_value, right_value),
+            _proper_interval_mul(left_point, right_point),
+            _kaucher_add(
+                _proper_interval_mul(left_difference, right_value),
+                _proper_interval_mul(left_point, right_difference),
+            ),
+        )
+    if operation == 'division':
+        value = _proper_interval_div(left_value, right_value)
+        point = _proper_interval_div(left_point, right_point)
+        if right_difference == (Fraction(0), Fraction(0)):
+            # The divisor is constant in this coordinate: v(x) = v(c), so the
+            # quotient rule simplifies to q = q_u / v(x).
+            difference = _proper_interval_div(left_difference, right_value)
+        else:
+            numerator = _kaucher_add(
+                _proper_interval_mul(left_difference, right_point),
+                _proper_interval_negate(
+                    _proper_interval_mul(left_point, right_difference)
+                ),
+            )
+            denominator = _proper_interval_mul(right_value, right_point)
+            difference = _proper_interval_div(numerator, denominator)
+        if value is None or point is None or difference is None:
+            return None
+        return value, point, difference
+    # Power: the exponent is constant on the box, so its divided difference
+    # vanishes and only the base rule contributes.
+    exponent_low, exponent_high = right_point
+    if exponent_low != exponent_high or exponent_low.denominator != 1:
+        return None
+    exponent = int(exponent_low)
+    value = _proper_interval_power(left_value, exponent)
+    point = _proper_interval_power(left_point, exponent)
+    if value is None or point is None:
+        return None
+    if exponent == 0:
+        return value, point, (Fraction(0), Fraction(0))
+    magnitude = abs(exponent)
+    total = (Fraction(0), Fraction(0))
+    for step in range(magnitude):
+        term_value = _proper_interval_power(left_value, magnitude - 1 - step)
+        term_point = _proper_interval_power(left_point, step)
+        if term_value is None or term_point is None:
+            return None
+        total = _kaucher_add(total, _proper_interval_mul(term_value, term_point))
+    if exponent > 0:
+        return value, point, _proper_interval_mul(left_difference, total)
+    positive = _proper_interval_mul(left_difference, total)
+    denominator = _proper_interval_mul(
+        _proper_interval_power(left_value, magnitude),
+        _proper_interval_power(left_point, magnitude),
+    )
+    difference = _proper_interval_div(
+        _proper_interval_negate(positive), denominator
+    )
+    if difference is None:
+        return None
+    return value, point, difference
+
+
+def _centered_mean_value_errors(
+    dag: Any,
+    box: Sequence[Tuple[Fraction, Fraction]],
+    center: Sequence[Fraction],
+    jacobian: Sequence[Tuple[Fraction, Fraction]],
+) -> List[str]:
+    """Report divided differences not enclosed by the jacobian intervals."""
+    errors: List[str] = []
+    for index in range(len(box)):
+        difference = _rational_divided_difference_dag(
+            dag, index, box, center
+        )
+        if difference is None:
+            errors.append(
+                f'centered divided difference {index} cannot be recomputed'
+            )
+            continue
+        enclosure = difference[2]
+        if not (
+            jacobian[index][0] <= enclosure[0]
+            and enclosure[1] <= jacobian[index][1]
+        ):
+            errors.append(
+                f'centered divided difference {index} is not enclosed by '
+                'the jacobian'
+            )
+    return errors
+
+
 def _validate_rational_dag_divisors(
     node: Any,
     box: Sequence[Tuple[Fraction, Fraction]],
@@ -18934,6 +19107,12 @@ def expression_form_proof_facts(inputs: Any, claim: str) -> Dict[str, Any]:
         _, partials = dual
         if jacobian is None:
             jacobian = tuple(partials)
+        if form == 'centered':
+            centered_errors = _centered_mean_value_errors(
+                dag, box, point, partials
+            )
+            if centered_errors:
+                return {'errors': tuple(centered_errors)}
         if form == 'centered' or (
             form == 'bicentric' and not bool(inputs.get('use_slopes', False))
         ):
@@ -50983,7 +51162,6 @@ _END_TO_END_PIPELINE_SPEC = {
     ),
     'external_hypotheses': (
         'serialized_dag_represents_the_supplied_expression',
-        'centered_form_mean_value_identity_for_the_supplied_expression',
         'supplied_jacobian_box_encloses_the_true_jacobian',
         'krawczyk_fixed_point_theorem',
     ),

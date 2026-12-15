@@ -19210,6 +19210,7 @@ expression.centered_form_evaluation.v1
        "center_belongs_to_the_box",
        "dag_value_at_center_recomputed",
        "jacobian_partials_recomputed",
+       "divided_differences_enclosed_by_the_jacobian",
        "form_value_recomputed",
        "observed_form_encloses_exact_value"
      ],
@@ -19222,8 +19223,7 @@ expression.centered_form_evaluation.v1
        "global_range_optimality"
      ],
      "external_hypotheses": [
-       "serialized_dag_represents_the_supplied_expression",
-       "centered_form_mean_value_identity_for_the_supplied_expression"
+       "serialized_dag_represents_the_supplied_expression"
      ],
      "form": "centered"
    }
@@ -19321,7 +19321,6 @@ Source: ``ip.end_to_end_pipeline_spec_facts``.
      ],
      "external_hypotheses": [
        "serialized_dag_represents_the_supplied_expression",
-       "centered_form_mean_value_identity_for_the_supplied_expression",
        "supplied_jacobian_box_encloses_the_true_jacobian",
        "krawczyk_fixed_point_theorem"
      ],

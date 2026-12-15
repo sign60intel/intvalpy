@@ -7,9 +7,13 @@ interval result. The independent checker in
 exact dyadic-rational interval arithmetic and accepts the observed result only
 when it encloses the recomputed enclosure.
 
-The mean-value identity and the optimality of the Baumann centers remain
-external hypotheses. They are declared explicitly in every certificate; the
-checker proves neither theorem.
+The centered-form mean-value identity is certified algebraically from the DAG:
+exact divided differences are enclosed by the jacobian intervals, and the
+identity ``f(x) - f(c) = sum_i (x_i - c_i) q_i(x, c)`` is propagated through the
+DAG by the sum, product, quotient and integer-power rules. The analytic mean
+value theorem is still not claimed. The faithful serialization of the supplied
+expression, the bicentric mean-value identity and the optimality of the
+Baumann centers remain external hypotheses declared in the certificates.
 """
 
 from dataclasses import dataclass
