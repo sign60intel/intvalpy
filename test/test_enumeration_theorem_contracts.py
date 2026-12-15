@@ -73,7 +73,7 @@ class EnumerationTheoremContractExports(unittest.TestCase):
                 self.assertIsInstance(facts, dict)
                 self.assertIsInstance(facts['external_hypotheses'], tuple)
                 if claim == ip.CELL_ENUMERATION_THEOREM_CLAIM:
-                    self.assertTrue(facts['external_hypotheses'])
+                    self.assertEqual(facts['external_hypotheses'], ())
                 self.assertTrue(facts['checked_facts'])
                 self.assertIn('lp_solver_verification', facts['excluded_claims'])
                 self.assertIn(
@@ -420,11 +420,12 @@ class JanssonGuaranteeTheoremContracts(unittest.TestCase):
         self.assertEqual(
             self.contract.conclusion, 'sequential_guarantee_from_checked_cells'
         )
+        self.assertEqual(self.contract.external_hypotheses, ())
         self.assertNotIn(
             'checked_orthant_cell_witnesses_are_sound',
             self.contract.external_hypotheses,
         )
-        self.assertIn(
+        self.assertNotIn(
             'distinct_sign_patterns_cover_the_enumerated_cells',
             self.contract.external_hypotheses,
         )
@@ -499,6 +500,34 @@ class JanssonGuaranteeTheoremContracts(unittest.TestCase):
         self.assertTrue(report.is_valid, report.errors)
         self.assertTrue(report.claim_holds)
         self.assertTrue(base.is_finally_guaranteed)
+
+    def test_contract_kind_is_no_longer_applicability(self):
+        self.assertEqual(
+            ip.claim_kind(ip.CELL_ENUMERATION_THEOREM_CLAIM), 'contract'
+        )
+
+    def test_exhaustive_patterns_cover_the_orthant(self):
+        patterns = {
+            tuple(pattern)
+            for pattern in self.complete_base.proof['inputs']['sign_patterns']
+        }
+        self.assertEqual(patterns, {(-1,), (1,)})
+        report = self.contract.check()
+        self.assertTrue(report.is_valid, report.errors)
+
+    def test_incomplete_prefix_declared_exhaustive_is_rejected(self):
+        base = jansson_guarantee_base_certificate(max_cells=1)
+        proof = copy.deepcopy(base.proof)
+        proof['inputs']['is_exhaustive'] = True
+        base = replace(
+            base,
+            proof=proof,
+            inputs_hash=ip.canonical_digest(proof['inputs']),
+        )
+        contract = ip.jansson_guarantee_theorem_certificate(base)
+        report = contract.check()
+        self.assertFalse(report.is_valid)
+        self.assertIn('cell pattern coverage', ' '.join(report.errors))
 
     def test_duplicate_cell_pattern_is_rejected(self):
         matrix, right_hand_side = scalar_interval_system()

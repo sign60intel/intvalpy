@@ -8485,9 +8485,7 @@ solver.theorem.checked_cell_prefix.v1
        "lp_solver_verification",
        "compiled_kernel_verification"
      ],
-     "external_hypotheses": [
-       "distinct_sign_patterns_cover_the_enumerated_cells"
-     ],
+     "external_hypotheses": [],
      "theorem_name": "checked_cell_prefix_sequential_guarantee"
    }
 

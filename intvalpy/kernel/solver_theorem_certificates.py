@@ -347,8 +347,12 @@ def jansson_guarantee_theorem_certificate(
     The contract carries a batch linkage over the feasible cell witness
     points verified from the same base exact data through the registered
     Oettli batch core (see the ``cell_points_batch_linkage_recomputed``
-    fact). Prefixes without feasible points skip the linkage. No
-    characterization or coverage claim is made by the linkage itself.
+    fact). The linkage also recomputes that the processed sign patterns are
+    distinct orthant cells and that an exhaustive prefix covers the whole
+    orthant enumeration (see ``sign_patterns_distinct_and_in_range`` and
+    ``enumeration_completion_recomputed``). Prefixes without feasible
+    points skip only the point batch. No characterization claim is made by
+    the linkage itself.
     """
     return _build_solver_theorem_contract_certificate(
         base_certificate,

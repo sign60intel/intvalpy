@@ -2947,15 +2947,73 @@ def _verify_rohn_orthant_linkage(inputs, base_certificate, errors):
     return bool(report) and not report.errors
 
 
+def _verify_cell_pattern_coverage(base_inputs, errors):
+    """Recompute that the processed sign patterns are distinct orthant cells
+    and cover the whole orthant enumeration whenever the prefix is exhaustive.
+
+    The processed patterns must be distinct members of ``{-1, 1}^dimension``,
+    one per processed cell, and an exhaustive prefix must contain every
+    orthant cell. The enumeration order stays unconstrained.
+    """
+    dimension = base_inputs.get('dimension')
+    patterns = base_inputs.get('sign_patterns')
+    processed = base_inputs.get('processed_cells')
+    total = base_inputs.get('total_cells')
+    exhaustive = base_inputs.get('is_exhaustive')
+    if (
+        not isinstance(dimension, int) or isinstance(dimension, bool)
+        or dimension < 1
+        or not isinstance(patterns, (list, tuple))
+        or not isinstance(processed, int) or isinstance(processed, bool)
+        or not isinstance(total, int) or isinstance(total, bool)
+        or not isinstance(exhaustive, bool)
+    ):
+        errors.append('cell pattern coverage has no finite base inputs')
+        return False
+    orthant = set(product((-1, 1), repeat=dimension))
+    checked = []
+    for index, pattern in enumerate(patterns):
+        if not isinstance(pattern, (list, tuple)) or len(pattern) != dimension:
+            errors.append(
+                f'cell pattern coverage: pattern {index} has the wrong dimension'
+            )
+            return False
+        if any(value not in (-1, 1) for value in pattern):
+            errors.append(
+                f'cell pattern coverage: pattern {index} is outside the orthant'
+            )
+            return False
+        checked.append(tuple(pattern))
+    if len(checked) != processed:
+        errors.append('cell pattern coverage: pattern count does not match the prefix')
+        return False
+    if len(set(checked)) != len(checked):
+        errors.append('cell pattern coverage: processed patterns are not distinct')
+        return False
+    if total != len(orthant):
+        errors.append('cell pattern coverage: declared total is not the orthant size')
+        return False
+    if exhaustive:
+        if processed != total:
+            errors.append('cell pattern coverage: exhaustive prefix is not complete')
+            return False
+        if set(checked) != orthant:
+            errors.append('cell pattern coverage: exhaustive prefix misses orthant cells')
+            return False
+    return True
+
+
 def _verify_jansson_batch_linkage(inputs, base_certificate, errors):
     """Verify the feasible witness points of a checked-cell prefix in batch.
 
-    Collects the point witnesses of all feasible cells from the base proof
-    and re-checks their Oettli residual inequalities through
+    First recomputes that the processed sign patterns are distinct orthant
+    cells and that an exhaustive prefix covers the whole orthant enumeration.
+    Then collects the point witnesses of all feasible cells from the base
+    proof and re-checks their Oettli residual inequalities through
     ``oettli_batch_residual_bound``. Cell systems coincide by base
     verification (system hash), so the first feasible cell supplies the
-    system. Prefixes without feasible point cells skip silently.
-    Characterization and sign-pattern coverage remain external hypotheses.
+    system. Prefixes without feasible point cells skip the point batch
+    silently. Characterization remains an external hypothesis.
     """
     if inputs.get('cell_points_batch_linkage') is not True:
         errors.append('cell points batch linkage flag is not true')
@@ -2966,6 +3024,8 @@ def _verify_jansson_batch_linkage(inputs, base_certificate, errors):
     )
     if not isinstance(base_inputs, dict):
         errors.append('cell points batch linkage has no base proof inputs')
+        return False
+    if not _verify_cell_pattern_coverage(base_inputs, errors):
         return False
     documents = base_inputs.get('cell_certificates')
     if not isinstance(documents, (list, tuple)):
@@ -6821,9 +6881,7 @@ _SOLVER_THEOREM_SPECS = {
         'theorem_name': 'checked_cell_prefix_sequential_guarantee',
         'base_claim': CELL_ENUMERATION_CLAIM,
         'base_checker': check_jansson_guarantee_proof,
-        'external_hypotheses': (
-            'distinct_sign_patterns_cover_the_enumerated_cells',
-        ),
+        'external_hypotheses': (),
         'checked_facts': (
             'processed_cell_witnesses_rechecked',
             'orthant_cell_theorem_contracts_rechecked',
@@ -51808,7 +51866,6 @@ CLAIM_KINDS: Tuple[str, ...] = ('theorem', 'contract', 'applicability')
 _APPLICABILITY_CLAIMS = frozenset({
     'solver.theorem.preconditioning_section_7_5.v1',
     'solver.theorem.krawczyk_uniqueness.v1',
-    'solver.theorem.checked_cell_prefix.v1',
     'solver.theorem.pss_pps_bounds_guarantee.v1',
 })
 
@@ -51824,6 +51881,7 @@ _CONTRACT_CLAIMS = frozenset({
     'formal_ae.inner_estimate.v1',
     'preconditioning.section_7_5_applicability.v1',
     'enumeration.checked_cell_prefix.v1',
+    'solver.theorem.checked_cell_prefix.v1',
     'existence.krawczyk_uniqueness.v1',
     'subdivision.pss_pps_bounds_guarantee.v1',
     'pipeline.expression_solver_contract.v1',

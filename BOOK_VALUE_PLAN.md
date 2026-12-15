@@ -269,6 +269,15 @@ freeze-tag, non-claims, гейты, CI и не объявляет Level 3/4.
   `orthant_cell_theorem_contracts_rechecked`). Осталась
   `distinct_sign_patterns_cover_the_enumerated_cells` (порядок
   перечисления/префикс).
+- #5, продолжение: последняя гипотеза
+  `distinct_sign_patterns_cover_the_enumerated_cells` снята. Linkage
+  (`_verify_cell_pattern_coverage`) пересчитывает: обработанные
+  sign-паттерны различны, лежат в ортанте `{-1,1}^n`, их число равно
+  префиксу, а исчерпывающий префикс содержит весь ортант; порядок
+  перечисления по-прежнему не фиксируется. Контракт
+  `solver.theorem.checked_cell_prefix.v1` перестал быть applicability
+  (`claim_kind = contract`); единственной внешней границей остаётся
+  characterization, а `jansson_stop_theorem` остаётся исключённым.
 - Явно круговые контракты #1 (`preconditioning_section_7_5`) и #6
   (`pss_pps_bounds_guarantee`) не тронуты: их замыкание требует
   spectral-radius/Perron–Frobenius и теоремы сходимости, которые по
