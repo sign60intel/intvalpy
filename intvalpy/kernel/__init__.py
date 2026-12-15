@@ -473,6 +473,10 @@ from .proof_carrying import BECK_CHARACTERIZATION_CLAIM
 from .proof_carrying import beck_characterization_spec_facts
 from .proof_carrying import beck_characterization_facts
 from .proof_carrying import check_beck_characterization_proof
+from .proof_carrying import TOLERANCE_FORMAL_INNER_CLAIM
+from .proof_carrying import tolerance_formal_inner_spec_facts
+from .proof_carrying import tolerance_formal_inner_facts
+from .proof_carrying import check_tolerance_formal_inner_proof
 from .proof_carrying import KAUCHER_STRICT_MONOTONICITY_CLAIM
 from .proof_carrying import kaucher_strict_monotonicity_spec_facts
 from .proof_carrying import kaucher_strict_monotonicity_facts

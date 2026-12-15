@@ -287,12 +287,16 @@ __all__ = [
     'FORMAL_AE_INNER_ESTIMATE_CLAIM',
     'CENTERED_FORM_ENCLOSURE_CLAIM',
     'BECK_CHARACTERIZATION_CLAIM',
+    'TOLERANCE_FORMAL_INNER_CLAIM',
     'KRAWCZYK_UNIQUENESS_CORE_CLAIM',
     'ROHN_EXTREMAL_CORE_CLAIM',
     'ABSOLUTE_REGULARITY_CLAIM',
     'formal_ae_inner_estimate_spec_facts',
     'centered_form_enclosure_spec_facts',
     'beck_characterization_spec_facts',
+    'tolerance_formal_inner_spec_facts',
+    'tolerance_formal_inner_facts',
+    'check_tolerance_formal_inner_proof',
     'beck_characterization_facts',
     'check_beck_characterization_proof',
     'krawczyk_uniqueness_core_spec_facts',
@@ -1123,6 +1127,9 @@ CENTERED_FORM_ENCLOSURE_CLAIM = (
 )
 BECK_CHARACTERIZATION_CLAIM = (
     'kernel.beck_characterization.v1'
+)
+TOLERANCE_FORMAL_INNER_CLAIM = (
+    'kernel.tolerance_formal_inner.v1'
 )
 KRAWCZYK_UNIQUENESS_CORE_CLAIM = (
     'kernel.krawczyk_uniqueness_core.v1'
@@ -3512,6 +3519,24 @@ _BECK_CHARACTERIZATION_SPEC: Dict[str, Any] = {
     'conclusion': 'united_membership_meets_the_rhs_and_contains_zero',
 }
 
+_TOLERANCE_FORMAL_INNER_SPEC: Dict[str, Any] = {
+    'theorem_name': 'tolerance_formal_inner',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'source_data_proper',
+        'formal_solution_row',
+        'point_member',
+        'tolerance_inclusion',
+    ),
+    'excluded_claims': (
+        'nonlinear_tolerance_statement_11_3_2',
+        'tolerance_solution_set_enumeration',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'formal_solution_row_yields_tolerance_point_inclusion',
+}
+
 _SUBDIVISION_HULL_CORE_SPEC: Dict[str, Any] = {
     'theorem_name': 'subdivision_hull_inclusion_core',
     'external_hypotheses': (),
@@ -3673,6 +3698,11 @@ def absolute_regularity_spec_facts() -> Dict[str, Any]:
 def beck_characterization_spec_facts() -> Dict[str, Any]:
     """Return the public spec of the Bekker characterization core."""
     return dict(_BECK_CHARACTERIZATION_SPEC)
+
+
+def tolerance_formal_inner_spec_facts() -> Dict[str, Any]:
+    """Return the public spec of the tolerance formal inner core."""
+    return dict(_TOLERANCE_FORMAL_INNER_SPEC)
 
 
 def subdivision_hull_core_spec_facts() -> Dict[str, Any]:
@@ -25309,6 +25339,94 @@ def check_beck_characterization_proof(
             errors.append(f'{field} does not match the recomputed Beck fact')
     holds = all(
         bool(facts[field]) for field in _BECK_CHARACTERIZATION_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def tolerance_formal_inner_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute theorem 11.3.2's linear case on one row and one point."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('tolerance inner inputs must be a dictionary',)}
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    rhs = _fraction_interval_vector(inputs.get('rhs'))
+    solution = _fraction_interval_vector(inputs.get('solution'))
+    point = _fraction_point_vector(inputs.get('point'))
+    index = inputs.get('row')
+    errors: List[str] = []
+    for name, value in (
+        ('matrix', matrix),
+        ('rhs', rhs),
+        ('solution', solution),
+        ('point', point),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert matrix is not None and rhs is not None
+    assert solution is not None and point is not None
+    row_count = len(matrix)
+    if len(rhs) != row_count:
+        return {'errors': ('rhs length does not match the matrix',)}
+    column_count = len(matrix[0])
+    if any(len(row) != column_count for row in matrix):
+        return {'errors': ('matrix rows have inconsistent lengths',)}
+    if len(solution) != column_count or len(point) != column_count:
+        return {'errors': ('solution and point must match the matrix columns',)}
+    if (
+        not isinstance(index, int)
+        or isinstance(index, bool)
+        or not 0 <= index < row_count
+    ):
+        return {'errors': ('row must be an index of the matrix',)}
+    formal_row = _kaucher_row_product_vector(matrix[index], solution)
+    formal_solution_row = formal_row == rhs[index]
+    point_member = all(
+        value[0] <= coordinate <= value[1]
+        for value, coordinate in zip(solution, point)
+    )
+    product = _row_sum_values(matrix[index], point)
+    tolerance_inclusion = bool(
+        rhs[index][0] <= product[0] and product[1] <= rhs[index][1]
+    )
+    return {
+        'errors': (),
+        'source_data_proper': True,
+        'formal_solution_row': formal_solution_row,
+        'point_member': point_member,
+        'tolerance_inclusion': tolerance_inclusion,
+    }
+
+
+def check_tolerance_formal_inner_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the tolerance formal inner core in Python."""
+    envelope = check_certificate(
+        certificate, TOLERANCE_FORMAL_INNER_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('tolerance inner inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _TOLERANCE_FORMAL_INNER_SPEC, errors)
+    for field in _TOLERANCE_FORMAL_INNER_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = tolerance_formal_inner_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _TOLERANCE_FORMAL_INNER_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed tolerance fact')
+    holds = all(
+        bool(facts[field]) for field in _TOLERANCE_FORMAL_INNER_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -50873,6 +50991,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     FORMAL_AE_INNER_ESTIMATE_CLAIM: check_formal_ae_inner_estimate_proof,
     CENTERED_FORM_ENCLOSURE_CLAIM: check_centered_form_enclosure_proof,
     BECK_CHARACTERIZATION_CLAIM: check_beck_characterization_proof,
+    TOLERANCE_FORMAL_INNER_CLAIM: check_tolerance_formal_inner_proof,
     KRAWCZYK_UNIQUENESS_CORE_CLAIM: check_krawczyk_uniqueness_core_proof,
     ROHN_EXTREMAL_CORE_CLAIM: check_rohn_extremal_core_proof,
     ABSOLUTE_REGULARITY_CLAIM: check_absolute_regularity_proof,
@@ -51365,6 +51484,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.formal_ae_inner_estimate.v1': ('11.2.2',),
     'kernel.centered_form_enclosure.v1': ('3.3.2',),
     'kernel.beck_characterization.v1': ('7.1.1',),
+    'kernel.tolerance_formal_inner.v1': ('11.3.2',),
     'kernel.krawczyk_uniqueness_core.v1': ('8.3.3',),
     'kernel.rohn_extremal_core.v1': ('9.3.1',),
     'kernel.absolute_regularity.v1': ('12.2.2',),

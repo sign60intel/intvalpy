@@ -236,6 +236,9 @@ EXPECTED_CLAIMS = {
     'kernel.beck_characterization.v1': (
         ip.BECK_CHARACTERIZATION_CLAIM
     ),
+    'kernel.tolerance_formal_inner.v1': (
+        ip.TOLERANCE_FORMAL_INNER_CLAIM
+    ),
     'kernel.kaucher_strict_monotonicity.v1': (
         ip.KAUCHER_STRICT_MONOTONICITY_CLAIM
     ),

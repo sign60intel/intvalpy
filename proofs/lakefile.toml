@@ -160,6 +160,7 @@ roots = [
   "kernel.RohnExtremalCore",
   "kernel.AbsoluteRegularityCore",
   "kernel.BeckCharacterization",
+  "kernel.ToleranceFormalInner",
   "kernel.FamilyHullMonotonicity",
   "kernel.BoxLatticeLaws",
   "kernel.PolynomialDagPointEvaluation",

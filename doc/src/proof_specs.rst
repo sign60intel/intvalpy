@@ -244,6 +244,7 @@ Registered claims:
      "kernel.strong_nonsingularity.v1",
      "kernel.tolerance_box_radius.v1",
      "kernel.tolerance_correction_core.v1",
+     "kernel.tolerance_formal_inner.v1",
      "kernel.tolerance_inconsistency_criterion.v1",
      "kernel.tolerance_recognizing_functional.v1",
      "kernel.tolerance_rohn_representation.v1",
@@ -494,6 +495,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/SubdivisionHullCore.lean": "269baaf9a88280939332f2547369b6e515933611a87c44a26876796b405e195e",
        "kernel/ToleranceBoxRadius.lean": "60f294e016783d6627a9aa798c21434264c0c9f5ac15ff01cd2b7ed001e41999",
        "kernel/ToleranceCorrection.lean": "281ed2b6dcb5258fd7a09e24976852debc09fdedc9454bff23d3a9ccd6fc2333",
+       "kernel/ToleranceFormalInner.lean": "6658cfb633fc9997345e8a8c62ebfa922d465d618d5f0f96eee0f0c736803d4c",
        "kernel/ToleranceFunctional.lean": "260580655d85185ee6bcc1bf71c8a3651b1efe93b9f81f461e8bbb8705849fbd",
        "kernel/ToleranceInconsistency.lean": "c5840624a0994d4759a53ac5c95e123fb46958283ae230a9f5c8a688cce9fe0a",
        "kernel/ToleranceRohn.lean": "bbe63dd5c9b2c385918c74d947a40124727bed91ebc6e2b0f8ec5f67f0995216",
@@ -7540,6 +7542,36 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.tolerance_formal_inner.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "nonlinear_tolerance_statement_11_3_2",
+           "tolerance_solution_set_enumeration",
+           "binary64_interval_arithmetic"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "tolerance_formal_inner: for an interval matrix A, an interval right-hand side b, a proper interval vector x and a point p in x, if every row of A x = b is a formal Kaucher equation, then A p is included in b for every row (the linear case of book theorem 11.3.2: a proper formal solution of A x = b is an inner estimate of the tolerance solution set Xi_tol(A,b)). The proof uses monotonicity of the Kaucher product in the right argument and the exact range of the interval row product at a point. Lean: kernel/ToleranceFormalInner.lean. The general nonlinear statement, solution-set enumeration, binary64 and compiled conformance are not claimed.",
+         "proof_file": "kernel/ToleranceFormalInner.lean",
+         "proof_sha256": "6658cfb633fc9997345e8a8c62ebfa922d465d618d5f0f96eee0f0c736803d4c",
+         "statement_sha256": "ec5fee713e0484c6734227625a3a7103d251d68c0e0908c4c5437e161b168442",
+         "theorem_id": "kernel.tolerance_formal_inner.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.tolerance_inconsistency_criterion.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -8233,11 +8265,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "ff3b9cb380efd76c78d886f2fbc9f3ced4059cd63418500b9b37800e5b0f3bc4",
+           "lakefile.toml": "dbf1325a094b6d55efd12365b3abe94931c0476ceeba3089c2fd3f7150434d95",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "e1d94d15af8b1d4217d6ec53729280f378173503911047738af53808c3266d04"
+           "toolchain.json": "058a77d4bba6e92f2d518bf66b4b997c31c82052b6544320cd989cbb3bfb65a8"
          },
-         "sha256": "b49c3d70d85c8db935490096e6196671f424481a4892345d80b360b957f9b0cc"
+         "sha256": "c041881de0736b2483b2c0f847bf2e171f252dd45c24f5f1bd1e551d70f9e7c4"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

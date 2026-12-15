@@ -7307,6 +7307,34 @@
         "np_hardness_of_membership",
         "binary64_interval_arithmetic"
       ]
+    },
+    {
+      "theorem_id": "kernel.tolerance_formal_inner.v1",
+      "bound_claim": "kernel.tolerance_formal_inner.v1",
+      "formal_statement": "tolerance_formal_inner: for an interval matrix A, an interval right-hand side b, a proper interval vector x and a point p in x, if every row of A x = b is a formal Kaucher equation, then A p is included in b for every row (the linear case of book theorem 11.3.2: a proper formal solution of A x = b is an inner estimate of the tolerance solution set Xi_tol(A,b)). The proof uses monotonicity of the Kaucher product in the right argument and the exact range of the interval row product at a point. Lean: kernel/ToleranceFormalInner.lean. The general nonlinear statement, solution-set enumeration, binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/ToleranceFormalInner.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "nonlinear_tolerance_statement_11_3_2",
+        "tolerance_solution_set_enumeration",
+        "binary64_interval_arithmetic"
+      ]
     }
   ]
 }
