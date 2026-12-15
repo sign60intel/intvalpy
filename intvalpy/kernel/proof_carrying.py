@@ -16214,9 +16214,9 @@ _INTERVAL_METRIC_AXIOMS_SPEC: Dict[str, Any] = {
         'zero_iff_equal',
         'symmetry',
         'triangle_inequality',
+        'kr_metric_formula',
     ),
     'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
-        'kr_metric_formula',
         'topological_completeness',
         'compiled_kernel_verification',
     ),
@@ -21457,6 +21457,18 @@ def interval_metric_axioms_facts(inputs: Any) -> Dict[str, Any]:
     dist_second_first = _interval_distance(second, first)
     dist_first_third = _interval_distance(first, third)
     dist_second_third = _interval_distance(second, third)
+    def directional(inner, outer):
+        return max(
+            Fraction(0),
+            max(outer[0] - inner[0], inner[1] - outer[1]),
+        )
+
+    kr_metric_formula = all(
+        _interval_distance(left, right) == max(
+            directional(left, right), directional(right, left)
+        )
+        for left, right in ((first, second), (second, third), (first, third))
+    )
     declared = {
         'dist_first_second': dist_first_second,
         'dist_second_first': dist_second_first,
@@ -21480,6 +21492,7 @@ def interval_metric_axioms_facts(inputs: Any) -> Dict[str, Any]:
         'triangle_inequality': (
             dist_first_third <= dist_first_second + dist_second_third
         ),
+        'kr_metric_formula': kr_metric_formula,
     }
 
 
@@ -51604,7 +51617,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.operation_endpoint.v1': ('1.2.1',),
     'kernel.inclusion_isotone.v1': ('1.2.2',),
     'kernel.interval_norm_monotone.v1': ('2.3',),
-    'kernel.interval_metric_axioms.v1': ('1.9.3',),
+    'kernel.interval_metric_axioms.v1': ('1.9.2', '1.9.3'),
     'kernel.neumann_regularity.v1': ('2.5',),
     'kernel.neumann_inverse_bound.v1': ('2.7',),
     'kernel.m_matrix_normalized_criterion.v1': ('2.8.2',),

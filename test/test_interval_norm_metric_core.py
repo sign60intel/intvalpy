@@ -60,6 +60,7 @@ def metric_payload():
         'zero_iff_equal': True,
         'symmetry': True,
         'triangle_inequality': True,
+        'kr_metric_formula': True,
     }
 
 

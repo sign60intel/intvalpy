@@ -6300,7 +6300,7 @@
     {
       "theorem_id": "kernel.interval_metric_axioms.v1",
       "bound_claim": "kernel.interval_metric_axioms.v1",
-      "formal_statement": "interval_metric_axioms: for rational interval pairs with dist(a,b)=max(|a.lower-b.lower|,|a.upper-b.upper|), the distance is nonnegative, zero iff the pairs are equal, symmetric and satisfies the triangle inequality. Lean: kernel/IntervalMetricCore.lean. No KR metric formula, topological completeness, binary64 or compiled conformance is claimed.",
+      "formal_statement": "interval_metric_axioms: for rational interval pairs with dist(a,b)=max(|a.lower-b.lower|,|a.upper-b.upper|), the distance is nonnegative, zero iff the pairs are equal, symmetric and satisfies the triangle inequality. Proposition 1.9.2 is also machine-checked: the distance is the maximum of the two directed distances, where the directed distance is the least t >= 0 with a included in b + t[-1,1] (Kaucher inclusion on endpoint pairs), so the formula covers both IR and KR. Lean: kernel/IntervalMetricCore.lean. Topological completeness, binary64 and compiled conformance are not claimed.",
       "proof_file": "kernel/IntervalMetricCore.lean",
       "trusted_axioms": [
         "Classical.choice",
@@ -6320,7 +6320,6 @@
         "integer_power_support",
         "machine_checked_mean_value_theorem",
         "compiled_kernel_verification",
-        "kr_metric_formula",
         "topological_completeness",
         "optimal_or_sharp_enclosure"
       ]
