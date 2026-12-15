@@ -231,9 +231,13 @@ freeze-tag, non-claims, гейты, CI и не объявляет Level 3/4.
   решений и неотрицательными радиусами (`united_solution_set`,
   `source_radii_nonnegative`); гипотеза
   `oettli_characterization_matches_the_declared_solution_set` снята.
-  Tolerance/controlled остаются на core-уровне. Оставшаяся гипотеза #3:
-  `serialized_system_data_represents_the_supplied_interval_system`.
-  3-OS CI по `4823f8e` зелёный.
+  Tolerance/controlled остаются на core-уровне. Последняя гипотеза #3
+  `serialized_system_data_represents_the_supplied_interval_system` снята:
+  Oettli-сертификат теперь хранит исходные концы `[a,b]` как rational-строки,
+  `center/radius` выводятся из них точно (без binary64-округления mid/rad),
+  и checker проверяет восстановление (checked fact
+  `source_system_serialized_exactly`). #3 переведён из applicability в
+  contract и тоже имеет **ноль** внешних гипотез.
 - #7 (`formal_ae_inner`): в `FormalAEInnerEstimate.lean` доказан
   семантический мост теорем 5.2.3/11.2.2 для правильных исходных
   данных: `formal_solution_ae_inclusion` (характеристическое

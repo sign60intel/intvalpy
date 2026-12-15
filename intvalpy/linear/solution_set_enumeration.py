@@ -170,6 +170,30 @@ def as_interval_vector(values: object) -> object:
     return interval_values
 
 
+def _exact_endpoint_matrix(interval_matrix: object):
+    """Exact rational endpoint pairs of an interval matrix."""
+    lower = np.asarray(interval_matrix.a, dtype=np.float64)
+    upper = np.asarray(interval_matrix.b, dtype=np.float64)
+    return [
+        [
+            (Fraction(float(lower[row, column])),
+             Fraction(float(upper[row, column])))
+            for column in range(lower.shape[1])
+        ]
+        for row in range(lower.shape[0])
+    ]
+
+
+def _exact_endpoint_vector(interval_vector: object):
+    """Exact rational endpoint pairs of an interval vector."""
+    lower = np.asarray(interval_vector.a, dtype=np.float64).reshape(-1)
+    upper = np.asarray(interval_vector.b, dtype=np.float64).reshape(-1)
+    return [
+        (Fraction(float(lower[index])), Fraction(float(upper[index])))
+        for index in range(lower.shape[0])
+    ]
+
+
 def numerical_system(matrix: object, right_hand_side: object):
     """Return midpoint and radius data of an interval linear system."""
     interval_matrix = as_interval_matrix(matrix)
@@ -274,19 +298,39 @@ def oettli_membership_certificate(
     if tolerance != 0:
         raise ValueError('Oettli membership proof requires zero tolerance')
 
-    center_matrix, radius_matrix, center_rhs, radius_rhs = numerical_system(
-        matrix, right_hand_side
-    )
+    # Shape validation and the numerical public residuals.
+    numerical_system(matrix, right_hand_side)
     coordinates = np.asarray(point, dtype=np.float64).reshape(-1)
     left_side, right_side = oettli_residuals(
         matrix, right_hand_side, coordinates, solution_set_kind
     )
+    # Exact serialization: the supplied interval system is stored as rational
+    # endpoint pairs, and the center/radius data are derived from it in exact
+    # rational arithmetic (no binary64 midpoint rounding).
+    interval_matrix = as_interval_matrix(matrix)
+    interval_rhs = as_interval_vector(right_hand_side)
+    source_matrix = _exact_endpoint_matrix(interval_matrix)
+    source_rhs = _exact_endpoint_vector(interval_rhs)
+    point_fraction = [Fraction(float(value)) for value in coordinates]
     inputs = {
-        'center_matrix': center_matrix.tolist(),
-        'radius_matrix': radius_matrix.tolist(),
-        'rhs_center': center_rhs.tolist(),
-        'rhs_radius': radius_rhs.tolist(),
-        'point': coordinates.tolist(),
+        'center_matrix': [
+            [str((lower + upper) / 2) for lower, upper in row]
+            for row in source_matrix
+        ],
+        'radius_matrix': [
+            [str((upper - lower) / 2) for lower, upper in row]
+            for row in source_matrix
+        ],
+        'rhs_center': [str((lower + upper) / 2) for lower, upper in source_rhs],
+        'rhs_radius': [str((upper - lower) / 2) for lower, upper in source_rhs],
+        'point': [str(value) for value in point_fraction],
+        'source_matrix': [
+            [[str(lower), str(upper)] for lower, upper in row]
+            for row in source_matrix
+        ],
+        'source_rhs': [
+            [str(lower), str(upper)] for lower, upper in source_rhs
+        ],
         'solution_set_kind': solution_set_kind,
         'tolerance': float(tolerance),
     }

@@ -72,7 +72,7 @@ class EnumerationTheoremContractExports(unittest.TestCase):
                 facts = ip.solver_theorem_contract_facts(claim)
                 self.assertIsInstance(facts, dict)
                 self.assertIsInstance(facts['external_hypotheses'], tuple)
-                if claim != ip.ORTHANT_CELL_THEOREM_CLAIM:
+                if claim == ip.CELL_ENUMERATION_THEOREM_CLAIM:
                     self.assertTrue(facts['external_hypotheses'])
                 self.assertTrue(facts['checked_facts'])
                 self.assertIn('lp_solver_verification', facts['excluded_claims'])
@@ -114,13 +114,13 @@ class OettliMembershipTheoremContracts(unittest.TestCase):
             self.contract.conclusion,
             'point_belongs_to_the_declared_solution_set',
         )
-        self.assertNotIn(
-            'oettli_characterization_matches_the_declared_solution_set',
-            self.contract.external_hypotheses,
-        )
+        self.assertEqual(self.contract.external_hypotheses, ())
         self.assertIn('united_solution_set', self.contract.checked_facts)
         self.assertIn(
             'source_radii_nonnegative', self.contract.checked_facts
+        )
+        self.assertIn(
+            'source_system_serialized_exactly', self.contract.checked_facts
         )
         self.assertIn(
             'complete_solution_set_enumeration', self.contract.excluded_claims

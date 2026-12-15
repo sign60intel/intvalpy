@@ -2330,6 +2330,47 @@ def _verify_oettli_source_scope(base_certificate: Any, errors: List[str]) -> boo
     ):
         errors.append('Oettli scope: radii must be nonnegative')
         return False
+    center = _rational_matrix(base_inputs.get('center_matrix'))
+    rhs_center = _rational_vector(base_inputs.get('rhs_center'))
+    source_matrix = _rational_kaucher_matrix(base_inputs.get('source_matrix'))
+    source_rhs = _rational_bounds(base_inputs.get('source_rhs'))
+    if center is None or rhs_center is None:
+        errors.append('Oettli scope: center data have the wrong shape')
+        return False
+    if source_matrix is None or source_rhs is None:
+        errors.append('Oettli scope: source endpoints are missing')
+        return False
+    dimension = len(center)
+    if (
+        len(source_matrix) != dimension
+        or any(len(row) != dimension for row in source_matrix)
+        or len(source_rhs) != dimension
+    ):
+        errors.append('Oettli scope: source dimensions do not match')
+        return False
+    if any(lower > upper for row in source_matrix for lower, upper in row):
+        errors.append('Oettli scope: source matrix endpoints are not proper')
+        return False
+    if any(lower > upper for lower, upper in source_rhs):
+        errors.append('Oettli scope: source right-hand side is not proper')
+        return False
+    if not all(
+        center[row][column] ==
+        (source_matrix[row][column][0] + source_matrix[row][column][1]) / 2
+        and radius[row][column] ==
+        (source_matrix[row][column][1] - source_matrix[row][column][0]) / 2
+        for row in range(dimension)
+        for column in range(dimension)
+    ):
+        errors.append('Oettli scope: serialized matrix does not match the source')
+        return False
+    if not all(
+        rhs_center[row] == (source_rhs[row][0] + source_rhs[row][1]) / 2
+        and rhs_radius[row] == (source_rhs[row][1] - source_rhs[row][0]) / 2
+        for row in range(dimension)
+    ):
+        errors.append('Oettli scope: serialized right-hand side does not match the source')
+        return False
     return True
 
 
@@ -4767,11 +4808,13 @@ def check_oettli_proof(
     if 'inputs' not in proof:
         return CertificateCheck(False, ('proof has no inputs',), False)
     inputs = proof['inputs']
-    center = _matrix(inputs.get('center_matrix'))
-    radius = _matrix(inputs.get('radius_matrix'))
-    rhs_center = _vector(inputs.get('rhs_center'))
-    rhs_radius = _vector(inputs.get('rhs_radius'))
-    point = _vector(inputs.get('point'))
+    center = _rational_matrix(inputs.get('center_matrix'))
+    radius = _rational_matrix(inputs.get('radius_matrix'))
+    rhs_center = _rational_vector(inputs.get('rhs_center'))
+    rhs_radius = _rational_vector(inputs.get('rhs_radius'))
+    point = _rational_vector(inputs.get('point'))
+    source_matrix = _rational_kaucher_matrix(inputs.get('source_matrix'))
+    source_rhs = _rational_bounds(inputs.get('source_rhs'))
     kind = inputs.get('solution_set_kind')
     tolerance = _finite_number(inputs.get('tolerance'))
 
@@ -4785,7 +4828,9 @@ def check_oettli_proof(
     if center is None or not center or len(center) != len(center[0]):
         errors.append('center matrix must be square and nonempty')
     dimension = len(center) if center is not None else 0
-    if radius is None or center is not None and _matrix(radius, dimension, dimension) is None:
+    if radius is None or center is not None and _rational_matrix(
+        radius, dimension, dimension
+    ) is None:
         errors.append('radius matrix must match the center matrix')
     if rhs_center is None or center is not None and len(rhs_center) != dimension:
         errors.append('right-hand side center has the wrong dimension')
@@ -4793,6 +4838,25 @@ def check_oettli_proof(
         errors.append('right-hand side radius has the wrong dimension')
     if point is None or center is not None and len(point) != dimension:
         errors.append('point has the wrong dimension')
+    if source_matrix is None:
+        errors.append('source matrix endpoints have the wrong shape')
+    if source_rhs is None:
+        errors.append('source right-hand side endpoints have the wrong shape')
+    if (
+        source_matrix is not None
+        and center is not None
+        and (
+            len(source_matrix) != dimension
+            or any(len(row) != dimension for row in source_matrix)
+        )
+    ):
+        errors.append('source matrix dimensions do not match the center')
+    if (
+        source_rhs is not None
+        and center is not None
+        and len(source_rhs) != dimension
+    ):
+        errors.append('source right-hand side dimensions do not match the center')
     if errors:
         return CertificateCheck(False, tuple(errors), False)
     assert center is not None and radius is not None
@@ -4806,11 +4870,46 @@ def check_oettli_proof(
     if errors:
         return CertificateCheck(False, tuple(errors), False)
 
-    center_fraction = [[Fraction(value) for value in row] for row in center]
-    radius_fraction = [[Fraction(value) for value in row] for row in radius]
-    rhs_center_fraction = [Fraction(value) for value in rhs_center]
-    rhs_radius_fraction = [Fraction(value) for value in rhs_radius]
-    point_fraction = [Fraction(value) for value in point]
+    assert source_matrix is not None and source_rhs is not None
+    if any(lower > upper for row in source_matrix for lower, upper in row):
+        errors.append('source matrix endpoints are not proper')
+    if any(lower > upper for lower, upper in source_rhs):
+        errors.append('source right-hand side endpoints are not proper')
+    center_matches_source = all(
+        center[row][column] ==
+        (source_matrix[row][column][0] + source_matrix[row][column][1]) / 2
+        for row in range(dimension)
+        for column in range(dimension)
+    )
+    radius_matches_source = all(
+        radius[row][column] ==
+        (source_matrix[row][column][1] - source_matrix[row][column][0]) / 2
+        for row in range(dimension)
+        for column in range(dimension)
+    )
+    rhs_center_matches_source = all(
+        rhs_center[row] == (source_rhs[row][0] + source_rhs[row][1]) / 2
+        for row in range(dimension)
+    )
+    rhs_radius_matches_source = all(
+        rhs_radius[row] == (source_rhs[row][1] - source_rhs[row][0]) / 2
+        for row in range(dimension)
+    )
+    if not center_matches_source:
+        errors.append('center matrix does not match the source endpoints')
+    if not radius_matches_source:
+        errors.append('radius matrix does not match the source endpoints')
+    if not rhs_center_matches_source:
+        errors.append('right-hand side center does not match the source endpoints')
+    if not rhs_radius_matches_source:
+        errors.append('right-hand side radius does not match the source endpoints')
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    center_fraction = center
+    radius_fraction = radius
+    rhs_center_fraction = rhs_center
+    rhs_radius_fraction = rhs_radius
+    point_fraction = point
     absolute_point = [abs(value) for value in point_fraction]
     tolerance_fraction = Fraction(tolerance)
 
@@ -6548,9 +6647,7 @@ _SOLVER_THEOREM_SPECS = {
         'theorem_name': 'oettli_characterization_membership',
         'base_claim': OETTLI_MEMBERSHIP_CLAIM,
         'base_checker': check_oettli_proof,
-        'external_hypotheses': (
-            'serialized_system_data_represents_the_supplied_interval_system',
-        ),
+        'external_hypotheses': (),
         'checked_facts': (
             'left_and_right_sides_recomputed',
             'tolerance_condition_recomputed',
@@ -6558,6 +6655,7 @@ _SOLVER_THEOREM_SPECS = {
             'batch_residual_linkage_recomputed',
             'united_solution_set',
             'source_radii_nonnegative',
+            'source_system_serialized_exactly',
         ),
         'excluded_claims': (
             'complete_solution_set_enumeration',
@@ -51047,7 +51145,6 @@ CLAIM_KINDS: Tuple[str, ...] = ('theorem', 'contract', 'applicability')
 _APPLICABILITY_CLAIMS = frozenset({
     'solver.theorem.preconditioning_section_7_5.v1',
     'solver.theorem.krawczyk_uniqueness.v1',
-    'solver.theorem.oettli_membership.v1',
     'solver.theorem.checked_cell_prefix.v1',
     'solver.theorem.pss_pps_bounds_guarantee.v1',
 })
@@ -51071,6 +51168,7 @@ _CONTRACT_CLAIMS = frozenset({
     'solver.theorem.formal_ae_maximality.v1',
     'solver.theorem.formal_ae_inner.v1',
     'solver.theorem.oettli_section_9_1_cell_feasibility.v1',
+    'solver.theorem.oettli_membership.v1',
 }) | _APPLICABILITY_CLAIMS
 
 # Claim -> book theorem numbers from BOOK_THEOREM_INDEX.md. A claim may cover
