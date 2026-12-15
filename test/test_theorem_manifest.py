@@ -239,6 +239,9 @@ EXPECTED_CLAIMS = {
     'kernel.tolerance_formal_inner.v1': (
         ip.TOLERANCE_FORMAL_INNER_CLAIM
     ),
+    'kernel.nonnegative_solution_box.v1': (
+        ip.NONNEGATIVE_SOLUTION_BOX_CLAIM
+    ),
     'kernel.kaucher_strict_monotonicity.v1': (
         ip.KAUCHER_STRICT_MONOTONICITY_CLAIM
     ),

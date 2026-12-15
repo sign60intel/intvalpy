@@ -7335,6 +7335,35 @@
         "tolerance_solution_set_enumeration",
         "binary64_interval_arithmetic"
       ]
+    },
+    {
+      "theorem_id": "kernel.nonnegative_solution_box.v1",
+      "bound_claim": "kernel.nonnegative_solution_box.v1",
+      "formal_statement": "nonnegative_box_member: for an interval matrix A with proper nonnegative rows (0 <= A i j .lower), an interval right-hand side b, and points y, z, w with y <= w <= z, if y and z belong to the united solution set, then w belongs to it as well (book theorem 11.6.1: for a nonnegative matrix the whole box between two solution points is contained in the solution set). The Lean proof uses the exact range of the interval row product and monotonicity of the product in the point for nonnegative rows. Lean: kernel/NonnegativeSolutionBox.lean. Optimal inner estimates, the nonnegative algorithm of table 11.1, solution-set enumeration, binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/NonnegativeSolutionBox.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "optimal_inner_estimate",
+        "nonnegative_algorithm_correctness",
+        "solution_set_enumeration",
+        "binary64_interval_arithmetic"
+      ]
     }
   ]
 }

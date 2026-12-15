@@ -208,6 +208,7 @@ Registered claims:
      "kernel.neumann_inverse_bound.v1",
      "kernel.neumann_regularity.v1",
      "kernel.nonnegative_proper_natural_power.v1",
+     "kernel.nonnegative_solution_box.v1",
      "kernel.operation_endpoint.v1",
      "kernel.outward_rounding_arithmetic.v1",
      "kernel.outward_rounding_elementary.v1",
@@ -445,6 +446,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/NeumannInverse.lean": "8b4150a2a624937e8c087731f64184d358162a78f8031549f92f303cae784797",
        "kernel/NeumannRegularity.lean": "0226e49678adef169915a6acdd28b6a5fff95eb3596cecff8d4d6b025794e222",
        "kernel/NonnegativeProperNaturalPower.lean": "cb85de9818f79309a4574005754b9f0d4bdc84d42519676d63f6db65982dd47e",
+       "kernel/NonnegativeSolutionBox.lean": "7ff71c8c8265eb05b7d1328da3bf1b4cdae0e3ff2de477adc8396bf86f6b22b1",
        "kernel/OettliCore.lean": "31f1bad028858d701234d88f9501af18885c08fac848693cfa59b24a8a1331a3",
        "kernel/OettliOrthantCore.lean": "23d391c0f23a88f3210deeb9098fe8015b708d0639cc683a54870728fac0afb7",
        "kernel/OrthantEliminationCore.lean": "457c40b5ceed630543b744c630b02f20d8f0b027ef32f1abe290467b1cb27560",
@@ -6601,6 +6603,37 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.nonnegative_solution_box.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "optimal_inner_estimate",
+           "nonnegative_algorithm_correctness",
+           "solution_set_enumeration",
+           "binary64_interval_arithmetic"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "nonnegative_box_member: for an interval matrix A with proper nonnegative rows (0 <= A i j .lower), an interval right-hand side b, and points y, z, w with y <= w <= z, if y and z belong to the united solution set, then w belongs to it as well (book theorem 11.6.1: for a nonnegative matrix the whole box between two solution points is contained in the solution set). The Lean proof uses the exact range of the interval row product and monotonicity of the product in the point for nonnegative rows. Lean: kernel/NonnegativeSolutionBox.lean. Optimal inner estimates, the nonnegative algorithm of table 11.1, solution-set enumeration, binary64 and compiled conformance are not claimed.",
+         "proof_file": "kernel/NonnegativeSolutionBox.lean",
+         "proof_sha256": "7ff71c8c8265eb05b7d1328da3bf1b4cdae0e3ff2de477adc8396bf86f6b22b1",
+         "statement_sha256": "ebe34af188bc1efa1fb63f9bf3936874539c468424ab5b8dfc6d461719f0f4d8",
+         "theorem_id": "kernel.nonnegative_solution_box.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.outward_rounding_arithmetic.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -8265,11 +8298,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "dbf1325a094b6d55efd12365b3abe94931c0476ceeba3089c2fd3f7150434d95",
+           "lakefile.toml": "f0c872004641a1bab8170d59d9a1450ab6f568e98abea6db5200c3f4c771f45c",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "058a77d4bba6e92f2d518bf66b4b997c31c82052b6544320cd989cbb3bfb65a8"
+           "toolchain.json": "33e3c9cc37c4d43db2077ada2cc0cf9cdacfe21365517e84545b4542aa6eac1c"
          },
-         "sha256": "c041881de0736b2483b2c0f847bf2e171f252dd45c24f5f1bd1e551d70f9e7c4"
+         "sha256": "41bf44d3515f7f6731ce4096653054e5d6afe1da699a2e7eae0bdf6875c0ba46"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

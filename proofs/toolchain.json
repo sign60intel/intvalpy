@@ -207,7 +207,8 @@
     "kernel.rohn_extremal_core.v1",
     "kernel.absolute_regularity.v1",
     "kernel.beck_characterization.v1",
-    "kernel.tolerance_formal_inner.v1"
+    "kernel.tolerance_formal_inner.v1",
+    "kernel.nonnegative_solution_box.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",

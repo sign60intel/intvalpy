@@ -288,6 +288,7 @@ __all__ = [
     'CENTERED_FORM_ENCLOSURE_CLAIM',
     'BECK_CHARACTERIZATION_CLAIM',
     'TOLERANCE_FORMAL_INNER_CLAIM',
+    'NONNEGATIVE_SOLUTION_BOX_CLAIM',
     'KRAWCZYK_UNIQUENESS_CORE_CLAIM',
     'ROHN_EXTREMAL_CORE_CLAIM',
     'ABSOLUTE_REGULARITY_CLAIM',
@@ -295,6 +296,9 @@ __all__ = [
     'centered_form_enclosure_spec_facts',
     'beck_characterization_spec_facts',
     'tolerance_formal_inner_spec_facts',
+    'nonnegative_solution_box_spec_facts',
+    'nonnegative_solution_box_facts',
+    'check_nonnegative_solution_box_proof',
     'tolerance_formal_inner_facts',
     'check_tolerance_formal_inner_proof',
     'beck_characterization_facts',
@@ -1130,6 +1134,9 @@ BECK_CHARACTERIZATION_CLAIM = (
 )
 TOLERANCE_FORMAL_INNER_CLAIM = (
     'kernel.tolerance_formal_inner.v1'
+)
+NONNEGATIVE_SOLUTION_BOX_CLAIM = (
+    'kernel.nonnegative_solution_box.v1'
 )
 KRAWCZYK_UNIQUENESS_CORE_CLAIM = (
     'kernel.krawczyk_uniqueness_core.v1'
@@ -3537,6 +3544,28 @@ _TOLERANCE_FORMAL_INNER_SPEC: Dict[str, Any] = {
     'conclusion': 'formal_solution_row_yields_tolerance_point_inclusion',
 }
 
+_NONNEGATIVE_SOLUTION_BOX_SPEC: Dict[str, Any] = {
+    'theorem_name': 'nonnegative_box_member',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'source_data_proper',
+        'matrix_nonnegative',
+        'point_between',
+        'lower_end_meets_rhs',
+        'upper_end_meets_rhs',
+        'box_point_meets_rhs',
+        'box_property_holds',
+    ),
+    'excluded_claims': (
+        'optimal_inner_estimate',
+        'nonnegative_algorithm_correctness',
+        'solution_set_enumeration',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'a_point_between_two_solutions_is_a_solution',
+}
+
 _SUBDIVISION_HULL_CORE_SPEC: Dict[str, Any] = {
     'theorem_name': 'subdivision_hull_inclusion_core',
     'external_hypotheses': (),
@@ -3703,6 +3732,11 @@ def beck_characterization_spec_facts() -> Dict[str, Any]:
 def tolerance_formal_inner_spec_facts() -> Dict[str, Any]:
     """Return the public spec of the tolerance formal inner core."""
     return dict(_TOLERANCE_FORMAL_INNER_SPEC)
+
+
+def nonnegative_solution_box_spec_facts() -> Dict[str, Any]:
+    """Return the public spec of the nonnegative solution-box core."""
+    return dict(_NONNEGATIVE_SOLUTION_BOX_SPEC)
 
 
 def subdivision_hull_core_spec_facts() -> Dict[str, Any]:
@@ -25427,6 +25461,107 @@ def check_tolerance_formal_inner_proof(
             errors.append(f'{field} does not match the recomputed tolerance fact')
     holds = all(
         bool(facts[field]) for field in _TOLERANCE_FORMAL_INNER_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def nonnegative_solution_box_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute theorem 11.6.1's box property for a nonnegative system."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('nonnegative box inputs must be a dictionary',)}
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    rhs = _fraction_interval_vector(inputs.get('rhs'))
+    lower_point = _fraction_point_vector(inputs.get('lower_point'))
+    upper_point = _fraction_point_vector(inputs.get('upper_point'))
+    middle = _fraction_point_vector(inputs.get('middle'))
+    errors: List[str] = []
+    for name, value in (
+        ('matrix', matrix),
+        ('rhs', rhs),
+        ('lower_point', lower_point),
+        ('upper_point', upper_point),
+        ('middle', middle),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        matrix is not None and rhs is not None and lower_point is not None
+        and upper_point is not None and middle is not None
+    )
+    rows = len(matrix)
+    columns = len(matrix[0])
+    if (
+        len(rhs) != rows
+        or any(len(row) != columns for row in matrix)
+        or len(lower_point) != columns
+        or len(upper_point) != columns
+        or len(middle) != columns
+    ):
+        return {'errors': ('the nonnegative data dimensions are inconsistent',)}
+    matrix_nonnegative = all(
+        entry[0] >= 0 for row in matrix for entry in row
+    )
+    point_between = all(
+        lower_point[j] <= middle[j] <= upper_point[j]
+        for j in range(columns)
+    )
+
+    def meets(point):
+        return all(
+            _row_sum_values(matrix[i], point)[0] <= rhs[i][1]
+            and rhs[i][0] <= _row_sum_values(matrix[i], point)[1]
+            for i in range(rows)
+        )
+
+    lower_meets = meets(lower_point)
+    upper_meets = meets(upper_point)
+    middle_meets = meets(middle)
+    return {
+        'errors': (),
+        'source_data_proper': True,
+        'matrix_nonnegative': matrix_nonnegative,
+        'point_between': point_between,
+        'lower_end_meets_rhs': lower_meets,
+        'upper_end_meets_rhs': upper_meets,
+        'box_point_meets_rhs': middle_meets,
+        'box_property_holds': (
+            not (lower_meets and upper_meets and point_between)
+            or middle_meets
+        ),
+    }
+
+
+def check_nonnegative_solution_box_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the nonnegative solution-box core in Python."""
+    envelope = check_certificate(
+        certificate, NONNEGATIVE_SOLUTION_BOX_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('nonnegative box inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _NONNEGATIVE_SOLUTION_BOX_SPEC, errors)
+    for field in _NONNEGATIVE_SOLUTION_BOX_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = nonnegative_solution_box_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _NONNEGATIVE_SOLUTION_BOX_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed nonnegative fact')
+    holds = all(
+        bool(facts[field]) for field in _NONNEGATIVE_SOLUTION_BOX_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -50992,6 +51127,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     CENTERED_FORM_ENCLOSURE_CLAIM: check_centered_form_enclosure_proof,
     BECK_CHARACTERIZATION_CLAIM: check_beck_characterization_proof,
     TOLERANCE_FORMAL_INNER_CLAIM: check_tolerance_formal_inner_proof,
+    NONNEGATIVE_SOLUTION_BOX_CLAIM: check_nonnegative_solution_box_proof,
     KRAWCZYK_UNIQUENESS_CORE_CLAIM: check_krawczyk_uniqueness_core_proof,
     ROHN_EXTREMAL_CORE_CLAIM: check_rohn_extremal_core_proof,
     ABSOLUTE_REGULARITY_CLAIM: check_absolute_regularity_proof,
@@ -51485,6 +51621,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.centered_form_enclosure.v1': ('3.3.2',),
     'kernel.beck_characterization.v1': ('7.1.1',),
     'kernel.tolerance_formal_inner.v1': ('11.3.2',),
+    'kernel.nonnegative_solution_box.v1': ('11.6.1',),
     'kernel.krawczyk_uniqueness_core.v1': ('8.3.3',),
     'kernel.rohn_extremal_core.v1': ('9.3.1',),
     'kernel.absolute_regularity.v1': ('12.2.2',),
