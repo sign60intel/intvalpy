@@ -233,6 +233,9 @@ EXPECTED_CLAIMS = {
     'kernel.absolute_regularity.v1': (
         ip.ABSOLUTE_REGULARITY_CLAIM
     ),
+    'kernel.beck_characterization.v1': (
+        ip.BECK_CHARACTERIZATION_CLAIM
+    ),
     'kernel.kaucher_strict_monotonicity.v1': (
         ip.KAUCHER_STRICT_MONOTONICITY_CLAIM
     ),

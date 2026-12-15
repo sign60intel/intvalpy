@@ -7278,6 +7278,35 @@
         "sign_block_determinant_identity",
         "binary64_interval_arithmetic"
       ]
+    },
+    {
+      "theorem_id": "kernel.beck_characterization.v1",
+      "bound_claim": "kernel.beck_characterization.v1",
+      "formal_statement": "beck_characterization: for an interval matrix A, an interval right-hand side b and a point x, the point belongs to the united solution set (there are a point matrix Am in A and a point right-hand side bm in b with Am x = bm) exactly when the interval matrix product A x meets b (there is bm in b that also lies in every row product A_i x) and exactly when 0 lies in A x - b. The Lean proof uses the exact range of the interval row product at a point and the equivalence of meeting an interval with a zero-containing difference. Lean: kernel/BeckCharacterization.lean. Solution-set enumeration, boundedness criteria, NP-hardness of membership, binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/BeckCharacterization.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "united_solution_set_enumeration",
+        "boundedness_criteria",
+        "np_hardness_of_membership",
+        "binary64_interval_arithmetic"
+      ]
     }
   ]
 }

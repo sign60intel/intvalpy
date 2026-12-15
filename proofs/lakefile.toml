@@ -159,6 +159,7 @@ roots = [
   "kernel.KrawczykUniquenessCore",
   "kernel.RohnExtremalCore",
   "kernel.AbsoluteRegularityCore",
+  "kernel.BeckCharacterization",
   "kernel.FamilyHullMonotonicity",
   "kernel.BoxLatticeLaws",
   "kernel.PolynomialDagPointEvaluation",

@@ -76,6 +76,7 @@ Registered claims:
      "kernel.ae_kaucher_characteristic.v1",
      "kernel.ae_modulus_characterization.v1",
      "kernel.ae_orthant_convexity.v1",
+     "kernel.beck_characterization.v1",
      "kernel.binary64_automatic_binade_mixed_sign_addition.v1",
      "kernel.binary64_automatic_binade_mixed_sign_addition_nonpositive.v1",
      "kernel.binary64_automatic_binade_mixed_sign_addition_reversed_nonpositive.v1",
@@ -308,6 +309,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/AeOrthant.lean": "72dcd9402810f99fcb90daddd5764e2fa4c8992851185a88cc0099ae47e6ba38",
        "kernel/ArithmeticLaws.lean": "6b13ba77e37d173fb68bf622aa363b86bf5a5a527d3ba15870faf3f2f4150c91",
        "kernel/Basic.lean": "5937cc0869636e4e60cee32690fe6156c4004e020fed578e199c82861b3176d4",
+       "kernel/BeckCharacterization.lean": "93bfe9d6a7b09476eef310389a570f3d30bc87342fce7e6946d683c8776276ea",
        "kernel/Binary64AutomaticBinadeMixedSignAddition.lean": "f5a7507a325913dd1e553d8c60197778785568f5c29161804d11e38dfcb0ceb3",
        "kernel/Binary64AutomaticBinadeMixedSignAdditionNonpositive.lean": "9b460c111b9d302bed2f3105eac5996938edda2fed176142e41bbc2e8c74cc7b",
        "kernel/Binary64AutomaticBinadeMixedSignAdditionReversedNonpositive.lean": "788df931c342e541deaa934fecb74ed33ca084a1f5c045738bd792b1368b8d4e",
@@ -869,6 +871,37 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "72dcd9402810f99fcb90daddd5764e2fa4c8992851185a88cc0099ae47e6ba38",
          "statement_sha256": "50a8ada4e8aec71011d5d453c1bb6cabfb7f966057270430e110ce93139ab5c7",
          "theorem_id": "kernel.ae_orthant_convexity.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.beck_characterization.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "IEEE_754_rounding",
+           "Cython_extension_conformance",
+           "verified_libm_conformance",
+           "compiled_fenv_conformance",
+           "compiled_binary64_conformance",
+           "transcendental_operations",
+           "division_support",
+           "integer_power_support",
+           "machine_checked_mean_value_theorem",
+           "compiled_kernel_verification",
+           "united_solution_set_enumeration",
+           "boundedness_criteria",
+           "np_hardness_of_membership",
+           "binary64_interval_arithmetic"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "beck_characterization: for an interval matrix A, an interval right-hand side b and a point x, the point belongs to the united solution set (there are a point matrix Am in A and a point right-hand side bm in b with Am x = bm) exactly when the interval matrix product A x meets b (there is bm in b that also lies in every row product A_i x) and exactly when 0 lies in A x - b. The Lean proof uses the exact range of the interval row product at a point and the equivalence of meeting an interval with a zero-containing difference. Lean: kernel/BeckCharacterization.lean. Solution-set enumeration, boundedness criteria, NP-hardness of membership, binary64 and compiled conformance are not claimed.",
+         "proof_file": "kernel/BeckCharacterization.lean",
+         "proof_sha256": "93bfe9d6a7b09476eef310389a570f3d30bc87342fce7e6946d683c8776276ea",
+         "statement_sha256": "dcdae05fc2e53533e7808445a616f0c68ecc96f9648a64fdc2facdcfd0fb9d33",
+         "theorem_id": "kernel.beck_characterization.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -8200,11 +8233,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "10f754deea21409e8772cc8cd14a1420817f3277b4599ac1f46fe2e3fd02d4d1",
+           "lakefile.toml": "ff3b9cb380efd76c78d886f2fbc9f3ced4059cd63418500b9b37800e5b0f3bc4",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "78d0fce597646608dc7424c14ec67381a17fe771f73ceab4d126e0118680450d"
+           "toolchain.json": "e1d94d15af8b1d4217d6ec53729280f378173503911047738af53808c3266d04"
          },
-         "sha256": "4fc3999750afbdca94f4d48ed0c5a8eaaba571f72b375b2f4ce7dff92de764ab"
+         "sha256": "b49c3d70d85c8db935490096e6196671f424481a4892345d80b360b957f9b0cc"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

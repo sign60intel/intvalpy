@@ -286,11 +286,15 @@ __all__ = [
     'check_kaucher_ordered_group_proof',
     'FORMAL_AE_INNER_ESTIMATE_CLAIM',
     'CENTERED_FORM_ENCLOSURE_CLAIM',
+    'BECK_CHARACTERIZATION_CLAIM',
     'KRAWCZYK_UNIQUENESS_CORE_CLAIM',
     'ROHN_EXTREMAL_CORE_CLAIM',
     'ABSOLUTE_REGULARITY_CLAIM',
     'formal_ae_inner_estimate_spec_facts',
     'centered_form_enclosure_spec_facts',
+    'beck_characterization_spec_facts',
+    'beck_characterization_facts',
+    'check_beck_characterization_proof',
     'krawczyk_uniqueness_core_spec_facts',
     'rohn_extremal_core_spec_facts',
     'absolute_regularity_spec_facts',
@@ -1116,6 +1120,9 @@ FORMAL_AE_INNER_ESTIMATE_CLAIM = (
 )
 CENTERED_FORM_ENCLOSURE_CLAIM = (
     'kernel.centered_form_enclosure.v1'
+)
+BECK_CHARACTERIZATION_CLAIM = (
+    'kernel.beck_characterization.v1'
 )
 KRAWCZYK_UNIQUENESS_CORE_CLAIM = (
     'kernel.krawczyk_uniqueness_core.v1'
@@ -3485,6 +3492,26 @@ _ABSOLUTE_REGULARITY_SPEC: Dict[str, Any] = {
     'conclusion': 'kaucher_sign_block_and_abs_matrix_regularity_agree',
 }
 
+_BECK_CHARACTERIZATION_SPEC: Dict[str, Any] = {
+    'theorem_name': 'beck_characterization',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'source_data_proper',
+        'united_member_recomputed',
+        'intersection_nonempty_recomputed',
+        'zero_membership_recomputed',
+        'characterization_agrees',
+    ),
+    'excluded_claims': (
+        'united_solution_set_enumeration',
+        'boundedness_criteria',
+        'np_hardness_of_membership',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'united_membership_meets_the_rhs_and_contains_zero',
+}
+
 _SUBDIVISION_HULL_CORE_SPEC: Dict[str, Any] = {
     'theorem_name': 'subdivision_hull_inclusion_core',
     'external_hypotheses': (),
@@ -3641,6 +3668,11 @@ def rohn_extremal_core_spec_facts() -> Dict[str, Any]:
 def absolute_regularity_spec_facts() -> Dict[str, Any]:
     """Return the public spec of the absolute-regularity core."""
     return dict(_ABSOLUTE_REGULARITY_SPEC)
+
+
+def beck_characterization_spec_facts() -> Dict[str, Any]:
+    """Return the public spec of the Bekker characterization core."""
+    return dict(_BECK_CHARACTERIZATION_SPEC)
 
 
 def subdivision_hull_core_spec_facts() -> Dict[str, Any]:
@@ -25167,6 +25199,116 @@ def check_absolute_regularity_proof(
             errors.append(f'{field} does not match the recomputed regularity fact')
     holds = all(
         bool(facts[field]) for field in _ABSOLUTE_REGULARITY_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def beck_characterization_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute Bekker's characterization on a membership witness."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Beck characterization inputs must be a dictionary',)}
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    rhs = _fraction_interval_vector(inputs.get('rhs'))
+    point = _fraction_point_vector(inputs.get('point'))
+    witness_matrix = _rational_matrix(inputs.get('witness_matrix'))
+    witness_rhs = _rational_vector(inputs.get('witness_rhs'))
+    errors: List[str] = []
+    for name, value in (
+        ('matrix', matrix),
+        ('rhs', rhs),
+        ('point', point),
+        ('witness_matrix', witness_matrix),
+        ('witness_rhs', witness_rhs),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        matrix is not None and rhs is not None and point is not None
+        and witness_matrix is not None and witness_rhs is not None
+    )
+    rows = len(matrix)
+    columns = len(matrix[0])
+    if (
+        len(rhs) != rows
+        or any(len(row) != columns for row in matrix)
+        or len(point) != columns
+        or len(witness_matrix) != rows
+        or any(len(row) != columns for row in witness_matrix)
+        or len(witness_rhs) != rows
+    ):
+        return {'errors': ('the Beck data dimensions are inconsistent',)}
+    product = [_row_sum_values(matrix[row], point) for row in range(rows)]
+    witness_member = all(
+        matrix[row][column][0] <= witness_matrix[row][column]
+        <= matrix[row][column][1]
+        for row in range(rows)
+        for column in range(columns)
+    )
+    witness_rhs_member = all(
+        rhs[row][0] <= witness_rhs[row] <= rhs[row][1]
+        for row in range(rows)
+    )
+    witness_solves = all(
+        sum(
+            witness_matrix[row][column] * point[column]
+            for column in range(columns)
+        ) == witness_rhs[row]
+        for row in range(rows)
+    )
+    united_member = witness_member and witness_rhs_member and witness_solves
+    intersection_nonempty = witness_rhs_member and all(
+        product[row][0] <= witness_rhs[row] <= product[row][1]
+        for row in range(rows)
+    )
+    zero_membership = all(
+        product[row][0] - rhs[row][1] <= 0
+        and 0 <= product[row][1] - rhs[row][0]
+        for row in range(rows)
+    )
+    return {
+        'errors': (),
+        'source_data_proper': True,
+        'united_member_recomputed': united_member,
+        'intersection_nonempty_recomputed': intersection_nonempty,
+        'zero_membership_recomputed': zero_membership,
+        'characterization_agrees': (
+            united_member == intersection_nonempty
+            and intersection_nonempty == zero_membership
+        ),
+    }
+
+
+def check_beck_characterization_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Bekker characterization core in Python."""
+    envelope = check_certificate(
+        certificate, BECK_CHARACTERIZATION_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Beck characterization inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _BECK_CHARACTERIZATION_SPEC, errors)
+    for field in _BECK_CHARACTERIZATION_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = beck_characterization_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _BECK_CHARACTERIZATION_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed Beck fact')
+    holds = all(
+        bool(facts[field]) for field in _BECK_CHARACTERIZATION_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -50730,6 +50872,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     KAUCHER_ORDERED_GROUP_CLAIM: check_kaucher_ordered_group_proof,
     FORMAL_AE_INNER_ESTIMATE_CLAIM: check_formal_ae_inner_estimate_proof,
     CENTERED_FORM_ENCLOSURE_CLAIM: check_centered_form_enclosure_proof,
+    BECK_CHARACTERIZATION_CLAIM: check_beck_characterization_proof,
     KRAWCZYK_UNIQUENESS_CORE_CLAIM: check_krawczyk_uniqueness_core_proof,
     ROHN_EXTREMAL_CORE_CLAIM: check_rohn_extremal_core_proof,
     ABSOLUTE_REGULARITY_CLAIM: check_absolute_regularity_proof,
@@ -51221,6 +51364,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.ae_characterization.v1': ('5.2.2',),
     'kernel.formal_ae_inner_estimate.v1': ('11.2.2',),
     'kernel.centered_form_enclosure.v1': ('3.3.2',),
+    'kernel.beck_characterization.v1': ('7.1.1',),
     'kernel.krawczyk_uniqueness_core.v1': ('8.3.3',),
     'kernel.rohn_extremal_core.v1': ('9.3.1',),
     'kernel.absolute_regularity.v1': ('12.2.2',),
