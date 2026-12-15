@@ -221,6 +221,9 @@ EXPECTED_CLAIMS = {
     'solver.core.oettli_orthant_constraints.v1': (
         ip.OETTLI_ORTHANT_CORE_CLAIM
     ),
+    'kernel.centered_form_enclosure.v1': (
+        ip.CENTERED_FORM_ENCLOSURE_CLAIM
+    ),
     'kernel.kaucher_strict_monotonicity.v1': (
         ip.KAUCHER_STRICT_MONOTONICITY_CLAIM
     ),

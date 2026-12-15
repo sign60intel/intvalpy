@@ -84,6 +84,7 @@
     "kernel/BoxLatticeLaws.lean": "7ebb4c0eedf95eb5b5ca7fbccc3c4ecc63d25f00442515a7de413c178a4c5a8d",
     "kernel/BranchAndBoundBounds.lean": "a18b3771dddb1ffd5169d9fb6acdc7e3a631db2ae8602bec9b5565621ab4890e",
     "kernel/BridgeCaseCore.lean": "69c782c8790f213e6d228084b1f9e1196915ea8fae62790ad3813c55de641e23",
+    "kernel/CenteredFormCore.lean": "c3ca04a940e96b859b2e5a3b2c0d0aa036f91c81151ef1556e8ce34f22d7e189",
     "kernel/ControllableOrthant.lean": "0c29d816d6ea11c986c0c5e7e28a8d1d349b12c82da2e588987b9f8942f04675",
     "kernel/ControllableSet.lean": "5c00543ba393e0a7d715539ee8567cc59bda4ee5dca8b745e710f3aba5133b63",
     "kernel/CosOutwardRounding.lean": "0a3d803d12b5f0facaf8fc12d327a6c5fd8c8f52acd69f0347c40aacbedd9c99",
@@ -4537,6 +4538,37 @@
       ]
     },
     {
+      "bound_claim": "kernel.centered_form_enclosure.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "centered_form_mean_value_identity_for_the_supplied_expression",
+        "transcendental_expression_support",
+        "global_range_optimality",
+        "binary64_interval_arithmetic"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "centered_form_enclosure: for a function f on the rational box X, a center c, a slope enclosure g and every point x in X with a mean-value representation f(x) = f(c) + sum j, slope_j * (x_j - c_j) and slope_j in g_j, the centered form f(c) + g.(X-c) contains f(x). Moreover, for every interval K containing the range of f on X and included in the centered form, max(K.lower - centered.lower, centered.upper - K.upper) <= sum j, wid(g_j) * mag(X_j - c_j); for K equal to the interval hull of the range this is the estimate (3.12) of book theorem 3.3.2. Lean: kernel/CenteredFormCore.lean. Only finite rational endpoints are covered; the DAG evaluation of a concrete expression, the mean-value identity for a supplied expression, transcendental functions, binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/CenteredFormCore.lean",
+      "proof_sha256": "c3ca04a940e96b859b2e5a3b2c0d0aa036f91c81151ef1556e8ce34f22d7e189",
+      "statement_sha256": "1a92ce300751260b72c3b5a47f04580f9f4361892c5f5914d7f7622f2da0361d",
+      "theorem_id": "kernel.centered_form_enclosure.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.controllable_midpoint_member.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -7772,11 +7804,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "79bfbb483f0db7b2debd19d1b6508d4e9a95ae69c60b4cfc32cf8468e25eeeeb",
+        "lakefile.toml": "f832b4fc12c9738fbed468db57283a9472c8efbc71508210be8f123bdb569917",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "f645b83de065570e37dbe6b1a1a7b516d7035670bb33707beee7fe659afc73a1"
+        "toolchain.json": "3dbb164ced80abb12ca6484535dacc10b9188439aab4ff0a11f350afde63dddc"
       },
-      "sha256": "d34a06d28f8c2783a6749d819bcf2ea38f03e83a7fab01e92e118cfe86fc72de"
+      "sha256": "dc9f7f7eb4ca22a4eb1ec52aa22c7fa75f640dcc36b160faacebffb6cee6f19e"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

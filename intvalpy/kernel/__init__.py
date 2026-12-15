@@ -453,6 +453,10 @@ from .proof_carrying import FORMAL_AE_INNER_ESTIMATE_CLAIM
 from .proof_carrying import formal_ae_inner_estimate_spec_facts
 from .proof_carrying import formal_ae_inner_estimate_facts
 from .proof_carrying import check_formal_ae_inner_estimate_proof
+from .proof_carrying import CENTERED_FORM_ENCLOSURE_CLAIM
+from .proof_carrying import centered_form_enclosure_spec_facts
+from .proof_carrying import centered_form_enclosure_facts
+from .proof_carrying import check_centered_form_enclosure_proof
 from .proof_carrying import KAUCHER_STRICT_MONOTONICITY_CLAIM
 from .proof_carrying import kaucher_strict_monotonicity_spec_facts
 from .proof_carrying import kaucher_strict_monotonicity_facts

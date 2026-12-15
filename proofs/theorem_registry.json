@@ -7162,6 +7162,35 @@
         "lp_solver_verification",
         "binary64_interval_arithmetic"
       ]
+    },
+    {
+      "theorem_id": "kernel.centered_form_enclosure.v1",
+      "bound_claim": "kernel.centered_form_enclosure.v1",
+      "formal_statement": "centered_form_enclosure: for a function f on the rational box X, a center c, a slope enclosure g and every point x in X with a mean-value representation f(x) = f(c) + sum j, slope_j * (x_j - c_j) and slope_j in g_j, the centered form f(c) + g.(X-c) contains f(x). Moreover, for every interval K containing the range of f on X and included in the centered form, max(K.lower - centered.lower, centered.upper - K.upper) <= sum j, wid(g_j) * mag(X_j - c_j); for K equal to the interval hull of the range this is the estimate (3.12) of book theorem 3.3.2. Lean: kernel/CenteredFormCore.lean. Only finite rational endpoints are covered; the DAG evaluation of a concrete expression, the mean-value identity for a supplied expression, transcendental functions, binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/CenteredFormCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "IEEE_754_rounding",
+        "Cython_extension_conformance",
+        "verified_libm_conformance",
+        "compiled_fenv_conformance",
+        "compiled_binary64_conformance",
+        "transcendental_operations",
+        "division_support",
+        "integer_power_support",
+        "machine_checked_mean_value_theorem",
+        "compiled_kernel_verification",
+        "centered_form_mean_value_identity_for_the_supplied_expression",
+        "transcendental_expression_support",
+        "global_range_optimality",
+        "binary64_interval_arithmetic"
+      ]
     }
   ]
 }

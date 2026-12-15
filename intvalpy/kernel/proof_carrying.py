@@ -285,7 +285,11 @@ __all__ = [
     'kaucher_ordered_group_facts',
     'check_kaucher_ordered_group_proof',
     'FORMAL_AE_INNER_ESTIMATE_CLAIM',
+    'CENTERED_FORM_ENCLOSURE_CLAIM',
     'formal_ae_inner_estimate_spec_facts',
+    'centered_form_enclosure_spec_facts',
+    'centered_form_enclosure_facts',
+    'check_centered_form_enclosure_proof',
     'formal_ae_inner_estimate_facts',
     'check_formal_ae_inner_estimate_proof',
     'KAUCHER_STRICT_MONOTONICITY_CLAIM',
@@ -1097,6 +1101,9 @@ KAUCHER_ORDERED_GROUP_CLAIM = (
 )
 FORMAL_AE_INNER_ESTIMATE_CLAIM = (
     'kernel.formal_ae_inner_estimate.v1'
+)
+CENTERED_FORM_ENCLOSURE_CLAIM = (
+    'kernel.centered_form_enclosure.v1'
 )
 KAUCHER_STRICT_MONOTONICITY_CLAIM = (
     'kernel.kaucher_strict_monotonicity.v1'
@@ -3323,6 +3330,32 @@ _OETTLI_ORTHANT_CORE_SPEC: Dict[str, Any] = {
     'conclusion': 'orthant_rows_are_the_oettli_inequalities',
 }
 
+_CENTERED_FORM_ENCLOSURE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'centered_form_enclosure',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'source_data_proper',
+        'center_belongs_to_box',
+        'point_belongs_to_box',
+        'slope_belongs_to_enclosure',
+        'mean_value_identity_recomputed',
+        'centered_form_encloses_value',
+        'outer_contains_value',
+        'outer_included_in_centered',
+        'endpoint_gaps_within_bound',
+        'distance_within_bound',
+    ),
+    'excluded_claims': (
+        'machine_checked_mean_value_theorem',
+        'centered_form_mean_value_identity_for_the_supplied_expression',
+        'transcendental_expression_support',
+        'compiled_kernel_verification',
+        'global_range_optimality',
+        'binary64_interval_arithmetic',
+    ),
+    'conclusion': 'centered_form_contains_value_and_satisfies_distance_bound',
+}
+
 _SUBDIVISION_HULL_CORE_SPEC: Dict[str, Any] = {
     'theorem_name': 'subdivision_hull_inclusion_core',
     'external_hypotheses': (),
@@ -3459,6 +3492,11 @@ def elimination_trace_core_spec_facts() -> Dict[str, Any]:
 def oettli_orthant_core_spec_facts() -> Dict[str, Any]:
     """Return the public spec of the Oettli orthant-row identity core."""
     return dict(_OETTLI_ORTHANT_CORE_SPEC)
+
+
+def centered_form_enclosure_spec_facts() -> Dict[str, Any]:
+    """Return the public spec of the centered-form enclosure core."""
+    return dict(_CENTERED_FORM_ENCLOSURE_SPEC)
 
 
 def subdivision_hull_core_spec_facts() -> Dict[str, Any]:
@@ -24399,6 +24437,146 @@ def formal_ae_inner_estimate_facts(inputs: Any) -> Dict[str, Any]:
             not (point_member and formal_solution_row) or ae_row_inclusion
         ),
     }
+
+
+def _mag_pair(value: Tuple[Fraction, Fraction]) -> Fraction:
+    return max(abs(value[0]), abs(value[1]))
+
+
+def centered_form_enclosure_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute one centered-form containment and distance witness."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('centered form inputs must be a dictionary',)}
+    box = _rational_bounds(inputs.get('box'))
+    center = _rational_vector(inputs.get('center'))
+    enclosure = _rational_bounds(inputs.get('slope_enclosure'))
+    point = _rational_vector(inputs.get('point'))
+    slope = _rational_vector(inputs.get('slope'))
+    function_center = _fraction(inputs.get('function_center'))
+    function_value = _fraction(inputs.get('function_value'))
+    outer = _rational_vector(inputs.get('outer'), 2)
+    errors: List[str] = []
+    for name, value in (
+        ('box', box),
+        ('center', center),
+        ('slope_enclosure', enclosure),
+        ('point', point),
+        ('slope', slope),
+        ('function_center', function_center),
+        ('function_value', function_value),
+        ('outer', outer),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        box is not None and center is not None and enclosure is not None
+        and point is not None and slope is not None
+        and function_center is not None and function_value is not None
+        and outer is not None
+    )
+    dimension = len(box)
+    if (
+        len(center) != dimension
+        or len(enclosure) != dimension
+        or len(point) != dimension
+        or len(slope) != dimension
+    ):
+        return {'errors': ('the centered-form dimensions are inconsistent',)}
+    if any(lower > upper for lower, upper in box) or any(
+        lower > upper for lower, upper in enclosure
+    ):
+        return {'errors': ('box and slope enclosure must be proper',)}
+    delta = [
+        (entry[0] - center[index], entry[1] - center[index])
+        for index, entry in enumerate(box)
+    ]
+    products = [
+        _ir_binary_result('mul', enclosure[index], delta[index])
+        for index in range(dimension)
+    ]
+    if any(product is None for product in products):
+        return {'errors': ('the centered-form products are undefined',)}
+    centered = (
+        function_center + sum(product[0] for product in products),
+        function_center + sum(product[1] for product in products),
+    )
+    center_member = all(
+        lower <= center[index] <= upper
+        for index, (lower, upper) in enumerate(box)
+    )
+    point_member = all(
+        lower <= point[index] <= upper
+        for index, (lower, upper) in enumerate(box)
+    )
+    slope_member = all(
+        enclosure[index][0] <= slope[index] <= enclosure[index][1]
+        for index in range(dimension)
+    )
+    expansion = function_center + sum(
+        slope[index] * (point[index] - center[index])
+        for index in range(dimension)
+    )
+    mean_value_identity = expansion == function_value
+    centered_encloses = centered[0] <= function_value <= centered[1]
+    outer_contains = outer[0] <= function_value <= outer[1]
+    outer_included = centered[0] <= outer[0] and outer[1] <= centered[1]
+    endpoint_gaps = max(outer[0] - centered[0], centered[1] - outer[1])
+    bound = sum(
+        (enclosure[index][1] - enclosure[index][0]) * _mag_pair(delta[index])
+        for index in range(dimension)
+    )
+    distance = max(abs(centered[0] - outer[0]), abs(centered[1] - outer[1]))
+    return {
+        'errors': (),
+        'source_data_proper': True,
+        'center_belongs_to_box': center_member,
+        'point_belongs_to_box': point_member,
+        'slope_belongs_to_enclosure': slope_member,
+        'mean_value_identity_recomputed': mean_value_identity,
+        'centered_form_encloses_value': centered_encloses,
+        'outer_contains_value': outer_contains,
+        'outer_included_in_centered': outer_included,
+        'endpoint_gaps_within_bound': endpoint_gaps <= bound,
+        'distance_within_bound': distance <= bound,
+    }
+
+
+def check_centered_form_enclosure_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the centered-form enclosure core in Python."""
+    envelope = check_certificate(
+        certificate, CENTERED_FORM_ENCLOSURE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('centered form inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _CENTERED_FORM_ENCLOSURE_SPEC, errors
+    )
+    for field in _CENTERED_FORM_ENCLOSURE_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = centered_form_enclosure_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _CENTERED_FORM_ENCLOSURE_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed centered fact')
+    holds = all(
+        bool(facts[field])
+        for field in _CENTERED_FORM_ENCLOSURE_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
 
 
 def check_kaucher_ordered_group_proof(
@@ -49959,6 +50137,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     CONTROLLABLE_ORTHANT_CLAIM: check_controllable_orthant_proof,
     KAUCHER_ORDERED_GROUP_CLAIM: check_kaucher_ordered_group_proof,
     FORMAL_AE_INNER_ESTIMATE_CLAIM: check_formal_ae_inner_estimate_proof,
+    CENTERED_FORM_ENCLOSURE_CLAIM: check_centered_form_enclosure_proof,
     KAUCHER_STRICT_MONOTONICITY_CLAIM: check_kaucher_strict_monotonicity_proof,
     OETTLI_SUFFICIENT_CORE_CLAIM: check_oettli_sufficient_core_proof,
     ADD_PROPER_CLAIM: check_add_proper_proof,
@@ -50446,6 +50625,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.gray_enumeration.v1': ('6.8.1',),
     'kernel.ae_characterization.v1': ('5.2.2',),
     'kernel.formal_ae_inner_estimate.v1': ('11.2.2',),
+    'kernel.centered_form_enclosure.v1': ('3.3.2',),
     'kernel.ae_modulus_characterization.v1': ('5.2.4',),
     'kernel.ae_orthant_convexity.v1': ('5.2.5',),
     'kernel.controllable_midpoint_member.v1': ('5.4.2',),
