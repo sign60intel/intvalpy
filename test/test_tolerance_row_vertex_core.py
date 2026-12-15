@@ -18,6 +18,7 @@ def tolerance_row_vertex_payload():
         'row_inclusions_hold': True,
         'vertex_conditions_hold': True,
         'description_agrees': True,
+        'vertex_row_count_bound': True,
         'vertex_rows_checked': 8,
     }
 
@@ -82,6 +83,7 @@ class ToleranceRowVertexFacts(unittest.TestCase):
         self.assertTrue(facts['row_inclusions_hold'])
         self.assertTrue(facts['vertex_conditions_hold'])
         self.assertTrue(facts['description_agrees'])
+        self.assertTrue(facts['vertex_row_count_bound'])
         self.assertEqual(facts['vertex_rows_checked'], 8)
 
     def test_nonmember_point_fails_both_conditions(self):

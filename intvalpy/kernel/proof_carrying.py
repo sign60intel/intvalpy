@@ -16328,6 +16328,7 @@ _TOLERANCE_ROW_VERTEX_SPEC: Dict[str, Any] = {
         'row_inclusions_hold',
         'vertex_conditions_hold',
         'description_agrees',
+        'vertex_row_count_bound',
     ),
     'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
         'matrix_vertex_form',
@@ -22520,7 +22521,9 @@ def tolerance_row_vertex_facts(inputs: Any) -> Dict[str, Any]:
 
     row_inclusions_hold = True
     vertex_conditions_hold = True
+    vertex_row_count_bound = True
     vertex_rows_checked = 0
+    distinct_vertex_rows = 0
     for row_index in range(rows):
         product_lower = Fraction(0)
         product_upper = Fraction(0)
@@ -22534,7 +22537,12 @@ def tolerance_row_vertex_facts(inputs: Any) -> Dict[str, Any]:
             bound[0] <= product_lower and product_upper <= bound[1]
         ):
             row_inclusions_hold = False
-        for vertex in _vertex_row_values(matrix[row_index], point):
+        vertices = _vertex_row_values(matrix[row_index], point)
+        distinct = len({tuple(vertex) for vertex in vertices})
+        distinct_vertex_rows += distinct
+        if distinct > (1 << columns):
+            vertex_row_count_bound = False
+        for vertex in vertices:
             vertex_rows_checked += 1
             value = sum(
                 vertex[column] * point[column] for column in range(columns)
@@ -22546,6 +22554,10 @@ def tolerance_row_vertex_facts(inputs: Any) -> Dict[str, Any]:
         'row_inclusions_hold': row_inclusions_hold,
         'vertex_conditions_hold': vertex_conditions_hold,
         'description_agrees': row_inclusions_hold == vertex_conditions_hold,
+        'vertex_row_count_bound': (
+            vertex_row_count_bound
+            and distinct_vertex_rows <= rows * (1 << columns)
+        ),
         'vertex_rows_checked': vertex_rows_checked,
     }
 
