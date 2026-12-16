@@ -7424,6 +7424,28 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "expression.polynomial_dag_lipschitz.v1",
+      "bound_claim": "expression.polynomial_dag_lipschitz.v1",
+      "formal_statement": "rational_polynomial_dag_lipschitz: for a finite rational polynomial DAG over proper endpoints, an explicit gradient-magnitude bound partialBound is defined, and for every inner box included in an outer box, dist(evaluate dag inner, evaluate dag outer) <= sum_j partialBound dag outer j * dist(inner j, outer j). rational_polynomial_dag_point_distance: for a point of the box the right-hand side is at most sum_j partialBound dag box j * wid(box j), i.e. the first-order accuracy estimate (3.8) with C = partialBound in the absolute weighted norm. The book's final step to dist(f_natural(x), ran(f,x)) uses only that ran(f,x) is contained in f_natural(x) and that f_natural is exact at points; both are documented, not re-proved. Real completeness, norm equivalence, division, powers, transcendental functions, binary64 and compiled execution are not claimed.",
+      "proof_file": "kernel/PolynomialDagLipschitz.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "norm_equivalence",
+        "real_completeness",
+        "division_support",
+        "integer_power_support",
+        "transcendental_operations",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

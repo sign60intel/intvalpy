@@ -481,6 +481,10 @@ from .proof_carrying import NONNEGATIVE_SOLUTION_BOX_CLAIM
 from .proof_carrying import nonnegative_solution_box_spec_facts
 from .proof_carrying import nonnegative_solution_box_facts
 from .proof_carrying import check_nonnegative_solution_box_proof
+from .proof_carrying import POLYNOMIAL_DAG_LIPSCHITZ_CLAIM
+from .proof_carrying import polynomial_dag_lipschitz_spec_facts
+from .proof_carrying import polynomial_dag_lipschitz_facts
+from .proof_carrying import check_polynomial_dag_lipschitz_proof
 from .proof_carrying import NARROW_FORMAL_SOLUTION_CLAIM
 from .proof_carrying import narrow_formal_solution_spec_facts
 from .proof_carrying import narrow_formal_solution_facts

@@ -110,9 +110,13 @@ __all__ = [
     'interval_subdistributivity_core_facts',
     'check_interval_subdistributivity_proof',
     'POLYNOMIAL_DAG_WIDTH_CLAIM',
+    'POLYNOMIAL_DAG_LIPSCHITZ_CLAIM',
     'polynomial_dag_width_spec_facts',
     'polynomial_dag_width_facts',
     'check_polynomial_dag_width_proof',
+    'polynomial_dag_lipschitz_spec_facts',
+    'polynomial_dag_lipschitz_facts',
+    'check_polynomial_dag_lipschitz_proof',
     'SPLIT_REFINEMENT_ENCLOSURE_CLAIM',
     'split_refinement_enclosure_spec_facts',
     'split_refinement_enclosure_facts',
@@ -999,6 +1003,9 @@ INTERVAL_SUBDISTRIBUTIVITY_CLAIM = (
 )
 POLYNOMIAL_DAG_WIDTH_CLAIM = (
     'expression.polynomial_dag_width_monotonicity.v1'
+)
+POLYNOMIAL_DAG_LIPSCHITZ_CLAIM = (
+    'expression.polynomial_dag_lipschitz.v1'
 )
 SPLIT_REFINEMENT_ENCLOSURE_CLAIM = (
     'expression.polynomial_dag_split_refinement_enclosure.v1'
@@ -15847,9 +15854,33 @@ _POLYNOMIAL_DAG_WIDTH_SPEC: Dict[str, Any] = {
 }
 
 
+_POLYNOMIAL_DAG_LIPSCHITZ_SPEC: Dict[str, Any] = {
+    'theorem_name': 'rational_polynomial_dag_lipschitz',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'source_data_proper',
+        'box_included',
+        'partial_bound_nonnegative',
+        'lipschitz_bound',
+        'point_distance_bound',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'norm_equivalence',
+        'real_completeness',
+        'solution_set_enclosure',
+    ),
+    'conclusion': 'dag_evaluation_is_lipschitz_in_the_box',
+}
+
+
 def polynomial_dag_width_spec_facts() -> Dict[str, Any]:
     """Return the public specification of the polynomial DAG width core."""
     return dict(_POLYNOMIAL_DAG_WIDTH_SPEC)
+
+
+def polynomial_dag_lipschitz_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the polynomial DAG Lipschitz core."""
+    return dict(_POLYNOMIAL_DAG_LIPSCHITZ_SPEC)
 
 
 _SPLIT_REFINEMENT_ENCLOSURE_SPEC: Dict[str, Any] = {
@@ -19566,6 +19597,172 @@ def polynomial_dag_width_facts(inputs: Any) -> Dict[str, Any]:
         'outer_width': outer_width,
         'width_monotonicity_preserved': inner_width <= outer_width,
     }
+
+
+def _interval_magnitude(entry: Tuple[Fraction, Fraction]) -> Fraction:
+    return max(abs(entry[0]), abs(entry[1]))
+
+
+def _polynomial_dag_partial_bound(
+    node: Any, outer_box: Sequence[Tuple[Fraction, Fraction]]
+) -> Optional[List[Fraction]]:
+    """Gradient-magnitude bound of the serialized polynomial DAG."""
+    if not isinstance(node, dict):
+        return None
+    dimension = len(outer_box)
+    kind = node.get('kind')
+    if kind == 'constant':
+        return [Fraction(0) for _ in range(dimension)]
+    if kind == 'variable':
+        index = node.get('index')
+        if isinstance(index, bool) or not isinstance(index, int):
+            return None
+        if index < 0 or index >= dimension:
+            return None
+        return [
+            Fraction(1) if other == index else Fraction(0)
+            for other in range(dimension)
+        ]
+    if kind == 'unary':
+        if node.get('operation') != 'negation':
+            return None
+        return _polynomial_dag_partial_bound(node.get('operand'), outer_box)
+    if kind != 'binary':
+        return None
+    operation = node.get('operation')
+    left = _polynomial_dag_partial_bound(node.get('left'), outer_box)
+    right = _polynomial_dag_partial_bound(node.get('right'), outer_box)
+    if left is None or right is None:
+        return None
+    if operation in ('addition', 'subtraction'):
+        return [first + second for first, second in zip(left, right)]
+    if operation != 'multiplication':
+        return None
+    left_value = _evaluate_rational_expression_dag(node.get('left'), outer_box)
+    right_value = _evaluate_rational_expression_dag(node.get('right'), outer_box)
+    if left_value is None or right_value is None:
+        return None
+    return [
+        _interval_magnitude(right_value) * first
+        + _interval_magnitude(left_value) * second
+        for first, second in zip(left, right)
+    ]
+
+
+def polynomial_dag_lipschitz_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute theorem 3.2.2's Lipschitz bound for a polynomial DAG."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('DAG Lipschitz inputs must be a dictionary',)}
+    dag = inputs.get('dag')
+    inner_box = _rational_bounds(inputs.get('inner_box'))
+    outer_box = _rational_bounds(inputs.get('outer_box'))
+    point = _rational_vector(inputs.get('point'))
+    errors: List[str] = []
+    if not isinstance(dag, dict):
+        errors.append('expression DAG must be a dictionary')
+    if inner_box is None:
+        errors.append('inner box has the wrong shape')
+    if outer_box is None:
+        errors.append('outer box has the wrong shape')
+    if point is None:
+        errors.append('point has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert inner_box is not None and outer_box is not None and point is not None
+    if (
+        len(inner_box) != len(outer_box)
+        or len(point) != len(outer_box)
+        or not outer_box
+    ):
+        return {'errors': ('the DAG Lipschitz data dimensions are inconsistent',)}
+    inner_value = _evaluate_rational_expression_dag(dag, inner_box)
+    outer_value = _evaluate_rational_expression_dag(dag, outer_box)
+    point_value = _evaluate_rational_expression_dag(
+        dag, [(value, value) for value in point]
+    )
+    partial = _polynomial_dag_partial_bound(dag, outer_box)
+    if (
+        inner_value is None or outer_value is None
+        or point_value is None or partial is None
+    ):
+        return {'errors': ('the polynomial DAG cannot be evaluated',)}
+    input_distance = [
+        max(abs(inner[0] - outer[0]), abs(inner[1] - outer[1]))
+        for inner, outer in zip(inner_box, outer_box)
+    ]
+    distance = max(
+        abs(inner_value[0] - outer_value[0]),
+        abs(inner_value[1] - outer_value[1]),
+    )
+    point_distance = max(
+        abs(outer_value[0] - point_value[0]),
+        abs(outer_value[1] - point_value[1]),
+    )
+    point_member = all(
+        outer[0] <= value <= outer[1] for value, outer in zip(point, outer_box)
+    )
+    width = [outer[1] - outer[0] for outer in outer_box]
+    return {
+        'errors': (),
+        'source_data_proper': all(
+            entry[0] <= entry[1] for entry in inner_box + outer_box
+        ),
+        'box_included': all(
+            outer[0] <= inner[0] and inner[1] <= outer[1]
+            for inner, outer in zip(inner_box, outer_box)
+        ),
+        'partial_bound_nonnegative': all(value >= 0 for value in partial),
+        'lipschitz_bound': bool(
+            distance
+            <= sum(
+                (bound * delta for bound, delta in zip(partial, input_distance)),
+                Fraction(0),
+            )
+        ),
+        'point_distance_bound': bool(
+            point_member
+            and point_distance
+            <= sum(
+                (bound * entry for bound, entry in zip(partial, width)),
+                Fraction(0),
+            )
+        ),
+    }
+
+
+def check_polynomial_dag_lipschitz_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the polynomial DAG Lipschitz core in Python."""
+    envelope = check_certificate(
+        certificate, POLYNOMIAL_DAG_LIPSCHITZ_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('DAG Lipschitz inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _POLYNOMIAL_DAG_LIPSCHITZ_SPEC, errors
+    )
+    for field in _POLYNOMIAL_DAG_LIPSCHITZ_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = polynomial_dag_lipschitz_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _POLYNOMIAL_DAG_LIPSCHITZ_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed DAG fact')
+    holds = all(
+        bool(facts[field]) for field in _POLYNOMIAL_DAG_LIPSCHITZ_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
 
 
 def check_polynomial_dag_width_proof(
@@ -52020,6 +52217,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     EXPRESSION_POLYNOMIAL_CORE_CLAIM: check_expression_polynomial_core_proof,
     INTERVAL_SUBDISTRIBUTIVITY_CLAIM: check_interval_subdistributivity_proof,
     POLYNOMIAL_DAG_WIDTH_CLAIM: check_polynomial_dag_width_proof,
+    POLYNOMIAL_DAG_LIPSCHITZ_CLAIM: check_polynomial_dag_lipschitz_proof,
     SPLIT_REFINEMENT_ENCLOSURE_CLAIM: check_split_refinement_enclosure_proof,
     MULTI_BOX_HULL_ENCLOSURE_CLAIM: check_multi_box_hull_enclosure_proof,
     INTERVAL_WIDTH_ADDITIVITY_CLAIM: check_interval_width_additivity_proof,
@@ -52586,6 +52784,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.beck_characterization.v1': ('7.1.1',),
     'kernel.tolerance_formal_inner.v1': ('11.3.2',),
     'kernel.nonnegative_solution_box.v1': ('11.6.1',),
+    'expression.polynomial_dag_lipschitz.v1': ('3.2.2',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

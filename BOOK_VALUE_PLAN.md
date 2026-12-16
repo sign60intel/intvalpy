@@ -380,6 +380,16 @@ freeze-tag, non-claims, гейты, CI и не объявляет Level 3/4.
   `(1+η)/(1−η)` относительно огибающей Ξ остаются вне границы.
   BCI 0.4692.
 
+- 2026-12-16: 3.2.2 переведена `W → M partial`
+  (`expression.polynomial_dag_lipschitz.v1`, `PolynomialDagLipschitz.lean`).
+  Для polynomial DAG определена явная граница градиента `partialBound` и
+  доказана Lipschitz-оценка `dist(f(x), f(y)) ≤ Σ g_j dist(x_j, y_j)` для
+  вложенных брусов, а для точки бруса
+  `dist(f(x), f(ξ)) ≤ Σ g_j wid(x_j)` — первый порядок точности (3.8) с
+  `C = partialBound`. Финальный переход к `ran(f,x)` через включение и
+  точность в точке документирован, но не перепроверен; эквивалентность
+  норм и вещественная семантика вне границы. BCI 0.4754.
+
 - 2026-12-16: 12.2.2 переведена `M partial → M full`. В
   `AbsoluteRegularityCore.lean` доказаны детерминантное тождество
   `det Qe = det Q · det |Q|` для знаково-блочной матрицы `Qe`

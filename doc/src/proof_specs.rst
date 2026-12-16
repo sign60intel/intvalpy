@@ -63,6 +63,7 @@ Registered claims:
      "expression.centered_form_evaluation.v1",
      "expression.dag_inclusion_pair.v1",
      "expression.polynomial_dag_family_hull_enclosure.v1",
+     "expression.polynomial_dag_lipschitz.v1",
      "expression.polynomial_dag_point_evaluation_exact.v1",
      "expression.polynomial_dag_split_refinement_enclosure.v1",
      "expression.polynomial_dag_width_monotonicity.v1",
@@ -458,6 +459,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/OrthantEliminationCore.lean": "457c40b5ceed630543b744c630b02f20d8f0b027ef32f1abe290467b1cb27560",
        "kernel/OutwardArithmetic.lean": "71ff91ed9995f8148e135dd97fd7806a4a6eac45a9feb80f402a87974a01ef4e",
        "kernel/OutwardRounding.lean": "06ab1ec3d8d42fff89d1bf701950e74272bcecc77f6d46370856ea77fa4e4050",
+       "kernel/PolynomialDagLipschitz.lean": "48116d358eaca5aac23cadc4ce2feba753193bd724be823012f0f44177fc4815",
        "kernel/PolynomialDagPointEvaluation.lean": "03e68efaab6703102a0f41f37022be7252e34361739f16e4b4e9d81ba7e77066",
        "kernel/PolynomialDagWidthMonotonicity.lean": "1a2de56a50660eb1aedf2c060d2b1f481c07d8f68a20cb135ae05bbc742fa332",
        "kernel/PositiveProperNegativePower.lean": "2193f4cd3ac3d242062bf74c83a6e3ba84ae607f24f60f222260d2ba0dd2509f",
@@ -540,6 +542,30 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "ed1f494ee1b10b90fb6492fdea26f0a5bf20c0388c6324758a7bf88beb74aee1",
          "statement_sha256": "9dca90205350fd4741edf902e740c9917b95c4b9e3ef0d2034e93802a8225423",
          "theorem_id": "expression.polynomial_dag_family_hull_enclosure.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "expression.polynomial_dag_lipschitz.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "norm_equivalence",
+           "real_completeness",
+           "division_support",
+           "integer_power_support",
+           "transcendental_operations",
+           "binary64_interval_arithmetic",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "rational_polynomial_dag_lipschitz: for a finite rational polynomial DAG over proper endpoints, an explicit gradient-magnitude bound partialBound is defined, and for every inner box included in an outer box, dist(evaluate dag inner, evaluate dag outer) <= sum_j partialBound dag outer j * dist(inner j, outer j). rational_polynomial_dag_point_distance: for a point of the box the right-hand side is at most sum_j partialBound dag box j * wid(box j), i.e. the first-order accuracy estimate (3.8) with C = partialBound in the absolute weighted norm. The book's final step to dist(f_natural(x), ran(f,x)) uses only that ran(f,x) is contained in f_natural(x) and that f_natural is exact at points; both are documented, not re-proved. Real completeness, norm equivalence, division, powers, transcendental functions, binary64 and compiled execution are not claimed.",
+         "proof_file": "kernel/PolynomialDagLipschitz.lean",
+         "proof_sha256": "48116d358eaca5aac23cadc4ce2feba753193bd724be823012f0f44177fc4815",
+         "statement_sha256": "243ed0b06e22aaba1afeb9fe1e1e7abdd8a4b8d5cd982798db645bc3f68884da",
+         "theorem_id": "expression.polynomial_dag_lipschitz.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -8370,11 +8396,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "c4ef3d0ba6c75cebf6a583c6370e1b05262aaaad7e2a2c1d82ad2bc83cb42a96",
+           "lakefile.toml": "80a5fb9e17b850fe5d3ff28b98e2f6d02296a7024ed28d1f7e1c69ff03b5acd2",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "d2e9b160efbcd66ac9268b213798f223cd27ec2168aeb9335a6c76d27bc082cc"
+           "toolchain.json": "79f76d9661ab06a413e4ebad7c347e4be4f9fb4fb356bf203028393e2149205f"
          },
-         "sha256": "2526cc58dfabc45771f5be59cdc2a438f2e9518cbd0340e7bf33222f40a90ca5"
+         "sha256": "5278ea993b1df06abcc6a273448dd358889ceacdaea93d074699c2bc365f4e6e"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

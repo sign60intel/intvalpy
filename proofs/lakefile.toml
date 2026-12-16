@@ -167,6 +167,7 @@ roots = [
   "kernel.BaumannCore",
   "kernel.FamilyHullMonotonicity",
   "kernel.BoxLatticeLaws",
+  "kernel.PolynomialDagLipschitz",
   "kernel.PolynomialDagPointEvaluation",
   "kernel.SplitHullEquality",
   "kernel.SplitWidthAdditivity",

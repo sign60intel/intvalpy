@@ -211,7 +211,8 @@
     "kernel.nonnegative_solution_box.v1",
     "kernel.baumann_center_core.v1",
     "kernel.narrow_formal_solution.v1",
-    "kernel.krawczyk_metric_contraction.v1"
+    "kernel.krawczyk_metric_contraction.v1",
+    "expression.polynomial_dag_lipschitz.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",

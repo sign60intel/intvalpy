@@ -248,6 +248,9 @@ EXPECTED_CLAIMS = {
     'kernel.krawczyk_metric_contraction.v1': (
         ip.KRAWCZYK_METRIC_CONTRACTION_CLAIM
     ),
+    'expression.polynomial_dag_lipschitz.v1': (
+        ip.POLYNOMIAL_DAG_LIPSCHITZ_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),
