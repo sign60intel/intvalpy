@@ -248,6 +248,50 @@ theorem tolerance_rohn_iff {m n : Nat}
     · exact hlower_bound
     · exact hupper_bound
 
+/-- Oettli-Prager form of the tolerance solution set (book §6.2): membership is
+equivalent to the finite system
+`|(mid A) x - mid b| <= rad b - (rad A) |x|`. -/
+theorem tolerance_mid_rad_iff {m n : Nat}
+    (matrix : Fin (m + 1) → Fin n → Interval) (rhs : Fin (m + 1) → Interval)
+    (point : Fin n → ℚ) (proper_matrix : ∀ i j, (matrix i j).IsProper) :
+    toleranceMember matrix rhs point ↔
+      ∀ row,
+        |∑ column, mid (matrix row column) * point column - mid (rhs row)| ≤
+          rad (rhs row) -
+            ∑ column, rad (matrix row column) * |point column| := by
+  have hlower_sum : ∀ row,
+      (rowProduct matrix point row).lower =
+        (∑ column, mid (matrix row column) * point column) -
+          ∑ column, rad (matrix row column) * |point column| := by
+    intro row
+    rw [rowProduct_lower_as_sum matrix point row proper_matrix,
+      Finset.sum_sub_distrib]
+  have hupper_sum : ∀ row,
+      (rowProduct matrix point row).upper =
+        (∑ column, mid (matrix row column) * point column) +
+          ∑ column, rad (matrix row column) * |point column| := by
+    intro row
+    rw [rowProduct_upper_as_sum matrix point row proper_matrix,
+      Finset.sum_add_distrib]
+  constructor
+  · intro hmember row
+    have hrow := hmember row
+    have hlower := hrow.1
+    have hupper := hrow.2
+    rw [hlower_sum row, lower_eq_mid_sub_rad (rhs row)] at hlower
+    rw [hupper_sum row, upper_eq_mid_add_rad (rhs row)] at hupper
+    rw [abs_le]
+    constructor <;> linarith
+  · intro hbound row
+    have hrow := hbound row
+    rw [abs_le] at hrow
+    constructor
+    · rw [hlower_sum row, lower_eq_mid_sub_rad (rhs row)]
+      linarith [hrow.1]
+    · rw [hupper_sum row, upper_eq_mid_add_rad (rhs row)]
+      linarith [hrow.2]
+
+
 end ToleranceRohn
 
 end IntvalpyKernel

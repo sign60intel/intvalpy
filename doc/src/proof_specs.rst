@@ -502,7 +502,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/ToleranceFormalInner.lean": "6658cfb633fc9997345e8a8c62ebfa922d465d618d5f0f96eee0f0c736803d4c",
        "kernel/ToleranceFunctional.lean": "260580655d85185ee6bcc1bf71c8a3651b1efe93b9f81f461e8bbb8705849fbd",
        "kernel/ToleranceInconsistency.lean": "e585d88b7be65b3e41a078c4e0c7798ebd0500cce10fe8810463d03369dbc350",
-       "kernel/ToleranceRohn.lean": "bbe63dd5c9b2c385918c74d947a40124727bed91ebc6e2b0f8ec5f67f0995216",
+       "kernel/ToleranceRohn.lean": "983892a6020e3cb38934ff4975e8a4c2a856b9e8773689aec56bd8b9da42ae08",
        "kernel/ToleranceRowVertex.lean": "9e527466cbcf8c12d340aceb52ebd268104168a57b9cdb2145f3736302f6a73d",
        "kernel/TrueZeroIntervalDivision.lean": "f4abcbde87d0223317a7c01f8f5febef7ce6d360cdd8674aec7cf079f3b93774",
        "kernel/ZeroDivisorLaws.lean": "d193dadf69422649f62f811cbe3ef396e0a4ea644d5cc39d5ff86cda2feae5c0",
@@ -7719,10 +7719,10 @@ conformance or machine-checked transcendental series remainders.
            "optimal_or_sharp_enclosure"
          ],
          "external_hypotheses": [],
-         "formal_statement": "tolerance_rohn_iff: for a proper rational interval matrix A, a rational interval right-hand side b and a rational point x, x lies in the tolerance solution set if and only if there are nonnegative rational vectors x' and x'' with x = x' - x'' such that the interval A x' - A x'' (endpoints A.lower x' - A.upper x'', A.upper x' - A.lower x'') is included in b (theorem 6.2.2, Rohn's representation 6.13). The file also machine-checks the endpoint identities A x = [(mid A) x - (rad A)|x|, (mid A) x + (rad A)|x|]. Lean: kernel/ToleranceRohn.lean. Only finite rational data and proper interval rows are covered; polyhedrality, boundedness, enumeration of solutions, linear-programming algorithms, binary64 and compiled conformance are not claimed.",
+         "formal_statement": "tolerance_rohn_iff: for a proper rational interval matrix A, a rational interval right-hand side b and a rational point x, x lies in the tolerance solution set if and only if there are nonnegative rational vectors x' and x'' with x = x' - x'' such that the interval A x' - A x'' (endpoints A.lower x' - A.upper x'', A.upper x' - A.lower x'') is included in b (theorem 6.2.2, Rohn's representation 6.13). The file also machine-checks the endpoint identities A x = [(mid A) x - (rad A)|x|, (mid A) x + (rad A)|x|] and the Oettli-Prager form of §6.2: membership is equivalent to the finite system |(mid A) x - mid b| <= rad b - (rad A) |x|. Lean: kernel/ToleranceRohn.lean. Only finite rational data and proper interval rows are covered; polyhedrality, boundedness, enumeration of solutions, linear-programming algorithms, binary64 and compiled conformance are not claimed.",
          "proof_file": "kernel/ToleranceRohn.lean",
-         "proof_sha256": "bbe63dd5c9b2c385918c74d947a40124727bed91ebc6e2b0f8ec5f67f0995216",
-         "statement_sha256": "a24c0a96ef2a9f5026f1b9af6e812995b96bbfdf9cda5c77db14349c2cbcca45",
+         "proof_sha256": "983892a6020e3cb38934ff4975e8a4c2a856b9e8773689aec56bd8b9da42ae08",
+         "statement_sha256": "dd8742b3b389ae0efc2bc05c65d695c807082ea44b1abc704555c50b28dd327e",
          "theorem_id": "kernel.tolerance_rohn_representation.v1",
          "trusted_axioms": [
            "Classical.choice",
