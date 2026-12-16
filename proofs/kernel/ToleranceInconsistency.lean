@@ -549,6 +549,49 @@ theorem tolerance_inconsistent_of_narrowness {m n : Nat}
       exact hnonzero_row
   linarith
 
+/-- Condition (i) of theorem 6.4.1 cannot be dropped: for `A = [-1, 2]` and
+`b = [-2, 6]` the tolerance set contains `1`, while `χ(A) = -1/2 < -1/3 = χ(b)`. -/
+theorem condition_one_is_essential :
+    (∃ point : Fin 1 → ℚ,
+      toleranceMember (fun (_ : Fin 1) (_ : Fin 1) => (⟨-1, 2⟩ : Interval))
+        (fun (_ : Fin 1) => (⟨-2, 6⟩ : Interval)) point) ∧
+    narrowness (⟨-1, 2⟩ : Interval) < narrowness (⟨-2, 6⟩ : Interval) := by
+  constructor
+  · refine ⟨fun _ => 1, ?_⟩
+    intro row
+    have hrow : rowProduct
+        (fun (_ : Fin 1) (_ : Fin 1) => (⟨-1, 2⟩ : Interval))
+        (fun _ => (1 : ℚ)) row = ⟨-1, 2⟩ := by
+      ext <;>
+        simp [rowProduct, irMul, standardLower, standardUpper, pointInterval] <;>
+        norm_num
+    rw [hrow]
+    show (-2 : ℚ) ≤ -1 ∧ (2 : ℚ) ≤ 6
+    norm_num
+  · norm_num [narrowness]
+
+/-- The zero-free hypothesis of the narrowness inclusion law (1.46) is
+necessary: `[-1, 1] ⊆ [-1, 2] ⊆ [-2, 2]`, but `χ([-1, 2]) = -1/2` lies
+strictly above `χ([-1, 1]) = χ([-2, 2]) = -1`. -/
+theorem narrowness_not_monotone_without_zero_free :
+    Included (⟨-1, 1⟩ : Interval) (⟨-1, 2⟩ : Interval) ∧
+    Included (⟨-1, 2⟩ : Interval) (⟨-2, 2⟩ : Interval) ∧
+    narrowness (⟨-1, 1⟩ : Interval) = -1 ∧
+    narrowness (⟨-2, 2⟩ : Interval) = -1 ∧
+    narrowness (⟨-1, 2⟩ : Interval) = -1 / 2 := by
+  have h1 : Included (⟨-1, 1⟩ : Interval) (⟨-1, 2⟩ : Interval) :=
+    ⟨le_rfl, by norm_num⟩
+  have h2 : Included (⟨-1, 2⟩ : Interval) (⟨-2, 2⟩ : Interval) :=
+    ⟨by norm_num, le_rfl⟩
+  have h3 : narrowness (⟨-1, 1⟩ : Interval) = -1 := by
+    norm_num [narrowness]
+  have h4 : narrowness (⟨-2, 2⟩ : Interval) = -1 := by
+    norm_num [narrowness]
+  have h5 : narrowness (⟨-1, 2⟩ : Interval) = -1 / 2 := by
+    norm_num [narrowness]
+  exact ⟨h1, h2, h3, h4, h5⟩
+
+
 end ToleranceInconsistency
 
 end IntvalpyKernel
