@@ -6272,7 +6272,7 @@
     {
       "theorem_id": "kernel.interval_norm_monotone.v1",
       "bound_claim": "kernel.interval_norm_monotone.v1",
-      "formal_statement": "interval_norm_monotone: for a nonempty finite family of proper rational intervals inner_i included in outer_i, mag(inner_i)=max(|lower|,|upper|) <= mag(outer_i) and the sup-norm is monotone. Lean: kernel/IntervalNormCore.lean, theorem normInf_monotone. No matrix norm submultiplicativity, solution-set enclosure, binary64 or compiled conformance is claimed.",
+      "formal_statement": "interval_norm_monotone: for a nonempty finite family of proper rational intervals inner_i included in outer_i, mag(inner_i)=max(|lower|,|upper|) <= mag(outer_i) and the sup-norm is monotone. Lean: kernel/IntervalNormCore.lean, theorem normInf_monotone. The row-sum sup-norm of an interval matrix is also defined and its consistency with the vector sup-norm (||A x|| <= ||A|| ||x||) and its submultiplicativity (||A B|| <= ||A|| ||B||) are machine-checked for proper entries, together with the magnitude laws mag(add) <= mag + mag and mag(irMul) <= mag * mag. Solution-set enclosure, binary64 or compiled conformance are not claimed.",
       "proof_file": "kernel/IntervalNormCore.lean",
       "trusted_axioms": [
         "Classical.choice",
@@ -6292,7 +6292,6 @@
         "integer_power_support",
         "machine_checked_mean_value_theorem",
         "compiled_kernel_verification",
-        "matrix_norm_submultiplicativity",
         "solution_set_enclosure",
         "optimal_or_sharp_enclosure"
       ]

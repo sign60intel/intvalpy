@@ -43,6 +43,14 @@ def norm_payload():
         'inner_norm_recomputed': True,
         'outer_norm_recomputed': True,
         'norm_monotone': True,
+        'matrix': [[['0', '2'], ['1', '1']], [['-1', '1'], ['2', '3']]],
+        'vector': [['1', '2'], ['0', '1']],
+        'right_matrix': [
+            [['1', '1'], ['0', '2']],
+            [['-2', '0'], ['1', '2']],
+        ],
+        'matvec_norm_consistency': True,
+        'matrix_norm_submultiplicativity': True,
     }
 
 

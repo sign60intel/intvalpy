@@ -326,6 +326,14 @@ freeze-tag, non-claims, гейты, CI и не объявляет Level 3/4.
   доказано раньше, деление также упаковано в отдельном ядре
   `kernel.rational_division_zero_free.v1`. BCI 0.4262.
 
+- 2026-12-16: 2.3 переведена `M partial → M full`. В `IntervalNormCore.lean`
+  добавлены row-sum sup-норма интервальной матрицы (`matrixNorm`),
+  согласованность с векторной sup-нормой (`normInf_matVec_le`,
+  `||Ax|| ≤ ||A||·||x||`), субмультипликативность
+  (`matrixNorm_matMul_le`, `||AB|| ≤ ||A||·||B||`) и законы магнитуды
+  (`mag_add_le`, `mag_irMul_le`). Python-контракт пересчитывает оба
+  неравенства на точных рациональных данных. BCI 0.4338.
+
 - 2026-12-16: 12.2.2 переведена `M partial → M full`. В
   `AbsoluteRegularityCore.lean` доказаны детерминантное тождество
   `det Qe = det Q · det |Q|` для знаково-блочной матрицы `Qe`

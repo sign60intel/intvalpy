@@ -16307,9 +16307,10 @@ _INTERVAL_NORM_MONOTONE_SPEC: Dict[str, Any] = {
         'inner_norm_recomputed',
         'outer_norm_recomputed',
         'norm_monotone',
+        'matvec_norm_consistency',
+        'matrix_norm_submultiplicativity',
     ),
     'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
-        'matrix_norm_submultiplicativity',
         'solution_set_enclosure',
         'optimal_or_sharp_enclosure',
         'compiled_kernel_verification',
@@ -21670,6 +21671,77 @@ def interval_norm_monotone_facts(inputs: Any) -> Dict[str, Any]:
 
     declared_inner = declared_magnitudes(inputs.get('inner_magnitudes'))
     declared_outer = declared_magnitudes(inputs.get('outer_magnitudes'))
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    vector = _fraction_interval_vector(inputs.get('vector'))
+    right_matrix = _fraction_interval_matrix(inputs.get('right_matrix'))
+    if matrix is None or vector is None or right_matrix is None:
+        return {
+            'errors': ('matrix, vector and right matrix have the wrong shape',)
+        }
+    rows = len(matrix)
+    columns = len(matrix[0])
+    if (
+        any(len(row) != columns for row in matrix)
+        or len(vector) != columns
+        or len(right_matrix) != columns
+        or any(len(row) != len(right_matrix[0]) for row in right_matrix)
+        or not right_matrix[0]
+    ):
+        return {
+            'errors': ('matrix, vector and right matrix dimensions are inconsistent',)
+        }
+
+    def interval_product(left, right):
+        corners = (
+            left[0] * right[0],
+            left[0] * right[1],
+            left[1] * right[0],
+            left[1] * right[1],
+        )
+        return min(corners), max(corners)
+
+    def interval_sum(pairs):
+        return (
+            sum(pair[0] for pair in pairs),
+            sum(pair[1] for pair in pairs),
+        )
+
+    def matrix_norm(entries):
+        return max(
+            sum(_interval_magnitude(pair) for pair in row) for row in entries
+        )
+
+    def vector_norm(entries):
+        return max(_interval_magnitude(pair) for pair in entries)
+
+    product_matrix_vector = [
+        interval_sum([
+            interval_product(matrix[row][column], vector[column])
+            for column in range(columns)
+        ])
+        for row in range(rows)
+    ]
+    product_matrix_matrix = [
+        [
+            interval_sum([
+                interval_product(matrix[row][index], right_matrix[index][column])
+                for index in range(columns)
+            ])
+            for column in range(len(right_matrix[0]))
+        ]
+        for row in range(rows)
+    ]
+    matrix_norm_value = matrix_norm(matrix)
+    vector_norm_value = vector_norm(vector)
+    right_norm_value = matrix_norm(right_matrix)
+    matvec_consistency = (
+        vector_norm(product_matrix_vector)
+        <= matrix_norm_value * vector_norm_value
+    )
+    submultiplicativity = (
+        matrix_norm(product_matrix_matrix)
+        <= matrix_norm_value * right_norm_value
+    )
     return {
         'errors': (),
         'inner': inner,
@@ -21686,6 +21758,10 @@ def interval_norm_monotone_facts(inputs: Any) -> Dict[str, Any]:
         'inner_norm_recomputed': _fraction(inputs.get('inner_norm')) == inner_norm,
         'outer_norm_recomputed': _fraction(inputs.get('outer_norm')) == outer_norm,
         'norm_monotone': inclusion and inner_norm <= outer_norm,
+        'matrix_norm': matrix_norm_value,
+        'vector_norm': vector_norm_value,
+        'matvec_norm_consistency': matvec_consistency,
+        'matrix_norm_submultiplicativity': submultiplicativity,
     }
 
 
