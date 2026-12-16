@@ -7404,6 +7404,26 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.krawczyk_metric_contraction.v1",
+      "bound_claim": "kernel.krawczyk_metric_contraction.v1",
+      "formal_statement": "krawczyk_metric_contraction: for an interval matrix C and interval vectors d, x, y, the interval-vector multimetric Dist(C x, C y) is bounded entrywise by |C| Dist(x, y), and ||Dist(C x, C y)||_inf <= |||C|||_inf ||Dist(x, y)||_inf; the same bound holds for the Krawczyk map x -> d + C x of (7.45). krawczyk_error_factor: if e <= C e + C step for nonnegative e, step and ||C||_inf < 1, then ||e||_inf <= ||C||_inf / (1 - ||C||_inf) * ||step||_inf, the norm form of the a posteriori estimate (7.49). The existence of the iteration limit, the two-sided comparison (1 + eta)/(1 - eta) ||rad hull Xi|| with the exact solution hull, real completeness, binary64 and compiled execution are not claimed.",
+      "proof_file": "kernel/KrawczykMetricCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "banach_fixed_point_limit",
+        "existence_of_iteration_limit",
+        "solution_hull_radius_comparison",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

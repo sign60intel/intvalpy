@@ -125,6 +125,7 @@
     "kernel/KaucherStrictMonotonicity.lean": "cc22623c2c2e87a6d9bd054bcf1ea8462ebe7fae047ebc2c9dfd171bee84a726",
     "kernel/KaucherZeroDivisorIff.lean": "6e4763e1a31380c60d856e8c9208ab403c619f77c0cd1568c927c5c4092e93ca",
     "kernel/KernelMathlib.lean": "5f992127ef4c93fa51caa70bc05cdc32fd48439820cbd0810f3f22f7a045a51c",
+    "kernel/KrawczykMetricCore.lean": "ca470eaf9395235b1b1b0983ae0ffa0c1711acce40faf213e3b8dad4f070c42e",
     "kernel/KrawczykUniquenessCore.lean": "624d6725d8a257b77045dc9c2bcf5140bb24ee77a53df8e1d378f2ea0e20b241",
     "kernel/LakaevProduct.lean": "2c1f48625edbeed865ec30436ffb72d009977edf3ea533789be92b0436d97b4f",
     "kernel/LakeevNoskov.lean": "6eb74f5067febb0456f7ce82e6d0c1e8442d09421116b728c590a86d44537c85",
@@ -5905,6 +5906,28 @@
       ]
     },
     {
+      "bound_claim": "kernel.krawczyk_metric_contraction.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "banach_fixed_point_limit",
+        "existence_of_iteration_limit",
+        "solution_hull_radius_comparison",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "krawczyk_metric_contraction: for an interval matrix C and interval vectors d, x, y, the interval-vector multimetric Dist(C x, C y) is bounded entrywise by |C| Dist(x, y), and ||Dist(C x, C y)||_inf <= |||C|||_inf ||Dist(x, y)||_inf; the same bound holds for the Krawczyk map x -> d + C x of (7.45). krawczyk_error_factor: if e <= C e + C step for nonnegative e, step and ||C||_inf < 1, then ||e||_inf <= ||C||_inf / (1 - ||C||_inf) * ||step||_inf, the norm form of the a posteriori estimate (7.49). The existence of the iteration limit, the two-sided comparison (1 + eta)/(1 - eta) ||rad hull Xi|| with the exact solution hull, real completeness, binary64 and compiled execution are not claimed.",
+      "proof_file": "kernel/KrawczykMetricCore.lean",
+      "proof_sha256": "ca470eaf9395235b1b1b0983ae0ffa0c1711acce40faf213e3b8dad4f070c42e",
+      "statement_sha256": "4870384c02ff2f3fa18c9e129734c6e7e723830b4348158f3a98a7f63c357c8e",
+      "theorem_id": "kernel.krawczyk_metric_contraction.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.krawczyk_uniqueness_core.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -8041,11 +8064,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "aabb068d4b85af3fffac04ed8ffcdb10afc317ddfba48c47dda58dbaf7e1d697",
+        "lakefile.toml": "c4ef3d0ba6c75cebf6a583c6370e1b05262aaaad7e2a2c1d82ad2bc83cb42a96",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "95afd706454fd48562f0f6d336ce77dfce038fae6826698817c9dc464429110f"
+        "toolchain.json": "d2e9b160efbcd66ac9268b213798f223cd27ec2168aeb9335a6c76d27bc082cc"
       },
-      "sha256": "226cfc894bfb69664b9a15d2acc943defa1877c7db5e4e267da40a3f53754357"
+      "sha256": "2526cc58dfabc45771f5be59cdc2a438f2e9518cbd0340e7bf33222f40a90ca5"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

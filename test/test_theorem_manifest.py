@@ -245,6 +245,9 @@ EXPECTED_CLAIMS = {
     'kernel.narrow_formal_solution.v1': (
         ip.NARROW_FORMAL_SOLUTION_CLAIM
     ),
+    'kernel.krawczyk_metric_contraction.v1': (
+        ip.KRAWCZYK_METRIC_CONTRACTION_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

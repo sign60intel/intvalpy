@@ -161,6 +161,7 @@ roots = [
   "kernel.AbsoluteRegularityCore",
   "kernel.BeckCharacterization",
   "kernel.ToleranceFormalInner",
+  "kernel.KrawczykMetricCore",
   "kernel.NarrowFormalSolution",
   "kernel.NonnegativeSolutionBox",
   "kernel.BaumannCore",

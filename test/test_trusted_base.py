@@ -231,6 +231,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.TOLERANCE_FORMAL_INNER_CLAIM,
             ip.NONNEGATIVE_SOLUTION_BOX_CLAIM,
             ip.NARROW_FORMAL_SOLUTION_CLAIM,
+            ip.KRAWCZYK_METRIC_CONTRACTION_CLAIM,
             ip.BAUMANN_CENTER_CORE_CLAIM,
             ip.KAUCHER_STRICT_MONOTONICITY_CLAIM,
             ip.OETTLI_SUFFICIENT_CORE_CLAIM,

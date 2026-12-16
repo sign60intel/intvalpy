@@ -290,6 +290,7 @@ __all__ = [
     'TOLERANCE_FORMAL_INNER_CLAIM',
     'NONNEGATIVE_SOLUTION_BOX_CLAIM',
     'NARROW_FORMAL_SOLUTION_CLAIM',
+    'KRAWCZYK_METRIC_CONTRACTION_CLAIM',
     'BAUMANN_CENTER_CORE_CLAIM',
     'KRAWCZYK_UNIQUENESS_CORE_CLAIM',
     'ROHN_EXTREMAL_CORE_CLAIM',
@@ -307,6 +308,9 @@ __all__ = [
     'narrow_formal_solution_spec_facts',
     'narrow_formal_solution_facts',
     'check_narrow_formal_solution_proof',
+    'krawczyk_metric_contraction_spec_facts',
+    'krawczyk_metric_contraction_facts',
+    'check_krawczyk_metric_contraction_proof',
     'tolerance_formal_inner_facts',
     'check_tolerance_formal_inner_proof',
     'beck_characterization_facts',
@@ -1148,6 +1152,9 @@ NONNEGATIVE_SOLUTION_BOX_CLAIM = (
 )
 NARROW_FORMAL_SOLUTION_CLAIM = (
     'kernel.narrow_formal_solution.v1'
+)
+KRAWCZYK_METRIC_CONTRACTION_CLAIM = (
+    'kernel.krawczyk_metric_contraction.v1'
 )
 BAUMANN_CENTER_CORE_CLAIM = (
     'kernel.baumann_center_core.v1'
@@ -3689,6 +3696,26 @@ _NARROW_FORMAL_SOLUTION_SPEC: Dict[str, Any] = {
     'conclusion': 'narrow_matrix_yields_strict_field_inequality',
 }
 
+_KRAWCZYK_METRIC_CONTRACTION_SPEC: Dict[str, Any] = {
+    'theorem_name': 'krawczyk_metric_contraction',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'source_data_proper',
+        'distance_contraction',
+        'norm_contraction',
+        'residual_inequality',
+        'error_factor',
+    ),
+    'excluded_claims': (
+        'banach_fixed_point_limit',
+        'existence_of_iteration_limit',
+        'solution_hull_radius_comparison',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'krawczyk_map_is_a_metric_contraction',
+}
+
 _BAUMANN_CENTER_CORE_SPEC: Dict[str, Any] = {
     'theorem_name': 'baumann_center_core',
     'external_hypotheses': (),
@@ -3889,6 +3916,11 @@ def nonnegative_solution_box_spec_facts() -> Dict[str, Any]:
 def narrow_formal_solution_spec_facts() -> Dict[str, Any]:
     """Return the public spec of the narrow formal-solution core."""
     return dict(_NARROW_FORMAL_SOLUTION_SPEC)
+
+
+def krawczyk_metric_contraction_spec_facts() -> Dict[str, Any]:
+    """Return the public spec of the Krawczyk metric-contraction core."""
+    return dict(_KRAWCZYK_METRIC_CONTRACTION_SPEC)
 
 
 def baumann_center_core_spec_facts() -> Dict[str, Any]:
@@ -26158,6 +26190,154 @@ def check_narrow_formal_solution_proof(
             errors.append(f'{field} does not match the recomputed narrowness fact')
     holds = all(
         bool(facts[field]) for field in _NARROW_FORMAL_SOLUTION_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def krawczyk_metric_contraction_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute theorem 7.6.2's metric contraction and error factor."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Krawczyk metric inputs must be a dictionary',)}
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    rhs = _fraction_interval_vector(inputs.get('rhs'))
+    left = _fraction_interval_vector(inputs.get('left'))
+    right = _fraction_interval_vector(inputs.get('right'))
+    error = _rational_vector(inputs.get('error'))
+    step = _rational_vector(inputs.get('step'))
+    errors: List[str] = []
+    for name, value in (
+        ('matrix', matrix),
+        ('rhs', rhs),
+        ('left', left),
+        ('right', right),
+        ('error', error),
+        ('step', step),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        matrix is not None and rhs is not None and left is not None
+        and right is not None and error is not None and step is not None
+    )
+    dimension = len(matrix)
+    if (
+        any(len(row) != dimension for row in matrix)
+        or len(rhs) != dimension
+        or len(left) != dimension
+        or len(right) != dimension
+        or len(error) != dimension
+        or len(step) != dimension
+    ):
+        return {'errors': ('the Krawczyk data dimensions are inconsistent',)}
+    mag = [
+        [max(abs(entry[0]), abs(entry[1])) for entry in row] for row in matrix
+    ]
+
+    def interval_product(box):
+        result = []
+        for row in range(dimension):
+            low = Fraction(0)
+            high = Fraction(0)
+            for column in range(dimension):
+                product = _kaucher_mul(matrix[row][column], box[column])
+                low += product[0]
+                high += product[1]
+            result.append((low, high))
+        return result
+
+    def krawczyk(box):
+        product = interval_product(box)
+        return [
+            (rhs[index][0] + product[index][0],
+             rhs[index][1] + product[index][1])
+            for index in range(dimension)
+        ]
+
+    def vector_distance(first, second):
+        return [
+            max(abs(left[0] - right[0]), abs(left[1] - right[1]))
+            for left, right in zip(first, second)
+        ]
+
+    moved_left = krawczyk(left)
+    moved_right = krawczyk(right)
+    distance = vector_distance(moved_left, moved_right)
+    input_distance = vector_distance(left, right)
+    row_norm = _exact_row_norm(mag)
+    distance_contraction = all(
+        distance[index]
+        <= sum((mag[index][column] * input_distance[column]
+                for column in range(dimension)), Fraction(0))
+        for index in range(dimension)
+    )
+    norm_contraction = bool(
+        _exact_max_abs(distance) <= row_norm * _exact_max_abs(input_distance)
+    )
+    nonnegative_error = all(value >= 0 for value in error)
+    nonnegative_step = all(value >= 0 for value in step)
+    residual_inequality = bool(
+        nonnegative_error
+        and nonnegative_step
+        and all(
+            error[index]
+            <= sum((mag[index][column] * error[column]
+                    for column in range(dimension)), Fraction(0))
+            + sum((mag[index][column] * step[column]
+                   for column in range(dimension)), Fraction(0))
+            for index in range(dimension)
+        )
+    )
+    eta = row_norm
+    error_factor = bool(
+        residual_inequality
+        and eta < 1
+        and _exact_max_abs(error)
+        <= eta / (1 - eta) * _exact_max_abs(step)
+    )
+    return {
+        'errors': (),
+        'source_data_proper': True,
+        'distance_contraction': distance_contraction,
+        'norm_contraction': norm_contraction,
+        'residual_inequality': residual_inequality,
+        'error_factor': error_factor,
+    }
+
+
+def check_krawczyk_metric_contraction_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Krawczyk metric-contraction core in Python."""
+    envelope = check_certificate(
+        certificate, KRAWCZYK_METRIC_CONTRACTION_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Krawczyk metric inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _KRAWCZYK_METRIC_CONTRACTION_SPEC, errors
+    )
+    for field in _KRAWCZYK_METRIC_CONTRACTION_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = krawczyk_metric_contraction_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _KRAWCZYK_METRIC_CONTRACTION_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed Krawczyk fact')
+    holds = all(
+        bool(facts[field])
+        for field in _KRAWCZYK_METRIC_CONTRACTION_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -51910,6 +52090,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     TOLERANCE_FORMAL_INNER_CLAIM: check_tolerance_formal_inner_proof,
     NONNEGATIVE_SOLUTION_BOX_CLAIM: check_nonnegative_solution_box_proof,
     NARROW_FORMAL_SOLUTION_CLAIM: check_narrow_formal_solution_proof,
+    KRAWCZYK_METRIC_CONTRACTION_CLAIM: check_krawczyk_metric_contraction_proof,
     BAUMANN_CENTER_CORE_CLAIM: check_baumann_center_core_proof,
     KRAWCZYK_UNIQUENESS_CORE_CLAIM: check_krawczyk_uniqueness_core_proof,
     ROHN_EXTREMAL_CORE_CLAIM: check_rohn_extremal_core_proof,
@@ -52406,6 +52587,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.tolerance_formal_inner.v1': ('11.3.2',),
     'kernel.nonnegative_solution_box.v1': ('11.6.1',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
+    'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),
     'kernel.krawczyk_uniqueness_core.v1': ('8.3.3',),
     'kernel.rohn_extremal_core.v1': ('9.3.1',),

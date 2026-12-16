@@ -485,6 +485,10 @@ from .proof_carrying import NARROW_FORMAL_SOLUTION_CLAIM
 from .proof_carrying import narrow_formal_solution_spec_facts
 from .proof_carrying import narrow_formal_solution_facts
 from .proof_carrying import check_narrow_formal_solution_proof
+from .proof_carrying import KRAWCZYK_METRIC_CONTRACTION_CLAIM
+from .proof_carrying import krawczyk_metric_contraction_spec_facts
+from .proof_carrying import krawczyk_metric_contraction_facts
+from .proof_carrying import check_krawczyk_metric_contraction_proof
 from .proof_carrying import BAUMANN_CENTER_CORE_CLAIM
 from .proof_carrying import baumann_center_core_spec_facts
 from .proof_carrying import baumann_center_core_facts
