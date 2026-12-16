@@ -22,7 +22,7 @@ open _root_.IntvalpyKernel.Interval
 
 set_option maxHeartbeats 800000
 
-abbrev Matrix (n : Nat) := Fin n → Fin n → ℚ
+abbrev Matrix (n : Nat) := _root_.Matrix (Fin n) (Fin n) ℚ
 abbrev Vector (n : Nat) := Fin n → ℚ
 
 lemma krMul_left_point_lower (value : ℚ) (right : Interval) :
@@ -480,6 +480,143 @@ theorem absolute_regularity_equiv {n : Nat} (Q : Matrix n) :
   · exact (kaucher_injective_iff_endpoint Q).trans
       (endpointMap_injective_iff Q)
   · exact signBlockMap_injective_iff Q
+
+open _root_.Matrix
+
+/-- Entrywise positive part of a point matrix. -/
+def positiveMatrix {n : Nat} (Q : Matrix n) : Matrix n :=
+  fun i j => Interval.posPart (Q i j)
+
+/-- Entrywise negative part of a point matrix. -/
+def negativeMatrix {n : Nat} (Q : Matrix n) : Matrix n :=
+  fun i j => Interval.negPart (Q i j)
+
+/-- Sign-block matrix `Qe` of definition 12.2.6. -/
+def signBlock {n : Nat} (Q : Matrix n) :
+    _root_.Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℚ :=
+  fromBlocks (positiveMatrix Q) (negativeMatrix Q)
+    (negativeMatrix Q) (positiveMatrix Q)
+
+lemma positive_add_negative {n : Nat} (Q : Matrix n) :
+    positiveMatrix Q + negativeMatrix Q = absMatrix Q := by
+  ext i j
+  exact posPart_add_negPart (Q i j)
+
+lemma negative_add_positive {n : Nat} (Q : Matrix n) :
+    negativeMatrix Q + positiveMatrix Q = absMatrix Q := by
+  rw [add_comm, positive_add_negative]
+
+lemma positive_sub_negative {n : Nat} (Q : Matrix n) :
+    positiveMatrix Q - negativeMatrix Q = Q := by
+  ext i j
+  exact posPart_sub_negPart (Q i j)
+
+/-- Theorem 12.2.2, determinant identity: the sign-block determinant is the
+product of the determinants of `Q` and `|Q|` (the book's transformed matrix
+(12.22)). -/
+theorem signBlock_det {n : Nat} (Q : Matrix n) :
+    det (signBlock Q) = det Q * det (absMatrix Q) := by
+  let R : _root_.Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℚ :=
+    fromBlocks (1 : _root_.Matrix (Fin n) (Fin n) ℚ)
+      (0 : _root_.Matrix (Fin n) (Fin n) ℚ)
+      (1 : _root_.Matrix (Fin n) (Fin n) ℚ)
+      (1 : _root_.Matrix (Fin n) (Fin n) ℚ)
+  let C : _root_.Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℚ :=
+    fromBlocks (1 : _root_.Matrix (Fin n) (Fin n) ℚ)
+      (0 : _root_.Matrix (Fin n) (Fin n) ℚ)
+      (-1 : _root_.Matrix (Fin n) (Fin n) ℚ)
+      (1 : _root_.Matrix (Fin n) (Fin n) ℚ)
+  have hdetR : det R = 1 := by
+    show det (fromBlocks (1 : _root_.Matrix (Fin n) (Fin n) ℚ)
+      (0 : _root_.Matrix (Fin n) (Fin n) ℚ)
+      (1 : _root_.Matrix (Fin n) (Fin n) ℚ)
+      (1 : _root_.Matrix (Fin n) (Fin n) ℚ)) = 1
+    rw [det_fromBlocks_zero₁₂]
+    simp
+  have hdetC : det C = 1 := by
+    show det (fromBlocks (1 : _root_.Matrix (Fin n) (Fin n) ℚ)
+      (0 : _root_.Matrix (Fin n) (Fin n) ℚ)
+      (-1 : _root_.Matrix (Fin n) (Fin n) ℚ)
+      (1 : _root_.Matrix (Fin n) (Fin n) ℚ)) = 1
+    rw [det_fromBlocks_zero₁₂]
+    simp
+  have hstep : (R * signBlock Q :
+      _root_.Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℚ) = fromBlocks
+      (positiveMatrix Q) (negativeMatrix Q) (absMatrix Q) (absMatrix Q) := by
+    show (fromBlocks (1 : _root_.Matrix (Fin n) (Fin n) ℚ)
+        (0 : _root_.Matrix (Fin n) (Fin n) ℚ)
+        (1 : _root_.Matrix (Fin n) (Fin n) ℚ)
+        (1 : _root_.Matrix (Fin n) (Fin n) ℚ) *
+      fromBlocks (positiveMatrix Q) (negativeMatrix Q)
+        (negativeMatrix Q) (positiveMatrix Q) :
+      _root_.Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℚ) = _
+    rw [fromBlocks_multiply]
+    simp only [one_mul, zero_mul, add_zero]
+    rw [positive_add_negative, negative_add_positive]
+  have hproduct : (R * signBlock Q * C :
+      _root_.Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℚ) =
+      fromBlocks Q (negativeMatrix Q)
+        (0 : _root_.Matrix (Fin n) (Fin n) ℚ) (absMatrix Q) := by
+    rw [hstep]
+    show (fromBlocks (positiveMatrix Q) (negativeMatrix Q)
+        (absMatrix Q) (absMatrix Q) *
+      fromBlocks (1 : _root_.Matrix (Fin n) (Fin n) ℚ)
+        (0 : _root_.Matrix (Fin n) (Fin n) ℚ)
+        (-1 : _root_.Matrix (Fin n) (Fin n) ℚ)
+        (1 : _root_.Matrix (Fin n) (Fin n) ℚ) :
+      _root_.Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℚ) = _
+    rw [fromBlocks_multiply]
+    simp only [mul_one, mul_zero, zero_add]
+    have hleft : positiveMatrix Q + negativeMatrix Q * (-1 : Matrix n) = Q := by
+      rw [mul_neg, mul_one, ← sub_eq_add_neg, positive_sub_negative]
+    have hzero : absMatrix Q + absMatrix Q * (-1 : Matrix n) = 0 := by
+      rw [mul_neg, mul_one, add_neg_cancel]
+    rw [hleft, hzero]
+  have hdet : det (R * signBlock Q * C) = det Q * det (absMatrix Q) := by
+    rw [hproduct]
+    show det (fromBlocks Q (negativeMatrix Q)
+      (0 : _root_.Matrix (Fin n) (Fin n) ℚ) (absMatrix Q)) = _
+    rw [det_fromBlocks_zero₂₁]
+  rw [det_mul, det_mul, hdetR, hdetC] at hdet
+  simpa using hdet
+
+/-- Standard embedding `sti (lower, upper) = (-lower, upper)` of `KR^n` into
+the endpoint space. -/
+def embedding {n : Nat} (value : Vector n × Vector n) : Vector n × Vector n :=
+  (fun i => -value.1 i, value.2)
+
+lemma embedding_involutive {n : Nat} : Function.Involutive (@embedding n) := by
+  intro value
+  apply Prod.ext <;> funext i <;> simp [embedding]
+
+lemma embedding_bijective {n : Nat} : Function.Bijective (@embedding n) :=
+  embedding_involutive.bijective
+
+/-- Equations (12.19)-(12.20): the embedding conjugates the endpoint action of
+Kaucher multiplication by `Q` into the sign-block map. -/
+theorem endpointMap_eq_signBlock_embedding {n : Nat} (Q : Matrix n)
+    (lower upper : Vector n) :
+    (fun i => (-(endpointMap Q lower upper i).1,
+      (endpointMap Q lower upper i).2)) =
+      signBlockMap Q (fun j => -lower j) upper := by
+  funext i
+  apply Prod.ext
+  · show -(∑ j, (Interval.posPart (Q i j) * lower j -
+        Interval.negPart (Q i j) * upper j)) =
+      ∑ j, (Interval.posPart (Q i j) * -lower j +
+        Interval.negPart (Q i j) * upper j)
+    rw [← Finset.sum_neg_distrib]
+    apply Finset.sum_congr rfl
+    intro j _
+    ring
+  · show ∑ j, (-(Interval.negPart (Q i j)) * lower j +
+        Interval.posPart (Q i j) * upper j) =
+      ∑ j, (Interval.negPart (Q i j) * -lower j +
+        Interval.posPart (Q i j) * upper j)
+    apply Finset.sum_congr rfl
+    intro j _
+    ring
+
 
 end AbsoluteRegularityCore
 

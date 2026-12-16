@@ -305,7 +305,7 @@ conformance or machine-checked transcendental series remainders.
    {
      "manifest_version": "1.0.0",
      "proof_files": {
-       "kernel/AbsoluteRegularityCore.lean": "593b1c0fb563e97aa0224f5a5117aba474bb60229a87b3d09963afcca9c38205",
+       "kernel/AbsoluteRegularityCore.lean": "65e52714602d9ba86b0981ea4fcb698d6daad8f9245fc57aa47c42b43aa4768c",
        "kernel/AeCharacterization.lean": "cdfce27bcf0d782bd2336b8b0cb6eb702873c368a32ee53a6d396e1f68e1d40c",
        "kernel/AeKaucher.lean": "d9a59e026c17b31cad136c4f5984e566e0d49f398902449753b2f2b85b45101b",
        "kernel/AeModulus.lean": "b404159ee5916a22fd73bb8b766749c640dc8fae2a190c0baf8138fd47a5795d",
@@ -428,7 +428,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/KaucherOrderedGroup.lean": "f48489b668465e95fa6ea743bdecdad9c25c6a1df2bfb3452144169709ec972b",
        "kernel/KaucherStrictMonotonicity.lean": "cc22623c2c2e87a6d9bd054bcf1ea8462ebe7fae047ebc2c9dfd171bee84a726",
        "kernel/KaucherZeroDivisorIff.lean": "6e4763e1a31380c60d856e8c9208ab403c619f77c0cd1568c927c5c4092e93ca",
-       "kernel/KernelMathlib.lean": "6ce972308f3993b7c5c6bdbbde08b1c9fe87a2020d7393ffacf81e5107f9e9fc",
+       "kernel/KernelMathlib.lean": "5f992127ef4c93fa51caa70bc05cdc32fd48439820cbd0810f3f22f7a045a51c",
        "kernel/KrawczykUniquenessCore.lean": "624d6725d8a257b77045dc9c2bcf5140bb24ee77a53df8e1d378f2ea0e20b241",
        "kernel/LakaevProduct.lean": "2c1f48625edbeed865ec30436ffb72d009977edf3ea533789be92b0436d97b4f",
        "kernel/LakeevNoskov.lean": "6eb74f5067febb0456f7ce82e6d0c1e8442d09421116b728c590a86d44537c85",
@@ -707,15 +707,13 @@ conformance or machine-checked transcendental series remainders.
            "integer_power_support",
            "machine_checked_mean_value_theorem",
            "compiled_kernel_verification",
-           "kaucher_arithmetic_embedding_isomorphism",
-           "sign_block_determinant_identity",
            "binary64_interval_arithmetic"
          ],
          "external_hypotheses": [],
-         "formal_statement": "absolute_regularity: for a rational point matrix Q, the following are equivalent: (a) Kaucher multiplication by Q on interval vectors is injective; (b) the sign-block map (alpha, beta) -> (Q+ alpha + Q- beta, Q- alpha + Q+ beta) is injective; (c) both Q and |Q| are injective on rational vectors (equivalently nonsingular). The Lean proof derives the endpoint action of Kaucher multiplication, identifies the standard embedding as (lower, upper) -> (-lower, upper), and proves the two equivalences by kernel arguments with Q = Q+ - Q- and |Q| = Q+ + Q-. Lean: kernel/AbsoluteRegularityCore.lean. Only finite rational data is covered; the determinant identity, the full embedding isomorphism, binary64 and compiled conformance are not claimed.",
+         "formal_statement": "absolute_regularity: for a rational point matrix Q, the following are equivalent: (a) Kaucher multiplication by Q on interval vectors is injective; (b) the sign-block map (alpha, beta) -> (Q+ alpha + Q- beta, Q- alpha + Q+ beta) is injective; (c) both Q and |Q| are injective on rational vectors (equivalently nonsingular). The Lean proof derives the endpoint action of Kaucher multiplication, identifies the standard embedding as (lower, upper) -> (-lower, upper), and proves the two equivalences by kernel arguments with Q = Q+ - Q- and |Q| = Q+ + Q-. Lean: kernel/AbsoluteRegularityCore.lean. Only finite rational data is covered; the determinant identity, the embedding isomorphism and the determinant identity are now machine-checked: sti(lower, upper) = (-lower, upper) is an involutive bijection, it conjugates the endpoint action into the sign-block map, and det Qe = det Q · det |Q| for the sign-block matrix Qe of definition 12.2.6. Binary64 and compiled conformance are not claimed.",
          "proof_file": "kernel/AbsoluteRegularityCore.lean",
-         "proof_sha256": "593b1c0fb563e97aa0224f5a5117aba474bb60229a87b3d09963afcca9c38205",
-         "statement_sha256": "f3b6fa15b7ce4266241d80506258affd480bef0d0bf6cd67a1a78284e3b8f7d7",
+         "proof_sha256": "65e52714602d9ba86b0981ea4fcb698d6daad8f9245fc57aa47c42b43aa4768c",
+         "statement_sha256": "96cf988b5cf3a9a1fe9a8be3d3d450da439051881a6983500cb2cae655c924da",
          "theorem_id": "kernel.absolute_regularity.v1",
          "trusted_axioms": [
            "Classical.choice",

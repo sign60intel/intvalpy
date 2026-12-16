@@ -14,6 +14,8 @@ def absolute_regularity_payload():
         'abs_matrix_nonsingular_recomputed': True,
         'endpoint_map_nonsingular_recomputed': True,
         'sign_block_nonsingular_recomputed': True,
+        'sign_block_determinant_identity_recomputed': True,
+        'embedding_isomorphism_recomputed': True,
         'absolute_regularity_equivalences_hold': True,
     }
 
@@ -55,8 +57,20 @@ class AbsoluteRegularityExports(unittest.TestCase):
         self.assertNotIn('verified', claim)
         specification = ip.absolute_regularity_spec_facts()
         self.assertEqual(specification['external_hypotheses'], ())
-        self.assertIn(
+        self.assertNotIn(
             'sign_block_determinant_identity', specification['excluded_claims']
+        )
+        self.assertNotIn(
+            'kaucher_arithmetic_embedding_isomorphism',
+            specification['excluded_claims'],
+        )
+        self.assertIn(
+            'sign_block_determinant_identity_recomputed',
+            specification['checked_facts'],
+        )
+        self.assertIn(
+            'embedding_isomorphism_recomputed',
+            specification['checked_facts'],
         )
 
     def test_the_slice_backs_the_12_2_2_index_position(self):

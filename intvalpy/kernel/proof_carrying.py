@@ -2116,6 +2116,32 @@ def _fraction_interval_matrix(value: Any) -> Optional[List[List[Tuple[Fraction, 
     return result
 
 
+def _determinant(matrix: Sequence[Sequence[Fraction]]) -> Fraction:
+    """Exact determinant over the rationals by Gaussian elimination."""
+    dimension = len(matrix)
+    rows = [list(row) for row in matrix]
+    determinant = Fraction(1)
+    for column in range(dimension):
+        pivot_row = next(
+            (row for row in range(column, dimension) if rows[row][column] != 0),
+            None,
+        )
+        if pivot_row is None:
+            return Fraction(0)
+        if pivot_row != column:
+            rows[column], rows[pivot_row] = rows[pivot_row], rows[column]
+            determinant = -determinant
+        pivot = rows[column][column]
+        determinant *= pivot
+        for row in range(column + 1, dimension):
+            factor = rows[row][column] / pivot
+            if factor == 0:
+                continue
+            for index in range(column, dimension):
+                rows[row][index] -= factor * rows[column][index]
+    return determinant
+
+
 def _fraction_point_matrix(value: Any) -> Optional[List[List[Fraction]]]:
     parsed = _matrix(value)
     if parsed is None:
@@ -3562,11 +3588,11 @@ _ABSOLUTE_REGULARITY_SPEC: Dict[str, Any] = {
         'abs_matrix_nonsingular_recomputed',
         'endpoint_map_nonsingular_recomputed',
         'sign_block_nonsingular_recomputed',
+        'sign_block_determinant_identity_recomputed',
+        'embedding_isomorphism_recomputed',
         'absolute_regularity_equivalences_hold',
     ),
     'excluded_claims': (
-        'kaucher_arithmetic_embedding_isomorphism',
-        'sign_block_determinant_identity',
         'binary64_interval_arithmetic',
         'compiled_kernel_verification',
     ),
@@ -25505,12 +25531,27 @@ def absolute_regularity_facts(inputs: Any) -> Dict[str, Any]:
     abs_matrix_nonsingular = _nonsingular(absolute)
     endpoint_map_nonsingular = _nonsingular(endpoint_rows)
     sign_block_nonsingular = _nonsingular(sign_block_rows)
+    determinant_identity = _determinant(sign_block_rows) == (
+        _determinant(matrix) * _determinant(absolute)
+    )
+    conjugated = [
+        [
+            (-1 if row < dimension else 1)
+            * sign_block_rows[row][column]
+            * (-1 if column < dimension else 1)
+            for column in range(2 * dimension)
+        ]
+        for row in range(2 * dimension)
+    ]
+    embedding_isomorphism = conjugated == endpoint_rows
     return {
         'errors': (),
         'matrix_nonsingular_recomputed': matrix_nonsingular,
         'abs_matrix_nonsingular_recomputed': abs_matrix_nonsingular,
         'endpoint_map_nonsingular_recomputed': endpoint_map_nonsingular,
         'sign_block_nonsingular_recomputed': sign_block_nonsingular,
+        'sign_block_determinant_identity_recomputed': determinant_identity,
+        'embedding_isomorphism_recomputed': embedding_isomorphism,
         'absolute_regularity_equivalences_hold': (
             endpoint_map_nonsingular
             == (matrix_nonsingular and abs_matrix_nonsingular)

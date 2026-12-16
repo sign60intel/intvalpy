@@ -7253,7 +7253,7 @@
     {
       "theorem_id": "kernel.absolute_regularity.v1",
       "bound_claim": "kernel.absolute_regularity.v1",
-      "formal_statement": "absolute_regularity: for a rational point matrix Q, the following are equivalent: (a) Kaucher multiplication by Q on interval vectors is injective; (b) the sign-block map (alpha, beta) -> (Q+ alpha + Q- beta, Q- alpha + Q+ beta) is injective; (c) both Q and |Q| are injective on rational vectors (equivalently nonsingular). The Lean proof derives the endpoint action of Kaucher multiplication, identifies the standard embedding as (lower, upper) -> (-lower, upper), and proves the two equivalences by kernel arguments with Q = Q+ - Q- and |Q| = Q+ + Q-. Lean: kernel/AbsoluteRegularityCore.lean. Only finite rational data is covered; the determinant identity, the full embedding isomorphism, binary64 and compiled conformance are not claimed.",
+      "formal_statement": "absolute_regularity: for a rational point matrix Q, the following are equivalent: (a) Kaucher multiplication by Q on interval vectors is injective; (b) the sign-block map (alpha, beta) -> (Q+ alpha + Q- beta, Q- alpha + Q+ beta) is injective; (c) both Q and |Q| are injective on rational vectors (equivalently nonsingular). The Lean proof derives the endpoint action of Kaucher multiplication, identifies the standard embedding as (lower, upper) -> (-lower, upper), and proves the two equivalences by kernel arguments with Q = Q+ - Q- and |Q| = Q+ + Q-. Lean: kernel/AbsoluteRegularityCore.lean. Only finite rational data is covered; the determinant identity, the embedding isomorphism and the determinant identity are now machine-checked: sti(lower, upper) = (-lower, upper) is an involutive bijection, it conjugates the endpoint action into the sign-block map, and det Qe = det Q · det |Q| for the sign-block matrix Qe of definition 12.2.6. Binary64 and compiled conformance are not claimed.",
       "proof_file": "kernel/AbsoluteRegularityCore.lean",
       "trusted_axioms": [
         "Classical.choice",
@@ -7273,8 +7273,6 @@
         "integer_power_support",
         "machine_checked_mean_value_theorem",
         "compiled_kernel_verification",
-        "kaucher_arithmetic_embedding_isomorphism",
-        "sign_block_determinant_identity",
         "binary64_interval_arithmetic"
       ]
     },

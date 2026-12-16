@@ -32,6 +32,11 @@ import Mathlib.Data.Finset.Max
 -- Finite-dimensional linear algebra (injective ↔ surjective, Pi instances).
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 
+-- Matrix determinants and block matrices (sign-block determinant identity of
+-- theorem 12.2.2).
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.Data.Matrix.Block
+
 -- Finite sums and sets (Finset.range/univ/image/sum_*).
 import Mathlib.Data.Finset.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
