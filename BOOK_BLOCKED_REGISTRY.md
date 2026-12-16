@@ -11,7 +11,7 @@
 реестра с индексом проверяется тестом `test/test_book_blocked_registry.py`.
 
 Текущее состояние индекса: 65 позиций, `M full` — 14, остальные 51 в реестре.
-BCI: 0.4754.
+BCI: 0.4815.
 
 ```json
 {
@@ -54,12 +54,12 @@ BCI: 0.4754.
     },
     {
       "id": "1.8.1",
-      "status": "W",
-      "scope": "none",
+      "status": "M",
+      "scope": "partial",
       "blocked_by": [
         "D_IMPLEMENTATION"
       ],
-      "unblocking": "Оформить claim для complex_interval_arithmetic.py или закрыть позицию как честную W."
+      "unblocking": "Прямоугольная часть покрыта claim-ом; оставшаяся часть требует реализации круговой арифметики ICcirc (и, при желании, деления) отдельным решением."
     },
     {
       "id": "1.9.2",

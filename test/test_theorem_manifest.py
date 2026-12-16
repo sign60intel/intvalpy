@@ -251,6 +251,9 @@ EXPECTED_CLAIMS = {
     'expression.polynomial_dag_lipschitz.v1': (
         ip.POLYNOMIAL_DAG_LIPSCHITZ_CLAIM
     ),
+    'kernel.complex_interval_main_theorem.v1': (
+        ip.COMPLEX_INTERVAL_MAIN_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

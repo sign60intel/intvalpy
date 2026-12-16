@@ -111,12 +111,16 @@ __all__ = [
     'check_interval_subdistributivity_proof',
     'POLYNOMIAL_DAG_WIDTH_CLAIM',
     'POLYNOMIAL_DAG_LIPSCHITZ_CLAIM',
+    'COMPLEX_INTERVAL_MAIN_CLAIM',
     'polynomial_dag_width_spec_facts',
     'polynomial_dag_width_facts',
     'check_polynomial_dag_width_proof',
     'polynomial_dag_lipschitz_spec_facts',
     'polynomial_dag_lipschitz_facts',
     'check_polynomial_dag_lipschitz_proof',
+    'complex_interval_main_spec_facts',
+    'complex_interval_main_facts',
+    'check_complex_interval_main_proof',
     'SPLIT_REFINEMENT_ENCLOSURE_CLAIM',
     'split_refinement_enclosure_spec_facts',
     'split_refinement_enclosure_facts',
@@ -1006,6 +1010,9 @@ POLYNOMIAL_DAG_WIDTH_CLAIM = (
 )
 POLYNOMIAL_DAG_LIPSCHITZ_CLAIM = (
     'expression.polynomial_dag_lipschitz.v1'
+)
+COMPLEX_INTERVAL_MAIN_CLAIM = (
+    'kernel.complex_interval_main_theorem.v1'
 )
 SPLIT_REFINEMENT_ENCLOSURE_CLAIM = (
     'expression.polynomial_dag_split_refinement_enclosure.v1'
@@ -15883,6 +15890,32 @@ def polynomial_dag_lipschitz_spec_facts() -> Dict[str, Any]:
     return dict(_POLYNOMIAL_DAG_LIPSCHITZ_SPEC)
 
 
+_COMPLEX_INTERVAL_MAIN_SPEC: Dict[str, Any] = {
+    'theorem_name': 'complex_interval_main_theorem',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'source_data_proper',
+        'point_member',
+        'dag_uses_only_rectangular_operations',
+        'interval_value_member',
+    ),
+    'excluded_claims': (
+        'verified_compiled_kernel',
+        'circular_complex_arithmetic',
+        'division_support',
+        'complex_algebraic_laws',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'complex_interval_evaluation_contains_the_point_value',
+}
+
+
+def complex_interval_main_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the complex interval main core."""
+    return dict(_COMPLEX_INTERVAL_MAIN_SPEC)
+
+
 _SPLIT_REFINEMENT_ENCLOSURE_SPEC: Dict[str, Any] = {
     'theorem_name': 'split_refinement_polynomial_dag_enclosure',
     'external_hypotheses': (),
@@ -26535,6 +26568,219 @@ def check_krawczyk_metric_contraction_proof(
     holds = all(
         bool(facts[field])
         for field in _KRAWCZYK_METRIC_CONTRACTION_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _complex_rect(value: Any) -> Optional[Tuple[Tuple[Fraction, Fraction],
+        Tuple[Fraction, Fraction]]]:
+    """Parse a rectangular complex interval as a pair of real intervals."""
+    if not isinstance(value, (list, tuple)) or len(value) != 2:
+        return None
+    real = _fraction_interval(value[0])
+    imaginary = _fraction_interval(value[1])
+    if real is None or imaginary is None:
+        return None
+    return real, imaginary
+
+
+def _complex_rect_box(value: Any):
+    if not isinstance(value, (list, tuple)) or not value:
+        return None
+    parsed = [_complex_rect(item) for item in value]
+    if any(item is None for item in parsed):
+        return None
+    return list(parsed)
+
+
+def _complex_point(value: Any) -> Optional[Tuple[Fraction, Fraction]]:
+    parsed = _rational_vector(value, 2)
+    return None if parsed is None else (parsed[0], parsed[1])
+
+
+def _complex_point_box(value: Any):
+    if not isinstance(value, (list, tuple)) or not value:
+        return None
+    parsed = [_complex_point(item) for item in value]
+    if any(item is None for item in parsed):
+        return None
+    return list(parsed)
+
+
+def _complex_rect_add(first, second):
+    return (
+        _kaucher_add(first[0], second[0]),
+        _kaucher_add(first[1], second[1]),
+    )
+
+
+def _complex_rect_neg(value):
+    return (
+        _proper_interval_negate(value[0]),
+        _proper_interval_negate(value[1]),
+    )
+
+
+def _complex_rect_mul(first, second):
+    real = _kaucher_add(
+        _proper_interval_mul(first[0], second[0]),
+        _proper_interval_negate(_proper_interval_mul(first[1], second[1])),
+    )
+    imaginary = _kaucher_add(
+        _proper_interval_mul(first[0], second[1]),
+        _proper_interval_mul(first[1], second[0]),
+    )
+    return real, imaginary
+
+
+def _evaluate_complex_dag(node: Any, box) -> Optional[Tuple[Tuple[Fraction, Fraction],
+        Tuple[Fraction, Fraction]]]:
+    """Evaluate a serialized complex DAG over rectangular intervals."""
+    if not isinstance(node, dict):
+        return None
+    kind = node.get('kind')
+    if kind == 'constant':
+        value = _complex_point(node.get('value'))
+        if value is None:
+            return None
+        return (value[0], value[0]), (value[1], value[1])
+    if kind == 'variable':
+        index = node.get('index')
+        if isinstance(index, bool) or not isinstance(index, int):
+            return None
+        if index < 0 or index >= len(box):
+            return None
+        return box[index]
+    if kind == 'unary':
+        if node.get('operation') != 'negation':
+            return None
+        operand = _evaluate_complex_dag(node.get('operand'), box)
+        return None if operand is None else _complex_rect_neg(operand)
+    if kind == 'binary':
+        operation = node.get('operation')
+        left = _evaluate_complex_dag(node.get('left'), box)
+        right = _evaluate_complex_dag(node.get('right'), box)
+        if left is None or right is None:
+            return None
+        if operation == 'addition':
+            return _complex_rect_add(left, right)
+        if operation == 'subtraction':
+            return _complex_rect_add(left, _complex_rect_neg(right))
+        if operation == 'multiplication':
+            return _complex_rect_mul(left, right)
+        return None
+    return None
+
+
+def _evaluate_complex_point(node: Any, point) -> Optional[Tuple[Fraction, Fraction]]:
+    """Evaluate a serialized complex DAG at a complex point."""
+    if not isinstance(node, dict):
+        return None
+    kind = node.get('kind')
+    if kind == 'constant':
+        return _complex_point(node.get('value'))
+    if kind == 'variable':
+        index = node.get('index')
+        if isinstance(index, bool) or not isinstance(index, int):
+            return None
+        if index < 0 or index >= len(point):
+            return None
+        return point[index]
+    if kind == 'unary':
+        if node.get('operation') != 'negation':
+            return None
+        operand = _evaluate_complex_point(node.get('operand'), point)
+        return None if operand is None else (-operand[0], -operand[1])
+    if kind == 'binary':
+        operation = node.get('operation')
+        left = _evaluate_complex_point(node.get('left'), point)
+        right = _evaluate_complex_point(node.get('right'), point)
+        if left is None or right is None:
+            return None
+        if operation == 'addition':
+            return (left[0] + right[0], left[1] + right[1])
+        if operation == 'subtraction':
+            return (left[0] - right[0], left[1] - right[1])
+        if operation == 'multiplication':
+            return (
+                left[0] * right[0] - left[1] * right[1],
+                left[0] * right[1] + right[0] * left[1],
+            )
+        return None
+    return None
+
+
+def complex_interval_main_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute theorem 1.8.1 for the rectangular complex arithmetic."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('complex interval inputs must be a dictionary',)}
+    dag = inputs.get('dag')
+    box = _complex_rect_box(inputs.get('box'))
+    point = _complex_point_box(inputs.get('point'))
+    errors: List[str] = []
+    if not isinstance(dag, dict):
+        errors.append('complex DAG must be a dictionary')
+    if box is None:
+        errors.append('box has the wrong shape')
+    if point is None:
+        errors.append('point has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert box is not None and point is not None
+    if len(point) != len(box):
+        return {'errors': ('the complex box and point dimensions differ',)}
+    interval_value = _evaluate_complex_dag(dag, box)
+    point_value = _evaluate_complex_point(dag, point)
+    return {
+        'errors': (),
+        'source_data_proper': all(
+            entry[0] <= entry[1] for rectangle in box for entry in rectangle
+        ),
+        'point_member': all(
+            rectangle[0][0] <= value[0] <= rectangle[0][1]
+            and rectangle[1][0] <= value[1] <= rectangle[1][1]
+            for value, rectangle in zip(point, box)
+        ),
+        'dag_uses_only_rectangular_operations': bool(
+            interval_value is not None and point_value is not None
+        ),
+        'interval_value_member': bool(
+            interval_value is not None and point_value is not None
+            and interval_value[0][0] <= point_value[0] <= interval_value[0][1]
+            and interval_value[1][0] <= point_value[1] <= interval_value[1][1]
+        ),
+    }
+
+
+def check_complex_interval_main_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the complex interval main-theorem core in Python."""
+    envelope = check_certificate(
+        certificate, COMPLEX_INTERVAL_MAIN_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('complex interval inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _COMPLEX_INTERVAL_MAIN_SPEC, errors)
+    for field in _COMPLEX_INTERVAL_MAIN_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = complex_interval_main_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _COMPLEX_INTERVAL_MAIN_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed complex fact')
+    holds = all(
+        bool(facts[field]) for field in _COMPLEX_INTERVAL_MAIN_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -52218,6 +52464,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     INTERVAL_SUBDISTRIBUTIVITY_CLAIM: check_interval_subdistributivity_proof,
     POLYNOMIAL_DAG_WIDTH_CLAIM: check_polynomial_dag_width_proof,
     POLYNOMIAL_DAG_LIPSCHITZ_CLAIM: check_polynomial_dag_lipschitz_proof,
+    COMPLEX_INTERVAL_MAIN_CLAIM: check_complex_interval_main_proof,
     SPLIT_REFINEMENT_ENCLOSURE_CLAIM: check_split_refinement_enclosure_proof,
     MULTI_BOX_HULL_ENCLOSURE_CLAIM: check_multi_box_hull_enclosure_proof,
     INTERVAL_WIDTH_ADDITIVITY_CLAIM: check_interval_width_additivity_proof,
@@ -52785,6 +53032,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.tolerance_formal_inner.v1': ('11.3.2',),
     'kernel.nonnegative_solution_box.v1': ('11.6.1',),
     'expression.polynomial_dag_lipschitz.v1': ('3.2.2',),
+    'kernel.complex_interval_main_theorem.v1': ('1.8.1',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

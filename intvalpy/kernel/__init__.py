@@ -485,6 +485,10 @@ from .proof_carrying import POLYNOMIAL_DAG_LIPSCHITZ_CLAIM
 from .proof_carrying import polynomial_dag_lipschitz_spec_facts
 from .proof_carrying import polynomial_dag_lipschitz_facts
 from .proof_carrying import check_polynomial_dag_lipschitz_proof
+from .proof_carrying import COMPLEX_INTERVAL_MAIN_CLAIM
+from .proof_carrying import complex_interval_main_spec_facts
+from .proof_carrying import complex_interval_main_facts
+from .proof_carrying import check_complex_interval_main_proof
 from .proof_carrying import NARROW_FORMAL_SOLUTION_CLAIM
 from .proof_carrying import narrow_formal_solution_spec_facts
 from .proof_carrying import narrow_formal_solution_facts

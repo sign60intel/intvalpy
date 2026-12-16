@@ -7446,6 +7446,26 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.complex_interval_main_theorem.v1",
+      "bound_claim": "kernel.complex_interval_main_theorem.v1",
+      "formal_statement": "complex_interval_main_theorem: for a finite complex expression DAG over rectangular complex intervals (pairs of real intervals with the operations of section 1.8: addition, subtraction, negation and the product (a1 a2 - b1 b2) + i (a1 b2 + a2 b1)), if the constant nodes are points and the input box is proper, then for every point of the box the point value of the expression is a member of the evaluated interval. This is theorem 1.8.1 for the rectangular arithmetic ICrect. Division, the circular arithmetic ICcirc, the algebraic laws collected in section 1.8, binary64 and compiled execution are not claimed.",
+      "proof_file": "kernel/ComplexIntervalCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "circular_complex_arithmetic",
+        "division_support",
+        "complex_algebraic_laws",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

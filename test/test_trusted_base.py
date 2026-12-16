@@ -233,6 +233,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.NARROW_FORMAL_SOLUTION_CLAIM,
             ip.KRAWCZYK_METRIC_CONTRACTION_CLAIM,
             ip.POLYNOMIAL_DAG_LIPSCHITZ_CLAIM,
+            ip.COMPLEX_INTERVAL_MAIN_CLAIM,
             ip.BAUMANN_CENTER_CORE_CLAIM,
             ip.KAUCHER_STRICT_MONOTONICITY_CLAIM,
             ip.OETTLI_SUFFICIENT_CORE_CLAIM,

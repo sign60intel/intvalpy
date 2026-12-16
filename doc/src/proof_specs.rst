@@ -156,6 +156,7 @@ Registered claims:
      "kernel.branch_and_bound_bounds.v1",
      "kernel.bridge_case_rational_enclosure.v1",
      "kernel.centered_form_enclosure.v1",
+     "kernel.complex_interval_main_theorem.v1",
      "kernel.controllable_midpoint_member.v1",
      "kernel.controllable_orthant_empty.v1",
      "kernel.cos_outward_rounding.v1",
@@ -395,6 +396,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/BranchAndBoundBounds.lean": "a18b3771dddb1ffd5169d9fb6acdc7e3a631db2ae8602bec9b5565621ab4890e",
        "kernel/BridgeCaseCore.lean": "69c782c8790f213e6d228084b1f9e1196915ea8fae62790ad3813c55de641e23",
        "kernel/CenteredFormCore.lean": "c3ca04a940e96b859b2e5a3b2c0d0aa036f91c81151ef1556e8ce34f22d7e189",
+       "kernel/ComplexIntervalCore.lean": "d93311a387e1e3487c73241ac0ec8afe7383c9db587ff15023b6ef3b42130a38",
        "kernel/ControllableOrthant.lean": "0c29d816d6ea11c986c0c5e7e28a8d1d349b12c82da2e588987b9f8942f04675",
        "kernel/ControllableSet.lean": "5c00543ba393e0a7d715539ee8567cc59bda4ee5dca8b745e710f3aba5133b63",
        "kernel/CosOutwardRounding.lean": "0a3d803d12b5f0facaf8fc12d327a6c5fd8c8f52acd69f0347c40aacbedd9c99",
@@ -4998,6 +5000,28 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.complex_interval_main_theorem.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "circular_complex_arithmetic",
+           "division_support",
+           "complex_algebraic_laws",
+           "binary64_interval_arithmetic",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "complex_interval_main_theorem: for a finite complex expression DAG over rectangular complex intervals (pairs of real intervals with the operations of section 1.8: addition, subtraction, negation and the product (a1 a2 - b1 b2) + i (a1 b2 + a2 b1)), if the constant nodes are points and the input box is proper, then for every point of the box the point value of the expression is a member of the evaluated interval. This is theorem 1.8.1 for the rectangular arithmetic ICrect. Division, the circular arithmetic ICcirc, the algebraic laws collected in section 1.8, binary64 and compiled execution are not claimed.",
+         "proof_file": "kernel/ComplexIntervalCore.lean",
+         "proof_sha256": "d93311a387e1e3487c73241ac0ec8afe7383c9db587ff15023b6ef3b42130a38",
+         "statement_sha256": "90a78ab6b5ac8d511a4d39a15766df03bff92c98b6ba95ebdd695028110e9bc8",
+         "theorem_id": "kernel.complex_interval_main_theorem.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.controllable_midpoint_member.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -8396,11 +8420,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "80a5fb9e17b850fe5d3ff28b98e2f6d02296a7024ed28d1f7e1c69ff03b5acd2",
+           "lakefile.toml": "7fb01cf4eb34b576da213d0161ebcc8d182f6be70ea395de406424a3f8b9c83e",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "79f76d9661ab06a413e4ebad7c347e4be4f9fb4fb356bf203028393e2149205f"
+           "toolchain.json": "c224ec2e4bea3dba8e78bed4e5bd470b7abcf93d20ec50c0682ba7bc842492b6"
          },
-         "sha256": "5278ea993b1df06abcc6a273448dd358889ceacdaea93d074699c2bc365f4e6e"
+         "sha256": "f2ed99382d4ccd9067a92e5af3608a02f4a4370dfee55db73a18ef3ba9e52b59"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
