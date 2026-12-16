@@ -1,4 +1,5 @@
 import kernel.MMatrix
+import kernel.IntervalNormCore
 
 /-!
 Book §2.9: a rational H-matrix regularity criterion.
@@ -23,6 +24,7 @@ namespace HMatrix
 open BigOperators
 open IntvalpyKernel.NeumannRegularity
 open IntvalpyKernel.MMatrix
+open IntvalpyKernel.IntervalNormCore (mag)
 
 set_option maxHeartbeats 1000000
 
@@ -107,21 +109,15 @@ lemma comparison_matVec_abs_nonpos {n : Nat} (matrix : Matrix (n + 1))
     ring
   linarith
 
-/-- H-matrix regularity: a positive comparison matrix gives a nonsingular
-    matrix. -/
-theorem h_matrix_regular {n : Nat} (matrix : Matrix (n + 1))
-    (positive_comparison :
-      ∀ row, 0 < matVec (comparisonMatrix matrix) (fun _ => (1 : ℚ)) row) :
+/-- H-matrix regularity from a nonnegative left inverse of the comparant. -/
+theorem h_matrix_nonsingular_of_comparant_inverse {n : Nat}
+    (matrix : Matrix (n + 1)) (Minv : Matrix (n + 1))
+    (Minv_left : matMul Minv (comparisonMatrix matrix) = one)
+    (Minv_nonneg : ∀ row column, 0 ≤ Minv row column) :
     ∃ inverse : Matrix (n + 1),
       matMul matrix inverse = one ∧
       matMul inverse matrix = one := by
   let M := comparisonMatrix matrix
-  have M_z : ∀ row column, row ≠ column → M row column ≤ 0 :=
-    comparisonMatrix_z matrix
-  have M_pos : ∀ row, 0 < matVec M (fun _ => (1 : ℚ)) row :=
-    positive_comparison
-  obtain ⟨Minv, Minv_right, Minv_left, Minv_nonneg⟩ :=
-    m_matrix_normalized M M_z M_pos
   -- Injectivity of `A`: `A x = 0` forces `x = 0`.
   have injective : Function.Injective (Inverse.toLin matrix) := by
     intro left right equal
@@ -224,7 +220,139 @@ theorem h_matrix_regular {n : Nat} (matrix : Matrix (n + 1))
       exact absurd (Finset.mem_univ column) absent
   exact ⟨inverse, right_inverse, left_inverse⟩
 
+/-- H-matrix regularity: a positive comparison matrix gives a nonsingular
+    matrix. -/
+theorem h_matrix_regular {n : Nat} (matrix : Matrix (n + 1))
+    (positive_comparison :
+      ∀ row, 0 < matVec (comparisonMatrix matrix) (fun _ => (1 : ℚ)) row) :
+    ∃ inverse : Matrix (n + 1),
+      matMul matrix inverse = one ∧
+      matMul inverse matrix = one := by
+  obtain ⟨Minv, _, Minv_left, Minv_nonneg⟩ :=
+    m_matrix_normalized (comparisonMatrix matrix) (comparisonMatrix_z matrix)
+      positive_comparison
+  exact h_matrix_nonsingular_of_comparant_inverse matrix Minv Minv_left Minv_nonneg
+
+/-- H-matrix regularity for a general positive vector (proposition 2.9.2
+with the regularity conclusion). -/
+theorem h_matrix_regular_general {n : Nat} (matrix : Matrix (n + 1))
+    (vector : Vector (n + 1))
+    (positive_vector : ∀ index, 0 < vector index)
+    (positive_comparison :
+      ∀ row, 0 < matVec (comparisonMatrix matrix) vector row) :
+    ∃ inverse : Matrix (n + 1),
+      matMul matrix inverse = one ∧
+      matMul inverse matrix = one := by
+  obtain ⟨Minv, _, Minv_left, Minv_nonneg⟩ :=
+    m_matrix_general (comparisonMatrix matrix) vector
+      (comparisonMatrix_z matrix) positive_vector positive_comparison
+  exact h_matrix_nonsingular_of_comparant_inverse matrix Minv Minv_left Minv_nonneg
+
 end
+
+/-- Comparant entry of one interval: the minimum modulus, zero if the
+interval contains zero (book definition 2.9.4 and (2.49)). -/
+def intervalComparantEntry (interval : Interval) : ℚ :=
+  if interval.lower ≤ 0 ∧ 0 ≤ interval.upper then 0
+  else min |interval.lower| |interval.upper|
+
+lemma intervalComparantEntry_le_abs (interval : Interval)
+    (proper : interval.IsProper) {value : ℚ}
+    (member : interval.lower ≤ value ∧ value ≤ interval.upper) :
+    intervalComparantEntry interval ≤ |value| := by
+  unfold intervalComparantEntry
+  by_cases contains : interval.lower ≤ 0 ∧ 0 ≤ interval.upper
+  · rw [ite_eq_left contains]
+    exact abs_nonneg _
+  · rw [ite_eq_right contains]
+    rcases le_or_gt interval.upper 0 with hnegative | hpositive
+    · have hupper_neg : interval.upper < 0 := by
+        rcases lt_or_eq_of_le hnegative with h | h
+        · exact h
+        · exfalso
+          exact contains ⟨by linarith [proper, h], by rw [h]⟩
+      have hvalue_neg : value < 0 := lt_of_le_of_lt member.2 hupper_neg
+      have bound : |interval.upper| ≤ |value| := by
+        rw [abs_of_neg hupper_neg, abs_of_neg hvalue_neg]
+        linarith [member.2]
+      exact le_trans (min_le_right _ _) bound
+    · have hlower_pos : 0 < interval.lower := by
+        rcases le_or_gt interval.lower 0 with h | h
+        · exfalso
+          exact contains ⟨h, le_of_lt hpositive⟩
+        · exact h
+      have hvalue_pos : 0 < value := lt_of_lt_of_le hlower_pos member.1
+      have bound : |interval.lower| ≤ |value| := by
+        rw [abs_of_pos hlower_pos, abs_of_pos hvalue_pos]
+        linarith [member.1]
+      exact le_trans (min_le_left _ _) bound
+
+/-- Comparant of an interval matrix (definition 2.9.4). -/
+def intervalComparison {n : Nat} (matrix : Fin n → Fin n → Interval) : Matrix n :=
+  fun row column =>
+    if row = column then intervalComparantEntry (matrix row column)
+    else -mag (matrix row column)
+
+/-- A member's comparant dominates the comparant of the interval matrix
+(book (2.54)). -/
+lemma intervalComparison_le_comparisonMatrix {n : Nat}
+    (matrix : Fin (n + 1) → Fin (n + 1) → Interval)
+    (proper : ∀ row column, (matrix row column).IsProper)
+    (point : Matrix (n + 1))
+    (member : ∀ row column, (matrix row column).lower ≤ point row column ∧
+      point row column ≤ (matrix row column).upper) :
+    ∀ row column, intervalComparison matrix row column ≤
+      comparisonMatrix point row column := by
+  intro row column
+  unfold intervalComparison comparisonMatrix
+  by_cases same : row = column
+  · rw [ite_eq_left same, ite_eq_left same]
+    exact intervalComparantEntry_le_abs (matrix row column) (proper row column)
+      (member row column)
+  · rw [ite_eq_right same, ite_eq_right same]
+    apply neg_le_neg
+    rw [mag, abs_le]
+    constructor
+    · have hleft : -(max |(matrix row column).lower| |(matrix row column).upper|) ≤
+          (matrix row column).lower := by
+        have h1 := neg_abs_le (matrix row column).lower
+        have h2 : |(matrix row column).lower| ≤
+            max |(matrix row column).lower| |(matrix row column).upper| :=
+          le_max_left _ _
+        linarith
+      linarith [(member row column).1]
+    · have hright : (matrix row column).upper ≤
+          max |(matrix row column).lower| |(matrix row column).upper| := by
+        have h1 := le_abs_self (matrix row column).upper
+        have h2 : |(matrix row column).upper| ≤
+            max |(matrix row column).lower| |(matrix row column).upper| :=
+          le_max_right _ _
+        linarith
+      linarith [(member row column).2]
+
+/-- Theorem 2.9 / proposition 2.9.1, regularity direction: if the comparant of
+an interval matrix is an M-matrix, every member is an H-matrix and nonsingular. -/
+theorem interval_h_matrix_regular {n : Nat}
+    (matrix : Fin (n + 1) → Fin (n + 1) → Interval)
+    (proper : ∀ row column, (matrix row column).IsProper)
+    (comparant_m_matrix : IsMMatrix (intervalComparison matrix)) :
+    ∀ point, Member matrix point →
+      ∃ inverse : Matrix (n + 1),
+        matMul point inverse = one ∧
+        matMul inverse point = one := by
+  obtain ⟨comparant_z, vector, positive, image⟩ := comparant_m_matrix
+  intro point member
+  have point_positive : ∀ row,
+      0 < matVec (comparisonMatrix point) vector row := by
+    intro row
+    exact lt_of_lt_of_le (image row)
+      (matVec_monotone
+        (fun index_column _ =>
+          intervalComparison_le_comparisonMatrix matrix proper point member
+            index_column _)
+        (fun index => le_of_lt (positive index)) row)
+  exact h_matrix_regular_general point vector positive point_positive
+
 
 end HMatrix
 
