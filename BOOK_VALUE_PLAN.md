@@ -317,6 +317,15 @@ freeze-tag, non-claims, гейты, CI и не объявляет Level 3/4.
   о среднем по-прежнему не заявлена; остаётся только bridge о верности
   сериализации DAG. BCI 0.3954.
 
+- 2026-12-16: 1.2.2 переведена `M partial → M full`. В
+  `InclusionMonotonicity.lean` доказана изотонность по включению для
+  Kaucher-сложения (`included_add`), разности (`included_sub`) и деления
+  при zero-free внешнем делителе (`included_krDiv`, как в книжной формуле
+  (1.5)); добавлены монотонность `reciprocal` (`included_reciprocal`) и
+  proper-ность reciprocal на zero-free интервалах. Умножение было
+  доказано раньше, деление также упаковано в отдельном ядре
+  `kernel.rational_division_zero_free.v1`. BCI 0.4262.
+
 - 2026-12-16: 12.2.2 переведена `M partial → M full`. В
   `AbsoluteRegularityCore.lean` доказаны детерминантное тождество
   `det Qe = det Q · det |Q|` для знаково-блочной матрицы `Qe`

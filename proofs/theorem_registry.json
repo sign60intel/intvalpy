@@ -23,7 +23,7 @@
     {
       "theorem_id": "kernel.inclusion_isotone.v1",
       "bound_claim": "kernel.inclusion_isotone.v1",
-      "formal_statement": "For all proper rational intervals inner_left, outer_left, inner_right and outer_right, Included inner_left outer_left and Included inner_right outer_right imply Included (krMul inner_left inner_right) (krMul outer_left outer_right).",
+      "formal_statement": "For all finite rational intervals, inclusion is isotone for the Kaucher sum, difference, product and for Kaucher division by a zero-free outer divisor: Included inner_left outer_left and Included inner_right outer_right imply Included (add inner_left inner_right) (add outer_left outer_right), the same for sub, for krMul (on proper intervals) and for krDiv (on proper intervals with avoidsZero outer_right). The reciprocal is inclusion-monotone on zero-free outer intervals, and the reciprocal of a zero-free proper interval is proper. Lean: kernel/InclusionMonotonicity.lean. The statements cover finite rational endpoints only; they do not cover floating-point evaluation or the compiled Cython kernel.",
       "proof_file": "kernel/InclusionMonotonicity.lean",
       "trusted_axioms": [
         "Classical.choice",

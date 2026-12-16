@@ -416,7 +416,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/ImproperCrossingTouchingDivisors.lean": "0a683c0cf0133a99009b0493b0f56ae7ac603937bb19ab4b7fe4978d10425f78",
        "kernel/ImproperTouchingZeroDivisors.lean": "74ba285da2cc68362745df1658739f5fe16c3d02e0b29a3656f382c70299f85e",
        "kernel/ImproperZeroDivisors.lean": "a60349a173aefd5a6f9b2b724682eabc8488a2b2edbd994a29a6d2b9181bdb38",
-       "kernel/InclusionMonotonicity.lean": "4d1cd7d70f909722b22783e53ce9526f6a4225f1981c05ff23deaf421c5340cd",
+       "kernel/InclusionMonotonicity.lean": "96b62d9679ed4e4b77bf135224a9117f73918e0f3fbb4e9d8cf68425a42073ac",
        "kernel/InclusionOrderLaws.lean": "c79b358c828da1277d12c47a8c26b6793ea0f4b3b5f3e644516d17b67ebd386f",
        "kernel/IntervalMetricCore.lean": "559b9b38fb2d2fccce3f966a0373ca1c0943868975cec8b88a6cc118821e9bed",
        "kernel/IntervalNormCore.lean": "4f5f9e0a53b80b12973cff537ec93f1c600c6b27599d24b196cc6789281f4d53",
@@ -5664,10 +5664,10 @@ conformance or machine-checked transcendental series remainders.
            "transcendental_operations"
          ],
          "external_hypotheses": [],
-         "formal_statement": "For all proper rational intervals inner_left, outer_left, inner_right and outer_right, Included inner_left outer_left and Included inner_right outer_right imply Included (krMul inner_left inner_right) (krMul outer_left outer_right).",
+         "formal_statement": "For all finite rational intervals, inclusion is isotone for the Kaucher sum, difference, product and for Kaucher division by a zero-free outer divisor: Included inner_left outer_left and Included inner_right outer_right imply Included (add inner_left inner_right) (add outer_left outer_right), the same for sub, for krMul (on proper intervals) and for krDiv (on proper intervals with avoidsZero outer_right). The reciprocal is inclusion-monotone on zero-free outer intervals, and the reciprocal of a zero-free proper interval is proper. Lean: kernel/InclusionMonotonicity.lean. The statements cover finite rational endpoints only; they do not cover floating-point evaluation or the compiled Cython kernel.",
          "proof_file": "kernel/InclusionMonotonicity.lean",
-         "proof_sha256": "4d1cd7d70f909722b22783e53ce9526f6a4225f1981c05ff23deaf421c5340cd",
-         "statement_sha256": "a124d3bd1fd5597e493e7dd3b87806978206fdca03bd838697efbb8b5130fe29",
+         "proof_sha256": "96b62d9679ed4e4b77bf135224a9117f73918e0f3fbb4e9d8cf68425a42073ac",
+         "statement_sha256": "1495ed521df304993d9acdf973c5fe347c28795a3de4d5bb46ed839501042348",
          "theorem_id": "kernel.inclusion_isotone.v1",
          "trusted_axioms": [
            "Classical.choice",
