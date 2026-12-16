@@ -328,6 +328,340 @@ theorem m_matrix_normalized {n : Nat} (matrix : Matrix (n + 1))
 
 end
 
+/-- Diagonal matrix of a rational vector. -/
+def diagonal {n : Nat} (vector : Vector n) : Matrix n :=
+  fun row column => if row = column then vector row else 0
+
+lemma matMul_diagonal {n : Nat} (matrix : Matrix n) (vector : Vector n) :
+    matMul matrix (diagonal vector) =
+      fun row column => matrix row column * vector column := by
+  ext row column
+  show (∑ index, matrix row index * (if index = column then vector index else 0)) =
+    matrix row column * vector column
+  rw [Finset.sum_eq_single column]
+  · simp
+  · intro other _ different
+    simp [different]
+  · intro absent
+    exact absurd (Finset.mem_univ column) absent
+
+lemma diagonal_matMul {n : Nat} (vector : Vector n) (matrix : Matrix n) :
+    matMul (diagonal vector) matrix =
+      fun row column => vector row * matrix row column := by
+  ext row column
+  show (∑ index, (if row = index then vector row else 0) * matrix index column) =
+    vector row * matrix row column
+  rw [Finset.sum_eq_single row]
+  · simp
+  · intro other _ different
+    rw [if_neg (Ne.symm different), zero_mul]
+  · intro absent
+    exact absurd (Finset.mem_univ row) absent
+
+lemma diagonal_mul_diagonal {n : Nat} (left right : Vector n) :
+    matMul (diagonal left) (diagonal right) =
+      diagonal (fun index => left index * right index) := by
+  ext row column
+  show (∑ index, (if row = index then left row else 0) *
+      (if index = column then right index else 0)) =
+    (if row = column then left row * right row else 0)
+  rw [Finset.sum_eq_single row]
+  · simp
+  · intro other _ different
+    rw [if_neg (Ne.symm different), zero_mul]
+  · intro absent
+    exact absurd (Finset.mem_univ row) absent
+
+lemma matMul_assoc {n : Nat} (left middle right : Matrix n) :
+    matMul (matMul left middle) right = matMul left (matMul middle right) := by
+  ext row column
+  calc (∑ index, (∑ other, left row other * middle other index) * right index column)
+      = ∑ index, ∑ other,
+          (left row other * middle other index) * right index column := by
+        apply Finset.sum_congr rfl
+        intro index _
+        rw [Finset.sum_mul]
+    _ = ∑ other, ∑ index,
+          (left row other * middle other index) * right index column :=
+        Finset.sum_comm
+    _ = ∑ other,
+          left row other * (∑ index, middle other index * right index column) := by
+        apply Finset.sum_congr rfl
+        intro other _
+        rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro index _
+        ring
+
+lemma one_matMul {n : Nat} (matrix : Matrix n) : matMul one matrix = matrix := by
+  ext row column
+  show (∑ index, (if index = row then 1 else 0) * matrix index column) =
+    matrix row column
+  rw [Finset.sum_eq_single row]
+  · simp
+  · intro other _ different
+    rw [if_neg different, zero_mul]
+  · intro absent
+    exact absurd (Finset.mem_univ row) absent
+
+lemma matMul_one {n : Nat} (matrix : Matrix n) : matMul matrix one = matrix := by
+  ext row column
+  show (∑ index, matrix row index * (if column = index then 1 else 0)) =
+    matrix row column
+  rw [Finset.sum_eq_single column]
+  · simp
+  · intro other _ different
+    rw [if_neg (Ne.symm different), mul_zero]
+  · intro absent
+    exact absurd (Finset.mem_univ column) absent
+
+lemma diagonal_mul_reciprocal {n : Nat} (vector : Vector n)
+    (nonzero : ∀ index, vector index ≠ 0) :
+    matMul (diagonal vector) (diagonal (fun index => 1 / vector index)) = one := by
+  rw [diagonal_mul_diagonal]
+  have hfunction : (fun index => vector index * (1 / vector index)) =
+      fun _ => (1 : ℚ) := by
+    funext index
+    exact mul_one_div_cancel (nonzero index)
+  rw [hfunction]
+  ext row column
+  by_cases same : row = column
+  · subst same
+    simp [diagonal, one]
+  · rw [
+      show diagonal (fun _ => (1 : ℚ)) row column = 0 from by
+        simp [diagonal, same],
+      show one row column = 0 from by
+        simp [one, Ne.symm same]]
+
+/-- M-matrix criterion for a general positive vector: a Z-matrix with
+`A u > 0` for some positive `u` is nonsingular with a nonnegative inverse. -/
+theorem m_matrix_general {n : Nat} (matrix : Matrix (n + 1)) (vector : Vector (n + 1))
+    (z_matrix : ∀ row column, row ≠ column → matrix row column ≤ 0)
+    (positive_vector : ∀ index, 0 < vector index)
+    (positive_image : ∀ row, 0 < matVec matrix vector row) :
+    ∃ inverse : Matrix (n + 1),
+      matMul matrix inverse = one ∧
+      matMul inverse matrix = one ∧
+      ∀ row column, 0 ≤ inverse row column := by
+  have scaled_z : ∀ row column,
+      row ≠ column → matMul matrix (diagonal vector) row column ≤ 0 := by
+    intro row column different
+    rw [matMul_diagonal]
+    exact mul_nonpos_of_nonpos_of_nonneg (z_matrix row column different)
+      (le_of_lt (positive_vector column))
+  have scaled_positive : ∀ row,
+      0 < matVec (matMul matrix (diagonal vector)) (fun _ => 1) row := by
+    intro row
+    have hvalue : matVec (matMul matrix (diagonal vector)) (fun _ => 1) row =
+        matVec matrix vector row := by
+      show (∑ column, matMul matrix (diagonal vector) row column * 1) =
+        ∑ column, matrix row column * vector column
+      apply Finset.sum_congr rfl
+      intro column _
+      rw [matMul_diagonal]
+      ring
+    rw [hvalue]
+    exact positive_image row
+  obtain ⟨scaled_inverse, scaled_right, scaled_left, scaled_nonneg⟩ :=
+    m_matrix_normalized (matMul matrix (diagonal vector)) scaled_z scaled_positive
+  have inverse_left : matMul scaled_inverse matrix =
+      diagonal (fun index => 1 / vector index) := by
+    have hstep : matMul (matMul scaled_inverse matrix) (diagonal vector) = one := by
+      rw [matMul_assoc]
+      exact scaled_left
+    have hright := congrArg
+      (fun value => matMul value (diagonal (fun index => 1 / vector index)))
+      hstep
+    rwa [matMul_assoc,
+      diagonal_mul_reciprocal vector (fun index => ne_of_gt (positive_vector index)),
+      matMul_one, one_matMul] at hright
+  refine ⟨matMul (diagonal vector) scaled_inverse, ?_, ?_, ?_⟩
+  · rw [← matMul_assoc]
+    exact scaled_right
+  · rw [matMul_assoc, inverse_left,
+      diagonal_mul_reciprocal vector (fun index => ne_of_gt (positive_vector index))]
+  · intro row column
+    rw [diagonal_matMul]
+    exact mul_nonneg (le_of_lt (positive_vector row)) (scaled_nonneg row column)
+
+/-- Interval matrix as a finite family of interval entries. -/
+abbrev IMatrix (n : Nat) := Fin n → Fin n → Interval
+
+/-- A point matrix is a member of an interval matrix. -/
+def Member {n : Nat} (matrix : IMatrix n) (point : Matrix n) : Prop :=
+  ∀ row column, (matrix row column).lower ≤ point row column ∧
+    point row column ≤ (matrix row column).upper
+
+/-- Entrywise lower boundary of an interval matrix. -/
+def lowerBoundary {n : Nat} (matrix : IMatrix n) : Matrix n :=
+  fun row column => (matrix row column).lower
+
+/-- Entrywise upper boundary of an interval matrix. -/
+def upperBoundary {n : Nat} (matrix : IMatrix n) : Matrix n :=
+  fun row column => (matrix row column).upper
+
+/-- Fan Tzu's M-matrix criterion as the in-boundary predicate: a Z-matrix
+with a positive vector whose image is positive. -/
+def IsMMatrix {n : Nat} (matrix : Matrix n) : Prop :=
+  (∀ row column, row ≠ column → matrix row column ≤ 0) ∧
+    ∃ vector : Vector n,
+      (∀ index, 0 < vector index) ∧
+      ∀ row, 0 < matVec matrix vector row
+
+lemma IsMMatrix.nonsingular_inverse_nonnegative {n : Nat}
+    {matrix : Matrix (n + 1)} (criterion : IsMMatrix matrix) :
+    ∃ inverse : Matrix (n + 1),
+      matMul matrix inverse = one ∧
+      matMul inverse matrix = one ∧
+      ∀ row column, 0 ≤ inverse row column := by
+  obtain ⟨z_matrix, vector, positive, image⟩ := criterion
+  exact m_matrix_general matrix vector z_matrix positive image
+
+/-- Entrywise monotone matrix-vector product for a nonnegative vector. -/
+lemma matVec_monotone {n : Nat} {inner outer : Matrix n} {vector : Vector n}
+    (entries : ∀ row column, inner row column ≤ outer row column)
+    (nonnegative : ∀ index, 0 ≤ vector index) :
+    ∀ row, matVec inner vector row ≤ matVec outer vector row := by
+  intro row
+  show (∑ column, inner row column * vector column) ≤
+    ∑ column, outer row column * vector column
+  exact Finset.sum_le_sum (fun column _ =>
+    mul_le_mul_of_nonneg_right (entries row column) (nonnegative column))
+
+/-- Theorem 2.8.2, criterion part: an interval matrix is an M-matrix
+(every member satisfies Fan Tzu's criterion) if and only if both boundary
+matrices are M-matrices. -/
+theorem interval_m_matrix_criterion {n : Nat} (matrix : IMatrix (n + 1))
+    (proper : ∀ row column, (matrix row column).IsProper) :
+    (∀ point, Member matrix point → IsMMatrix point) ↔
+      IsMMatrix (lowerBoundary matrix) ∧ IsMMatrix (upperBoundary matrix) := by
+  constructor
+  · intro all_members
+    exact ⟨
+      all_members _ (fun row column => ⟨le_rfl, proper row column⟩),
+      all_members _ (fun row column => ⟨proper row column, le_rfl⟩),
+    ⟩
+  · rintro ⟨lower_criterion, upper_criterion⟩
+    intro point member
+    obtain ⟨lower_z, vector, positive, image⟩ := lower_criterion
+    refine ⟨?_, vector, positive, ?_⟩
+    · intro row column different
+      exact le_trans (member row column).2
+        (upper_criterion.1 row column different)
+    · intro row
+      exact lt_of_lt_of_le (image row)
+        (matVec_monotone (fun row column => (member row column).1)
+          (fun index => le_of_lt (positive index)) row)
+
+/-- Left monotonicity of the matrix product by a nonnegative factor. -/
+lemma matMul_le_matMul_left {n : Nat} (left : Matrix n) {inner outer : Matrix n}
+    (nonnegative : ∀ row column, 0 ≤ left row column)
+    (entrywise : ∀ row column, inner row column ≤ outer row column) :
+    ∀ row column, matMul left inner row column ≤ matMul left outer row column := by
+  intro row column
+  show (∑ index, left row index * inner index column) ≤
+    ∑ index, left row index * outer index column
+  exact Finset.sum_le_sum (fun index _ =>
+    mul_le_mul_of_nonneg_left (entrywise index column) (nonnegative row index))
+
+/-- Right monotonicity of the matrix product by a nonnegative factor. -/
+lemma matMul_le_matMul_right {n : Nat} {inner outer : Matrix n} (right : Matrix n)
+    (entrywise : ∀ row column, inner row column ≤ outer row column)
+    (nonnegative : ∀ row column, 0 ≤ right row column) :
+    ∀ row column, matMul inner right row column ≤ matMul outer right row column := by
+  intro row column
+  show (∑ index, inner row index * right index column) ≤
+    ∑ index, outer row index * right index column
+  exact Finset.sum_le_sum (fun index _ =>
+    mul_le_mul_of_nonneg_right (entrywise row index) (nonnegative index column))
+
+/-- A right inverse equals a left inverse of the same matrix. -/
+lemma right_inverse_eq_left_inverse {n : Nat} {matrix left right : Matrix n}
+    (left_inverse : matMul left matrix = one)
+    (right_inverse : matMul matrix right = one) :
+    right = left := by
+  calc right = matMul one right := (one_matMul right).symm
+    _ = matMul (matMul left matrix) right := by rw [left_inverse]
+    _ = matMul left (matMul matrix right) := matMul_assoc left matrix right
+    _ = matMul left one := by rw [right_inverse]
+    _ = left := matMul_one left
+
+/-- Inverses of M-matrices are antitone with respect to entrywise order. -/
+lemma inverse_antitone {n : Nat} {inner outer : Matrix (n + 1)}
+    (inner_criterion : IsMMatrix inner) (outer_criterion : IsMMatrix outer)
+    (entrywise : ∀ row column, inner row column ≤ outer row column)
+    {inner_inverse outer_inverse : Matrix (n + 1)}
+    (inner_right : matMul inner inner_inverse = one)
+    (inner_left : matMul inner_inverse inner = one)
+    (outer_right : matMul outer outer_inverse = one)
+    (outer_left : matMul outer_inverse outer = one) :
+    ∀ row column, outer_inverse row column ≤ inner_inverse row column := by
+  obtain ⟨inner_canonical, canonical_inner_right, canonical_inner_left,
+    inner_nonnegative⟩ :=
+    IsMMatrix.nonsingular_inverse_nonnegative inner_criterion
+  obtain ⟨outer_canonical, canonical_outer_right, canonical_outer_left,
+    outer_nonnegative⟩ :=
+    IsMMatrix.nonsingular_inverse_nonnegative outer_criterion
+  have inner_eq : inner_inverse = inner_canonical :=
+    right_inverse_eq_left_inverse canonical_inner_left inner_right
+  have outer_eq : outer_inverse = outer_canonical :=
+    right_inverse_eq_left_inverse canonical_outer_left outer_right
+  rw [inner_eq, outer_eq]
+  have hineq : ∀ row column,
+      one row column ≤ matMul outer inner_canonical row column := by
+    have h := matMul_le_matMul_right inner_canonical entrywise inner_nonnegative
+    intro row column
+    rw [← canonical_inner_right]
+    exact h row column
+  have hstep := matMul_le_matMul_left outer_canonical outer_nonnegative hineq
+  intro row column
+  have := hstep row column
+  rwa [matMul_one, ← matMul_assoc, canonical_outer_left, one_matMul] at this
+
+/-- Theorem 2.8.2, inverse hull: for an interval matrix whose boundary
+matrices are M-matrices, the inverse of every member lies in the interval
+matrix with bounds `upperBoundary⁻¹ <= A⁻¹ <= lowerBoundary⁻¹`. -/
+theorem interval_inverse_hull {n : Nat} (matrix : IMatrix (n + 1))
+    (proper : ∀ row column, (matrix row column).IsProper)
+    (lower_criterion : IsMMatrix (lowerBoundary matrix))
+    (upper_criterion : IsMMatrix (upperBoundary matrix)) :
+    ∃ lower_inverse upper_inverse : Matrix (n + 1),
+      matMul (lowerBoundary matrix) lower_inverse = one ∧
+      matMul lower_inverse (lowerBoundary matrix) = one ∧
+      (∀ row column, 0 ≤ lower_inverse row column) ∧
+      matMul (upperBoundary matrix) upper_inverse = one ∧
+      matMul upper_inverse (upperBoundary matrix) = one ∧
+      (∀ row column, 0 ≤ upper_inverse row column) ∧
+      ∀ point, Member matrix point → ∀ inverse,
+        matMul point inverse = one →
+        ∀ row column,
+          upper_inverse row column ≤ inverse row column ∧
+            inverse row column ≤ lower_inverse row column := by
+  obtain ⟨lower_inverse, lower_right, lower_left, lower_nonnegative⟩ :=
+    IsMMatrix.nonsingular_inverse_nonnegative lower_criterion
+  obtain ⟨upper_inverse, upper_right, upper_left, upper_nonnegative⟩ :=
+    IsMMatrix.nonsingular_inverse_nonnegative upper_criterion
+  refine ⟨lower_inverse, upper_inverse, lower_right, lower_left,
+    lower_nonnegative, upper_right, upper_left, upper_nonnegative, ?_⟩
+  intro point member inverse inverse_right
+  have point_criterion : IsMMatrix point :=
+    (interval_m_matrix_criterion matrix proper).mpr
+      ⟨lower_criterion, upper_criterion⟩ point member
+  obtain ⟨point_inverse, point_right, point_left, point_nonnegative⟩ :=
+    IsMMatrix.nonsingular_inverse_nonnegative point_criterion
+  have inverse_eq : inverse = point_inverse :=
+    right_inverse_eq_left_inverse point_left inverse_right
+  rw [inverse_eq]
+  intro row column
+  constructor
+  · exact inverse_antitone point_criterion upper_criterion
+      (fun row column => (member row column).2)
+      point_right point_left upper_right upper_left row column
+  · exact inverse_antitone lower_criterion point_criterion
+      (fun row column => (member row column).1)
+      lower_right lower_left point_right point_left row column
+
 end MMatrix
 
 end IntvalpyKernel
