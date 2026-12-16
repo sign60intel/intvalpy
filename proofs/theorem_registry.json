@@ -7382,6 +7382,28 @@
         "derivative_enclosure_for_a_supplied_expression",
         "binary64_interval_arithmetic"
       ]
+    },
+    {
+      "theorem_id": "kernel.narrow_formal_solution.v1",
+      "bound_claim": "kernel.narrow_formal_solution.v1",
+      "formal_statement": "narrow_field_inequality: for a proper interval matrix C indexed by Fin (n+1), with midpoint matrix Q = mid C and rational matrices Qinv, QabsInv that are left inverses of Q and |Q|, if 2 * ||rad C||_inf * (||Qinv||_inf + ||QabsInv||_inf) < 1, then every nonzero Kaucher vector x = (lower, upper) satisfies ||sti(C sti^{-1} x) - Qe x||_inf < ||Qe x||_inf, i.e. the strict inequality (12.57) used in the proof of book theorem 12.4.2. The checks are the entrywise midpoint perturbation bound |C*y - Q*y| <= 2 rad C max(|l|,|u|) and the inverse bound from the two left inverses. The algebraic persistence of (12.57) is machine-checked; the degree-theoretic existence conclusion (Poincare-Bohl, Brouwer), the derivation of the inverses from absolute regularity of the proper projection, and compiled or binary64 execution are not claimed.",
+      "proof_file": "kernel/NarrowFormalSolution.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "brouwer_fixed_point_theorem",
+        "poincare_bohl_homotopy",
+        "degree_theory_nonzero_index",
+        "existence_of_formal_solution",
+        "absolute_regularity_of_proper_projection",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

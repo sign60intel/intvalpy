@@ -481,6 +481,10 @@ from .proof_carrying import NONNEGATIVE_SOLUTION_BOX_CLAIM
 from .proof_carrying import nonnegative_solution_box_spec_facts
 from .proof_carrying import nonnegative_solution_box_facts
 from .proof_carrying import check_nonnegative_solution_box_proof
+from .proof_carrying import NARROW_FORMAL_SOLUTION_CLAIM
+from .proof_carrying import narrow_formal_solution_spec_facts
+from .proof_carrying import narrow_formal_solution_facts
+from .proof_carrying import check_narrow_formal_solution_proof
 from .proof_carrying import BAUMANN_CENTER_CORE_CLAIM
 from .proof_carrying import baumann_center_core_spec_facts
 from .proof_carrying import baumann_center_core_facts

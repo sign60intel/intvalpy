@@ -242,6 +242,9 @@ EXPECTED_CLAIMS = {
     'kernel.nonnegative_solution_box.v1': (
         ip.NONNEGATIVE_SOLUTION_BOX_CLAIM
     ),
+    'kernel.narrow_formal_solution.v1': (
+        ip.NARROW_FORMAL_SOLUTION_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

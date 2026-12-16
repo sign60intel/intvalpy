@@ -138,6 +138,7 @@
     "kernel/LogTightFullOutwardEnclosure.lean": "0de439b55dd65b3f182ac2bb63b7c5e9bdaf5f80471d11cd7dc711200f12264b",
     "kernel/MMatrix.lean": "4d62a6b3518b0addc88e1793122483f87cde8969a8a3132ac29da4ff846d9a02",
     "kernel/MultiBoxHullEnclosure.lean": "ed1f494ee1b10b90fb6492fdea26f0a5bf20c0388c6324758a7bf88beb74aee1",
+    "kernel/NarrowFormalSolution.lean": "e322b788060c1f99d193b8832ed42012b430bbae2c4d3ce8fb5d6c5b76db2d33",
     "kernel/NegativeProperNaturalPower.lean": "4bc5666ebf1b932fbae9de9ecd767f55de3f1e04820cdb4490ab2592785f9a35",
     "kernel/NegativeProperNegativePower.lean": "ce1fe9b49dac7d5f2f6891ab5080797331f4cdc12e8ee756763df4364d75c0a8",
     "kernel/NeumannInitialEstimate.lean": "153cbc954b923229b1706ea2f5306f26ea2a116fad6a8ad656d2652854942d5f",
@@ -6119,6 +6120,30 @@
       ]
     },
     {
+      "bound_claim": "kernel.narrow_formal_solution.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "brouwer_fixed_point_theorem",
+        "poincare_bohl_homotopy",
+        "degree_theory_nonzero_index",
+        "existence_of_formal_solution",
+        "absolute_regularity_of_proper_projection",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "narrow_field_inequality: for a proper interval matrix C indexed by Fin (n+1), with midpoint matrix Q = mid C and rational matrices Qinv, QabsInv that are left inverses of Q and |Q|, if 2 * ||rad C||_inf * (||Qinv||_inf + ||QabsInv||_inf) < 1, then every nonzero Kaucher vector x = (lower, upper) satisfies ||sti(C sti^{-1} x) - Qe x||_inf < ||Qe x||_inf, i.e. the strict inequality (12.57) used in the proof of book theorem 12.4.2. The checks are the entrywise midpoint perturbation bound |C*y - Q*y| <= 2 rad C max(|l|,|u|) and the inverse bound from the two left inverses. The algebraic persistence of (12.57) is machine-checked; the degree-theoretic existence conclusion (Poincare-Bohl, Brouwer), the derivation of the inverses from absolute regularity of the proper projection, and compiled or binary64 execution are not claimed.",
+      "proof_file": "kernel/NarrowFormalSolution.lean",
+      "proof_sha256": "e322b788060c1f99d193b8832ed42012b430bbae2c4d3ce8fb5d6c5b76db2d33",
+      "statement_sha256": "ebfe466db17a599cfc999b1adefab90c2e977169c567fe60afe18cf4878bd813",
+      "theorem_id": "kernel.narrow_formal_solution.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.negative_proper_natural_power.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -8016,11 +8041,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "2843bed6a08b70797fed88c31ff4639a849a301908ffb8220189ab7561b4c215",
+        "lakefile.toml": "aabb068d4b85af3fffac04ed8ffcdb10afc317ddfba48c47dda58dbaf7e1d697",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "dca4bf69c7623ffb5ce09c2fc32c58f5ef3c3aa648672abc4a9ce86351bb5682"
+        "toolchain.json": "95afd706454fd48562f0f6d336ce77dfce038fae6826698817c9dc464429110f"
       },
-      "sha256": "d3543e71bdeb7a97c72978090659f77a314b5e32e94b2ae467efd9cd86478288"
+      "sha256": "226cfc894bfb69664b9a15d2acc943defa1877c7db5e4e267da40a3f53754357"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

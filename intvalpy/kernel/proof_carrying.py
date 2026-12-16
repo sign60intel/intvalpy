@@ -289,6 +289,7 @@ __all__ = [
     'BECK_CHARACTERIZATION_CLAIM',
     'TOLERANCE_FORMAL_INNER_CLAIM',
     'NONNEGATIVE_SOLUTION_BOX_CLAIM',
+    'NARROW_FORMAL_SOLUTION_CLAIM',
     'BAUMANN_CENTER_CORE_CLAIM',
     'KRAWCZYK_UNIQUENESS_CORE_CLAIM',
     'ROHN_EXTREMAL_CORE_CLAIM',
@@ -303,6 +304,9 @@ __all__ = [
     'check_baumann_center_core_proof',
     'nonnegative_solution_box_facts',
     'check_nonnegative_solution_box_proof',
+    'narrow_formal_solution_spec_facts',
+    'narrow_formal_solution_facts',
+    'check_narrow_formal_solution_proof',
     'tolerance_formal_inner_facts',
     'check_tolerance_formal_inner_proof',
     'beck_characterization_facts',
@@ -1141,6 +1145,9 @@ TOLERANCE_FORMAL_INNER_CLAIM = (
 )
 NONNEGATIVE_SOLUTION_BOX_CLAIM = (
     'kernel.nonnegative_solution_box.v1'
+)
+NARROW_FORMAL_SOLUTION_CLAIM = (
+    'kernel.narrow_formal_solution.v1'
 )
 BAUMANN_CENTER_CORE_CLAIM = (
     'kernel.baumann_center_core.v1'
@@ -3659,6 +3666,29 @@ _NONNEGATIVE_SOLUTION_BOX_SPEC: Dict[str, Any] = {
     'conclusion': 'a_point_between_two_solutions_is_a_solution',
 }
 
+_NARROW_FORMAL_SOLUTION_SPEC: Dict[str, Any] = {
+    'theorem_name': 'narrow_field_inequality',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'source_data_proper',
+        'nonzero_input',
+        'midpoint_inverse',
+        'absolute_midpoint_inverse',
+        'narrowness_holds',
+        'field_inequality',
+    ),
+    'excluded_claims': (
+        'brouwer_fixed_point_theorem',
+        'poincare_bohl_homotopy',
+        'degree_theory_nonzero_index',
+        'existence_of_formal_solution',
+        'absolute_regularity_of_proper_projection',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'narrow_matrix_yields_strict_field_inequality',
+}
+
 _BAUMANN_CENTER_CORE_SPEC: Dict[str, Any] = {
     'theorem_name': 'baumann_center_core',
     'external_hypotheses': (),
@@ -3854,6 +3884,11 @@ def tolerance_formal_inner_spec_facts() -> Dict[str, Any]:
 def nonnegative_solution_box_spec_facts() -> Dict[str, Any]:
     """Return the public spec of the nonnegative solution-box core."""
     return dict(_NONNEGATIVE_SOLUTION_BOX_SPEC)
+
+
+def narrow_formal_solution_spec_facts() -> Dict[str, Any]:
+    """Return the public spec of the narrow formal-solution core."""
+    return dict(_NARROW_FORMAL_SOLUTION_SPEC)
 
 
 def baumann_center_core_spec_facts() -> Dict[str, Any]:
@@ -25965,6 +26000,164 @@ def check_nonnegative_solution_box_proof(
             errors.append(f'{field} does not match the recomputed nonnegative fact')
     holds = all(
         bool(facts[field]) for field in _NONNEGATIVE_SOLUTION_BOX_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _exact_mat_mul(
+    left: Sequence[Sequence[Fraction]], right: Sequence[Sequence[Fraction]]
+) -> List[List[Fraction]]:
+    inner = len(right)
+    return [
+        [
+            sum(
+                (left[row][index] * right[index][column]
+                 for index in range(inner)),
+                Fraction(0),
+            )
+            for column in range(len(right[0]))
+        ]
+        for row in range(len(left))
+    ]
+
+
+def _exact_identity(matrix: Sequence[Sequence[Fraction]]) -> bool:
+    dimension = len(matrix)
+    return all(
+        matrix[row][column] == (1 if row == column else 0)
+        for row in range(dimension)
+        for column in range(dimension)
+    )
+
+
+def _exact_row_norm(matrix: Sequence[Sequence[Fraction]]) -> Fraction:
+    return max(sum(abs(entry) for entry in row) for row in matrix)
+
+
+def _exact_max_abs(vector: Sequence[Fraction]) -> Fraction:
+    return max((abs(entry) for entry in vector), default=Fraction(0))
+
+
+def narrow_formal_solution_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute theorem 12.4.2's narrow-perturbation inequality (12.57)."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('narrow formal solution inputs must be a dictionary',)}
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    point_inverse = _rational_matrix(inputs.get('point_inverse'))
+    absolute_inverse = _rational_matrix(inputs.get('absolute_inverse'))
+    lower = _rational_vector(inputs.get('lower'))
+    upper = _rational_vector(inputs.get('upper'))
+    errors: List[str] = []
+    for name, value in (
+        ('matrix', matrix),
+        ('point_inverse', point_inverse),
+        ('absolute_inverse', absolute_inverse),
+        ('lower', lower),
+        ('upper', upper),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        matrix is not None and point_inverse is not None
+        and absolute_inverse is not None and lower is not None
+        and upper is not None
+    )
+    dimension = len(matrix)
+    if (
+        any(len(row) != dimension for row in matrix)
+        or len(point_inverse) != dimension
+        or any(len(row) != dimension for row in point_inverse)
+        or len(absolute_inverse) != dimension
+        or any(len(row) != dimension for row in absolute_inverse)
+        or len(lower) != dimension
+        or len(upper) != dimension
+    ):
+        return {'errors': ('the narrowness data dimensions are inconsistent',)}
+    midpoint = [
+        [(entry[0] + entry[1]) / 2 for entry in row] for row in matrix
+    ]
+    absolute_midpoint = [[abs(value) for value in row] for row in midpoint]
+    radius = [
+        [(entry[1] - entry[0]) / 2 for entry in row] for row in matrix
+    ]
+    narrowness_condition = 2 * _exact_row_norm(radius) * (
+        _exact_row_norm(point_inverse) + _exact_row_norm(absolute_inverse)
+    )
+    action_lower: List[Fraction] = []
+    action_upper: List[Fraction] = []
+    point_lower: List[Fraction] = []
+    point_upper: List[Fraction] = []
+    for row in range(dimension):
+        action = (Fraction(0), Fraction(0))
+        point = (Fraction(0), Fraction(0))
+        for column in range(dimension):
+            vector_entry = (lower[column], upper[column])
+            product = _kaucher_mul(matrix[row][column], vector_entry)
+            action = (action[0] + product[0], action[1] + product[1])
+            middle = midpoint[row][column]
+            point_product = _kaucher_mul((middle, middle), vector_entry)
+            point = (point[0] + point_product[0], point[1] + point_product[1])
+        action_lower.append(action[0])
+        action_upper.append(action[1])
+        point_lower.append(point[0])
+        point_upper.append(point[1])
+    perturbation = max(
+        _exact_max_abs([
+            value - reference
+            for value, reference in zip(action_lower, point_lower)
+        ]),
+        _exact_max_abs([
+            value - reference
+            for value, reference in zip(action_upper, point_upper)
+        ]),
+    )
+    point_norm = max(_exact_max_abs(point_lower), _exact_max_abs(point_upper))
+    return {
+        'errors': (),
+        'source_data_proper': True,
+        'nonzero_input': bool(any(lower) or any(upper)),
+        'midpoint_inverse': _exact_identity(
+            _exact_mat_mul(point_inverse, midpoint)
+        ),
+        'absolute_midpoint_inverse': _exact_identity(
+            _exact_mat_mul(absolute_inverse, absolute_midpoint)
+        ),
+        'narrowness_holds': bool(narrowness_condition < 1),
+        'field_inequality': bool(perturbation < point_norm),
+    }
+
+
+def check_narrow_formal_solution_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the narrow formal-solution core in Python."""
+    envelope = check_certificate(
+        certificate, NARROW_FORMAL_SOLUTION_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('narrow formal solution inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _NARROW_FORMAL_SOLUTION_SPEC, errors)
+    for field in _NARROW_FORMAL_SOLUTION_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = narrow_formal_solution_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _NARROW_FORMAL_SOLUTION_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed narrowness fact')
+    holds = all(
+        bool(facts[field]) for field in _NARROW_FORMAL_SOLUTION_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -51716,6 +51909,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     BECK_CHARACTERIZATION_CLAIM: check_beck_characterization_proof,
     TOLERANCE_FORMAL_INNER_CLAIM: check_tolerance_formal_inner_proof,
     NONNEGATIVE_SOLUTION_BOX_CLAIM: check_nonnegative_solution_box_proof,
+    NARROW_FORMAL_SOLUTION_CLAIM: check_narrow_formal_solution_proof,
     BAUMANN_CENTER_CORE_CLAIM: check_baumann_center_core_proof,
     KRAWCZYK_UNIQUENESS_CORE_CLAIM: check_krawczyk_uniqueness_core_proof,
     ROHN_EXTREMAL_CORE_CLAIM: check_rohn_extremal_core_proof,
@@ -52211,6 +52405,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.beck_characterization.v1': ('7.1.1',),
     'kernel.tolerance_formal_inner.v1': ('11.3.2',),
     'kernel.nonnegative_solution_box.v1': ('11.6.1',),
+    'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),
     'kernel.krawczyk_uniqueness_core.v1': ('8.3.3',),
     'kernel.rohn_extremal_core.v1': ('9.3.1',),
