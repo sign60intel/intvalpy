@@ -354,6 +354,362 @@ theorem interval_h_matrix_regular {n : Nat}
   exact h_matrix_regular_general point vector positive point_positive
 
 
+
+/-- Entrywise absolute value of a point matrix. -/
+def absEntry {n : Nat} (matrix : Matrix n) : Matrix n :=
+  fun row column => |matrix row column|
+
+lemma absEntry_nonnegative {n : Nat} (matrix : Matrix n) :
+    ∀ row column, 0 ≤ absEntry matrix row column :=
+  fun _ _ => abs_nonneg _
+
+lemma matMul_abs_le {n : Nat} (left right : Matrix n) :
+    ∀ row column, |matMul left right row column| ≤
+      matMul (absEntry left) (absEntry right) row column := by
+  intro row column
+  calc |matMul left right row column|
+      = |∑ index, left row index * right index column| := rfl
+    _ ≤ ∑ index, |left row index * right index column| :=
+        Finset.abs_sum_le_sum_abs _ _
+    _ = ∑ index, |left row index| * |right index column| := by
+        apply Finset.sum_congr rfl
+        intro index _
+        rw [abs_mul]
+    _ = matMul (absEntry left) (absEntry right) row column := rfl
+
+lemma matMul_nonnegative {n : Nat} {left right : Matrix n}
+    (hleft : ∀ row column, 0 ≤ left row column)
+    (hright : ∀ row column, 0 ≤ right row column) :
+    ∀ row column, 0 ≤ matMul left right row column := by
+  intro row column
+  show 0 ≤ ∑ index, left row index * right index column
+  exact Finset.sum_nonneg (fun index _ =>
+    mul_nonneg (hleft row index) (hright index column))
+
+lemma matMul_le_matMul_left_abs {n : Nat} (left : Matrix n) {inner outer : Matrix n}
+    (nonnegative : ∀ row column, 0 ≤ left row column)
+    (entrywise : ∀ row column, inner row column ≤ outer row column) :
+    ∀ row column, matMul left inner row column ≤ matMul left outer row column := by
+  intro row column
+  show (∑ index, left row index * inner index column) ≤
+    ∑ index, left row index * outer index column
+  exact Finset.sum_le_sum (fun index _ =>
+    mul_le_mul_of_nonneg_left (entrywise index column) (nonnegative row index))
+
+lemma matMul_sub_right {n : Nat} (left : Matrix n) (first second : Matrix n) :
+    matMul left (sub first second) =
+      fun row column =>
+        matMul left first row column - matMul left second row column := by
+  ext row column
+  show (∑ index, left row index * (first index column - second index column)) =
+    (∑ index, left row index * first index column) -
+      ∑ index, left row index * second index column
+  rw [← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro index _
+  ring
+
+lemma matMul_sub_left {n : Nat} (first second right : Matrix n) :
+    matMul (sub first second) right =
+      fun row column =>
+        matMul first right row column - matMul second right row column := by
+  ext row column
+  show (∑ index, (first row index - second row index) * right index column) =
+    (∑ index, first row index * right index column) -
+      ∑ index, second row index * right index column
+  rw [← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro index _
+  ring
+
+lemma matNorm_le {n : Nat} (matrix : Matrix (n + 1)) {bound : ℚ}
+    (h : ∀ row, rowSum matrix row ≤ bound) : matNorm matrix ≤ bound := by
+  unfold matNorm
+  exact Finset.sup'_le _ _ (fun row _ => h row)
+
+lemma diagonal_single {n : Nat} (vector : Vector n) (index : Fin n) :
+    diagonal vector index index = vector index := by
+  simp [diagonal]
+
+lemma diagonal_abs {n : Nat} (vector : Vector n) :
+    absEntry (diagonal vector) = diagonal (fun index => |vector index|) := by
+  ext row column
+  show |(if row = column then vector row else 0)| =
+    (if row = column then |vector row| else 0)
+  by_cases same : row = column <;> simp [same]
+
+lemma diagonal_one {n : Nat} : diagonal (fun _ : Fin n => (1 : ℚ)) = one := by
+  ext row column
+  show (if row = column then (1 : ℚ) else 0) = if column = row then 1 else 0
+  by_cases same : row = column
+  · subst same
+    simp
+  · simp [same, Ne.symm same]
+
+lemma diagonal_mul_reciprocal_left {n : Nat} (vector : Vector n)
+    (nonzero : ∀ index, vector index ≠ 0) :
+    matMul (diagonal (fun index => 1 / vector index)) (diagonal vector) = one := by
+  have hfunction : (fun index => (1 / vector index) * vector index) =
+      fun _ => (1 : ℚ) := by
+    funext index
+    exact one_div_mul_cancel (nonzero index)
+  rw [show matMul (diagonal (fun index => 1 / vector index)) (diagonal vector) =
+    diagonal (fun index => (1 / vector index) * vector index) from
+    diagonal_mul_diagonal _ _]
+  rw [hfunction, diagonal_one]
+
+/-- The comparison matrix has positive diagonal entries when it is an
+M-matrix. -/
+lemma comparisonMatrix_diagonal_pos {n : Nat} (matrix : Matrix (n + 1))
+    (vector : Vector (n + 1)) (positive : ∀ index, 0 < vector index)
+    (image : ∀ row, 0 < matVec (comparisonMatrix matrix) vector row)
+    (row : Fin (n + 1)) : 0 < comparisonMatrix matrix row row := by
+  have hsum : (∑ column ∈ Finset.univ.erase row,
+      comparisonMatrix matrix row column * vector column) ≤ 0 := by
+    apply Finset.sum_nonpos
+    intro column hmember
+    have different : row ≠ column := by
+      intro same
+      exact (Finset.mem_erase.mp hmember).1 same.symm
+    exact mul_nonpos_of_nonpos_of_nonneg
+      (comparisonMatrix_z matrix row column different)
+      (le_of_lt (positive column))
+  have hsplit := Finset.add_sum_erase Finset.univ
+    (fun column => comparisonMatrix matrix row column * vector column)
+    (Finset.mem_univ row)
+  have himage := image row
+  have hproduct : 0 < comparisonMatrix matrix row row * vector row := by
+    have hidentity : comparisonMatrix matrix row row * vector row =
+        matVec (comparisonMatrix matrix) vector row -
+          ∑ column ∈ Finset.univ.erase row,
+            comparisonMatrix matrix row column * vector column := by
+      rw [matVec]
+      linarith [hsplit]
+    rw [hidentity]
+    linarith
+  have hproduct' : 0 < vector row * comparisonMatrix matrix row row := by
+    rw [mul_comm]
+    exact hproduct
+  exact pos_of_mul_pos_right hproduct' (le_of_lt (positive row))
+
+/-- The inverse of an H-matrix is bounded by the inverse of its comparant, so
+the inverse norms are ordered (book §2.9). -/
+theorem h_matrix_inverse_norm_bound {n : Nat} (matrix : Matrix (n + 1))
+    (positive_comparison :
+      ∀ row, 0 < matVec (comparisonMatrix matrix) (fun _ => (1 : ℚ)) row)
+    {inverse comparant_inverse : Matrix (n + 1)}
+    (right_inverse : matMul matrix inverse = one)
+    (comparant_right : matMul (comparisonMatrix matrix) comparant_inverse = one)
+    (comparant_left : matMul comparant_inverse (comparisonMatrix matrix) = one) :
+    matNorm inverse ≤ matNorm comparant_inverse := by
+  let M := comparisonMatrix matrix
+  have M_z : ∀ row column, row ≠ column → M row column ≤ 0 := by
+    simpa [M] using comparisonMatrix_z matrix
+  have M_image : ∀ row, 0 < matVec M (fun _ => (1 : ℚ)) row := by
+    simpa [M] using positive_comparison
+  have M_criterion : IsMMatrix M :=
+    ⟨M_z, (fun _ => (1 : ℚ)),
+      (fun _ => show (0 : ℚ) < 1 by norm_num), M_image⟩
+  obtain ⟨Minv, Minv_right, Minv_left, Minv_nonneg⟩ :=
+    M_criterion.nonsingular_inverse_nonnegative
+  have comparant_eq : comparant_inverse = Minv :=
+    right_inverse_eq_left_inverse Minv_left comparant_right
+  rw [comparant_eq]
+  let d : Vector (n + 1) := fun index => matrix index index
+  have d_pos : ∀ index, 0 < |d index| := by
+    intro index
+    have hpos := comparisonMatrix_diagonal_pos matrix (fun _ => (1 : ℚ))
+      (fun _ => by norm_num) positive_comparison index
+    simpa [comparisonMatrix, d] using hpos
+  have d_nonzero : ∀ index, d index ≠ 0 :=
+    fun index => abs_pos.mp (d_pos index)
+  let D : Matrix (n + 1) := diagonal d
+  let Dinv : Matrix (n + 1) := diagonal (fun index => 1 / d index)
+  let B : Matrix (n + 1) :=
+    fun row column => if row = column then 0 else matrix row column
+  let N : Matrix (n + 1) := fun row column => -B row column
+  have D_right : matMul D Dinv = one := diagonal_mul_reciprocal d d_nonzero
+  have D_left : matMul Dinv D = one :=
+    diagonal_mul_reciprocal_left d d_nonzero
+  have M_eq : ∀ i j, M i j = |D i j| - |B i j| := by
+    intro i j
+    show comparisonMatrix matrix i j = |D i j| - |B i j|
+    by_cases same : i = j
+    · subst same
+      simp [comparisonMatrix, D, B, diagonal, d]
+    · simp [comparisonMatrix, D, B, diagonal, same]
+  have matrix_sub : matrix = sub D N := by
+    ext row column
+    show matrix row column = D row column - N row column
+    by_cases same : row = column
+    · subst same
+      have hD : D row row = matrix row row := by simp [D, diagonal, d]
+      have hN : N row row = 0 := by simp [N, B]
+      rw [hD, hN, sub_zero]
+    · rw [show N row column = -matrix row column from by simp [N, B, same]]
+      rw [show D row column = 0 from by simp [D, diagonal, same, d]]
+      ring
+  let C : Matrix (n + 1) := matMul Dinv N
+  let E : Matrix (n + 1) :=
+    matMul (diagonal (fun index => 1 / |d index|)) (absEntry B)
+  have matrix_eq : matrix = matMul D (sub one C) := by
+    rw [matrix_sub]
+    rw [matMul_sub_right, matMul_one]
+    rw [show matMul D C = N from by
+      show matMul D (matMul Dinv N) = N
+      rw [← matMul_assoc, D_right, one_matMul]]
+    rfl
+  let X : Matrix (n + 1) := matMul inverse D
+  have X_left : matMul (sub one C) X = one := by
+    have hC : sub one C = matMul Dinv matrix := by
+      rw [matrix_eq]
+      show sub one C = matMul Dinv (matMul D (sub one C))
+      rw [← matMul_assoc Dinv D (sub one C), D_left, one_matMul]
+    show matMul (sub one C) (matMul inverse D) = one
+    rw [hC]
+    rw [matMul_assoc, ← matMul_assoc matrix inverse D, right_inverse,
+      one_matMul]
+    exact D_left
+  have X_shift : X = fun i j => one i j + matMul C X i j := by
+    have h := X_left
+    rw [matMul_sub_left] at h
+    -- h : (fun r c => matMul one X r c - matMul C X r c) = one
+    funext i j
+    have entry := congrFun (congrFun h i) j
+    beta_reduce at entry
+    rw [one_matMul] at entry
+    show X i j = one i j + matMul C X i j
+    linarith
+  have one_nonnegative : ∀ (i j : Fin (n + 1)), 0 ≤ one i j := by
+    intro i j
+    show 0 ≤ (if j = i then (1 : ℚ) else 0)
+    split_ifs <;> norm_num
+  have one_abs : ∀ (i j : Fin (n + 1)), |one i j| = one i j :=
+    fun i j => abs_of_nonneg (one_nonnegative i j)
+  have Dinv_abs : absEntry Dinv = diagonal (fun index => 1 / |d index|) := by
+    show absEntry (diagonal (fun index => 1 / d index)) = _
+    rw [diagonal_abs]
+    congr 1
+    funext index
+    rw [abs_div, abs_one]
+  have N_abs : absEntry N = absEntry B := by
+    ext row column
+    show |N row column| = |B row column|
+    change |-B row column| = |B row column|
+    rw [abs_neg]
+  have C_abs_le : ∀ i j, |C i j| ≤ E i j := by
+    intro i j
+    calc |C i j| = |matMul Dinv N i j| := rfl
+      _ ≤ matMul (absEntry Dinv) (absEntry N) i j := matMul_abs_le Dinv N i j
+      _ = E i j := by rw [Dinv_abs, N_abs]
+  have habsX : ∀ i j, |X i j| ≤ one i j + matMul E (absEntry X) i j := by
+    intro i j
+    have hshift := congrFun (congrFun X_shift i) j
+    calc |X i j| = |one i j + matMul C X i j| := by rw [hshift]
+      _ ≤ |one i j| + |matMul C X i j| := abs_add_le _ _
+      _ ≤ one i j + matMul E (absEntry X) i j := by
+          have hbound : |matMul C X i j| ≤ matMul E (absEntry X) i j :=
+            calc |matMul C X i j| ≤ matMul (absEntry C) (absEntry X) i j :=
+                  matMul_abs_le C X i j
+              _ ≤ matMul E (absEntry X) i j :=
+                  matMul_le_matMul_right (absEntry X) C_abs_le
+                    (absEntry_nonnegative X) i j
+          rw [one_abs]
+          linarith
+  have hIE_absX : ∀ i j, matMul (sub one E) (absEntry X) i j ≤ one i j := by
+    intro i j
+    rw [matMul_sub_left]
+    show matMul one (absEntry X) i j - matMul E (absEntry X) i j ≤ one i j
+    rw [one_matMul]
+    change |X i j| - matMul E (absEntry X) i j ≤ one i j
+    linarith [habsX i j]
+  let Y : Matrix (n + 1) :=
+    matMul Minv (diagonal (fun index => |d index|))
+  have Y_nonnegative : ∀ i j, 0 ≤ Y i j :=
+    matMul_nonnegative Minv_nonneg (fun row column => by
+      show 0 ≤ (if row = column then |d row| else 0)
+      split_ifs <;> positivity)
+  have hIE : sub one E = matMul (diagonal (fun index => 1 / |d index|)) M := by
+    ext i j
+    show one i j - matMul (diagonal (fun index => 1 / |d index|))
+        (absEntry B) i j =
+      matMul (diagonal (fun index => 1 / |d index|)) M i j
+    rw [diagonal_matMul, diagonal_matMul]
+    beta_reduce
+    rw [M_eq i j]
+    show one i j - (1 / |d i|) * |B i j| =
+      (1 / |d i|) * (|D i j| - |B i j|)
+    have hD_entry : |D i j| = if i = j then |d i| else 0 := by
+      show |(if i = j then d i else 0)| = _
+      by_cases same : i = j <;> simp [same, d]
+    rw [hD_entry]
+    by_cases same : i = j
+    · subst same
+      rw [ite_eq_left rfl]
+      have hone : one i i = (1 : ℚ) := by simp [one]
+      rw [hone]
+      show (1 : ℚ) - (1 / |d i|) * |B i i| = (1 / |d i|) * (|d i| - |B i i|)
+      field_simp [ne_of_gt (d_pos i)]
+    · rw [ite_eq_right same]
+      rw [show one i j = 0 from by simp [one, Ne.symm same]]
+      ring
+  have Y_I_E : matMul Y (sub one E) = one := by
+    show matMul (matMul Minv (diagonal (fun index => |d index|)))
+      (sub one E) = one
+    rw [matMul_assoc, hIE]
+    rw [← matMul_assoc (diagonal (fun index => |d index|))
+      (diagonal (fun index => 1 / |d index|)) M]
+    rw [diagonal_mul_reciprocal (fun index => |d index|)
+      (fun index => ne_of_gt (d_pos index))]
+    rw [one_matMul]
+    exact Minv_left
+  have abs_X_le_Y : ∀ i j, |X i j| ≤ Y i j := by
+    intro i j
+    have hmult := matMul_le_matMul_left_abs Y Y_nonnegative hIE_absX i j
+    rw [← matMul_assoc, Y_I_E, one_matMul] at hmult
+    rwa [matMul_one] at hmult
+  have inverse_eq : inverse = matMul X Dinv := by
+    show inverse = matMul (matMul inverse D) Dinv
+    rw [matMul_assoc, D_right, matMul_one]
+  have entrywise : ∀ i j, |inverse i j| ≤ Minv i j := by
+    intro i j
+    rw [inverse_eq]
+    have expand : matMul X Dinv i j = X i j * (1 / d j) := by
+      show (∑ index, X i index * (if index = j then 1 / d index else 0)) =
+        X i j * (1 / d j)
+      rw [Finset.sum_eq_single j]
+      · simp
+      · intro other _ different
+        simp [different]
+      · intro absent
+        exact absurd (Finset.mem_univ j) absent
+    rw [expand, abs_mul]
+    have hone : |1 / d j| = 1 / |d j| := by
+      rw [abs_div, abs_one]
+    rw [hone]
+    have hbound := abs_X_le_Y i j
+    have hY : Y i j = Minv i j * |d j| := by
+      show matMul Minv (diagonal (fun index => |d index|)) i j = _
+      rw [matMul_diagonal]
+    rw [hY] at hbound
+    have hstep : |X i j| * (1 / |d j|) ≤
+        (Minv i j * |d j|) * (1 / |d j|) :=
+      mul_le_mul_of_nonneg_right hbound (by positivity)
+    rw [mul_assoc, mul_one_div_cancel (ne_of_gt (d_pos j)), mul_one] at hstep
+    exact hstep
+  apply matNorm_le
+  intro row
+  calc rowSum inverse row
+      = ∑ column, |inverse row column| := rfl
+    _ ≤ ∑ column, Minv row column :=
+        Finset.sum_le_sum (fun column _ => entrywise row column)
+    _ = ∑ column, |Minv row column| := by
+        apply Finset.sum_congr rfl
+        intro column _
+        exact (abs_of_nonneg (Minv_nonneg row column)).symm
+    _ = rowSum Minv row := rfl
+    _ ≤ matNorm Minv := le_rowSum Minv row
+
 end HMatrix
 
 end IntvalpyKernel

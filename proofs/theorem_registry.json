@@ -6412,7 +6412,7 @@
     {
       "theorem_id": "kernel.h_matrix_regular.v1",
       "bound_claim": "kernel.h_matrix_regular.v1",
-      "formal_statement": "h_matrix_regular: for a rational matrix A of size n+1, if its comparant M(A) (diagonal |a_ii|, off-diagonal -|a_ij|) has positive row sums M(A)*1 > 0, then A has a two-sided rational inverse (A*B = B*A = I), i.e. A is nonsingular. The proof uses the P1.5 normalized M-matrix inverse nonnegativity: from A x = 0 one gets M(A)|x| <= 0, hence |x| = M(A)^{-1} M(A)|x| <= 0. Lean: kernel/HMatrix.lean. The general positive-vector comparant criterion is also machine-checked (h_matrix_regular_general): <A> u > 0 for some positive u implies that A has a two-sided rational inverse. For an interval matrix A with proper entries, if its comparant <A> (definition 2.9.4: diagonal minimum modulus, off-diagonal -mag) is an M-matrix, then every member is an H-matrix and nonsingular (interval_h_matrix_regular), using the member domination (2.54) and the general criterion. The norm bound ||A^{-1}|| <= ||<A>^{-1}||, the spectral-radius criterion and solution-set preservation are not claimed.",
+      "formal_statement": "h_matrix_regular: for a rational matrix A of size n+1, if its comparant M(A) (diagonal |a_ii|, off-diagonal -|a_ij|) has positive row sums M(A)*1 > 0, then A has a two-sided rational inverse (A*B = B*A = I), i.e. A is nonsingular. The proof uses the P1.5 normalized M-matrix inverse nonnegativity: from A x = 0 one gets M(A)|x| <= 0, hence |x| = M(A)^{-1} M(A)|x| <= 0. Lean: kernel/HMatrix.lean. The general positive-vector comparant criterion is also machine-checked (h_matrix_regular_general): <A> u > 0 for some positive u implies that A has a two-sided rational inverse. For an interval matrix A with proper entries, if its comparant <A> (definition 2.9.4: diagonal minimum modulus, off-diagonal -mag) is an M-matrix, then every member is an H-matrix and nonsingular (interval_h_matrix_regular), using the member domination (2.54) and the general criterion. The inverse norm bound is also machine-checked (h_matrix_inverse_norm_bound): for any right inverse of A and any two-sided inverse of the comparant, the inverse entries satisfy |A^{-1}| <= <A>^{-1} entrywise, hence ||A^{-1}|| <= ||<A>^{-1}|| in the row-sum norm. The spectral-radius criterion and solution-set preservation are not claimed.",
       "proof_file": "kernel/HMatrix.lean",
       "trusted_axioms": [
         "Classical.choice",
@@ -6433,7 +6433,6 @@
         "machine_checked_mean_value_theorem",
         "compiled_kernel_verification",
         "spectral_radius_conformance",
-        "inverse_norm_bound_by_comparant",
         "solution_set_preservation",
         "optimal_or_sharp_enclosure"
       ]
