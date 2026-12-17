@@ -7527,6 +7527,26 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.aleveld_schur_core.v1",
+      "bound_claim": "kernel.aleveld_schur_core.v1",
+      "formal_statement": "aleveld_schur_core: matrix_pivot_positive: for an M-matrix (Fan Tzu criterion: Z-matrix with a positive vector whose image is positive) the pivot M 0 0 is positive. mMatrix_schur: the Schur complement of the leading 1x1 block of an M-matrix is again an M-matrix, witnessed by the tail of the positive vector. hMatrix_pivot_avoidsZero: if the comparison matrix of a proper interval matrix A is an M-matrix, the pivot interval A 0 0 excludes zero, so the first interval Gauss elimination step is defined. This is the M-matrix engine of proposition 7.2.1(ii) and the first applicability step of Alefeld's theorem 7.2.1. The interval comparison <schur(A)> >= schur(<A>), H-matrix preservation and the estimate |IGA(A,b)| <= <A>^{-1}|b| are not claimed.",
+      "proof_file": "kernel/AlefeldSchurCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "interval_comparison_schur",
+        "h_matrix_schur_preservation",
+        "iga_estimate",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

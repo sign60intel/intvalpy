@@ -6,6 +6,7 @@
     "kernel/AeKaucher.lean": "d9a59e026c17b31cad136c4f5984e566e0d49f398902449753b2f2b85b45101b",
     "kernel/AeModulus.lean": "b404159ee5916a22fd73bb8b766749c640dc8fae2a190c0baf8138fd47a5795d",
     "kernel/AeOrthant.lean": "72dcd9402810f99fcb90daddd5764e2fa4c8992851185a88cc0099ae47e6ba38",
+    "kernel/AlefeldSchurCore.lean": "bdbd31f63939b60452024a812fc1ef90540afa24788b3be2c7b188fb5747d573",
     "kernel/ArithmeticLaws.lean": "6b13ba77e37d173fb68bf622aa363b86bf5a5a527d3ba15870faf3f2f4150c91",
     "kernel/Basic.lean": "5937cc0869636e4e60cee32690fe6156c4004e020fed578e199c82861b3176d4",
     "kernel/BaumannCore.lean": "c8b83cad1670fa0199760e2c217af13ebffa72c3e261da603b20e90b5e64e442",
@@ -602,6 +603,28 @@
       "proof_sha256": "72dcd9402810f99fcb90daddd5764e2fa4c8992851185a88cc0099ae47e6ba38",
       "statement_sha256": "50a8ada4e8aec71011d5d453c1bb6cabfb7f966057270430e110ce93139ab5c7",
       "theorem_id": "kernel.ae_orthant_convexity.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
+      "bound_claim": "kernel.aleveld_schur_core.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "interval_comparison_schur",
+        "h_matrix_schur_preservation",
+        "iga_estimate",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "aleveld_schur_core: matrix_pivot_positive: for an M-matrix (Fan Tzu criterion: Z-matrix with a positive vector whose image is positive) the pivot M 0 0 is positive. mMatrix_schur: the Schur complement of the leading 1x1 block of an M-matrix is again an M-matrix, witnessed by the tail of the positive vector. hMatrix_pivot_avoidsZero: if the comparison matrix of a proper interval matrix A is an M-matrix, the pivot interval A 0 0 excludes zero, so the first interval Gauss elimination step is defined. This is the M-matrix engine of proposition 7.2.1(ii) and the first applicability step of Alefeld's theorem 7.2.1. The interval comparison <schur(A)> >= schur(<A>), H-matrix preservation and the estimate |IGA(A,b)| <= <A>^{-1}|b| are not claimed.",
+      "proof_file": "kernel/AlefeldSchurCore.lean",
+      "proof_sha256": "bdbd31f63939b60452024a812fc1ef90540afa24788b3be2c7b188fb5747d573",
+      "statement_sha256": "745248c6cfe68ec597f8b59ed1e12c72212bf322d969c4a0fd41b3c49b68c51a",
+      "theorem_id": "kernel.aleveld_schur_core.v1",
       "trusted_axioms": [
         "Classical.choice",
         "propext",
@@ -8182,11 +8205,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "2a924a6448f69318e28b1fb923731d4910f0430710e90f2d04da259d8652a5ef",
+        "lakefile.toml": "f34b9a8327e2df8df826e69ac2dfec28ba8c5a521213fd80d4cdded9cdd56918",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "b34beb74bbe041164e51cc5d825627c50da112baa80d8f074bc232dc650e6d1e"
+        "toolchain.json": "ee38ca2553a3c0742102183a257b3fc8cf59f5e1e304528915ba1c9c602145e6"
       },
-      "sha256": "0f1bfe479abd647b9b02994559784d40172954b9a851d658cfb58b41041accd5"
+      "sha256": "9dda82793f13afcf4c35edbd1e7b326b0715a40ceab20c4323de097b1a6e724c"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

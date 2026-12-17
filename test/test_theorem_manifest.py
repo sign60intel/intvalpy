@@ -263,6 +263,9 @@ EXPECTED_CLAIMS = {
     'kernel.hbr_parameters_core.v1': (
         ip.HBR_PARAMETERS_CORE_CLAIM
     ),
+    'kernel.aleveld_schur_core.v1': (
+        ip.ALEFELD_SCHUR_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

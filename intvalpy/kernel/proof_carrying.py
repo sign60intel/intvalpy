@@ -115,6 +115,7 @@ __all__ = [
     'PARAMETER_CORRECTION_CLAIM',
     'MAYER_WARNKE_CORE_CLAIM',
     'HBR_PARAMETERS_CORE_CLAIM',
+    'ALEFELD_SCHUR_CLAIM',
     'polynomial_dag_width_spec_facts',
     'polynomial_dag_width_facts',
     'check_polynomial_dag_width_proof',
@@ -133,6 +134,9 @@ __all__ = [
     'hbr_parameters_spec_facts',
     'hbr_parameters_facts',
     'check_hbr_parameters_proof',
+    'alefeld_schur_spec_facts',
+    'alefeld_schur_facts',
+    'check_alefeld_schur_proof',
     'SPLIT_REFINEMENT_ENCLOSURE_CLAIM',
     'split_refinement_enclosure_spec_facts',
     'split_refinement_enclosure_facts',
@@ -1034,6 +1038,9 @@ MAYER_WARNKE_CORE_CLAIM = (
 )
 HBR_PARAMETERS_CORE_CLAIM = (
     'kernel.hbr_parameters_core.v1'
+)
+ALEFELD_SCHUR_CLAIM = (
+    'kernel.aleveld_schur_core.v1'
 )
 SPLIT_REFINEMENT_ENCLOSURE_CLAIM = (
     'expression.polynomial_dag_split_refinement_enclosure.v1'
@@ -16026,6 +16033,36 @@ def hbr_parameters_spec_facts() -> Dict[str, Any]:
     return dict(_HBR_PARAMETERS_SPEC)
 
 
+_ALEFELD_SCHUR_SPEC: Dict[str, Any] = {
+    'theorem_name': 'mMatrix_schur',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'source_data_proper',
+        'z_matrix',
+        'witness_positive',
+        'image_positive',
+        'pivot_positive',
+        'schur_z_matrix',
+        'schur_witness_positive',
+        'schur_image_positive',
+    ),
+    'excluded_claims': (
+        'verified_compiled_kernel',
+        'interval_comparison_schur',
+        'h_matrix_schur_preservation',
+        'iga_estimate',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'schur_complement_of_m_matrix_is_m_matrix',
+}
+
+
+def alefeld_schur_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the Alefeld Schur core."""
+    return dict(_ALEFELD_SCHUR_SPEC)
+
+
 _SPLIT_REFINEMENT_ENCLOSURE_SPEC: Dict[str, Any] = {
     'theorem_name': 'split_refinement_polynomial_dag_enclosure',
     'external_hypotheses': (),
@@ -27300,6 +27337,101 @@ def check_hbr_parameters_proof(
             errors.append(f'{field} does not match the recomputed HBR fact')
     holds = all(
         bool(facts[field]) for field in _HBR_PARAMETERS_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def alefeld_schur_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the M-matrix Schur complement criterion."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Schur inputs must be a dictionary',)}
+    matrix = _rational_matrix(inputs.get('matrix'))
+    witness = _rational_vector(inputs.get('witness'))
+    errors: List[str] = []
+    if matrix is None:
+        errors.append('matrix has the wrong shape')
+    if witness is None:
+        errors.append('witness has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert matrix is not None and witness is not None
+    dimension = len(matrix)
+    if any(len(row) != dimension for row in matrix) or len(witness) != dimension:
+        return {'errors': ('the Schur data dimensions are inconsistent',)}
+    image = _exact_mat_vec(matrix, witness)
+    z_matrix = all(
+        matrix[row][column] <= 0
+        for row in range(dimension)
+        for column in range(dimension)
+        if row != column
+    )
+    witness_positive = all(value > 0 for value in witness)
+    image_positive = all(value > 0 for value in image)
+    pivot_positive = matrix[0][0] > 0
+    if matrix[0][0] != 0:
+        tail = list(range(1, dimension))
+        schur = [
+            [
+                matrix[row][column]
+                - matrix[row][0] * (Fraction(1) / matrix[0][0]) * matrix[0][column]
+                for column in tail
+            ]
+            for row in tail
+        ]
+        schur_witness = [witness[index] for index in tail]
+        schur_image = _exact_mat_vec(schur, schur_witness)
+        schur_z_matrix = all(
+            schur[row][column] <= 0
+            for row in range(len(tail))
+            for column in range(len(tail))
+            if row != column
+        )
+        schur_witness_positive = all(value > 0 for value in schur_witness)
+        schur_image_positive = all(value > 0 for value in schur_image)
+    else:
+        schur_z_matrix = False
+        schur_witness_positive = False
+        schur_image_positive = False
+    return {
+        'errors': (),
+        'source_data_proper': True,
+        'z_matrix': z_matrix,
+        'witness_positive': witness_positive,
+        'image_positive': image_positive,
+        'pivot_positive': pivot_positive,
+        'schur_z_matrix': schur_z_matrix,
+        'schur_witness_positive': schur_witness_positive,
+        'schur_image_positive': schur_image_positive,
+    }
+
+
+def check_alefeld_schur_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Alefeld Schur core in Python."""
+    envelope = check_certificate(
+        certificate, ALEFELD_SCHUR_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(False, ('Schur inputs must be a dictionary',), False)
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _ALEFELD_SCHUR_SPEC, errors)
+    for field in _ALEFELD_SCHUR_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = alefeld_schur_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _ALEFELD_SCHUR_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed Schur fact')
+    holds = all(
+        bool(facts[field]) for field in _ALEFELD_SCHUR_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -52987,6 +53119,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     PARAMETER_CORRECTION_CLAIM: check_parameter_correction_proof,
     MAYER_WARNKE_CORE_CLAIM: check_mayer_warnke_proof,
     HBR_PARAMETERS_CORE_CLAIM: check_hbr_parameters_proof,
+    ALEFELD_SCHUR_CLAIM: check_alefeld_schur_proof,
     SPLIT_REFINEMENT_ENCLOSURE_CLAIM: check_split_refinement_enclosure_proof,
     MULTI_BOX_HULL_ENCLOSURE_CLAIM: check_multi_box_hull_enclosure_proof,
     INTERVAL_WIDTH_ADDITIVITY_CLAIM: check_interval_width_additivity_proof,
@@ -53558,6 +53691,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.parameter_correction.v1': ('11.5.2',),
     'kernel.mayer_warnke_core.v1': ('7.4.1',),
     'kernel.hbr_parameters_core.v1': ('7.7.1',),
+    'kernel.aleveld_schur_core.v1': ('7.2.1',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

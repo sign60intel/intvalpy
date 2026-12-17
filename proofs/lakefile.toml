@@ -11,6 +11,7 @@ roots = [
   "kernel.IdentityLaws",
   "kernel.DualityLaws",
   "kernel.ZeroDivisorLaws",
+  "kernel.AlefeldSchurCore",
   "kernel.ArithmeticLaws",
   "kernel.RemainingIdentityLaws",
   "kernel.LatticeLaws",

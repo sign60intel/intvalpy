@@ -501,6 +501,10 @@ from .proof_carrying import HBR_PARAMETERS_CORE_CLAIM
 from .proof_carrying import hbr_parameters_spec_facts
 from .proof_carrying import hbr_parameters_facts
 from .proof_carrying import check_hbr_parameters_proof
+from .proof_carrying import ALEFELD_SCHUR_CLAIM
+from .proof_carrying import alefeld_schur_spec_facts
+from .proof_carrying import alefeld_schur_facts
+from .proof_carrying import check_alefeld_schur_proof
 from .proof_carrying import NARROW_FORMAL_SOLUTION_CLAIM
 from .proof_carrying import narrow_formal_solution_spec_facts
 from .proof_carrying import narrow_formal_solution_facts
