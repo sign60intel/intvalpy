@@ -113,6 +113,7 @@ __all__ = [
     'POLYNOMIAL_DAG_LIPSCHITZ_CLAIM',
     'COMPLEX_INTERVAL_MAIN_CLAIM',
     'PARAMETER_CORRECTION_CLAIM',
+    'MAYER_WARNKE_CORE_CLAIM',
     'polynomial_dag_width_spec_facts',
     'polynomial_dag_width_facts',
     'check_polynomial_dag_width_proof',
@@ -125,6 +126,9 @@ __all__ = [
     'parameter_correction_spec_facts',
     'parameter_correction_facts',
     'check_parameter_correction_proof',
+    'mayer_warnke_spec_facts',
+    'mayer_warnke_facts',
+    'check_mayer_warnke_proof',
     'SPLIT_REFINEMENT_ENCLOSURE_CLAIM',
     'split_refinement_enclosure_spec_facts',
     'split_refinement_enclosure_facts',
@@ -1020,6 +1024,9 @@ COMPLEX_INTERVAL_MAIN_CLAIM = (
 )
 PARAMETER_CORRECTION_CLAIM = (
     'kernel.parameter_correction.v1'
+)
+MAYER_WARNKE_CORE_CLAIM = (
+    'kernel.mayer_warnke_core.v1'
 )
 SPLIT_REFINEMENT_ENCLOSURE_CLAIM = (
     'expression.polynomial_dag_split_refinement_enclosure.v1'
@@ -15950,6 +15957,37 @@ def parameter_correction_spec_facts() -> Dict[str, Any]:
     return dict(_PARAMETER_CORRECTION_SPEC)
 
 
+_MAYER_WARNKE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'point_map_maps_box_into_itself',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'source_data_proper',
+        'formal_solution',
+        'point_membership',
+        'point_map_in_box',
+        'left_inverse',
+        'witness_solves',
+        'solution_solves',
+        'unique_solution',
+        'solution_member',
+    ),
+    'excluded_claims': (
+        'verified_compiled_kernel',
+        'brouwer_fixed_point_theorem',
+        'converse_nonsingularity_criterion',
+        'ae_solution_set_enumeration',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'formal_solution_box_contains_the_point_system_solutions',
+}
+
+
+def mayer_warnke_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the Mayer-Warnke core."""
+    return dict(_MAYER_WARNKE_SPEC)
+
+
 _SPLIT_REFINEMENT_ENCLOSURE_SPEC: Dict[str, Any] = {
     'theorem_name': 'split_refinement_polynomial_dag_enclosure',
     'external_hypotheses': (),
@@ -26928,6 +26966,170 @@ def check_parameter_correction_proof(
             errors.append(f'{field} does not match the recomputed correction fact')
     holds = all(
         bool(facts[field]) for field in _PARAMETER_CORRECTION_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _exact_mat_vec(matrix, vector) -> List[Fraction]:
+    return [
+        sum((entry * value for entry, value in zip(row, vector)), Fraction(0))
+        for row in matrix
+    ]
+
+
+def _identity_matrix(dimension: int) -> List[List[Fraction]]:
+    return [
+        [Fraction(1) if row == column else Fraction(0)
+         for column in range(dimension)]
+        for row in range(dimension)
+    ]
+
+
+def _box_member(box, point) -> bool:
+    return all(entry[0] <= value <= entry[1] for entry, value in zip(box, point))
+
+
+def mayer_warnke_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the Mayer-Warnke core on explicit witness data."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Mayer-Warnke inputs must be a dictionary',)}
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    rhs = _fraction_interval_vector(inputs.get('rhs'))
+    box = _fraction_interval_vector(inputs.get('box'))
+    point_matrix = _rational_matrix(inputs.get('point_matrix'))
+    point_rhs = _rational_vector(inputs.get('point_rhs'))
+    inverse = _rational_matrix(inputs.get('inverse'))
+    point = _rational_vector(inputs.get('point'))
+    witness = _rational_vector(inputs.get('witness'))
+    solution = _rational_vector(inputs.get('solution'))
+    errors: List[str] = []
+    for name, value in (
+        ('matrix', matrix),
+        ('rhs', rhs),
+        ('box', box),
+        ('point_matrix', point_matrix),
+        ('point_rhs', point_rhs),
+        ('inverse', inverse),
+        ('point', point),
+        ('witness', witness),
+        ('solution', solution),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        matrix is not None and rhs is not None and box is not None
+        and point_matrix is not None and point_rhs is not None
+        and inverse is not None and point is not None and witness is not None
+        and solution is not None
+    )
+    dimension = len(matrix)
+    if (
+        any(len(row) != dimension for row in matrix)
+        or len(rhs) != dimension
+        or len(box) != dimension
+        or len(point_matrix) != dimension
+        or any(len(row) != dimension for row in point_matrix)
+        or len(point_rhs) != dimension
+        or len(inverse) != dimension
+        or any(len(row) != dimension for row in inverse)
+        or len(point) != dimension
+        or len(witness) != dimension
+        or len(solution) != dimension
+    ):
+        return {'errors': ('the Mayer-Warnke data dimensions are inconsistent',)}
+    formal_solution = all(
+        (
+            _parameter_row_product(matrix[row], box)[0] + rhs[row][0],
+            _parameter_row_product(matrix[row], box)[1] + rhs[row][1],
+        ) == box[row]
+        for row in range(dimension)
+    )
+    point_membership = all(
+        _interval_included((point_matrix[row][column], point_matrix[row][column]),
+                           matrix[row][column])
+        for row in range(dimension)
+        for column in range(dimension)
+    ) and all(
+        _interval_included((point_rhs[row], point_rhs[row]), rhs[row])
+        for row in range(dimension)
+    )
+    mapped = [
+        value + shift
+        for value, shift in zip(_exact_mat_vec(point_matrix, point), point_rhs)
+    ]
+    point_map_in_box = bool(_box_member(box, point) and _box_member(box, mapped))
+    difference = [
+        [
+            (Fraction(1) if row == column else Fraction(0))
+            - point_matrix[row][column]
+            for column in range(dimension)
+        ]
+        for row in range(dimension)
+    ]
+    left_inverse = _exact_identity(_exact_mat_mul(inverse, difference))
+    witness_solves = bool(
+        witness == [
+            value + shift
+            for value, shift in zip(_exact_mat_vec(point_matrix, witness), point_rhs)
+        ]
+    )
+    solution_solves = bool(
+        solution == [
+            value + shift
+            for value, shift in zip(_exact_mat_vec(point_matrix, solution), point_rhs)
+        ]
+    )
+    unique_solution = bool(
+        left_inverse and witness_solves and solution_solves and witness == solution
+    )
+    return {
+        'errors': (),
+        'source_data_proper': all(
+            entry[0] <= entry[1] for row in matrix for entry in row
+        ) and all(entry[0] <= entry[1] for entry in rhs)
+        and all(entry[0] <= entry[1] for entry in box),
+        'formal_solution': formal_solution,
+        'point_membership': point_membership,
+        'point_map_in_box': point_map_in_box,
+        'left_inverse': left_inverse,
+        'witness_solves': witness_solves,
+        'solution_solves': solution_solves,
+        'unique_solution': unique_solution,
+        'solution_member': bool(_box_member(box, solution)),
+    }
+
+
+def check_mayer_warnke_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Mayer-Warnke core in Python."""
+    envelope = check_certificate(
+        certificate, MAYER_WARNKE_CORE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Mayer-Warnke inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _MAYER_WARNKE_SPEC, errors)
+    for field in _MAYER_WARNKE_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = mayer_warnke_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _MAYER_WARNKE_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed Mayer-Warnke fact')
+    holds = all(
+        bool(facts[field]) for field in _MAYER_WARNKE_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -52613,6 +52815,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     POLYNOMIAL_DAG_LIPSCHITZ_CLAIM: check_polynomial_dag_lipschitz_proof,
     COMPLEX_INTERVAL_MAIN_CLAIM: check_complex_interval_main_proof,
     PARAMETER_CORRECTION_CLAIM: check_parameter_correction_proof,
+    MAYER_WARNKE_CORE_CLAIM: check_mayer_warnke_proof,
     SPLIT_REFINEMENT_ENCLOSURE_CLAIM: check_split_refinement_enclosure_proof,
     MULTI_BOX_HULL_ENCLOSURE_CLAIM: check_multi_box_hull_enclosure_proof,
     INTERVAL_WIDTH_ADDITIVITY_CLAIM: check_interval_width_additivity_proof,
@@ -53182,6 +53385,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'expression.polynomial_dag_lipschitz.v1': ('3.2.2',),
     'kernel.complex_interval_main_theorem.v1': ('1.8.1',),
     'kernel.parameter_correction.v1': ('11.5.2',),
+    'kernel.mayer_warnke_core.v1': ('7.4.1',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

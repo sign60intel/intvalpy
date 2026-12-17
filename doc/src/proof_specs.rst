@@ -206,6 +206,7 @@ Registered claims:
      "kernel.log_outward_rounding.v1",
      "kernel.log_tight_full_outward_enclosure.v1",
      "kernel.m_matrix_normalized_criterion.v1",
+     "kernel.mayer_warnke_core.v1",
      "kernel.narrow_formal_solution.v1",
      "kernel.negative_proper_natural_power.v1",
      "kernel.negative_proper_negative_power.v1",
@@ -448,6 +449,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/LogOutwardRounding.lean": "4eac8dcc94606e16f19bd264d9a65d6d3fc84e8458d2b357a58aad5c850b5578",
        "kernel/LogTightFullOutwardEnclosure.lean": "0de439b55dd65b3f182ac2bb63b7c5e9bdaf5f80471d11cd7dc711200f12264b",
        "kernel/MMatrix.lean": "4d62a6b3518b0addc88e1793122483f87cde8969a8a3132ac29da4ff846d9a02",
+       "kernel/MayerWarnkeCore.lean": "567d60f81b9d3033b3fe4158fcbef62917e3a6bf27080198067525e3b6973460",
        "kernel/MultiBoxHullEnclosure.lean": "ed1f494ee1b10b90fb6492fdea26f0a5bf20c0388c6324758a7bf88beb74aee1",
        "kernel/NarrowFormalSolution.lean": "e322b788060c1f99d193b8832ed42012b430bbae2c4d3ce8fb5d6c5b76db2d33",
        "kernel/NegativeProperNaturalPower.lean": "4bc5666ebf1b932fbae9de9ecd767f55de3f1e04820cdb4490ab2592785f9a35",
@@ -6501,6 +6503,28 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.mayer_warnke_core.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "brouwer_fixed_point_theorem",
+           "converse_nonsingularity_criterion",
+           "ae_solution_set_enumeration",
+           "binary64_interval_arithmetic",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "mayer_warnke_core: point_map_maps_box_into_itself: for a proper interval matrix C, interval right-hand side d and box x* with the formal solution equality C x* + d = x*, any point matrix C' and vector d' with C' in C and d' in d map the box into itself: every point x of x* has C' x + d' in x*. unique_solution_of_left_inverse: if I - C' has a left inverse, the point system x = C' x + d' has at most one solution. solution_member_of_box_witness: given one solution inside x*, every solution of the point system lies in x*. This is the algebraic part of Mayer-Warnke (i) and of the forward half of (ii). Existence via Brouwer's theorem, the converse half of (ii), the interval nonsingularity criterion I - C, AE/tolerance variants and compiled execution are not claimed.",
+         "proof_file": "kernel/MayerWarnkeCore.lean",
+         "proof_sha256": "567d60f81b9d3033b3fe4158fcbef62917e3a6bf27080198067525e3b6973460",
+         "statement_sha256": "4f57f2fb527e6775aa3a771e7d4959316f97ca1506724dad3728ff2c841ed7fc",
+         "theorem_id": "kernel.mayer_warnke_core.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.narrow_formal_solution.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -8444,11 +8468,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "1b8b2d0c62700d3533c9a5d225c686b4dd6ef7647cbc47dfb6ac7191396b6a2c",
+           "lakefile.toml": "6085f0cbda61e86f432c17613937b18f47fe8e9e15e2cd261fc8d440c8d78f87",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "9897ccaef5b8339511fa33899d61edbd507fb4c90b0860e10caf6b05f51788b6"
+           "toolchain.json": "038c957ec44185a849cf05373819bec2b74bc1e4146252d5048c6aa5d82e7b37"
          },
-         "sha256": "1bc825513e6b854f2181ec8639fe967570ea8782b68d7362e42d7953596ce7e4"
+         "sha256": "2fc5ec700fcc797c8ea56d162616aa09717411b93e30a3756034f21a6c711743"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

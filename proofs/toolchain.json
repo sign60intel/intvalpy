@@ -214,7 +214,8 @@
     "kernel.krawczyk_metric_contraction.v1",
     "expression.polynomial_dag_lipschitz.v1",
     "kernel.complex_interval_main_theorem.v1",
-    "kernel.parameter_correction.v1"
+    "kernel.parameter_correction.v1",
+    "kernel.mayer_warnke_core.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",

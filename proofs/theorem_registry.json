@@ -7486,6 +7486,26 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.mayer_warnke_core.v1",
+      "bound_claim": "kernel.mayer_warnke_core.v1",
+      "formal_statement": "mayer_warnke_core: point_map_maps_box_into_itself: for a proper interval matrix C, interval right-hand side d and box x* with the formal solution equality C x* + d = x*, any point matrix C' and vector d' with C' in C and d' in d map the box into itself: every point x of x* has C' x + d' in x*. unique_solution_of_left_inverse: if I - C' has a left inverse, the point system x = C' x + d' has at most one solution. solution_member_of_box_witness: given one solution inside x*, every solution of the point system lies in x*. This is the algebraic part of Mayer-Warnke (i) and of the forward half of (ii). Existence via Brouwer's theorem, the converse half of (ii), the interval nonsingularity criterion I - C, AE/tolerance variants and compiled execution are not claimed.",
+      "proof_file": "kernel/MayerWarnkeCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "brouwer_fixed_point_theorem",
+        "converse_nonsingularity_criterion",
+        "ae_solution_set_enumeration",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

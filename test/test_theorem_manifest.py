@@ -257,6 +257,9 @@ EXPECTED_CLAIMS = {
     'kernel.parameter_correction.v1': (
         ip.PARAMETER_CORRECTION_CLAIM
     ),
+    'kernel.mayer_warnke_core.v1': (
+        ip.MAYER_WARNKE_CORE_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

@@ -235,6 +235,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.POLYNOMIAL_DAG_LIPSCHITZ_CLAIM,
             ip.COMPLEX_INTERVAL_MAIN_CLAIM,
             ip.PARAMETER_CORRECTION_CLAIM,
+            ip.MAYER_WARNKE_CORE_CLAIM,
             ip.BAUMANN_CENTER_CORE_CLAIM,
             ip.KAUCHER_STRICT_MONOTONICITY_CLAIM,
             ip.OETTLI_SUFFICIENT_CORE_CLAIM,
