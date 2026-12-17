@@ -108,6 +108,7 @@
     "kernel/FormalAEInnerEstimate.lean": "7b4dead1d3472066bad1acc97606b6dd832371ad4dd230af031b17881bb12dea",
     "kernel/FormalAEMaximality.lean": "7eaf5f1ff13c8a72a8c8def287e006818443c62534cb743bee61454c2721c959",
     "kernel/GrayEnumeration.lean": "79ece64b98d904ab921aa1323e04d0b51d867f8e59ff922e399b77ad308197a3",
+    "kernel/HBRParametersCore.lean": "edd2b4b4b16a7775c867849392fd2a127c0b42d2765351154dcb7ce164224ac6",
     "kernel/HMatrix.lean": "ea4f8fda415799a93ad193f01102586d6ec2c69c0c4c8742772c614746fdd410",
     "kernel/IdentityLaws.lean": "e339383f34d74f824e7623b24bb47258a4fdaa804cd9b2dbe98e165426882abb",
     "kernel/ImproperCrossingTouchingDivisors.lean": "0a683c0cf0133a99009b0493b0f56ae7ac603937bb19ab4b7fe4978d10425f78",
@@ -5268,6 +5269,29 @@
       ]
     },
     {
+      "bound_claim": "kernel.hbr_parameters_core.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "hbr_enclosure_statement",
+        "optimality_for_diagonal_midpoint",
+        "schur_complement_identities",
+        "principal_submatrix_h_matrix",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "hbr_parameters: for the comparison matrix H of an H-matrix with an explicit nonnegative right inverse Hinv (H Hinv = 1, Hinv >= 0, H off-diagonal <= 0) and a right-hand side b, the HBR quantities u = Hinv |b|, d = diag(Hinv), alpha_i = H_ii - 1/d_i and beta_i = u_i/d_i - |b_i| of (7.50)-(7.51) satisfy 0 < d_i, 0 < H_ii, 0 <= alpha_i <= H_ii, 0 <= beta_i and 0 < H_ii - alpha_i = 1/d_i, so the denominator interval H_ii + alpha_i [-1,1] of (7.52) excludes zero. This is the parametric well-definedness core of theorem 7.7.1. The enclosure Xi(A,b) in x, the optimality for a diagonal midpoint, the Schur-complement component identities, principal submatrices of H-matrices and compiled execution are not claimed.",
+      "proof_file": "kernel/HBRParametersCore.lean",
+      "proof_sha256": "edd2b4b4b16a7775c867849392fd2a127c0b42d2765351154dcb7ce164224ac6",
+      "statement_sha256": "df037fcf662e13e2f6f0e280f7f6a4be614671dcb201cbc4564781190d7cc969",
+      "theorem_id": "kernel.hbr_parameters_core.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.improper_crossing_touching_zero_divisor.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -8158,11 +8182,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "6085f0cbda61e86f432c17613937b18f47fe8e9e15e2cd261fc8d440c8d78f87",
+        "lakefile.toml": "2a924a6448f69318e28b1fb923731d4910f0430710e90f2d04da259d8652a5ef",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "038c957ec44185a849cf05373819bec2b74bc1e4146252d5048c6aa5d82e7b37"
+        "toolchain.json": "b34beb74bbe041164e51cc5d825627c50da112baa80d8f074bc232dc650e6d1e"
       },
-      "sha256": "2fc5ec700fcc797c8ea56d162616aa09717411b93e30a3756034f21a6c711743"
+      "sha256": "0f1bfe479abd647b9b02994559784d40172954b9a851d658cfb58b41041accd5"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

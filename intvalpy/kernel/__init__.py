@@ -497,6 +497,10 @@ from .proof_carrying import MAYER_WARNKE_CORE_CLAIM
 from .proof_carrying import mayer_warnke_spec_facts
 from .proof_carrying import mayer_warnke_facts
 from .proof_carrying import check_mayer_warnke_proof
+from .proof_carrying import HBR_PARAMETERS_CORE_CLAIM
+from .proof_carrying import hbr_parameters_spec_facts
+from .proof_carrying import hbr_parameters_facts
+from .proof_carrying import check_hbr_parameters_proof
 from .proof_carrying import NARROW_FORMAL_SOLUTION_CLAIM
 from .proof_carrying import narrow_formal_solution_spec_facts
 from .proof_carrying import narrow_formal_solution_facts

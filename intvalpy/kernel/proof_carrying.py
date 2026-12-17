@@ -114,6 +114,7 @@ __all__ = [
     'COMPLEX_INTERVAL_MAIN_CLAIM',
     'PARAMETER_CORRECTION_CLAIM',
     'MAYER_WARNKE_CORE_CLAIM',
+    'HBR_PARAMETERS_CORE_CLAIM',
     'polynomial_dag_width_spec_facts',
     'polynomial_dag_width_facts',
     'check_polynomial_dag_width_proof',
@@ -129,6 +130,9 @@ __all__ = [
     'mayer_warnke_spec_facts',
     'mayer_warnke_facts',
     'check_mayer_warnke_proof',
+    'hbr_parameters_spec_facts',
+    'hbr_parameters_facts',
+    'check_hbr_parameters_proof',
     'SPLIT_REFINEMENT_ENCLOSURE_CLAIM',
     'split_refinement_enclosure_spec_facts',
     'split_refinement_enclosure_facts',
@@ -1027,6 +1031,9 @@ PARAMETER_CORRECTION_CLAIM = (
 )
 MAYER_WARNKE_CORE_CLAIM = (
     'kernel.mayer_warnke_core.v1'
+)
+HBR_PARAMETERS_CORE_CLAIM = (
+    'kernel.hbr_parameters_core.v1'
 )
 SPLIT_REFINEMENT_ENCLOSURE_CLAIM = (
     'expression.polynomial_dag_split_refinement_enclosure.v1'
@@ -15988,6 +15995,37 @@ def mayer_warnke_spec_facts() -> Dict[str, Any]:
     return dict(_MAYER_WARNKE_SPEC)
 
 
+_HBR_PARAMETERS_SPEC: Dict[str, Any] = {
+    'theorem_name': 'hbr_parameters',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'source_data_proper',
+        'h_matrix_witness',
+        'comparison_inverse_holds',
+        'inverse_nonnegative',
+        'diagonal_positive',
+        'alpha_bounds',
+        'beta_nonnegative',
+        'denominator_margin_positive',
+    ),
+    'excluded_claims': (
+        'verified_compiled_kernel',
+        'hbr_enclosure_statement',
+        'optimality_for_diagonal_midpoint',
+        'schur_complement_identities',
+        'principal_submatrix_h_matrix',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'hbr_corrections_are_nonnegative_and_denominator_is_zero_free',
+}
+
+
+def hbr_parameters_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the HBR parameters core."""
+    return dict(_HBR_PARAMETERS_SPEC)
+
+
 _SPLIT_REFINEMENT_ENCLOSURE_SPEC: Dict[str, Any] = {
     'theorem_name': 'split_refinement_polynomial_dag_enclosure',
     'external_hypotheses': (),
@@ -27130,6 +27168,138 @@ def check_mayer_warnke_proof(
             errors.append(f'{field} does not match the recomputed Mayer-Warnke fact')
     holds = all(
         bool(facts[field]) for field in _MAYER_WARNKE_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _mignitude(entry: Tuple[Fraction, Fraction]) -> Fraction:
+    if entry[0] <= 0 <= entry[1]:
+        return Fraction(0)
+    return min(abs(entry[0]), abs(entry[1]))
+
+
+def _hbr_comparison_matrix(matrix):
+    dimension = len(matrix)
+    return [
+        [
+            _mignitude(matrix[row][column]) if row == column
+            else -_interval_magnitude(matrix[row][column])
+            for column in range(dimension)
+        ]
+        for row in range(dimension)
+    ]
+
+
+def hbr_parameters_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the HBR parametric core of theorem 7.7.1."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('HBR inputs must be a dictionary',)}
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    witness = _rational_vector(inputs.get('witness'))
+    comparison_inverse = _rational_matrix(inputs.get('comparison_inverse'))
+    rhs = _fraction_interval_vector(inputs.get('rhs'))
+    errors: List[str] = []
+    for name, value in (
+        ('matrix', matrix),
+        ('witness', witness),
+        ('comparison_inverse', comparison_inverse),
+        ('rhs', rhs),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        matrix is not None and witness is not None
+        and comparison_inverse is not None and rhs is not None
+    )
+    dimension = len(matrix)
+    if (
+        any(len(row) != dimension for row in matrix)
+        or len(witness) != dimension
+        or len(comparison_inverse) != dimension
+        or any(len(row) != dimension for row in comparison_inverse)
+        or len(rhs) != dimension
+    ):
+        return {'errors': ('the HBR data dimensions are inconsistent',)}
+    comparison = _hbr_comparison_matrix(matrix)
+    witness_image = _exact_mat_vec(comparison, witness)
+    h_matrix_witness = bool(
+        all(value > 0 for value in witness)
+        and all(value > 0 for value in witness_image)
+    )
+    comparison_inverse_holds = _exact_identity(
+        _exact_mat_mul(comparison, comparison_inverse)
+    )
+    inverse_nonnegative = all(
+        entry >= 0 for row in comparison_inverse for entry in row
+    )
+    diagonal = [comparison_inverse[index][index] for index in range(dimension)]
+    diagonal_positive = all(value > 0 for value in diagonal)
+    rhs_magnitudes = [_interval_magnitude(entry) for entry in rhs]
+    if diagonal_positive:
+        image = _exact_mat_vec(comparison_inverse, rhs_magnitudes)
+        alpha = [
+            comparison[index][index] - Fraction(1) / diagonal[index]
+            for index in range(dimension)
+        ]
+        beta = [
+            image[index] / diagonal[index] - rhs_magnitudes[index]
+            for index in range(dimension)
+        ]
+        alpha_bounds = all(
+            value >= 0 and value <= comparison[index][index]
+            for index, value in enumerate(alpha)
+        )
+        beta_nonnegative = all(value >= 0 for value in beta)
+        denominator_margin_positive = all(
+            comparison[index][index] - alpha[index] > 0
+            for index in range(dimension)
+        )
+    else:
+        alpha_bounds = False
+        beta_nonnegative = False
+        denominator_margin_positive = False
+    return {
+        'errors': (),
+        'source_data_proper': True,
+        'h_matrix_witness': h_matrix_witness,
+        'comparison_inverse_holds': comparison_inverse_holds,
+        'inverse_nonnegative': inverse_nonnegative,
+        'diagonal_positive': diagonal_positive,
+        'alpha_bounds': alpha_bounds,
+        'beta_nonnegative': beta_nonnegative,
+        'denominator_margin_positive': denominator_margin_positive,
+    }
+
+
+def check_hbr_parameters_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the HBR parameters core in Python."""
+    envelope = check_certificate(
+        certificate, HBR_PARAMETERS_CORE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(False, ('HBR inputs must be a dictionary',), False)
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _HBR_PARAMETERS_SPEC, errors)
+    for field in _HBR_PARAMETERS_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = hbr_parameters_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _HBR_PARAMETERS_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed HBR fact')
+    holds = all(
+        bool(facts[field]) for field in _HBR_PARAMETERS_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -52816,6 +52986,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     COMPLEX_INTERVAL_MAIN_CLAIM: check_complex_interval_main_proof,
     PARAMETER_CORRECTION_CLAIM: check_parameter_correction_proof,
     MAYER_WARNKE_CORE_CLAIM: check_mayer_warnke_proof,
+    HBR_PARAMETERS_CORE_CLAIM: check_hbr_parameters_proof,
     SPLIT_REFINEMENT_ENCLOSURE_CLAIM: check_split_refinement_enclosure_proof,
     MULTI_BOX_HULL_ENCLOSURE_CLAIM: check_multi_box_hull_enclosure_proof,
     INTERVAL_WIDTH_ADDITIVITY_CLAIM: check_interval_width_additivity_proof,
@@ -53386,6 +53557,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.complex_interval_main_theorem.v1': ('1.8.1',),
     'kernel.parameter_correction.v1': ('11.5.2',),
     'kernel.mayer_warnke_core.v1': ('7.4.1',),
+    'kernel.hbr_parameters_core.v1': ('7.7.1',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),
