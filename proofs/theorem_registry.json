@@ -7547,6 +7547,25 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.m_matrix_solution_sign.v1",
+      "bound_claim": "kernel.m_matrix_solution_sign.v1",
+      "formal_statement": "mMatrix_solution_sign: for a proper interval matrix A whose lower and upper boundaries are M-matrices in Fan Tzu form (Z-matrix with a positive vector whose image is positive), and a sign-definite interval right-hand side b, every point solution of a point system A' x = b' with A' in A and b' in b inherits the sign of b: if b >= 0 then x >= 0 componentwise, and if b <= 0 then x <= 0. The sign follows from the nonnegative two-sided inverse of the M-matrix A'. Lean: kernel/MMatrixSolutionSign.lean. The optimality of the interval Gauss result, exactness of the backward substitution, solution-set preservation, binary64 and compiled conformance are not claimed.",
+      "proof_file": "kernel/MMatrixSolutionSign.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "gauss_optimality",
+        "solution_set_preservation",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

@@ -137,6 +137,10 @@ __all__ = [
     'alefeld_schur_spec_facts',
     'alefeld_schur_facts',
     'check_alefeld_schur_proof',
+    'M_MATRIX_SOLUTION_SIGN_CLAIM',
+    'm_matrix_solution_sign_spec_facts',
+    'm_matrix_solution_sign_facts',
+    'check_m_matrix_solution_sign_proof',
     'SPLIT_REFINEMENT_ENCLOSURE_CLAIM',
     'split_refinement_enclosure_spec_facts',
     'split_refinement_enclosure_facts',
@@ -1041,6 +1045,9 @@ HBR_PARAMETERS_CORE_CLAIM = (
 )
 ALEFELD_SCHUR_CLAIM = (
     'kernel.aleveld_schur_core.v1'
+)
+M_MATRIX_SOLUTION_SIGN_CLAIM = (
+    'kernel.m_matrix_solution_sign.v1'
 )
 SPLIT_REFINEMENT_ENCLOSURE_CLAIM = (
     'expression.polynomial_dag_split_refinement_enclosure.v1'
@@ -16063,6 +16070,39 @@ def alefeld_schur_spec_facts() -> Dict[str, Any]:
     return dict(_ALEFELD_SCHUR_SPEC)
 
 
+_M_MATRIX_SOLUTION_SIGN_SPEC: Dict[str, Any] = {
+    'theorem_name': 'mMatrix_solution_sign',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'source_data_proper',
+        'lower_z_matrix',
+        'lower_witness_positive',
+        'lower_image_positive',
+        'upper_z_matrix',
+        'upper_witness_positive',
+        'upper_image_positive',
+        'matrix_member',
+        'rhs_member',
+        'rhs_sign_definite',
+        'solution_solves',
+        'solution_sign_correct',
+    ),
+    'excluded_claims': (
+        'verified_compiled_kernel',
+        'gauss_optimality',
+        'solution_set_preservation',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'solution_sign_of_interval_m_matrix_system',
+}
+
+
+def m_matrix_solution_sign_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the M-matrix solution-sign core."""
+    return dict(_M_MATRIX_SOLUTION_SIGN_SPEC)
+
+
 _SPLIT_REFINEMENT_ENCLOSURE_SPEC: Dict[str, Any] = {
     'theorem_name': 'split_refinement_polynomial_dag_enclosure',
     'external_hypotheses': (),
@@ -27405,6 +27445,120 @@ def alefeld_schur_facts(inputs: Any) -> Dict[str, Any]:
     }
 
 
+def m_matrix_solution_sign_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the interval M-matrix solution-sign core of theorem 7.2.2."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('M-matrix solution-sign inputs must be a dictionary',)}
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    rhs = _fraction_interval_vector(inputs.get('rhs'))
+    lower_witness = _rational_vector(inputs.get('lower_witness'))
+    upper_witness = _rational_vector(inputs.get('upper_witness'))
+    point_matrix = _rational_matrix(inputs.get('point_matrix'))
+    point_rhs = _rational_vector(inputs.get('point_rhs'))
+    solution = _rational_vector(inputs.get('solution'))
+    errors: List[str] = []
+    for name, value in (
+        ('matrix', matrix),
+        ('rhs', rhs),
+        ('lower_witness', lower_witness),
+        ('upper_witness', upper_witness),
+        ('point_matrix', point_matrix),
+        ('point_rhs', point_rhs),
+        ('solution', solution),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        matrix is not None
+        and rhs is not None
+        and lower_witness is not None
+        and upper_witness is not None
+        and point_matrix is not None
+        and point_rhs is not None
+        and solution is not None
+    )
+    dimension = len(matrix)
+    if (
+        dimension == 0
+        or any(len(row) != dimension for row in matrix)
+        or len(rhs) != dimension
+        or len(point_rhs) != dimension
+        or len(solution) != dimension
+        or any(len(row) != dimension for row in point_matrix)
+        or len(lower_witness) != dimension
+        or len(upper_witness) != dimension
+    ):
+        return {'errors': ('the solution-sign data dimensions are inconsistent',)}
+
+    def boundary_facts(
+        boundary: Sequence[Sequence[Fraction]],
+        witness: Sequence[Fraction],
+    ) -> Any:
+        z_matrix = all(
+            boundary[row][column] <= 0
+            for row in range(dimension)
+            for column in range(dimension)
+            if row != column
+        )
+        image = _exact_mat_vec(boundary, witness)
+        return (
+            z_matrix,
+            all(value > 0 for value in witness),
+            all(value > 0 for value in image),
+        )
+
+    lower = [[entry[0] for entry in row] for row in matrix]
+    upper = [[entry[1] for entry in row] for row in matrix]
+    (
+        lower_z_matrix,
+        lower_witness_positive,
+        lower_image_positive,
+    ) = boundary_facts(lower, lower_witness)
+    (
+        upper_z_matrix,
+        upper_witness_positive,
+        upper_image_positive,
+    ) = boundary_facts(upper, upper_witness)
+    matrix_member = all(
+        lower[row][column] <= point_matrix[row][column] <= upper[row][column]
+        for row in range(dimension)
+        for column in range(dimension)
+    )
+    rhs_member = all(
+        rhs[index][0] <= point_rhs[index] <= rhs[index][1]
+        for index in range(dimension)
+    )
+    rhs_nonnegative = all(rhs[index][0] >= 0 for index in range(dimension))
+    rhs_nonpositive = all(rhs[index][1] <= 0 for index in range(dimension))
+    solution_solves = _exact_mat_vec(point_matrix, solution) == point_rhs
+    solution_nonnegative = all(value >= 0 for value in solution)
+    solution_nonpositive = all(value <= 0 for value in solution)
+    return {
+        'errors': (),
+        'source_data_proper': True,
+        'lower_z_matrix': lower_z_matrix,
+        'lower_witness_positive': lower_witness_positive,
+        'lower_image_positive': lower_image_positive,
+        'upper_z_matrix': upper_z_matrix,
+        'upper_witness_positive': upper_witness_positive,
+        'upper_image_positive': upper_image_positive,
+        'matrix_member': matrix_member,
+        'rhs_member': rhs_member,
+        'rhs_nonnegative': rhs_nonnegative,
+        'rhs_nonpositive': rhs_nonpositive,
+        'rhs_sign_definite': rhs_nonnegative or rhs_nonpositive,
+        'solution_solves': solution_solves,
+        'solution_nonnegative': solution_nonnegative,
+        'solution_nonpositive': solution_nonpositive,
+        'solution_sign_correct': (
+            (not rhs_nonnegative or solution_nonnegative)
+            and (not rhs_nonpositive or solution_nonpositive)
+        ),
+    }
+
+
 def check_alefeld_schur_proof(
     certificate: Certificate,
     expected_inputs_hash: Optional[str] = None,
@@ -27432,6 +27586,44 @@ def check_alefeld_schur_proof(
             errors.append(f'{field} does not match the recomputed Schur fact')
     holds = all(
         bool(facts[field]) for field in _ALEFELD_SCHUR_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def check_m_matrix_solution_sign_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the interval M-matrix solution-sign core in Python."""
+    envelope = check_certificate(
+        certificate, M_MATRIX_SOLUTION_SIGN_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('M-matrix solution-sign inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _M_MATRIX_SOLUTION_SIGN_SPEC, errors
+    )
+    for field in _M_MATRIX_SOLUTION_SIGN_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = m_matrix_solution_sign_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _M_MATRIX_SOLUTION_SIGN_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed solution-sign fact'
+            )
+    holds = all(
+        bool(facts[field])
+        for field in _M_MATRIX_SOLUTION_SIGN_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -53120,6 +53312,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     MAYER_WARNKE_CORE_CLAIM: check_mayer_warnke_proof,
     HBR_PARAMETERS_CORE_CLAIM: check_hbr_parameters_proof,
     ALEFELD_SCHUR_CLAIM: check_alefeld_schur_proof,
+    M_MATRIX_SOLUTION_SIGN_CLAIM: check_m_matrix_solution_sign_proof,
     SPLIT_REFINEMENT_ENCLOSURE_CLAIM: check_split_refinement_enclosure_proof,
     MULTI_BOX_HULL_ENCLOSURE_CLAIM: check_multi_box_hull_enclosure_proof,
     INTERVAL_WIDTH_ADDITIVITY_CLAIM: check_interval_width_additivity_proof,
@@ -53692,6 +53885,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.mayer_warnke_core.v1': ('7.4.1',),
     'kernel.hbr_parameters_core.v1': ('7.7.1',),
     'kernel.aleveld_schur_core.v1': ('7.2.1',),
+    'kernel.m_matrix_solution_sign.v1': ('7.2.2',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

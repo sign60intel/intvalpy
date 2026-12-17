@@ -137,6 +137,7 @@ roots = [
   "kernel.NeumannRegularity",
   "kernel.NeumannInverse",
   "kernel.MMatrix",
+  "kernel.MMatrixSolutionSign",
   "kernel.HBRParametersCore",
   "kernel.HMatrix",
   "kernel.StrongRegularity",

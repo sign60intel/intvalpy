@@ -208,6 +208,7 @@ Registered claims:
      "kernel.log_outward_rounding.v1",
      "kernel.log_tight_full_outward_enclosure.v1",
      "kernel.m_matrix_normalized_criterion.v1",
+     "kernel.m_matrix_solution_sign.v1",
      "kernel.mayer_warnke_core.v1",
      "kernel.narrow_formal_solution.v1",
      "kernel.negative_proper_natural_power.v1",
@@ -453,6 +454,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/LogOutwardRounding.lean": "4eac8dcc94606e16f19bd264d9a65d6d3fc84e8458d2b357a58aad5c850b5578",
        "kernel/LogTightFullOutwardEnclosure.lean": "0de439b55dd65b3f182ac2bb63b7c5e9bdaf5f80471d11cd7dc711200f12264b",
        "kernel/MMatrix.lean": "4d62a6b3518b0addc88e1793122483f87cde8969a8a3132ac29da4ff846d9a02",
+       "kernel/MMatrixSolutionSign.lean": "55ad17ebe8028044028782867a94e8341a40be17c97d9ee8a380699142d1ee7d",
        "kernel/MayerWarnkeCore.lean": "567d60f81b9d3033b3fe4158fcbef62917e3a6bf27080198067525e3b6973460",
        "kernel/MultiBoxHullEnclosure.lean": "ed1f494ee1b10b90fb6492fdea26f0a5bf20c0388c6324758a7bf88beb74aee1",
        "kernel/NarrowFormalSolution.lean": "e322b788060c1f99d193b8832ed42012b430bbae2c4d3ce8fb5d6c5b76db2d33",
@@ -6552,6 +6554,27 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.m_matrix_solution_sign.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "gauss_optimality",
+           "solution_set_preservation",
+           "binary64_interval_arithmetic",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "mMatrix_solution_sign: for a proper interval matrix A whose lower and upper boundaries are M-matrices in Fan Tzu form (Z-matrix with a positive vector whose image is positive), and a sign-definite interval right-hand side b, every point solution of a point system A' x = b' with A' in A and b' in b inherits the sign of b: if b >= 0 then x >= 0 componentwise, and if b <= 0 then x <= 0. The sign follows from the nonnegative two-sided inverse of the M-matrix A'. Lean: kernel/MMatrixSolutionSign.lean. The optimality of the interval Gauss result, exactness of the backward substitution, solution-set preservation, binary64 and compiled conformance are not claimed.",
+         "proof_file": "kernel/MMatrixSolutionSign.lean",
+         "proof_sha256": "55ad17ebe8028044028782867a94e8341a40be17c97d9ee8a380699142d1ee7d",
+         "statement_sha256": "f55222471457b594bb5a5377010100996c09e601cd42551346e53a8699b89931",
+         "theorem_id": "kernel.m_matrix_solution_sign.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.mayer_warnke_core.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -8517,11 +8540,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "f34b9a8327e2df8df826e69ac2dfec28ba8c5a521213fd80d4cdded9cdd56918",
+           "lakefile.toml": "2ec403c4121873e08adce3e47418730e1f414ee30d72586e00d413a8dd8f0b1f",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "ee38ca2553a3c0742102183a257b3fc8cf59f5e1e304528915ba1c9c602145e6"
+           "toolchain.json": "13a550299647714e9573ca93ebe5ae2083e8ecff3aa5bd71357710a13ea0022a"
          },
-         "sha256": "9dda82793f13afcf4c35edbd1e7b326b0715a40ceab20c4323de097b1a6e724c"
+         "sha256": "6e82d18fedcc4aefa62fd71786398cc9ffa4c7fc35ec505100422c1f21b9ef4e"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

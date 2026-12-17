@@ -505,6 +505,10 @@ from .proof_carrying import ALEFELD_SCHUR_CLAIM
 from .proof_carrying import alefeld_schur_spec_facts
 from .proof_carrying import alefeld_schur_facts
 from .proof_carrying import check_alefeld_schur_proof
+from .proof_carrying import M_MATRIX_SOLUTION_SIGN_CLAIM
+from .proof_carrying import m_matrix_solution_sign_spec_facts
+from .proof_carrying import m_matrix_solution_sign_facts
+from .proof_carrying import check_m_matrix_solution_sign_proof
 from .proof_carrying import NARROW_FORMAL_SOLUTION_CLAIM
 from .proof_carrying import narrow_formal_solution_spec_facts
 from .proof_carrying import narrow_formal_solution_facts

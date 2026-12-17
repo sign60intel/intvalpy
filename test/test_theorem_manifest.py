@@ -266,6 +266,9 @@ EXPECTED_CLAIMS = {
     'kernel.aleveld_schur_core.v1': (
         ip.ALEFELD_SCHUR_CLAIM
     ),
+    'kernel.m_matrix_solution_sign.v1': (
+        ip.M_MATRIX_SOLUTION_SIGN_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),
