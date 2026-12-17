@@ -16035,12 +16035,19 @@ _HBR_PARAMETERS_SPEC: Dict[str, Any] = {
         'principal_z_matrix',
         'principal_witness_positive',
         'principal_image_positive',
+        'point_member',
+        'rhs_point_member',
+        'solution_holds',
+        'alpha_bound_holds',
+        'beta_bound_holds',
+        'denominator_avoids_zero',
+        'numerator_member',
+        'denominator_member',
+        'solution_in_hbr',
     ),
     'excluded_claims': (
         'verified_compiled_kernel',
-        'hbr_enclosure_statement',
         'optimality_for_diagonal_midpoint',
-        'hbr_numeric_alpha_identity',
         'binary64_interval_arithmetic',
         'compiled_kernel_verification',
     ),
@@ -27440,6 +27447,100 @@ def hbr_parameters_facts(inputs: Any) -> Dict[str, Any]:
     principal_witness_positive = all(value > 0 for value in principal_witness)
     principal_image = _exact_mat_vec(submatrix, principal_witness)
     principal_image_positive = all(value > 0 for value in principal_image)
+    point = _rational_matrix(inputs.get('point'))
+    point_rhs = _rational_vector(inputs.get('point_rhs'))
+    solution = _rational_vector(inputs.get('solution'))
+    if (
+        point is None
+        or point_rhs is None
+        or solution is None
+        or len(point) != dimension
+        or any(len(row) != dimension for row in point)
+        or len(point_rhs) != dimension
+        or len(solution) != dimension
+    ):
+        return {'errors': ('the HBR point data dimensions are inconsistent',)}
+    point_member = all(
+        matrix[row][column][0] <= point[row][column] <= matrix[row][column][1]
+        for row in range(dimension)
+        for column in range(dimension)
+    )
+    rhs_point_member = all(
+        rhs[index][0] <= point_rhs[index] <= rhs[index][1]
+        for index in range(dimension)
+    )
+    solution_holds = _exact_mat_vec(point, solution) == point_rhs
+    if diagonal_positive:
+        inverse_column = [
+            comparison_inverse[index][schur_index] for index in range(dimension)
+        ]
+        diagonal_entry = comparison[schur_index][schur_index]
+        inverse_diagonal = comparison_inverse[schur_index][schur_index]
+        alpha_value = diagonal_entry - 1 / inverse_diagonal
+        correction_alpha = sum(
+            point[schur_index][principal[row]] * submatrix_inverse[row][column]
+            * point[principal[column]][schur_index]
+            for row in range(len(principal))
+            for column in range(len(principal))
+        )
+        magnitude_rhs = [_interval_magnitude(entry) for entry in rhs]
+        image = _exact_mat_vec(comparison_inverse, magnitude_rhs)
+        beta_value = image[schur_index] / inverse_diagonal - magnitude_rhs[schur_index]
+        correction_beta = sum(
+            point[schur_index][principal[row]] * submatrix_inverse[row][column]
+            * point_rhs[principal[column]]
+            for row in range(len(principal))
+            for column in range(len(principal))
+        )
+        alpha_bound_holds = abs(correction_alpha) <= alpha_value
+        beta_bound_holds = abs(correction_beta) <= beta_value
+        numerator = (
+            rhs[schur_index][0] - beta_value,
+            rhs[schur_index][1] + beta_value,
+        )
+        denominator = (
+            matrix[schur_index][schur_index][0] - alpha_value,
+            matrix[schur_index][schur_index][1] + alpha_value,
+        )
+        denominator_avoids_zero = (
+            (0 < denominator[0] and 0 < denominator[1])
+            or (denominator[0] < 0 and denominator[1] < 0)
+        )
+        numerator_value = point_rhs[schur_index] - correction_beta
+        denominator_value = point[schur_index][schur_index] - correction_alpha
+        numerator_member = (
+            numerator[0] <= numerator_value <= numerator[1]
+        )
+        denominator_member = (
+            denominator[0] <= denominator_value <= denominator[1]
+        )
+        if denominator_avoids_zero and denominator_value != 0:
+            reciprocal = (
+                min(1 / denominator[0], 1 / denominator[1]),
+                max(1 / denominator[0], 1 / denominator[1]),
+            )
+            corners = [
+                numerator[0] * reciprocal[0],
+                numerator[0] * reciprocal[1],
+                numerator[1] * reciprocal[0],
+                numerator[1] * reciprocal[1],
+            ]
+            hbr_interval = (min(corners), max(corners))
+            solution_in_hbr = (
+                denominator_value * solution[schur_index] == numerator_value
+                and hbr_interval[0] <= solution[schur_index] <= hbr_interval[1]
+            )
+        else:
+            solution_in_hbr = False
+    else:
+        alpha_value = Fraction(0)
+        beta_value = Fraction(0)
+        alpha_bound_holds = False
+        beta_bound_holds = False
+        denominator_avoids_zero = False
+        numerator_member = False
+        denominator_member = False
+        solution_in_hbr = False
     return {
         'errors': (),
         'source_data_proper': True,
@@ -27457,6 +27558,15 @@ def hbr_parameters_facts(inputs: Any) -> Dict[str, Any]:
         'principal_z_matrix': principal_z_matrix,
         'principal_witness_positive': principal_witness_positive,
         'principal_image_positive': principal_image_positive,
+        'point_member': point_member,
+        'rhs_point_member': rhs_point_member,
+        'solution_holds': solution_holds,
+        'alpha_bound_holds': alpha_bound_holds,
+        'beta_bound_holds': beta_bound_holds,
+        'denominator_avoids_zero': denominator_avoids_zero,
+        'numerator_member': numerator_member,
+        'denominator_member': denominator_member,
+        'solution_in_hbr': solution_in_hbr,
     }
 
 

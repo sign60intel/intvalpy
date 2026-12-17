@@ -423,8 +423,8 @@ conformance or machine-checked transcendental series remainders.
        "kernel/FormalAEInnerEstimate.lean": "7b4dead1d3472066bad1acc97606b6dd832371ad4dd230af031b17881bb12dea",
        "kernel/FormalAEMaximality.lean": "7eaf5f1ff13c8a72a8c8def287e006818443c62534cb743bee61454c2721c959",
        "kernel/GrayEnumeration.lean": "79ece64b98d904ab921aa1323e04d0b51d867f8e59ff922e399b77ad308197a3",
-       "kernel/HBRParametersCore.lean": "9f2136d0b7f273d081bb92e4a4bd298f7805557bed30326b20f676d4ce125c11",
-       "kernel/HMatrix.lean": "ea4f8fda415799a93ad193f01102586d6ec2c69c0c4c8742772c614746fdd410",
+       "kernel/HBRParametersCore.lean": "a0bb58252a911ae7d54f3679d24fc1de2697d8eb53dcf207d32ff2dd95bd69db",
+       "kernel/HMatrix.lean": "5963f97f7ee599ef1efc08b571702fc5a07212608fb2aa29972c83beb46b7737",
        "kernel/IdentityLaws.lean": "e339383f34d74f824e7623b24bb47258a4fdaa804cd9b2dbe98e165426882abb",
        "kernel/ImproperCrossingTouchingDivisors.lean": "0a683c0cf0133a99009b0493b0f56ae7ac603937bb19ab4b7fe4978d10425f78",
        "kernel/ImproperTouchingZeroDivisors.lean": "74ba285da2cc68362745df1658739f5fe16c3d02e0b29a3656f382c70299f85e",
@@ -5596,10 +5596,10 @@ conformance or machine-checked transcendental series remainders.
            "optimal_or_sharp_enclosure"
          ],
          "external_hypotheses": [],
-         "formal_statement": "h_matrix_regular: for a rational matrix A of size n+1, if its comparant M(A) (diagonal |a_ii|, off-diagonal -|a_ij|) has positive row sums M(A)*1 > 0, then A has a two-sided rational inverse (A*B = B*A = I), i.e. A is nonsingular. The proof uses the P1.5 normalized M-matrix inverse nonnegativity: from A x = 0 one gets M(A)|x| <= 0, hence |x| = M(A)^{-1} M(A)|x| <= 0. Lean: kernel/HMatrix.lean. The general positive-vector comparant criterion is also machine-checked (h_matrix_regular_general): <A> u > 0 for some positive u implies that A has a two-sided rational inverse. For an interval matrix A with proper entries, if its comparant <A> (definition 2.9.4: diagonal minimum modulus, off-diagonal -mag) is an M-matrix, then every member is an H-matrix and nonsingular (interval_h_matrix_regular), using the member domination (2.54) and the general criterion. The inverse norm bound is also machine-checked (h_matrix_inverse_norm_bound): for any right inverse of A and any two-sided inverse of the comparant, the inverse entries satisfy |A^{-1}| <= <A>^{-1} entrywise, hence ||A^{-1}|| <= ||<A>^{-1}|| in the row-sum norm. The spectral-radius criterion and solution-set preservation are not claimed.",
+         "formal_statement": "h_matrix_regular: for a rational matrix A of size n+1, if its comparant M(A) (diagonal |a_ii|, off-diagonal -|a_ij|) has positive row sums M(A)*1 > 0, then A has a two-sided rational inverse (A*B = B*A = I), i.e. A is nonsingular. The proof uses the P1.5 normalized M-matrix inverse nonnegativity: from A x = 0 one gets M(A)|x| <= 0, hence |x| = M(A)^{-1} M(A)|x| <= 0. Lean: kernel/HMatrix.lean. The general positive-vector comparant criterion is also machine-checked (h_matrix_regular_general): <A> u > 0 for some positive u implies that A has a two-sided rational inverse. For an interval matrix A with proper entries, if its comparant <A> (definition 2.9.4: diagonal minimum modulus, off-diagonal -mag) is an M-matrix, then every member is an H-matrix and nonsingular (interval_h_matrix_regular), using the member domination (2.54) and the general criterion. The inverse entrywise bound is also machine-checked with a general positive witness (h_matrix_inverse_entrywise_bound): if M(A) u > 0 for a positive u, then for any right inverse of A and any two-sided inverse of the comparant, |A^{-1}| <= M(A)^{-1} entrywise (hence the row-sum norm bound). The spectral-radius criterion and solution-set preservation are not claimed.",
          "proof_file": "kernel/HMatrix.lean",
-         "proof_sha256": "ea4f8fda415799a93ad193f01102586d6ec2c69c0c4c8742772c614746fdd410",
-         "statement_sha256": "28ff6ddf41649eb2df98001728528795ed87de9960fee2c4b08bd75efe8c542b",
+         "proof_sha256": "5963f97f7ee599ef1efc08b571702fc5a07212608fb2aa29972c83beb46b7737",
+         "statement_sha256": "1af7a1d2fd7a0ec9048793339b2aa2c2d46cc7cd55ba915c53eb4906e5313034",
          "theorem_id": "kernel.h_matrix_regular.v1",
          "trusted_axioms": [
            "Classical.choice",
@@ -5611,17 +5611,15 @@ conformance or machine-checked transcendental series remainders.
          "bound_claim": "kernel.hbr_parameters_core.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
-           "hbr_enclosure_statement",
            "optimality_for_diagonal_midpoint",
            "binary64_interval_arithmetic",
-           "compiled_kernel_verification",
-           "hbr_numeric_alpha_identity"
+           "compiled_kernel_verification"
          ],
          "external_hypotheses": [],
-         "formal_statement": "hbr_parameters: for the comparison matrix H of an H-matrix with an explicit nonnegative right inverse Hinv (H Hinv = 1, Hinv >= 0, H off-diagonal <= 0) and a right-hand side b, the HBR quantities u = Hinv |b|, d = diag(Hinv), alpha_i = H_ii - 1/d_i and beta_i = u_i/d_i - |b_i| of (7.50)-(7.51) satisfy 0 < d_i, 0 < H_ii, 0 <= alpha_i <= H_ii, 0 <= beta_i and 0 < H_ii - alpha_i = 1/d_i, so the denominator interval H_ii + alpha_i [-1,1] of (7.52) excludes zero. The component Schur identity (proposition 7.7.1) is also machine-checked: if Q x = r and the principal submatrix Q_{!=i,!=i} has a two-sided inverse B, then (q_ii - Q_{i,!=i} B Q_{!=i,i}) x_i = r_i - Q_{i,!=i} B r_{!=i}; and a principal submatrix of an M-matrix is an M-matrix (proposition 7.7.2). Lean: kernel/HBRParametersCore.lean. The enclosure Xi(A,b) in x, the optimality for a diagonal midpoint, the numerical identification alpha_i = |A_{i,!=i}| <A_{!=i,!=i}>^{-1} |A_{!=i,i}| and compiled execution are not claimed.",
+         "formal_statement": "hbr_parameters: for the comparison matrix H of an H-matrix with an explicit nonnegative right inverse Hinv (H Hinv = 1, Hinv >= 0, H off-diagonal <= 0) and a right-hand side b, the HBR quantities u = Hinv |b|, d = diag(Hinv), alpha_i = H_ii - 1/d_i and beta_i = u_i/d_i - |b_i| of (7.50)-(7.51) satisfy 0 < d_i, 0 < H_ii, 0 <= alpha_i <= H_ii, 0 <= beta_i and 0 < H_ii - alpha_i = 1/d_i, so the denominator interval H_ii + alpha_i [-1,1] of (7.52) excludes zero. The component Schur identity (proposition 7.7.1) is also machine-checked: if Q x = r and the principal submatrix Q_{!=i,!=i} has a two-sided inverse B, then (q_ii - Q_{i,!=i} B Q_{!=i,i}) x_i = r_i - Q_{i,!=i} B r_{!=i}; and a principal submatrix of an M-matrix is an M-matrix (proposition 7.7.2). Finally the HBR enclosure is machine-checked (hbr_enclosure): for an interval matrix A with proper entries whose interval comparison matrix <A> is an M-matrix, an explicit two-sided inverse Hinv of <A>, any point member A' of A, any point right-hand side b' of b and any solution x of A' x = b', each component x_i lies in the HBR interval (b_i + beta_i [-1,1]) / (a_ii + alpha_i [-1,1]) of (7.52), with u = Hinv mag(b), d = diag(Hinv), alpha_i = <A>_ii - 1/d_i and beta_i = u_i/d_i - mag(b_i). Lean: kernel/HBRParametersCore.lean. The optimality for a diagonal midpoint, binary64 and compiled execution are not claimed.",
          "proof_file": "kernel/HBRParametersCore.lean",
-         "proof_sha256": "9f2136d0b7f273d081bb92e4a4bd298f7805557bed30326b20f676d4ce125c11",
-         "statement_sha256": "8c198165e8caf200429e3e4a927313bc0ab5be7119df5555d68712b350757bcd",
+         "proof_sha256": "a0bb58252a911ae7d54f3679d24fc1de2697d8eb53dcf207d32ff2dd95bd69db",
+         "statement_sha256": "643f253cfed4972a8d7a9e447c138526c5229cfe45584808512b37fe55f6a0d5",
          "theorem_id": "kernel.hbr_parameters_core.v1",
          "trusted_axioms": [
            "Classical.choice",

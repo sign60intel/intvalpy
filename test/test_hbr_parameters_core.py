@@ -21,6 +21,9 @@ def hbr_payload():
         'schur_rhs': ['0', '3'],
         'schur_solution': ['1', '2'],
         'principal_witness': ['1'],
+        'point': [['2', '1'], ['1', '2']],
+        'point_rhs': ['1', '1'],
+        'solution': ['1/3', '1/3'],
         'source_data_proper': True,
         'h_matrix_witness': True,
         'comparison_inverse_holds': True,
@@ -36,6 +39,15 @@ def hbr_payload():
         'principal_z_matrix': True,
         'principal_witness_positive': True,
         'principal_image_positive': True,
+        'point_member': True,
+        'rhs_point_member': True,
+        'solution_holds': True,
+        'alpha_bound_holds': True,
+        'beta_bound_holds': True,
+        'denominator_avoids_zero': True,
+        'numerator_member': True,
+        'denominator_member': True,
+        'solution_in_hbr': True,
     }
 
 
@@ -75,7 +87,7 @@ class HBRParametersExports(unittest.TestCase):
         specification = ip.hbr_parameters_spec_facts()
         self.assertEqual(specification['external_hypotheses'], ())
         self.assertIn(
-            'hbr_enclosure_statement',
+            'optimality_for_diagonal_midpoint',
             specification['excluded_claims'],
         )
 

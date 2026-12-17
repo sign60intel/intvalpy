@@ -492,24 +492,25 @@ lemma comparisonMatrix_diagonal_pos {n : Nat} (matrix : Matrix (n + 1))
     exact hproduct
   exact pos_of_mul_pos_right hproduct' (le_of_lt (positive row))
 
-/-- The inverse of an H-matrix is bounded by the inverse of its comparant, so
-the inverse norms are ordered (book §2.9). -/
-theorem h_matrix_inverse_norm_bound {n : Nat} (matrix : Matrix (n + 1))
+/-- The inverse of an H-matrix is bounded by the inverse of its comparant
+entrywise (book §2.9, theorem 2.9.1), for a general positive witness. -/
+theorem h_matrix_inverse_entrywise_bound {n : Nat} (matrix : Matrix (n + 1))
+    (vector : Vector (n + 1))
+    (positive_vector : ∀ index, 0 < vector index)
     (positive_comparison :
-      ∀ row, 0 < matVec (comparisonMatrix matrix) (fun _ => (1 : ℚ)) row)
+      ∀ row, 0 < matVec (comparisonMatrix matrix) vector row)
     {inverse comparant_inverse : Matrix (n + 1)}
     (right_inverse : matMul matrix inverse = one)
     (comparant_right : matMul (comparisonMatrix matrix) comparant_inverse = one)
     (comparant_left : matMul comparant_inverse (comparisonMatrix matrix) = one) :
-    matNorm inverse ≤ matNorm comparant_inverse := by
+    ∀ i j, |inverse i j| ≤ comparant_inverse i j := by
   let M := comparisonMatrix matrix
   have M_z : ∀ row column, row ≠ column → M row column ≤ 0 := by
     simpa [M] using comparisonMatrix_z matrix
-  have M_image : ∀ row, 0 < matVec M (fun _ => (1 : ℚ)) row := by
+  have M_image : ∀ row, 0 < matVec M vector row := by
     simpa [M] using positive_comparison
   have M_criterion : IsMMatrix M :=
-    ⟨M_z, (fun _ => (1 : ℚ)),
-      (fun _ => show (0 : ℚ) < 1 by norm_num), M_image⟩
+    ⟨M_z, vector, positive_vector, M_image⟩
   obtain ⟨Minv, Minv_right, Minv_left, Minv_nonneg⟩ :=
     M_criterion.nonsingular_inverse_nonnegative
   have comparant_eq : comparant_inverse = Minv :=
@@ -518,8 +519,8 @@ theorem h_matrix_inverse_norm_bound {n : Nat} (matrix : Matrix (n + 1))
   let d : Vector (n + 1) := fun index => matrix index index
   have d_pos : ∀ index, 0 < |d index| := by
     intro index
-    have hpos := comparisonMatrix_diagonal_pos matrix (fun _ => (1 : ℚ))
-      (fun _ => by norm_num) positive_comparison index
+    have hpos := comparisonMatrix_diagonal_pos matrix vector positive_vector
+      positive_comparison index
     simpa [comparisonMatrix, d] using hpos
   have d_nonzero : ∀ index, d index ≠ 0 :=
     fun index => abs_pos.mp (d_pos index)
@@ -697,18 +698,7 @@ theorem h_matrix_inverse_norm_bound {n : Nat} (matrix : Matrix (n + 1))
       mul_le_mul_of_nonneg_right hbound (by positivity)
     rw [mul_assoc, mul_one_div_cancel (ne_of_gt (d_pos j)), mul_one] at hstep
     exact hstep
-  apply matNorm_le
-  intro row
-  calc rowSum inverse row
-      = ∑ column, |inverse row column| := rfl
-    _ ≤ ∑ column, Minv row column :=
-        Finset.sum_le_sum (fun column _ => entrywise row column)
-    _ = ∑ column, |Minv row column| := by
-        apply Finset.sum_congr rfl
-        intro column _
-        exact (abs_of_nonneg (Minv_nonneg row column)).symm
-    _ = rowSum Minv row := rfl
-    _ ≤ matNorm Minv := le_rowSum Minv row
+  exact entrywise
 
 end HMatrix
 
