@@ -218,7 +218,8 @@
     "kernel.mayer_warnke_core.v1",
     "kernel.hbr_parameters_core.v1",
     "kernel.aleveld_schur_core.v1",
-    "kernel.m_matrix_solution_sign.v1"
+    "kernel.m_matrix_solution_sign.v1",
+    "kernel.stationary_splitting_contraction.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",

@@ -509,6 +509,10 @@ from .proof_carrying import M_MATRIX_SOLUTION_SIGN_CLAIM
 from .proof_carrying import m_matrix_solution_sign_spec_facts
 from .proof_carrying import m_matrix_solution_sign_facts
 from .proof_carrying import check_m_matrix_solution_sign_proof
+from .proof_carrying import STATIONARY_SPLITTING_CLAIM
+from .proof_carrying import stationary_splitting_spec_facts
+from .proof_carrying import stationary_splitting_facts
+from .proof_carrying import check_stationary_splitting_proof
 from .proof_carrying import NARROW_FORMAL_SOLUTION_CLAIM
 from .proof_carrying import narrow_formal_solution_spec_facts
 from .proof_carrying import narrow_formal_solution_facts

@@ -200,6 +200,7 @@
     "kernel/Stage5PinnedNativeConformance.lean": "378f8e671a4765e99e321bf8f82466887bb78d8dfe4c9c8bfb3240f472615c38",
     "kernel/Stage5Reference.lean": "040948084a2bc3fdcabbfbc6a798147b4e02f22b3ed3e21d108f80431318be61",
     "kernel/Stage5WireSerialization.lean": "e5686a2b2cf32db3da426e119b976d961a2c4fcbb01736474973d6c1bdfb670a",
+    "kernel/StationarySplittingCore.lean": "a54075be9d2a47723e41a1d4de2db1c19ad50094eeb0b986a33bd76129331235",
     "kernel/StrongRegularity.lean": "e4e8ecb3de28f9a017289f2913d2a070180b545b4588e124530226ee5a54ebde",
     "kernel/SubdivisionHullCore.lean": "269baaf9a88280939332f2547369b6e515933611a87c44a26876796b405e195e",
     "kernel/ToleranceBoxRadius.lean": "60f294e016783d6627a9aa798c21434264c0c9f5ac15ff01cd2b7ed001e41999",
@@ -7406,6 +7407,28 @@
       ]
     },
     {
+      "bound_claim": "kernel.stationary_splitting_contraction.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "spectral_radius_convergence",
+        "kr_iteration_convergence",
+        "infinite_series_error_estimate",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "stationary_splitting_contraction: rational algebraic core of theorem 12.7.1 (TrnSplit). For nonnegative diagonal magnitudes d and a nonnegative matrix a, let s satisfy the recursion (12.81) s_i = d_i (sum_{j<i} a_ij s_j + sum_{j>i} a_ij). Then s is nonnegative; if m_i > sum_{j != i} a_ij and d_i = 1/m_i then s_i < 1; and if s_i < 1 then every forward-substitution solution w = D L w + D R v is bounded by every bound M of |v|, i.e. Q = (I - D L)^{-1} D R is a contraction in the max norm. Lean: kernel/StationarySplittingCore.lean. The spectral-radius criterion rho(Q) < 1, convergence of the KR iteration to the unique formal solution, the infinite-series error estimate and the compiled implementation are not claimed.",
+      "proof_file": "kernel/StationarySplittingCore.lean",
+      "proof_sha256": "a54075be9d2a47723e41a1d4de2db1c19ad50094eeb0b986a33bd76129331235",
+      "statement_sha256": "e6a4b217ce64a4ad5b8b232eba5d99b9df26b005e0334c534664c78623205857",
+      "theorem_id": "kernel.stationary_splitting_contraction.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.strong_nonsingularity.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -8227,11 +8250,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "2ec403c4121873e08adce3e47418730e1f414ee30d72586e00d413a8dd8f0b1f",
+        "lakefile.toml": "91e5fc135e07316471267d657c0f8f89f247c26e6ef7064b85f15d98a20e2097",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "13a550299647714e9573ca93ebe5ae2083e8ecff3aa5bd71357710a13ea0022a"
+        "toolchain.json": "96e674ee1422e7e720e5fa870c7a0900c6540985a8af4f6e1da2f40cdcf94fae"
       },
-      "sha256": "6e82d18fedcc4aefa62fd71786398cc9ffa4c7fc35ec505100422c1f21b9ef4e"
+      "sha256": "3de77ea0471b3d615f1ca25890512437038693ecd11208b1236d2b1cf4e73f69"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

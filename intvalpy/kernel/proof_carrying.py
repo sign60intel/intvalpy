@@ -141,6 +141,10 @@ __all__ = [
     'm_matrix_solution_sign_spec_facts',
     'm_matrix_solution_sign_facts',
     'check_m_matrix_solution_sign_proof',
+    'STATIONARY_SPLITTING_CLAIM',
+    'stationary_splitting_spec_facts',
+    'stationary_splitting_facts',
+    'check_stationary_splitting_proof',
     'SPLIT_REFINEMENT_ENCLOSURE_CLAIM',
     'split_refinement_enclosure_spec_facts',
     'split_refinement_enclosure_facts',
@@ -1048,6 +1052,9 @@ ALEFELD_SCHUR_CLAIM = (
 )
 M_MATRIX_SOLUTION_SIGN_CLAIM = (
     'kernel.m_matrix_solution_sign.v1'
+)
+STATIONARY_SPLITTING_CLAIM = (
+    'kernel.stationary_splitting_contraction.v1'
 )
 SPLIT_REFINEMENT_ENCLOSURE_CLAIM = (
     'expression.polynomial_dag_split_refinement_enclosure.v1'
@@ -16103,6 +16110,37 @@ def m_matrix_solution_sign_spec_facts() -> Dict[str, Any]:
     return dict(_M_MATRIX_SOLUTION_SIGN_SPEC)
 
 
+_STATIONARY_SPLITTING_SPEC: Dict[str, Any] = {
+    'theorem_name': 'stationary_splitting_contraction',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'm_positive',
+        'a_nonnegative',
+        'diagonally_dominant',
+        's_nonnegative',
+        's_lt_one',
+        'v_bounded',
+        'M_nonnegative',
+        's_bound_holds',
+        'w_bounded',
+    ),
+    'excluded_claims': (
+        'verified_compiled_kernel',
+        'spectral_radius_convergence',
+        'kr_iteration_convergence',
+        'infinite_series_error_estimate',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'trn_split_max_norm_contraction',
+}
+
+
+def stationary_splitting_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the TrnSplit contraction core."""
+    return dict(_STATIONARY_SPLITTING_SPEC)
+
+
 _SPLIT_REFINEMENT_ENCLOSURE_SPEC: Dict[str, Any] = {
     'theorem_name': 'split_refinement_polynomial_dag_enclosure',
     'external_hypotheses': (),
@@ -27559,6 +27597,76 @@ def m_matrix_solution_sign_facts(inputs: Any) -> Dict[str, Any]:
     }
 
 
+def stationary_splitting_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the TrnSplit max-norm contraction core of theorem 12.7.1."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('stationary splitting inputs must be a dictionary',)}
+    m = _rational_vector(inputs.get('m'))
+    a = _rational_matrix(inputs.get('a'))
+    v = _rational_vector(inputs.get('v'))
+    M = _fraction(inputs.get('M'))
+    errors: List[str] = []
+    for name, value in (('m', m), ('a', a), ('v', v), ('M', M)):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert m is not None and a is not None and v is not None and M is not None
+    dimension = len(m)
+    if (
+        dimension == 0
+        or len(a) != dimension
+        or any(len(row) != dimension for row in a)
+        or len(v) != dimension
+    ):
+        return {'errors': ('the splitting data dimensions are inconsistent',)}
+    m_positive = all(value > 0 for value in m)
+    a_nonnegative = all(entry >= 0 for row in a for entry in row)
+    diagonally_dominant = all(
+        sum(a[i][j] for j in range(dimension) if j != i) < m[i]
+        for i in range(dimension)
+    )
+    reciprocal = [
+        Fraction(1) / value if value != 0 else Fraction(0) for value in m
+    ]
+    s: List[Fraction] = []
+    for i in range(dimension):
+        s.append(
+            reciprocal[i]
+            * (
+                sum(a[i][j] * s[j] for j in range(i))
+                + sum(a[i][j] for j in range(i + 1, dimension))
+            )
+        )
+    w: List[Fraction] = []
+    for i in range(dimension):
+        w.append(
+            reciprocal[i]
+            * (
+                sum(a[i][j] * w[j] for j in range(i))
+                + sum(a[i][j] * v[j] for j in range(i + 1, dimension))
+            )
+        )
+    s_nonnegative = all(value >= 0 for value in s)
+    s_lt_one = all(value < 1 for value in s)
+    v_bounded = all(abs(value) <= M for value in v)
+    M_nonnegative = M >= 0
+    s_bound_holds = all(abs(w[i]) <= s[i] * M for i in range(dimension))
+    w_bounded = all(abs(value) <= M for value in w)
+    return {
+        'errors': (),
+        'm_positive': m_positive,
+        'a_nonnegative': a_nonnegative,
+        'diagonally_dominant': diagonally_dominant,
+        's_nonnegative': s_nonnegative,
+        's_lt_one': s_lt_one,
+        'v_bounded': v_bounded,
+        'M_nonnegative': M_nonnegative,
+        's_bound_holds': s_bound_holds,
+        'w_bounded': w_bounded,
+    }
+
+
 def check_alefeld_schur_proof(
     certificate: Certificate,
     expected_inputs_hash: Optional[str] = None,
@@ -27624,6 +27732,44 @@ def check_m_matrix_solution_sign_proof(
     holds = all(
         bool(facts[field])
         for field in _M_MATRIX_SOLUTION_SIGN_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def check_stationary_splitting_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the TrnSplit max-norm contraction core in Python."""
+    envelope = check_certificate(
+        certificate, STATIONARY_SPLITTING_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('stationary splitting inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _STATIONARY_SPLITTING_SPEC, errors
+    )
+    for field in _STATIONARY_SPLITTING_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = stationary_splitting_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _STATIONARY_SPLITTING_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed splitting fact'
+            )
+    holds = all(
+        bool(facts[field])
+        for field in _STATIONARY_SPLITTING_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -53313,6 +53459,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     HBR_PARAMETERS_CORE_CLAIM: check_hbr_parameters_proof,
     ALEFELD_SCHUR_CLAIM: check_alefeld_schur_proof,
     M_MATRIX_SOLUTION_SIGN_CLAIM: check_m_matrix_solution_sign_proof,
+    STATIONARY_SPLITTING_CLAIM: check_stationary_splitting_proof,
     SPLIT_REFINEMENT_ENCLOSURE_CLAIM: check_split_refinement_enclosure_proof,
     MULTI_BOX_HULL_ENCLOSURE_CLAIM: check_multi_box_hull_enclosure_proof,
     INTERVAL_WIDTH_ADDITIVITY_CLAIM: check_interval_width_additivity_proof,
@@ -53886,6 +54033,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.hbr_parameters_core.v1': ('7.7.1',),
     'kernel.aleveld_schur_core.v1': ('7.2.1',),
     'kernel.m_matrix_solution_sign.v1': ('7.2.2',),
+    'kernel.stationary_splitting_contraction.v1': ('12.7.1',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

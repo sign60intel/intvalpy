@@ -7566,6 +7566,26 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.stationary_splitting_contraction.v1",
+      "bound_claim": "kernel.stationary_splitting_contraction.v1",
+      "formal_statement": "stationary_splitting_contraction: rational algebraic core of theorem 12.7.1 (TrnSplit). For nonnegative diagonal magnitudes d and a nonnegative matrix a, let s satisfy the recursion (12.81) s_i = d_i (sum_{j<i} a_ij s_j + sum_{j>i} a_ij). Then s is nonnegative; if m_i > sum_{j != i} a_ij and d_i = 1/m_i then s_i < 1; and if s_i < 1 then every forward-substitution solution w = D L w + D R v is bounded by every bound M of |v|, i.e. Q = (I - D L)^{-1} D R is a contraction in the max norm. Lean: kernel/StationarySplittingCore.lean. The spectral-radius criterion rho(Q) < 1, convergence of the KR iteration to the unique formal solution, the infinite-series error estimate and the compiled implementation are not claimed.",
+      "proof_file": "kernel/StationarySplittingCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "spectral_radius_convergence",
+        "kr_iteration_convergence",
+        "infinite_series_error_estimate",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

@@ -269,6 +269,9 @@ EXPECTED_CLAIMS = {
     'kernel.m_matrix_solution_sign.v1': (
         ip.M_MATRIX_SOLUTION_SIGN_CLAIM
     ),
+    'kernel.stationary_splitting_contraction.v1': (
+        ip.STATIONARY_SPLITTING_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),
