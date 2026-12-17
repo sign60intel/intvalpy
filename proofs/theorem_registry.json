@@ -6355,7 +6355,7 @@
     {
       "theorem_id": "kernel.neumann_inverse_bound.v1",
       "bound_claim": "kernel.neumann_inverse_bound.v1",
-      "formal_statement": "neumann_inverse_bound: for a point rational matrix E of size n+1 with row-sum operator norm below 1, the matrix A = I - E has a two-sided rational inverse B (A*B = B*A = I) whose row-sum norm is at most 1/(1-||E||). Lean: kernel/NeumannInverse.lean. No interval matrix enclosure, spectral-radius criterion, solution-set preservation, binary64 or compiled conformance is claimed.",
+      "formal_statement": "neumann_inverse_bound: for a point rational matrix E of size n+1 with row-sum operator norm below 1, the matrix A = I - E has a two-sided rational inverse B (A*B = B*A = I) whose row-sum norm is at most 1/(1-||E||). Lean: kernel/NeumannInverse.lean. If some power of E is a strict contraction in the row-sum norm (matNorm (E^power) < 1, the rational form of the spectral-radius criterion rho(E) < 1), then I - E has a two-sided inverse bounded by matNorm (sum_{j<power} E^j) / (1 - matNorm (E^power)) (neumann_inverse_bound_of_power_contractive), together with the geometric-sum identity (I - E) sum_{j<power} E^j = I - E^power. The Perron-Frobenius equivalence with the spectral radius itself, the interval matrix inverse enclosure, solution-set preservation, binary64 and compiled conformance are not claimed.",
       "proof_file": "kernel/NeumannInverse.lean",
       "trusted_axioms": [
         "Classical.choice",

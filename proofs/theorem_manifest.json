@@ -148,7 +148,7 @@
     "kernel/NegativeProperNaturalPower.lean": "4bc5666ebf1b932fbae9de9ecd767f55de3f1e04820cdb4490ab2592785f9a35",
     "kernel/NegativeProperNegativePower.lean": "ce1fe9b49dac7d5f2f6891ab5080797331f4cdc12e8ee756763df4364d75c0a8",
     "kernel/NeumannInitialEstimate.lean": "153cbc954b923229b1706ea2f5306f26ea2a116fad6a8ad656d2652854942d5f",
-    "kernel/NeumannInverse.lean": "8b4150a2a624937e8c087731f64184d358162a78f8031549f92f303cae784797",
+    "kernel/NeumannInverse.lean": "a7c21cd3ee3a65430c8238c016a7af89a252d5bd54b6a539ddfd3ac77ba0d1f8",
     "kernel/NeumannRegularity.lean": "0226e49678adef169915a6acdd28b6a5fff95eb3596cecff8d4d6b025794e222",
     "kernel/NonnegativeProperNaturalPower.lean": "cb85de9818f79309a4574005754b9f0d4bdc84d42519676d63f6db65982dd47e",
     "kernel/NonnegativeSolutionBox.lean": "7ff71c8c8265eb05b7d1328da3bf1b4cdae0e3ff2de477adc8396bf86f6b22b1",
@@ -6429,10 +6429,10 @@
         "optimal_or_sharp_enclosure"
       ],
       "external_hypotheses": [],
-      "formal_statement": "neumann_inverse_bound: for a point rational matrix E of size n+1 with row-sum operator norm below 1, the matrix A = I - E has a two-sided rational inverse B (A*B = B*A = I) whose row-sum norm is at most 1/(1-||E||). Lean: kernel/NeumannInverse.lean. No interval matrix enclosure, spectral-radius criterion, solution-set preservation, binary64 or compiled conformance is claimed.",
+      "formal_statement": "neumann_inverse_bound: for a point rational matrix E of size n+1 with row-sum operator norm below 1, the matrix A = I - E has a two-sided rational inverse B (A*B = B*A = I) whose row-sum norm is at most 1/(1-||E||). Lean: kernel/NeumannInverse.lean. If some power of E is a strict contraction in the row-sum norm (matNorm (E^power) < 1, the rational form of the spectral-radius criterion rho(E) < 1), then I - E has a two-sided inverse bounded by matNorm (sum_{j<power} E^j) / (1 - matNorm (E^power)) (neumann_inverse_bound_of_power_contractive), together with the geometric-sum identity (I - E) sum_{j<power} E^j = I - E^power. The Perron-Frobenius equivalence with the spectral radius itself, the interval matrix inverse enclosure, solution-set preservation, binary64 and compiled conformance are not claimed.",
       "proof_file": "kernel/NeumannInverse.lean",
-      "proof_sha256": "8b4150a2a624937e8c087731f64184d358162a78f8031549f92f303cae784797",
-      "statement_sha256": "56338045df3a5c7a1b5eb953f05691782f19bf3db3408288e021dc4351b2391c",
+      "proof_sha256": "a7c21cd3ee3a65430c8238c016a7af89a252d5bd54b6a539ddfd3ac77ba0d1f8",
+      "statement_sha256": "214922c40c1e1fd61d153b37ec05e3d1122bf56ef27a187a353cb3a2369db062",
       "theorem_id": "kernel.neumann_inverse_bound.v1",
       "trusted_axioms": [
         "Classical.choice",

@@ -16758,6 +16758,9 @@ _NEUMANN_INVERSE_BOUND_SPEC: Dict[str, Any] = {
         'right_inverse_holds',
         'left_inverse_holds',
         'norm_bound_holds',
+        'power_contraction_holds',
+        'geometric_identity_holds',
+        'power_norm_bound_holds',
     ),
     'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
         'spectral_radius_conformance',
@@ -22599,11 +22602,14 @@ def neumann_inverse_bound_facts(inputs: Any) -> Dict[str, Any]:
 
     matrix = square_matrix(inputs.get('matrix'))
     inverse = square_matrix(inputs.get('inverse'))
+    power = inputs.get('power')
     errors: List[str] = []
     if matrix is None:
         errors.append('matrix has the wrong shape')
     if inverse is None:
         errors.append('inverse has the wrong shape')
+    if not isinstance(power, int) or isinstance(power, bool) or power < 0:
+        errors.append('power must be a nonnegative integer')
     if errors:
         return {'errors': tuple(errors)}
     assert matrix is not None and inverse is not None
@@ -22658,6 +22664,40 @@ def neumann_inverse_bound_facts(inputs: Any) -> Dict[str, Any]:
     else:
         bound = None
         norm_bound_holds = False
+    assert isinstance(power, int)
+    power_matrix = identity
+    for _ in range(power):
+        power_matrix = product(power_matrix, matrix)
+    geometric = [[Fraction(0)] * size for _ in range(size)]
+    current = identity
+    for _ in range(power):
+        geometric = [
+            [
+                geometric[row][column] + current[row][column]
+                for column in range(size)
+            ]
+            for row in range(size)
+        ]
+        current = product(current, matrix)
+    power_norm = row_sum_norm(power_matrix)
+    power_contraction_holds = power_norm < 1
+    geometric_identity_holds = (
+        product(residual, geometric)
+        == [
+            [
+                (Fraction(1) if row == column else Fraction(0))
+                - power_matrix[row][column]
+                for column in range(size)
+            ]
+            for row in range(size)
+        ]
+    )
+    if power_contraction_holds:
+        power_bound = row_sum_norm(geometric) / (Fraction(1) - power_norm)
+        power_norm_bound_holds = inverse_norm <= power_bound
+    else:
+        power_bound = None
+        power_norm_bound_holds = False
     return {
         'errors': (),
         'matrix': matrix,
@@ -22670,6 +22710,9 @@ def neumann_inverse_bound_facts(inputs: Any) -> Dict[str, Any]:
         'right_inverse_holds': right_inverse_holds,
         'left_inverse_holds': left_inverse_holds,
         'norm_bound_holds': norm_bound_holds,
+        'power_contraction_holds': power_contraction_holds,
+        'geometric_identity_holds': geometric_identity_holds,
+        'power_norm_bound_holds': power_norm_bound_holds,
     }
 
 

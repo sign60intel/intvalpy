@@ -345,6 +345,207 @@ theorem neumann_inverse_bound {n : Nat} (matrix : Matrix (n + 1))
     nlinarith
   exact ⟨inverse, right_inverse, left_inverse, final_bound⟩
 
+/-- Power of a rational matrix under the kernel multiplication. -/
+def matPow {n : Nat} (matrix : Matrix (n + 1)) : Nat → Matrix (n + 1)
+  | 0 => one
+  | k + 1 => matMul matrix (matPow matrix k)
+
+lemma matPow_succ {n : Nat} (matrix : Matrix (n + 1)) (k : Nat) :
+    matPow matrix (k + 1) = matMul matrix (matPow matrix k) := rfl
+
+lemma matMul_assoc {n : Nat} (left middle right : Matrix n) :
+    matMul (matMul left middle) right = matMul left (matMul middle right) := by
+  ext row column
+  calc (∑ index, (∑ other, left row other * middle other index) * right index column)
+      = ∑ index, ∑ other,
+          (left row other * middle other index) * right index column := by
+        apply Finset.sum_congr rfl
+        intro index _
+        rw [Finset.sum_mul]
+    _ = ∑ other, ∑ index,
+          (left row other * middle other index) * right index column :=
+        Finset.sum_comm
+    _ = ∑ other,
+          left row other * (∑ index, middle other index * right index column) := by
+        apply Finset.sum_congr rfl
+        intro other _
+        rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro index _
+        ring
+
+lemma matMul_one {n : Nat} (matrix : Matrix n) : matMul matrix one = matrix := by
+  ext row column
+  simp only [matMul, one]
+  rw [Finset.sum_eq_single column]
+  · simp
+  · intro other _ different
+    rw [ite_eq_right (fun equal : column = other => different equal.symm), mul_zero]
+  · intro absent
+    exact absurd (Finset.mem_univ column) absent
+
+lemma one_matMul {n : Nat} (matrix : Matrix n) : matMul one matrix = matrix := by
+  ext row column
+  simp only [matMul, one]
+  rw [Finset.sum_eq_single row]
+  · simp
+  · intro other _ different
+    rw [ite_eq_right different, zero_mul]
+  · intro absent
+    exact absurd (Finset.mem_univ row) absent
+
+lemma matMul_add_right {n : Nat} (left first second : Matrix n) :
+    matMul left (first + second) = matMul left first + matMul left second := by
+  ext row column
+  simp only [matMul, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+
+lemma matMul_add_left {n : Nat} (first second right : Matrix n) :
+    matMul (first + second) right = matMul first right + matMul second right := by
+  ext row column
+  simp only [matMul, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+
+lemma matMul_sub_left {n : Nat} (first second right : Matrix n) :
+    matMul (sub first second) right =
+      sub (matMul first right) (matMul second right) := by
+  ext row column
+  simp only [matMul, sub]
+  rw [← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro index _
+  ring
+
+lemma matMul_sub_right {n : Nat} (left first second : Matrix n) :
+    matMul left (sub first second) =
+      sub (matMul left first) (matMul left second) := by
+  ext row column
+  simp only [matMul, sub]
+  rw [← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro index _
+  ring
+
+lemma matMul_zero_right {n : Nat} (matrix : Matrix n) :
+    matMul matrix (0 : Matrix n) = 0 := by
+  ext row column
+  simp [matMul]
+
+lemma zero_matMul {n : Nat} (matrix : Matrix n) :
+    matMul (0 : Matrix n) matrix = 0 := by
+  ext row column
+  simp [matMul]
+
+lemma matNorm_matMul_le {n : Nat} (left right : Matrix (n + 1)) :
+    matNorm (matMul left right) ≤ matNorm left * matNorm right := by
+  unfold matNorm
+  refine Finset.sup'_le Finset.univ_nonempty _ ?_
+  intro row _
+  exact rowSum_matMul_le left right row
+
+lemma matPow_add {n : Nat} (matrix : Matrix (n + 1)) :
+    ∀ k l, matPow matrix (k + l) =
+      matMul (matPow matrix k) (matPow matrix l)
+  | 0, l => by
+      rw [Nat.zero_add, matPow]
+      exact (one_matMul (matPow matrix l)).symm
+  | k + 1, l => by
+      rw [Nat.succ_add, matPow_succ, matPow_add matrix k l, ← matMul_assoc, ← matPow_succ]
+
+lemma matPow_comm {n : Nat} (matrix : Matrix (n + 1)) :
+    ∀ k, matMul (matPow matrix k) matrix = matMul matrix (matPow matrix k)
+  | 0 => by rw [matPow, one_matMul, matMul_one]
+  | k + 1 => by
+      rw [matPow_succ, matMul_assoc, matPow_comm matrix k, ← matPow_succ]
+
+lemma matMul_geom_sum {n : Nat} (matrix : Matrix (n + 1)) :
+    ∀ k, matMul (sub one matrix) (∑ j ∈ Finset.range k, matPow matrix j)
+      = sub one (matPow matrix k)
+  | 0 => by
+      simp only [Finset.range_zero, Finset.sum_empty, matPow]
+      rw [matMul_zero_right]
+      ext row column
+      simp [sub]
+  | k + 1 => by
+      rw [Finset.sum_range_succ, matMul_add_right, matMul_geom_sum matrix k]
+      have step : matMul (sub one matrix) (matPow matrix k)
+          = sub (matPow matrix k) (matPow matrix (k + 1)) := by
+        rw [matMul_sub_one, matPow_succ]
+        rfl
+      rw [step]
+      ext row column
+      simp only [Pi.add_apply, sub]
+      ring
+
+lemma geom_sum_matMul {n : Nat} (matrix : Matrix (n + 1)) :
+    ∀ k, matMul (∑ j ∈ Finset.range k, matPow matrix j) (sub one matrix)
+      = sub one (matPow matrix k)
+  | 0 => by
+      simp only [Finset.range_zero, Finset.sum_empty, matPow]
+      rw [zero_matMul]
+      ext row column
+      simp [sub]
+  | k + 1 => by
+      rw [Finset.sum_range_succ, matMul_add_left, geom_sum_matMul matrix k]
+      have step : matMul (matPow matrix k) (sub one matrix)
+          = sub (matPow matrix k) (matPow matrix (k + 1)) := by
+        rw [matMul_sub_right, matMul_one, matPow_comm matrix k, matPow_succ]
+      rw [step]
+      ext row column
+      simp only [Pi.add_apply, sub]
+      ring
+
+/-- Book §2.7: if some power of `E` is a strict contraction, then `I - E` has a
+two-sided inverse with a norm bound (the rational form of the spectral-radius
+criterion `rho(E) < 1`). -/
+theorem neumann_inverse_bound_of_power_contractive {n : Nat}
+    (matrix : Matrix (n + 1)) (power : Nat)
+    (contractive : matNorm (matPow matrix power) < 1) :
+    ∃ inverse : Matrix (n + 1),
+      matMul (sub one matrix) inverse = one ∧
+      matMul inverse (sub one matrix) = one ∧
+      matNorm inverse ≤
+        matNorm (∑ j ∈ Finset.range power, matPow matrix j) /
+          (1 - matNorm (matPow matrix power)) := by
+  let geometric : Matrix (n + 1) :=
+    ∑ j ∈ Finset.range power, matPow matrix j
+  obtain ⟨power_inverse, power_right, power_left, power_bound⟩ :=
+    neumann_inverse_bound (matPow matrix power) contractive
+  have right_identity : matMul (sub one matrix) geometric =
+      sub one (matPow matrix power) := matMul_geom_sum matrix power
+  have left_identity : matMul geometric (sub one matrix) =
+      sub one (matPow matrix power) := geom_sum_matMul matrix power
+  have right_inverse :
+      matMul (sub one matrix) (matMul geometric power_inverse) = one := by
+    rw [← matMul_assoc, right_identity, power_right]
+  have left_inverse :
+      matMul (matMul power_inverse geometric) (sub one matrix) = one := by
+    rw [matMul_assoc, left_identity, power_left]
+  have equal : matMul geometric power_inverse =
+      matMul power_inverse geometric := by
+    calc
+      matMul geometric power_inverse
+          = matMul one (matMul geometric power_inverse) :=
+            (one_matMul _).symm
+      _ = matMul (matMul (matMul power_inverse geometric) (sub one matrix))
+            (matMul geometric power_inverse) := by
+            rw [left_inverse]
+      _ = matMul (matMul power_inverse geometric)
+            (matMul (sub one matrix) (matMul geometric power_inverse)) := by
+            rw [matMul_assoc]
+      _ = matMul (matMul power_inverse geometric) one := by
+            rw [right_inverse]
+      _ = matMul power_inverse geometric := matMul_one _
+  have bound : matNorm (matMul geometric power_inverse) ≤
+      matNorm geometric / (1 - matNorm (matPow matrix power)) := by
+    calc
+      matNorm (matMul geometric power_inverse)
+          ≤ matNorm geometric * matNorm power_inverse := matNorm_matMul_le _ _
+      _ ≤ matNorm geometric * (1 / (1 - matNorm (matPow matrix power))) :=
+            mul_le_mul_of_nonneg_left power_bound (matNorm_nonneg _)
+      _ = matNorm geometric / (1 - matNorm (matPow matrix power)) := by
+            rw [one_div, div_eq_mul_inv]
+  exact ⟨matMul geometric power_inverse, right_inverse, by rwa [← equal] at left_inverse,
+    bound⟩
+
 end
 
 end Inverse
