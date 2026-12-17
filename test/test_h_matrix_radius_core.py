@@ -15,6 +15,8 @@ def radius_payload():
         ],
         'mid_witness': ['1', '1'],
         'radius_witness': ['1', '1'],
+        'weight': ['1', '1'],
+        'comparison_inverse': [['10/21', '4/21'], ['4/21', '10/21']],
         'source_data_proper': True,
         'mid_z_matrix': True,
         'mid_witness_positive': True,
@@ -24,6 +26,9 @@ def radius_payload():
         'radius_image_positive': True,
         'mid_minus_radius_le_comparison': True,
         'h_matrix_witness': True,
+        'mid_inverse_holds': True,
+        'criterion_equality_holds': True,
+        'radius_contraction_holds': True,
     }
 
 

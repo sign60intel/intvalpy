@@ -16175,6 +16175,9 @@ _H_MATRIX_RADIUS_SPEC: Dict[str, Any] = {
         'radius_image_positive',
         'mid_minus_radius_le_comparison',
         'h_matrix_witness',
+        'mid_inverse_holds',
+        'criterion_equality_holds',
+        'radius_contraction_holds',
     ),
     'excluded_claims': (
         'verified_compiled_kernel',
@@ -28011,24 +28014,31 @@ def h_matrix_radius_facts(inputs: Any) -> Dict[str, Any]:
     matrix = _fraction_interval_matrix(inputs.get('matrix'))
     mid_witness = _rational_vector(inputs.get('mid_witness'))
     radius_witness = _rational_vector(inputs.get('radius_witness'))
+    weight = _rational_vector(inputs.get('weight'))
+    comparison_inverse = _rational_matrix(inputs.get('comparison_inverse'))
     errors: List[str] = []
     for name, value in (
         ('matrix', matrix),
         ('mid_witness', mid_witness),
         ('radius_witness', radius_witness),
+        ('weight', weight),
+        ('comparison_inverse', comparison_inverse),
     ):
         if value is None:
             errors.append(f'{name} has the wrong shape')
     if errors:
         return {'errors': tuple(errors)}
     assert (matrix is not None and mid_witness is not None
-            and radius_witness is not None)
+            and radius_witness is not None and weight is not None)
     dimension = len(matrix)
     if (
         dimension == 0
         or any(len(row) != dimension for row in matrix)
         or len(mid_witness) != dimension
         or len(radius_witness) != dimension
+        or len(weight) != dimension
+        or len(comparison_inverse) != dimension
+        or any(len(row) != dimension for row in comparison_inverse)
     ):
         return {'errors': ('the H-matrix radius data dimensions are inconsistent',)}
     comparison = _hbr_comparison_matrix(matrix)
@@ -28078,6 +28088,17 @@ def h_matrix_radius_facts(inputs: Any) -> Dict[str, Any]:
     )
     h_image = _exact_mat_vec(comparison, radius_witness)
     h_matrix_witness = all(value > 0 for value in h_image)
+    mid_inverse_holds = (
+        _exact_identity(_exact_mat_mul(mid_comparison, comparison_inverse))
+        and _exact_identity(_exact_mat_mul(comparison_inverse, mid_comparison))
+    )
+    criterion_equality_holds = comparison == mid_minus_radius
+    radius_image = _exact_mat_vec(radius, weight)
+    inverse_radius_image = _exact_mat_vec(comparison_inverse, radius_image)
+    radius_contraction_holds = all(
+        inverse_radius_image[index] < weight[index]
+        for index in range(dimension)
+    )
     return {
         'errors': (),
         'source_data_proper': True,
@@ -28089,6 +28110,9 @@ def h_matrix_radius_facts(inputs: Any) -> Dict[str, Any]:
         'radius_image_positive': radius_image_positive,
         'mid_minus_radius_le_comparison': mid_minus_radius_le_comparison,
         'h_matrix_witness': h_matrix_witness,
+        'mid_inverse_holds': mid_inverse_holds,
+        'criterion_equality_holds': criterion_equality_holds,
+        'radius_contraction_holds': radius_contraction_holds,
     }
 
 

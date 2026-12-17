@@ -29,6 +29,7 @@ open _root_.IntvalpyKernel.HMatrix
 open _root_.IntvalpyKernel.MMatrix
 open _root_.IntvalpyKernel.IntervalNormCore (mag mag_nonneg)
 open _root_.IntvalpyKernel.NeumannRegularity
+open _root_.IntvalpyKernel.NeumannRegularity.Inverse
 
 set_option maxHeartbeats 800000
 
@@ -232,6 +233,161 @@ theorem h_matrix_of_mid_and_radius
     exact matVec_monotone
       (fun i j => comparison_midpoint_sub_radius_le matrix proper i j)
       (fun j => le_of_lt (witness_positive j)) row
+
+
+/-- The diagonal of an M-matrix is positive. -/
+lemma m_matrix_diagonal_positive {m : Nat} (matrix : Matrix (m + 1))
+    (criterion : IsMMatrix matrix) : ∀ row, 0 < matrix row row := by
+  obtain ⟨z_matrix, witness, witness_positive, image_positive⟩ := criterion
+  intro row
+  have h := image_positive row
+  have split : matVec matrix witness row =
+      matrix row row * witness row +
+        ∑ column ∈ Finset.univ.erase row, matrix row column * witness column := by
+    rw [matVec]
+    exact (Finset.add_sum_erase Finset.univ
+      (fun column => matrix row column * witness column)
+      (Finset.mem_univ row)).symm
+  have tail_nonpositive :
+      ∑ column ∈ Finset.univ.erase row, matrix row column * witness column ≤ 0 :=
+    Finset.sum_nonpos (fun column member => by
+      have different : row ≠ column := (Finset.mem_erase.mp member).1.symm
+      exact mul_nonpos_of_nonpos_of_nonneg (z_matrix row column different)
+        (le_of_lt (witness_positive column)))
+  have product_positive : 0 < matrix row row * witness row := by
+    rw [split] at h
+    linarith
+  exact pos_of_mul_pos_right (by simpa only [mul_comm] using product_positive)
+    (le_of_lt (witness_positive row))
+
+/-- A diagonal entry of the inverse of an M-matrix is positive. -/
+lemma m_matrix_inverse_diagonal_positive {m : Nat} (matrix inverse : Matrix (m + 1))
+    (criterion : IsMMatrix matrix)
+    (right_inverse : matMul matrix inverse = one)
+    (inverse_nonnegative : ∀ row column, 0 ≤ inverse row column) :
+    ∀ index, 0 < inverse index index := by
+  intro index
+  have diagonal_positive := m_matrix_diagonal_positive matrix criterion index
+  have row_sum : ∑ column, matrix index column * inverse column index = 1 := by
+    have h := congrFun (congrFun right_inverse index) index
+    simpa [matMul, one] using h
+  have term_bound : ∀ column,
+      matrix index column * inverse column index ≤
+        if column = index then matrix index index * inverse index index else 0 := by
+    intro column
+    by_cases same : column = index
+    · subst same
+      simp
+    · rw [if_neg same]
+      exact mul_nonpos_of_nonpos_of_nonneg
+        (criterion.1 _ _ (fun equal => same equal.symm))
+        (inverse_nonnegative _ _)
+  have collapsed :
+      ∑ column, (if column = index then matrix index index * inverse index index else 0)
+        = matrix index index * inverse index index := by
+    rw [Finset.sum_ite_eq', if_pos (Finset.mem_univ index)]
+  have product_ge_one : 1 ≤ matrix index index * inverse index index := by
+    rw [← row_sum, ← collapsed]
+    exact Finset.sum_le_sum (fun column _ => term_bound column)
+  have index_nonnegative : 0 ≤ inverse index index := inverse_nonnegative _ _
+  nlinarith [diagonal_positive, index_nonnegative, product_ge_one]
+
+/-- Equality form of (2.50) when no diagonal interval contains zero: the
+comparant is exactly `<mid A> - rad A`. -/
+lemma comparison_eq_midpoint_sub_radius
+    (matrix : Fin (n + 1) → Fin (n + 1) → Interval)
+    (proper : ∀ row column, (matrix row column).IsProper)
+    (no_zero_diagonal : ∀ index, intervalComparantEntry (matrix index index) =
+      |midpoint (matrix index index)| - radius (matrix index index)) :
+    intervalComparison matrix =
+      sub (comparisonMatrix (midpointMatrix matrix)) (radiusMatrix matrix) := by
+  funext row column
+  by_cases same : row = column
+  · rw [same]
+    rw [intervalComparison, ite_eq_left rfl]
+    have h := no_zero_diagonal column
+    rw [h]
+    simp [comparisonMatrix, midpointMatrix, radiusMatrix, NeumannRegularity.sub]
+  · simp only [intervalComparison, comparisonMatrix, if_neg same,
+      midpointMatrix, radiusMatrix, NeumannRegularity.sub, Pi.sub_apply]
+    rw [mag_eq_abs_midpoint_add_radius (matrix row column) (proper row column)]
+    ring
+
+/-- Reverse direction of theorem 2.9.2: an H-matrix has a witness that is a
+positive invariant vector of `<mid A>^-1 rad A`, the algebraic form of
+`rho(<mid A>^-1 rad A) < 1`. -/
+theorem radius_contraction_of_h_matrix
+    (matrix : Fin (n + 1) → Fin (n + 1) → Interval)
+    (proper : ∀ row column, (matrix row column).IsProper)
+    (h_matrix : IsMMatrix (intervalComparison matrix))
+    (criterion_eq : intervalComparison matrix =
+      sub (comparisonMatrix (midpointMatrix matrix)) (radiusMatrix matrix)) :
+    ∃ weight : Vector (n + 1), (∀ index, 0 < weight index) ∧
+      ∃ mid_inverse : Matrix (n + 1),
+        matMul (comparisonMatrix (midpointMatrix matrix)) mid_inverse = one ∧
+        matMul mid_inverse (comparisonMatrix (midpointMatrix matrix)) = one ∧
+        ∀ index,
+          matVec (matMul mid_inverse (radiusMatrix matrix)) weight index < weight index := by
+  have mid_criterion := mid_of_h_matrix matrix proper h_matrix
+  obtain ⟨mid_inverse, mid_right, mid_left, mid_nonnegative⟩ :=
+    mid_criterion.nonsingular_inverse_nonnegative
+  obtain ⟨_, weight, weight_positive, weight_image⟩ := h_matrix
+  have inverse_diagonal_positive : ∀ index, 0 < mid_inverse index index :=
+    m_matrix_inverse_diagonal_positive _ _ mid_criterion mid_right mid_nonnegative
+  refine ⟨weight, weight_positive, mid_inverse, mid_right, mid_left, ?_⟩
+  have split : ∀ row,
+      matVec (sub (comparisonMatrix (midpointMatrix matrix)) (radiusMatrix matrix))
+          weight row
+        = matVec (comparisonMatrix (midpointMatrix matrix)) weight row
+          - matVec (radiusMatrix matrix) weight row := by
+    intro row
+    show (∑ other, (comparisonMatrix (midpointMatrix matrix) row other -
+        radiusMatrix matrix row other) * weight other) =
+      (∑ other, comparisonMatrix (midpointMatrix matrix) row other * weight other)
+        - ∑ other, radiusMatrix matrix row other * weight other
+    rw [← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro other _
+    ring
+  have radius_lt : ∀ row, matVec (radiusMatrix matrix) weight row <
+      matVec (comparisonMatrix (midpointMatrix matrix)) weight row := by
+    intro row
+    have h := weight_image row
+    rw [criterion_eq] at h
+    rw [split row] at h
+    linarith
+  have left_apply :
+      matVec mid_inverse (matVec (comparisonMatrix (midpointMatrix matrix)) weight)
+        = weight := by
+    rw [← matVec_matMul, mid_left, matVec_one]
+  have linear_apply : ∀ index,
+      matVec mid_inverse
+          (matVec (comparisonMatrix (midpointMatrix matrix)) weight
+            - matVec (radiusMatrix matrix) weight) index
+        = matVec mid_inverse (matVec (comparisonMatrix (midpointMatrix matrix)) weight) index
+          - matVec mid_inverse (matVec (radiusMatrix matrix) weight) index := by
+    intro index
+    simp only [matVec, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
+  intro index
+  have difference_positive : ∀ column,
+      0 < (matVec (comparisonMatrix (midpointMatrix matrix)) weight
+          - matVec (radiusMatrix matrix) weight) column :=
+    fun column => sub_pos.mpr (radius_lt column)
+  have sum_positive : 0 < ∑ column, mid_inverse index column *
+      (matVec (comparisonMatrix (midpointMatrix matrix)) weight
+        - matVec (radiusMatrix matrix) weight) column := by
+    apply Finset.sum_pos'
+    · intro column _
+      exact mul_nonneg (mid_nonnegative _ _) (le_of_lt (difference_positive column))
+    · exact ⟨index, Finset.mem_univ index,
+        mul_pos (inverse_diagonal_positive index) (difference_positive index)⟩
+  have strict : 0 < weight index -
+      matVec mid_inverse (matVec (radiusMatrix matrix) weight) index := by
+    nth_rewrite 1 [← left_apply]
+    rw [← linear_apply index]
+    exact sum_positive
+  rw [matVec_matMul]
+  linarith
 
 end HMatrixRadius
 
