@@ -16028,17 +16028,23 @@ _HBR_PARAMETERS_SPEC: Dict[str, Any] = {
         'alpha_bounds',
         'beta_nonnegative',
         'denominator_margin_positive',
+        'schur_solves',
+        'submatrix_inverse_right',
+        'submatrix_inverse_left',
+        'schur_identity_holds',
+        'principal_z_matrix',
+        'principal_witness_positive',
+        'principal_image_positive',
     ),
     'excluded_claims': (
         'verified_compiled_kernel',
         'hbr_enclosure_statement',
         'optimality_for_diagonal_midpoint',
-        'schur_complement_identities',
-        'principal_submatrix_h_matrix',
+        'hbr_numeric_alpha_identity',
         'binary64_interval_arithmetic',
         'compiled_kernel_verification',
     ),
-    'conclusion': 'hbr_corrections_are_nonnegative_and_denominator_is_zero_free',
+    'conclusion': 'hbr_corrections_and_component_schur_core',
 }
 
 
@@ -27313,20 +27319,34 @@ def hbr_parameters_facts(inputs: Any) -> Dict[str, Any]:
     witness = _rational_vector(inputs.get('witness'))
     comparison_inverse = _rational_matrix(inputs.get('comparison_inverse'))
     rhs = _fraction_interval_vector(inputs.get('rhs'))
+    schur_index = inputs.get('schur_index')
+    submatrix_inverse = _rational_matrix(inputs.get('submatrix_inverse'))
+    schur_rhs = _rational_vector(inputs.get('schur_rhs'))
+    schur_solution = _rational_vector(inputs.get('schur_solution'))
+    principal_witness = _rational_vector(inputs.get('principal_witness'))
     errors: List[str] = []
     for name, value in (
         ('matrix', matrix),
         ('witness', witness),
         ('comparison_inverse', comparison_inverse),
         ('rhs', rhs),
+        ('submatrix_inverse', submatrix_inverse),
+        ('schur_rhs', schur_rhs),
+        ('schur_solution', schur_solution),
+        ('principal_witness', principal_witness),
     ):
         if value is None:
             errors.append(f'{name} has the wrong shape')
+    if not isinstance(schur_index, int) or isinstance(schur_index, bool):
+        errors.append('schur_index must be an integer')
     if errors:
         return {'errors': tuple(errors)}
     assert (
         matrix is not None and witness is not None
         and comparison_inverse is not None and rhs is not None
+        and submatrix_inverse is not None and schur_rhs is not None
+        and schur_solution is not None and principal_witness is not None
+        and isinstance(schur_index, int)
     )
     dimension = len(matrix)
     if (
@@ -27335,6 +27355,14 @@ def hbr_parameters_facts(inputs: Any) -> Dict[str, Any]:
         or len(comparison_inverse) != dimension
         or any(len(row) != dimension for row in comparison_inverse)
         or len(rhs) != dimension
+        or schur_index < 0
+        or schur_index >= dimension
+        or dimension < 2
+        or len(submatrix_inverse) != dimension - 1
+        or any(len(row) != dimension - 1 for row in submatrix_inverse)
+        or len(schur_rhs) != dimension
+        or len(schur_solution) != dimension
+        or len(principal_witness) != dimension - 1
     ):
         return {'errors': ('the HBR data dimensions are inconsistent',)}
     comparison = _hbr_comparison_matrix(matrix)
@@ -27375,6 +27403,43 @@ def hbr_parameters_facts(inputs: Any) -> Dict[str, Any]:
         alpha_bounds = False
         beta_nonnegative = False
         denominator_margin_positive = False
+    principal = [index for index in range(dimension) if index != schur_index]
+    submatrix = [
+        [comparison[row][column] for column in principal] for row in principal
+    ]
+    row_part = [comparison[schur_index][column] for column in principal]
+    column_part = [comparison[row][schur_index] for row in principal]
+    schur_solves = _exact_mat_vec(comparison, schur_solution) == schur_rhs
+    submatrix_inverse_right = _exact_identity(
+        _exact_mat_mul(submatrix, submatrix_inverse)
+    )
+    submatrix_inverse_left = _exact_identity(
+        _exact_mat_mul(submatrix_inverse, submatrix)
+    )
+    inverse_column = _exact_mat_vec(submatrix_inverse, column_part)
+    schur_complement = comparison[schur_index][schur_index] - sum(
+        row_part[row] * inverse_column[row]
+        for row in range(len(principal))
+    )
+    inverse_rhs = _exact_mat_vec(
+        submatrix_inverse, [schur_rhs[index] for index in principal]
+    )
+    schur_rhs_correction = sum(
+        row_part[row] * inverse_rhs[row] for row in range(len(principal))
+    )
+    schur_identity_holds = (
+        schur_complement * schur_solution[schur_index]
+        == schur_rhs[schur_index] - schur_rhs_correction
+    )
+    principal_z_matrix = all(
+        submatrix[row][column] <= 0
+        for row in range(len(principal))
+        for column in range(len(principal))
+        if row != column
+    )
+    principal_witness_positive = all(value > 0 for value in principal_witness)
+    principal_image = _exact_mat_vec(submatrix, principal_witness)
+    principal_image_positive = all(value > 0 for value in principal_image)
     return {
         'errors': (),
         'source_data_proper': True,
@@ -27385,6 +27450,13 @@ def hbr_parameters_facts(inputs: Any) -> Dict[str, Any]:
         'alpha_bounds': alpha_bounds,
         'beta_nonnegative': beta_nonnegative,
         'denominator_margin_positive': denominator_margin_positive,
+        'schur_solves': schur_solves,
+        'submatrix_inverse_right': submatrix_inverse_right,
+        'submatrix_inverse_left': submatrix_inverse_left,
+        'schur_identity_holds': schur_identity_holds,
+        'principal_z_matrix': principal_z_matrix,
+        'principal_witness_positive': principal_witness_positive,
+        'principal_image_positive': principal_image_positive,
     }
 
 

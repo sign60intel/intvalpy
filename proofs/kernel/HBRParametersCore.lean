@@ -1,4 +1,5 @@
 import kernel.NeumannRegularity
+import kernel.MMatrix
 
 /-!
 Book theorem 7.7.1 (Hansen–Bliek–Rohn estimate).  For an H-matrix `A` and a
@@ -31,6 +32,8 @@ namespace HBRParametersCore
 
 open BigOperators
 open _root_.IntvalpyKernel.NeumannRegularity
+open _root_.IntvalpyKernel.NeumannRegularity.Inverse
+open _root_.IntvalpyKernel.MMatrix
 
 set_option maxHeartbeats 800000
 
@@ -153,6 +156,183 @@ theorem hbr_parameters {n : Nat} (comparison inverse : Matrix (n + 1))
         (comparison index index - 1 / inverse index index) =
         1 / inverse index index by ring]
     exact div_pos zero_lt_one hinverse
+
+lemma matVec_matMul_univ {n : Nat} (left right : Matrix n)
+    (vector : Vector n) :
+    matVec left (matVec right vector) = matVec (matMul left right) vector := by
+  funext row
+  simp only [matVec, matMul]
+  simp only [Finset.mul_sum]
+  rw [Finset.sum_comm]
+  simp only [Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro column _
+  apply Finset.sum_congr rfl
+  intro inner _
+  ring
+
+lemma matVec_one_univ {n : Nat} (vector : Vector n) :
+    matVec one vector = vector := by
+  funext row
+  simp only [matVec, one, ite_mul, one_mul, zero_mul]
+  rw [Finset.sum_ite_eq']
+  simp
+
+/-- Proposition 7.7.1: the component Schur identity.  If `matrix * solution = rhs`
+and the principal submatrix obtained by deleting row and column `index` has a
+two-sided inverse `submatrix_inverse`, then the `index`-th component satisfies
+`(q - r B⁻¹ c) x_index = rhs_index - r B⁻¹ rhs_≠index`. -/
+theorem component_schur {n : Nat} (matrix : Matrix (n + 1))
+    (submatrix_inverse : Matrix n) (rhs solution : Vector (n + 1))
+    (index : Fin (n + 1))
+    (solves : matVec matrix solution = rhs)
+    (_sub_right :
+      matMul (fun row column => matrix (index.succAbove row)
+        (index.succAbove column)) submatrix_inverse = one)
+    (sub_left :
+      matMul submatrix_inverse (fun row column => matrix (index.succAbove row)
+        (index.succAbove column)) = one) :
+    (matrix index index
+        - ∑ row, ∑ column,
+            matrix index (index.succAbove row) * submatrix_inverse row column *
+              matrix (index.succAbove column) index)
+        * solution index
+      = rhs index
+        - ∑ row, ∑ column,
+            matrix index (index.succAbove row) * submatrix_inverse row column *
+              rhs (index.succAbove column) := by
+  let B : Matrix n := fun row column =>
+    matrix (index.succAbove row) (index.succAbove column)
+  let y : Vector n := fun row => solution (index.succAbove row)
+  have row_equation : ∀ row,
+      matVec B y row =
+        rhs (index.succAbove row) -
+          matrix (index.succAbove row) index * solution index := by
+    intro row
+    have h := congrFun solves (index.succAbove row)
+    simp only [matVec] at h
+    rw [Fin.sum_univ_succAbove
+      (fun j => matrix (index.succAbove row) j * solution j) index] at h
+    simp only [B, y, matVec]
+    linarith [h]
+  have y_equation :
+      y = matVec submatrix_inverse
+        (fun row => rhs (index.succAbove row) -
+          matrix (index.succAbove row) index * solution index) := by
+    have h : matVec B y = fun row =>
+        rhs (index.succAbove row) -
+          matrix (index.succAbove row) index * solution index :=
+      funext row_equation
+    have := congrArg (matVec submatrix_inverse) h
+    rw [matVec_matMul_univ, sub_left, matVec_one_univ] at this
+    exact this
+  have main_row := congrFun solves index
+  simp only [matVec] at main_row
+  rw [Fin.sum_univ_succAbove (fun j => matrix index j * solution j) index] at main_row
+  have sum_substitution :
+      (∑ row, matrix index (index.succAbove row) * solution (index.succAbove row))
+        = ∑ row, matrix index (index.succAbove row) *
+            (∑ column, submatrix_inverse row column *
+              (rhs (index.succAbove column) -
+                matrix (index.succAbove column) index * solution index)) := by
+    apply Finset.sum_congr rfl
+    intro row _
+    rw [show solution (index.succAbove row) = y row from rfl, y_equation]
+    simp [matVec]
+  rw [sum_substitution] at main_row
+  have expansion :
+      (∑ row, matrix index (index.succAbove row) *
+          (∑ column, submatrix_inverse row column *
+            (rhs (index.succAbove column) -
+              matrix (index.succAbove column) index * solution index)))
+        = (∑ row, ∑ column,
+            matrix index (index.succAbove row) * submatrix_inverse row column *
+              rhs (index.succAbove column))
+          - (∑ row, ∑ column,
+            matrix index (index.succAbove row) * submatrix_inverse row column *
+              matrix (index.succAbove column) index) * solution index := by
+    have split_sum :
+        (∑ row, matrix index (index.succAbove row) *
+            (∑ column, submatrix_inverse row column *
+              (rhs (index.succAbove column) -
+                matrix (index.succAbove column) index * solution index)))
+          = (∑ row, matrix index (index.succAbove row) *
+              (∑ column, submatrix_inverse row column * rhs (index.succAbove column)))
+            - (∑ row, matrix index (index.succAbove row) *
+              (∑ column, submatrix_inverse row column *
+                (matrix (index.succAbove column) index * solution index))) := by
+      rw [← Finset.sum_sub_distrib]
+      apply Finset.sum_congr rfl
+      intro row _
+      have inner :
+          (∑ column, submatrix_inverse row column *
+              (rhs (index.succAbove column) -
+                matrix (index.succAbove column) index * solution index))
+            = (∑ column, submatrix_inverse row column * rhs (index.succAbove column))
+              - (∑ column, submatrix_inverse row column *
+                (matrix (index.succAbove column) index * solution index)) := by
+        rw [← Finset.sum_sub_distrib]
+        apply Finset.sum_congr rfl
+        intro column _
+        ring
+      rw [inner, mul_sub]
+    have rhs_part :
+        (∑ row, matrix index (index.succAbove row) *
+            (∑ column, submatrix_inverse row column * rhs (index.succAbove column)))
+          = ∑ row, ∑ column,
+              matrix index (index.succAbove row) * submatrix_inverse row column *
+                rhs (index.succAbove column) := by
+      apply Finset.sum_congr rfl
+      intro row _
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro column _
+      ring
+    have matrix_part :
+        (∑ row, matrix index (index.succAbove row) *
+            (∑ column, submatrix_inverse row column *
+              (matrix (index.succAbove column) index * solution index)))
+          = (∑ row, ∑ column,
+              matrix index (index.succAbove row) * submatrix_inverse row column *
+                matrix (index.succAbove column) index) * solution index := by
+      rw [Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro row _
+      rw [Finset.mul_sum]
+      simp only [Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro column _
+      ring
+    rw [split_sum, rhs_part, matrix_part]
+  rw [expansion] at main_row
+  linarith [main_row]
+
+/-- Proposition 7.7.2: a principal submatrix of an M-matrix is an M-matrix. -/
+theorem principal_m_matrix {n : Nat} (matrix : Matrix (n + 1))
+    (index : Fin (n + 1)) (criterion : IsMMatrix matrix) :
+    IsMMatrix (fun row column =>
+      matrix (index.succAbove row) (index.succAbove column)) := by
+  obtain ⟨z_matrix, witness, witness_positive, image_positive⟩ := criterion
+  refine ⟨?_, fun row => witness (index.succAbove row), ?_, ?_⟩
+  · intro row column different
+    exact z_matrix _ _ (fun equal =>
+      different (Fin.succAbove_right_injective equal))
+  · intro row
+    exact witness_positive _
+  · intro row
+    have h := image_positive (index.succAbove row)
+    simp only [matVec] at h
+    rw [Fin.sum_univ_succAbove
+      (fun j => matrix (index.succAbove row) j * witness j) index] at h
+    have off_diagonal : matrix (index.succAbove row) index ≤ 0 :=
+      z_matrix _ _ (Fin.succAbove_ne index row)
+    have product_nonpositive :
+        matrix (index.succAbove row) index * witness index ≤ 0 :=
+      mul_nonpos_of_nonpos_of_nonneg off_diagonal
+        (le_of_lt (witness_positive index))
+    show 0 < ∑ column, matrix (index.succAbove row) (index.succAbove column) *
+      witness (index.succAbove column)
+    linarith [h]
 
 end HBRParametersCore
 

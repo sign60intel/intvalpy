@@ -9,10 +9,18 @@ import intvalpy as ip
 
 def hbr_payload():
     return {
-        'matrix': [[['1', '2']]],
-        'witness': ['1'],
-        'comparison_inverse': [['1']],
-        'rhs': [['0', '1']],
+        'matrix': [
+            [['2', '3'], ['1', '1']],
+            [['1', '1'], ['2', '3']],
+        ],
+        'witness': ['1', '1'],
+        'comparison_inverse': [['2/3', '1/3'], ['1/3', '2/3']],
+        'rhs': [['0', '1'], ['0', '1']],
+        'schur_index': 0,
+        'submatrix_inverse': [['1/2']],
+        'schur_rhs': ['0', '3'],
+        'schur_solution': ['1', '2'],
+        'principal_witness': ['1'],
         'source_data_proper': True,
         'h_matrix_witness': True,
         'comparison_inverse_holds': True,
@@ -21,6 +29,13 @@ def hbr_payload():
         'alpha_bounds': True,
         'beta_nonnegative': True,
         'denominator_margin_positive': True,
+        'schur_solves': True,
+        'submatrix_inverse_right': True,
+        'submatrix_inverse_left': True,
+        'schur_identity_holds': True,
+        'principal_z_matrix': True,
+        'principal_witness_positive': True,
+        'principal_image_positive': True,
     }
 
 
@@ -97,16 +112,30 @@ class HBRParametersFacts(unittest.TestCase):
 
     def test_wrong_comparison_inverse_is_reported(self):
         payload = hbr_payload()
-        payload['comparison_inverse'] = [['2']]
+        payload['comparison_inverse'] = [['1', '0'], ['0', '1']]
         facts = ip.hbr_parameters_facts(payload)
         self.assertEqual(facts['errors'], ())
         self.assertFalse(facts['comparison_inverse_holds'])
         self.assertTrue(facts['diagonal_positive'])
         self.assertTrue(facts['alpha_bounds'])
 
+    def test_wrong_submatrix_inverse_is_rejected(self):
+        payload = hbr_payload()
+        payload['submatrix_inverse'] = [['1']]
+        report = ip.check_certificate_by_trusted_base(hbr_certificate(payload))
+        self.assertFalse(report.is_valid)
+        self.assertIn('submatrix_inverse_right', ' '.join(report.errors))
+
+    def test_non_m_matrix_principal_block_is_rejected(self):
+        payload = hbr_payload()
+        payload['principal_witness'] = ['-1']
+        report = ip.check_certificate_by_trusted_base(hbr_certificate(payload))
+        self.assertFalse(report.is_valid)
+        self.assertIn('principal_witness_positive', ' '.join(report.errors))
+
     def test_dimension_mismatch_is_rejected(self):
         payload = hbr_payload()
-        payload['witness'] = ['1', '1']
+        payload['witness'] = ['1', '1', '1']
         facts = ip.hbr_parameters_facts(payload)
         self.assertIn('dimensions', ' '.join(facts['errors']))
 

@@ -7510,7 +7510,7 @@
     {
       "theorem_id": "kernel.hbr_parameters_core.v1",
       "bound_claim": "kernel.hbr_parameters_core.v1",
-      "formal_statement": "hbr_parameters: for the comparison matrix H of an H-matrix with an explicit nonnegative right inverse Hinv (H Hinv = 1, Hinv >= 0, H off-diagonal <= 0) and a right-hand side b, the HBR quantities u = Hinv |b|, d = diag(Hinv), alpha_i = H_ii - 1/d_i and beta_i = u_i/d_i - |b_i| of (7.50)-(7.51) satisfy 0 < d_i, 0 < H_ii, 0 <= alpha_i <= H_ii, 0 <= beta_i and 0 < H_ii - alpha_i = 1/d_i, so the denominator interval H_ii + alpha_i [-1,1] of (7.52) excludes zero. This is the parametric well-definedness core of theorem 7.7.1. The enclosure Xi(A,b) in x, the optimality for a diagonal midpoint, the Schur-complement component identities, principal submatrices of H-matrices and compiled execution are not claimed.",
+      "formal_statement": "hbr_parameters: for the comparison matrix H of an H-matrix with an explicit nonnegative right inverse Hinv (H Hinv = 1, Hinv >= 0, H off-diagonal <= 0) and a right-hand side b, the HBR quantities u = Hinv |b|, d = diag(Hinv), alpha_i = H_ii - 1/d_i and beta_i = u_i/d_i - |b_i| of (7.50)-(7.51) satisfy 0 < d_i, 0 < H_ii, 0 <= alpha_i <= H_ii, 0 <= beta_i and 0 < H_ii - alpha_i = 1/d_i, so the denominator interval H_ii + alpha_i [-1,1] of (7.52) excludes zero. The component Schur identity (proposition 7.7.1) is also machine-checked: if Q x = r and the principal submatrix Q_{!=i,!=i} has a two-sided inverse B, then (q_ii - Q_{i,!=i} B Q_{!=i,i}) x_i = r_i - Q_{i,!=i} B r_{!=i}; and a principal submatrix of an M-matrix is an M-matrix (proposition 7.7.2). Lean: kernel/HBRParametersCore.lean. The enclosure Xi(A,b) in x, the optimality for a diagonal midpoint, the numerical identification alpha_i = |A_{i,!=i}| <A_{!=i,!=i}>^{-1} |A_{!=i,i}| and compiled execution are not claimed.",
       "proof_file": "kernel/HBRParametersCore.lean",
       "trusted_axioms": [
         "Classical.choice",
@@ -7522,10 +7522,9 @@
         "verified_compiled_kernel",
         "hbr_enclosure_statement",
         "optimality_for_diagonal_midpoint",
-        "schur_complement_identities",
-        "principal_submatrix_h_matrix",
         "binary64_interval_arithmetic",
-        "compiled_kernel_verification"
+        "compiled_kernel_verification",
+        "hbr_numeric_alpha_identity"
       ]
     },
     {
