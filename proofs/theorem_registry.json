@@ -7584,6 +7584,25 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.h_matrix_radius_core.v1",
+      "bound_claim": "kernel.h_matrix_radius_core.v1",
+      "formal_statement": "h_matrix_radius_core: rational algebraic core of theorem 2.9.2. For a proper interval matrix A with midpoint matrix mid A and radius matrix rad A >= 0: mag = |mid| + rad, the comparant of A is bounded by the comparant of mid A (<A> <= <mid A>) and <mid A> - rad A <= <A> (2.50) entrywise. If <mid A> is an M-matrix and <mid A> - rad A is an M-matrix, then <A> is an M-matrix, i.e. A is an H-matrix. Conversely, if A is an H-matrix then mid A is an H-matrix. Lean: kernel/HMatrixRadiusCore.lean. The spectral-radius criterion rho(<mid A>^-1 rad A) < 1, the Perron-Frobenius equivalence and compiled execution are not claimed.",
+      "proof_file": "kernel/HMatrixRadiusCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "spectral_radius_criterion",
+        "perron_frobenius_equivalence",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

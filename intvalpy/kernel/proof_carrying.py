@@ -145,6 +145,10 @@ __all__ = [
     'stationary_splitting_spec_facts',
     'stationary_splitting_facts',
     'check_stationary_splitting_proof',
+    'H_MATRIX_RADIUS_CLAIM',
+    'h_matrix_radius_spec_facts',
+    'h_matrix_radius_facts',
+    'check_h_matrix_radius_proof',
     'SPLIT_REFINEMENT_ENCLOSURE_CLAIM',
     'split_refinement_enclosure_spec_facts',
     'split_refinement_enclosure_facts',
@@ -1055,6 +1059,9 @@ M_MATRIX_SOLUTION_SIGN_CLAIM = (
 )
 STATIONARY_SPLITTING_CLAIM = (
     'kernel.stationary_splitting_contraction.v1'
+)
+H_MATRIX_RADIUS_CLAIM = (
+    'kernel.h_matrix_radius_core.v1'
 )
 SPLIT_REFINEMENT_ENCLOSURE_CLAIM = (
     'expression.polynomial_dag_split_refinement_enclosure.v1'
@@ -16155,6 +16162,35 @@ def stationary_splitting_spec_facts() -> Dict[str, Any]:
     """Return the public specification of the TrnSplit contraction core."""
     return dict(_STATIONARY_SPLITTING_SPEC)
 
+_H_MATRIX_RADIUS_SPEC: Dict[str, Any] = {
+    'theorem_name': 'h_matrix_radius_core',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'source_data_proper',
+        'mid_z_matrix',
+        'mid_witness_positive',
+        'mid_image_positive',
+        'radius_z_matrix',
+        'radius_witness_positive',
+        'radius_image_positive',
+        'mid_minus_radius_le_comparison',
+        'h_matrix_witness',
+    ),
+    'excluded_claims': (
+        'verified_compiled_kernel',
+        'spectral_radius_criterion',
+        'perron_frobenius_equivalence',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'midpoint_and_radius_certify_interval_h_matrix',
+}
+
+
+def h_matrix_radius_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the midpoint-radius H-matrix core."""
+    return dict(_H_MATRIX_RADIUS_SPEC)
+
 
 _SPLIT_REFINEMENT_ENCLOSURE_SPEC: Dict[str, Any] = {
     'theorem_name': 'split_refinement_polynomial_dag_enclosure',
@@ -27966,6 +28002,127 @@ def stationary_splitting_facts(inputs: Any) -> Dict[str, Any]:
         's_bound_holds': s_bound_holds,
         'w_bounded': w_bounded,
     }
+
+
+def h_matrix_radius_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the midpoint-radius H-matrix core of theorem 2.9.2."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('H-matrix radius inputs must be a dictionary',)}
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    mid_witness = _rational_vector(inputs.get('mid_witness'))
+    radius_witness = _rational_vector(inputs.get('radius_witness'))
+    errors: List[str] = []
+    for name, value in (
+        ('matrix', matrix),
+        ('mid_witness', mid_witness),
+        ('radius_witness', radius_witness),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (matrix is not None and mid_witness is not None
+            and radius_witness is not None)
+    dimension = len(matrix)
+    if (
+        dimension == 0
+        or any(len(row) != dimension for row in matrix)
+        or len(mid_witness) != dimension
+        or len(radius_witness) != dimension
+    ):
+        return {'errors': ('the H-matrix radius data dimensions are inconsistent',)}
+    comparison = _hbr_comparison_matrix(matrix)
+    midpoint = [
+        [(entry[0] + entry[1]) / 2 for entry in row] for row in matrix
+    ]
+    radius = [
+        [(entry[1] - entry[0]) / 2 for entry in row] for row in matrix
+    ]
+    mid_comparison = [
+        [
+            abs(midpoint[row][column]) if row == column
+            else -abs(midpoint[row][column])
+            for column in range(dimension)
+        ]
+        for row in range(dimension)
+    ]
+    mid_minus_radius = [
+        [
+            mid_comparison[row][column] - radius[row][column]
+            for column in range(dimension)
+        ]
+        for row in range(dimension)
+    ]
+    mid_z_matrix = all(
+        mid_comparison[row][column] <= 0
+        for row in range(dimension)
+        for column in range(dimension)
+        if row != column
+    )
+    mid_witness_positive = all(value > 0 for value in mid_witness)
+    mid_image = _exact_mat_vec(mid_comparison, mid_witness)
+    mid_image_positive = all(value > 0 for value in mid_image)
+    radius_z_matrix = all(
+        mid_minus_radius[row][column] <= 0
+        for row in range(dimension)
+        for column in range(dimension)
+        if row != column
+    )
+    radius_witness_positive = all(value > 0 for value in radius_witness)
+    radius_image = _exact_mat_vec(mid_minus_radius, radius_witness)
+    radius_image_positive = all(value > 0 for value in radius_image)
+    mid_minus_radius_le_comparison = all(
+        mid_minus_radius[row][column] <= comparison[row][column]
+        for row in range(dimension)
+        for column in range(dimension)
+    )
+    h_image = _exact_mat_vec(comparison, radius_witness)
+    h_matrix_witness = all(value > 0 for value in h_image)
+    return {
+        'errors': (),
+        'source_data_proper': True,
+        'mid_z_matrix': mid_z_matrix,
+        'mid_witness_positive': mid_witness_positive,
+        'mid_image_positive': mid_image_positive,
+        'radius_z_matrix': radius_z_matrix,
+        'radius_witness_positive': radius_witness_positive,
+        'radius_image_positive': radius_image_positive,
+        'mid_minus_radius_le_comparison': mid_minus_radius_le_comparison,
+        'h_matrix_witness': h_matrix_witness,
+    }
+
+
+def check_h_matrix_radius_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the midpoint-radius H-matrix core in Python."""
+    envelope = check_certificate(
+        certificate, H_MATRIX_RADIUS_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('H-matrix radius inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _H_MATRIX_RADIUS_SPEC, errors)
+    for field in _H_MATRIX_RADIUS_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = h_matrix_radius_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _H_MATRIX_RADIUS_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed H-matrix radius fact')
+    holds = all(
+        bool(facts[field]) for field in _H_MATRIX_RADIUS_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
 
 
 def check_alefeld_schur_proof(
@@ -53761,6 +53918,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ALEFELD_SCHUR_CLAIM: check_alefeld_schur_proof,
     M_MATRIX_SOLUTION_SIGN_CLAIM: check_m_matrix_solution_sign_proof,
     STATIONARY_SPLITTING_CLAIM: check_stationary_splitting_proof,
+    H_MATRIX_RADIUS_CLAIM: check_h_matrix_radius_proof,
     SPLIT_REFINEMENT_ENCLOSURE_CLAIM: check_split_refinement_enclosure_proof,
     MULTI_BOX_HULL_ENCLOSURE_CLAIM: check_multi_box_hull_enclosure_proof,
     INTERVAL_WIDTH_ADDITIVITY_CLAIM: check_interval_width_additivity_proof,
@@ -54335,6 +54493,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.aleveld_schur_core.v1': ('7.2.1',),
     'kernel.m_matrix_solution_sign.v1': ('7.2.2',),
     'kernel.stationary_splitting_contraction.v1': ('12.7.1',),
+    'kernel.h_matrix_radius_core.v1': ('2.9.2',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

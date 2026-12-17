@@ -272,6 +272,9 @@ EXPECTED_CLAIMS = {
     'kernel.stationary_splitting_contraction.v1': (
         ip.STATIONARY_SPLITTING_CLAIM
     ),
+    'kernel.h_matrix_radius_core.v1': (
+        ip.H_MATRIX_RADIUS_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

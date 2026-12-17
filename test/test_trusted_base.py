@@ -240,6 +240,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.ALEFELD_SCHUR_CLAIM,
             ip.M_MATRIX_SOLUTION_SIGN_CLAIM,
             ip.STATIONARY_SPLITTING_CLAIM,
+            ip.H_MATRIX_RADIUS_CLAIM,
             ip.BAUMANN_CENTER_CORE_CLAIM,
             ip.KAUCHER_STRICT_MONOTONICITY_CLAIM,
             ip.OETTLI_SUFFICIENT_CORE_CLAIM,

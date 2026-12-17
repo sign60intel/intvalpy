@@ -141,6 +141,7 @@ roots = [
   "kernel.StationarySplittingCore",
   "kernel.HBRParametersCore",
   "kernel.HMatrix",
+  "kernel.HMatrixRadiusCore",
   "kernel.StrongRegularity",
   "kernel.ToleranceFunctional",
   "kernel.ToleranceInconsistency",

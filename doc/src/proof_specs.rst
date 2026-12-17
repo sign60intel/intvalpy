@@ -175,6 +175,7 @@ Registered claims:
      "kernel.family_hull_refinement_monotonicity.v1",
      "kernel.formal_ae_inner_estimate.v1",
      "kernel.gray_enumeration.v1",
+     "kernel.h_matrix_radius_core.v1",
      "kernel.h_matrix_regular.v1",
      "kernel.hbr_parameters_core.v1",
      "kernel.improper_crossing_touching_zero_divisor.v1",
@@ -425,6 +426,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/GrayEnumeration.lean": "79ece64b98d904ab921aa1323e04d0b51d867f8e59ff922e399b77ad308197a3",
        "kernel/HBRParametersCore.lean": "a0bb58252a911ae7d54f3679d24fc1de2697d8eb53dcf207d32ff2dd95bd69db",
        "kernel/HMatrix.lean": "5963f97f7ee599ef1efc08b571702fc5a07212608fb2aa29972c83beb46b7737",
+       "kernel/HMatrixRadiusCore.lean": "6e27ec96da9d2125c49a82b775d507414f9cd7ab47eda88a66efa291521eb19b",
        "kernel/IdentityLaws.lean": "e339383f34d74f824e7623b24bb47258a4fdaa804cd9b2dbe98e165426882abb",
        "kernel/ImproperCrossingTouchingDivisors.lean": "0a683c0cf0133a99009b0493b0f56ae7ac603937bb19ab4b7fe4978d10425f78",
        "kernel/ImproperTouchingZeroDivisors.lean": "74ba285da2cc68362745df1658739f5fe16c3d02e0b29a3656f382c70299f85e",
@@ -5578,6 +5580,27 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.h_matrix_radius_core.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "spectral_radius_criterion",
+           "perron_frobenius_equivalence",
+           "binary64_interval_arithmetic",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "h_matrix_radius_core: rational algebraic core of theorem 2.9.2. For a proper interval matrix A with midpoint matrix mid A and radius matrix rad A >= 0: mag = |mid| + rad, the comparant of A is bounded by the comparant of mid A (<A> <= <mid A>) and <mid A> - rad A <= <A> (2.50) entrywise. If <mid A> is an M-matrix and <mid A> - rad A is an M-matrix, then <A> is an M-matrix, i.e. A is an H-matrix. Conversely, if A is an H-matrix then mid A is an H-matrix. Lean: kernel/HMatrixRadiusCore.lean. The spectral-radius criterion rho(<mid A>^-1 rad A) < 1, the Perron-Frobenius equivalence and compiled execution are not claimed.",
+         "proof_file": "kernel/HMatrixRadiusCore.lean",
+         "proof_sha256": "6e27ec96da9d2125c49a82b775d507414f9cd7ab47eda88a66efa291521eb19b",
+         "statement_sha256": "fd81b7ba58aef630888e0fe56f740c46074fc8ef0cfb6245c509623f8c223731",
+         "theorem_id": "kernel.h_matrix_radius_core.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.h_matrix_regular.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -8562,11 +8585,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "91e5fc135e07316471267d657c0f8f89f247c26e6ef7064b85f15d98a20e2097",
+           "lakefile.toml": "804025a6d979abac7f1fe255ab4fa9af4ef28b67fbde6d95920c994d54059f2e",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "96e674ee1422e7e720e5fa870c7a0900c6540985a8af4f6e1da2f40cdcf94fae"
+           "toolchain.json": "5a76eb87f09dd7219b90b45cd553667b832e8f4cc614ea6106f01999fdcc23bc"
          },
-         "sha256": "3de77ea0471b3d615f1ca25890512437038693ecd11208b1236d2b1cf4e73f69"
+         "sha256": "3abfa67bead4521016f1232b0565bfc8c5ead818b2bdeb5b7461423ba9a205d0"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

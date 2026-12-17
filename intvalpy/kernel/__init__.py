@@ -513,6 +513,10 @@ from .proof_carrying import STATIONARY_SPLITTING_CLAIM
 from .proof_carrying import stationary_splitting_spec_facts
 from .proof_carrying import stationary_splitting_facts
 from .proof_carrying import check_stationary_splitting_proof
+from .proof_carrying import H_MATRIX_RADIUS_CLAIM
+from .proof_carrying import h_matrix_radius_spec_facts
+from .proof_carrying import h_matrix_radius_facts
+from .proof_carrying import check_h_matrix_radius_proof
 from .proof_carrying import NARROW_FORMAL_SOLUTION_CLAIM
 from .proof_carrying import narrow_formal_solution_spec_facts
 from .proof_carrying import narrow_formal_solution_facts

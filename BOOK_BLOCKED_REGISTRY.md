@@ -11,7 +11,7 @@
 реестра с индексом проверяется тестом `test/test_book_blocked_registry.py`.
 
 Текущее состояние индекса: 65 позиций, `M full` — 17, остальные 48 в реестре.
-BCI: 0.5415.
+BCI: 0.5477.
 
 ```json
 {
@@ -119,13 +119,12 @@ BCI: 0.5415.
     },
     {
       "id": "2.9.2",
-      "status": "W",
-      "scope": "none",
+      "status": "M",
+      "scope": "partial",
       "blocked_by": [
-        "D_SPECTRAL",
-        "D_IMPLEMENTATION"
+        "D_SPECTRAL"
       ],
-      "unblocking": "Оформить claim после решения по спектральному радиусу."
+      "unblocking": "Рациональное ядро (2.50), прямое и обратное направления через mid/rad закрыты claim-ом; оставшаяся часть — ρ-критерий ρ(⟨mid A⟩⁻¹rad A) < 1 через Perron–Frobenius."
     },
     {
       "id": "2.9.4",

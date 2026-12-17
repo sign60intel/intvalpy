@@ -493,6 +493,14 @@ freeze-tag, non-claims, гейты, CI и не объявляет Level 3/4.
   результаты §2.7; интервальная Schulz-итерация (2.44), binary64/compiled
   и NP-трудный общий enclosure остаются не-claim'ами. BCI 0.5415.
 
+- 2026-12-17: 2.9.2 переведена `W → M partial`
+  (`kernel.h_matrix_radius_core.v1`, `HMatrixRadiusCore.lean`).
+  Рациональное ядро теоремы 2.9.2: `mag = |mid| + rad`, `⟨A⟩ ≤ ⟨mid A⟩`
+  и `⟨mid A⟩ − rad A ≤ ⟨A⟩` (2.50); если `⟨mid A⟩` и `⟨mid A⟩ − rad A` —
+  M-матрицы, то A — H-матрица; обратно, из H-матричности A следует
+  H-матричность `mid A`. Критерий `ρ(⟨mid A⟩⁻¹ rad A) < 1` (через
+  Perron–Frobenius) остаётся вне claim. BCI 0.5477.
+
 - 2026-12-17: 7.7.1 расширена (остаётся `M partial`). В
   `HBRParametersCore.lean` добавлены предложения 7.7.1 и 7.7.2:
   компонентная формула Шура
