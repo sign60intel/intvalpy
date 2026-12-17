@@ -13,6 +13,8 @@ def inverse_payload():
         'matrix': [['1/2', '0'], ['0', '1/2']],
         'inverse': [['2', '0'], ['0', '2']],
         'power': 2,
+        'schulz_start': [['1', '0'], ['0', '1']],
+        'schulz_steps': 3,
         'matrices_square_and_nonempty': True,
         'contraction_holds': True,
         'right_inverse_holds': True,
@@ -21,6 +23,8 @@ def inverse_payload():
         'power_contraction_holds': True,
         'geometric_identity_holds': True,
         'power_norm_bound_holds': True,
+        'schulz_square_holds': True,
+        'schulz_error_bound_holds': True,
     }
 
 

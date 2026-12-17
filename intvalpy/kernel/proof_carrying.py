@@ -16761,6 +16761,8 @@ _NEUMANN_INVERSE_BOUND_SPEC: Dict[str, Any] = {
         'power_contraction_holds',
         'geometric_identity_holds',
         'power_norm_bound_holds',
+        'schulz_square_holds',
+        'schulz_error_bound_holds',
     ),
     'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
         'spectral_radius_conformance',
@@ -22603,6 +22605,8 @@ def neumann_inverse_bound_facts(inputs: Any) -> Dict[str, Any]:
     matrix = square_matrix(inputs.get('matrix'))
     inverse = square_matrix(inputs.get('inverse'))
     power = inputs.get('power')
+    schulz_start = square_matrix(inputs.get('schulz_start'))
+    schulz_steps = inputs.get('schulz_steps')
     errors: List[str] = []
     if matrix is None:
         errors.append('matrix has the wrong shape')
@@ -22610,15 +22614,23 @@ def neumann_inverse_bound_facts(inputs: Any) -> Dict[str, Any]:
         errors.append('inverse has the wrong shape')
     if not isinstance(power, int) or isinstance(power, bool) or power < 0:
         errors.append('power must be a nonnegative integer')
+    if schulz_start is None:
+        errors.append('schulz_start has the wrong shape')
+    if (not isinstance(schulz_steps, int) or isinstance(schulz_steps, bool)
+            or schulz_steps < 0):
+        errors.append('schulz_steps must be a nonnegative integer')
     if errors:
         return {'errors': tuple(errors)}
-    assert matrix is not None and inverse is not None
+    assert (matrix is not None and inverse is not None and schulz_start is not None
+            and isinstance(power, int) and isinstance(schulz_steps, int))
     size = len(matrix)
     if (
         size == 0
         or len(inverse) != size
         or any(len(row) != size for row in matrix)
         or any(len(row) != size for row in inverse)
+        or len(schulz_start) != size
+        or any(len(row) != size for row in schulz_start)
     ):
         return {
             'errors': ('matrix and inverse must be square and nonempty',)
@@ -22698,6 +22710,56 @@ def neumann_inverse_bound_facts(inputs: Any) -> Dict[str, Any]:
     else:
         power_bound = None
         power_norm_bound_holds = False
+
+    def residual_of(iterate: List[List[Fraction]]) -> List[List[Fraction]]:
+        applied = product(matrix, iterate)
+        return [
+            [
+                (Fraction(1) if row == column else Fraction(0))
+                - applied[row][column]
+                for column in range(size)
+            ]
+            for row in range(size)
+        ]
+
+    def schulz_step(iterate: List[List[Fraction]]) -> List[List[Fraction]]:
+        applied = product(matrix, iterate)
+        correction = [
+            [
+                (Fraction(2) if row == column else Fraction(0))
+                - applied[row][column]
+                for column in range(size)
+            ]
+            for row in range(size)
+        ]
+        return product(iterate, correction)
+
+    iterate = schulz_start
+    schulz_square_holds = True
+    for _ in range(schulz_steps):
+        next_iterate = schulz_step(iterate)
+        remainder = residual_of(iterate)
+        if residual_of(next_iterate) != product(remainder, remainder):
+            schulz_square_holds = False
+        iterate = next_iterate
+    final_remainder = residual_of(iterate)
+    final_remainder_norm = row_sum_norm(final_remainder)
+    if final_remainder_norm < 1:
+        schulz_inverse_norm = row_sum_norm(inverse)
+        difference_norm = row_sum_norm(
+            [
+                [
+                    inverse[row][column] - iterate[row][column]
+                    for column in range(size)
+                ]
+                for row in range(size)
+            ]
+        )
+        schulz_error_bound_holds = (
+            difference_norm <= schulz_inverse_norm * final_remainder_norm
+        )
+    else:
+        schulz_error_bound_holds = False
     return {
         'errors': (),
         'matrix': matrix,
@@ -22713,6 +22775,8 @@ def neumann_inverse_bound_facts(inputs: Any) -> Dict[str, Any]:
         'power_contraction_holds': power_contraction_holds,
         'geometric_identity_holds': geometric_identity_holds,
         'power_norm_bound_holds': power_norm_bound_holds,
+        'schulz_square_holds': schulz_square_holds,
+        'schulz_error_bound_holds': schulz_error_bound_holds,
     }
 
 

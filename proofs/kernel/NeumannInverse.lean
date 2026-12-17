@@ -546,6 +546,138 @@ theorem neumann_inverse_bound_of_power_contractive {n : Nat}
   exact ⟨matMul geometric power_inverse, right_inverse, by rwa [← equal] at left_inverse,
     bound⟩
 
+/-- The Schulz step `X ↦ X (2I − A X)` of (2.43). -/
+def schulzStep {n : Nat} (matrix iterate : Matrix (n + 1)) : Matrix (n + 1) :=
+  matMul iterate (sub (one + one) (matMul matrix iterate))
+
+/-- Iterates of the Schulz method. -/
+def schulzIterate {n : Nat} (matrix start : Matrix (n + 1)) :
+    Nat → Matrix (n + 1)
+  | 0 => start
+  | k + 1 => schulzStep matrix (schulzIterate matrix start k)
+
+/-- The residual `R_k = I − A X_k` of the Schulz method. -/
+def schulzRemainder {n : Nat} (matrix start : Matrix (n + 1))
+    (k : Nat) : Matrix (n + 1) :=
+  sub one (matMul matrix (schulzIterate matrix start k))
+
+lemma schulz_remainder_succ {n : Nat} (matrix start : Matrix (n + 1))
+    (k : Nat) :
+    schulzRemainder matrix start (k + 1) =
+      matMul (schulzRemainder matrix start k) (schulzRemainder matrix start k) := by
+  let residual := matMul matrix (schulzIterate matrix start k)
+  have iterate_step : schulzIterate matrix start (k + 1) =
+      matMul (schulzIterate matrix start k) (sub (one + one) residual) := rfl
+  have assoc : matMul matrix
+      (matMul (schulzIterate matrix start k) (sub (one + one) residual)) =
+      matMul residual (sub (one + one) residual) := by
+    rw [matMul_assoc]
+  have left_expand : matMul residual (sub (one + one) residual) =
+      sub (residual + residual) (matMul residual residual) := by
+    rw [matMul_sub_right, matMul_add_right, matMul_one]
+  have right_expand :
+      matMul (sub one residual) (sub one residual) =
+        sub (sub one residual) (sub residual (matMul residual residual)) := by
+    rw [matMul_sub_left, one_matMul, matMul_sub_right, matMul_one]
+  show sub one (matMul matrix (schulzIterate matrix start (k + 1))) =
+    matMul (sub one residual) (sub one residual)
+  rw [iterate_step, assoc, left_expand, right_expand]
+  ext row column
+  simp only [sub, Pi.add_apply]
+  ring
+
+lemma le_two_pow : ∀ k : Nat, k ≤ 2 ^ k
+  | 0 => by simp
+  | k + 1 => by
+      have ih := le_two_pow k
+      have positive : 0 < 2 ^ k := pow_pos (by norm_num) k
+      rw [pow_succ]
+      omega
+
+lemma schulz_remainder_pow {n : Nat} (matrix start : Matrix (n + 1)) :
+    ∀ k, matNorm (schulzRemainder matrix start k) ≤
+      matNorm (schulzRemainder matrix start 0) ^ (2 ^ k)
+  | 0 => by simp
+  | k + 1 => by
+      rw [schulz_remainder_succ]
+      have square_bound :
+          matNorm (matMul (schulzRemainder matrix start k)
+            (schulzRemainder matrix start k))
+            ≤ matNorm (schulzRemainder matrix start k) ^ 2 := by
+        calc
+          matNorm (matMul (schulzRemainder matrix start k)
+              (schulzRemainder matrix start k))
+              ≤ matNorm (schulzRemainder matrix start k) *
+                matNorm (schulzRemainder matrix start k) :=
+                matNorm_matMul_le _ _
+          _ = matNorm (schulzRemainder matrix start k) ^ 2 := by ring
+      calc
+        matNorm (matMul (schulzRemainder matrix start k)
+            (schulzRemainder matrix start k))
+            ≤ matNorm (schulzRemainder matrix start k) ^ 2 := square_bound
+        _ ≤ (matNorm (schulzRemainder matrix start 0) ^ (2 ^ k)) ^ 2 :=
+            pow_le_pow_left₀ (matNorm_nonneg _) (schulz_remainder_pow matrix start k) 2
+        _ = matNorm (schulzRemainder matrix start 0) ^ (2 ^ (k + 1)) := by
+            rw [← pow_mul, pow_succ]
+
+/-- Book §2.7: the Schulz iteration (2.43) converges to the inverse.  If the
+initial residual is a strict contraction and `left_inverse` is a left inverse
+of `A`, then the Schulz iterates approach `left_inverse` in norm. -/
+theorem schulz_converges {n : Nat} (matrix start left_inverse : Matrix (n + 1))
+    (contractive : matNorm (schulzRemainder matrix start 0) < 1)
+    (left : matMul left_inverse matrix = one)
+    {epsilon : ℚ} (epsilon_positive : 0 < epsilon) :
+    ∃ k, matNorm (sub left_inverse (schulzIterate matrix start k)) ≤ epsilon := by
+  have radius_nonnegative :
+      0 ≤ matNorm (schulzRemainder matrix start 0) := matNorm_nonneg _
+  have radius_le_one :
+      matNorm (schulzRemainder matrix start 0) ≤ 1 := le_of_lt contractive
+  have error_eq : ∀ k,
+      sub left_inverse (schulzIterate matrix start k) =
+        matMul left_inverse (schulzRemainder matrix start k) := by
+    intro k
+    show sub left_inverse (schulzIterate matrix start k) =
+      matMul left_inverse
+        (sub one (matMul matrix (schulzIterate matrix start k)))
+    rw [matMul_sub_right, matMul_one, ← matMul_assoc, left, one_matMul]
+  have norm_left_nonnegative : 0 ≤ matNorm left_inverse := matNorm_nonneg _
+  by_cases left_zero : matNorm left_inverse = 0
+  · refine ⟨0, ?_⟩
+    rw [error_eq]
+    have bound := matNorm_matMul_le left_inverse (schulzRemainder matrix start 0)
+    rw [left_zero, zero_mul] at bound
+    linarith
+  · have left_positive : 0 < matNorm left_inverse :=
+      lt_of_le_of_ne norm_left_nonnegative (Ne.symm left_zero)
+    obtain ⟨k, below⟩ := exists_pow_lt_of_lt_one
+      (div_pos epsilon_positive left_positive) contractive
+    refine ⟨k, ?_⟩
+    rw [error_eq]
+    have decay := schulz_remainder_pow matrix start k
+    have exponent_le : k ≤ 2 ^ k := le_two_pow k
+    have remainder_le :
+        matNorm (schulzRemainder matrix start 0) ^ (2 ^ k) ≤
+          matNorm (schulzRemainder matrix start 0) ^ k :=
+      pow_le_pow_of_le_one radius_nonnegative radius_le_one exponent_le
+    have product_bound :
+        matNorm left_inverse * matNorm (schulzRemainder matrix start 0) ^ (2 ^ k)
+          ≤ matNorm left_inverse * matNorm (schulzRemainder matrix start 0) ^ k :=
+      mul_le_mul_of_nonneg_left remainder_le norm_left_nonnegative
+    have final_bound :
+        matNorm left_inverse * matNorm (schulzRemainder matrix start 0) ^ k < epsilon := by
+      have := mul_lt_mul_of_pos_left below left_positive
+      rwa [mul_div_cancel₀ epsilon (ne_of_gt left_positive)] at this
+    calc
+      matNorm (matMul left_inverse (schulzRemainder matrix start k))
+          ≤ matNorm left_inverse * matNorm (schulzRemainder matrix start k) :=
+            matNorm_matMul_le _ _
+      _ ≤ matNorm left_inverse *
+            matNorm (schulzRemainder matrix start 0) ^ (2 ^ k) :=
+            mul_le_mul_of_nonneg_left decay norm_left_nonnegative
+      _ ≤ matNorm left_inverse *
+            matNorm (schulzRemainder matrix start 0) ^ k := product_bound
+      _ ≤ epsilon := le_of_lt final_bound
+
 end
 
 end Inverse
