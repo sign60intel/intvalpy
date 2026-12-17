@@ -389,6 +389,137 @@ theorem radius_contraction_of_h_matrix
   rw [matVec_matMul]
   linarith
 
+/-- Forward direction with the weighted criterion: `<mid A>` H-matrix plus a
+positive invariant vector of `<mid A>^-1 rad A` make `A` an H-matrix. -/
+theorem h_matrix_of_mid_and_contraction
+    (matrix : Fin (n + 1) → Fin (n + 1) → Interval)
+    (proper : ∀ row column, (matrix row column).IsProper)
+    (mid_criterion : IsMMatrix (comparisonMatrix (midpointMatrix matrix)))
+    (weight : Vector (n + 1)) (weight_positive : ∀ index, 0 < weight index)
+    (mid_inverse : Matrix (n + 1))
+    (mid_right : matMul (comparisonMatrix (midpointMatrix matrix)) mid_inverse = one)
+    (mid_left : matMul mid_inverse (comparisonMatrix (midpointMatrix matrix)) = one)
+    (mid_inverse_nonnegative : ∀ row column, 0 ≤ mid_inverse row column)
+    (contraction : ∀ index,
+      matVec (matMul mid_inverse (radiusMatrix matrix)) weight index < weight index) :
+    IsMMatrix (intervalComparison matrix) := by
+  let comparison := comparisonMatrix (midpointMatrix matrix)
+  let radius := radiusMatrix matrix
+  let scaled := matMul mid_inverse radius
+  have radius_nonnegative : ∀ row column, 0 ≤ radius row column := by
+    intro row column
+    exact radius_nonnegative (proper row column)
+  have scaled_nonnegative : ∀ row column, 0 ≤ scaled row column :=
+    matMul_nonnegative mid_inverse_nonnegative radius_nonnegative
+  have criterion : IsMMatrix (sub one scaled) := by
+    refine ⟨?_, weight, weight_positive, ?_⟩
+    · intro row column different
+      show one row column - scaled row column ≤ 0
+      rw [show one row column = (if column = row then (1 : ℚ) else 0) from rfl,
+        if_neg (fun equal => different equal.symm)]
+      have := scaled_nonnegative row column
+      linarith
+    · intro row
+      rw [sub_one_matVec]
+      show 0 < weight row - matVec (matMul mid_inverse radius) weight row
+      have := contraction row
+      linarith
+  obtain ⟨scaled_inverse, scaled_right, scaled_left, scaled_inverse_nonnegative⟩ :=
+    criterion.nonsingular_inverse_nonnegative
+  have factor : sub comparison radius = matMul comparison (sub one scaled) := by
+    rw [Inverse.matMul_sub_right, Inverse.matMul_one]
+    show comparison - radius = comparison - matMul comparison scaled
+    rw [show matMul comparison scaled = radius from by
+      show matMul comparison (matMul mid_inverse radius) = radius
+      rw [← Inverse.matMul_assoc, mid_right, Inverse.one_matMul]]
+  have right_inverse :
+      matMul (sub comparison radius) (matMul scaled_inverse mid_inverse) = one := by
+    have inner : matMul (sub one scaled) (matMul scaled_inverse mid_inverse) =
+        mid_inverse := by
+      rw [← Inverse.matMul_assoc, scaled_right, Inverse.one_matMul]
+    rw [factor, Inverse.matMul_assoc, inner, mid_right]
+  have candidate_nonnegative :
+      ∀ row column, 0 ≤ matMul scaled_inverse mid_inverse row column :=
+    matMul_nonnegative scaled_inverse_nonnegative mid_inverse_nonnegative
+  have scaled_inverse_diagonal : ∀ index, 0 < scaled_inverse index index :=
+    m_matrix_inverse_diagonal_positive _ _ criterion scaled_right
+      scaled_inverse_nonnegative
+  have comparison_inverse_diagonal : ∀ index, 0 < mid_inverse index index :=
+    m_matrix_inverse_diagonal_positive _ _ mid_criterion mid_right
+      mid_inverse_nonnegative
+  let witness : Vector (n + 1) :=
+    matVec (matMul scaled_inverse mid_inverse) (fun _ => 1)
+  have witness_positive : ∀ index, 0 < witness index := by
+    intro index
+    have diagonal_positive : 0 < matMul scaled_inverse mid_inverse index index := by
+      show 0 < ∑ other, scaled_inverse index other * mid_inverse other index
+      apply Finset.sum_pos'
+      · intro other _
+        exact mul_nonneg (scaled_inverse_nonnegative _ _)
+          (mid_inverse_nonnegative _ _)
+      · exact ⟨index, Finset.mem_univ index,
+          mul_pos (scaled_inverse_diagonal index)
+            (comparison_inverse_diagonal index)⟩
+    show 0 < ∑ other, matMul scaled_inverse mid_inverse index other * 1
+    apply Finset.sum_pos'
+    · intro other _
+      simpa using candidate_nonnegative index other
+    · exact ⟨index, Finset.mem_univ index, by simpa using diagonal_positive⟩
+  have witness_image : ∀ index, 0 < matVec (sub comparison radius) witness index := by
+    intro index
+    have : matVec (sub comparison radius) witness =
+        matVec (sub comparison radius) (matVec (matMul scaled_inverse mid_inverse)
+          (fun _ => 1)) := rfl
+    rw [this, ← matVec_matMul, right_inverse, matVec_one]
+    simp
+  have radius_criterion : IsMMatrix (sub comparison radius) := by
+    refine ⟨?_, witness, witness_positive, witness_image⟩
+    intro row column different
+    show comparison row column - radius row column ≤ 0
+    have off_diagonal : comparison row column ≤ 0 := by
+      show comparisonMatrix (midpointMatrix matrix) row column ≤ 0
+      rw [comparisonMatrix, ite_eq_right different]
+      exact neg_nonpos.mpr (abs_nonneg _)
+    have rad := radius_nonnegative row column
+    linarith
+  exact h_matrix_of_mid_and_radius matrix proper mid_criterion radius_criterion
+
+/-- Theorem 2.9.2 in algebraic form: `A` is an H-matrix iff `mid A` is an
+H-matrix and `<mid A>^-1 rad A` has a positive invariant vector below one. -/
+theorem h_matrix_iff_mid_and_contraction
+    (matrix : Fin (n + 1) → Fin (n + 1) → Interval)
+    (proper : ∀ row column, (matrix row column).IsProper)
+    (criterion_eq : intervalComparison matrix =
+      sub (comparisonMatrix (midpointMatrix matrix)) (radiusMatrix matrix)) :
+    IsMMatrix (intervalComparison matrix) ↔
+      IsMMatrix (comparisonMatrix (midpointMatrix matrix)) ∧
+        ∃ weight : Vector (n + 1), (∀ index, 0 < weight index) ∧
+          ∃ mid_inverse : Matrix (n + 1),
+            matMul (comparisonMatrix (midpointMatrix matrix)) mid_inverse = one ∧
+            matMul mid_inverse (comparisonMatrix (midpointMatrix matrix)) = one ∧
+            ∀ index,
+              matVec (matMul mid_inverse (radiusMatrix matrix)) weight index
+                < weight index := by
+  constructor
+  · intro h_matrix
+    have mid := mid_of_h_matrix matrix proper h_matrix
+    obtain ⟨weight, weight_positive, mid_inverse, mid_right, mid_left, contraction⟩ :=
+      radius_contraction_of_h_matrix matrix proper h_matrix criterion_eq
+    exact ⟨mid, weight, weight_positive, mid_inverse, mid_right, mid_left, contraction⟩
+  · intro ⟨mid_criterion, weight, weight_positive, mid_inverse, mid_right, mid_left,
+      contraction⟩
+    obtain ⟨canonical, _, canonical_left, canonical_nonnegative⟩ :=
+      mid_criterion.nonsingular_inverse_nonnegative
+    have equal : mid_inverse = canonical :=
+      right_inverse_eq_left_inverse canonical_left mid_right
+    have mid_inverse_nonnegative :
+        ∀ row column, 0 ≤ mid_inverse row column := by
+      rw [equal]
+      exact canonical_nonnegative
+    exact h_matrix_of_mid_and_contraction matrix proper mid_criterion weight
+      weight_positive mid_inverse mid_right mid_left mid_inverse_nonnegative
+      contraction
+
 end HMatrixRadius
 
 end IntvalpyKernel

@@ -426,7 +426,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/GrayEnumeration.lean": "79ece64b98d904ab921aa1323e04d0b51d867f8e59ff922e399b77ad308197a3",
        "kernel/HBRParametersCore.lean": "a0bb58252a911ae7d54f3679d24fc1de2697d8eb53dcf207d32ff2dd95bd69db",
        "kernel/HMatrix.lean": "5963f97f7ee599ef1efc08b571702fc5a07212608fb2aa29972c83beb46b7737",
-       "kernel/HMatrixRadiusCore.lean": "6eb8f505a34767d11eeaedbebc8b37597d9905d5569a036ea5b0b60a2aca76fa",
+       "kernel/HMatrixRadiusCore.lean": "22e71fc1ec0e0f151a10d82e0f77bd24fc45882cc3ecfaacccfc5d6e9be36f18",
        "kernel/IdentityLaws.lean": "e339383f34d74f824e7623b24bb47258a4fdaa804cd9b2dbe98e165426882abb",
        "kernel/ImproperCrossingTouchingDivisors.lean": "0a683c0cf0133a99009b0493b0f56ae7ac603937bb19ab4b7fe4978d10425f78",
        "kernel/ImproperTouchingZeroDivisors.lean": "74ba285da2cc68362745df1658739f5fe16c3d02e0b29a3656f382c70299f85e",
@@ -5589,10 +5589,10 @@ conformance or machine-checked transcendental series remainders.
            "compiled_kernel_verification"
          ],
          "external_hypotheses": [],
-         "formal_statement": "h_matrix_radius_core: rational algebraic core of theorem 2.9.2. For a proper interval matrix A with midpoint matrix mid A and radius matrix rad A >= 0: mag = |mid| + rad, the comparant of A is bounded by the comparant of mid A (<A> <= <mid A>) and <mid A> - rad A <= <A> (2.50) entrywise. If <mid A> is an M-matrix and <mid A> - rad A is an M-matrix, then <A> is an M-matrix, i.e. A is an H-matrix. Conversely, if A is an H-matrix then mid A is an H-matrix, and if in addition <A> = <mid A> - rad A (no diagonal interval contains zero), then the witness of <A> is a positive invariant vector of <mid A>^-1 rad A: with the two-sided inverse Cinv of <mid A>, Cinv rad A w < w for a positive w, which is the algebraic form of rho(<mid A>^-1 rad A) < 1. Lean: kernel/HMatrixRadiusCore.lean. The Perron-Frobenius equivalence with the spectral radius and compiled execution are not claimed.",
+         "formal_statement": "h_matrix_radius_core: rational algebraic core of theorem 2.9.2. For a proper interval matrix A with midpoint matrix mid A and radius matrix rad A >= 0: mag = |mid| + rad, the comparant of A is bounded by the comparant of mid A (<A> <= <mid A>) and <mid A> - rad A <= <A> (2.50) entrywise. If <mid A> is an M-matrix and <mid A> - rad A is an M-matrix, then <A> is an M-matrix, i.e. A is an H-matrix. Conversely, if A is an H-matrix then mid A is an H-matrix, and if in addition <A> = <mid A> - rad A (no diagonal interval contains zero), then the witness of <A> is a positive invariant vector of <mid A>^-1 rad A: with the two-sided inverse Cinv of <mid A>, Cinv rad A w < w for a positive w, which is the algebraic form of rho(<mid A>^-1 rad A) < 1. Lean: kernel/HMatrixRadiusCore.lean. Conversely, if <mid A> is an M-matrix with a two-sided inverse Cinv >= 0 and a positive vector w satisfies Cinv rad A w < w, then <A> is an M-matrix (h_matrix_of_mid_and_contraction), so A is an H-matrix; the two directions are combined in h_matrix_iff_mid_and_contraction. The Perron-Frobenius equivalence with the spectral radius and compiled execution are not claimed.",
          "proof_file": "kernel/HMatrixRadiusCore.lean",
-         "proof_sha256": "6eb8f505a34767d11eeaedbebc8b37597d9905d5569a036ea5b0b60a2aca76fa",
-         "statement_sha256": "3c5e5c4f89d179d39eb6452a29520bb8c26b8ec3827117c2724fc3e91f2a1762",
+         "proof_sha256": "22e71fc1ec0e0f151a10d82e0f77bd24fc45882cc3ecfaacccfc5d6e9be36f18",
+         "statement_sha256": "c8cebceb0c1a68b52126701b0736bb2ad1bd44888d8abbea3560fca04f56f830",
          "theorem_id": "kernel.h_matrix_radius_core.v1",
          "trusted_axioms": [
            "Classical.choice",
