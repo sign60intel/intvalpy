@@ -489,6 +489,10 @@ from .proof_carrying import COMPLEX_INTERVAL_MAIN_CLAIM
 from .proof_carrying import complex_interval_main_spec_facts
 from .proof_carrying import complex_interval_main_facts
 from .proof_carrying import check_complex_interval_main_proof
+from .proof_carrying import PARAMETER_CORRECTION_CLAIM
+from .proof_carrying import parameter_correction_spec_facts
+from .proof_carrying import parameter_correction_facts
+from .proof_carrying import check_parameter_correction_proof
 from .proof_carrying import NARROW_FORMAL_SOLUTION_CLAIM
 from .proof_carrying import narrow_formal_solution_spec_facts
 from .proof_carrying import narrow_formal_solution_facts

@@ -122,6 +122,7 @@ roots = [
   "kernel.SubdivisionHullCore",
   "kernel.FormalAECore",
   "kernel.BridgeCaseCore",
+  "kernel.ParameterCorrection",
   "kernel.ComplexIntervalCore",
   "kernel.RationalExpressionCore",
   "kernel.IntervalSubdistributivity",

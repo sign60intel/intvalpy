@@ -7466,6 +7466,26 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.parameter_correction.v1",
+      "bound_claim": "kernel.parameter_correction.v1",
+      "formal_statement": "parameter_correction: for proper interval data, if a box x is an AE solution in characteristic form (A x is contained in b row-wise, in Kaucher arithmetic) and the corrected data satisfy A' is contained in A entrywise and b is contained in b', then A' x is contained in b', i.e. x is also an AE solution of the corrected system. This is the algebraic monotonicity core of book theorem 11.5.2. The Kaucher case with improper characteristic matrices, the parameter-distribution predicates (11.19)-(11.20) of theorem 11.5.1, the AE solution-set machinery and compiled execution are not claimed.",
+      "proof_file": "kernel/ParameterCorrection.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "improper_kaucher_characteristic_case",
+        "parameter_distribution_predicates",
+        "ae_solution_set_enumeration",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

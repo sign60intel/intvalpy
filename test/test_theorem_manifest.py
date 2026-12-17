@@ -254,6 +254,9 @@ EXPECTED_CLAIMS = {
     'kernel.complex_interval_main_theorem.v1': (
         ip.COMPLEX_INTERVAL_MAIN_CLAIM
     ),
+    'kernel.parameter_correction.v1': (
+        ip.PARAMETER_CORRECTION_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

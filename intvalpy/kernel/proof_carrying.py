@@ -112,6 +112,7 @@ __all__ = [
     'POLYNOMIAL_DAG_WIDTH_CLAIM',
     'POLYNOMIAL_DAG_LIPSCHITZ_CLAIM',
     'COMPLEX_INTERVAL_MAIN_CLAIM',
+    'PARAMETER_CORRECTION_CLAIM',
     'polynomial_dag_width_spec_facts',
     'polynomial_dag_width_facts',
     'check_polynomial_dag_width_proof',
@@ -121,6 +122,9 @@ __all__ = [
     'complex_interval_main_spec_facts',
     'complex_interval_main_facts',
     'check_complex_interval_main_proof',
+    'parameter_correction_spec_facts',
+    'parameter_correction_facts',
+    'check_parameter_correction_proof',
     'SPLIT_REFINEMENT_ENCLOSURE_CLAIM',
     'split_refinement_enclosure_spec_facts',
     'split_refinement_enclosure_facts',
@@ -1013,6 +1017,9 @@ POLYNOMIAL_DAG_LIPSCHITZ_CLAIM = (
 )
 COMPLEX_INTERVAL_MAIN_CLAIM = (
     'kernel.complex_interval_main_theorem.v1'
+)
+PARAMETER_CORRECTION_CLAIM = (
+    'kernel.parameter_correction.v1'
 )
 SPLIT_REFINEMENT_ENCLOSURE_CLAIM = (
     'expression.polynomial_dag_split_refinement_enclosure.v1'
@@ -15916,6 +15923,33 @@ def complex_interval_main_spec_facts() -> Dict[str, Any]:
     return dict(_COMPLEX_INTERVAL_MAIN_SPEC)
 
 
+_PARAMETER_CORRECTION_SPEC: Dict[str, Any] = {
+    'theorem_name': 'parameter_correction',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'source_data_proper',
+        'matrix_inclusion',
+        'rhs_inclusion',
+        'inner_membership',
+        'corrected_membership',
+    ),
+    'excluded_claims': (
+        'verified_compiled_kernel',
+        'improper_kaucher_characteristic_case',
+        'parameter_distribution_predicates',
+        'ae_solution_set_enumeration',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'corrected_characteristic_system_preserves_ae_membership',
+}
+
+
+def parameter_correction_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the parameter-correction core."""
+    return dict(_PARAMETER_CORRECTION_SPEC)
+
+
 _SPLIT_REFINEMENT_ENCLOSURE_SPEC: Dict[str, Any] = {
     'theorem_name': 'split_refinement_polynomial_dag_enclosure',
     'external_hypotheses': (),
@@ -26781,6 +26815,119 @@ def check_complex_interval_main_proof(
             errors.append(f'{field} does not match the recomputed complex fact')
     holds = all(
         bool(facts[field]) for field in _COMPLEX_INTERVAL_MAIN_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _parameter_row_product(row, vector) -> Tuple[Fraction, Fraction]:
+    lower = Fraction(0)
+    upper = Fraction(0)
+    for column, entry in enumerate(row):
+        product = _kaucher_mul(entry, vector[column])
+        lower += product[0]
+        upper += product[1]
+    return lower, upper
+
+
+def _interval_included(
+    inner: Tuple[Fraction, Fraction], outer: Tuple[Fraction, Fraction]
+) -> bool:
+    return bool(outer[0] <= inner[0] and inner[1] <= outer[1])
+
+
+def parameter_correction_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute theorem 11.5.2's characteristic-data correction."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('parameter correction inputs must be a dictionary',)}
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    corrected = _fraction_interval_matrix(inputs.get('corrected_matrix'))
+    rhs = _fraction_interval_vector(inputs.get('rhs'))
+    corrected_rhs = _fraction_interval_vector(inputs.get('corrected_rhs'))
+    vector = _fraction_interval_vector(inputs.get('vector'))
+    errors: List[str] = []
+    for name, value in (
+        ('matrix', matrix),
+        ('corrected_matrix', corrected),
+        ('rhs', rhs),
+        ('corrected_rhs', corrected_rhs),
+        ('vector', vector),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        matrix is not None and corrected is not None and rhs is not None
+        and corrected_rhs is not None and vector is not None
+    )
+    dimension = len(matrix)
+    if (
+        any(len(row) != dimension for row in matrix)
+        or len(corrected) != dimension
+        or any(len(row) != dimension for row in corrected)
+        or len(rhs) != dimension
+        or len(corrected_rhs) != dimension
+        or len(vector) != dimension
+    ):
+        return {'errors': ('the parameter correction dimensions are inconsistent',)}
+    matrix_inclusion = all(
+        _interval_included(corrected[row][column], matrix[row][column])
+        for row in range(dimension)
+        for column in range(dimension)
+    )
+    rhs_inclusion = all(
+        _interval_included(rhs[row], corrected_rhs[row])
+        for row in range(dimension)
+    )
+    inner_membership = all(
+        _interval_included(_parameter_row_product(matrix[row], vector), rhs[row])
+        for row in range(dimension)
+    )
+    corrected_membership = all(
+        _interval_included(
+            _parameter_row_product(corrected[row], vector), corrected_rhs[row]
+        )
+        for row in range(dimension)
+    )
+    return {
+        'errors': (),
+        'source_data_proper': True,
+        'matrix_inclusion': matrix_inclusion,
+        'rhs_inclusion': rhs_inclusion,
+        'inner_membership': inner_membership,
+        'corrected_membership': corrected_membership,
+    }
+
+
+def check_parameter_correction_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the parameter-correction core in Python."""
+    envelope = check_certificate(
+        certificate, PARAMETER_CORRECTION_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('parameter correction inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _PARAMETER_CORRECTION_SPEC, errors)
+    for field in _PARAMETER_CORRECTION_SPEC['checked_facts']:
+        if not isinstance(inputs.get(field), bool):
+            errors.append(f'{field} must be declared as a boolean')
+    facts = parameter_correction_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _PARAMETER_CORRECTION_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed correction fact')
+    holds = all(
+        bool(facts[field]) for field in _PARAMETER_CORRECTION_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -52465,6 +52612,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     POLYNOMIAL_DAG_WIDTH_CLAIM: check_polynomial_dag_width_proof,
     POLYNOMIAL_DAG_LIPSCHITZ_CLAIM: check_polynomial_dag_lipschitz_proof,
     COMPLEX_INTERVAL_MAIN_CLAIM: check_complex_interval_main_proof,
+    PARAMETER_CORRECTION_CLAIM: check_parameter_correction_proof,
     SPLIT_REFINEMENT_ENCLOSURE_CLAIM: check_split_refinement_enclosure_proof,
     MULTI_BOX_HULL_ENCLOSURE_CLAIM: check_multi_box_hull_enclosure_proof,
     INTERVAL_WIDTH_ADDITIVITY_CLAIM: check_interval_width_additivity_proof,
@@ -53033,6 +53181,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.nonnegative_solution_box.v1': ('11.6.1',),
     'expression.polynomial_dag_lipschitz.v1': ('3.2.2',),
     'kernel.complex_interval_main_theorem.v1': ('1.8.1',),
+    'kernel.parameter_correction.v1': ('11.5.2',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

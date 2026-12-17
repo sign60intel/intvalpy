@@ -217,6 +217,7 @@ Registered claims:
      "kernel.operation_endpoint.v1",
      "kernel.outward_rounding_arithmetic.v1",
      "kernel.outward_rounding_elementary.v1",
+     "kernel.parameter_correction.v1",
      "kernel.positive_proper_negative_power.v1",
      "kernel.proper_zero_divisor_boundary.v1",
      "kernel.proper_zero_inverse_boundary.v1",
@@ -461,6 +462,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/OrthantEliminationCore.lean": "457c40b5ceed630543b744c630b02f20d8f0b027ef32f1abe290467b1cb27560",
        "kernel/OutwardArithmetic.lean": "71ff91ed9995f8148e135dd97fd7806a4a6eac45a9feb80f402a87974a01ef4e",
        "kernel/OutwardRounding.lean": "06ab1ec3d8d42fff89d1bf701950e74272bcecc77f6d46370856ea77fa4e4050",
+       "kernel/ParameterCorrection.lean": "2f72d60177c51a2fd13d711e5214ef907bed1c96c23ff3a107e8741126dbf6b6",
        "kernel/PolynomialDagLipschitz.lean": "48116d358eaca5aac23cadc4ce2feba753193bd724be823012f0f44177fc4815",
        "kernel/PolynomialDagPointEvaluation.lean": "03e68efaab6703102a0f41f37022be7252e34361739f16e4b4e9d81ba7e77066",
        "kernel/PolynomialDagWidthMonotonicity.lean": "1a2de56a50660eb1aedf2c060d2b1f481c07d8f68a20cb135ae05bbc742fa332",
@@ -6779,6 +6781,28 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.parameter_correction.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "improper_kaucher_characteristic_case",
+           "parameter_distribution_predicates",
+           "ae_solution_set_enumeration",
+           "binary64_interval_arithmetic",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "parameter_correction: for proper interval data, if a box x is an AE solution in characteristic form (A x is contained in b row-wise, in Kaucher arithmetic) and the corrected data satisfy A' is contained in A entrywise and b is contained in b', then A' x is contained in b', i.e. x is also an AE solution of the corrected system. This is the algebraic monotonicity core of book theorem 11.5.2. The Kaucher case with improper characteristic matrices, the parameter-distribution predicates (11.19)-(11.20) of theorem 11.5.1, the AE solution-set machinery and compiled execution are not claimed.",
+         "proof_file": "kernel/ParameterCorrection.lean",
+         "proof_sha256": "2f72d60177c51a2fd13d711e5214ef907bed1c96c23ff3a107e8741126dbf6b6",
+         "statement_sha256": "7e2af790d7a2b7750586debe0ff1bcb1ea01331436c43b66b791525a781078f8",
+         "theorem_id": "kernel.parameter_correction.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.positive_proper_negative_power.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -8420,11 +8444,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "7fb01cf4eb34b576da213d0161ebcc8d182f6be70ea395de406424a3f8b9c83e",
+           "lakefile.toml": "1b8b2d0c62700d3533c9a5d225c686b4dd6ef7647cbc47dfb6ac7191396b6a2c",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "c224ec2e4bea3dba8e78bed4e5bd470b7abcf93d20ec50c0682ba7bc842492b6"
+           "toolchain.json": "9897ccaef5b8339511fa33899d61edbd507fb4c90b0860e10caf6b05f51788b6"
          },
-         "sha256": "f2ed99382d4ccd9067a92e5af3608a02f4a4370dfee55db73a18ef3ba9e52b59"
+         "sha256": "1bc825513e6b854f2181ec8639fe967570ea8782b68d7362e42d7953596ce7e4"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
