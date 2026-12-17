@@ -16130,6 +16130,8 @@ _STATIONARY_SPLITTING_SPEC: Dict[str, Any] = {
         'm_positive',
         'a_nonnegative',
         'diagonally_dominant',
+        'weight_positive',
+        'weighted_contraction',
         's_nonnegative',
         's_lt_one',
         'v_bounded',
@@ -27787,25 +27789,33 @@ def stationary_splitting_facts(inputs: Any) -> Dict[str, Any]:
     a = _rational_matrix(inputs.get('a'))
     v = _rational_vector(inputs.get('v'))
     M = _fraction(inputs.get('M'))
+    weight = _rational_vector(inputs.get('weight'))
     errors: List[str] = []
-    for name, value in (('m', m), ('a', a), ('v', v), ('M', M)):
+    for name, value in (('m', m), ('a', a), ('v', v), ('M', M), ('weight', weight)):
         if value is None:
             errors.append(f'{name} has the wrong shape')
     if errors:
         return {'errors': tuple(errors)}
-    assert m is not None and a is not None and v is not None and M is not None
+    assert (m is not None and a is not None and v is not None and M is not None
+            and weight is not None)
     dimension = len(m)
     if (
         dimension == 0
         or len(a) != dimension
         or any(len(row) != dimension for row in a)
         or len(v) != dimension
+        or len(weight) != dimension
     ):
         return {'errors': ('the splitting data dimensions are inconsistent',)}
     m_positive = all(value > 0 for value in m)
     a_nonnegative = all(entry >= 0 for row in a for entry in row)
     diagonally_dominant = all(
         sum(a[i][j] for j in range(dimension) if j != i) < m[i]
+        for i in range(dimension)
+    )
+    weight_positive = all(value > 0 for value in weight)
+    weighted_contraction = m_positive and all(
+        sum(a[i][j] / m[i] * weight[j] for j in range(dimension)) < weight[i]
         for i in range(dimension)
     )
     reciprocal = [
@@ -27840,6 +27850,8 @@ def stationary_splitting_facts(inputs: Any) -> Dict[str, Any]:
         'm_positive': m_positive,
         'a_nonnegative': a_nonnegative,
         'diagonally_dominant': diagonally_dominant,
+        'weight_positive': weight_positive,
+        'weighted_contraction': weighted_contraction,
         's_nonnegative': s_nonnegative,
         's_lt_one': s_lt_one,
         'v_bounded': v_bounded,

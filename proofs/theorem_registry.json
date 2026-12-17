@@ -7567,7 +7567,7 @@
     {
       "theorem_id": "kernel.stationary_splitting_contraction.v1",
       "bound_claim": "kernel.stationary_splitting_contraction.v1",
-      "formal_statement": "stationary_splitting_contraction: rational algebraic core of theorem 12.7.1 (TrnSplit). For nonnegative diagonal magnitudes d and a nonnegative matrix a, let s satisfy the recursion (12.81) s_i = d_i (sum_{j<i} a_ij s_j + sum_{j>i} a_ij). Then s is nonnegative; if m_i > sum_{j != i} a_ij and d_i = 1/m_i then s_i < 1; and if s_i < 1 then every forward-substitution solution w = D L w + D R v is bounded by every bound M of |v|, i.e. Q = (I - D L)^{-1} D R is a contraction in the max norm. The metric convergence core is also machine-checked for the affine interval iteration x -> Gamma x + c of TrnSplit over KR vectors: the step is a contraction in the Dist multimetric, a fixed point is unique, the Dist distance to a fixed point decays geometrically as r^k with r = ||mag Gamma|| < 1, and consequently the iterates converge to the unique fixed point (for every positive rational epsilon some iterate is epsilon-close in every component). Lean: kernel/StationarySplittingCore.lean. The spectral-radius criterion rho(Q) < 1, the existence of the formal solution, the book's exact Neumann coefficient estimate and the compiled implementation are not claimed.",
+      "formal_statement": "stationary_splitting_contraction: rational algebraic core of theorem 12.7.1 (TrnSplit). For nonnegative diagonal magnitudes d and a nonnegative matrix a, let s satisfy the recursion (12.81) s_i = d_i (sum_{j<i} a_ij s_j + sum_{j>i} a_ij). Then s is nonnegative; if m_i > sum_{j != i} a_ij and d_i = 1/m_i then s_i < 1; and if s_i < 1 then every forward-substitution solution w = D L w + D R v is bounded by every bound M of |v|, i.e. Q = (I - D L)^{-1} D R is a contraction in the max norm. The metric convergence core is also machine-checked for the affine interval iteration x -> Gamma x + c of TrnSplit over KR vectors: the step is a contraction in the Dist multimetric, a fixed point is unique, the Dist distance to a fixed point decays geometrically as r^k with r = ||mag Gamma|| < 1, and consequently the iterates converge to the unique fixed point (for every positive rational epsilon some iterate is epsilon-close in every component). The weighted form is machine-checked as well: for any positive weight v with mag(Gamma) v < v the same contraction, uniqueness and epsilon-N convergence hold; this is the algebraic form of rho(Q) < 1 for nonnegative Q. Lean: kernel/StationarySplittingCore.lean. The Perron-Frobenius equivalence with the spectral radius, the existence of the formal solution, the book's exact Neumann coefficient estimate and the compiled implementation are not claimed.",
       "proof_file": "kernel/StationarySplittingCore.lean",
       "trusted_axioms": [
         "Classical.choice",
@@ -7577,7 +7577,7 @@
       "external_hypotheses": [],
       "excluded_claims": [
         "verified_compiled_kernel",
-        "spectral_radius_convergence",
+        "perron_frobenius_equivalence",
         "formal_solution_existence",
         "exact_neumann_coefficient_estimate",
         "binary64_interval_arithmetic",
