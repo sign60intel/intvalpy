@@ -202,6 +202,7 @@
     "kernel/Stage5Reference.lean": "040948084a2bc3fdcabbfbc6a798147b4e02f22b3ed3e21d108f80431318be61",
     "kernel/Stage5WireSerialization.lean": "e5686a2b2cf32db3da426e119b976d961a2c4fcbb01736474973d6c1bdfb670a",
     "kernel/StationarySplittingCore.lean": "ac6c3babb8acc17d4152524dbabf977d789ee0152b806b316722a16301e9d62d",
+    "kernel/StrongHMatrixCore.lean": "849bf5171f88f8fd4257b1108ba29955d0ac95481b53140f02b7eac337c73e43",
     "kernel/StrongRegularity.lean": "e4e8ecb3de28f9a017289f2913d2a070180b545b4588e124530226ee5a54ebde",
     "kernel/SubdivisionHullCore.lean": "269baaf9a88280939332f2547369b6e515933611a87c44a26876796b405e195e",
     "kernel/ToleranceBoxRadius.lean": "60f294e016783d6627a9aa798c21434264c0c9f5ac15ff01cd2b7ed001e41999",
@@ -7449,6 +7450,29 @@
       ]
     },
     {
+      "bound_claim": "kernel.strong_h_matrix.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "spectral_radius_criterion",
+        "perron_frobenius_equivalence",
+        "exact_book_criterion_necessity",
+        "interval_arithmetic_mid_rad_construction",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "strong_h_matrix: rational algebraic core of theorem 2.9.4. For a point matrix mid with two-sided rational inverse inverseMid and a nonnegative radius matrix radius, let Q = |inverseMid| * radius be the contraction matrix of the normalized interval matrix inverseMid (mid + [-radius, radius]); its comparant is I - Q. If I - Q is an M-matrix, equivalently if it has a positive vector w with Q w < w (isMMatrix_iff_positive_witness), then every mid + D with |D| <= radius has a two-sided rational inverse (m_matrix_implies_strongly_nonsingular), i.e. the interval matrix is strongly nonsingular: this is the book direction '(mid A)^-1 A H-matrix implies A strongly nonsingular' with Fan Tzu's criterion for the H-matrix. The proof uses the weighted maximum principle (eq_zero_of_abs_le_matVec): if |x| <= Q |x| then x = 0, so I + inverseMid D is injective. Conversely, strong nonsingularity implies that every normalized matrix I + inverseMid D is nonsingular, with inverse (mid + D)^-1 mid (strongly_nonsingular_normalized_nonsingular). The reverse implication 'strongly nonsingular implies I - Q is an M-matrix' goes through proposition 2.6.1 and Perron-Frobenius and is not claimed. Lean: kernel/StrongHMatrixCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/StrongHMatrixCore.lean",
+      "proof_sha256": "849bf5171f88f8fd4257b1108ba29955d0ac95481b53140f02b7eac337c73e43",
+      "statement_sha256": "128fb5156b13061b848d802cf1d597b09a5155628e703995d98907f43f02fb31",
+      "theorem_id": "kernel.strong_h_matrix.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.strong_nonsingularity.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -8270,11 +8294,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "804025a6d979abac7f1fe255ab4fa9af4ef28b67fbde6d95920c994d54059f2e",
+        "lakefile.toml": "221958376c176dde5d0d1434337bf4cc935c8347dc0eaded9f9725bf507418c3",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "5a76eb87f09dd7219b90b45cd553667b832e8f4cc614ea6106f01999fdcc23bc"
+        "toolchain.json": "a8fa2063f0d9ef316a3d736b77e7403f043dfefb226a48f4576308398826cc3c"
       },
-      "sha256": "3abfa67bead4521016f1232b0565bfc8c5ead818b2bdeb5b7461423ba9a205d0"
+      "sha256": "40fa3e5c385ac3a8e4ea36307cf327f6a73fb90e0e5b6ffede7ba0b73af19bfb"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

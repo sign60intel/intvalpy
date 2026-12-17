@@ -7603,6 +7603,27 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.strong_h_matrix.v1",
+      "bound_claim": "kernel.strong_h_matrix.v1",
+      "formal_statement": "strong_h_matrix: rational algebraic core of theorem 2.9.4. For a point matrix mid with two-sided rational inverse inverseMid and a nonnegative radius matrix radius, let Q = |inverseMid| * radius be the contraction matrix of the normalized interval matrix inverseMid (mid + [-radius, radius]); its comparant is I - Q. If I - Q is an M-matrix, equivalently if it has a positive vector w with Q w < w (isMMatrix_iff_positive_witness), then every mid + D with |D| <= radius has a two-sided rational inverse (m_matrix_implies_strongly_nonsingular), i.e. the interval matrix is strongly nonsingular: this is the book direction '(mid A)^-1 A H-matrix implies A strongly nonsingular' with Fan Tzu's criterion for the H-matrix. The proof uses the weighted maximum principle (eq_zero_of_abs_le_matVec): if |x| <= Q |x| then x = 0, so I + inverseMid D is injective. Conversely, strong nonsingularity implies that every normalized matrix I + inverseMid D is nonsingular, with inverse (mid + D)^-1 mid (strongly_nonsingular_normalized_nonsingular). The reverse implication 'strongly nonsingular implies I - Q is an M-matrix' goes through proposition 2.6.1 and Perron-Frobenius and is not claimed. Lean: kernel/StrongHMatrixCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/StrongHMatrixCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "spectral_radius_criterion",
+        "perron_frobenius_equivalence",
+        "exact_book_criterion_necessity",
+        "interval_arithmetic_mid_rad_construction",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

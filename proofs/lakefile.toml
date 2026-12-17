@@ -143,6 +143,7 @@ roots = [
   "kernel.HMatrix",
   "kernel.HMatrixRadiusCore",
   "kernel.StrongRegularity",
+  "kernel.StrongHMatrixCore",
   "kernel.ToleranceFunctional",
   "kernel.ToleranceInconsistency",
   "kernel.ToleranceRowVertex",
