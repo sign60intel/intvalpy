@@ -149,6 +149,7 @@ roots = [
   "kernel.HansenSenguptaCore",
   "kernel.BaumannRegularityCore",
   "kernel.ZyuzinFormalCore",
+  "kernel.CenteredInnerCore",
   "kernel.ToleranceFunctional",
   "kernel.ToleranceInconsistency",
   "kernel.ToleranceRowVertex",

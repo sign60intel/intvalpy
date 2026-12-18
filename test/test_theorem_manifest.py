@@ -293,6 +293,9 @@ EXPECTED_CLAIMS = {
     'kernel.zyuzin_formal_contraction.v1': (
         ip.ZYUZIN_FORMAL_CONTRACTION_CLAIM
     ),
+    'kernel.centered_inner_core.v1': (
+        ip.CENTERED_INNER_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

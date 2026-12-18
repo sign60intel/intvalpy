@@ -226,7 +226,8 @@
     "kernel.newton_zero_uniqueness.v1",
     "kernel.hansen_sengupta_core.v1",
     "kernel.baumann_vertex_sign.v1",
-    "kernel.zyuzin_formal_contraction.v1"
+    "kernel.zyuzin_formal_contraction.v1",
+    "kernel.centered_inner_core.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",

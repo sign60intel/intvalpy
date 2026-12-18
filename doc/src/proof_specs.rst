@@ -159,6 +159,7 @@ Registered claims:
      "kernel.branch_and_bound_bounds.v1",
      "kernel.bridge_case_rational_enclosure.v1",
      "kernel.centered_form_enclosure.v1",
+     "kernel.centered_inner_core.v1",
      "kernel.complex_interval_main_theorem.v1",
      "kernel.controllable_midpoint_member.v1",
      "kernel.controllable_orthant_empty.v1",
@@ -412,6 +413,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/BranchAndBoundBounds.lean": "a18b3771dddb1ffd5169d9fb6acdc7e3a631db2ae8602bec9b5565621ab4890e",
        "kernel/BridgeCaseCore.lean": "69c782c8790f213e6d228084b1f9e1196915ea8fae62790ad3813c55de641e23",
        "kernel/CenteredFormCore.lean": "c3ca04a940e96b859b2e5a3b2c0d0aa036f91c81151ef1556e8ce34f22d7e189",
+       "kernel/CenteredInnerCore.lean": "7fd40ba9ff4ae74a1add88d915e4c52481a0a542ecc59074681f11d714ac30da",
        "kernel/ComplexIntervalCore.lean": "d93311a387e1e3487c73241ac0ec8afe7383c9db587ff15023b6ef3b42130a38",
        "kernel/ControllableOrthant.lean": "0c29d816d6ea11c986c0c5e7e28a8d1d349b12c82da2e588987b9f8942f04675",
        "kernel/ControllableSet.lean": "5c00543ba393e0a7d715539ee8567cc59bda4ee5dca8b745e710f3aba5133b63",
@@ -5090,6 +5092,28 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.centered_inner_core.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "real_valued_centered_radius",
+           "maximum_over_interval_matrix",
+           "quasiconcavity",
+           "binary64_interval_arithmetic",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "centered_inner_core: rational witness form of theorem 11.7.1 (centered inner estimation). For a rational interval matrix A (m rows, n columns), an interval right-hand side b, a center y, a point matrix A* of A, rho >= 0 with rho * sum_j |A*_ij| <= rad b_i - |mid b_i - (A* y)_i| for every row i, and every point x with |x_j - y_j| <= rho: x lies in the united solution set Xi_uni(A, b), i.e. there are a point matrix of A and a point right-hand side of b with A' x = b' (centered_cube_in_united_solution). The proof bounds |mid b_i - (A* x)_i| <= |mid b_i - (A* y)_i| + sum_j |A*_ij| |x_j - y_j| <= rad b_i and converts the midpoint-radius bound into endpoint membership (united_member_of_slope_solution). The maximum over A of (11.43), the real-valued radius (11.39), theorem 11.7.2 (quasiconcavity), the weighted rescaling and any algorithm computing the radius are not claimed. Lean: kernel/CenteredInnerCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+         "proof_file": "kernel/CenteredInnerCore.lean",
+         "proof_sha256": "7fd40ba9ff4ae74a1add88d915e4c52481a0a542ecc59074681f11d714ac30da",
+         "statement_sha256": "894e36d7042cf624861c01bbbd6f7c35834f5aa241af51610bdbdd2d20246c97",
+         "theorem_id": "kernel.centered_inner_core.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.complex_interval_main_theorem.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -8730,11 +8754,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "553a26591a54e5787cd05dd6f120976cd3fc8d45202ce993fd2fa4424d5335e6",
+           "lakefile.toml": "faa1829b74fb0c578305b1c45e2f21a573dfdbff5fde150d9d2ff09dce69c26a",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "a0962d222400c5c76f2bbed176933441ccbeea2a82a5b0e879960b5c4e95fa1c"
+           "toolchain.json": "f9bb0bd6eeb0691021c818bd0e510cf5534869d2b9c5b74eaa704ef4b988e5a3"
          },
-         "sha256": "0ab1358516e9a0b2e4b18ae9c50fb5c63a62b51bf3bb922d62ba009132edbf7b"
+         "sha256": "024fd97255fd699cbae3537ea508a5359a5ec05b853ba86037b93aba71a0d78b"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

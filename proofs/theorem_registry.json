@@ -7724,6 +7724,26 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.centered_inner_core.v1",
+      "bound_claim": "kernel.centered_inner_core.v1",
+      "formal_statement": "centered_inner_core: rational witness form of theorem 11.7.1 (centered inner estimation). For a rational interval matrix A (m rows, n columns), an interval right-hand side b, a center y, a point matrix A* of A, rho >= 0 with rho * sum_j |A*_ij| <= rad b_i - |mid b_i - (A* y)_i| for every row i, and every point x with |x_j - y_j| <= rho: x lies in the united solution set Xi_uni(A, b), i.e. there are a point matrix of A and a point right-hand side of b with A' x = b' (centered_cube_in_united_solution). The proof bounds |mid b_i - (A* x)_i| <= |mid b_i - (A* y)_i| + sum_j |A*_ij| |x_j - y_j| <= rad b_i and converts the midpoint-radius bound into endpoint membership (united_member_of_slope_solution). The maximum over A of (11.43), the real-valued radius (11.39), theorem 11.7.2 (quasiconcavity), the weighted rescaling and any algorithm computing the radius are not claimed. Lean: kernel/CenteredInnerCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/CenteredInnerCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "real_valued_centered_radius",
+        "maximum_over_interval_matrix",
+        "quasiconcavity",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

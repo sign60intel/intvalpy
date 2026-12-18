@@ -272,6 +272,10 @@ __all__ = [
     'zyuzin_formal_contraction_spec_facts',
     'zyuzin_formal_contraction_facts',
     'check_zyuzin_formal_contraction_proof',
+    'CENTERED_INNER_CLAIM',
+    'centered_inner_spec_facts',
+    'centered_inner_facts',
+    'check_centered_inner_proof',
     'TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM',
     'tolerance_recognizing_functional_spec_facts',
     'tolerance_recognizing_functional_facts',
@@ -1185,6 +1189,9 @@ BAUMANN_VERTEX_SIGN_CLAIM = (
 )
 ZYUZIN_FORMAL_CONTRACTION_CLAIM = (
     'kernel.zyuzin_formal_contraction.v1'
+)
+CENTERED_INNER_CLAIM = (
+    'kernel.centered_inner_core.v1'
 )
 TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
     'kernel.tolerance_recognizing_functional.v1'
@@ -17116,6 +17123,33 @@ def zyuzin_formal_contraction_spec_facts() -> Dict[str, Any]:
     return dict(_ZYUZIN_FORMAL_CONTRACTION_SPEC)
 
 
+_CENTERED_INNER_SPEC: Dict[str, Any] = {
+    'theorem_name': 'centered_cube_in_united_solution',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'slope_member_holds',
+        'radius_nonnegative',
+        'row_bound_holds',
+        'inside_holds',
+        'point_rhs_member_holds',
+        'united_member_holds',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'real_valued_centered_radius',
+        'maximum_over_interval_matrix',
+        'quasiconcavity',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'centered_cube_inside_united_solution_set',
+}
+
+
+def centered_inner_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the centered inner estimate core."""
+    return dict(_CENTERED_INNER_SPEC)
+
+
 _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC: Dict[str, Any] = {
     'theorem_name': 'tolerance_membership_iff_value_nonnegative',
     'external_hypotheses': (),
@@ -24504,6 +24538,177 @@ def check_zyuzin_formal_contraction_proof(
     holds = all(
         bool(facts[field])
         for field in _ZYUZIN_FORMAL_CONTRACTION_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def centered_inner_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the rational centered inner estimate witness."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': ('Centered inner estimate inputs must be a dictionary',)
+        }
+
+    def rectangular_matrix(value: Any):
+        if not isinstance(value, (list, tuple)) or not value:
+            return None
+        width = len(value[0]) if isinstance(value[0], (list, tuple)) else 0
+        if width == 0:
+            return None
+        result = []
+        for row in value:
+            if not isinstance(row, (list, tuple)) or len(row) != width:
+                return None
+            parsed = [_fraction(item) for item in row]
+            if any(item is None for item in parsed):
+                return None
+            result.append(parsed)
+        return result
+
+    def point_vector(value: Any) -> Optional[List[Fraction]]:
+        if not isinstance(value, (list, tuple)) or not value:
+            return None
+        parsed = [_fraction(item) for item in value]
+        if any(item is None for item in parsed):
+            return None
+        return list(parsed)
+
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    rhs = _fraction_interval_vector(inputs.get('rhs'))
+    center = point_vector(inputs.get('center'))
+    slope = rectangular_matrix(inputs.get('slope'))
+    radius = _fraction(inputs.get('radius'))
+    point = point_vector(inputs.get('point'))
+    errors: List[str] = []
+    for name, value in (
+        ('matrix', matrix),
+        ('rhs', rhs),
+        ('center', center),
+        ('slope', slope),
+        ('radius', radius),
+        ('point', point),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        matrix is not None
+        and rhs is not None
+        and center is not None
+        and slope is not None
+        and radius is not None
+        and point is not None
+    )
+    rows = len(matrix)
+    columns = len(matrix[0])
+    if (
+        rows == 0
+        or len(rhs) != rows
+        or len(slope) != rows
+        or any(len(row) != columns for row in matrix)
+        or any(len(row) != columns for row in slope)
+        or len(center) != columns
+        or len(point) != columns
+    ):
+        return {
+            'errors': (
+                'matrix and slope must be rectangular of one shape, rhs must '
+                'match the rows, center and point the columns',
+            )
+        }
+
+    def rect_product(factor, vector):
+        return [
+            sum(
+                factor[row][index] * vector[index]
+                for index in range(columns)
+            )
+            for row in range(rows)
+        ]
+
+    def magnitude(entry):
+        return max(abs(entry[0]), abs(entry[1]))
+
+    def radius_of(entry):
+        return (entry[1] - entry[0]) / 2
+
+    def midpoint_of(entry):
+        return (entry[0] + entry[1]) / 2
+
+    slope_center = rect_product(slope, center)
+    slope_point = rect_product(slope, point)
+    row_bound = all(
+        radius * sum(abs(entry) for entry in slope[row])
+        <= radius_of(rhs[row]) - abs(midpoint_of(rhs[row]) - slope_center[row])
+        for row in range(rows)
+    )
+    point_rhs_member = all(
+        rhs[row][0] <= slope_point[row] <= rhs[row][1]
+        for row in range(rows)
+    )
+    slope_member = all(
+        matrix[row][column][0] <= slope[row][column]
+        <= matrix[row][column][1]
+        for row in range(rows)
+        for column in range(columns)
+    )
+    return {
+        'errors': (),
+        'matrix': matrix,
+        'rhs': rhs,
+        'center': center,
+        'slope': slope,
+        'radius': radius,
+        'point': point,
+        'slope_center': slope_center,
+        'slope_point': slope_point,
+        'slope_member_holds': slope_member,
+        'radius_nonnegative': radius >= 0,
+        'row_bound_holds': row_bound,
+        'inside_holds': all(
+            abs(point[index] - center[index]) <= radius
+            for index in range(columns)
+        ),
+        'point_rhs_member_holds': point_rhs_member,
+        'united_member_holds': slope_member and point_rhs_member,
+    }
+
+
+def check_centered_inner_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean centered inner estimate slice in Python."""
+    envelope = check_certificate(
+        certificate, CENTERED_INNER_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Centered inner estimate inputs must be a dictionary',),
+            False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _CENTERED_INNER_SPEC, errors)
+    for field in _CENTERED_INNER_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the centered inner estimate contract'
+            )
+    facts = centered_inner_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _CENTERED_INNER_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed centered inner fact'
+            )
+    holds = all(
+        bool(facts[field]) for field in _CENTERED_INNER_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -55233,6 +55438,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     HANSEN_SENGUPTA_CORE_CLAIM: check_hansen_sengupta_core_proof,
     BAUMANN_VERTEX_SIGN_CLAIM: check_baumann_vertex_sign_proof,
     ZYUZIN_FORMAL_CONTRACTION_CLAIM: check_zyuzin_formal_contraction_proof,
+    CENTERED_INNER_CLAIM: check_centered_inner_proof,
     TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
         check_tolerance_recognizing_functional_proof
     ),
@@ -55770,6 +55976,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.hansen_sengupta_core.v1': ('8.4.1',),
     'kernel.baumann_vertex_sign.v1': ('2.5.3',),
     'kernel.zyuzin_formal_contraction.v1': ('12.4.1',),
+    'kernel.centered_inner_core.v1': ('11.7.1',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),
