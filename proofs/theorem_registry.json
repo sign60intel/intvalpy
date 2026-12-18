@@ -7804,6 +7804,26 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.globopt_value_convergence.v1",
+      "bound_claim": "kernel.globopt_value_convergence.v1",
+      "formal_statement": "globopt_value_convergence: rational epsilon form of theorem 3.6.2 (GlobOpt convergence under wid f(x) -> 0). For a sequence of boxes with width sums tending to zero (the rational core of theorem 3.6.1), an interval extension continuous at zero in the epsilon form of (3.39) (for every positive epsilon there is a positive delta such that widthSum below delta makes the value width below epsilon), and estimates f(Y_k) that always contain the global minimum f*, for every positive epsilon all sufficiently late estimates have both endpoints within epsilon of f* (value_converges_to_minimum). The auxiliary fact endpoint_dist_le_of_mem_of_wid: a point in an interval of width at most epsilon is within epsilon of both endpoints. The real-valued limit lim f(Y_k) = f*, the GlobOpt working-list combinatorics and the natural or centered-form extensions realizing (3.39) are not claimed. Lean: kernel/GlobOptConvergenceCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/GlobOptConvergenceCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "real_completeness",
+        "globopt_working_list",
+        "natural_extension_convergence",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

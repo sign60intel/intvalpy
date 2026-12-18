@@ -178,6 +178,7 @@ Registered claims:
      "kernel.family_hull_refinement_monotonicity.v1",
      "kernel.formal_ae_inner_estimate.v1",
      "kernel.gauss_seidel_limit_core.v1",
+     "kernel.globopt_value_convergence.v1",
      "kernel.globopt_width_core.v1",
      "kernel.gray_enumeration.v1",
      "kernel.h_matrix_radius_core.v1",
@@ -437,6 +438,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/FormalAEInnerEstimate.lean": "7b4dead1d3472066bad1acc97606b6dd832371ad4dd230af031b17881bb12dea",
        "kernel/FormalAEMaximality.lean": "7eaf5f1ff13c8a72a8c8def287e006818443c62534cb743bee61454c2721c959",
        "kernel/GaussSeidelLimitCore.lean": "fac8e4f4004fb4f59681bc0742f2251e6026aae65d1a052c44e006d929f1486c",
+       "kernel/GlobOptConvergenceCore.lean": "de83f23117a5e6dcbdd360b07602326a2d8e903363b73695040ce2ab5c1b67d2",
        "kernel/GlobOptWidthCore.lean": "b3d56caebea039d653312ae7e9cda57ea6b34acb9d8bccaa33d154554547eca4",
        "kernel/GrayEnumeration.lean": "79ece64b98d904ab921aa1323e04d0b51d867f8e59ff922e399b77ad308197a3",
        "kernel/HBRParametersCore.lean": "a0bb58252a911ae7d54f3679d24fc1de2697d8eb53dcf207d32ff2dd95bd69db",
@@ -5655,6 +5657,28 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.globopt_value_convergence.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "real_completeness",
+           "globopt_working_list",
+           "natural_extension_convergence",
+           "binary64_interval_arithmetic",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "globopt_value_convergence: rational epsilon form of theorem 3.6.2 (GlobOpt convergence under wid f(x) -> 0). For a sequence of boxes with width sums tending to zero (the rational core of theorem 3.6.1), an interval extension continuous at zero in the epsilon form of (3.39) (for every positive epsilon there is a positive delta such that widthSum below delta makes the value width below epsilon), and estimates f(Y_k) that always contain the global minimum f*, for every positive epsilon all sufficiently late estimates have both endpoints within epsilon of f* (value_converges_to_minimum). The auxiliary fact endpoint_dist_le_of_mem_of_wid: a point in an interval of width at most epsilon is within epsilon of both endpoints. The real-valued limit lim f(Y_k) = f*, the GlobOpt working-list combinatorics and the natural or centered-form extensions realizing (3.39) are not claimed. Lean: kernel/GlobOptConvergenceCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+         "proof_file": "kernel/GlobOptConvergenceCore.lean",
+         "proof_sha256": "de83f23117a5e6dcbdd360b07602326a2d8e903363b73695040ce2ab5c1b67d2",
+         "statement_sha256": "fe3cc8dcf649dfad64867a1e849fd9b48bc884d7568cf86b6a0acc029f7881e7",
+         "theorem_id": "kernel.globopt_value_convergence.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.globopt_width_core.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -8826,11 +8850,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "797e35c2e76fe128a0c6b346d752c242fa3de125dd761aaa22cdce920ffe15d1",
+           "lakefile.toml": "fea3dfb90ba7b275e782336d6fa2b5c7bfdb1c089e92aef65a2f01e1461b77d1",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "cec54ae8448ab994496746087c227034a5dbd762e612a436e5144b2871b4d431"
+           "toolchain.json": "48e657d7bfac59afa4cfe63ee6841b6bd24aca2822d6531b79f3c0b424203aa0"
          },
-         "sha256": "c178621ca8d9323919a8288db9759301cce4fa428848127cf111e1a318abb6e9"
+         "sha256": "b681aeb86e30990aae109257ddf470ea668c04c6b89c45c50b21555125f38045"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

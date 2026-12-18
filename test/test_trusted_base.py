@@ -251,6 +251,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.SUBDIFF_CONE_CLAIM,
             ip.GAUSS_SEIDEL_LIMIT_CLAIM,
             ip.GLOBOPT_WIDTH_CLAIM,
+            ip.GLOBOPT_CONVERGENCE_CLAIM,
             ip.BAUMANN_CENTER_CORE_CLAIM,
             ip.KAUCHER_STRICT_MONOTONICITY_CLAIM,
             ip.OETTLI_SUFFICIENT_CORE_CLAIM,

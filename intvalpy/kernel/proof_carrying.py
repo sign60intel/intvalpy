@@ -288,6 +288,10 @@ __all__ = [
     'globopt_width_spec_facts',
     'globopt_width_facts',
     'check_globopt_width_proof',
+    'GLOBOPT_CONVERGENCE_CLAIM',
+    'globopt_convergence_spec_facts',
+    'globopt_convergence_facts',
+    'check_globopt_convergence_proof',
     'TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM',
     'tolerance_recognizing_functional_spec_facts',
     'tolerance_recognizing_functional_facts',
@@ -1213,6 +1217,9 @@ GAUSS_SEIDEL_LIMIT_CLAIM = (
 )
 GLOBOPT_WIDTH_CLAIM = (
     'kernel.globopt_width_core.v1'
+)
+GLOBOPT_CONVERGENCE_CLAIM = (
+    'kernel.globopt_value_convergence.v1'
 )
 TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
     'kernel.tolerance_recognizing_functional.v1'
@@ -17253,6 +17260,31 @@ def globopt_width_spec_facts() -> Dict[str, Any]:
     return dict(_GLOBOPT_WIDTH_SPEC)
 
 
+_GLOBOPT_CONVERGENCE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'value_converges_to_minimum',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'epsilon_positive',
+        'minimum_contained',
+        'widths_below_epsilon',
+        'endpoints_within_epsilon',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'real_completeness',
+        'globopt_working_list',
+        'natural_extension_convergence',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'leading_estimates_converge_to_the_global_minimum',
+}
+
+
+def globopt_convergence_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the GlobOpt convergence core."""
+    return dict(_GLOBOPT_CONVERGENCE_SPEC)
+
+
 _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC: Dict[str, Any] = {
     'theorem_name': 'tolerance_membership_iff_value_nonnegative',
     'external_hypotheses': (),
@@ -25266,6 +25298,87 @@ def check_globopt_width_proof(
             )
     holds = all(
         bool(facts[field]) for field in _GLOBOPT_WIDTH_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def globopt_convergence_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the rational GlobOpt convergence witness."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': ('GlobOpt convergence inputs must be a dictionary',)
+        }
+    values = _fraction_interval_vector(inputs.get('values'))
+    minimum = _fraction(inputs.get('minimum'))
+    epsilon = _fraction(inputs.get('epsilon'))
+    errors: List[str] = []
+    if values is None:
+        errors.append('values has the wrong shape')
+    if minimum is None:
+        errors.append('minimum has the wrong shape')
+    if epsilon is None:
+        errors.append('epsilon has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert values is not None and minimum is not None and epsilon is not None
+    widths = [upper - lower for lower, upper in values]
+    endpoint_distances = [
+        (abs(lower - minimum), abs(upper - minimum))
+        for lower, upper in values
+    ]
+    return {
+        'errors': (),
+        'values': values,
+        'minimum': minimum,
+        'epsilon': epsilon,
+        'widths': widths,
+        'endpoint_distances': endpoint_distances,
+        'epsilon_positive': 0 < epsilon,
+        'minimum_contained': all(
+            lower <= minimum <= upper for lower, upper in values
+        ),
+        'widths_below_epsilon': all(width <= epsilon for width in widths),
+        'endpoints_within_epsilon': all(
+            lower_distance <= epsilon and upper_distance <= epsilon
+            for lower_distance, upper_distance in endpoint_distances
+        ),
+    }
+
+
+def check_globopt_convergence_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean GlobOpt convergence slice in Python."""
+    envelope = check_certificate(
+        certificate, GLOBOPT_CONVERGENCE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('GlobOpt convergence inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _GLOBOPT_CONVERGENCE_SPEC, errors)
+    for field in _GLOBOPT_CONVERGENCE_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the GlobOpt convergence contract'
+            )
+    facts = globopt_convergence_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _GLOBOPT_CONVERGENCE_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed GlobOpt convergence fact'
+            )
+    holds = all(
+        bool(facts[field])
+        for field in _GLOBOPT_CONVERGENCE_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -56016,6 +56129,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     SUBDIFF_CONE_CLAIM: check_subdiff_cone_proof,
     GAUSS_SEIDEL_LIMIT_CLAIM: check_gauss_seidel_limit_proof,
     GLOBOPT_WIDTH_CLAIM: check_globopt_width_proof,
+    GLOBOPT_CONVERGENCE_CLAIM: check_globopt_convergence_proof,
     TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
         check_tolerance_recognizing_functional_proof
     ),
@@ -56557,6 +56671,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.subdiff_cone_core.v1': ('12.5.1',),
     'kernel.gauss_seidel_limit_core.v1': ('7.3.1',),
     'kernel.globopt_width_core.v1': ('3.6.1',),
+    'kernel.globopt_value_convergence.v1': ('3.6.2',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

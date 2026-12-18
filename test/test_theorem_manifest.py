@@ -305,6 +305,9 @@ EXPECTED_CLAIMS = {
     'kernel.globopt_width_core.v1': (
         ip.GLOBOPT_WIDTH_CLAIM
     ),
+    'kernel.globopt_value_convergence.v1': (
+        ip.GLOBOPT_CONVERGENCE_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

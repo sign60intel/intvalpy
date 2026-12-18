@@ -230,7 +230,8 @@
     "kernel.centered_inner_core.v1",
     "kernel.subdiff_cone_core.v1",
     "kernel.gauss_seidel_limit_core.v1",
-    "kernel.globopt_width_core.v1"
+    "kernel.globopt_width_core.v1",
+    "kernel.globopt_value_convergence.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",
