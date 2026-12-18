@@ -276,6 +276,10 @@ __all__ = [
     'centered_inner_spec_facts',
     'centered_inner_facts',
     'check_centered_inner_proof',
+    'SUBDIFF_CONE_CLAIM',
+    'subdiff_cone_spec_facts',
+    'subdiff_cone_facts',
+    'check_subdiff_cone_proof',
     'TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM',
     'tolerance_recognizing_functional_spec_facts',
     'tolerance_recognizing_functional_facts',
@@ -1192,6 +1196,9 @@ ZYUZIN_FORMAL_CONTRACTION_CLAIM = (
 )
 CENTERED_INNER_CLAIM = (
     'kernel.centered_inner_core.v1'
+)
+SUBDIFF_CONE_CLAIM = (
+    'kernel.subdiff_cone_core.v1'
 )
 TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
     'kernel.tolerance_recognizing_functional.v1'
@@ -17150,6 +17157,33 @@ def centered_inner_spec_facts() -> Dict[str, Any]:
     return dict(_CENTERED_INNER_SPEC)
 
 
+_SUBDIFF_CONE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'pointed_of_positive_witness',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'sign_unit_holds',
+        'mid_right_inverse_holds',
+        'witness_is_transpose_product',
+        'generators_positive_holds',
+        'midpoint_margin_holds',
+        'cone_closure_holds',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'subdiff_iteration_convergence',
+        'induced_block_nonsingularity',
+        'neumann_margin_extension',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'positive_dual_witness_pointed_cone_core',
+}
+
+
+def subdiff_cone_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the subdifferential cone core."""
+    return dict(_SUBDIFF_CONE_SPEC)
+
+
 _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC: Dict[str, Any] = {
     'theorem_name': 'tolerance_membership_iff_value_nonnegative',
     'external_hypotheses': (),
@@ -24709,6 +24743,183 @@ def check_centered_inner_proof(
             )
     holds = all(
         bool(facts[field]) for field in _CENTERED_INNER_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def subdiff_cone_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the rational subdifferential cone witness."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': ('Subdifferential cone inputs must be a dictionary',)
+        }
+
+    def square_matrix(value: Any) -> Optional[List[List[Fraction]]]:
+        if not isinstance(value, (list, tuple)) or not value:
+            return None
+        width = len(value[0]) if isinstance(value[0], (list, tuple)) else 0
+        if width == 0:
+            return None
+        result = []
+        for row in value:
+            if not isinstance(row, (list, tuple)) or len(row) != width:
+                return None
+            parsed = [_fraction(item) for item in row]
+            if any(item is None for item in parsed):
+                return None
+            result.append(parsed)
+        return result
+
+    def point_vector(value: Any) -> Optional[List[Fraction]]:
+        if not isinstance(value, (list, tuple)) or not value:
+            return None
+        parsed = [_fraction(item) for item in value]
+        if any(item is None for item in parsed):
+            return None
+        return list(parsed)
+
+    mid = square_matrix(inputs.get('mid'))
+    inverse_mid = square_matrix(inputs.get('inverseMid'))
+    sign = point_vector(inputs.get('sign'))
+    weights = point_vector(inputs.get('weights'))
+    second_weights = point_vector(inputs.get('secondWeights'))
+    errors: List[str] = []
+    for name, value in (
+        ('mid', mid),
+        ('inverseMid', inverse_mid),
+        ('sign', sign),
+        ('weights', weights),
+        ('secondWeights', second_weights),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        mid is not None
+        and inverse_mid is not None
+        and sign is not None
+        and weights is not None
+        and second_weights is not None
+    )
+    size = len(mid)
+    if (
+        size == 0
+        or len(inverse_mid) != size
+        or any(len(row) != size for row in inverse_mid)
+        or len(sign) != size
+        or len(weights) != size
+        or len(second_weights) != size
+    ):
+        return {
+            'errors': (
+                'mid and inverseMid must be square and match the sign, '
+                'weights and secondWeights lengths',
+            )
+        }
+    identity = [
+        [Fraction(1) if row == column else Fraction(0) for column in range(size)]
+        for row in range(size)
+    ]
+    product = [
+        [
+            sum(
+                mid[row][index] * inverse_mid[index][column]
+                for index in range(size)
+            )
+            for column in range(size)
+        ]
+        for row in range(size)
+    ]
+    witness = [
+        sum(mid[index][column] * sign[index] for index in range(size))
+        for column in range(size)
+    ]
+    generators = [
+        [inverse_mid[row][column] * sign[column] for row in range(size)]
+        for column in range(size)
+    ]
+
+    def dot(left, right):
+        return sum(left[index] * right[index] for index in range(size))
+
+    def combination(coefficients):
+        return [
+            sum(coefficients[column] * generators[column][row]
+                for column in range(size))
+            for row in range(size)
+        ]
+
+    first_image = combination(weights)
+    second_image = combination(second_weights)
+    combined_image = combination(
+        [weights[index] + second_weights[index] for index in range(size)]
+    )
+    return {
+        'errors': (),
+        'mid': mid,
+        'inverseMid': inverse_mid,
+        'sign': sign,
+        'weights': weights,
+        'secondWeights': second_weights,
+        'witness': witness,
+        'generators': generators,
+        'first_image': first_image,
+        'second_image': second_image,
+        'combined_image': combined_image,
+        'sign_unit_holds': all(entry * entry == 1 for entry in sign),
+        'mid_right_inverse_holds': product == identity,
+        'witness_is_transpose_product': True,
+        'generators_positive_holds': all(
+            dot(witness, generator) > 0 for generator in generators
+        ),
+        'midpoint_margin_holds': all(
+            dot(witness, generator) == 1 for generator in generators
+        ),
+        'cone_closure_holds': (
+            all(entry >= 0 for entry in weights)
+            and all(entry >= 0 for entry in second_weights)
+            and [
+                first_image[index] + second_image[index]
+                for index in range(size)
+            ] == combined_image
+        ),
+    }
+
+
+def check_subdiff_cone_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean subdifferential cone slice in Python."""
+    envelope = check_certificate(
+        certificate, SUBDIFF_CONE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Subdifferential cone inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _SUBDIFF_CONE_SPEC, errors)
+    for field in _SUBDIFF_CONE_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the subdifferential cone contract'
+            )
+    facts = subdiff_cone_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _SUBDIFF_CONE_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed subdifferential cone fact'
+            )
+    holds = all(
+        bool(facts[field]) for field in _SUBDIFF_CONE_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -55439,6 +55650,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     BAUMANN_VERTEX_SIGN_CLAIM: check_baumann_vertex_sign_proof,
     ZYUZIN_FORMAL_CONTRACTION_CLAIM: check_zyuzin_formal_contraction_proof,
     CENTERED_INNER_CLAIM: check_centered_inner_proof,
+    SUBDIFF_CONE_CLAIM: check_subdiff_cone_proof,
     TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
         check_tolerance_recognizing_functional_proof
     ),
@@ -55977,6 +56189,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.baumann_vertex_sign.v1': ('2.5.3',),
     'kernel.zyuzin_formal_contraction.v1': ('12.4.1',),
     'kernel.centered_inner_core.v1': ('11.7.1',),
+    'kernel.subdiff_cone_core.v1': ('12.5.1',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

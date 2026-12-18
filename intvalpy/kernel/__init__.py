@@ -405,6 +405,10 @@ from .proof_carrying import CENTERED_INNER_CLAIM
 from .proof_carrying import centered_inner_spec_facts
 from .proof_carrying import centered_inner_facts
 from .proof_carrying import check_centered_inner_proof
+from .proof_carrying import SUBDIFF_CONE_CLAIM
+from .proof_carrying import subdiff_cone_spec_facts
+from .proof_carrying import subdiff_cone_facts
+from .proof_carrying import check_subdiff_cone_proof
 from .proof_carrying import TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM
 from .proof_carrying import tolerance_recognizing_functional_spec_facts
 from .proof_carrying import tolerance_recognizing_functional_facts

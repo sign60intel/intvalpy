@@ -7744,6 +7744,26 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.subdiff_cone_core.v1",
+      "bound_claim": "kernel.subdiff_cone_core.v1",
+      "formal_statement": "subdiff_cone_core: rational algebraic core of theorem 12.5.1 (subdifferential Newton method). Row-wise homogeneity (12.35) and the proper projection: the proper projection of an interval is proper, equals the interval when it is proper and its dual otherwise, and on a row-homogeneous Kaucher matrix it acts row by row as the identity or the duality map (rowHomogeneous_projection). Cones: a vector is a nonnegative combination of generators (ConeCombination); the set is closed under addition and nonnegative scaling (cone_combination_add, cone_combination_smul); if a witness vector is strictly positive on every generator, the cone is pointed (pointed_of_positive_witness: y and -y in the cone imply y = 0) and the induced order y <= z iff z - y in the cone is antisymmetric (cone_order_antisymmetric). Midpoint margin: for a nonsingular point matrix S0 with inverse S0inv and signs s_j with s_j^2 = 1, the dual witness c = S0^T s has product 1 with every generator S0inv (s_j e_j) of S0^-1 K<< (midpoint_generator_margin). The induced 2n x 2n interval matrix itself, the Neumann bound extending the margin to all point matrices of a narrow interval matrix, convergence of the SubDiff iteration and the real-valued cone interior are not claimed. Lean: kernel/SubdiffConeCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/SubdiffConeCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "subdiff_iteration_convergence",
+        "induced_block_nonsingularity",
+        "neumann_margin_extension",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

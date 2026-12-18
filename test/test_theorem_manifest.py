@@ -296,6 +296,9 @@ EXPECTED_CLAIMS = {
     'kernel.centered_inner_core.v1': (
         ip.CENTERED_INNER_CLAIM
     ),
+    'kernel.subdiff_cone_core.v1': (
+        ip.SUBDIFF_CONE_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

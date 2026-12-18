@@ -209,6 +209,7 @@
     "kernel/StationarySplittingCore.lean": "ac6c3babb8acc17d4152524dbabf977d789ee0152b806b316722a16301e9d62d",
     "kernel/StrongHMatrixCore.lean": "849bf5171f88f8fd4257b1108ba29955d0ac95481b53140f02b7eac337c73e43",
     "kernel/StrongRegularity.lean": "e4e8ecb3de28f9a017289f2913d2a070180b545b4588e124530226ee5a54ebde",
+    "kernel/SubdiffConeCore.lean": "7d6571cef2313a16f9374080513127d7ddbea84c16190ce14a63cd964003e20e",
     "kernel/SubdivisionHullCore.lean": "269baaf9a88280939332f2547369b6e515933611a87c44a26876796b405e195e",
     "kernel/ToleranceBoxRadius.lean": "60f294e016783d6627a9aa798c21434264c0c9f5ac15ff01cd2b7ed001e41999",
     "kernel/ToleranceCorrection.lean": "281ed2b6dcb5258fd7a09e24976852debc09fdedc9454bff23d3a9ccd6fc2333",
@@ -7622,6 +7623,28 @@
       ]
     },
     {
+      "bound_claim": "kernel.subdiff_cone_core.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "subdiff_iteration_convergence",
+        "induced_block_nonsingularity",
+        "neumann_margin_extension",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "subdiff_cone_core: rational algebraic core of theorem 12.5.1 (subdifferential Newton method). Row-wise homogeneity (12.35) and the proper projection: the proper projection of an interval is proper, equals the interval when it is proper and its dual otherwise, and on a row-homogeneous Kaucher matrix it acts row by row as the identity or the duality map (rowHomogeneous_projection). Cones: a vector is a nonnegative combination of generators (ConeCombination); the set is closed under addition and nonnegative scaling (cone_combination_add, cone_combination_smul); if a witness vector is strictly positive on every generator, the cone is pointed (pointed_of_positive_witness: y and -y in the cone imply y = 0) and the induced order y <= z iff z - y in the cone is antisymmetric (cone_order_antisymmetric). Midpoint margin: for a nonsingular point matrix S0 with inverse S0inv and signs s_j with s_j^2 = 1, the dual witness c = S0^T s has product 1 with every generator S0inv (s_j e_j) of S0^-1 K<< (midpoint_generator_margin). The induced 2n x 2n interval matrix itself, the Neumann bound extending the margin to all point matrices of a narrow interval matrix, convergence of the SubDiff iteration and the real-valued cone interior are not claimed. Lean: kernel/SubdiffConeCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/SubdiffConeCore.lean",
+      "proof_sha256": "7d6571cef2313a16f9374080513127d7ddbea84c16190ce14a63cd964003e20e",
+      "statement_sha256": "7813bc8a49f4d1b192034fc334f57a764f38976411b8469caf467440031058df",
+      "theorem_id": "kernel.subdiff_cone_core.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.tolerance_box_radius.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -8432,11 +8455,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "faa1829b74fb0c578305b1c45e2f21a573dfdbff5fde150d9d2ff09dce69c26a",
+        "lakefile.toml": "6bd81e362e44914f4fed5b006e4eb7dc5440a239101a860b175052f6de4f3fc5",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "f9bb0bd6eeb0691021c818bd0e510cf5534869d2b9c5b74eaa704ef4b988e5a3"
+        "toolchain.json": "62815fb61756d8b1c09147c170db7271be45b1c21645fed8396804df052dcc19"
       },
-      "sha256": "024fd97255fd699cbae3537ea508a5359a5ec05b853ba86037b93aba71a0d78b"
+      "sha256": "b2607f4e837639b15eb3b75b68bc0b7cebf31983dc81f53256768073a72a7f0e"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",
