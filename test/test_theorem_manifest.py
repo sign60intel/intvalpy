@@ -284,6 +284,9 @@ EXPECTED_CLAIMS = {
     'kernel.newton_zero_uniqueness.v1': (
         ip.NEWTON_ZERO_UNIQUENESS_CLAIM
     ),
+    'kernel.hansen_sengupta_core.v1': (
+        ip.HANSEN_SENGUPTA_CORE_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

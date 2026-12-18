@@ -389,6 +389,10 @@ from .proof_carrying import NEWTON_ZERO_UNIQUENESS_CLAIM
 from .proof_carrying import newton_zero_uniqueness_spec_facts
 from .proof_carrying import newton_zero_uniqueness_facts
 from .proof_carrying import check_newton_zero_uniqueness_proof
+from .proof_carrying import HANSEN_SENGUPTA_CORE_CLAIM
+from .proof_carrying import hansen_sengupta_core_spec_facts
+from .proof_carrying import hansen_sengupta_core_facts
+from .proof_carrying import check_hansen_sengupta_core_proof
 from .proof_carrying import TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM
 from .proof_carrying import tolerance_recognizing_functional_spec_facts
 from .proof_carrying import tolerance_recognizing_functional_facts

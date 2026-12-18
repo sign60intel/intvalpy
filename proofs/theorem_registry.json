@@ -7664,6 +7664,27 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.hansen_sengupta_core.v1",
+      "bound_claim": "kernel.hansen_sengupta_core.v1",
+      "formal_statement": "hansen_sengupta_core: rational core of theorem 8.4.1 (Hansen-Sengupta operator H(X, x~) = x~ + GS(Lambda S, -Lambda F(x~), X - x~)). Property (i) (solution_mem_hansen_sengupta): if the enclosure E contains every solution of every member S' z = b of the interval linear system, b = -F(x~), and x is a zero of F with slope member S' satisfying S'(x - x~) = b, then x - x~ lies in E entrywise, i.e. x lies in x~ + E. Property (ii) (no_zero_of_disjoint_hansen_sengupta): if the box X is disjoint from x~ + E, then X contains no such zero. Property (iii), strong-nonsingularity core in the homogeneous case (all_members_regular_of_confined_kernel): if every solution of S' z = 0 for every member is confined to a box, then every member is regular, which is what 8.4.1 obtains from 8.2.1. The interval Gauss-Seidel procedure itself, its Kahan division, existence of a solution (Brouwer fixed point) and the uniqueness half of (iii) (covered by kernel.newton_zero_uniqueness.v1) are not claimed. Lean: kernel/HansenSenguptaCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/HansenSenguptaCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "machine_checked_mean_value_theorem",
+        "brouwer_fixed_point_theorem",
+        "gauss_seidel_kahan_division",
+        "true_jacobian_enclosure",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

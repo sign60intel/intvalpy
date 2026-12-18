@@ -260,6 +260,10 @@ __all__ = [
     'newton_zero_uniqueness_spec_facts',
     'newton_zero_uniqueness_facts',
     'check_newton_zero_uniqueness_proof',
+    'HANSEN_SENGUPTA_CORE_CLAIM',
+    'hansen_sengupta_core_spec_facts',
+    'hansen_sengupta_core_facts',
+    'check_hansen_sengupta_core_proof',
     'TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM',
     'tolerance_recognizing_functional_spec_facts',
     'tolerance_recognizing_functional_facts',
@@ -1164,6 +1168,9 @@ BECK_NONSINGULARITY_CLAIM = (
 )
 NEWTON_ZERO_UNIQUENESS_CLAIM = (
     'kernel.newton_zero_uniqueness.v1'
+)
+HANSEN_SENGUPTA_CORE_CLAIM = (
+    'kernel.hansen_sengupta_core.v1'
 )
 TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
     'kernel.tolerance_recognizing_functional.v1'
@@ -17017,6 +17024,33 @@ def newton_zero_uniqueness_spec_facts() -> Dict[str, Any]:
     return dict(_NEWTON_ZERO_UNIQUENESS_SPEC)
 
 
+_HANSEN_SENGUPTA_CORE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'solution_mem_hansen_sengupta',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'point_member_holds',
+        'mean_value_holds',
+        'enclosure_proper',
+        'solution_mem_enclosure_holds',
+        'box_disjoint_hansen_sengupta',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'machine_checked_mean_value_theorem',
+        'brouwer_fixed_point_theorem',
+        'gauss_seidel_kahan_division',
+        'true_jacobian_enclosure',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'hansen_sengupta_image_contains_zeros_and_excludes_disjoint_box',
+}
+
+
+def hansen_sengupta_core_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the Hansen-Sengupta core."""
+    return dict(_HANSEN_SENGUPTA_CORE_SPEC)
+
+
 _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC: Dict[str, Any] = {
     'theorem_name': 'tolerance_membership_iff_value_nonnegative',
     'external_hypotheses': (),
@@ -23976,6 +24010,159 @@ def check_newton_zero_uniqueness_proof(
     holds = all(
         bool(facts[field])
         for field in _NEWTON_ZERO_UNIQUENESS_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def hansen_sengupta_core_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the rational Hansen-Sengupta inclusion witness."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': ('Hansen-Sengupta inputs must be a dictionary',)
+        }
+
+    def square_matrix(value: Any) -> Optional[List[List[Fraction]]]:
+        if not isinstance(value, (list, tuple)) or not value:
+            return None
+        width = len(value[0]) if isinstance(value[0], (list, tuple)) else 0
+        if width == 0:
+            return None
+        result = []
+        for row in value:
+            if not isinstance(row, (list, tuple)) or len(row) != width:
+                return None
+            parsed = [_fraction(item) for item in row]
+            if any(item is None for item in parsed):
+                return None
+            result.append(parsed)
+        return result
+
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    enclosure = _fraction_interval_vector(inputs.get('enclosure'))
+    box = _fraction_interval_vector(inputs.get('box'))
+    center = _fraction_point_vector(inputs.get('center'))
+    x = _fraction_point_vector(inputs.get('x'))
+    rhs = _fraction_point_vector(inputs.get('rhs'))
+    point = square_matrix(inputs.get('point'))
+    errors: List[str] = []
+    for name, value in (
+        ('matrix', matrix),
+        ('enclosure', enclosure),
+        ('box', box),
+        ('center', center),
+        ('x', x),
+        ('rhs', rhs),
+        ('point', point),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        matrix is not None
+        and enclosure is not None
+        and box is not None
+        and center is not None
+        and x is not None
+        and rhs is not None
+        and point is not None
+    )
+    size = len(matrix)
+    if (
+        size == 0
+        or len(point) != size
+        or any(len(row) != size for row in point)
+        or len(enclosure) != size
+        or len(box) != size
+        or len(center) != size
+        or len(x) != size
+        or len(rhs) != size
+    ):
+        return {
+            'errors': (
+                'matrix, point, enclosure, box, center, x and rhs must share '
+                'one dimension',
+            )
+        }
+    shifted = [x[index] - center[index] for index in range(size)]
+    image = [
+        sum(point[row][index] * shifted[index] for index in range(size))
+        for row in range(size)
+    ]
+    hansen_sengupta = [
+        (center[index] + enclosure[index][0], center[index] + enclosure[index][1])
+        for index in range(size)
+    ]
+    disjoint = any(
+        max(box[index][0], hansen_sengupta[index][0])
+        > min(box[index][1], hansen_sengupta[index][1])
+        for index in range(size)
+    )
+    return {
+        'errors': (),
+        'matrix': matrix,
+        'point': point,
+        'center': center,
+        'x': x,
+        'rhs': rhs,
+        'enclosure': enclosure,
+        'box': box,
+        'shifted': shifted,
+        'image': image,
+        'hansen_sengupta': hansen_sengupta,
+        'point_member_holds': all(
+            matrix[row][column][0] <= point[row][column]
+            and point[row][column] <= matrix[row][column][1]
+            for row in range(size)
+            for column in range(size)
+        ),
+        'mean_value_holds': image == rhs,
+        'enclosure_proper': all(
+            enclosure[index][0] <= enclosure[index][1]
+            for index in range(size)
+        ),
+        'solution_mem_enclosure_holds': all(
+            enclosure[index][0] <= shifted[index] <= enclosure[index][1]
+            for index in range(size)
+        ),
+        'box_disjoint_hansen_sengupta': disjoint,
+    }
+
+
+def check_hansen_sengupta_core_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean Hansen-Sengupta slice in Python."""
+    envelope = check_certificate(
+        certificate, HANSEN_SENGUPTA_CORE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Hansen-Sengupta inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _HANSEN_SENGUPTA_CORE_SPEC, errors)
+    for field in _HANSEN_SENGUPTA_CORE_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the Hansen-Sengupta contract'
+            )
+    facts = hansen_sengupta_core_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _HANSEN_SENGUPTA_CORE_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed Hansen-Sengupta fact'
+            )
+    holds = all(
+        bool(facts[field])
+        for field in _HANSEN_SENGUPTA_CORE_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -54702,6 +54889,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     STRONG_H_MATRIX_CLAIM: check_strong_h_matrix_proof,
     BECK_NONSINGULARITY_CLAIM: check_beck_nonsingularity_proof,
     NEWTON_ZERO_UNIQUENESS_CLAIM: check_newton_zero_uniqueness_proof,
+    HANSEN_SENGUPTA_CORE_CLAIM: check_hansen_sengupta_core_proof,
     TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
         check_tolerance_recognizing_functional_proof
     ),
@@ -55236,6 +55424,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.strong_h_matrix.v1': ('2.9.4',),
     'kernel.beck_nonsingularity.v1': ('2.5.6',),
     'kernel.newton_zero_uniqueness.v1': ('8.2.1',),
+    'kernel.hansen_sengupta_core.v1': ('8.4.1',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

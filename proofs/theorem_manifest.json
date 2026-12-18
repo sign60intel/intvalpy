@@ -113,6 +113,7 @@
     "kernel/HBRParametersCore.lean": "a0bb58252a911ae7d54f3679d24fc1de2697d8eb53dcf207d32ff2dd95bd69db",
     "kernel/HMatrix.lean": "5963f97f7ee599ef1efc08b571702fc5a07212608fb2aa29972c83beb46b7737",
     "kernel/HMatrixRadiusCore.lean": "22e71fc1ec0e0f151a10d82e0f77bd24fc45882cc3ecfaacccfc5d6e9be36f18",
+    "kernel/HansenSenguptaCore.lean": "8aee973179106ca78ee9d23dd1ce8f5b29572491061b8fd9d68e0939745bafef",
     "kernel/IdentityLaws.lean": "e339383f34d74f824e7623b24bb47258a4fdaa804cd9b2dbe98e165426882abb",
     "kernel/ImproperCrossingTouchingDivisors.lean": "0a683c0cf0133a99009b0493b0f56ae7ac603937bb19ab4b7fe4978d10425f78",
     "kernel/ImproperTouchingZeroDivisors.lean": "74ba285da2cc68362745df1658739f5fe16c3d02e0b29a3656f382c70299f85e",
@@ -5340,6 +5341,29 @@
       ]
     },
     {
+      "bound_claim": "kernel.hansen_sengupta_core.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "machine_checked_mean_value_theorem",
+        "brouwer_fixed_point_theorem",
+        "gauss_seidel_kahan_division",
+        "true_jacobian_enclosure",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "hansen_sengupta_core: rational core of theorem 8.4.1 (Hansen-Sengupta operator H(X, x~) = x~ + GS(Lambda S, -Lambda F(x~), X - x~)). Property (i) (solution_mem_hansen_sengupta): if the enclosure E contains every solution of every member S' z = b of the interval linear system, b = -F(x~), and x is a zero of F with slope member S' satisfying S'(x - x~) = b, then x - x~ lies in E entrywise, i.e. x lies in x~ + E. Property (ii) (no_zero_of_disjoint_hansen_sengupta): if the box X is disjoint from x~ + E, then X contains no such zero. Property (iii), strong-nonsingularity core in the homogeneous case (all_members_regular_of_confined_kernel): if every solution of S' z = 0 for every member is confined to a box, then every member is regular, which is what 8.4.1 obtains from 8.2.1. The interval Gauss-Seidel procedure itself, its Kahan division, existence of a solution (Brouwer fixed point) and the uniqueness half of (iii) (covered by kernel.newton_zero_uniqueness.v1) are not claimed. Lean: kernel/HansenSenguptaCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/HansenSenguptaCore.lean",
+      "proof_sha256": "8aee973179106ca78ee9d23dd1ce8f5b29572491061b8fd9d68e0939745bafef",
+      "statement_sha256": "f2a538abf02eb9f2a25e0ad5e95a4924f7a2f28c7e2e65d8fb47adf4da715ccf",
+      "theorem_id": "kernel.hansen_sengupta_core.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.hbr_parameters_core.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -8340,11 +8364,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "706456a20b5b8b0de08478ae40fa7a1b9b7520df24f969a1f237cf970ff09f12",
+        "lakefile.toml": "f305e4eaae0e526cc12ee59cc542783be4667676a8aecd8e571267c3be29c48d",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "d86445b3c367c95df3a5b49d759580b0254529c1d09c2684c697346ea6e6d60e"
+        "toolchain.json": "c9d0b05c7090ed29fa7e8aa0369694e8de4258eb43b6ada81185d15cbc8e3f84"
       },
-      "sha256": "b7dd7454bbeb8d1abc61e383d457f4e749de0db24b61c7647db3d260e8819f80"
+      "sha256": "c6e1a21e1c9f1215a504dfecfccca525ac4f77c84b2a356d6c9bb91e2cd4b742"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",
