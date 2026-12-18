@@ -299,6 +299,9 @@ EXPECTED_CLAIMS = {
     'kernel.subdiff_cone_core.v1': (
         ip.SUBDIFF_CONE_CLAIM
     ),
+    'kernel.gauss_seidel_limit_core.v1': (
+        ip.GAUSS_SEIDEL_LIMIT_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

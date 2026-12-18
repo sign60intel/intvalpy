@@ -111,6 +111,7 @@
     "kernel/FormalAECore.lean": "f31c1764206f5f5b37c75290b9fd623c128ba99996bbe426eb55d12acc766a8d",
     "kernel/FormalAEInnerEstimate.lean": "7b4dead1d3472066bad1acc97606b6dd832371ad4dd230af031b17881bb12dea",
     "kernel/FormalAEMaximality.lean": "7eaf5f1ff13c8a72a8c8def287e006818443c62534cb743bee61454c2721c959",
+    "kernel/GaussSeidelLimitCore.lean": "fac8e4f4004fb4f59681bc0742f2251e6026aae65d1a052c44e006d929f1486c",
     "kernel/GrayEnumeration.lean": "79ece64b98d904ab921aa1323e04d0b51d867f8e59ff922e399b77ad308197a3",
     "kernel/HBRParametersCore.lean": "a0bb58252a911ae7d54f3679d24fc1de2697d8eb53dcf207d32ff2dd95bd69db",
     "kernel/HMatrix.lean": "5963f97f7ee599ef1efc08b571702fc5a07212608fb2aa29972c83beb46b7737",
@@ -5306,6 +5307,28 @@
       ]
     },
     {
+      "bound_claim": "kernel.gauss_seidel_limit_core.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "real_completeness",
+        "nested_iteration_convergence",
+        "gauss_seidel_operator",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "gauss_seidel_limit_core: rational core of theorem 7.3.1 (limit of the interval Gauss-Seidel method). For an interval linear system A x = b with zero-free diagonal, if the limit vector X* (proper entries) satisfies the limit inclusion X*_i contained in ( b_i - sum_{j != i} A_ij X*_j ) / A_ii for every row, then (<A> |X*|)_i <= |b_i| for every row, where <A> is the comparant of the interval matrix (limit_comparant_bound, book (7.22)). The proof bounds the magnitude of the right-hand side with the magnitude of the interval product and of the reciprocal of the diagonal. If additionally <A> is an M-matrix with a nonnegative inverse, then |X*_i| <= (<A>^{-1} |b|)_i in magnitude for every row (limit_inverse_bound, book (7.23)). The existence of the limit (real completeness, proposition 2.4.2), the nested-iteration convergence and the interval Gauss-Seidel operator itself are not claimed. Lean: kernel/GaussSeidelLimitCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/GaussSeidelLimitCore.lean",
+      "proof_sha256": "fac8e4f4004fb4f59681bc0742f2251e6026aae65d1a052c44e006d929f1486c",
+      "statement_sha256": "16cebc6bda98fa91df1eae1ab7599c2d29be8694ff49acc472428de4f90d6d80",
+      "theorem_id": "kernel.gauss_seidel_limit_core.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.gray_enumeration.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -8455,11 +8478,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "6bd81e362e44914f4fed5b006e4eb7dc5440a239101a860b175052f6de4f3fc5",
+        "lakefile.toml": "59d85439709bf2aea84115f1f55167876c0b44c79377d197bbf608b96e823bac",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "62815fb61756d8b1c09147c170db7271be45b1c21645fed8396804df052dcc19"
+        "toolchain.json": "b6de4dd997c454dd529be4cafd94d4cc05f8bddd081ededf5e48dcfa33405c23"
       },
-      "sha256": "b2607f4e837639b15eb3b75b68bc0b7cebf31983dc81f53256768073a72a7f0e"
+      "sha256": "b61909ed197c4fa89d9e5e1ee8e27b948f3621381d2418b7e548d424ddad887d"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

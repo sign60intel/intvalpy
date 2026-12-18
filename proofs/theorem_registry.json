@@ -7764,6 +7764,26 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.gauss_seidel_limit_core.v1",
+      "bound_claim": "kernel.gauss_seidel_limit_core.v1",
+      "formal_statement": "gauss_seidel_limit_core: rational core of theorem 7.3.1 (limit of the interval Gauss-Seidel method). For an interval linear system A x = b with zero-free diagonal, if the limit vector X* (proper entries) satisfies the limit inclusion X*_i contained in ( b_i - sum_{j != i} A_ij X*_j ) / A_ii for every row, then (<A> |X*|)_i <= |b_i| for every row, where <A> is the comparant of the interval matrix (limit_comparant_bound, book (7.22)). The proof bounds the magnitude of the right-hand side with the magnitude of the interval product and of the reciprocal of the diagonal. If additionally <A> is an M-matrix with a nonnegative inverse, then |X*_i| <= (<A>^{-1} |b|)_i in magnitude for every row (limit_inverse_bound, book (7.23)). The existence of the limit (real completeness, proposition 2.4.2), the nested-iteration convergence and the interval Gauss-Seidel operator itself are not claimed. Lean: kernel/GaussSeidelLimitCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/GaussSeidelLimitCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "real_completeness",
+        "nested_iteration_convergence",
+        "gauss_seidel_operator",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

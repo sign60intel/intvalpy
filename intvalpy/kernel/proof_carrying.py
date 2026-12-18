@@ -280,6 +280,10 @@ __all__ = [
     'subdiff_cone_spec_facts',
     'subdiff_cone_facts',
     'check_subdiff_cone_proof',
+    'GAUSS_SEIDEL_LIMIT_CLAIM',
+    'gauss_seidel_limit_spec_facts',
+    'gauss_seidel_limit_facts',
+    'check_gauss_seidel_limit_proof',
     'TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM',
     'tolerance_recognizing_functional_spec_facts',
     'tolerance_recognizing_functional_facts',
@@ -1199,6 +1203,9 @@ CENTERED_INNER_CLAIM = (
 )
 SUBDIFF_CONE_CLAIM = (
     'kernel.subdiff_cone_core.v1'
+)
+GAUSS_SEIDEL_LIMIT_CLAIM = (
+    'kernel.gauss_seidel_limit_core.v1'
 )
 TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
     'kernel.tolerance_recognizing_functional.v1'
@@ -17184,6 +17191,35 @@ def subdiff_cone_spec_facts() -> Dict[str, Any]:
     return dict(_SUBDIFF_CONE_SPEC)
 
 
+_GAUSS_SEIDEL_LIMIT_SPEC: Dict[str, Any] = {
+    'theorem_name': 'limit_comparant_bound',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'limit_proper',
+        'diagonal_zero_free',
+        'fixed_inclusion_holds',
+        'comparant_bound_holds',
+        'comparant_right_inverse_holds',
+        'comparant_left_inverse_holds',
+        'inverse_nonnegative',
+        'inverse_bound_holds',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'real_completeness',
+        'nested_iteration_convergence',
+        'gauss_seidel_operator',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'limit_of_interval_gauss_seidel_satisfies_comparant_bounds',
+}
+
+
+def gauss_seidel_limit_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the Gauss-Seidel limit core."""
+    return dict(_GAUSS_SEIDEL_LIMIT_SPEC)
+
+
 _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC: Dict[str, Any] = {
     'theorem_name': 'tolerance_membership_iff_value_nonnegative',
     'external_hypotheses': (),
@@ -24922,6 +24958,216 @@ def check_subdiff_cone_proof(
         bool(facts[field]) for field in _SUBDIFF_CONE_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def gauss_seidel_limit_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the rational Gauss-Seidel limit witness."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': ('Gauss-Seidel limit inputs must be a dictionary',)
+        }
+
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    rhs = _fraction_interval_vector(inputs.get('rhs'))
+    limit = _fraction_interval_vector(inputs.get('limit'))
+    inverse = _fraction_square_matrix_local(inputs.get('inverse'))
+    errors: List[str] = []
+    for name, value in (
+        ('matrix', matrix),
+        ('rhs', rhs),
+        ('limit', limit),
+        ('inverse', inverse),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        matrix is not None
+        and rhs is not None
+        and limit is not None
+        and inverse is not None
+    )
+    size = len(matrix)
+    if (
+        size == 0
+        or any(len(row) != size for row in matrix)
+        or len(rhs) != size
+        or len(limit) != size
+        or len(inverse) != size
+        or any(len(row) != size for row in inverse)
+    ):
+        return {
+            'errors': (
+                'matrix must be square and match rhs, limit and inverse',
+            )
+        }
+
+    def magnitude(entry):
+        return max(abs(entry[0]), abs(entry[1]))
+
+    def interval_add(left, right):
+        return (left[0] + right[0], left[1] + right[1])
+
+    def interval_neg(entry):
+        return (-entry[1], -entry[0])
+
+    def interval_mul(left, right):
+        corners = (
+            left[0] * right[0],
+            left[0] * right[1],
+            left[1] * right[0],
+            left[1] * right[1],
+        )
+        return (min(corners), max(corners))
+
+    def interval_div(left, right):
+        if right[0] <= 0 <= right[1]:
+            return None
+        return interval_mul(left, (Fraction(1) / right[1], Fraction(1) / right[0]))
+
+    def off_diagonal(row):
+        result = (Fraction(0), Fraction(0))
+        for column in range(size):
+            if column != row:
+                result = interval_add(
+                    result, interval_mul(matrix[row][column], limit[column])
+                )
+        return result
+
+    images = []
+    for row in range(size):
+        numerator = interval_add(rhs[row], interval_neg(off_diagonal(row)))
+        images.append(interval_div(numerator, matrix[row][row]))
+
+    def comparant_entry(row, column):
+        lower, upper = matrix[row][column]
+        if row == column:
+            if lower <= 0 <= upper:
+                return Fraction(0)
+            return min(abs(lower), abs(upper))
+        return -magnitude((lower, upper))
+
+    comparant = [
+        [comparant_entry(row, column) for column in range(size)]
+        for row in range(size)
+    ]
+    identity = [
+        [Fraction(1) if row == column else Fraction(0) for column in range(size)]
+        for row in range(size)
+    ]
+
+    def product(left, right):
+        return [
+            [
+                sum(
+                    left[row][index] * right[index][column]
+                    for index in range(size)
+                )
+                for column in range(size)
+            ]
+            for row in range(size)
+        ]
+
+    limit_magnitudes = [magnitude(entry) for entry in limit]
+    rhs_magnitudes = [magnitude(entry) for entry in rhs]
+    return {
+        'errors': (),
+        'matrix': matrix,
+        'rhs': rhs,
+        'limit': limit,
+        'inverse': inverse,
+        'images': images,
+        'comparant': comparant,
+        'limit_magnitudes': limit_magnitudes,
+        'rhs_magnitudes': rhs_magnitudes,
+        'limit_proper': all(entry[0] <= entry[1] for entry in limit),
+        'diagonal_zero_free': all(
+            not (matrix[index][index][0] <= 0 <= matrix[index][index][1])
+            for index in range(size)
+        ),
+        'fixed_inclusion_holds': all(
+            image is not None
+            and image[0] <= limit[row][0]
+            and limit[row][1] <= image[1]
+            for row, image in enumerate(images)
+        ),
+        'comparant_bound_holds': all(
+            sum(
+                comparant[row][column] * limit_magnitudes[column]
+                for column in range(size)
+            )
+            <= rhs_magnitudes[row]
+            for row in range(size)
+        ),
+        'comparant_right_inverse_holds': product(comparant, inverse) == identity,
+        'comparant_left_inverse_holds': product(inverse, comparant) == identity,
+        'inverse_nonnegative': all(
+            entry >= 0 for row in inverse for entry in row
+        ),
+        'inverse_bound_holds': all(
+            limit_magnitudes[row]
+            <= sum(
+                inverse[row][column] * rhs_magnitudes[column]
+                for column in range(size)
+            )
+            for row in range(size)
+        ),
+    }
+
+
+def check_gauss_seidel_limit_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean Gauss-Seidel limit slice in Python."""
+    envelope = check_certificate(
+        certificate, GAUSS_SEIDEL_LIMIT_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Gauss-Seidel limit inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _GAUSS_SEIDEL_LIMIT_SPEC, errors)
+    for field in _GAUSS_SEIDEL_LIMIT_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the Gauss-Seidel limit contract'
+            )
+    facts = gauss_seidel_limit_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _GAUSS_SEIDEL_LIMIT_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed Gauss-Seidel limit fact'
+            )
+    holds = all(
+        bool(facts[field]) for field in _GAUSS_SEIDEL_LIMIT_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _fraction_square_matrix_local(value: Any) -> Optional[List[List[Fraction]]]:
+    if not isinstance(value, (list, tuple)) or not value:
+        return None
+    width = len(value[0]) if isinstance(value[0], (list, tuple)) else 0
+    if width == 0:
+        return None
+    result = []
+    for row in value:
+        if not isinstance(row, (list, tuple)) or len(row) != width:
+            return None
+        parsed = [_fraction(item) for item in row]
+        if any(item is None for item in parsed):
+            return None
+        result.append(parsed)
+    return result
 
 
 def _fraction_point_vector(value: Any) -> Optional[List[Fraction]]:
@@ -55651,6 +55897,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     ZYUZIN_FORMAL_CONTRACTION_CLAIM: check_zyuzin_formal_contraction_proof,
     CENTERED_INNER_CLAIM: check_centered_inner_proof,
     SUBDIFF_CONE_CLAIM: check_subdiff_cone_proof,
+    GAUSS_SEIDEL_LIMIT_CLAIM: check_gauss_seidel_limit_proof,
     TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
         check_tolerance_recognizing_functional_proof
     ),
@@ -56190,6 +56437,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.zyuzin_formal_contraction.v1': ('12.4.1',),
     'kernel.centered_inner_core.v1': ('11.7.1',),
     'kernel.subdiff_cone_core.v1': ('12.5.1',),
+    'kernel.gauss_seidel_limit_core.v1': ('7.3.1',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

@@ -151,6 +151,7 @@ roots = [
   "kernel.ZyuzinFormalCore",
   "kernel.CenteredInnerCore",
   "kernel.SubdiffConeCore",
+  "kernel.GaussSeidelLimitCore",
   "kernel.ToleranceFunctional",
   "kernel.ToleranceInconsistency",
   "kernel.ToleranceRowVertex",
