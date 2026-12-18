@@ -7624,6 +7624,25 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.beck_nonsingularity.v1",
+      "bound_claim": "kernel.beck_nonsingularity.v1",
+      "formal_statement": "beck_nonsingularity: rational core of Beck's nonsingularity criterion (theorem 2.5.6) and of theorem 2.5.4. For a point matrix mid and a nonnegative radius matrix radius representing an interval matrix: some member mid + D with |D| <= radius is singular (no two-sided rational inverse) if and only if the inequality system |mid x| <= radius |x| has a nonzero rational solution (singular_member_iff_vector). The sufficiency constructs the book's singular member D = -diag y radius diag z with y_i = (mid x)_i/(radius |x|)_i (or 1 where the denominator vanishes) and z = sign x (singular_member_of_vector); the necessity takes a kernel vector of a singular member (vector_of_singular_member). Beck's criterion: if inverseMid is a two-sided inverse of mid and the contraction matrix Q = |inverseMid| radius has a positive vector w with Q w < w (the algebraic form of rho(Q) < 1), then every member mid + D with |D| <= radius has a two-sided rational inverse (beck_witness_nonsingular), by the weighted maximum principle. The Perron-Frobenius equivalence with the spectral radius is not claimed. Lean: kernel/BeckRegularityCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/BeckRegularityCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "spectral_radius_criterion",
+        "perron_frobenius_equivalence",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

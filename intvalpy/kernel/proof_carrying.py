@@ -252,6 +252,10 @@ __all__ = [
     'strong_h_matrix_spec_facts',
     'strong_h_matrix_facts',
     'check_strong_h_matrix_proof',
+    'BECK_NONSINGULARITY_CLAIM',
+    'beck_nonsingularity_spec_facts',
+    'beck_nonsingularity_facts',
+    'check_beck_nonsingularity_proof',
     'TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM',
     'tolerance_recognizing_functional_spec_facts',
     'tolerance_recognizing_functional_facts',
@@ -1150,6 +1154,9 @@ STRONG_NONSINGULARITY_CLAIM = (
 )
 STRONG_H_MATRIX_CLAIM = (
     'kernel.strong_h_matrix.v1'
+)
+BECK_NONSINGULARITY_CLAIM = (
+    'kernel.beck_nonsingularity.v1'
 )
 TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
     'kernel.tolerance_recognizing_functional.v1'
@@ -16940,6 +16947,33 @@ def strong_h_matrix_spec_facts() -> Dict[str, Any]:
     return dict(_STRONG_H_MATRIX_SPEC)
 
 
+_BECK_NONSINGULARITY_SPEC: Dict[str, Any] = {
+    'theorem_name': 'beck_witness_nonsingular',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'mid_left_inverse_holds',
+        'radius_nonnegative',
+        'weight_positive',
+        'radius_contraction_holds',
+        'deviation_within_radius',
+        'right_inverse_holds',
+        'left_inverse_holds',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'spectral_radius_conformance',
+        'perron_frobenius_equivalence',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'beck_witness_implies_interval_nonsingularity',
+}
+
+
+def beck_nonsingularity_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of Beck's nonsingularity criterion."""
+    return dict(_BECK_NONSINGULARITY_SPEC)
+
+
 _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC: Dict[str, Any] = {
     'theorem_name': 'tolerance_membership_iff_value_nonnegative',
     'external_hypotheses': (),
@@ -23493,6 +23527,181 @@ def check_strong_h_matrix_proof(
             )
     holds = all(
         bool(facts[field]) for field in _STRONG_H_MATRIX_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def beck_nonsingularity_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the rational Beck nonsingularity witness."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': ('Beck nonsingularity inputs must be a dictionary',)
+        }
+
+    def square_matrix(value: Any) -> Optional[List[List[Fraction]]]:
+        if not isinstance(value, (list, tuple)) or not value:
+            return None
+        width = len(value[0]) if isinstance(value[0], (list, tuple)) else 0
+        if width == 0:
+            return None
+        result = []
+        for row in value:
+            if not isinstance(row, (list, tuple)) or len(row) != width:
+                return None
+            parsed = [_fraction(item) for item in row]
+            if any(item is None for item in parsed):
+                return None
+            result.append(parsed)
+        return result
+
+    def point_vector(value: Any) -> Optional[List[Fraction]]:
+        if not isinstance(value, (list, tuple)) or not value:
+            return None
+        parsed = [_fraction(item) for item in value]
+        if any(item is None for item in parsed):
+            return None
+        return list(parsed)
+
+    mid = square_matrix(inputs.get('mid'))
+    inverse_mid = square_matrix(inputs.get('inverseMid'))
+    radius = square_matrix(inputs.get('radius'))
+    weight = point_vector(inputs.get('weight'))
+    deviation = square_matrix(inputs.get('deviation'))
+    inverse = square_matrix(inputs.get('inverse'))
+    errors: List[str] = []
+    for name, value in (
+        ('mid', mid),
+        ('inverseMid', inverse_mid),
+        ('radius', radius),
+        ('weight', weight),
+        ('deviation', deviation),
+        ('inverse', inverse),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        mid is not None
+        and inverse_mid is not None
+        and radius is not None
+        and weight is not None
+        and deviation is not None
+        and inverse is not None
+    )
+    size = len(mid)
+    matrices = (mid, inverse_mid, radius, deviation, inverse)
+    if (
+        size == 0
+        or any(len(matrix) != size for matrix in matrices)
+        or any(len(row) != size for matrix in matrices for row in matrix)
+        or len(weight) != size
+    ):
+        return {
+            'errors': (
+                'mid, inverseMid, radius, deviation and inverse must be square '
+                'and nonempty, and weight must have the same dimension',
+            )
+        }
+
+    def product(left, right):
+        return [
+            [
+                sum(
+                    left[row][index] * right[index][column]
+                    for index in range(size)
+                )
+                for column in range(size)
+            ]
+            for row in range(size)
+        ]
+
+    def mat_vec(matrix, vector):
+        return [
+            sum(matrix[row][index] * vector[index] for index in range(size))
+            for row in range(size)
+        ]
+
+    identity = [
+        [Fraction(1) if row == column else Fraction(0) for column in range(size)]
+        for row in range(size)
+    ]
+    absolute_inverse_mid = [
+        [abs(entry) for entry in row] for row in inverse_mid
+    ]
+    contraction = product(absolute_inverse_mid, radius)
+    contraction_image = mat_vec(contraction, weight)
+    perturbed = [
+        [mid[row][column] + deviation[row][column] for column in range(size)]
+        for row in range(size)
+    ]
+    right = product(perturbed, inverse)
+    left = product(inverse, perturbed)
+    return {
+        'errors': (),
+        'mid': mid,
+        'inverseMid': inverse_mid,
+        'radius': radius,
+        'weight': weight,
+        'deviation': deviation,
+        'inverse': inverse,
+        'perturbed': perturbed,
+        'contraction': contraction,
+        'contraction_image': contraction_image,
+        'mid_left_inverse_holds': product(inverse_mid, mid) == identity,
+        'radius_nonnegative': all(
+            radius[row][column] >= 0
+            for row in range(size)
+            for column in range(size)
+        ),
+        'weight_positive': all(entry > 0 for entry in weight),
+        'radius_contraction_holds': all(
+            contraction_image[row] < weight[row] for row in range(size)
+        ),
+        'deviation_within_radius': all(
+            abs(deviation[row][column]) <= radius[row][column]
+            for row in range(size)
+            for column in range(size)
+        ),
+        'right_inverse_holds': right == identity,
+        'left_inverse_holds': left == identity,
+    }
+
+
+def check_beck_nonsingularity_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean Beck nonsingularity slice in Python."""
+    envelope = check_certificate(
+        certificate, BECK_NONSINGULARITY_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Beck nonsingularity inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _BECK_NONSINGULARITY_SPEC, errors)
+    for field in _BECK_NONSINGULARITY_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the Beck nonsingularity contract'
+            )
+    facts = beck_nonsingularity_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _BECK_NONSINGULARITY_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed Beck nonsingularity fact'
+            )
+    holds = all(
+        bool(facts[field])
+        for field in _BECK_NONSINGULARITY_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -54217,6 +54426,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     H_MATRIX_REGULAR_CLAIM: check_h_matrix_regular_proof,
     STRONG_NONSINGULARITY_CLAIM: check_strong_nonsingularity_proof,
     STRONG_H_MATRIX_CLAIM: check_strong_h_matrix_proof,
+    BECK_NONSINGULARITY_CLAIM: check_beck_nonsingularity_proof,
     TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
         check_tolerance_recognizing_functional_proof
     ),
@@ -54749,6 +54959,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.stationary_splitting_contraction.v1': ('12.7.1',),
     'kernel.h_matrix_radius_core.v1': ('2.9.2',),
     'kernel.strong_h_matrix.v1': ('2.9.4',),
+    'kernel.beck_nonsingularity.v1': ('2.5.6',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

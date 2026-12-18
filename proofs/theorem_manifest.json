@@ -11,6 +11,7 @@
     "kernel/Basic.lean": "5937cc0869636e4e60cee32690fe6156c4004e020fed578e199c82861b3176d4",
     "kernel/BaumannCore.lean": "c8b83cad1670fa0199760e2c217af13ebffa72c3e261da603b20e90b5e64e442",
     "kernel/BeckCharacterization.lean": "93bfe9d6a7b09476eef310389a570f3d30bc87342fce7e6946d683c8776276ea",
+    "kernel/BeckRegularityCore.lean": "2f5ced63d710e5ff5fbd5cfcc6e3f69666f7ecc0f0905bfc2a09db48371b7880",
     "kernel/Binary64AutomaticBinadeMixedSignAddition.lean": "f5a7507a325913dd1e553d8c60197778785568f5c29161804d11e38dfcb0ceb3",
     "kernel/Binary64AutomaticBinadeMixedSignAdditionNonpositive.lean": "9b460c111b9d302bed2f3105eac5996938edda2fed176142e41bbc2e8c74cc7b",
     "kernel/Binary64AutomaticBinadeMixedSignAdditionReversedNonpositive.lean": "788df931c342e541deaa934fecb74ed33ca084a1f5c045738bd792b1368b8d4e",
@@ -689,6 +690,27 @@
       "proof_sha256": "93bfe9d6a7b09476eef310389a570f3d30bc87342fce7e6946d683c8776276ea",
       "statement_sha256": "dcdae05fc2e53533e7808445a616f0c68ecc96f9648a64fdc2facdcfd0fb9d33",
       "theorem_id": "kernel.beck_characterization.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
+      "bound_claim": "kernel.beck_nonsingularity.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "spectral_radius_criterion",
+        "perron_frobenius_equivalence",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "beck_nonsingularity: rational core of Beck's nonsingularity criterion (theorem 2.5.6) and of theorem 2.5.4. For a point matrix mid and a nonnegative radius matrix radius representing an interval matrix: some member mid + D with |D| <= radius is singular (no two-sided rational inverse) if and only if the inequality system |mid x| <= radius |x| has a nonzero rational solution (singular_member_iff_vector). The sufficiency constructs the book's singular member D = -diag y radius diag z with y_i = (mid x)_i/(radius |x|)_i (or 1 where the denominator vanishes) and z = sign x (singular_member_of_vector); the necessity takes a kernel vector of a singular member (vector_of_singular_member). Beck's criterion: if inverseMid is a two-sided inverse of mid and the contraction matrix Q = |inverseMid| radius has a positive vector w with Q w < w (the algebraic form of rho(Q) < 1), then every member mid + D with |D| <= radius has a two-sided rational inverse (beck_witness_nonsingular), by the weighted maximum principle. The Perron-Frobenius equivalence with the spectral radius is not claimed. Lean: kernel/BeckRegularityCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/BeckRegularityCore.lean",
+      "proof_sha256": "2f5ced63d710e5ff5fbd5cfcc6e3f69666f7ecc0f0905bfc2a09db48371b7880",
+      "statement_sha256": "a331cfd70e604ca52995ac27b60f6e22182175abe032973f90cb43f6ce18b103",
+      "theorem_id": "kernel.beck_nonsingularity.v1",
       "trusted_axioms": [
         "Classical.choice",
         "propext",
@@ -8294,11 +8316,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "221958376c176dde5d0d1434337bf4cc935c8347dc0eaded9f9725bf507418c3",
+        "lakefile.toml": "da59ea8a142f87cdd7799028944d4aa2b26469194731a51072a2fe5d70a12399",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "a8fa2063f0d9ef316a3d736b77e7403f043dfefb226a48f4576308398826cc3c"
+        "toolchain.json": "e2f77164064022bf841a8c930fa4b46e6e5e1d02dfa0b26d00a4f4f4cad28802"
       },
-      "sha256": "40fa3e5c385ac3a8e4ea36307cf327f6a73fb90e0e5b6ffede7ba0b73af19bfb"
+      "sha256": "89407cde4e244a30d67802375a55c600cd722405aa966a1ea8d9c03628b83372"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

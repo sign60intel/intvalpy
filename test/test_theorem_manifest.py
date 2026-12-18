@@ -278,6 +278,9 @@ EXPECTED_CLAIMS = {
     'kernel.strong_h_matrix.v1': (
         ip.STRONG_H_MATRIX_CLAIM
     ),
+    'kernel.beck_nonsingularity.v1': (
+        ip.BECK_NONSINGULARITY_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

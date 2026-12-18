@@ -381,6 +381,10 @@ from .proof_carrying import STRONG_H_MATRIX_CLAIM
 from .proof_carrying import strong_h_matrix_spec_facts
 from .proof_carrying import strong_h_matrix_facts
 from .proof_carrying import check_strong_h_matrix_proof
+from .proof_carrying import BECK_NONSINGULARITY_CLAIM
+from .proof_carrying import beck_nonsingularity_spec_facts
+from .proof_carrying import beck_nonsingularity_facts
+from .proof_carrying import check_beck_nonsingularity_proof
 from .proof_carrying import TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM
 from .proof_carrying import tolerance_recognizing_functional_spec_facts
 from .proof_carrying import tolerance_recognizing_functional_facts
