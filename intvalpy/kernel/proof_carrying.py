@@ -264,6 +264,10 @@ __all__ = [
     'hansen_sengupta_core_spec_facts',
     'hansen_sengupta_core_facts',
     'check_hansen_sengupta_core_proof',
+    'BAUMANN_VERTEX_SIGN_CLAIM',
+    'baumann_vertex_sign_spec_facts',
+    'baumann_vertex_sign_facts',
+    'check_baumann_vertex_sign_proof',
     'TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM',
     'tolerance_recognizing_functional_spec_facts',
     'tolerance_recognizing_functional_facts',
@@ -1171,6 +1175,9 @@ NEWTON_ZERO_UNIQUENESS_CLAIM = (
 )
 HANSEN_SENGUPTA_CORE_CLAIM = (
     'kernel.hansen_sengupta_core.v1'
+)
+BAUMANN_VERTEX_SIGN_CLAIM = (
+    'kernel.baumann_vertex_sign.v1'
 )
 TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
     'kernel.tolerance_recognizing_functional.v1'
@@ -17051,6 +17058,30 @@ def hansen_sengupta_core_spec_facts() -> Dict[str, Any]:
     return dict(_HANSEN_SENGUPTA_CORE_SPEC)
 
 
+_BAUMANN_VERTEX_SIGN_SPEC: Dict[str, Any] = {
+    'theorem_name': 'det_ne_zero_of_vertex_sign',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'bounds_proper',
+        'member_within_bounds',
+        'vertex_signs_hold',
+        'member_det_nonzero',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'intermediate_value_theorem',
+        'rational_singular_member',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'vertex_sign_implies_point_matrix_nonsingularity',
+}
+
+
+def baumann_vertex_sign_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of Baumann's vertex-sign criterion."""
+    return dict(_BAUMANN_VERTEX_SIGN_SPEC)
+
+
 _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC: Dict[str, Any] = {
     'theorem_name': 'tolerance_membership_iff_value_nonnegative',
     'external_hypotheses': (),
@@ -24163,6 +24194,142 @@ def check_hansen_sengupta_core_proof(
     holds = all(
         bool(facts[field])
         for field in _HANSEN_SENGUPTA_CORE_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def baumann_vertex_sign_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the rational Baumann vertex-sign witness."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': ('Baumann vertex-sign inputs must be a dictionary',)
+        }
+
+    def square_matrix(value: Any) -> Optional[List[List[Fraction]]]:
+        if not isinstance(value, (list, tuple)) or not value:
+            return None
+        width = len(value[0]) if isinstance(value[0], (list, tuple)) else 0
+        if width == 0:
+            return None
+        result = []
+        for row in value:
+            if not isinstance(row, (list, tuple)) or len(row) != width:
+                return None
+            parsed = [_fraction(item) for item in row]
+            if any(item is None for item in parsed):
+                return None
+            result.append(parsed)
+        return result
+
+    lower = square_matrix(inputs.get('lower'))
+    upper = square_matrix(inputs.get('upper'))
+    member = square_matrix(inputs.get('member'))
+    sign = _fraction(inputs.get('sign'))
+    errors: List[str] = []
+    for name, value in (
+        ('lower', lower),
+        ('upper', upper),
+        ('member', member),
+        ('sign', sign),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        lower is not None
+        and upper is not None
+        and member is not None
+        and sign is not None
+    )
+    size = len(lower)
+    if (
+        size == 0
+        or len(upper) != size
+        or len(member) != size
+        or any(len(row) != size for row in upper)
+        or any(len(row) != size for row in member)
+    ):
+        return {
+            'errors': (
+                'lower, upper and member must be square and of one size',
+            )
+        }
+
+    def vertex_matrix(code: int) -> List[List[Fraction]]:
+        return [
+            [
+                lower[row][column]
+                if (code >> (row * size + column)) & 1 == 0
+                else upper[row][column]
+                for column in range(size)
+            ]
+            for row in range(size)
+        ]
+
+    vertex_count = 2 ** (size * size)
+    vertex_determinants = [
+        _determinant(vertex_matrix(code)) for code in range(vertex_count)
+    ]
+    return {
+        'errors': (),
+        'lower': lower,
+        'upper': upper,
+        'member': member,
+        'sign': sign,
+        'vertex_determinants': vertex_determinants,
+        'member_determinant': _determinant(member),
+        'bounds_proper': all(
+            lower[row][column] <= upper[row][column]
+            for row in range(size)
+            for column in range(size)
+        ),
+        'member_within_bounds': all(
+            lower[row][column] <= member[row][column]
+            and member[row][column] <= upper[row][column]
+            for row in range(size)
+            for column in range(size)
+        ),
+        'vertex_signs_hold': all(
+            sign * determinant > 0 for determinant in vertex_determinants
+        ),
+        'member_det_nonzero': _determinant(member) != 0,
+    }
+
+
+def check_baumann_vertex_sign_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean Baumann vertex-sign slice in Python."""
+    envelope = check_certificate(
+        certificate, BAUMANN_VERTEX_SIGN_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Baumann vertex-sign inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _BAUMANN_VERTEX_SIGN_SPEC, errors)
+    for field in _BAUMANN_VERTEX_SIGN_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the Baumann vertex-sign contract'
+            )
+    facts = baumann_vertex_sign_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _BAUMANN_VERTEX_SIGN_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed Baumann vertex-sign fact'
+            )
+    holds = all(
+        bool(facts[field]) for field in _BAUMANN_VERTEX_SIGN_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -54890,6 +55057,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     BECK_NONSINGULARITY_CLAIM: check_beck_nonsingularity_proof,
     NEWTON_ZERO_UNIQUENESS_CLAIM: check_newton_zero_uniqueness_proof,
     HANSEN_SENGUPTA_CORE_CLAIM: check_hansen_sengupta_core_proof,
+    BAUMANN_VERTEX_SIGN_CLAIM: check_baumann_vertex_sign_proof,
     TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
         check_tolerance_recognizing_functional_proof
     ),
@@ -55425,6 +55593,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.beck_nonsingularity.v1': ('2.5.6',),
     'kernel.newton_zero_uniqueness.v1': ('8.2.1',),
     'kernel.hansen_sengupta_core.v1': ('8.4.1',),
+    'kernel.baumann_vertex_sign.v1': ('2.5.3',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

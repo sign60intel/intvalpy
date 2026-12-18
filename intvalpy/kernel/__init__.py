@@ -393,6 +393,10 @@ from .proof_carrying import HANSEN_SENGUPTA_CORE_CLAIM
 from .proof_carrying import hansen_sengupta_core_spec_facts
 from .proof_carrying import hansen_sengupta_core_facts
 from .proof_carrying import check_hansen_sengupta_core_proof
+from .proof_carrying import BAUMANN_VERTEX_SIGN_CLAIM
+from .proof_carrying import baumann_vertex_sign_spec_facts
+from .proof_carrying import baumann_vertex_sign_facts
+from .proof_carrying import check_baumann_vertex_sign_proof
 from .proof_carrying import TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM
 from .proof_carrying import tolerance_recognizing_functional_spec_facts
 from .proof_carrying import tolerance_recognizing_functional_facts

@@ -287,6 +287,9 @@ EXPECTED_CLAIMS = {
     'kernel.hansen_sengupta_core.v1': (
         ip.HANSEN_SENGUPTA_CORE_CLAIM
     ),
+    'kernel.baumann_vertex_sign.v1': (
+        ip.BAUMANN_VERTEX_SIGN_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

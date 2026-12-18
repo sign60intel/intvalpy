@@ -10,6 +10,7 @@
     "kernel/ArithmeticLaws.lean": "6b13ba77e37d173fb68bf622aa363b86bf5a5a527d3ba15870faf3f2f4150c91",
     "kernel/Basic.lean": "5937cc0869636e4e60cee32690fe6156c4004e020fed578e199c82861b3176d4",
     "kernel/BaumannCore.lean": "c8b83cad1670fa0199760e2c217af13ebffa72c3e261da603b20e90b5e64e442",
+    "kernel/BaumannRegularityCore.lean": "e04340b767f4b0631f5472ca0deca573f7e81be6cab9f3494bcdab416e2cf039",
     "kernel/BeckCharacterization.lean": "93bfe9d6a7b09476eef310389a570f3d30bc87342fce7e6946d683c8776276ea",
     "kernel/BeckRegularityCore.lean": "2f5ced63d710e5ff5fbd5cfcc6e3f69666f7ecc0f0905bfc2a09db48371b7880",
     "kernel/Binary64AutomaticBinadeMixedSignAddition.lean": "f5a7507a325913dd1e553d8c60197778785568f5c29161804d11e38dfcb0ceb3",
@@ -661,6 +662,27 @@
       "proof_sha256": "c8b83cad1670fa0199760e2c217af13ebffa72c3e261da603b20e90b5e64e442",
       "statement_sha256": "a6387bb0d1d5aa4dcc3c680b439fddee1285b85b1d8c354a9b49227650dbb48f",
       "theorem_id": "kernel.baumann_center_core.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
+      "bound_claim": "kernel.baumann_vertex_sign.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "intermediate_value_theorem",
+        "rational_singular_member",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "baumann_vertex_sign: rational sufficiency direction of theorem 2.5.3 (Baumann's criterion). For an interval matrix with rational bounds lower <= upper and a common sign sign, if sign * det(V) > 0 for every vertex matrix V (entries at endpoints, vertexMatrix), then every member has nonzero determinant (det_ne_zero_of_vertex_sign). The proof uses positive_of_affine_vertices: a function on a rational cube that is affine in each coordinate and positive at every vertex is positive on the whole cube (coordinates are replaced one by one by an endpoint that does not increase the value), and det_affine_entry: the determinant of lower + parameter * (upper - lower) is affine in each parameter entry (column linearity of Mathlib's Matrix.det via det_updateCol_add and det_updateCol_smul). The necessity direction (opposite vertex signs imply a singular member) is the book's Bolzano-Cauchy argument over the reals and is not claimed: a rational singular member need not exist. Lean: kernel/BaumannRegularityCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/BaumannRegularityCore.lean",
+      "proof_sha256": "e04340b767f4b0631f5472ca0deca573f7e81be6cab9f3494bcdab416e2cf039",
+      "statement_sha256": "c133e773c171937ce2b74e428eb52b6def893966f042f3868a4b6e6369e93fb2",
+      "theorem_id": "kernel.baumann_vertex_sign.v1",
       "trusted_axioms": [
         "Classical.choice",
         "propext",
@@ -8364,11 +8386,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "f305e4eaae0e526cc12ee59cc542783be4667676a8aecd8e571267c3be29c48d",
+        "lakefile.toml": "cbc073859a15d88feff33ac4bd5c339d85aad6e68eb540cd61d3c1074f188f71",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "c9d0b05c7090ed29fa7e8aa0369694e8de4258eb43b6ada81185d15cbc8e3f84"
+        "toolchain.json": "aa0ad760fd41da38f91db9b3073126d520f422543e78d19d9fd5c6df3b356cb5"
       },
-      "sha256": "c6e1a21e1c9f1215a504dfecfccca525ac4f77c84b2a356d6c9bb91e2cd4b742"
+      "sha256": "29c27f16c0fe8ffb44bb0c93d795f565168be745b9e8cbba5d1f949f65ef0db2"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

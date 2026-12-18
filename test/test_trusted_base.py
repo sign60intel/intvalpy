@@ -245,6 +245,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.BECK_NONSINGULARITY_CLAIM,
             ip.NEWTON_ZERO_UNIQUENESS_CLAIM,
             ip.HANSEN_SENGUPTA_CORE_CLAIM,
+            ip.BAUMANN_VERTEX_SIGN_CLAIM,
             ip.BAUMANN_CENTER_CORE_CLAIM,
             ip.KAUCHER_STRICT_MONOTONICITY_CLAIM,
             ip.OETTLI_SUFFICIENT_CORE_CLAIM,

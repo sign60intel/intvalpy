@@ -7685,6 +7685,25 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.baumann_vertex_sign.v1",
+      "bound_claim": "kernel.baumann_vertex_sign.v1",
+      "formal_statement": "baumann_vertex_sign: rational sufficiency direction of theorem 2.5.3 (Baumann's criterion). For an interval matrix with rational bounds lower <= upper and a common sign sign, if sign * det(V) > 0 for every vertex matrix V (entries at endpoints, vertexMatrix), then every member has nonzero determinant (det_ne_zero_of_vertex_sign). The proof uses positive_of_affine_vertices: a function on a rational cube that is affine in each coordinate and positive at every vertex is positive on the whole cube (coordinates are replaced one by one by an endpoint that does not increase the value), and det_affine_entry: the determinant of lower + parameter * (upper - lower) is affine in each parameter entry (column linearity of Mathlib's Matrix.det via det_updateCol_add and det_updateCol_smul). The necessity direction (opposite vertex signs imply a singular member) is the book's Bolzano-Cauchy argument over the reals and is not claimed: a rational singular member need not exist. Lean: kernel/BaumannRegularityCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/BaumannRegularityCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "intermediate_value_theorem",
+        "rational_singular_member",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }
