@@ -397,6 +397,10 @@ from .proof_carrying import BAUMANN_VERTEX_SIGN_CLAIM
 from .proof_carrying import baumann_vertex_sign_spec_facts
 from .proof_carrying import baumann_vertex_sign_facts
 from .proof_carrying import check_baumann_vertex_sign_proof
+from .proof_carrying import ZYUZIN_FORMAL_CONTRACTION_CLAIM
+from .proof_carrying import zyuzin_formal_contraction_spec_facts
+from .proof_carrying import zyuzin_formal_contraction_facts
+from .proof_carrying import check_zyuzin_formal_contraction_proof
 from .proof_carrying import TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM
 from .proof_carrying import tolerance_recognizing_functional_spec_facts
 from .proof_carrying import tolerance_recognizing_functional_facts

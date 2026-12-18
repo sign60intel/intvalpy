@@ -290,6 +290,9 @@ EXPECTED_CLAIMS = {
     'kernel.baumann_vertex_sign.v1': (
         ip.BAUMANN_VERTEX_SIGN_CLAIM
     ),
+    'kernel.zyuzin_formal_contraction.v1': (
+        ip.ZYUZIN_FORMAL_CONTRACTION_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

@@ -7704,6 +7704,26 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.zyuzin_formal_contraction.v1",
+      "bound_claim": "kernel.zyuzin_formal_contraction.v1",
+      "formal_statement": "zyuzin_formal_contraction: rational core of theorem 12.4.1 (Zyuzin's theorem on formal solutions). For a Kaucher interval matrix with a zero-avoiding diagonal and diagonal dominance (sum of off-diagonal magnitudes below the closest-endpoint magnitude minMag of the diagonal), the magnitude contraction matrix Q = |inv D| |E| of the iteration x(k+1) = (inv D)(d - E x(k)) has row sums strictly below one (diagonal_dominance_contraction_row_sum), using mag (inv c) * minMag c = 1 (mag_inv_mul_minMag). An affine map x -> K x + offset whose row sums of |K| are below one has at most one fixed point (fixed_point_unique_of_row_sum_lt_one, maximum principle on the difference), hence the Zyuzin iteration matrix has at most one fixed point (zyuzin_iteration_fixed_point_unique). Existence of the formal solution (Schroeder's fixed point theorem over the reals), the Kaucher iteration operator itself and the multiplicative Kaucher algebra are not claimed. Lean: kernel/ZyuzinFormalCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/ZyuzinFormalCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "schroeder_fixed_point_theorem",
+        "formal_solution_existence",
+        "kaucher_multiplicative_algebra",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

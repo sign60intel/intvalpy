@@ -268,6 +268,10 @@ __all__ = [
     'baumann_vertex_sign_spec_facts',
     'baumann_vertex_sign_facts',
     'check_baumann_vertex_sign_proof',
+    'ZYUZIN_FORMAL_CONTRACTION_CLAIM',
+    'zyuzin_formal_contraction_spec_facts',
+    'zyuzin_formal_contraction_facts',
+    'check_zyuzin_formal_contraction_proof',
     'TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM',
     'tolerance_recognizing_functional_spec_facts',
     'tolerance_recognizing_functional_facts',
@@ -1178,6 +1182,9 @@ HANSEN_SENGUPTA_CORE_CLAIM = (
 )
 BAUMANN_VERTEX_SIGN_CLAIM = (
     'kernel.baumann_vertex_sign.v1'
+)
+ZYUZIN_FORMAL_CONTRACTION_CLAIM = (
+    'kernel.zyuzin_formal_contraction.v1'
 )
 TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
     'kernel.tolerance_recognizing_functional.v1'
@@ -17082,6 +17089,33 @@ def baumann_vertex_sign_spec_facts() -> Dict[str, Any]:
     return dict(_BAUMANN_VERTEX_SIGN_SPEC)
 
 
+_ZYUZIN_FORMAL_CONTRACTION_SPEC: Dict[str, Any] = {
+    'theorem_name': 'zyuzin_iteration_fixed_point_unique',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'diagonal_zero_free',
+        'dominance_holds',
+        'row_sum_contraction_holds',
+        'x_fixed_point_holds',
+        'y_fixed_point_holds',
+        'points_coincide',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'schroeder_fixed_point_theorem',
+        'formal_solution_existence',
+        'kaucher_multiplicative_algebra',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'diagonal_dominance_implies_unique_formal_iteration_fixed_point',
+}
+
+
+def zyuzin_formal_contraction_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the Zyuzin formal contraction core."""
+    return dict(_ZYUZIN_FORMAL_CONTRACTION_SPEC)
+
+
 _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC: Dict[str, Any] = {
     'theorem_name': 'tolerance_membership_iff_value_nonnegative',
     'external_hypotheses': (),
@@ -24330,6 +24364,146 @@ def check_baumann_vertex_sign_proof(
             )
     holds = all(
         bool(facts[field]) for field in _BAUMANN_VERTEX_SIGN_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def zyuzin_formal_contraction_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the rational Zyuzin formal contraction witness."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': ('Zyuzin formal contraction inputs must be a dictionary',)
+        }
+
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    offset = _fraction_point_vector(inputs.get('offset'))
+    x = _fraction_point_vector(inputs.get('x'))
+    y = _fraction_point_vector(inputs.get('y'))
+    errors: List[str] = []
+    for name, value in (
+        ('matrix', matrix),
+        ('offset', offset),
+        ('x', x),
+        ('y', y),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        matrix is not None
+        and offset is not None
+        and x is not None
+        and y is not None
+    )
+    size = len(matrix)
+    if (
+        size == 0
+        or any(len(row) != size for row in matrix)
+        or len(offset) != size
+        or len(x) != size
+        or len(y) != size
+    ):
+        return {
+            'errors': (
+                'matrix must be square and match the offset, x and y lengths',
+            )
+        }
+    magnitude = [
+        [max(abs(entry[0]), abs(entry[1])) for entry in row]
+        for row in matrix
+    ]
+    min_magnitude = [
+        min(abs(matrix[index][index][0]), abs(matrix[index][index][1]))
+        for index in range(size)
+    ]
+    contraction = [
+        [
+            Fraction(0)
+            if other == index or min_magnitude[index] == 0
+            else magnitude[index][other] / min_magnitude[index]
+            for other in range(size)
+        ]
+        for index in range(size)
+    ]
+    row_sum = [sum(row) for row in contraction]
+
+    def apply(vector):
+        return [
+            offset[index]
+            + sum(
+                contraction[index][other] * vector[other]
+                for other in range(size)
+            )
+            for index in range(size)
+        ]
+
+    return {
+        'errors': (),
+        'matrix': matrix,
+        'offset': offset,
+        'x': x,
+        'y': y,
+        'magnitude': magnitude,
+        'minMagnitude': min_magnitude,
+        'contraction': contraction,
+        'row_sum': row_sum,
+        'x_image': apply(x),
+        'y_image': apply(y),
+        'diagonal_zero_free': all(entry > 0 for entry in min_magnitude),
+        'dominance_holds': all(
+            sum(
+                magnitude[index][other]
+                for other in range(size)
+                if other != index
+            ) < min_magnitude[index]
+            for index in range(size)
+        ),
+        'row_sum_contraction_holds': all(entry < 1 for entry in row_sum),
+        'x_fixed_point_holds': apply(x) == x,
+        'y_fixed_point_holds': apply(y) == y,
+        'points_coincide': x == y,
+    }
+
+
+def check_zyuzin_formal_contraction_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean Zyuzin formal contraction slice in Python."""
+    envelope = check_certificate(
+        certificate, ZYUZIN_FORMAL_CONTRACTION_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Zyuzin formal contraction inputs must be a dictionary',),
+            False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _ZYUZIN_FORMAL_CONTRACTION_SPEC, errors
+    )
+    for field in _ZYUZIN_FORMAL_CONTRACTION_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the Zyuzin formal contraction contract'
+            )
+    facts = zyuzin_formal_contraction_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _ZYUZIN_FORMAL_CONTRACTION_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed Zyuzin '
+                'formal contraction fact'
+            )
+    holds = all(
+        bool(facts[field])
+        for field in _ZYUZIN_FORMAL_CONTRACTION_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -55058,6 +55232,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     NEWTON_ZERO_UNIQUENESS_CLAIM: check_newton_zero_uniqueness_proof,
     HANSEN_SENGUPTA_CORE_CLAIM: check_hansen_sengupta_core_proof,
     BAUMANN_VERTEX_SIGN_CLAIM: check_baumann_vertex_sign_proof,
+    ZYUZIN_FORMAL_CONTRACTION_CLAIM: check_zyuzin_formal_contraction_proof,
     TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
         check_tolerance_recognizing_functional_proof
     ),
@@ -55594,6 +55769,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.newton_zero_uniqueness.v1': ('8.2.1',),
     'kernel.hansen_sengupta_core.v1': ('8.4.1',),
     'kernel.baumann_vertex_sign.v1': ('2.5.3',),
+    'kernel.zyuzin_formal_contraction.v1': ('12.4.1',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

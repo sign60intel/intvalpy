@@ -44,9 +44,9 @@ class BookCoverageTests(unittest.TestCase):
     def test_baseline_statuses_and_bci(self):
         summary = self.tool.summarize(self.index)
         self.assertEqual(summary['n'], 65)
-        self.assertEqual(summary['statuses'], {'M': 52, 'C': 5, 'W': 6, 'A': 2})
+        self.assertEqual(summary['statuses'], {'M': 53, 'C': 5, 'W': 5, 'A': 2})
         self.assertGreaterEqual(summary['bci'], 0.30)
-        self.assertLess(summary['bci'], 0.60)
+        self.assertLess(summary['bci'], 0.65)
 
     def test_m_without_lean_theorem_is_rejected(self):
         entry = {

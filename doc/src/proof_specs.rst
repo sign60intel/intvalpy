@@ -270,6 +270,7 @@ Registered claims:
      "kernel.true_zero_interval_division.v1",
      "kernel.zero_free_improper_division.v1",
      "kernel.zero_free_product_nonzero.v1",
+     "kernel.zyuzin_formal_contraction.v1",
      "oettli.membership.v1",
      "oettli.section_9_1_orthant_cell_feasibility.v1",
      "oracle.regression_baseline_audit.v1",
@@ -539,7 +540,8 @@ conformance or machine-checked transcendental series remainders.
        "kernel/TrueZeroIntervalDivision.lean": "f4abcbde87d0223317a7c01f8f5febef7ce6d360cdd8674aec7cf079f3b93774",
        "kernel/ZeroDivisorLaws.lean": "d193dadf69422649f62f811cbe3ef396e0a4ea644d5cc39d5ff86cda2feae5c0",
        "kernel/ZeroFreeImproperDivision.lean": "0128e9be72488a01c517cbc91f08b0ab623aaae7b2323251d15b06a7fa9e696d",
-       "kernel/ZeroFreeProductNonzero.lean": "19e41c8325644e37fd3281b3737c0a45ee68f8af2a118412b4b7f77019f4148c"
+       "kernel/ZeroFreeProductNonzero.lean": "19e41c8325644e37fd3281b3737c0a45ee68f8af2a118412b4b7f77019f4148c",
+       "kernel/ZyuzinFormalCore.lean": "613382edbd947f9ee59c650571044804d2be86abfb4cad09c03fa1a8d6a2bc75"
      },
      "stage": "stage6",
      "status": "scoped_only",
@@ -8251,6 +8253,28 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.zyuzin_formal_contraction.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "schroeder_fixed_point_theorem",
+           "formal_solution_existence",
+           "kaucher_multiplicative_algebra",
+           "binary64_interval_arithmetic",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "zyuzin_formal_contraction: rational core of theorem 12.4.1 (Zyuzin's theorem on formal solutions). For a Kaucher interval matrix with a zero-avoiding diagonal and diagonal dominance (sum of off-diagonal magnitudes below the closest-endpoint magnitude minMag of the diagonal), the magnitude contraction matrix Q = |inv D| |E| of the iteration x(k+1) = (inv D)(d - E x(k)) has row sums strictly below one (diagonal_dominance_contraction_row_sum), using mag (inv c) * minMag c = 1 (mag_inv_mul_minMag). An affine map x -> K x + offset whose row sums of |K| are below one has at most one fixed point (fixed_point_unique_of_row_sum_lt_one, maximum principle on the difference), hence the Zyuzin iteration matrix has at most one fixed point (zyuzin_iteration_fixed_point_unique). Existence of the formal solution (Schroeder's fixed point theorem over the reals), the Kaucher iteration operator itself and the multiplicative Kaucher algebra are not claimed. Lean: kernel/ZyuzinFormalCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+         "proof_file": "kernel/ZyuzinFormalCore.lean",
+         "proof_sha256": "613382edbd947f9ee59c650571044804d2be86abfb4cad09c03fa1a8d6a2bc75",
+         "statement_sha256": "653bbf66120d82088b6b8cb55e98ac8d1241351f146f19a57bb84bbb4a6fb471",
+         "theorem_id": "kernel.zyuzin_formal_contraction.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "solver.core.affine_iteration_nsteps.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -8706,11 +8730,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "cbc073859a15d88feff33ac4bd5c339d85aad6e68eb540cd61d3c1074f188f71",
+           "lakefile.toml": "553a26591a54e5787cd05dd6f120976cd3fc8d45202ce993fd2fa4424d5335e6",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "aa0ad760fd41da38f91db9b3073126d520f422543e78d19d9fd5c6df3b356cb5"
+           "toolchain.json": "a0962d222400c5c76f2bbed176933441ccbeea2a82a5b0e879960b5c4e95fa1c"
          },
-         "sha256": "29c27f16c0fe8ffb44bb0c93d795f565168be745b9e8cbba5d1f949f65ef0db2"
+         "sha256": "0ab1358516e9a0b2e4b18ae9c50fb5c63a62b51bf3bb922d62ba009132edbf7b"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
