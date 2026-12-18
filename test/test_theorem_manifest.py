@@ -302,6 +302,9 @@ EXPECTED_CLAIMS = {
     'kernel.gauss_seidel_limit_core.v1': (
         ip.GAUSS_SEIDEL_LIMIT_CLAIM
     ),
+    'kernel.globopt_width_core.v1': (
+        ip.GLOBOPT_WIDTH_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

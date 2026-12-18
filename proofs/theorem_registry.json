@@ -7784,6 +7784,26 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.globopt_width_core.v1",
+      "bound_claim": "kernel.globopt_width_core.v1",
+      "formal_statement": "globopt_width_core: finite rational arithmetic of theorem 3.6.1 (GlobOpt widths tend to zero). For a box of Fin (n+1) intervals, the width sum is the sum of the component widths (upper - lower). It is nonnegative for proper boxes; bisecting one component at its midpoint lowers it by half the width of that component (widthSum_bisectLower, widthSum_bisectUpper); if the bisected component is at least the average width, the child width sum is at most (2(n+1)-1)/(2(n+1)) times the parent one (widthSum_child_le); a component of positive width strictly decreases it (widthSum_child_lt). A sequence with theta(k+1) <= q theta(k) and q >= 0 satisfies theta k <= q^k theta 0 (theta_pow_bound), and for 0 <= q < 1 some q^k theta is below any positive epsilon (exists_theta_lt, Archimedean property). Consequently along a chain of boxes where each step bisects a widest component the width sums are bounded by the contraction power (width_sequence_bound) and eventually fall below epsilon (width_sequence_eventually_lt). The existence of the limit (Weierstrass), the GlobOpt working-list combinatorics, the target-function bounding step and real completeness are not claimed. Lean: kernel/GlobOptWidthCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/GlobOptWidthCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "real_completeness",
+        "globopt_working_list",
+        "target_function_bounding",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

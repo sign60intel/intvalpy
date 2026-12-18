@@ -152,6 +152,7 @@ roots = [
   "kernel.CenteredInnerCore",
   "kernel.SubdiffConeCore",
   "kernel.GaussSeidelLimitCore",
+  "kernel.GlobOptWidthCore",
   "kernel.ToleranceFunctional",
   "kernel.ToleranceInconsistency",
   "kernel.ToleranceRowVertex",

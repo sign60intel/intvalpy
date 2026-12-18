@@ -413,6 +413,10 @@ from .proof_carrying import GAUSS_SEIDEL_LIMIT_CLAIM
 from .proof_carrying import gauss_seidel_limit_spec_facts
 from .proof_carrying import gauss_seidel_limit_facts
 from .proof_carrying import check_gauss_seidel_limit_proof
+from .proof_carrying import GLOBOPT_WIDTH_CLAIM
+from .proof_carrying import globopt_width_spec_facts
+from .proof_carrying import globopt_width_facts
+from .proof_carrying import check_globopt_width_proof
 from .proof_carrying import TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM
 from .proof_carrying import tolerance_recognizing_functional_spec_facts
 from .proof_carrying import tolerance_recognizing_functional_facts

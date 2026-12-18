@@ -284,6 +284,10 @@ __all__ = [
     'gauss_seidel_limit_spec_facts',
     'gauss_seidel_limit_facts',
     'check_gauss_seidel_limit_proof',
+    'GLOBOPT_WIDTH_CLAIM',
+    'globopt_width_spec_facts',
+    'globopt_width_facts',
+    'check_globopt_width_proof',
     'TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM',
     'tolerance_recognizing_functional_spec_facts',
     'tolerance_recognizing_functional_facts',
@@ -1206,6 +1210,9 @@ SUBDIFF_CONE_CLAIM = (
 )
 GAUSS_SEIDEL_LIMIT_CLAIM = (
     'kernel.gauss_seidel_limit_core.v1'
+)
+GLOBOPT_WIDTH_CLAIM = (
+    'kernel.globopt_width_core.v1'
 )
 TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
     'kernel.tolerance_recognizing_functional.v1'
@@ -17220,6 +17227,32 @@ def gauss_seidel_limit_spec_facts() -> Dict[str, Any]:
     return dict(_GAUSS_SEIDEL_LIMIT_SPEC)
 
 
+_GLOBOPT_WIDTH_SPEC: Dict[str, Any] = {
+    'theorem_name': 'width_sequence_eventually_lt',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'box_proper',
+        'epsilon_positive',
+        'every_step_widest_holds',
+        'widths_nonincreasing',
+        'final_width_below_epsilon',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'real_completeness',
+        'globopt_working_list',
+        'target_function_bounding',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'widest_bisection_chain_width_sum_falls_below_epsilon',
+}
+
+
+def globopt_width_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the GlobOpt width core."""
+    return dict(_GLOBOPT_WIDTH_SPEC)
+
+
 _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC: Dict[str, Any] = {
     'theorem_name': 'tolerance_membership_iff_value_nonnegative',
     'external_hypotheses': (),
@@ -25149,6 +25182,90 @@ def check_gauss_seidel_limit_proof(
             )
     holds = all(
         bool(facts[field]) for field in _GAUSS_SEIDEL_LIMIT_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def globopt_width_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the rational GlobOpt width chain."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': ('GlobOpt width inputs must be a dictionary',)
+        }
+    box = _fraction_interval_vector(inputs.get('box'))
+    epsilon = _fraction(inputs.get('epsilon'))
+    steps = inputs.get('steps')
+    errors: List[str] = []
+    if box is None:
+        errors.append('box has the wrong shape')
+    if epsilon is None:
+        errors.append('epsilon has the wrong shape')
+    if not isinstance(steps, int) or steps < 0:
+        errors.append('steps must be a nonnegative integer')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert box is not None and epsilon is not None and isinstance(steps, int)
+    size = len(box)
+    current = list(box)
+    width_sums = [sum(entry[1] - entry[0] for entry in current)]
+    widest_proofs = []
+    for _ in range(steps):
+        widths = [entry[1] - entry[0] for entry in current]
+        widest = max(widths)
+        widest_proofs.append(sum(widths) / size <= widest)
+        index = widths.index(widest)
+        lower, upper = current[index]
+        current[index] = (lower, (lower + upper) / 2)
+        width_sums.append(sum(entry[1] - entry[0] for entry in current))
+    return {
+        'errors': (),
+        'box': box,
+        'steps': steps,
+        'epsilon': epsilon,
+        'final_box': current,
+        'width_sums': width_sums,
+        'box_proper': all(entry[0] <= entry[1] for entry in box),
+        'epsilon_positive': epsilon > 0,
+        'every_step_widest_holds': all(widest_proofs),
+        'widths_nonincreasing': all(
+            width_sums[index + 1] <= width_sums[index]
+            for index in range(len(width_sums) - 1)
+        ),
+        'final_width_below_epsilon': width_sums[-1] < epsilon,
+    }
+
+
+def check_globopt_width_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean GlobOpt width slice in Python."""
+    envelope = check_certificate(
+        certificate, GLOBOPT_WIDTH_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('GlobOpt width inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _GLOBOPT_WIDTH_SPEC, errors)
+    for field in _GLOBOPT_WIDTH_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the GlobOpt width contract')
+    facts = globopt_width_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _GLOBOPT_WIDTH_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed GlobOpt width fact'
+            )
+    holds = all(
+        bool(facts[field]) for field in _GLOBOPT_WIDTH_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -55898,6 +56015,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     CENTERED_INNER_CLAIM: check_centered_inner_proof,
     SUBDIFF_CONE_CLAIM: check_subdiff_cone_proof,
     GAUSS_SEIDEL_LIMIT_CLAIM: check_gauss_seidel_limit_proof,
+    GLOBOPT_WIDTH_CLAIM: check_globopt_width_proof,
     TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
         check_tolerance_recognizing_functional_proof
     ),
@@ -56438,6 +56556,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.centered_inner_core.v1': ('11.7.1',),
     'kernel.subdiff_cone_core.v1': ('12.5.1',),
     'kernel.gauss_seidel_limit_core.v1': ('7.3.1',),
+    'kernel.globopt_width_core.v1': ('3.6.1',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

@@ -178,6 +178,7 @@ Registered claims:
      "kernel.family_hull_refinement_monotonicity.v1",
      "kernel.formal_ae_inner_estimate.v1",
      "kernel.gauss_seidel_limit_core.v1",
+     "kernel.globopt_width_core.v1",
      "kernel.gray_enumeration.v1",
      "kernel.h_matrix_radius_core.v1",
      "kernel.h_matrix_regular.v1",
@@ -436,6 +437,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/FormalAEInnerEstimate.lean": "7b4dead1d3472066bad1acc97606b6dd832371ad4dd230af031b17881bb12dea",
        "kernel/FormalAEMaximality.lean": "7eaf5f1ff13c8a72a8c8def287e006818443c62534cb743bee61454c2721c959",
        "kernel/GaussSeidelLimitCore.lean": "fac8e4f4004fb4f59681bc0742f2251e6026aae65d1a052c44e006d929f1486c",
+       "kernel/GlobOptWidthCore.lean": "b3d56caebea039d653312ae7e9cda57ea6b34acb9d8bccaa33d154554547eca4",
        "kernel/GrayEnumeration.lean": "79ece64b98d904ab921aa1323e04d0b51d867f8e59ff922e399b77ad308197a3",
        "kernel/HBRParametersCore.lean": "a0bb58252a911ae7d54f3679d24fc1de2697d8eb53dcf207d32ff2dd95bd69db",
        "kernel/HMatrix.lean": "5963f97f7ee599ef1efc08b571702fc5a07212608fb2aa29972c83beb46b7737",
@@ -5653,6 +5655,28 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.globopt_width_core.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "real_completeness",
+           "globopt_working_list",
+           "target_function_bounding",
+           "binary64_interval_arithmetic",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "globopt_width_core: finite rational arithmetic of theorem 3.6.1 (GlobOpt widths tend to zero). For a box of Fin (n+1) intervals, the width sum is the sum of the component widths (upper - lower). It is nonnegative for proper boxes; bisecting one component at its midpoint lowers it by half the width of that component (widthSum_bisectLower, widthSum_bisectUpper); if the bisected component is at least the average width, the child width sum is at most (2(n+1)-1)/(2(n+1)) times the parent one (widthSum_child_le); a component of positive width strictly decreases it (widthSum_child_lt). A sequence with theta(k+1) <= q theta(k) and q >= 0 satisfies theta k <= q^k theta 0 (theta_pow_bound), and for 0 <= q < 1 some q^k theta is below any positive epsilon (exists_theta_lt, Archimedean property). Consequently along a chain of boxes where each step bisects a widest component the width sums are bounded by the contraction power (width_sequence_bound) and eventually fall below epsilon (width_sequence_eventually_lt). The existence of the limit (Weierstrass), the GlobOpt working-list combinatorics, the target-function bounding step and real completeness are not claimed. Lean: kernel/GlobOptWidthCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+         "proof_file": "kernel/GlobOptWidthCore.lean",
+         "proof_sha256": "b3d56caebea039d653312ae7e9cda57ea6b34acb9d8bccaa33d154554547eca4",
+         "statement_sha256": "dc03c443ab0c6a1c1dbe3d1cf4f519106f09abb3c9b2ccd7befa78da490a4905",
+         "theorem_id": "kernel.globopt_width_core.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.gray_enumeration.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -8802,11 +8826,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "59d85439709bf2aea84115f1f55167876c0b44c79377d197bbf608b96e823bac",
+           "lakefile.toml": "797e35c2e76fe128a0c6b346d752c242fa3de125dd761aaa22cdce920ffe15d1",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "b6de4dd997c454dd529be4cafd94d4cc05f8bddd081ededf5e48dcfa33405c23"
+           "toolchain.json": "cec54ae8448ab994496746087c227034a5dbd762e612a436e5144b2871b4d431"
          },
-         "sha256": "b61909ed197c4fa89d9e5e1ee8e27b948f3621381d2418b7e548d424ddad887d"
+         "sha256": "c178621ca8d9323919a8288db9759301cce4fa428848127cf111e1a318abb6e9"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
