@@ -222,7 +222,8 @@
     "kernel.stationary_splitting_contraction.v1",
     "kernel.h_matrix_radius_core.v1",
     "kernel.strong_h_matrix.v1",
-    "kernel.beck_nonsingularity.v1"
+    "kernel.beck_nonsingularity.v1",
+    "kernel.newton_zero_uniqueness.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",

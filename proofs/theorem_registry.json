@@ -7643,6 +7643,27 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.newton_zero_uniqueness.v1",
+      "bound_claim": "kernel.newton_zero_uniqueness.v1",
+      "formal_statement": "newton_zero_uniqueness: rational core of theorem 8.2.1 (multidimensional interval Newton method). Step 1 (member_regular_of_bounded_solutions): for an interval matrix S, a right-hand side b and a box E whose entries are proper intervals, if every solution z of every member S' z = b is confined to E entrywise, then every member that has a solution has a two-sided rational inverse. This is the book's step 'existence of the interval Newton operator implies nonsingularity of S' in contrapositive algebraic form: a member without inverse has a nonzero kernel vector (exists_kernel_vector_of_singular), so its affine solution line escapes any bounded box. Step 2 (newton_zero_unique): if every member of the slope matrix is regular and any two points x, y of the box are connected by a slope member S' with S' (x - y) = 0 (the mean-value statement for two zeros of F), then x = y. Step 3 (newton_zero_unique_of_confined_enclosure) combines both for the right-hand side 0. Differentiability of F, the mean value theorem, existence of a zero (Brouwer fixed point), the interval Newton operator itself and spectral radius arguments are not claimed. Lean: kernel/NewtonUniquenessCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/NewtonUniquenessCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "machine_checked_mean_value_theorem",
+        "brouwer_fixed_point_theorem",
+        "true_jacobian_enclosure",
+        "spectral_radius_criterion",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

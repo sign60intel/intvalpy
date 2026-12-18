@@ -152,6 +152,7 @@
     "kernel/NeumannInitialEstimate.lean": "153cbc954b923229b1706ea2f5306f26ea2a116fad6a8ad656d2652854942d5f",
     "kernel/NeumannInverse.lean": "78c30847e9c93d34b0b3b44b06263aa7dc0d69938d8d09b8936895e62c1b730e",
     "kernel/NeumannRegularity.lean": "0226e49678adef169915a6acdd28b6a5fff95eb3596cecff8d4d6b025794e222",
+    "kernel/NewtonUniquenessCore.lean": "cb5586b534004e36d8104ea405043a6b90ae41c8da19443db0c03d4c0e97fc80",
     "kernel/NonnegativeProperNaturalPower.lean": "cb85de9818f79309a4574005754b9f0d4bdc84d42519676d63f6db65982dd47e",
     "kernel/NonnegativeSolutionBox.lean": "7ff71c8c8265eb05b7d1328da3bf1b4cdae0e3ff2de477adc8396bf86f6b22b1",
     "kernel/OettliCore.lean": "31f1bad028858d701234d88f9501af18885c08fac848693cfa59b24a8a1331a3",
@@ -6518,6 +6519,29 @@
       ]
     },
     {
+      "bound_claim": "kernel.newton_zero_uniqueness.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "machine_checked_mean_value_theorem",
+        "brouwer_fixed_point_theorem",
+        "true_jacobian_enclosure",
+        "spectral_radius_criterion",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "newton_zero_uniqueness: rational core of theorem 8.2.1 (multidimensional interval Newton method). Step 1 (member_regular_of_bounded_solutions): for an interval matrix S, a right-hand side b and a box E whose entries are proper intervals, if every solution z of every member S' z = b is confined to E entrywise, then every member that has a solution has a two-sided rational inverse. This is the book's step 'existence of the interval Newton operator implies nonsingularity of S' in contrapositive algebraic form: a member without inverse has a nonzero kernel vector (exists_kernel_vector_of_singular), so its affine solution line escapes any bounded box. Step 2 (newton_zero_unique): if every member of the slope matrix is regular and any two points x, y of the box are connected by a slope member S' with S' (x - y) = 0 (the mean-value statement for two zeros of F), then x = y. Step 3 (newton_zero_unique_of_confined_enclosure) combines both for the right-hand side 0. Differentiability of F, the mean value theorem, existence of a zero (Brouwer fixed point), the interval Newton operator itself and spectral radius arguments are not claimed. Lean: kernel/NewtonUniquenessCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/NewtonUniquenessCore.lean",
+      "proof_sha256": "cb5586b534004e36d8104ea405043a6b90ae41c8da19443db0c03d4c0e97fc80",
+      "statement_sha256": "a73aaf218e49aedb2050ee3c0de74e855399bfffab13c66352328e8dfc5bf28c",
+      "theorem_id": "kernel.newton_zero_uniqueness.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.nonnegative_proper_natural_power.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -8316,11 +8340,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "da59ea8a142f87cdd7799028944d4aa2b26469194731a51072a2fe5d70a12399",
+        "lakefile.toml": "706456a20b5b8b0de08478ae40fa7a1b9b7520df24f969a1f237cf970ff09f12",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "e2f77164064022bf841a8c930fa4b46e6e5e1d02dfa0b26d00a4f4f4cad28802"
+        "toolchain.json": "d86445b3c367c95df3a5b49d759580b0254529c1d09c2684c697346ea6e6d60e"
       },
-      "sha256": "89407cde4e244a30d67802375a55c600cd722405aa966a1ea8d9c03628b83372"
+      "sha256": "b7dd7454bbeb8d1abc61e383d457f4e749de0db24b61c7647db3d260e8819f80"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

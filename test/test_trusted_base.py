@@ -243,6 +243,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.H_MATRIX_RADIUS_CLAIM,
             ip.STRONG_H_MATRIX_CLAIM,
             ip.BECK_NONSINGULARITY_CLAIM,
+            ip.NEWTON_ZERO_UNIQUENESS_CLAIM,
             ip.BAUMANN_CENTER_CORE_CLAIM,
             ip.KAUCHER_STRICT_MONOTONICITY_CLAIM,
             ip.OETTLI_SUFFICIENT_CORE_CLAIM,

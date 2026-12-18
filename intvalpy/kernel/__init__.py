@@ -385,6 +385,10 @@ from .proof_carrying import BECK_NONSINGULARITY_CLAIM
 from .proof_carrying import beck_nonsingularity_spec_facts
 from .proof_carrying import beck_nonsingularity_facts
 from .proof_carrying import check_beck_nonsingularity_proof
+from .proof_carrying import NEWTON_ZERO_UNIQUENESS_CLAIM
+from .proof_carrying import newton_zero_uniqueness_spec_facts
+from .proof_carrying import newton_zero_uniqueness_facts
+from .proof_carrying import check_newton_zero_uniqueness_proof
 from .proof_carrying import TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM
 from .proof_carrying import tolerance_recognizing_functional_spec_facts
 from .proof_carrying import tolerance_recognizing_functional_facts

@@ -256,6 +256,10 @@ __all__ = [
     'beck_nonsingularity_spec_facts',
     'beck_nonsingularity_facts',
     'check_beck_nonsingularity_proof',
+    'NEWTON_ZERO_UNIQUENESS_CLAIM',
+    'newton_zero_uniqueness_spec_facts',
+    'newton_zero_uniqueness_facts',
+    'check_newton_zero_uniqueness_proof',
     'TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM',
     'tolerance_recognizing_functional_spec_facts',
     'tolerance_recognizing_functional_facts',
@@ -1157,6 +1161,9 @@ STRONG_H_MATRIX_CLAIM = (
 )
 BECK_NONSINGULARITY_CLAIM = (
     'kernel.beck_nonsingularity.v1'
+)
+NEWTON_ZERO_UNIQUENESS_CLAIM = (
+    'kernel.newton_zero_uniqueness.v1'
 )
 TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
     'kernel.tolerance_recognizing_functional.v1'
@@ -16974,6 +16981,42 @@ def beck_nonsingularity_spec_facts() -> Dict[str, Any]:
     return dict(_BECK_NONSINGULARITY_SPEC)
 
 
+_NEWTON_ZERO_UNIQUENESS_SPEC: Dict[str, Any] = {
+    'theorem_name': 'newton_zero_unique',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'slope_member_holds',
+        'slope_right_inverse_holds',
+        'slope_left_inverse_holds',
+        'slope_kernel_holds',
+        'x_in_box',
+        'y_in_box',
+        'points_coincide',
+        'singular_member_holds',
+        'kernel_holds',
+        'kernel_nonzero',
+        'solution_holds',
+        'bounds_proper',
+        'solution_in_bounds',
+        'escaped_point_outside_bounds',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'machine_checked_mean_value_theorem',
+        'brouwer_fixed_point_theorem',
+        'true_jacobian_enclosure',
+        'spectral_radius_conformance',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'bounded_slope_solutions_imply_newton_zero_uniqueness',
+}
+
+
+def newton_zero_uniqueness_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the Newton zero-uniqueness core."""
+    return dict(_NEWTON_ZERO_UNIQUENESS_SPEC)
+
+
 _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC: Dict[str, Any] = {
     'theorem_name': 'tolerance_membership_iff_value_nonnegative',
     'external_hypotheses': (),
@@ -23702,6 +23745,237 @@ def check_beck_nonsingularity_proof(
     holds = all(
         bool(facts[field])
         for field in _BECK_NONSINGULARITY_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def newton_zero_uniqueness_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the rational Newton zero-uniqueness witness."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': ('Newton zero-uniqueness inputs must be a dictionary',)
+        }
+
+    def square_matrix(value: Any) -> Optional[List[List[Fraction]]]:
+        if not isinstance(value, (list, tuple)) or not value:
+            return None
+        width = len(value[0]) if isinstance(value[0], (list, tuple)) else 0
+        if width == 0:
+            return None
+        result = []
+        for row in value:
+            if not isinstance(row, (list, tuple)) or len(row) != width:
+                return None
+            parsed = [_fraction(item) for item in row]
+            if any(item is None for item in parsed):
+                return None
+            result.append(parsed)
+        return result
+
+    def point_vector(value: Any) -> Optional[List[Fraction]]:
+        if not isinstance(value, (list, tuple)) or not value:
+            return None
+        parsed = [_fraction(item) for item in value]
+        if any(item is None for item in parsed):
+            return None
+        return list(parsed)
+
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    point = square_matrix(inputs.get('point'))
+    inverse = square_matrix(inputs.get('inverse'))
+    singular_point = square_matrix(inputs.get('singularPoint'))
+    box = _fraction_interval_vector(inputs.get('box'))
+    bounds = _fraction_interval_vector(inputs.get('bounds'))
+    x = point_vector(inputs.get('x'))
+    y = point_vector(inputs.get('y'))
+    kernel = point_vector(inputs.get('kernel'))
+    rhs = point_vector(inputs.get('rhs'))
+    solution = point_vector(inputs.get('solution'))
+    errors: List[str] = []
+    for name, value in (
+        ('matrix', matrix),
+        ('point', point),
+        ('inverse', inverse),
+        ('singularPoint', singular_point),
+        ('box', box),
+        ('bounds', bounds),
+        ('x', x),
+        ('y', y),
+        ('kernel', kernel),
+        ('rhs', rhs),
+        ('solution', solution),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        matrix is not None
+        and point is not None
+        and inverse is not None
+        and singular_point is not None
+        and box is not None
+        and bounds is not None
+        and x is not None
+        and y is not None
+        and kernel is not None
+        and rhs is not None
+        and solution is not None
+    )
+    size = len(matrix)
+    matrices = (point, inverse, singular_point)
+    if (
+        size == 0
+        or any(len(matrix_row) != size for matrix_row in matrix)
+        or any(len(matrix_entry) != size for matrix_entry in matrices)
+        or any(len(row) != size for matrix_entry in matrices for row in matrix_entry)
+        or len(box) != size
+        or len(bounds) != size
+        or len(x) != size
+        or len(y) != size
+        or len(kernel) != size
+        or len(rhs) != size
+        or len(solution) != size
+    ):
+        return {
+            'errors': (
+                'matrix, point, inverse, singularPoint, box, bounds, x, y, '
+                'kernel, rhs and solution must share one dimension',
+            )
+        }
+
+    def product(left, right):
+        return [
+            [
+                sum(
+                    left[row][index] * right[index][column]
+                    for index in range(size)
+                )
+                for column in range(size)
+            ]
+            for row in range(size)
+        ]
+
+    def mat_vec(matrix_value, vector):
+        return [
+            sum(
+                matrix_value[row][index] * vector[index]
+                for index in range(size)
+            )
+            for row in range(size)
+        ]
+
+    identity = [
+        [Fraction(1) if row == column else Fraction(0) for column in range(size)]
+        for row in range(size)
+    ]
+    difference = [x[index] - y[index] for index in range(size)]
+    singular_image = mat_vec(singular_point, kernel)
+    slope_image = mat_vec(point, difference)
+
+    def magnitude(bounds_entry):
+        lower, upper = bounds_entry
+        return max(abs(lower), abs(upper))
+
+    escaped = []
+    for index in range(size):
+        if kernel[index] == 0:
+            continue
+        step = (magnitude(bounds[index]) + abs(solution[index]) + 1) / abs(
+            kernel[index]
+        )
+        escaped.append(
+            abs(solution[index] + step * kernel[index]) > magnitude(bounds[index])
+        )
+    return {
+        'errors': (),
+        'matrix': matrix,
+        'point': point,
+        'inverse': inverse,
+        'singularPoint': singular_point,
+        'box': box,
+        'bounds': bounds,
+        'x': x,
+        'y': y,
+        'kernel': kernel,
+        'rhs': rhs,
+        'solution': solution,
+        'difference': difference,
+        'slope_image': slope_image,
+        'singular_image': singular_image,
+        'slope_member_holds': all(
+            matrix[row][column][0] <= point[row][column]
+            and point[row][column] <= matrix[row][column][1]
+            for row in range(size)
+            for column in range(size)
+        ),
+        'slope_right_inverse_holds': product(point, inverse) == identity,
+        'slope_left_inverse_holds': product(inverse, point) == identity,
+        'slope_kernel_holds': all(entry == 0 for entry in slope_image),
+        'x_in_box': all(
+            box[index][0] <= x[index] <= box[index][1]
+            for index in range(size)
+        ),
+        'y_in_box': all(
+            box[index][0] <= y[index] <= box[index][1]
+            for index in range(size)
+        ),
+        'points_coincide': x == y,
+        'singular_member_holds': all(
+            matrix[row][column][0] <= singular_point[row][column]
+            and singular_point[row][column] <= matrix[row][column][1]
+            for row in range(size)
+            for column in range(size)
+        ),
+        'kernel_holds': all(entry == 0 for entry in singular_image),
+        'kernel_nonzero': any(entry != 0 for entry in kernel),
+        'solution_holds': mat_vec(singular_point, solution) == rhs,
+        'bounds_proper': all(
+            bounds[index][0] <= bounds[index][1] for index in range(size)
+        ),
+        'solution_in_bounds': all(
+            bounds[index][0] <= solution[index] <= bounds[index][1]
+            for index in range(size)
+        ),
+        'escaped_point_outside_bounds': any(escaped),
+    }
+
+
+def check_newton_zero_uniqueness_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean Newton zero-uniqueness slice in Python."""
+    envelope = check_certificate(
+        certificate, NEWTON_ZERO_UNIQUENESS_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Newton zero-uniqueness inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _NEWTON_ZERO_UNIQUENESS_SPEC, errors)
+    for field in _NEWTON_ZERO_UNIQUENESS_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the Newton zero-uniqueness contract'
+            )
+    facts = newton_zero_uniqueness_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _NEWTON_ZERO_UNIQUENESS_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed Newton '
+                'zero-uniqueness fact'
+            )
+    holds = all(
+        bool(facts[field])
+        for field in _NEWTON_ZERO_UNIQUENESS_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -54427,6 +54701,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     STRONG_NONSINGULARITY_CLAIM: check_strong_nonsingularity_proof,
     STRONG_H_MATRIX_CLAIM: check_strong_h_matrix_proof,
     BECK_NONSINGULARITY_CLAIM: check_beck_nonsingularity_proof,
+    NEWTON_ZERO_UNIQUENESS_CLAIM: check_newton_zero_uniqueness_proof,
     TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
         check_tolerance_recognizing_functional_proof
     ),
@@ -54960,6 +55235,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.h_matrix_radius_core.v1': ('2.9.2',),
     'kernel.strong_h_matrix.v1': ('2.9.4',),
     'kernel.beck_nonsingularity.v1': ('2.5.6',),
+    'kernel.newton_zero_uniqueness.v1': ('8.2.1',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),
