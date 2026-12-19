@@ -300,6 +300,10 @@ __all__ = [
     'formal_newton_inclusion_spec_facts',
     'formal_newton_inclusion_facts',
     'check_formal_newton_inclusion_proof',
+    'FORMAL_NEWTON_FIXED_POINT_CLAIM',
+    'formal_newton_fixed_point_spec_facts',
+    'formal_newton_fixed_point_facts',
+    'check_formal_newton_fixed_point_proof',
     'TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM',
     'tolerance_recognizing_functional_spec_facts',
     'tolerance_recognizing_functional_facts',
@@ -1234,6 +1238,9 @@ FORMAL_UNITED_CLAIM = (
 )
 FORMAL_NEWTON_INCLUSION_CLAIM = (
     'kernel.formal_newton_inclusion_core.v1'
+)
+FORMAL_NEWTON_FIXED_POINT_CLAIM = (
+    'kernel.formal_newton_fixed_point.v1'
 )
 TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
     'kernel.tolerance_recognizing_functional.v1'
@@ -17352,6 +17359,35 @@ def formal_newton_inclusion_spec_facts() -> Dict[str, Any]:
     return dict(_FORMAL_NEWTON_INCLUSION_SPEC)
 
 
+_FORMAL_NEWTON_FIXED_POINT_SPEC: Dict[str, Any] = {
+    'theorem_name': 'invariant_subset_fixed_point',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'ae_member_holds',
+        'newton_inclusion_holds',
+        'fixed_point_holds',
+        'contraction_sample_holds',
+        'containment_holds',
+        'proper_holds',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'formal_solution_existence',
+        'formal_solution_uniqueness',
+        'spectral_radius_contraction',
+        'perron_frobenius_equivalence',
+        'improper_source_semantics',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'ae_points_lie_in_formal_solution',
+}
+
+
+def formal_newton_fixed_point_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the Newton fixed-point core."""
+    return dict(_FORMAL_NEWTON_FIXED_POINT_SPEC)
+
+
 _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC: Dict[str, Any] = {
     'theorem_name': 'tolerance_membership_iff_value_nonnegative',
     'external_hypotheses': (),
@@ -25741,6 +25777,175 @@ def check_formal_newton_inclusion_proof(
     holds = all(
         bool(facts[field])
         for field in _FORMAL_NEWTON_INCLUSION_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _row_dist(
+    left: Tuple[Fraction, Fraction], right: Tuple[Fraction, Fraction]
+) -> Fraction:
+    """Componentwise Kaucher distance of two intervals."""
+    return max(abs(left[0] - right[0]), abs(left[1] - right[1]))
+
+
+def _vector_dist(
+    left: Sequence[Tuple[Fraction, Fraction]],
+    right: Sequence[Tuple[Fraction, Fraction]],
+) -> Fraction:
+    """Sup metric on interval vectors."""
+    return max(
+        (_row_dist(a, b) for a, b in zip(left, right)),
+        default=Fraction(0),
+    )
+
+
+def formal_newton_fixed_point_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute theorem 10.1.3's contracting Newton witness in Python."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Newton fixed-point inputs must be a dictionary',)}
+    a_all = _fraction_interval_matrix(inputs.get('matrixAll'))
+    a_exist = _fraction_interval_matrix(inputs.get('matrixExist'))
+    b_all = _fraction_interval_vector(inputs.get('rhsAll'))
+    b_exist = _fraction_interval_vector(inputs.get('rhsExist'))
+    point = _fraction_point_vector(inputs.get('point'))
+    star = _fraction_interval_vector(inputs.get('star'))
+    q = _fraction(inputs.get('q'))
+    errors: List[str] = []
+    for name, value in (
+        ('matrixAll', a_all),
+        ('matrixExist', a_exist),
+        ('rhsAll', b_all),
+        ('rhsExist', b_exist),
+        ('point', point),
+        ('star', star),
+        ('q', q),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        a_all is not None and a_exist is not None and b_all is not None
+        and b_exist is not None and point is not None and star is not None
+        and q is not None
+    )
+    rows = len(a_all)
+    columns = len(a_all[0])
+    if (
+        len(a_exist) != rows
+        or len(b_all) != rows
+        or len(b_exist) != rows
+        or len(star) != columns
+        or any(len(row) != columns for row in a_all)
+        or any(len(row) != columns for row in a_exist)
+        or len(point) != columns
+    ):
+        return {'errors': ('the Newton fixed-point dimensions are inconsistent',)}
+    if not (0 <= q < 1):
+        return {'errors': ('the contraction factor is outside [0, 1)',)}
+
+    ae_member_holds = True
+    newton_matrix: List[List[Tuple[Fraction, Fraction]]] = []
+    characteristic_rhs: List[Tuple[Fraction, Fraction]] = []
+    for row in range(rows):
+        all_low, all_up = _row_sum_values(a_all[row], point)
+        exist_low, exist_up = _row_sum_values(a_exist[row], point)
+        if not (
+            b_exist[row][0] - exist_up <= all_low - b_all[row][1]
+            and all_up - b_all[row][0] <= b_exist[row][1] - exist_low
+        ):
+            ae_member_holds = False
+        characteristic = [
+            (entry_all[0] + entry_exist[1], entry_all[1] + entry_exist[0])
+            for entry_all, entry_exist in zip(a_all[row], a_exist[row])
+        ]
+        characteristic_rhs.append(
+            (b_all[row][1] + b_exist[row][0], b_all[row][0] + b_exist[row][1])
+        )
+        newton_matrix.append([
+            _kaucher_sub_interval(
+                (Fraction(1), Fraction(1)) if column == row
+                else (Fraction(0), Fraction(0)),
+                characteristic[column],
+            )
+            for column in range(columns)
+        ])
+
+    def newton_map(
+        vector: Sequence[Tuple[Fraction, Fraction]]
+    ) -> List[Tuple[Fraction, Fraction]]:
+        return [
+            _kaucher_add_interval(
+                _kaucher_row_product_vector(newton_matrix[row], vector),
+                characteristic_rhs[row],
+            )
+            for row in range(rows)
+        ]
+
+    point_vector = [(value, value) for value in point]
+    image_point = newton_map(point_vector)
+    image_star = newton_map(star)
+    fixed_point_holds = image_star == list(star)
+    contraction_sample_holds = (
+        _vector_dist(image_point, star)
+        <= q * _vector_dist(point_vector, star)
+    )
+    newton_inclusion_holds = all(
+        _included_interval(point_vector[row], image_point[row])
+        for row in range(rows)
+    )
+    containment_holds = all(
+        _included_interval(point_vector[row], star[row])
+        for row in range(rows)
+    )
+    proper_holds = all(star[row][0] <= star[row][1] for row in range(rows))
+    return {
+        'errors': (),
+        'ae_member_holds': ae_member_holds,
+        'newton_inclusion_holds': newton_inclusion_holds,
+        'fixed_point_holds': fixed_point_holds,
+        'contraction_sample_holds': contraction_sample_holds,
+        'containment_holds': containment_holds,
+        'proper_holds': proper_holds,
+    }
+
+
+def check_formal_newton_fixed_point_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean Newton fixed-point slice in Python."""
+    envelope = check_certificate(
+        certificate, FORMAL_NEWTON_FIXED_POINT_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Newton fixed-point inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _FORMAL_NEWTON_FIXED_POINT_SPEC, errors
+    )
+    for field in _FORMAL_NEWTON_FIXED_POINT_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the Newton fixed-point contract'
+            )
+    facts = formal_newton_fixed_point_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _FORMAL_NEWTON_FIXED_POINT_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed Newton fixed-point fact'
+            )
+    holds = all(
+        bool(facts[field])
+        for field in _FORMAL_NEWTON_FIXED_POINT_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -56494,6 +56699,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     GLOBOPT_CONVERGENCE_CLAIM: check_globopt_convergence_proof,
     FORMAL_UNITED_CLAIM: check_formal_united_proof,
     FORMAL_NEWTON_INCLUSION_CLAIM: check_formal_newton_inclusion_proof,
+    FORMAL_NEWTON_FIXED_POINT_CLAIM: check_formal_newton_fixed_point_proof,
     TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
         check_tolerance_recognizing_functional_proof
     ),
@@ -57038,6 +57244,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.globopt_value_convergence.v1': ('3.6.2',),
     'kernel.formal_united_core.v1': ('11.2.1',),
     'kernel.formal_newton_inclusion_core.v1': ('10.1.1',),
+    'kernel.formal_newton_fixed_point.v1': ('10.1.3',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

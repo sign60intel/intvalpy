@@ -156,6 +156,7 @@ roots = [
   "kernel.GlobOptConvergenceCore",
   "kernel.FormalUnitedCore",
   "kernel.FormalNewtonInclusionCore",
+  "kernel.FormalNewtonFixedPoint",
   "kernel.ToleranceFunctional",
   "kernel.ToleranceInconsistency",
   "kernel.ToleranceRowVertex",

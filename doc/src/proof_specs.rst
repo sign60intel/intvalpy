@@ -177,6 +177,7 @@ Registered claims:
      "kernel.family_hull_monotonicity.v1",
      "kernel.family_hull_refinement_monotonicity.v1",
      "kernel.formal_ae_inner_estimate.v1",
+     "kernel.formal_newton_fixed_point.v1",
      "kernel.formal_newton_inclusion_core.v1",
      "kernel.formal_united_core.v1",
      "kernel.gauss_seidel_limit_core.v1",
@@ -439,6 +440,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/FormalAECore.lean": "f31c1764206f5f5b37c75290b9fd623c128ba99996bbe426eb55d12acc766a8d",
        "kernel/FormalAEInnerEstimate.lean": "7b4dead1d3472066bad1acc97606b6dd832371ad4dd230af031b17881bb12dea",
        "kernel/FormalAEMaximality.lean": "7eaf5f1ff13c8a72a8c8def287e006818443c62534cb743bee61454c2721c959",
+       "kernel/FormalNewtonFixedPoint.lean": "0834d8c281b6a0035f3732df61aa64e5f3dce922bc8cb822dc32349558bf00c6",
        "kernel/FormalNewtonInclusionCore.lean": "60921dae7f6204a02aaa975d2f42bc03ecacb1a626895535654b7fad31bf382d",
        "kernel/FormalUnitedCore.lean": "ec71da15eaf0e832a983f1bd3b923a43f18adc34af65a4af3b0331271f59408b",
        "kernel/GaussSeidelLimitCore.lean": "fac8e4f4004fb4f59681bc0742f2251e6026aae65d1a052c44e006d929f1486c",
@@ -5639,6 +5641,30 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.formal_newton_fixed_point.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "formal_solution_existence",
+           "formal_solution_uniqueness",
+           "spectral_radius_contraction",
+           "perron_frobenius_equivalence",
+           "improper_source_semantics",
+           "binary64_interval_arithmetic",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "formal_newton_fixed_point: theorem 10.1.3 (a contracting Kaucher Newton map has a formal solution containing the AE solution set). Definitions: rowDist of two intervals is the larger endpoint deviation, Dist of two interval vectors is the sup of rowDist over the rows; newtonMatrix row column = kaucherSub (identityRow row column) (characteristicRow A-all_row A-exist_row column) and newtonMap x row = add (productAt newtonMatrix x row) (characteristicRhs b-all_row b-exist_row), the map of (10.5). Machine-checked lemmas: each rowDist is bounded by Dist (rowDist_le_Dist) and Dist is nonnegative; invariant_iterates: for an inclusion-monotone map and a seed with seed included map seed, seed is included in every iterate map^[k] seed (the induction (10.7)-(10.9), no spectral-radius condition); le_of_forall_pow_mul_le: if a <= b + q^k d for all k with 0 <= q < 1 and 0 <= d then a <= b (Archimedean limit step); invariant_subset_fixed_point: if map is monotone, q-contracting (Dist (map u) (map v) <= q Dist u v, 0 <= q < 1) and star is a fixed point, then every invariant seed is contained in star; ae_point_subset_formal_solution: for proper A-all, A-exist, b-all, b-exist, an AE point x (the inclusion of theorem 5.2.2) and a fixed point star of the contracting Newton map, pointInterval x_row is included in star_row for every row; formal_solution_proper: a fixed point containing a point is a proper interval vector. The invariant is derived from theorem 10.1.1 (ae_member_iff_newton_inclusion). The existence and uniqueness of the formal solution (theorem 10.1.2, Schroeder's fixed-point theorem and rho(|I - Ac|) < 1) and the derivation of the contraction factor from the spectral radius (Perron-Frobenius) remain external. Lean: kernel/FormalNewtonFixedPoint.lean. Improper source data, compiled execution and binary64 arithmetic are not claimed.",
+         "proof_file": "kernel/FormalNewtonFixedPoint.lean",
+         "proof_sha256": "0834d8c281b6a0035f3732df61aa64e5f3dce922bc8cb822dc32349558bf00c6",
+         "statement_sha256": "5327d9f98a63aede45d8f2ad9352ddd898636b783d36a2976713fc0057dcc3d9",
+         "theorem_id": "kernel.formal_newton_fixed_point.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.formal_newton_inclusion_core.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -8898,11 +8924,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "9d588a9f693036046fa52e4bb09edcb2b02170ff9c66b1cd4c21e4f24340f73b",
+           "lakefile.toml": "decf7cb8ac2351f94dacbb5511e0e7b9bc621288d8db815ea79a665e9c713305",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "0fbe88f2f4a2e1762ec2c4ccbab88041fc36b57c554d003c56e0f176b94f05c3"
+           "toolchain.json": "98245f82b38e59e4df634ca938c8b81c165f4e7e7a61cfe285a40f0d2239cc48"
          },
-         "sha256": "2af81080b269d3c23d577e4d05fc84d0adb71ee475c7e3b0bdbebc6acc594e6a"
+         "sha256": "747df9297e9cb867013712542e5b6c66b023781a8c8ffffe240b243f3e2e172c"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

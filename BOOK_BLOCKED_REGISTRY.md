@@ -332,12 +332,13 @@ BCI: 0.6462.
     },
     {
       "id": "10.1.3",
-      "status": "C",
+      "status": "M",
       "scope": "partial",
       "blocked_by": [
-        "D_CONTRACT"
+        "D_FIXED_POINT",
+        "D_SPECTRAL"
       ],
-      "unblocking": "Доказать существование формального решения в общем случае или явно ограничить контракт."
+      "unblocking": "Рациональное ядро (монотонная итерация, сжимающий предел, x̃ ⊆ x*, properness) закрыто claim-ом kernel.formal_newton_fixed_point.v1; остаётся существование и единственность формального решения (Шрёдер, ρ(|I ⊖ Ac|) < 1) и вывод сжатия из ρ через Perron–Frobenius."
     },
     {
       "id": "10.2.1",

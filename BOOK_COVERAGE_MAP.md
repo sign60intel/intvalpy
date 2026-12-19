@@ -70,7 +70,7 @@ expression-полиномы + 15 solver-лемм). Solver-теория книг�
 ### 4.1 Снимок индекса
 
 - теорем: **65**
-- статусы: **M**=60, **C**=3, **W**=0, **A**=2
+- статусы: **M**=61, **C**=2, **W**=0, **A**=2
 - вес: **42.0**
 - BCI: **0.6462**
 
@@ -87,7 +87,7 @@ expression-полиномы + 15 solver-лемм). Solver-теория книг�
 | 7 | Внешнее оценивание решений | 8 | 8 | 0 | 0 | 0 | 0.5625 |
 | 8 | Нелинейные системы | 4 | 3 | 1 | 0 | 0 | 0.5 |
 | 9 | Оптимальное внешнее оценивание | 2 | 1 | 1 | 0 | 0 | 0.5 |
-| 10 | Внешнее оценивание AE-решений | 4 | 2 | 1 | 0 | 1 | 0.5 |
+| 10 | Внешнее оценивание AE-решений | 4 | 3 | 0 | 0 | 1 | 0.5 |
 | 11 | Внутреннее оценивание | 7 | 7 | 0 | 0 | 0 | 0.6429 |
 | 12 | Формальные решения | 6 | 5 | 0 | 0 | 1 | 0.5833 |
 
@@ -226,7 +226,7 @@ Erratum (P0.6): в первой редакции карты `solver.core.krawczy
 
 | Раздел | Статус | Claim ID / модуль |
 |---|---|---|
-| 10.1 Формальный подход | M + C | `kernel.formal_newton_inclusion_core.v1` (M, 10.1.1); `formal_ae.inner_estimate.v1`; `solver.core.formal_ae_residual_columns.v1` (Lean) |
+| 10.1 Формальный подход | M + C | `kernel.formal_newton_inclusion_core.v1` (M, 10.1.1); `kernel.formal_newton_fixed_point.v1` (M, 10.1.3); `formal_ae.inner_estimate.v1`; `solver.core.formal_ae_residual_columns.v1` (Lean) |
 | 10.2 Оптимальность | C | `solver.theorem.formal_ae_maximality.v1` (с внешней посылкой о maximality) |
 | 10.3–10.4 Обобщённый Гаусс–Зейдель | W | `formal_ae_certificates.py` |
 | 10.5 Предобуславливание | C | общий `preconditioning.*` claim |

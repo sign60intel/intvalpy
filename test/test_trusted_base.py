@@ -254,6 +254,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.GLOBOPT_CONVERGENCE_CLAIM,
             ip.FORMAL_UNITED_CLAIM,
             ip.FORMAL_NEWTON_INCLUSION_CLAIM,
+            ip.FORMAL_NEWTON_FIXED_POINT_CLAIM,
             ip.BAUMANN_CENTER_CORE_CLAIM,
             ip.KAUCHER_STRICT_MONOTONICITY_CLAIM,
             ip.OETTLI_SUFFICIENT_CORE_CLAIM,

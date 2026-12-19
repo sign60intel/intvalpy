@@ -7864,6 +7864,28 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.formal_newton_fixed_point.v1",
+      "bound_claim": "kernel.formal_newton_fixed_point.v1",
+      "formal_statement": "formal_newton_fixed_point: theorem 10.1.3 (a contracting Kaucher Newton map has a formal solution containing the AE solution set). Definitions: rowDist of two intervals is the larger endpoint deviation, Dist of two interval vectors is the sup of rowDist over the rows; newtonMatrix row column = kaucherSub (identityRow row column) (characteristicRow A-all_row A-exist_row column) and newtonMap x row = add (productAt newtonMatrix x row) (characteristicRhs b-all_row b-exist_row), the map of (10.5). Machine-checked lemmas: each rowDist is bounded by Dist (rowDist_le_Dist) and Dist is nonnegative; invariant_iterates: for an inclusion-monotone map and a seed with seed included map seed, seed is included in every iterate map^[k] seed (the induction (10.7)-(10.9), no spectral-radius condition); le_of_forall_pow_mul_le: if a <= b + q^k d for all k with 0 <= q < 1 and 0 <= d then a <= b (Archimedean limit step); invariant_subset_fixed_point: if map is monotone, q-contracting (Dist (map u) (map v) <= q Dist u v, 0 <= q < 1) and star is a fixed point, then every invariant seed is contained in star; ae_point_subset_formal_solution: for proper A-all, A-exist, b-all, b-exist, an AE point x (the inclusion of theorem 5.2.2) and a fixed point star of the contracting Newton map, pointInterval x_row is included in star_row for every row; formal_solution_proper: a fixed point containing a point is a proper interval vector. The invariant is derived from theorem 10.1.1 (ae_member_iff_newton_inclusion). The existence and uniqueness of the formal solution (theorem 10.1.2, Schroeder's fixed-point theorem and rho(|I - Ac|) < 1) and the derivation of the contraction factor from the spectral radius (Perron-Frobenius) remain external. Lean: kernel/FormalNewtonFixedPoint.lean. Improper source data, compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/FormalNewtonFixedPoint.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "formal_solution_existence",
+        "formal_solution_uniqueness",
+        "spectral_radius_contraction",
+        "perron_frobenius_equivalence",
+        "improper_source_semantics",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

@@ -429,6 +429,10 @@ from .proof_carrying import FORMAL_NEWTON_INCLUSION_CLAIM
 from .proof_carrying import formal_newton_inclusion_spec_facts
 from .proof_carrying import formal_newton_inclusion_facts
 from .proof_carrying import check_formal_newton_inclusion_proof
+from .proof_carrying import FORMAL_NEWTON_FIXED_POINT_CLAIM
+from .proof_carrying import formal_newton_fixed_point_spec_facts
+from .proof_carrying import formal_newton_fixed_point_facts
+from .proof_carrying import check_formal_newton_fixed_point_proof
 from .proof_carrying import TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM
 from .proof_carrying import tolerance_recognizing_functional_spec_facts
 from .proof_carrying import tolerance_recognizing_functional_facts
