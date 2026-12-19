@@ -441,6 +441,10 @@ from .proof_carrying import SUBDIVISION_SOLUTION_CORE_CLAIM
 from .proof_carrying import subdivision_solution_core_spec_facts
 from .proof_carrying import subdivision_solution_facts
 from .proof_carrying import check_subdivision_solution_core_proof
+from .proof_carrying import NONNEGATIVE_HULL_CORE_CLAIM
+from .proof_carrying import nonnegative_hull_core_spec_facts
+from .proof_carrying import nonnegative_hull_facts
+from .proof_carrying import check_nonnegative_hull_core_proof
 from .proof_carrying import TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM
 from .proof_carrying import tolerance_recognizing_functional_spec_facts
 from .proof_carrying import tolerance_recognizing_functional_facts

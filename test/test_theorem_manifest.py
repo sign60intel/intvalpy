@@ -323,6 +323,9 @@ EXPECTED_CLAIMS = {
     'kernel.subdivision_solution_core.v1': (
         ip.SUBDIVISION_SOLUTION_CORE_CLAIM
     ),
+    'kernel.nonnegative_hull_core.v1': (
+        ip.NONNEGATIVE_HULL_CORE_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

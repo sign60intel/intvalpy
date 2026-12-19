@@ -312,6 +312,10 @@ __all__ = [
     'subdivision_solution_core_spec_facts',
     'subdivision_solution_facts',
     'check_subdivision_solution_core_proof',
+    'NONNEGATIVE_HULL_CORE_CLAIM',
+    'nonnegative_hull_core_spec_facts',
+    'nonnegative_hull_facts',
+    'check_nonnegative_hull_core_proof',
     'TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM',
     'tolerance_recognizing_functional_spec_facts',
     'tolerance_recognizing_functional_facts',
@@ -1255,6 +1259,9 @@ KRAWCZYK_EXISTENCE_CORE_CLAIM = (
 )
 SUBDIVISION_SOLUTION_CORE_CLAIM = (
     'kernel.subdivision_solution_core.v1'
+)
+NONNEGATIVE_HULL_CORE_CLAIM = (
+    'kernel.nonnegative_hull_core.v1'
 )
 TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
     'kernel.tolerance_recognizing_functional.v1'
@@ -17462,6 +17469,33 @@ def subdivision_solution_core_spec_facts() -> Dict[str, Any]:
     return dict(_SUBDIVISION_SOLUTION_SPEC)
 
 
+_NONNEGATIVE_HULL_SPEC: Dict[str, Any] = {
+    'theorem_name': 'hull_outer',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'kr_mul_endpoints_hold',
+        'product_endpoints_hold',
+        'inverse_antitone_holds',
+        'hull_outer_holds',
+        'hull_attained_holds',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'formal_solution_identification',
+        'spectral_radius_contraction',
+        'perron_frobenius_equivalence',
+        'general_sign_right_hand_side',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'united_hull_is_the_endpoint_inverse_estimate',
+}
+
+
+def nonnegative_hull_core_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the nonnegative hull core."""
+    return dict(_NONNEGATIVE_HULL_SPEC)
+
+
 _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC: Dict[str, Any] = {
     'theorem_name': 'tolerance_membership_iff_value_nonnegative',
     'external_hypotheses': (),
@@ -25711,8 +25745,14 @@ def check_formal_united_proof(
 def _kaucher_sub_interval(
     left: Tuple[Fraction, Fraction], right: Tuple[Fraction, Fraction]
 ) -> Tuple[Fraction, Fraction]:
-    """Kaucher subtraction ``left ⊖ right = left + opp right``."""
-    return (left[0] - right[1], left[1] - right[0])
+    """Kaucher subtraction ``left ⊖ right = left + opp right``.
+
+    The Kaucher opposite is endpointwise, ``opp [a, b] = [-a, -b]``
+    (book (1.63)), so the difference is ``[left.low - right.low,
+    left.up - right.up]``.  This differs from the classical interval
+    subtraction ``_interval_sub``, which is ``[a - d, b - c]``.
+    """
+    return (left[0] - right[0], left[1] - right[1])
 
 
 def _kaucher_add_interval(
@@ -26112,7 +26152,7 @@ def krawczyk_existence_facts(inputs: Any) -> Dict[str, Any]:
                 (Fraction(1), Fraction(1)) if row == column
                 else (Fraction(0), Fraction(0))
             )
-            width_row.append(_kaucher_sub_interval(diagonal, summed))
+            width_row.append(_interval_sub(diagonal, summed))
         width.append(width_row)
     offset = [
         _interval_sub(box[index], (center[index], center[index]))
@@ -26352,6 +26392,178 @@ def check_subdivision_solution_core_proof(
     holds = all(
         bool(facts[field])
         for field in _SUBDIVISION_SOLUTION_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _point_matrix_product(
+    left: Sequence[Sequence[Fraction]], right: Sequence[Sequence[Fraction]]
+) -> List[List[Fraction]]:
+    size = len(left)
+    inner = len(right)
+    return [
+        [
+            sum(left[row][index] * right[index][column]
+                for index in range(inner))
+            for column in range(size)
+        ]
+        for row in range(size)
+    ]
+
+
+def _identity_matrix(size: int) -> List[List[Fraction]]:
+    return [
+        [Fraction(1) if row == column else Fraction(0) for column in range(size)]
+        for row in range(size)
+    ]
+
+
+def nonnegative_hull_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute theorem 10.2.3's hull witness in Python."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Nonnegative hull inputs must be a dictionary',)}
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    rhs = _fraction_interval_vector(inputs.get('rhs'))
+    inv_lower = _fraction_square_matrix_local(inputs.get('invLower'))
+    inv_upper = _fraction_square_matrix_local(inputs.get('invUpper'))
+    slope = _fraction_square_matrix_local(inputs.get('slope'))
+    rhs_entry = _fraction_point_vector(inputs.get('rhsEntry'))
+    inverse = _fraction_square_matrix_local(inputs.get('inverse'))
+    point = _fraction_point_vector(inputs.get('point'))
+    errors: List[str] = []
+    for name, parsed in (
+        ('matrix', matrix),
+        ('rhs', rhs),
+        ('invLower', inv_lower),
+        ('invUpper', inv_upper),
+        ('slope', slope),
+        ('rhsEntry', rhs_entry),
+        ('inverse', inverse),
+        ('point', point),
+    ):
+        if parsed is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        matrix is not None and rhs is not None and inv_lower is not None
+        and inv_upper is not None and slope is not None
+        and rhs_entry is not None and inverse is not None and point is not None
+    )
+    size = len(matrix)
+    if (
+        len(rhs) != size
+        or any(len(row) != size for row in matrix)
+        or any(len(row) != size for row in inv_lower)
+        or any(len(row) != size for row in inv_upper)
+        or any(len(row) != size for row in slope)
+        or any(len(row) != size for row in inverse)
+        or len(rhs_entry) != size
+        or len(point) != size
+    ):
+        return {'errors': ('the nonnegative hull dimensions are inconsistent',)}
+
+    lower = [[entry[0] for entry in row] for row in matrix]
+    upper = [[entry[1] for entry in row] for row in matrix]
+    rhs_lower = [entry[0] for entry in rhs]
+    rhs_upper = [entry[1] for entry in rhs]
+    identity = _identity_matrix(size)
+
+    kr_mul_endpoints = all(
+        _kaucher_mul(matrix[row][column], rhs[index])
+        == (matrix[row][column][0] * rhs[index][0],
+            matrix[row][column][1] * rhs[index][1])
+        for row in range(size)
+        for column in range(size)
+        for index in range(size)
+    )
+    product_endpoints = True
+    for row in range(size):
+        product = _kaucher_row_product_vector(matrix[row], list(rhs))
+        if product != (
+            sum(matrix[row][index][0] * rhs[index][0] for index in range(size)),
+            sum(matrix[row][index][1] * rhs[index][1] for index in range(size)),
+        ):
+            product_endpoints = False
+    inverse_antitone = (
+        _point_matrix_product(inv_lower, lower) == identity
+        and _point_matrix_product(upper, inv_upper) == identity
+        and all(entry >= 0 for row in inv_lower for entry in row)
+        and all(entry >= 0 for row in inv_upper for entry in row)
+        and all(inv_upper[i][j] <= inv_lower[i][j]
+                for i in range(size) for j in range(size))
+    )
+    lower_hull = [
+        sum(inv_upper[row][index] * rhs_lower[index]
+            for index in range(size))
+        for row in range(size)
+    ]
+    upper_hull = [
+        sum(inv_lower[row][index] * rhs_upper[index]
+            for index in range(size))
+        for row in range(size)
+    ]
+    hull_outer = all(
+        lower_hull[index] <= point[index] <= upper_hull[index]
+        for index in range(size)
+    )
+    hull_attained = (
+        _point_matrix_product(inv_upper, upper) == identity
+        and _point_matrix_product(upper, inv_upper) == identity
+        and _point_matrix_product(inv_lower, lower) == identity
+        and _point_matrix_product(lower, inv_lower) == identity
+        and all(_interval_contains(matrix[i][j], (upper[i][j], upper[i][j]))
+                for i in range(size) for j in range(size))
+        and all(_interval_contains(matrix[i][j], (lower[i][j], lower[i][j]))
+                for i in range(size) for j in range(size))
+        and all(_interval_contains(rhs[i], (rhs_lower[i], rhs_lower[i]))
+                for i in range(size))
+        and all(_interval_contains(rhs[i], (rhs_upper[i], rhs_upper[i]))
+                for i in range(size))
+    )
+    return {
+        'errors': (),
+        'kr_mul_endpoints_hold': kr_mul_endpoints,
+        'product_endpoints_hold': product_endpoints,
+        'inverse_antitone_holds': inverse_antitone,
+        'hull_outer_holds': hull_outer,
+        'hull_attained_holds': hull_attained,
+    }
+
+
+def check_nonnegative_hull_core_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean nonnegative hull slice in Python."""
+    envelope = check_certificate(
+        certificate, NONNEGATIVE_HULL_CORE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Nonnegative hull inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _NONNEGATIVE_HULL_SPEC, errors)
+    for field in _NONNEGATIVE_HULL_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the nonnegative hull contract'
+            )
+    facts = nonnegative_hull_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _NONNEGATIVE_HULL_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed nonnegative hull fact'
+            )
+    holds = all(
+        bool(facts[field]) for field in _NONNEGATIVE_HULL_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -57108,6 +57320,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     FORMAL_NEWTON_FIXED_POINT_CLAIM: check_formal_newton_fixed_point_proof,
     KRAWCZYK_EXISTENCE_CORE_CLAIM: check_krawczyk_existence_core_proof,
     SUBDIVISION_SOLUTION_CORE_CLAIM: check_subdivision_solution_core_proof,
+    NONNEGATIVE_HULL_CORE_CLAIM: check_nonnegative_hull_core_proof,
     TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
         check_tolerance_recognizing_functional_proof
     ),
@@ -57655,6 +57868,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.formal_newton_fixed_point.v1': ('10.1.3',),
     'kernel.krawczyk_existence_core.v1': ('8.3.2',),
     'kernel.subdivision_solution_core.v1': ('9.4.1',),
+    'kernel.nonnegative_hull_core.v1': ('10.2.3',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

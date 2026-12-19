@@ -257,6 +257,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.FORMAL_NEWTON_FIXED_POINT_CLAIM,
             ip.KRAWCZYK_EXISTENCE_CORE_CLAIM,
             ip.SUBDIVISION_SOLUTION_CORE_CLAIM,
+            ip.NONNEGATIVE_HULL_CORE_CLAIM,
             ip.BAUMANN_CENTER_CORE_CLAIM,
             ip.KAUCHER_STRICT_MONOTONICITY_CLAIM,
             ip.OETTLI_SUFFICIENT_CORE_CLAIM,

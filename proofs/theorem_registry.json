@@ -7927,6 +7927,27 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.nonnegative_hull_core.v1",
+      "bound_claim": "kernel.nonnegative_hull_core.v1",
+      "formal_statement": "nonnegative_hull_core: theorem 10.2.3 (nonnegative interval matrix and the optimal outer estimate of the united solution set), rational optimality core. krMul_nonneg_endpoints: proposition 10.2.2, for nonnegative factors the Kaucher product is the product of the endpoints (lower times lower, upper times upper); productAt_nonneg_endpoints: the same for the interval matrix-vector product. inverse_antitone: for point matrices A <= B with invA * A = 1 and B * invB = 1 and nonnegative invA, invB, the inverse is antitone, invB <= invA, from A^-1 - B^-1 = A^-1 (B - A) B^-1 >= 0. PointSolution: a united solution point with a slope member of the interval matrix, a right-hand side entry member of b and a nonnegative inverse of the slope. hull_outer: for nonnegative b, every solution point lies in [A_u^-1 b_l, A_l^-1 b_u]. hull_attained: both endpoints are attained by the vertex data (A_u, b_l) and (A_l, b_u). The identification of this hull with the formal solution of x = (I - A) x + b (existence and uniqueness via rho(|I - A|) < 1 and Schroeder's fixed-point theorem) and a right-hand side of mixed sign are not claimed. Lean: kernel/NonnegativeHullCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/NonnegativeHullCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "formal_solution_identification",
+        "spectral_radius_contraction",
+        "perron_frobenius_equivalence",
+        "general_sign_right_hand_side",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

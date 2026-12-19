@@ -163,6 +163,7 @@
     "kernel/NeumannInverse.lean": "78c30847e9c93d34b0b3b44b06263aa7dc0d69938d8d09b8936895e62c1b730e",
     "kernel/NeumannRegularity.lean": "0226e49678adef169915a6acdd28b6a5fff95eb3596cecff8d4d6b025794e222",
     "kernel/NewtonUniquenessCore.lean": "cb5586b534004e36d8104ea405043a6b90ae41c8da19443db0c03d4c0e97fc80",
+    "kernel/NonnegativeHullCore.lean": "a3c1d7020571e596408e4ba11edc748df120c2e9700d4e804fc98d61058f5385",
     "kernel/NonnegativeProperNaturalPower.lean": "cb85de9818f79309a4574005754b9f0d4bdc84d42519676d63f6db65982dd47e",
     "kernel/NonnegativeSolutionBox.lean": "7ff71c8c8265eb05b7d1328da3bf1b4cdae0e3ff2de477adc8396bf86f6b22b1",
     "kernel/OettliCore.lean": "31f1bad028858d701234d88f9501af18885c08fac848693cfa59b24a8a1331a3",
@@ -6777,6 +6778,29 @@
       ]
     },
     {
+      "bound_claim": "kernel.nonnegative_hull_core.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "formal_solution_identification",
+        "spectral_radius_contraction",
+        "perron_frobenius_equivalence",
+        "general_sign_right_hand_side",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "nonnegative_hull_core: theorem 10.2.3 (nonnegative interval matrix and the optimal outer estimate of the united solution set), rational optimality core. krMul_nonneg_endpoints: proposition 10.2.2, for nonnegative factors the Kaucher product is the product of the endpoints (lower times lower, upper times upper); productAt_nonneg_endpoints: the same for the interval matrix-vector product. inverse_antitone: for point matrices A <= B with invA * A = 1 and B * invB = 1 and nonnegative invA, invB, the inverse is antitone, invB <= invA, from A^-1 - B^-1 = A^-1 (B - A) B^-1 >= 0. PointSolution: a united solution point with a slope member of the interval matrix, a right-hand side entry member of b and a nonnegative inverse of the slope. hull_outer: for nonnegative b, every solution point lies in [A_u^-1 b_l, A_l^-1 b_u]. hull_attained: both endpoints are attained by the vertex data (A_u, b_l) and (A_l, b_u). The identification of this hull with the formal solution of x = (I - A) x + b (existence and uniqueness via rho(|I - A|) < 1 and Schroeder's fixed-point theorem) and a right-hand side of mixed sign are not claimed. Lean: kernel/NonnegativeHullCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/NonnegativeHullCore.lean",
+      "proof_sha256": "a3c1d7020571e596408e4ba11edc748df120c2e9700d4e804fc98d61058f5385",
+      "statement_sha256": "a58fd13b54a878eb9d6799e3c38f2ec623a9a47882a6b6c0525e5862a58810b0",
+      "theorem_id": "kernel.nonnegative_hull_core.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.nonnegative_proper_natural_power.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -8642,11 +8666,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "e54315f36a93a51497df98aba41adb7a20e3ca16b765fb45ff4036cab97cbc04",
+        "lakefile.toml": "39cc9994d077cb30d2ec49b6f762a13ffc642d69e6c1ae85c388e7c962227997",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "b1382586e9ead67d3870c8a4dc98d33f2bfd3a2b8b660a39dfcee51938be21f2"
+        "toolchain.json": "5db56077240532782101814590564c40448826ff5a1533312320bad05ca7eb76"
       },
-      "sha256": "68da6e47ffee006e553914a4a0c0f5d9019adb8ceda1dfddd6bb54ed10173daa"
+      "sha256": "6e881fe20a5f66f8ddd1b8da397233af1a63ca330855972ab82eccb065ef347f"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",
