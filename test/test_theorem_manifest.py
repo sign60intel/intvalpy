@@ -338,6 +338,9 @@ EXPECTED_CLAIMS = {
     'kernel.rational_division_dag_inclusion.v1': (
         ip.RATIONAL_DIVISION_DAG_CLAIM
     ),
+    'kernel.baumann_necessity.v1': (
+        ip.BAUMANN_NECESSITY_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

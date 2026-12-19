@@ -71,15 +71,15 @@ expression-полиномы + 15 solver-лемм). Solver-теория книг�
 
 - теорем: **65**
 - статусы: **M**=64, **C**=0, **W**=0, **A**=1
-- вес: **47.5**
-- BCI: **0.7308**
+- вес: **48.0**
+- BCI: **0.7385**
 
 ### 4.2 По главам
 
 | Глава | Тема | Теорем | M | C | W | A | BCI |
 |---|---|---|---|---|---|---|---|
 | 1 | Интервальные арифметики | 7 | 7 | 0 | 0 | 0 | 0.7857 |
-| 2 | Векторы и матрицы | 10 | 10 | 0 | 0 | 0 | 0.8 |
+| 2 | Векторы и матрицы | 10 | 10 | 0 | 0 | 0 | 0.85 |
 | 3 | Интервальное оценивание | 5 | 5 | 0 | 0 | 0 | 0.7 |
 | 4 | Постановки задач | 0 | 0 | 0 | 0 | 0 | — |
 | 5 | Множества решений | 6 | 6 | 0 | 0 | 0 | 0.9167 |
@@ -125,7 +125,7 @@ expression-полиномы + 15 solver-лемм). Solver-теория книг�
 | 2.2 Алгебраические/порядковые свойства | M (фрагмент) | `kernel.box_lattice_laws.v1` | только box meet/join |
 | 2.3 Нормы | W | `kernel/interval_norms.py` | нет claim |
 | 2.4 Метрика/топология | W | `interval_metric_topology.py`, `interval_multimetric.py` | нет claim |
-| 2.5 Неособенные матрицы | W | `linear/regularity.py` | нет claim |
+| 2.5 Неособенные матрицы | M + W | `kernel.neumann_regularity.v1`, `kernel.baumann_vertex_sign.v1`, `kernel.baumann_necessity.v1`, `kernel.strong_nonsingularity.v1`, `kernel.strong_h_matrix.v1` (M); `linear/regularity.py` (W) |
 | 2.6 Сильно неособенные | W | `linear/regularity.py` | нет claim |
 | 2.7 Обратные интервальные матрицы | W | `linear/inverse_interval_matrices.py` | Schultz enclosure — witness |
 | 2.8 M-матрицы | W | `linear/matrix_type_certificates.py` | нет claim |

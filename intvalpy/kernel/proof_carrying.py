@@ -332,6 +332,10 @@ __all__ = [
     'rational_division_dag_spec_facts',
     'rational_division_dag_facts',
     'check_rational_division_dag_proof',
+    'BAUMANN_NECESSITY_CLAIM',
+    'baumann_necessity_spec_facts',
+    'baumann_necessity_facts',
+    'check_baumann_necessity_proof',
     'TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM',
     'tolerance_recognizing_functional_spec_facts',
     'tolerance_recognizing_functional_facts',
@@ -1290,6 +1294,9 @@ AE_ORTHANT_VERTEX_CLAIM = (
 )
 RATIONAL_DIVISION_DAG_CLAIM = (
     'kernel.rational_division_dag_inclusion.v1'
+)
+BAUMANN_NECESSITY_CLAIM = (
+    'kernel.baumann_necessity.v1'
 )
 TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
     'kernel.tolerance_recognizing_functional.v1'
@@ -17634,6 +17641,29 @@ def rational_division_dag_spec_facts() -> Dict[str, Any]:
     return dict(_RATIONAL_DIVISION_DAG_SPEC)
 
 
+_BAUMANN_NECESSITY_SPEC: Dict[str, Any] = {
+    'theorem_name': 'exists_singular_of_opposite_signs',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'positive_is_vertex',
+        'negative_is_vertex',
+        'opposite_signs',
+        'root_in_cube',
+        'root_singular',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'bolzano_cauchy_segment_argument',
+        'binary64_interval_arithmetic',
+    ),
+    'conclusion': 'opposite_vertex_signs_yield_a_singular_member',
+}
+
+
+def baumann_necessity_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the Baumann necessity core."""
+    return dict(_BAUMANN_NECESSITY_SPEC)
+
+
 _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC: Dict[str, Any] = {
     'theorem_name': 'tolerance_membership_iff_value_nonnegative',
     'external_hypotheses': (),
@@ -27232,6 +27262,112 @@ def check_rational_division_dag_proof(
     if _rational_kaucher_pair(inputs.get('outer_value')) != facts['outer_value']:
         errors.append('outer value does not match the recomputed DAG evaluation')
     holds = bool(facts['value_inclusion_recomputed'])
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _baumann_vertex(matrix_lower, matrix_upper, choice):
+    return [
+        [
+            matrix_lower[row][column]
+            if choice[row][column] == 0 else matrix_upper[row][column]
+            for column in range(len(matrix_lower))
+        ]
+        for row in range(len(matrix_lower))
+    ]
+
+
+def _baumann_family(matrix_lower, matrix_upper, parameter):
+    return [
+        [
+            matrix_lower[row][column]
+            + parameter[row][column]
+            * (matrix_upper[row][column] - matrix_lower[row][column])
+            for column in range(len(matrix_lower))
+        ]
+        for row in range(len(matrix_lower))
+    ]
+
+
+def baumann_necessity_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute Baumann's necessity witness in Python."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Baumann necessity inputs must be a dictionary',)}
+    lower = _fraction_square_matrix_local(inputs.get('lower'))
+    upper = _fraction_square_matrix_local(inputs.get('upper'))
+    positive = _fraction_square_matrix_local(inputs.get('positive'))
+    negative = _fraction_square_matrix_local(inputs.get('negative'))
+    root = _fraction_square_matrix_local(inputs.get('root'))
+    errors: List[str] = []
+    for name, parsed in (
+        ('lower', lower),
+        ('upper', upper),
+        ('positive', positive),
+        ('negative', negative),
+        ('root', root),
+    ):
+        if parsed is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        lower is not None and upper is not None and positive is not None
+        and negative is not None and root is not None
+    )
+    size = len(lower)
+    if (
+        len(upper) != size
+        or len(positive) != size
+        or len(negative) != size
+        or len(root) != size
+        or any(len(row) != size for row in upper)
+    ):
+        return {'errors': ('the Baumann necessity dimensions are inconsistent',)}
+
+    is_vertex = lambda choice: all(
+        entry == 0 or entry == 1 for row in choice for entry in row
+    )
+    positive_det = _determinant(_baumann_vertex(lower, upper, positive))
+    negative_det = _determinant(_baumann_vertex(lower, upper, negative))
+    return {
+        'errors': (),
+        'positive_is_vertex': is_vertex(positive),
+        'negative_is_vertex': is_vertex(negative),
+        'opposite_signs': positive_det * negative_det < 0,
+        'root_in_cube': all(0 <= entry <= 1 for row in root for entry in row),
+        'root_singular': _determinant(_baumann_family(lower, upper, root)) == 0,
+    }
+
+
+def check_baumann_necessity_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean Baumann necessity slice in Python."""
+    envelope = check_certificate(
+        certificate, BAUMANN_NECESSITY_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Baumann necessity inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _BAUMANN_NECESSITY_SPEC, errors)
+    for field in _BAUMANN_NECESSITY_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the Baumann necessity contract')
+    facts = baumann_necessity_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _BAUMANN_NECESSITY_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed Baumann fact')
+    holds = all(
+        bool(facts[field]) for field in _BAUMANN_NECESSITY_SPEC['checked_facts']
+    )
     return CertificateCheck(not errors, tuple(errors), holds)
 
 
@@ -57992,6 +58128,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     KRAWCZYK_STRONG_REGULARITY_CLAIM: check_krawczyk_strong_regularity_proof,
     AE_ORTHANT_VERTEX_CLAIM: check_ae_orthant_vertex_proof,
     RATIONAL_DIVISION_DAG_CLAIM: check_rational_division_dag_proof,
+    BAUMANN_NECESSITY_CLAIM: check_baumann_necessity_proof,
     TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
         check_tolerance_recognizing_functional_proof
     ),
@@ -58544,6 +58681,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.krawczyk_strong_regularity.v1': ('8.3.3',),
     'kernel.ae_orthant_vertex_equations.v1': ('5.2.5',),
     'kernel.rational_division_dag_inclusion.v1': ('1.4.1',),
+    'kernel.baumann_necessity.v1': ('2.5.3',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

@@ -461,6 +461,10 @@ from .proof_carrying import RATIONAL_DIVISION_DAG_CLAIM
 from .proof_carrying import rational_division_dag_spec_facts
 from .proof_carrying import rational_division_dag_facts
 from .proof_carrying import check_rational_division_dag_proof
+from .proof_carrying import BAUMANN_NECESSITY_CLAIM
+from .proof_carrying import baumann_necessity_spec_facts
+from .proof_carrying import baumann_necessity_facts
+from .proof_carrying import check_baumann_necessity_proof
 from .proof_carrying import TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM
 from .proof_carrying import tolerance_recognizing_functional_spec_facts
 from .proof_carrying import tolerance_recognizing_functional_facts

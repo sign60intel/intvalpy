@@ -8028,6 +8028,24 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.baumann_necessity.v1",
+      "bound_claim": "kernel.baumann_necessity.v1",
+      "formal_statement": "baumann_necessity: theorem 2.5.3 (Baumann's criterion), necessity direction over the rationals. family_eq_vertex: a 0/1 parameter of the affine family gives the vertex matrix. det_edge_affine: the determinant of the affine family is affine along an edge (one coordinate varies). edge_root_of_opposite: an affine function with opposite endpoint signs has a rational root in [0,1]. edge_zero_or_middle_negative: along an edge with a negative right endpoint either the determinant vanishes somewhere on the edge or the flipped endpoint is negative. exists_singular_of_opposite_signs: if two vertex matrices have determinants of opposite strict signs, then there is a parameter in the unit cube (all coordinates in [0,1], at most one fractional) with zero determinant, i.e. a singular member of A. Together with det_ne_zero_of_vertex_sign (kernel.baumann_vertex_sign.v1) this covers the criterion (det A') (det A'') > 0 for any two vertices iff A is nonsingular. Lean: kernel/BaumannNecessity.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/BaumannNecessity.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "bolzano_cauchy_segment_argument",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

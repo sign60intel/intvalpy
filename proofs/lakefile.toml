@@ -164,6 +164,7 @@ roots = [
   "kernel.KrawczykStrongRegularity",
   "kernel.AeOrthantVertex",
   "kernel.RationalDivisionDag",
+  "kernel.BaumannNecessity",
   "kernel.ToleranceFunctional",
   "kernel.ToleranceInconsistency",
   "kernel.ToleranceRowVertex",

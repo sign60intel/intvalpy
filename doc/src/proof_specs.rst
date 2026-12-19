@@ -80,6 +80,7 @@ Registered claims:
      "kernel.ae_orthant_vertex_equations.v1",
      "kernel.aleveld_schur_core.v1",
      "kernel.baumann_center_core.v1",
+     "kernel.baumann_necessity.v1",
      "kernel.baumann_vertex_sign.v1",
      "kernel.beck_characterization.v1",
      "kernel.beck_nonsingularity.v1",
@@ -347,6 +348,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/ArithmeticLaws.lean": "6b13ba77e37d173fb68bf622aa363b86bf5a5a527d3ba15870faf3f2f4150c91",
        "kernel/Basic.lean": "5937cc0869636e4e60cee32690fe6156c4004e020fed578e199c82861b3176d4",
        "kernel/BaumannCore.lean": "c8b83cad1670fa0199760e2c217af13ebffa72c3e261da603b20e90b5e64e442",
+       "kernel/BaumannNecessity.lean": "3b1812b6e39c902ddf94cec10292eedb7f2695d11233eacbff49af62a190cd1d",
        "kernel/BaumannRegularityCore.lean": "e04340b767f4b0631f5472ca0deca573f7e81be6cab9f3494bcdab416e2cf039",
        "kernel/BeckCharacterization.lean": "93bfe9d6a7b09476eef310389a570f3d30bc87342fce7e6946d683c8776276ea",
        "kernel/BeckRegularityCore.lean": "2f5ced63d710e5ff5fbd5cfcc6e3f69666f7ecc0f0905bfc2a09db48371b7880",
@@ -1036,6 +1038,26 @@ conformance or machine-checked transcendental series remainders.
          "proof_sha256": "c8b83cad1670fa0199760e2c217af13ebffa72c3e261da603b20e90b5e64e442",
          "statement_sha256": "a6387bb0d1d5aa4dcc3c680b439fddee1285b85b1d8c354a9b49227650dbb48f",
          "theorem_id": "kernel.baumann_center_core.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
+         "bound_claim": "kernel.baumann_necessity.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "bolzano_cauchy_segment_argument",
+           "binary64_interval_arithmetic",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "baumann_necessity: theorem 2.5.3 (Baumann's criterion), necessity direction over the rationals. family_eq_vertex: a 0/1 parameter of the affine family gives the vertex matrix. det_edge_affine: the determinant of the affine family is affine along an edge (one coordinate varies). edge_root_of_opposite: an affine function with opposite endpoint signs has a rational root in [0,1]. edge_zero_or_middle_negative: along an edge with a negative right endpoint either the determinant vanishes somewhere on the edge or the flipped endpoint is negative. exists_singular_of_opposite_signs: if two vertex matrices have determinants of opposite strict signs, then there is a parameter in the unit cube (all coordinates in [0,1], at most one fractional) with zero determinant, i.e. a singular member of A. Together with det_ne_zero_of_vertex_sign (kernel.baumann_vertex_sign.v1) this covers the criterion (det A') (det A'') > 0 for any two vertices iff A is nonsingular. Lean: kernel/BaumannNecessity.lean. Compiled execution and binary64 arithmetic are not claimed.",
+         "proof_file": "kernel/BaumannNecessity.lean",
+         "proof_sha256": "3b1812b6e39c902ddf94cec10292eedb7f2695d11233eacbff49af62a190cd1d",
+         "statement_sha256": "d001d32b9e44b4a8609c08f61693e3cb43eaf2662790a9d4e5daf5ef0dd66496",
+         "theorem_id": "kernel.baumann_necessity.v1",
          "trusted_axioms": [
            "Classical.choice",
            "propext",
@@ -9094,11 +9116,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "86c901495065f947215952d48dd27653a7217deaeaa7f00586fa97aece04a2b0",
+           "lakefile.toml": "6ec468253b1f182716e46be26b6a4b095942f1f012c7f40afb66d0e25ee8e56d",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "ddb80882464c64c1a789667f35c54b133dec67040e70a9116923b7c706bbde3a"
+           "toolchain.json": "b19270deb17df1d6f977fc67576f4a32b54450cd7f397772e335947545eb1e2d"
          },
-         "sha256": "65c6be67a4782356e3a7add0da76ba04d9b4194da7c14ce2183de1e6e9468119"
+         "sha256": "b5bcee6ada0c7d58369185c662829aea47e7095bd0390e65c668b3afa8500c12"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

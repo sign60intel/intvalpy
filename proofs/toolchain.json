@@ -241,7 +241,8 @@
     "kernel.interval_metric_properties.v1",
     "kernel.krawczyk_strong_regularity.v1",
     "kernel.ae_orthant_vertex_equations.v1",
-    "kernel.rational_division_dag_inclusion.v1"
+    "kernel.rational_division_dag_inclusion.v1",
+    "kernel.baumann_necessity.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",
