@@ -6,6 +6,7 @@
     "kernel/AeKaucher.lean": "d9a59e026c17b31cad136c4f5984e566e0d49f398902449753b2f2b85b45101b",
     "kernel/AeModulus.lean": "b404159ee5916a22fd73bb8b766749c640dc8fae2a190c0baf8138fd47a5795d",
     "kernel/AeOrthant.lean": "72dcd9402810f99fcb90daddd5764e2fa4c8992851185a88cc0099ae47e6ba38",
+    "kernel/AeOrthantVertex.lean": "9ac82f6e2c0a5bb2f742b7fd1925888ca670498896f2f8c21dd952bbd0c49ac1",
     "kernel/AlefeldSchurCore.lean": "bdbd31f63939b60452024a812fc1ef90540afa24788b3be2c7b188fb5747d573",
     "kernel/ArithmeticLaws.lean": "6b13ba77e37d173fb68bf622aa363b86bf5a5a527d3ba15870faf3f2f4150c91",
     "kernel/Basic.lean": "5937cc0869636e4e60cee32690fe6156c4004e020fed578e199c82861b3176d4",
@@ -625,6 +626,28 @@
       "proof_sha256": "72dcd9402810f99fcb90daddd5764e2fa4c8992851185a88cc0099ae47e6ba38",
       "statement_sha256": "50a8ada4e8aec71011d5d453c1bb6cabfb7f966057270430e110ce93139ab5c7",
       "theorem_id": "kernel.ae_orthant_convexity.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
+      "bound_claim": "kernel.ae_orthant_vertex_equations.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "vertex_extraction_from_active_set",
+        "polyhedral_algorithm",
+        "complete_orthant_enumeration",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "ae_orthant_vertex_equations: theorem 5.2.5, vertex-equation part, rational kernel. For a sign vector the orthant is the set of points with nonnegative coordinates on true entries and nonpositive on false entries. vertexSlopeLower (vertexSlopeUpper) selects, per column, one endpoint of the characteristic row Ac according to the orthant sign: lower + upper for the lower inequality and upper + lower for the upper one. vertexSlopeLower_member and vertexSlopeUpper_member: each selected entry is an endpoint (a vertex row) of characteristicRow A-all A-exist. active_lower_is_vertex_equation (active_upper_is_vertex_equation): if the point is in the orthant and the lower (upper) inequality of the characteristic inclusion is active, i.e. (rowSum A-all x).lower - b-all.upper = b-exist.lower - (rowSum A-exist x).upper, then the vertex row times the point equals the lower (upper) endpoint of characteristicRhs b-all b-exist. The extraction of n determining equations from the active set (rank) and polyhedral algorithms are not claimed. Lean: kernel/AeOrthantVertex.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/AeOrthantVertex.lean",
+      "proof_sha256": "9ac82f6e2c0a5bb2f742b7fd1925888ca670498896f2f8c21dd952bbd0c49ac1",
+      "statement_sha256": "29a42684fa13f93374f53407682c9444b4b2d6cc42b1a13f12e0f4e8a6fa5441",
+      "theorem_id": "kernel.ae_orthant_vertex_equations.v1",
       "trusted_axioms": [
         "Classical.choice",
         "propext",
@@ -8711,11 +8734,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "92c2a30010143847a21d83bd892fe2c18eaab2ba47cf971664fd2b4f4fdc56e4",
+        "lakefile.toml": "709b8f5e7bbb3bf663c1045626253aa951b567169f7e700ef562e604e203602f",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "250cc4d73b085849c4417ebeecf3d49480b25db145083828b519f2698e28a65c"
+        "toolchain.json": "d4be8b9e4bec329bcbc546e409e5aa016cc3e0d99297f25e60a790cd3428b53c"
       },
-      "sha256": "9372afdeccf0c81bff69baf65526fa6d809dba647de3bd2e9d8923304a79c556"
+      "sha256": "4826e68f9d53d217e8db167f52e0245d7a588e13579f24b88f6b24e471495175"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

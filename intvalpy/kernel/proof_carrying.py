@@ -324,6 +324,10 @@ __all__ = [
     'krawczyk_strong_regularity_spec_facts',
     'krawczyk_strong_regularity_facts',
     'check_krawczyk_strong_regularity_proof',
+    'AE_ORTHANT_VERTEX_CLAIM',
+    'ae_orthant_vertex_spec_facts',
+    'ae_orthant_vertex_facts',
+    'check_ae_orthant_vertex_proof',
     'TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM',
     'tolerance_recognizing_functional_spec_facts',
     'tolerance_recognizing_functional_facts',
@@ -1276,6 +1280,9 @@ INTERVAL_METRIC_PROPERTIES_CLAIM = (
 )
 KRAWCZYK_STRONG_REGULARITY_CLAIM = (
     'kernel.krawczyk_strong_regularity.v1'
+)
+AE_ORTHANT_VERTEX_CLAIM = (
+    'kernel.ae_orthant_vertex_equations.v1'
 )
 TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
     'kernel.tolerance_recognizing_functional.v1'
@@ -17563,6 +17570,34 @@ def krawczyk_strong_regularity_spec_facts() -> Dict[str, Any]:
     return dict(_KRAWCZYK_STRONG_REGULARITY_SPEC)
 
 
+_AE_ORTHANT_VERTEX_SPEC: Dict[str, Any] = {
+    'theorem_name': 'active_lower_is_vertex_equation',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'orthant_holds',
+        'lower_active',
+        'upper_active',
+        'vertex_slope_lower_member',
+        'vertex_slope_upper_member',
+        'lower_vertex_equation_holds',
+        'upper_vertex_equation_holds',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'vertex_extraction_from_active_set',
+        'polyhedral_algorithm',
+        'complete_orthant_enumeration',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'active_constraints_are_vertex_equations',
+}
+
+
+def ae_orthant_vertex_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the orthant vertex equations."""
+    return dict(_AE_ORTHANT_VERTEX_SPEC)
+
+
 _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC: Dict[str, Any] = {
     'theorem_name': 'tolerance_membership_iff_value_nonnegative',
     'external_hypotheses': (),
@@ -26863,6 +26898,153 @@ def check_krawczyk_strong_regularity_proof(
     holds = all(
         bool(facts[field])
         for field in _KRAWCZYK_STRONG_REGULARITY_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def ae_orthant_vertex_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute theorem 5.2.5's vertex-equation witness in Python."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Orthant vertex inputs must be a dictionary',)}
+    a_all = _fraction_interval_matrix(inputs.get('matrixAll'))
+    a_exist = _fraction_interval_matrix(inputs.get('matrixExist'))
+    b_all = _fraction_interval_vector(inputs.get('rhsAll'))
+    b_exist = _fraction_interval_vector(inputs.get('rhsExist'))
+    point = _fraction_point_vector(inputs.get('point'))
+    sign = inputs.get('sign')
+    row = inputs.get('row')
+    errors: List[str] = []
+    for name, parsed in (
+        ('matrixAll', a_all),
+        ('matrixExist', a_exist),
+        ('rhsAll', b_all),
+        ('rhsExist', b_exist),
+        ('point', point),
+    ):
+        if parsed is None:
+            errors.append(f'{name} has the wrong shape')
+    if (not isinstance(sign, (list, tuple))
+            or any(not isinstance(item, bool) for item in sign)):
+        errors.append('sign must be a list of booleans')
+    if not isinstance(row, int) or isinstance(row, bool):
+        errors.append('row must be an integer index')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        a_all is not None and a_exist is not None and b_all is not None
+        and b_exist is not None and point is not None
+        and isinstance(sign, (list, tuple)) and isinstance(row, int)
+    )
+    size = len(a_all)
+    if (
+        len(a_exist) != size
+        or len(b_all) != size
+        or len(b_exist) != size
+        or any(len(r) != size for r in a_all)
+        or any(len(r) != size for r in a_exist)
+        or len(point) != size
+        or len(sign) != size
+        or row < 0 or row >= size
+    ):
+        return {'errors': ('the orthant vertex dimensions are inconsistent',)}
+
+    orthant = all(
+        (point[column] >= 0 if sign[column] else point[column] <= 0)
+        for column in range(size)
+    )
+
+    def row_sum_lower(row_values, values):
+        return sum(
+            min(entry[0] * value, entry[1] * value)
+            for entry, value in zip(row_values, values)
+        )
+
+    def row_sum_upper(row_values, values):
+        return sum(
+            max(entry[0] * value, entry[1] * value)
+            for entry, value in zip(row_values, values)
+        )
+
+    all_row = a_all[row]
+    exist_row = a_exist[row]
+    lower_left = row_sum_lower(all_row, point) - b_all[row][1]
+    lower_right = b_exist[row][0] - row_sum_upper(exist_row, point)
+    upper_left = row_sum_upper(all_row, point) - b_all[row][0]
+    upper_right = b_exist[row][1] - row_sum_lower(exist_row, point)
+    lower_active = lower_left == lower_right
+    upper_active = upper_left == upper_right
+
+    characteristic = [
+        (entry_all[0] + entry_exist[1], entry_all[1] + entry_exist[0])
+        for entry_all, entry_exist in zip(all_row, exist_row)
+    ]
+    slope_lower = [
+        entry[0] + other[1] if sign[column] else entry[1] + other[0]
+        for column, (entry, other) in enumerate(zip(all_row, exist_row))
+    ]
+    slope_upper = [
+        entry[1] + other[0] if sign[column] else entry[0] + other[1]
+        for column, (entry, other) in enumerate(zip(all_row, exist_row))
+    ]
+    lower_member = all(
+        slope_lower[column] in (characteristic[column][0], characteristic[column][1])
+        for column in range(size)
+    )
+    upper_member = all(
+        slope_upper[column] in (characteristic[column][0], characteristic[column][1])
+        for column in range(size)
+    )
+    rhs_lower = b_all[row][1] + b_exist[row][0]
+    rhs_upper = b_all[row][0] + b_exist[row][1]
+    lower_equation = (
+        sum(slope_lower[column] * point[column] for column in range(size))
+        == rhs_lower
+    )
+    upper_equation = (
+        sum(slope_upper[column] * point[column] for column in range(size))
+        == rhs_upper
+    )
+    return {
+        'errors': (),
+        'orthant_holds': orthant,
+        'lower_active': lower_active,
+        'upper_active': upper_active,
+        'vertex_slope_lower_member': lower_member,
+        'vertex_slope_upper_member': upper_member,
+        'lower_vertex_equation_holds': lower_equation,
+        'upper_vertex_equation_holds': upper_equation,
+    }
+
+
+def check_ae_orthant_vertex_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean orthant vertex-equation slice in Python."""
+    envelope = check_certificate(
+        certificate, AE_ORTHANT_VERTEX_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Orthant vertex inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _AE_ORTHANT_VERTEX_SPEC, errors)
+    for field in _AE_ORTHANT_VERTEX_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the orthant vertex contract')
+    facts = ae_orthant_vertex_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _AE_ORTHANT_VERTEX_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed orthant vertex fact')
+    holds = all(
+        bool(facts[field]) for field in _AE_ORTHANT_VERTEX_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -57622,6 +57804,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     NONNEGATIVE_HULL_CORE_CLAIM: check_nonnegative_hull_core_proof,
     INTERVAL_METRIC_PROPERTIES_CLAIM: check_interval_metric_properties_proof,
     KRAWCZYK_STRONG_REGULARITY_CLAIM: check_krawczyk_strong_regularity_proof,
+    AE_ORTHANT_VERTEX_CLAIM: check_ae_orthant_vertex_proof,
     TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
         check_tolerance_recognizing_functional_proof
     ),
@@ -58172,6 +58355,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.nonnegative_hull_core.v1': ('10.2.3',),
     'kernel.interval_metric_properties.v1': ('1.9.3',),
     'kernel.krawczyk_strong_regularity.v1': ('8.3.3',),
+    'kernel.ae_orthant_vertex_equations.v1': ('5.2.5',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

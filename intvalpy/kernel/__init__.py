@@ -453,6 +453,10 @@ from .proof_carrying import KRAWCZYK_STRONG_REGULARITY_CLAIM
 from .proof_carrying import krawczyk_strong_regularity_spec_facts
 from .proof_carrying import krawczyk_strong_regularity_facts
 from .proof_carrying import check_krawczyk_strong_regularity_proof
+from .proof_carrying import AE_ORTHANT_VERTEX_CLAIM
+from .proof_carrying import ae_orthant_vertex_spec_facts
+from .proof_carrying import ae_orthant_vertex_facts
+from .proof_carrying import check_ae_orthant_vertex_proof
 from .proof_carrying import TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM
 from .proof_carrying import tolerance_recognizing_functional_spec_facts
 from .proof_carrying import tolerance_recognizing_functional_facts

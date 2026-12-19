@@ -7987,6 +7987,26 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.ae_orthant_vertex_equations.v1",
+      "bound_claim": "kernel.ae_orthant_vertex_equations.v1",
+      "formal_statement": "ae_orthant_vertex_equations: theorem 5.2.5, vertex-equation part, rational kernel. For a sign vector the orthant is the set of points with nonnegative coordinates on true entries and nonpositive on false entries. vertexSlopeLower (vertexSlopeUpper) selects, per column, one endpoint of the characteristic row Ac according to the orthant sign: lower + upper for the lower inequality and upper + lower for the upper one. vertexSlopeLower_member and vertexSlopeUpper_member: each selected entry is an endpoint (a vertex row) of characteristicRow A-all A-exist. active_lower_is_vertex_equation (active_upper_is_vertex_equation): if the point is in the orthant and the lower (upper) inequality of the characteristic inclusion is active, i.e. (rowSum A-all x).lower - b-all.upper = b-exist.lower - (rowSum A-exist x).upper, then the vertex row times the point equals the lower (upper) endpoint of characteristicRhs b-all b-exist. The extraction of n determining equations from the active set (rank) and polyhedral algorithms are not claimed. Lean: kernel/AeOrthantVertex.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/AeOrthantVertex.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "vertex_extraction_from_active_set",
+        "polyhedral_algorithm",
+        "complete_orthant_enumeration",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

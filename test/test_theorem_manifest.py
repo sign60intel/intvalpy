@@ -332,6 +332,9 @@ EXPECTED_CLAIMS = {
     'kernel.krawczyk_strong_regularity.v1': (
         ip.KRAWCZYK_STRONG_REGULARITY_CLAIM
     ),
+    'kernel.ae_orthant_vertex_equations.v1': (
+        ip.AE_ORTHANT_VERTEX_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

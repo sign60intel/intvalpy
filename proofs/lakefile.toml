@@ -162,6 +162,7 @@ roots = [
   "kernel.NonnegativeHullCore",
   "kernel.IntervalMetricProperties",
   "kernel.KrawczykStrongRegularity",
+  "kernel.AeOrthantVertex",
   "kernel.ToleranceFunctional",
   "kernel.ToleranceInconsistency",
   "kernel.ToleranceRowVertex",
