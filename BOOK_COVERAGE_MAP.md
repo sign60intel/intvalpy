@@ -70,7 +70,7 @@ expression-полиномы + 15 solver-лемм). Solver-теория книг�
 ### 4.1 Снимок индекса
 
 - теорем: **65**
-- статусы: **M**=62, **C**=1, **W**=0, **A**=2
+- статусы: **M**=63, **C**=0, **W**=0, **A**=2
 - вес: **42.0**
 - BCI: **0.6462**
 
@@ -86,7 +86,7 @@ expression-полиномы + 15 solver-лемм). Solver-теория книг�
 | 6 | Допусковые множества | 6 | 6 | 0 | 0 | 0 | 0.8333 |
 | 7 | Внешнее оценивание решений | 8 | 8 | 0 | 0 | 0 | 0.5625 |
 | 8 | Нелинейные системы | 4 | 4 | 0 | 0 | 0 | 0.5 |
-| 9 | Оптимальное внешнее оценивание | 2 | 1 | 1 | 0 | 0 | 0.5 |
+| 9 | Оптимальное внешнее оценивание | 2 | 2 | 0 | 0 | 0 | 0.5 |
 | 10 | Внешнее оценивание AE-решений | 4 | 3 | 0 | 0 | 1 | 0.5 |
 | 11 | Внутреннее оценивание | 7 | 7 | 0 | 0 | 0 | 0.6429 |
 | 12 | Формальные решения | 6 | 5 | 0 | 0 | 1 | 0.5833 |
@@ -217,7 +217,7 @@ Erratum (P0.6): в первой редакции карты `solver.core.krawczy
 |---|---|---|
 | 9.1 Пассивный перебор | M + C | `solver.core.fourier_motzkin_step_sound.v1`, `solver.core.orthant_elimination_contradiction.v1`, `solver.core.elimination_trace_contradiction.v1`; `oettli.section_9_1_orthant_cell_feasibility.v1`, `solver.theorem.oettli_section_9_1_cell_feasibility.v1` |
 | 9.3 Метод Рона | W | `linear/Rohn.py` |
-| 9.4–9.5 Дробление решений | M + C | `solver.core.split_hull_equality.v1`, `solver.core.split_tree_hull_equality.v1`, `solver.core.split_width_additivity.v1`, `solver.core.subdivision_hull_inclusion.v1`; `enumeration.checked_cell_prefix.v1`, `solver.theorem.checked_cell_prefix.v1` |
+| 9.4–9.5 Дробление решений | M + C | `kernel.subdivision_solution_core.v1` (M, 9.4.1), `solver.core.split_hull_equality.v1`, `solver.core.split_tree_hull_equality.v1`, `solver.core.split_width_additivity.v1`, `solver.core.subdivision_hull_inclusion.v1`; `enumeration.checked_cell_prefix.v1`, `solver.theorem.checked_cell_prefix.v1` |
 | 9.6–9.7 Дробление параметров | C | `subdivision.pss_pps_bounds_guarantee.v1`, `solver.theorem.pss_pps_bounds_guarantee.v1` |
 | 9.8 Последовательно гарантирующие | C + W | `subdivision_certificates.py`; legacy PSS/PPS — witness-only |
 | 9.9 Связанные параметры | W | `parameter_link_certificates.py` |

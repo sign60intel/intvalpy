@@ -7906,6 +7906,27 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.subdivision_solution_core.v1",
+      "bound_claim": "kernel.subdivision_solution_core.v1",
+      "formal_statement": "subdivision_solution_core: theorem 9.4.1 (subdivision methods for solution sets), rational discrete kernel. SolutionIn matrix rhs box point means: the point is in the box, there is a slope in the interval matrix, a right-hand side entry in the interval right-hand side, and the slope equation holds at the point. zero_mem_of_solution: every point solution puts zero in the interval residual A box - b of every row (Kaucher inclusion). not_solution_of_excluded: a row whose residual does not contain zero excludes every solution from the box. splitLeft and splitRight are the children of a box split at a cut in one coordinate. solution_in_child: a solution of the parent is a solution of one of the two children. solution_in_surviving_child: if the left child is excluded by the residual test, every solution of the parent is a solution of the right child. The convergence of the leading estimates to min { x_nu | x in Xi } (lower semicontinuity of Omega, compactness, uniform continuity, real completeness) is the external part of theorem 9.4.1 and is not claimed. Lean: kernel/SubdivisionSolutionCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/SubdivisionSolutionCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "omega_lower_semicontinuity",
+        "compactness_minimum_attainment",
+        "uniform_continuity",
+        "pss_pps_convergence",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

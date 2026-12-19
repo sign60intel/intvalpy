@@ -320,6 +320,9 @@ EXPECTED_CLAIMS = {
     'kernel.krawczyk_existence_core.v1': (
         ip.KRAWCZYK_EXISTENCE_CORE_CLAIM
     ),
+    'kernel.subdivision_solution_core.v1': (
+        ip.SUBDIVISION_SOLUTION_CORE_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

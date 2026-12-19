@@ -235,7 +235,8 @@
     "kernel.formal_united_core.v1",
     "kernel.formal_newton_inclusion_core.v1",
     "kernel.formal_newton_fixed_point.v1",
-    "kernel.krawczyk_existence_core.v1"
+    "kernel.krawczyk_existence_core.v1",
+    "kernel.subdivision_solution_core.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",

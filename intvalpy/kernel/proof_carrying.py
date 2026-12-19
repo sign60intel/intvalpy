@@ -308,6 +308,10 @@ __all__ = [
     'krawczyk_existence_core_spec_facts',
     'krawczyk_existence_facts',
     'check_krawczyk_existence_core_proof',
+    'SUBDIVISION_SOLUTION_CORE_CLAIM',
+    'subdivision_solution_core_spec_facts',
+    'subdivision_solution_facts',
+    'check_subdivision_solution_core_proof',
     'TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM',
     'tolerance_recognizing_functional_spec_facts',
     'tolerance_recognizing_functional_facts',
@@ -1248,6 +1252,9 @@ FORMAL_NEWTON_FIXED_POINT_CLAIM = (
 )
 KRAWCZYK_EXISTENCE_CORE_CLAIM = (
     'kernel.krawczyk_existence_core.v1'
+)
+SUBDIVISION_SOLUTION_CORE_CLAIM = (
+    'kernel.subdivision_solution_core.v1'
 )
 TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
     'kernel.tolerance_recognizing_functional.v1'
@@ -17425,6 +17432,36 @@ def krawczyk_existence_core_spec_facts() -> Dict[str, Any]:
     return dict(_KRAWCZYK_EXISTENCE_SPEC)
 
 
+_SUBDIVISION_SOLUTION_SPEC: Dict[str, Any] = {
+    'theorem_name': 'solution_in_surviving_child',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'point_member_holds',
+        'slope_member_holds',
+        'rhs_member_holds',
+        'equation_holds',
+        'cut_ordered',
+        'residual_contains_zero',
+        'left_child_excluded',
+        'point_in_right_child',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'omega_lower_semicontinuity',
+        'compactness_minimum_attainment',
+        'uniform_continuity',
+        'pss_pps_convergence',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'subdivision_step_preserves_solution_membership',
+}
+
+
+def subdivision_solution_core_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the subdivision solution core."""
+    return dict(_SUBDIVISION_SOLUTION_SPEC)
+
+
 _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC: Dict[str, Any] = {
     'theorem_name': 'tolerance_membership_iff_value_nonnegative',
     'external_hypotheses': (),
@@ -26165,6 +26202,156 @@ def check_krawczyk_existence_core_proof(
     holds = all(
         bool(facts[field])
         for field in _KRAWCZYK_EXISTENCE_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _residual_contains_zero(
+    product: Tuple[Fraction, Fraction], rhs: Tuple[Fraction, Fraction]
+) -> bool:
+    return _interval_contains(_interval_sub(product, rhs), (Fraction(0), Fraction(0)))
+
+
+def subdivision_solution_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute theorem 9.4.1's subdivision step on a witness."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Subdivision solution inputs must be a dictionary',)}
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    rhs = _fraction_interval_vector(inputs.get('rhs'))
+    box = _fraction_interval_vector(inputs.get('box'))
+    point = _fraction_point_vector(inputs.get('point'))
+    slope = _fraction_square_matrix_local(inputs.get('slope'))
+    rhs_entry = _fraction_point_vector(inputs.get('rhsEntry'))
+    cut = _fraction(inputs.get('cut'))
+    coordinate = inputs.get('coordinate')
+    errors: List[str] = []
+    for name, parsed in (
+        ('matrix', matrix),
+        ('rhs', rhs),
+        ('box', box),
+        ('point', point),
+        ('slope', slope),
+        ('rhsEntry', rhs_entry),
+        ('cut', cut),
+    ):
+        if parsed is None:
+            errors.append(f'{name} has the wrong shape')
+    if (
+        not isinstance(coordinate, int) or isinstance(coordinate, bool)
+        or coordinate < 0
+    ):
+        errors.append('coordinate must be a nonnegative integer')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        matrix is not None and rhs is not None and box is not None
+        and point is not None and slope is not None and rhs_entry is not None
+        and cut is not None and isinstance(coordinate, int)
+    )
+    rows = len(matrix)
+    columns = len(matrix[0])
+    if (
+        len(rhs) != rows
+        or len(box) != columns
+        or len(point) != columns
+        or len(slope) != rows
+        or any(len(row) != columns for row in matrix)
+        or any(len(row) != columns for row in slope)
+        or len(rhs_entry) != rows
+        or coordinate >= columns
+    ):
+        return {'errors': ('the subdivision solution dimensions are inconsistent',)}
+
+    point_member = all(
+        _interval_contains(box[column], (point[column], point[column]))
+        for column in range(columns)
+    )
+    slope_member = all(
+        _interval_contains(matrix[row][column], (slope[row][column], slope[row][column]))
+        for row in range(rows)
+        for column in range(columns)
+    )
+    rhs_member = all(
+        _interval_contains(rhs[row], (rhs_entry[row], rhs_entry[row]))
+        for row in range(rows)
+    )
+    equation = all(
+        sum(slope[row][column] * point[column] for column in range(columns))
+        == rhs_entry[row]
+        for row in range(rows)
+    )
+    cut_ordered = box[coordinate][0] <= cut <= box[coordinate][1]
+    residuals = [
+        _residual_contains_zero(
+            _kaucher_row_product_vector(matrix[row], box), rhs[row]
+        )
+        for row in range(rows)
+    ]
+    left = [
+        (box[column][0], cut) if column == coordinate else box[column]
+        for column in range(columns)
+    ]
+    right = [
+        (cut, box[column][1]) if column == coordinate else box[column]
+        for column in range(columns)
+    ]
+    left_excluded = any(
+        not _residual_contains_zero(
+            _kaucher_row_product_vector(matrix[row], left), rhs[row]
+        )
+        for row in range(rows)
+    )
+    point_in_right = all(
+        _interval_contains(right[column], (point[column], point[column]))
+        for column in range(columns)
+    )
+    return {
+        'errors': (),
+        'point_member_holds': point_member,
+        'slope_member_holds': slope_member,
+        'rhs_member_holds': rhs_member,
+        'equation_holds': equation,
+        'cut_ordered': cut_ordered,
+        'residual_contains_zero': all(residuals),
+        'left_child_excluded': left_excluded,
+        'point_in_right_child': point_in_right,
+    }
+
+
+def check_subdivision_solution_core_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean subdivision solution slice in Python."""
+    envelope = check_certificate(
+        certificate, SUBDIVISION_SOLUTION_CORE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Subdivision solution inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _SUBDIVISION_SOLUTION_SPEC, errors)
+    for field in _SUBDIVISION_SOLUTION_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the subdivision solution contract'
+            )
+    facts = subdivision_solution_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _SUBDIVISION_SOLUTION_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed subdivision fact'
+            )
+    holds = all(
+        bool(facts[field])
+        for field in _SUBDIVISION_SOLUTION_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -56920,6 +57107,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     FORMAL_NEWTON_INCLUSION_CLAIM: check_formal_newton_inclusion_proof,
     FORMAL_NEWTON_FIXED_POINT_CLAIM: check_formal_newton_fixed_point_proof,
     KRAWCZYK_EXISTENCE_CORE_CLAIM: check_krawczyk_existence_core_proof,
+    SUBDIVISION_SOLUTION_CORE_CLAIM: check_subdivision_solution_core_proof,
     TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
         check_tolerance_recognizing_functional_proof
     ),
@@ -57466,6 +57654,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.formal_newton_inclusion_core.v1': ('10.1.1',),
     'kernel.formal_newton_fixed_point.v1': ('10.1.3',),
     'kernel.krawczyk_existence_core.v1': ('8.3.2',),
+    'kernel.subdivision_solution_core.v1': ('9.4.1',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

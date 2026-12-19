@@ -437,6 +437,10 @@ from .proof_carrying import KRAWCZYK_EXISTENCE_CORE_CLAIM
 from .proof_carrying import krawczyk_existence_core_spec_facts
 from .proof_carrying import krawczyk_existence_facts
 from .proof_carrying import check_krawczyk_existence_core_proof
+from .proof_carrying import SUBDIVISION_SOLUTION_CORE_CLAIM
+from .proof_carrying import subdivision_solution_core_spec_facts
+from .proof_carrying import subdivision_solution_facts
+from .proof_carrying import check_subdivision_solution_core_proof
 from .proof_carrying import TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM
 from .proof_carrying import tolerance_recognizing_functional_spec_facts
 from .proof_carrying import tolerance_recognizing_functional_facts

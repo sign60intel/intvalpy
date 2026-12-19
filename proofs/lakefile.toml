@@ -158,6 +158,7 @@ roots = [
   "kernel.FormalNewtonInclusionCore",
   "kernel.FormalNewtonFixedPoint",
   "kernel.KrawczykExistenceCore",
+  "kernel.SubdivisionSolutionCore",
   "kernel.ToleranceFunctional",
   "kernel.ToleranceInconsistency",
   "kernel.ToleranceRowVertex",

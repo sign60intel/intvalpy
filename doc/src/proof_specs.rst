@@ -269,6 +269,7 @@ Registered claims:
      "kernel.strong_h_matrix.v1",
      "kernel.strong_nonsingularity.v1",
      "kernel.subdiff_cone_core.v1",
+     "kernel.subdivision_solution_core.v1",
      "kernel.tolerance_box_radius.v1",
      "kernel.tolerance_correction_core.v1",
      "kernel.tolerance_formal_inner.v1",
@@ -548,6 +549,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/StrongRegularity.lean": "e4e8ecb3de28f9a017289f2913d2a070180b545b4588e124530226ee5a54ebde",
        "kernel/SubdiffConeCore.lean": "7d6571cef2313a16f9374080513127d7ddbea84c16190ce14a63cd964003e20e",
        "kernel/SubdivisionHullCore.lean": "269baaf9a88280939332f2547369b6e515933611a87c44a26876796b405e195e",
+       "kernel/SubdivisionSolutionCore.lean": "3156ca93470bf9d166297c91dceae6187c9b9e4edbfdb5d4707982367cb808cf",
        "kernel/ToleranceBoxRadius.lean": "60f294e016783d6627a9aa798c21434264c0c9f5ac15ff01cd2b7ed001e41999",
        "kernel/ToleranceCorrection.lean": "281ed2b6dcb5258fd7a09e24976852debc09fdedc9454bff23d3a9ccd6fc2333",
        "kernel/ToleranceFormalInner.lean": "6658cfb633fc9997345e8a8c62ebfa922d465d618d5f0f96eee0f0c736803d4c",
@@ -8138,6 +8140,29 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.subdivision_solution_core.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "omega_lower_semicontinuity",
+           "compactness_minimum_attainment",
+           "uniform_continuity",
+           "pss_pps_convergence",
+           "binary64_interval_arithmetic",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "subdivision_solution_core: theorem 9.4.1 (subdivision methods for solution sets), rational discrete kernel. SolutionIn matrix rhs box point means: the point is in the box, there is a slope in the interval matrix, a right-hand side entry in the interval right-hand side, and the slope equation holds at the point. zero_mem_of_solution: every point solution puts zero in the interval residual A box - b of every row (Kaucher inclusion). not_solution_of_excluded: a row whose residual does not contain zero excludes every solution from the box. splitLeft and splitRight are the children of a box split at a cut in one coordinate. solution_in_child: a solution of the parent is a solution of one of the two children. solution_in_surviving_child: if the left child is excluded by the residual test, every solution of the parent is a solution of the right child. The convergence of the leading estimates to min { x_nu | x in Xi } (lower semicontinuity of Omega, compactness, uniform continuity, real completeness) is the external part of theorem 9.4.1 and is not claimed. Lean: kernel/SubdivisionSolutionCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+         "proof_file": "kernel/SubdivisionSolutionCore.lean",
+         "proof_sha256": "3156ca93470bf9d166297c91dceae6187c9b9e4edbfdb5d4707982367cb808cf",
+         "statement_sha256": "61a6428b26459a9e251307734489f65cdcea6072eb059b9303ad424d77fbd1f9",
+         "theorem_id": "kernel.subdivision_solution_core.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.tolerance_box_radius.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -8948,11 +8973,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "36be8659ab855e27df34beeb611f423c1b33e69ca865ba06d64d182965ea6cd8",
+           "lakefile.toml": "e54315f36a93a51497df98aba41adb7a20e3ca16b765fb45ff4036cab97cbc04",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "4016e545305fe77e9e2a752f4f43667218cd87a0f8821071aa2393766b8bef13"
+           "toolchain.json": "b1382586e9ead67d3870c8a4dc98d33f2bfd3a2b8b660a39dfcee51938be21f2"
          },
-         "sha256": "88971470a46bb70e609ab12e58a06d1820e00b7b7d711e723952e726fc03bfbc"
+         "sha256": "68da6e47ffee006e553914a4a0c0f5d9019adb8ceda1dfddd6bb54ed10173daa"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",
