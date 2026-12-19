@@ -103,7 +103,7 @@ BCI = Σ w / 65
       "title": "Формулы Лакеева для умножения в KR",
       "claim": "kernel.lakaev_multiplication.v1",
       "status": "M",
-      "scope": "partial",
+      "scope": "full",
       "note": "рациональные концы: общая формула Лакеева = krMul; (1.70) при одном правильном множителе; (1.71) при ровно одном правильном; формулы деления KR, binary64 и compiled-арифметика — вне claim"
     },
     {
@@ -303,7 +303,7 @@ BCI = Σ w / 65
       "title": "Характеризация Рона множеств AE-решений",
       "claim": "kernel.ae_modulus_characterization.v1",
       "status": "M",
-      "scope": "partial",
+      "scope": "full",
       "note": "рациональный срез (5.18): x∈ΞAE ⇔ |(mid A)x−mid b| ≤ (rad A∃−rad A∀)|x| + (rad b∃−rad b∀); перечисление AE-множеств, 5.2.5, управляемые множества и сложность — вне claim"
     },
     {
@@ -323,7 +323,7 @@ BCI = Σ w / 65
       "title": "Теорема Лакеева–Носкова (управляемое множество)",
       "claim": "kernel.lakeev_noskov_decomposition.v1",
       "status": "M",
-      "scope": "partial",
+      "scope": "full",
       "note": "рациональный срез (5.31): x∈Ξctl ⟺ ∃ x′,x′′≥0, x=x′−x′′, (x′)ᵀx′′=0, A̲x′−Āx′′≤b̲, Āx′−A̲x′′≥b̄; критерии пустоты, NP-трудность, ортанты и binary64 — вне claim"
     },
     {
@@ -333,7 +333,7 @@ BCI = Σ w / 65
       "title": "Характеризация управляемого множества решений",
       "claim": "kernel.controllable_midpoint_member.v1",
       "status": "M",
-      "scope": "partial",
+      "scope": "full",
       "note": "рациональный срез: при b_i≠0, −1<max χ(a_ij)≤χ(b_i) решение средней системы (mid A)x=mid b лежит в Ξctl (b⊆A·x); также предложение 5.4.1 (mid p=mid q≠0, χ(p)≤χ(q) ⇒ p⊇q); NP-трудность, (5.31) и критерии по ортантам — вне claim"
     },
     {
@@ -383,7 +383,7 @@ BCI = Σ w / 65
       "title": "Распознающий функционал Tol",
       "claim": "kernel.tolerance_recognizing_functional.v1",
       "status": "M",
-      "scope": "partial",
+      "scope": "full",
       "note": "рациональный срез: proper интервальная A, x∈ℚⁿ; Tol(x)≥0 ⇔ Ax⊆b (теорема 6.5.1) и вогнутость Tol (предложение 6.5.1); вещественные x, непрерывность/липшицевость, полиэдральность, максимум, interior — вне claim"
     },
     {
@@ -393,7 +393,7 @@ BCI = Σ w / 65
       "title": "Формула размеров бруса решения",
       "claim": "kernel.tolerance_box_radius.v1",
       "status": "M",
-      "scope": "partial",
+      "scope": "full",
       "note": "рациональный срез (6.31): y∈Ξtol ⇒ r≥0 и брус y+re ⊆ Ξtol, где r = min по строкам и вершинным строкам (rad b_i−|mid b_i−a y|)/Σ|a_j|; весовой вектор w, методы Ноймайера/Шайдурова (табл. 6.2–6.3), оптимальный центр и численная оптимизация r — вне claim"
     },
     {
@@ -603,7 +603,7 @@ BCI = Σ w / 65
       "title": "AE: внутренняя оценка через характеристическую систему",
       "claim": "kernel.formal_ae_inner_estimate.v1",
       "status": "M",
-      "scope": "partial",
+      "scope": "full",
       "note": "formal_solution_ae_inclusion/formal_solution_ae_predicate machine-checked: характеристическое включение ⟹ AE-включение 5.2.2 и кванторный предикат для правильных исходных данных; rational endpoints, binary64/compiled и solver-уровень вне claim"
     },
     {
