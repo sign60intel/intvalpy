@@ -340,6 +340,10 @@ __all__ = [
     'hull_nonpositive_core_spec_facts',
     'hull_nonpositive_facts',
     'check_hull_nonpositive_core_proof',
+    'FORMAL_TOLERANCE_NONLINEAR_CLAIM',
+    'formal_tolerance_nonlinear_spec_facts',
+    'formal_tolerance_nonlinear_facts',
+    'check_formal_tolerance_nonlinear_proof',
     'TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM',
     'tolerance_recognizing_functional_spec_facts',
     'tolerance_recognizing_functional_facts',
@@ -1304,6 +1308,9 @@ BAUMANN_NECESSITY_CLAIM = (
 )
 HULL_NONPOSITIVE_CORE_CLAIM = (
     'kernel.hull_nonpositive_core.v1'
+)
+FORMAL_TOLERANCE_NONLINEAR_CLAIM = (
+    'kernel.formal_tolerance_nonlinear.v1'
 )
 TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
     'kernel.tolerance_recognizing_functional.v1'
@@ -17695,6 +17702,29 @@ def hull_nonpositive_core_spec_facts() -> Dict[str, Any]:
     return dict(_HULL_NONPOSITIVE_SPEC)
 
 
+_FORMAL_TOLERANCE_NONLINEAR_SPEC: Dict[str, Any] = {
+    'theorem_name': 'formal_solution_subset_tolerance',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'star_proper',
+        'box_within_star',
+        'formal_holds',
+        'entry_member',
+        'tolerance_inclusion_holds',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'concrete_nonlinear_monotonicity',
+        'binary64_interval_arithmetic',
+    ),
+    'conclusion': 'formal_solution_is_tolerance_inner_estimate',
+}
+
+
+def formal_tolerance_nonlinear_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the nonlinear tolerance core."""
+    return dict(_FORMAL_TOLERANCE_NONLINEAR_SPEC)
+
+
 _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC: Dict[str, Any] = {
     'theorem_name': 'tolerance_membership_iff_value_nonnegative',
     'external_hypotheses': (),
@@ -27527,6 +27557,114 @@ def check_hull_nonpositive_core_proof(
             errors.append(f'{field} does not match the recomputed nonpositive fact')
     holds = all(
         bool(facts[field]) for field in _HULL_NONPOSITIVE_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def formal_tolerance_nonlinear_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute theorem 11.3.2's linear-instance witness in Python."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Tolerance nonlinear inputs must be a dictionary',)}
+    parameter = _fraction_interval_matrix(inputs.get('parameter'))
+    rhs = _fraction_interval_vector(inputs.get('rhs'))
+    star = _fraction_interval_vector(inputs.get('star'))
+    box = _fraction_interval_vector(inputs.get('box'))
+    entry = _fraction_square_matrix_local(inputs.get('entry'))
+    errors: List[str] = []
+    for name, parsed in (
+        ('parameter', parameter),
+        ('rhs', rhs),
+        ('star', star),
+        ('box', box),
+        ('entry', entry),
+    ):
+        if parsed is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        parameter is not None and rhs is not None and star is not None
+        and box is not None and entry is not None
+    )
+    rows = len(parameter)
+    columns = len(parameter[0])
+    if (
+        len(rhs) != rows
+        or len(star) != columns
+        or len(box) != columns
+        or len(entry) != rows
+        or any(len(row) != columns for row in parameter)
+        or any(len(row) != columns for row in entry)
+    ):
+        return {'errors': ('the tolerance nonlinear dimensions are inconsistent',)}
+
+    star_proper = all(entry_[0] <= entry_[1] for entry_ in star)
+    box_within_star = all(
+        _interval_contains(star[index], box[index]) for index in range(columns)
+    )
+    formal_holds = all(
+        _kaucher_row_product_vector(parameter[row], list(star)) == rhs[row]
+        for row in range(rows)
+    )
+    entry_member = all(
+        _interval_contains(parameter[row][column],
+                           (entry[row][column], entry[row][column]))
+        for row in range(rows)
+        for column in range(columns)
+    )
+    tolerance_inclusion = all(
+        _interval_contains(
+            rhs[row],
+            _kaucher_row_product_vector(
+                [(entry[row][column], entry[row][column])
+                 for column in range(columns)],
+                list(box),
+            ),
+        )
+        for row in range(rows)
+    )
+    return {
+        'errors': (),
+        'star_proper': star_proper,
+        'box_within_star': box_within_star,
+        'formal_holds': formal_holds,
+        'entry_member': entry_member,
+        'tolerance_inclusion_holds': tolerance_inclusion,
+    }
+
+
+def check_formal_tolerance_nonlinear_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean nonlinear tolerance slice in Python."""
+    envelope = check_certificate(
+        certificate, FORMAL_TOLERANCE_NONLINEAR_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Tolerance nonlinear inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _FORMAL_TOLERANCE_NONLINEAR_SPEC, errors
+    )
+    for field in _FORMAL_TOLERANCE_NONLINEAR_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the tolerance nonlinear contract')
+    facts = formal_tolerance_nonlinear_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _FORMAL_TOLERANCE_NONLINEAR_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed tolerance fact')
+    holds = all(
+        bool(facts[field])
+        for field in _FORMAL_TOLERANCE_NONLINEAR_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -58290,6 +58428,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     RATIONAL_DIVISION_DAG_CLAIM: check_rational_division_dag_proof,
     BAUMANN_NECESSITY_CLAIM: check_baumann_necessity_proof,
     HULL_NONPOSITIVE_CORE_CLAIM: check_hull_nonpositive_core_proof,
+    FORMAL_TOLERANCE_NONLINEAR_CLAIM: check_formal_tolerance_nonlinear_proof,
     TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
         check_tolerance_recognizing_functional_proof
     ),
@@ -58844,6 +58983,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.rational_division_dag_inclusion.v1': ('1.4.1',),
     'kernel.baumann_necessity.v1': ('2.5.3',),
     'kernel.hull_nonpositive_core.v1': ('7.2.2',),
+    'kernel.formal_tolerance_nonlinear.v1': ('11.3.2',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

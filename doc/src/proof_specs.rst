@@ -181,6 +181,7 @@ Registered claims:
      "kernel.formal_ae_inner_estimate.v1",
      "kernel.formal_newton_fixed_point.v1",
      "kernel.formal_newton_inclusion_core.v1",
+     "kernel.formal_tolerance_nonlinear.v1",
      "kernel.formal_united_core.v1",
      "kernel.gauss_seidel_limit_core.v1",
      "kernel.globopt_value_convergence.v1",
@@ -567,6 +568,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/ToleranceBoxRadius.lean": "60f294e016783d6627a9aa798c21434264c0c9f5ac15ff01cd2b7ed001e41999",
        "kernel/ToleranceCorrection.lean": "281ed2b6dcb5258fd7a09e24976852debc09fdedc9454bff23d3a9ccd6fc2333",
        "kernel/ToleranceFormalInner.lean": "6658cfb633fc9997345e8a8c62ebfa922d465d618d5f0f96eee0f0c736803d4c",
+       "kernel/ToleranceFormalNonlinear.lean": "a68ec46f983873388b329e1e1c4c2f8ef80acb2e828760289a500e4b3ff1eb6f",
        "kernel/ToleranceFunctional.lean": "260580655d85185ee6bcc1bf71c8a3651b1efe93b9f81f461e8bbb8705849fbd",
        "kernel/ToleranceInconsistency.lean": "e585d88b7be65b3e41a078c4e0c7798ebd0500cce10fe8810463d03369dbc350",
        "kernel/ToleranceRohn.lean": "983892a6020e3cb38934ff4975e8a4c2a856b9e8773689aec56bd8b9da42ae08",
@@ -5747,6 +5749,26 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.formal_tolerance_nonlinear.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "concrete_nonlinear_monotonicity",
+           "binary64_interval_arithmetic",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "formal_tolerance_nonlinear: theorem 11.3.2 (a proper formal solution of F(a, x) = b is an inner estimate of the tolerance solution set), general logical structure. MonotoneMap: F is inclusion monotone in both arguments. ToleranceMember: interval membership in Xi_tol(F, a, b), every point parameter in a maps the box into b. formal_solution_subset_tolerance: if star is proper and F(a, star) = b then every sub-box of star is a tolerance member. point_mem_of_formal_solution: every point of star is a tolerance point solution. linearMap and linear_monotone: the linear product is a monotone map, so the linear case of ToleranceFormalInner is an instance. The monotonicity of a concrete nonlinear F is a hypothesis, not claimed. Lean: kernel/ToleranceFormalNonlinear.lean. Compiled execution and binary64 arithmetic are not claimed.",
+         "proof_file": "kernel/ToleranceFormalNonlinear.lean",
+         "proof_sha256": "a68ec46f983873388b329e1e1c4c2f8ef80acb2e828760289a500e4b3ff1eb6f",
+         "statement_sha256": "ef2cfc5e31830527e74416f143f005320524e9a453ac9b918e302b90c7a60332",
+         "theorem_id": "kernel.formal_tolerance_nonlinear.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.formal_united_core.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -9139,11 +9161,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "2b423d56401fc91e48bb6afca703bba2969d755e05e1c2ae35697d89e8c3c13d",
+           "lakefile.toml": "967ae6603570e1c99cbb5ce5f2b2c7b87d3ad151407ba4459812cd64f6cee03d",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "724f9f1aa02eedf9009dc379cbe145a04adf49a1a20e28fd9b87cacd980b3f27"
+           "toolchain.json": "4c067c0001fdf487475bc0ff952ff14aaae094242b3d38680b5a37c7dba394a1"
          },
-         "sha256": "1d95253d7a701574a94d52eaf7efee4e8b9f7ba295f5584492c9a91737035d57"
+         "sha256": "5a0ce4c49a9bccf168f59628576d1bd82e458fe8ecc496fd55961fd9308268d9"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

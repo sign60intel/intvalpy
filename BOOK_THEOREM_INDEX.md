@@ -611,10 +611,10 @@ BCI = Σ w / 65
       "kind": "theorem",
       "chapter": 11,
       "title": "Допусковое: формальное решение",
-      "claim": "kernel.tolerance_formal_inner.v1",
+      "claim": "kernel.formal_tolerance_nonlinear.v1",
       "status": "M",
       "scope": "partial",
-      "note": "tolerance_formal_inner machine-checked (линейный случай): формальное решение A x = b ⟹ A·p ⊆ b для каждой p ∈ x, т.е. x ⊆ Ξtol; нелинейное утверждение 11.3.2 для F(a,x) вне claim"
+      "note": "machine-checked: линейный случай (kernel.tolerance_formal_inner.v1) и общая логическая структура (ToleranceFormalNonlinear): для монотонного по включению F из формального решения F(a, x*) = b следует, что любой подбрус x* есть допусковый член (Ξtol(F, a, b) = {x | ∀a ∈ a: F(a, x) ∈ b}), и каждая точка x* — допусковое решение; линейный случай выведен как инстанс. Монотонность конкретного нелинейного F и binary64/compiled вне claim"
     },
     {
       "id": "11.4.2",

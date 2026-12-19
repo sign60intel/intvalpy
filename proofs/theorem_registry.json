@@ -8065,6 +8065,24 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.formal_tolerance_nonlinear.v1",
+      "bound_claim": "kernel.formal_tolerance_nonlinear.v1",
+      "formal_statement": "formal_tolerance_nonlinear: theorem 11.3.2 (a proper formal solution of F(a, x) = b is an inner estimate of the tolerance solution set), general logical structure. MonotoneMap: F is inclusion monotone in both arguments. ToleranceMember: interval membership in Xi_tol(F, a, b), every point parameter in a maps the box into b. formal_solution_subset_tolerance: if star is proper and F(a, star) = b then every sub-box of star is a tolerance member. point_mem_of_formal_solution: every point of star is a tolerance point solution. linearMap and linear_monotone: the linear product is a monotone map, so the linear case of ToleranceFormalInner is an instance. The monotonicity of a concrete nonlinear F is a hypothesis, not claimed. Lean: kernel/ToleranceFormalNonlinear.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/ToleranceFormalNonlinear.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "concrete_nonlinear_monotonicity",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

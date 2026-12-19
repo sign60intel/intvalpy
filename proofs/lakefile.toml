@@ -166,6 +166,7 @@ roots = [
   "kernel.RationalDivisionDag",
   "kernel.BaumannNecessity",
   "kernel.NonpositiveHullCore",
+  "kernel.ToleranceFormalNonlinear",
   "kernel.ToleranceFunctional",
   "kernel.ToleranceInconsistency",
   "kernel.ToleranceRowVertex",

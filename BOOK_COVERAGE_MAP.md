@@ -239,7 +239,7 @@ Erratum (P0.6): в первой редакции карты `solver.core.krawczy
 |---|---|---|
 | 11.1 Пример | W | — |
 | 11.2 Формальный подход (линейные) | C | `formal_ae.inner_estimate.v1` |
-| 11.3 Общий случай | C | `formal_ae.inner_estimate.v1` |
+| 11.3 Общий случай | M + C | `kernel.tolerance_formal_inner.v1`, `kernel.formal_tolerance_nonlinear.v1` (M); `formal_ae.inner_estimate.v1` (C) |
 | 11.4 Максимальность | C | `formal_ae.inner_maximality.v1`, `solver.theorem.formal_ae_maximality.v1`; теорема 11.4.2 — `external_hypothesis` |
 | 11.5 Коррекция | W | `inner_parameter_correction.py` |
 | 11.6 Неотрицательные матрицы | W | `nonnegative_systems.py` |
