@@ -311,6 +311,9 @@ EXPECTED_CLAIMS = {
     'kernel.formal_united_core.v1': (
         ip.FORMAL_UNITED_CLAIM
     ),
+    'kernel.formal_newton_inclusion_core.v1': (
+        ip.FORMAL_NEWTON_INCLUSION_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

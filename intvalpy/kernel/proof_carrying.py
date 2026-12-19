@@ -296,6 +296,10 @@ __all__ = [
     'formal_united_spec_facts',
     'formal_united_facts',
     'check_formal_united_proof',
+    'FORMAL_NEWTON_INCLUSION_CLAIM',
+    'formal_newton_inclusion_spec_facts',
+    'formal_newton_inclusion_facts',
+    'check_formal_newton_inclusion_proof',
     'TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM',
     'tolerance_recognizing_functional_spec_facts',
     'tolerance_recognizing_functional_facts',
@@ -1227,6 +1231,9 @@ GLOBOPT_CONVERGENCE_CLAIM = (
 )
 FORMAL_UNITED_CLAIM = (
     'kernel.formal_united_core.v1'
+)
+FORMAL_NEWTON_INCLUSION_CLAIM = (
+    'kernel.formal_newton_inclusion_core.v1'
 )
 TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
     'kernel.tolerance_recognizing_functional.v1'
@@ -17319,6 +17326,32 @@ def formal_united_spec_facts() -> Dict[str, Any]:
     return dict(_FORMAL_UNITED_SPEC)
 
 
+_FORMAL_NEWTON_INCLUSION_SPEC: Dict[str, Any] = {
+    'theorem_name': 'ae_member_iff_newton_inclusion',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'identity_row_holds',
+        'kaucher_sub_row_holds',
+        'ae_member_holds',
+        'newton_inclusion_holds',
+        'inclusion_agrees',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'improper_source_semantics',
+        'characteristic_system_solver',
+        'formal_solution_existence',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'ae_membership_iff_kaucher_newton_inclusion',
+}
+
+
+def formal_newton_inclusion_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the Newton inclusion core."""
+    return dict(_FORMAL_NEWTON_INCLUSION_SPEC)
+
+
 _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC: Dict[str, Any] = {
     'theorem_name': 'tolerance_membership_iff_value_nonnegative',
     'external_hypotheses': (),
@@ -25561,6 +25594,153 @@ def check_formal_united_proof(
             )
     holds = all(
         bool(facts[field]) for field in _FORMAL_UNITED_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _kaucher_sub_interval(
+    left: Tuple[Fraction, Fraction], right: Tuple[Fraction, Fraction]
+) -> Tuple[Fraction, Fraction]:
+    """Kaucher subtraction ``left ⊖ right = left + opp right``."""
+    return (left[0] - right[1], left[1] - right[0])
+
+
+def _kaucher_add_interval(
+    left: Tuple[Fraction, Fraction], right: Tuple[Fraction, Fraction]
+) -> Tuple[Fraction, Fraction]:
+    return (left[0] + right[0], left[1] + right[1])
+
+
+def _included_interval(
+    inner: Tuple[Fraction, Fraction], outer: Tuple[Fraction, Fraction]
+) -> bool:
+    return outer[0] <= inner[0] and inner[1] <= outer[1]
+
+
+def formal_newton_inclusion_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute theorem 10.1.1's Kaucher Newton inclusion on a witness."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Newton inclusion inputs must be a dictionary',)}
+    a_all = _fraction_interval_matrix(inputs.get('matrixAll'))
+    a_exist = _fraction_interval_matrix(inputs.get('matrixExist'))
+    b_all = _fraction_interval_vector(inputs.get('rhsAll'))
+    b_exist = _fraction_interval_vector(inputs.get('rhsExist'))
+    point = _fraction_point_vector(inputs.get('point'))
+    errors: List[str] = []
+    for name, value in (
+        ('matrixAll', a_all),
+        ('matrixExist', a_exist),
+        ('rhsAll', b_all),
+        ('rhsExist', b_exist),
+        ('point', point),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        a_all is not None and a_exist is not None and b_all is not None
+        and b_exist is not None and point is not None
+    )
+    rows = len(a_all)
+    columns = len(a_all[0])
+    if (
+        len(a_exist) != rows
+        or len(b_all) != rows
+        or len(b_exist) != rows
+        or any(len(row) != columns for row in a_all)
+        or any(len(row) != columns for row in a_exist)
+        or len(point) != columns
+    ):
+        return {'errors': ('the Newton inclusion dimensions are inconsistent',)}
+
+    identity_row_holds = True
+    kaucher_sub_row_holds = True
+    ae_member_holds = True
+    newton_inclusion_holds = True
+    for row in range(rows):
+        all_low, all_up = _row_sum_values(a_all[row], point)
+        exist_low, exist_up = _row_sum_values(a_exist[row], point)
+        if not (
+            b_exist[row][0] - exist_up <= all_low - b_all[row][1]
+            and all_up - b_all[row][0] <= b_exist[row][1] - exist_low
+        ):
+            ae_member_holds = False
+        characteristic = [
+            (entry_all[0] + entry_exist[1], entry_all[1] + entry_exist[0])
+            for entry_all, entry_exist in zip(a_all[row], a_exist[row])
+        ]
+        characteristic_rhs = (
+            b_all[row][1] + b_exist[row][0],
+            b_all[row][0] + b_exist[row][1],
+        )
+        identity = [
+            (Fraction(1), Fraction(1)) if column == row
+            else (Fraction(0), Fraction(0))
+            for column in range(columns)
+        ]
+        identity_product = _kaucher_row_product(identity, point)
+        if identity_product != (point[row], point[row]):
+            identity_row_holds = False
+        characteristic_product = _kaucher_row_product(characteristic, point)
+        difference = [
+            _kaucher_sub_interval(identity[column], characteristic[column])
+            for column in range(columns)
+        ]
+        difference_product = _kaucher_row_product(difference, point)
+        if difference_product != _kaucher_sub_interval(
+            identity_product, characteristic_product
+        ):
+            kaucher_sub_row_holds = False
+        newton = _kaucher_add_interval(difference_product, characteristic_rhs)
+        if not (newton[0] <= point[row] <= newton[1]):
+            newton_inclusion_holds = False
+    return {
+        'errors': (),
+        'identity_row_holds': identity_row_holds,
+        'kaucher_sub_row_holds': kaucher_sub_row_holds,
+        'ae_member_holds': ae_member_holds,
+        'newton_inclusion_holds': newton_inclusion_holds,
+        'inclusion_agrees': ae_member_holds == newton_inclusion_holds,
+    }
+
+
+def check_formal_newton_inclusion_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean Newton inclusion slice in Python."""
+    envelope = check_certificate(
+        certificate, FORMAL_NEWTON_INCLUSION_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Newton inclusion inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _FORMAL_NEWTON_INCLUSION_SPEC, errors
+    )
+    for field in _FORMAL_NEWTON_INCLUSION_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the Newton inclusion contract'
+            )
+    facts = formal_newton_inclusion_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _FORMAL_NEWTON_INCLUSION_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed Newton inclusion fact'
+            )
+    holds = all(
+        bool(facts[field])
+        for field in _FORMAL_NEWTON_INCLUSION_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -56313,6 +56493,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     GLOBOPT_WIDTH_CLAIM: check_globopt_width_proof,
     GLOBOPT_CONVERGENCE_CLAIM: check_globopt_convergence_proof,
     FORMAL_UNITED_CLAIM: check_formal_united_proof,
+    FORMAL_NEWTON_INCLUSION_CLAIM: check_formal_newton_inclusion_proof,
     TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
         check_tolerance_recognizing_functional_proof
     ),
@@ -56856,6 +57037,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.globopt_width_core.v1': ('3.6.1',),
     'kernel.globopt_value_convergence.v1': ('3.6.2',),
     'kernel.formal_united_core.v1': ('11.2.1',),
+    'kernel.formal_newton_inclusion_core.v1': ('10.1.1',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

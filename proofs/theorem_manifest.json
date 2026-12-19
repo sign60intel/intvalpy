@@ -111,6 +111,7 @@
     "kernel/FormalAECore.lean": "f31c1764206f5f5b37c75290b9fd623c128ba99996bbe426eb55d12acc766a8d",
     "kernel/FormalAEInnerEstimate.lean": "7b4dead1d3472066bad1acc97606b6dd832371ad4dd230af031b17881bb12dea",
     "kernel/FormalAEMaximality.lean": "7eaf5f1ff13c8a72a8c8def287e006818443c62534cb743bee61454c2721c959",
+    "kernel/FormalNewtonInclusionCore.lean": "60921dae7f6204a02aaa975d2f42bc03ecacb1a626895535654b7fad31bf382d",
     "kernel/FormalUnitedCore.lean": "ec71da15eaf0e832a983f1bd3b923a43f18adc34af65a4af3b0331271f59408b",
     "kernel/GaussSeidelLimitCore.lean": "fac8e4f4004fb4f59681bc0742f2251e6026aae65d1a052c44e006d929f1486c",
     "kernel/GlobOptConvergenceCore.lean": "de83f23117a5e6dcbdd360b07602326a2d8e903363b73695040ce2ab5c1b67d2",
@@ -5310,6 +5311,28 @@
       ]
     },
     {
+      "bound_claim": "kernel.formal_newton_inclusion_core.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "improper_source_semantics",
+        "characteristic_system_solver",
+        "formal_solution_existence",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "formal_newton_inclusion_core: theorem 10.1.1 (AE membership of a point equals the Kaucher Newton inclusion x included in (I minus Ac) x + bc). For proper interval data A-all, A-exist, b-all, b-exist and a point x: x lies in the AE solution set, i.e. for every row Included (sub (rowSum A-all_row x) b-all_row) (sub b-exist_row (rowSum A-exist_row x)), iff for every row Included (pointInterval x_row) (add (kaucherRowSum (fun column => kaucherSub (identityRow row column) (characteristicRow A-all_row A-exist_row column)) x) (characteristicRhs b-all_row b-exist_row)), where kaucherSub is a minus b = a + opp b in the Kaucher ordered group. Auxiliary lemmas: kaucherRowSum_one (the identity row Kaucher product at a point is the point interval of the coordinate), kaucherRowSum_kaucherSub (the Kaucher row product of a difference is the difference of the row products) and included_iff_kaucherSub_add (x included in (x minus y) + rhs iff y included in rhs). The proof composes ae_characterization_kaucher (theorem 5.2.3). The general AE quantifier semantics for improper source data, the characteristic system solver and formal solution existence are not claimed. Lean: kernel/FormalNewtonInclusionCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/FormalNewtonInclusionCore.lean",
+      "proof_sha256": "60921dae7f6204a02aaa975d2f42bc03ecacb1a626895535654b7fad31bf382d",
+      "statement_sha256": "aec96a9e3b59cdfe1a03d68009bcf0040a057679c3a47966c57a08d01461bc40",
+      "theorem_id": "kernel.formal_newton_inclusion_core.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.formal_united_core.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -8547,11 +8570,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "c3d949f6071ac642e9ae7e3b167fe0ed6b5e49027d3cd45012e76e9e39e3cf2b",
+        "lakefile.toml": "9d588a9f693036046fa52e4bb09edcb2b02170ff9c66b1cd4c21e4f24340f73b",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "e3172e6fd03bf3f4d1bb956031c182bab27f6c79aa5ebfca872bd3a49b34b09b"
+        "toolchain.json": "0fbe88f2f4a2e1762ec2c4ccbab88041fc36b57c554d003c56e0f176b94f05c3"
       },
-      "sha256": "37b2e3ac0eb6903290e0564dc2016e9087ab02d70691e662deab8f811af9f2c2"
+      "sha256": "2af81080b269d3c23d577e4d05fc84d0adb71ee475c7e3b0bdbebc6acc594e6a"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

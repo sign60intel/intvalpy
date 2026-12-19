@@ -7844,6 +7844,26 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.formal_newton_inclusion_core.v1",
+      "bound_claim": "kernel.formal_newton_inclusion_core.v1",
+      "formal_statement": "formal_newton_inclusion_core: theorem 10.1.1 (AE membership of a point equals the Kaucher Newton inclusion x included in (I minus Ac) x + bc). For proper interval data A-all, A-exist, b-all, b-exist and a point x: x lies in the AE solution set, i.e. for every row Included (sub (rowSum A-all_row x) b-all_row) (sub b-exist_row (rowSum A-exist_row x)), iff for every row Included (pointInterval x_row) (add (kaucherRowSum (fun column => kaucherSub (identityRow row column) (characteristicRow A-all_row A-exist_row column)) x) (characteristicRhs b-all_row b-exist_row)), where kaucherSub is a minus b = a + opp b in the Kaucher ordered group. Auxiliary lemmas: kaucherRowSum_one (the identity row Kaucher product at a point is the point interval of the coordinate), kaucherRowSum_kaucherSub (the Kaucher row product of a difference is the difference of the row products) and included_iff_kaucherSub_add (x included in (x minus y) + rhs iff y included in rhs). The proof composes ae_characterization_kaucher (theorem 5.2.3). The general AE quantifier semantics for improper source data, the characteristic system solver and formal solution existence are not claimed. Lean: kernel/FormalNewtonInclusionCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/FormalNewtonInclusionCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "improper_source_semantics",
+        "characteristic_system_solver",
+        "formal_solution_existence",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }
