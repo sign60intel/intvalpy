@@ -308,6 +308,9 @@ EXPECTED_CLAIMS = {
     'kernel.globopt_value_convergence.v1': (
         ip.GLOBOPT_CONVERGENCE_CLAIM
     ),
+    'kernel.formal_united_core.v1': (
+        ip.FORMAL_UNITED_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

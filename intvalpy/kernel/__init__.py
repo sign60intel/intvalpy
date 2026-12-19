@@ -421,6 +421,10 @@ from .proof_carrying import GLOBOPT_CONVERGENCE_CLAIM
 from .proof_carrying import globopt_convergence_spec_facts
 from .proof_carrying import globopt_convergence_facts
 from .proof_carrying import check_globopt_convergence_proof
+from .proof_carrying import FORMAL_UNITED_CLAIM
+from .proof_carrying import formal_united_spec_facts
+from .proof_carrying import formal_united_facts
+from .proof_carrying import check_formal_united_proof
 from .proof_carrying import TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM
 from .proof_carrying import tolerance_recognizing_functional_spec_facts
 from .proof_carrying import tolerance_recognizing_functional_facts

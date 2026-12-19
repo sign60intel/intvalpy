@@ -292,6 +292,10 @@ __all__ = [
     'globopt_convergence_spec_facts',
     'globopt_convergence_facts',
     'check_globopt_convergence_proof',
+    'FORMAL_UNITED_CLAIM',
+    'formal_united_spec_facts',
+    'formal_united_facts',
+    'check_formal_united_proof',
     'TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM',
     'tolerance_recognizing_functional_spec_facts',
     'tolerance_recognizing_functional_facts',
@@ -1220,6 +1224,9 @@ GLOBOPT_WIDTH_CLAIM = (
 )
 GLOBOPT_CONVERGENCE_CLAIM = (
     'kernel.globopt_value_convergence.v1'
+)
+FORMAL_UNITED_CLAIM = (
+    'kernel.formal_united_core.v1'
 )
 TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
     'kernel.tolerance_recognizing_functional.v1'
@@ -17285,6 +17292,33 @@ def globopt_convergence_spec_facts() -> Dict[str, Any]:
     return dict(_GLOBOPT_CONVERGENCE_SPEC)
 
 
+_FORMAL_UNITED_SPEC: Dict[str, Any] = {
+    'theorem_name': 'formal_solution_subset_united',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'entry_member_holds',
+        'point_rhs_member_holds',
+        'product_holds',
+        'united_member_holds',
+        'dual_row_inclusions_hold',
+        'equivalence_holds',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'formal_solution_existence',
+        'formal_solution_computation',
+        'improper_source_semantics',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'formal_solution_is_inner_estimate_of_united_solution_set',
+}
+
+
+def formal_united_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the formal united-solution core."""
+    return dict(_FORMAL_UNITED_SPEC)
+
+
 _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC: Dict[str, Any] = {
     'theorem_name': 'tolerance_membership_iff_value_nonnegative',
     'external_hypotheses': (),
@@ -25379,6 +25413,154 @@ def check_globopt_convergence_proof(
     holds = all(
         bool(facts[field])
         for field in _GLOBOPT_CONVERGENCE_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def formal_united_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the rational formal united-solution witness."""
+    if not isinstance(inputs, dict):
+        return {
+            'errors': ('Formal united-solution inputs must be a dictionary',)
+        }
+
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    rhs = _fraction_interval_vector(inputs.get('rhs'))
+    point = _fraction_point_vector(inputs.get('point'))
+    entry = _fraction_square_matrix_local(inputs.get('entry'))
+    point_rhs = _fraction_point_vector(inputs.get('pointRhs'))
+    errors: List[str] = []
+    for name, value in (
+        ('matrix', matrix),
+        ('rhs', rhs),
+        ('point', point),
+        ('entry', entry),
+        ('pointRhs', point_rhs),
+    ):
+        if value is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        matrix is not None
+        and rhs is not None
+        and point is not None
+        and entry is not None
+        and point_rhs is not None
+    )
+    size = len(matrix)
+    if (
+        size == 0
+        or any(len(row) != size for row in matrix)
+        or len(rhs) != size
+        or len(point) != size
+        or len(entry) != size
+        or any(len(row) != size for row in entry)
+        or len(point_rhs) != size
+    ):
+        return {
+            'errors': (
+                'matrix, entry, rhs, point and pointRhs must share one '
+                'dimension',
+            )
+        }
+
+    def magnitude(entry_value):
+        return max(abs(entry_value[0]), abs(entry_value[1]))
+
+    def point_product(interval, value):
+        lower, upper = interval
+        if value >= 0:
+            return (lower * value, upper * value)
+        return (upper * value, lower * value)
+
+    entry_member = all(
+        matrix[row][column][0] <= entry[row][column]
+        <= matrix[row][column][1]
+        for row in range(size)
+        for column in range(size)
+    )
+    point_rhs_member = all(
+        rhs[index][0] <= point_rhs[index] <= rhs[index][1]
+        for index in range(size)
+    )
+    product = [
+        sum(entry[row][index] * point[index] for index in range(size))
+        for row in range(size)
+    ]
+    product_holds = all(product[row] == point_rhs[row] for row in range(size))
+    united_member = entry_member and point_rhs_member and product_holds
+    row_products = []
+    for row in range(size):
+        lower = sum(
+            point_product(matrix[row][column], point[column])[0]
+            for column in range(size)
+        )
+        upper = sum(
+            point_product(matrix[row][column], point[column])[1]
+            for column in range(size)
+        )
+        row_products.append((lower, upper))
+    dual_products = [(upper, lower) for lower, upper in row_products]
+    dual_inclusions = all(
+        rhs[row][0] <= dual_products[row][0]
+        and dual_products[row][1] <= rhs[row][1]
+        for row in range(size)
+    )
+    return {
+        'errors': (),
+        'matrix': matrix,
+        'rhs': rhs,
+        'point': point,
+        'entry': entry,
+        'pointRhs': point_rhs,
+        'product': product,
+        'row_products': row_products,
+        'dual_products': dual_products,
+        'entry_member_holds': entry_member,
+        'point_rhs_member_holds': point_rhs_member,
+        'product_holds': product_holds,
+        'united_member_holds': united_member,
+        'dual_row_inclusions_hold': dual_inclusions,
+        'equivalence_holds': united_member == dual_inclusions,
+    }
+
+
+def check_formal_united_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean formal united-solution slice in Python."""
+    envelope = check_certificate(
+        certificate, FORMAL_UNITED_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Formal united-solution inputs must be a dictionary',),
+            False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _FORMAL_UNITED_SPEC, errors)
+    for field in _FORMAL_UNITED_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the formal united-solution contract'
+            )
+    facts = formal_united_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _FORMAL_UNITED_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed formal '
+                'united-solution fact'
+            )
+    holds = all(
+        bool(facts[field]) for field in _FORMAL_UNITED_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -56130,6 +56312,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     GAUSS_SEIDEL_LIMIT_CLAIM: check_gauss_seidel_limit_proof,
     GLOBOPT_WIDTH_CLAIM: check_globopt_width_proof,
     GLOBOPT_CONVERGENCE_CLAIM: check_globopt_convergence_proof,
+    FORMAL_UNITED_CLAIM: check_formal_united_proof,
     TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
         check_tolerance_recognizing_functional_proof
     ),
@@ -56672,6 +56855,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.gauss_seidel_limit_core.v1': ('7.3.1',),
     'kernel.globopt_width_core.v1': ('3.6.1',),
     'kernel.globopt_value_convergence.v1': ('3.6.2',),
+    'kernel.formal_united_core.v1': ('11.2.1',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

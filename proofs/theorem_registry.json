@@ -7824,6 +7824,26 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.formal_united_core.v1",
+      "bound_claim": "kernel.formal_united_core.v1",
+      "formal_statement": "formal_united_core: theorem 11.2.1 (a proper formal solution of the dualization system is an inner estimate of the united solution set). For a proper interval matrix A, a proper right-hand side b and a point x: (11.5) x lies in the united solution set Xi_uni(A, b) iff every row of the dual row product is included in the right-hand side, Included (dual (rowSum A_row x)) (b_row) (united_member_iff). The proof uses intersect_iff_dual_included (a proper interval and another proper interval intersect iff the dual of the first is included in the second), rowSum_mem_iff (the range of the interval row product) and linear_sum_bounds_holds. Moreover productAt (dual A) (PointVector x) row = dual (rowSum A_row x) (productAt_dual_point), Kaucher products are inclusion monotone in the right argument (included_productAt_of_point), and if (dual A) x* = b row by row then every point of x* lies in Xi_uni(A, b) (formal_solution_subset_united). The existence or computation of a formal solution and improper source data are not claimed. Lean: kernel/FormalUnitedCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/FormalUnitedCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "formal_solution_existence",
+        "formal_solution_computation",
+        "improper_source_semantics",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

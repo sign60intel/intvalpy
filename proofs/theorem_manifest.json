@@ -111,6 +111,7 @@
     "kernel/FormalAECore.lean": "f31c1764206f5f5b37c75290b9fd623c128ba99996bbe426eb55d12acc766a8d",
     "kernel/FormalAEInnerEstimate.lean": "7b4dead1d3472066bad1acc97606b6dd832371ad4dd230af031b17881bb12dea",
     "kernel/FormalAEMaximality.lean": "7eaf5f1ff13c8a72a8c8def287e006818443c62534cb743bee61454c2721c959",
+    "kernel/FormalUnitedCore.lean": "ec71da15eaf0e832a983f1bd3b923a43f18adc34af65a4af3b0331271f59408b",
     "kernel/GaussSeidelLimitCore.lean": "fac8e4f4004fb4f59681bc0742f2251e6026aae65d1a052c44e006d929f1486c",
     "kernel/GlobOptConvergenceCore.lean": "de83f23117a5e6dcbdd360b07602326a2d8e903363b73695040ce2ab5c1b67d2",
     "kernel/GlobOptWidthCore.lean": "b3d56caebea039d653312ae7e9cda57ea6b34acb9d8bccaa33d154554547eca4",
@@ -5309,6 +5310,28 @@
       ]
     },
     {
+      "bound_claim": "kernel.formal_united_core.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "formal_solution_existence",
+        "formal_solution_computation",
+        "improper_source_semantics",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "formal_united_core: theorem 11.2.1 (a proper formal solution of the dualization system is an inner estimate of the united solution set). For a proper interval matrix A, a proper right-hand side b and a point x: (11.5) x lies in the united solution set Xi_uni(A, b) iff every row of the dual row product is included in the right-hand side, Included (dual (rowSum A_row x)) (b_row) (united_member_iff). The proof uses intersect_iff_dual_included (a proper interval and another proper interval intersect iff the dual of the first is included in the second), rowSum_mem_iff (the range of the interval row product) and linear_sum_bounds_holds. Moreover productAt (dual A) (PointVector x) row = dual (rowSum A_row x) (productAt_dual_point), Kaucher products are inclusion monotone in the right argument (included_productAt_of_point), and if (dual A) x* = b row by row then every point of x* lies in Xi_uni(A, b) (formal_solution_subset_united). The existence or computation of a formal solution and improper source data are not claimed. Lean: kernel/FormalUnitedCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/FormalUnitedCore.lean",
+      "proof_sha256": "ec71da15eaf0e832a983f1bd3b923a43f18adc34af65a4af3b0331271f59408b",
+      "statement_sha256": "ed8a8fac80d6d175ee1b7466a115a1f47e33da883f968772249ead819bb4816b",
+      "theorem_id": "kernel.formal_united_core.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.gauss_seidel_limit_core.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -8524,11 +8547,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "fea3dfb90ba7b275e782336d6fa2b5c7bfdb1c089e92aef65a2f01e1461b77d1",
+        "lakefile.toml": "c3d949f6071ac642e9ae7e3b167fe0ed6b5e49027d3cd45012e76e9e39e3cf2b",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "48e657d7bfac59afa4cfe63ee6841b6bd24aca2822d6531b79f3c0b424203aa0"
+        "toolchain.json": "e3172e6fd03bf3f4d1bb956031c182bab27f6c79aa5ebfca872bd3a49b34b09b"
       },
-      "sha256": "b681aeb86e30990aae109257ddf470ea668c04c6b89c45c50b21555125f38045"
+      "sha256": "37b2e3ac0eb6903290e0564dc2016e9087ab02d70691e662deab8f811af9f2c2"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",
