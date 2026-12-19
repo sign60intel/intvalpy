@@ -7967,6 +7967,26 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.krawczyk_strong_regularity.v1",
+      "bound_claim": "kernel.krawczyk_strong_regularity.v1",
+      "formal_statement": "krawczyk_strong_regularity: proposition 8.3.3, the strong-nonsingularity conclusion of the strict Krawczyk box test, rational kernel. abs_le_mag_of_member: a point contained in an interval is bounded by the interval magnitude. member_fixed_point_nonsingular: if a point matrix M is contained entrywise in an interval matrix C with strict Collatz bound sum_j mag(C i j) * v j < v i for a positive vector v, then every fixed point z = M z is zero (weighted Collatz argument, no spectral radius). fixed_point_of_zero: if S' z = 0 then z = (I - Lambda S') z componentwise. matrix_member: if S' is a member of the interval slope matrix S then I - Lambda S' is contained in the Krawczyk width matrix I - Lambda S. strong_regularity: under the strict Collatz bound on the width matrix, every member S' of S is nonsingular, i.e. S is strongly nonsingular. The existence of the unique solution in X (Brouwer) is not claimed. Lean: kernel/KrawczykStrongRegularity.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/KrawczykStrongRegularity.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "brouwer_fixed_point",
+        "existence_of_solution",
+        "spectral_radius_criterion",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

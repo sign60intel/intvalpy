@@ -511,10 +511,10 @@ BCI = Σ w / 65
       "kind": "proposition",
       "chapter": 8,
       "title": "K(X, x̃) ⊆ int X влечёт единственность",
-      "claim": "kernel.krawczyk_uniqueness_core.v1",
+      "claim": "kernel.krawczyk_strong_regularity.v1",
       "status": "M",
       "scope": "partial",
-      "note": "krawczyk_zero_unique machine-checked: единственность нуля из rad K < rad X и Collatz-сжатия |I−ΛS| (без спектрального радиуса); существование (Брауэр), сильная неособенность и ρ вне claim"
+      "note": "machine-checked: krawczyk_zero_unique (KrawczykUniquenessCore) — единственность нуля из rad K < rad X и Collatz-сжатия |I − ΛS| (без ρ); strong_regularity (KrawczykStrongRegularity) — сильная неособенность S: из строгого Collatz-неравенства на матрице ширины |I − ΛS| каждый член S′ ∈ S неособен (член фиксированной точки z = (I − ΛS′)z, взвешенный Collatz-аргумент). Существование решения в X (Брауэр) и ρ-критерий вне claim"
     },
     {
       "id": "8.4.1",

@@ -161,6 +161,7 @@ roots = [
   "kernel.SubdivisionSolutionCore",
   "kernel.NonnegativeHullCore",
   "kernel.IntervalMetricProperties",
+  "kernel.KrawczykStrongRegularity",
   "kernel.ToleranceFunctional",
   "kernel.ToleranceInconsistency",
   "kernel.ToleranceRowVertex",

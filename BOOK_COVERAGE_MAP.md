@@ -196,7 +196,7 @@ trusted-base claim. Это кандидат на отдельную сюиту, 
 |---|---|---|
 | 8.1 Интервальный Ньютон | W | `nonlinear_operator_certificates.py` |
 | 8.2 Многомерный Ньютон | W | то же |
-| 8.3 Кравчик | M + C | `kernel.krawczyk_existence_core.v1` (M, 8.3.2); `kernel.krawczyk_uniqueness_core.v1` (M, 8.3.3); `solver.theorem.krawczyk_uniqueness.v1`, `existence.krawczyk_uniqueness.v1` — контракты; Lean-ядро `solver.core.krawczyk_*` относится к линейному Кравчику §7.6 |
+| 8.3 Кравчик | M + C | `kernel.krawczyk_existence_core.v1` (M, 8.3.2); `kernel.krawczyk_uniqueness_core.v1` и `kernel.krawczyk_strong_regularity.v1` (M, 8.3.3); `solver.theorem.krawczyk_uniqueness.v1`, `existence.krawczyk_uniqueness.v1` — контракты; Lean-ядро `solver.core.krawczyk_*` относится к линейному Кравчику §7.6 |
 | 8.4 Модификации Ньютона | W | `nonlinear_operator_certificates.py` |
 | 8.5 Внешнее оценивание уравнений | W | `external_evaluation.py` |
 | 8.6 Глобальное решение | W | `solution_existence.py` |

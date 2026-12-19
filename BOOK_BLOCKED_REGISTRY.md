@@ -212,10 +212,9 @@ BCI: 0.7308.
       "status": "M",
       "scope": "partial",
       "blocked_by": [
-        "D_FIXED_POINT",
-        "D_SPECTRAL"
+        "D_FIXED_POINT"
       ],
-      "unblocking": "Доказать сильную неособенность через ρ(|I−ΛS|) < 1 после решения по спектральному радиусу; существование — через Брауэра."
+      "unblocking": "Единственность нуля и сильная неособенность S по строгому Collatz-свидетельству закрыты claim-ами kernel.krawczyk_uniqueness_core.v1 и kernel.krawczyk_strong_regularity.v1; остаётся существование решения (Брауэр) и ρ-критерий."
     },
     {
       "id": "8.4.1",

@@ -320,6 +320,10 @@ __all__ = [
     'interval_metric_properties_spec_facts',
     'interval_metric_properties_facts',
     'check_interval_metric_properties_proof',
+    'KRAWCZYK_STRONG_REGULARITY_CLAIM',
+    'krawczyk_strong_regularity_spec_facts',
+    'krawczyk_strong_regularity_facts',
+    'check_krawczyk_strong_regularity_proof',
     'TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM',
     'tolerance_recognizing_functional_spec_facts',
     'tolerance_recognizing_functional_facts',
@@ -1269,6 +1273,9 @@ NONNEGATIVE_HULL_CORE_CLAIM = (
 )
 INTERVAL_METRIC_PROPERTIES_CLAIM = (
     'kernel.interval_metric_properties.v1'
+)
+KRAWCZYK_STRONG_REGULARITY_CLAIM = (
+    'kernel.krawczyk_strong_regularity.v1'
 )
 TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
     'kernel.tolerance_recognizing_functional.v1'
@@ -17529,6 +17536,33 @@ def interval_metric_properties_spec_facts() -> Dict[str, Any]:
     return dict(_INTERVAL_METRIC_PROPERTIES_SPEC)
 
 
+_KRAWCZYK_STRONG_REGULARITY_SPEC: Dict[str, Any] = {
+    'theorem_name': 'strong_regularity',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'witness_positive',
+        'collatz_holds',
+        'member_holds',
+        'fixed_point_holds',
+        'slope_zero_holds',
+        'conclusion_holds',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'brouwer_fixed_point',
+        'existence_of_solution',
+        'spectral_radius_criterion',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'strong_nonsingularity_from_strict_collatz',
+}
+
+
+def krawczyk_strong_regularity_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the Krawczyk strong-regularity core."""
+    return dict(_KRAWCZYK_STRONG_REGULARITY_SPEC)
+
+
 _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC: Dict[str, Any] = {
     'theorem_name': 'tolerance_membership_iff_value_nonnegative',
     'external_hypotheses': (),
@@ -26695,6 +26729,140 @@ def check_interval_metric_properties_proof(
     holds = all(
         bool(facts[field])
         for field in _INTERVAL_METRIC_PROPERTIES_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def krawczyk_strong_regularity_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute proposition 8.3.3's strong-regularity witness in Python."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Krawczyk strong-regularity inputs must be a dictionary',)}
+    slope_matrix = _fraction_interval_matrix(inputs.get('slopeMatrix'))
+    preconditioner = _fraction_square_matrix_local(inputs.get('preconditioner'))
+    witness = _fraction_point_vector(inputs.get('witness'))
+    slope_entries = _fraction_square_matrix_local(inputs.get('slopeEntries'))
+    point = _fraction_point_vector(inputs.get('point'))
+    errors: List[str] = []
+    for name, parsed in (
+        ('slopeMatrix', slope_matrix),
+        ('preconditioner', preconditioner),
+        ('witness', witness),
+        ('slopeEntries', slope_entries),
+        ('point', point),
+    ):
+        if parsed is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        slope_matrix is not None and preconditioner is not None
+        and witness is not None and slope_entries is not None
+        and point is not None
+    )
+    size = len(slope_matrix)
+    if (
+        len(preconditioner) != size
+        or len(witness) != size
+        or len(slope_entries) != size
+        or len(point) != size
+        or any(len(row) != size for row in slope_matrix)
+    ):
+        return {'errors': ('the Krawczyk strong-regularity dimensions are inconsistent',)}
+
+    width = []
+    for row in range(size):
+        width_row = []
+        for column in range(size):
+            summed = _interval_sum([
+                _kaucher_mul(
+                    (preconditioner[row][index], preconditioner[row][index]),
+                    slope_matrix[index][column],
+                )
+                for index in range(size)
+            ])
+            diagonal = (
+                (Fraction(1), Fraction(1)) if row == column
+                else (Fraction(0), Fraction(0))
+            )
+            width_row.append(_interval_sub(diagonal, summed))
+        width.append(width_row)
+
+    def magnitude(interval):
+        return max(abs(interval[0]), abs(interval[1]))
+
+    witness_positive = all(entry > 0 for entry in witness)
+    collatz = all(
+        sum(magnitude(width[row][column]) * witness[column]
+            for column in range(size)) < witness[row]
+        for row in range(size)
+    )
+    member = all(
+        _interval_contains(slope_matrix[row][column],
+                           (slope_entries[row][column], slope_entries[row][column]))
+        for row in range(size) for column in range(size)
+    )
+    slope_zero = all(
+        sum(slope_entries[row][column] * point[column]
+            for column in range(size)) == 0
+        for row in range(size)
+    )
+    fixed_point = all(
+        point[row] == sum(
+            ((Fraction(1) if row == column else Fraction(0))
+             - sum(preconditioner[row][index] * slope_entries[index][column]
+                   for index in range(size))) * point[column]
+            for column in range(size))
+        for row in range(size)
+    )
+    conclusion = all(entry == 0 for entry in point)
+    return {
+        'errors': (),
+        'witness_positive': witness_positive,
+        'collatz_holds': collatz,
+        'member_holds': member,
+        'fixed_point_holds': fixed_point,
+        'slope_zero_holds': slope_zero,
+        'conclusion_holds': conclusion,
+    }
+
+
+def check_krawczyk_strong_regularity_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean Krawczyk strong-regularity slice in Python."""
+    envelope = check_certificate(
+        certificate, KRAWCZYK_STRONG_REGULARITY_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Krawczyk strong-regularity inputs must be a dictionary',),
+            False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _KRAWCZYK_STRONG_REGULARITY_SPEC, errors
+    )
+    for field in _KRAWCZYK_STRONG_REGULARITY_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the Krawczyk strong-regularity contract'
+            )
+    facts = krawczyk_strong_regularity_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _KRAWCZYK_STRONG_REGULARITY_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed Krawczyk strong-regularity fact'
+            )
+    holds = all(
+        bool(facts[field])
+        for field in _KRAWCZYK_STRONG_REGULARITY_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -57453,6 +57621,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     SUBDIVISION_SOLUTION_CORE_CLAIM: check_subdivision_solution_core_proof,
     NONNEGATIVE_HULL_CORE_CLAIM: check_nonnegative_hull_core_proof,
     INTERVAL_METRIC_PROPERTIES_CLAIM: check_interval_metric_properties_proof,
+    KRAWCZYK_STRONG_REGULARITY_CLAIM: check_krawczyk_strong_regularity_proof,
     TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
         check_tolerance_recognizing_functional_proof
     ),
@@ -58002,6 +58171,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.subdivision_solution_core.v1': ('9.4.1',),
     'kernel.nonnegative_hull_core.v1': ('10.2.3',),
     'kernel.interval_metric_properties.v1': ('1.9.3',),
+    'kernel.krawczyk_strong_regularity.v1': ('8.3.3',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

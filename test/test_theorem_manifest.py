@@ -329,6 +329,9 @@ EXPECTED_CLAIMS = {
     'kernel.interval_metric_properties.v1': (
         ip.INTERVAL_METRIC_PROPERTIES_CLAIM
     ),
+    'kernel.krawczyk_strong_regularity.v1': (
+        ip.KRAWCZYK_STRONG_REGULARITY_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

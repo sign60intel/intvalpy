@@ -449,6 +449,10 @@ from .proof_carrying import INTERVAL_METRIC_PROPERTIES_CLAIM
 from .proof_carrying import interval_metric_properties_spec_facts
 from .proof_carrying import interval_metric_properties_facts
 from .proof_carrying import check_interval_metric_properties_proof
+from .proof_carrying import KRAWCZYK_STRONG_REGULARITY_CLAIM
+from .proof_carrying import krawczyk_strong_regularity_spec_facts
+from .proof_carrying import krawczyk_strong_regularity_facts
+from .proof_carrying import check_krawczyk_strong_regularity_proof
 from .proof_carrying import TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM
 from .proof_carrying import tolerance_recognizing_functional_spec_facts
 from .proof_carrying import tolerance_recognizing_functional_facts
