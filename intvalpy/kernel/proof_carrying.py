@@ -304,6 +304,10 @@ __all__ = [
     'formal_newton_fixed_point_spec_facts',
     'formal_newton_fixed_point_facts',
     'check_formal_newton_fixed_point_proof',
+    'KRAWCZYK_EXISTENCE_CORE_CLAIM',
+    'krawczyk_existence_core_spec_facts',
+    'krawczyk_existence_facts',
+    'check_krawczyk_existence_core_proof',
     'TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM',
     'tolerance_recognizing_functional_spec_facts',
     'tolerance_recognizing_functional_facts',
@@ -1241,6 +1245,9 @@ FORMAL_NEWTON_INCLUSION_CLAIM = (
 )
 FORMAL_NEWTON_FIXED_POINT_CLAIM = (
     'kernel.formal_newton_fixed_point.v1'
+)
+KRAWCZYK_EXISTENCE_CORE_CLAIM = (
+    'kernel.krawczyk_existence_core.v1'
 )
 TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
     'kernel.tolerance_recognizing_functional.v1'
@@ -17388,6 +17395,36 @@ def formal_newton_fixed_point_spec_facts() -> Dict[str, Any]:
     return dict(_FORMAL_NEWTON_FIXED_POINT_SPEC)
 
 
+_KRAWCZYK_EXISTENCE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'newton_step_mem_box',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'center_member_holds',
+        'point_member_holds',
+        'slope_member_holds',
+        'slope_identity_holds',
+        'operator_subset_holds',
+        'newton_step_mem_box_holds',
+        'preconditioner_separating_holds',
+        'fixed_point_holds',
+        'zero_holds',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'brouwer_fixed_point',
+        'fixed_point_existence',
+        'machine_checked_mean_value_theorem',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'krawczyk_box_contains_zero_of_separating_fixed_point',
+}
+
+
+def krawczyk_existence_core_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the Krawczyk existence core."""
+    return dict(_KRAWCZYK_EXISTENCE_SPEC)
+
+
 _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC: Dict[str, Any] = {
     'theorem_name': 'tolerance_membership_iff_value_nonnegative',
     'external_hypotheses': (),
@@ -25946,6 +25983,188 @@ def check_formal_newton_fixed_point_proof(
     holds = all(
         bool(facts[field])
         for field in _FORMAL_NEWTON_FIXED_POINT_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def krawczyk_existence_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute proposition 8.3.2's rational Krawczyk step on a witness."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Krawczyk existence inputs must be a dictionary',)}
+    box = _fraction_interval_vector(inputs.get('box'))
+    center = _fraction_point_vector(inputs.get('center'))
+    point = _fraction_point_vector(inputs.get('point'))
+    slope_matrix = _fraction_interval_matrix(inputs.get('slopeMatrix'))
+    slope_entries = _fraction_square_matrix_local(inputs.get('slopeEntries'))
+    preconditioner = _fraction_square_matrix_local(inputs.get('preconditioner'))
+    center_value = _fraction_point_vector(inputs.get('centerValue'))
+    value = _fraction_point_vector(inputs.get('value'))
+    errors: List[str] = []
+    for name, parsed in (
+        ('box', box),
+        ('center', center),
+        ('point', point),
+        ('slopeMatrix', slope_matrix),
+        ('slopeEntries', slope_entries),
+        ('preconditioner', preconditioner),
+        ('centerValue', center_value),
+        ('value', value),
+    ):
+        if parsed is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        box is not None and center is not None and point is not None
+        and slope_matrix is not None and slope_entries is not None
+        and preconditioner is not None and center_value is not None
+        and value is not None
+    )
+    dimension = len(box)
+    if (
+        len(center) != dimension
+        or len(point) != dimension
+        or len(center_value) != dimension
+        or len(value) != dimension
+        or any(len(row) != dimension for row in slope_matrix)
+        or any(len(row) != dimension for row in slope_entries)
+        or any(len(row) != dimension for row in preconditioner)
+    ):
+        return {'errors': ('the Krawczyk existence dimensions are inconsistent',)}
+
+    center_member = all(
+        _included_interval((center[index], center[index]), box[index])
+        for index in range(dimension)
+    )
+    point_member = all(
+        _included_interval((point[index], point[index]), box[index])
+        for index in range(dimension)
+    )
+    slope_member = all(
+        _included_interval(
+            (slope_entries[row][column], slope_entries[row][column]),
+            slope_matrix[row][column],
+        )
+        for row in range(dimension)
+        for column in range(dimension)
+    )
+    product = [
+        sum(
+            slope_entries[row][column] * (point[column] - center[column])
+            for column in range(dimension)
+        )
+        for row in range(dimension)
+    ]
+    slope_identity = all(
+        value[row] - center_value[row] == product[row]
+        for row in range(dimension)
+    )
+
+    width = []
+    for row in range(dimension):
+        width_row = []
+        for column in range(dimension):
+            summed = _interval_sum([
+                _kaucher_mul(
+                    (preconditioner[row][index], preconditioner[row][index]),
+                    slope_matrix[index][column],
+                )
+                for index in range(dimension)
+            ])
+            diagonal = (
+                (Fraction(1), Fraction(1)) if row == column
+                else (Fraction(0), Fraction(0))
+            )
+            width_row.append(_kaucher_sub_interval(diagonal, summed))
+        width.append(width_row)
+    offset = [
+        _interval_sub(box[index], (center[index], center[index]))
+        for index in range(dimension)
+    ]
+    base = [
+        center[row] - sum(
+            preconditioner[row][column] * center_value[column]
+            for column in range(dimension)
+        )
+        for row in range(dimension)
+    ]
+    operator = [
+        _kaucher_add_interval(
+            (base[row], base[row]),
+            _interval_sum([
+                _kaucher_mul(width[row][column], offset[column])
+                for column in range(dimension)
+            ]),
+        )
+        for row in range(dimension)
+    ]
+    operator_subset = all(
+        _included_interval(operator[index], box[index])
+        for index in range(dimension)
+    )
+    step = [
+        point[row] - sum(
+            preconditioner[row][column] * value[column]
+            for column in range(dimension)
+        )
+        for row in range(dimension)
+    ]
+    step_member = all(
+        _included_interval((step[index], step[index]), box[index])
+        for index in range(dimension)
+    )
+    fixed_point = all(
+        point[row] == step[row] for row in range(dimension)
+    )
+    zero = all(entry == 0 for entry in value)
+    return {
+        'errors': (),
+        'center_member_holds': center_member,
+        'point_member_holds': point_member,
+        'slope_member_holds': slope_member,
+        'slope_identity_holds': slope_identity,
+        'operator_subset_holds': operator_subset,
+        'newton_step_mem_box_holds': step_member,
+        'preconditioner_separating_holds': _nonsingular(preconditioner),
+        'fixed_point_holds': fixed_point,
+        'zero_holds': zero,
+    }
+
+
+def check_krawczyk_existence_core_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean Krawczyk existence slice in Python."""
+    envelope = check_certificate(
+        certificate, KRAWCZYK_EXISTENCE_CORE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Krawczyk existence inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _KRAWCZYK_EXISTENCE_SPEC, errors)
+    for field in _KRAWCZYK_EXISTENCE_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(
+                f'{field} does not match the Krawczyk existence contract'
+            )
+    facts = krawczyk_existence_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _KRAWCZYK_EXISTENCE_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(
+                f'{field} does not match the recomputed Krawczyk fact'
+            )
+    holds = all(
+        bool(facts[field])
+        for field in _KRAWCZYK_EXISTENCE_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -56700,6 +56919,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     FORMAL_UNITED_CLAIM: check_formal_united_proof,
     FORMAL_NEWTON_INCLUSION_CLAIM: check_formal_newton_inclusion_proof,
     FORMAL_NEWTON_FIXED_POINT_CLAIM: check_formal_newton_fixed_point_proof,
+    KRAWCZYK_EXISTENCE_CORE_CLAIM: check_krawczyk_existence_core_proof,
     TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
         check_tolerance_recognizing_functional_proof
     ),
@@ -57245,6 +57465,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.formal_united_core.v1': ('11.2.1',),
     'kernel.formal_newton_inclusion_core.v1': ('10.1.1',),
     'kernel.formal_newton_fixed_point.v1': ('10.1.3',),
+    'kernel.krawczyk_existence_core.v1': ('8.3.2',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

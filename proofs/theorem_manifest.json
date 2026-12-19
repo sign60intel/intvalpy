@@ -139,6 +139,7 @@
     "kernel/KaucherStrictMonotonicity.lean": "cc22623c2c2e87a6d9bd054bcf1ea8462ebe7fae047ebc2c9dfd171bee84a726",
     "kernel/KaucherZeroDivisorIff.lean": "6e4763e1a31380c60d856e8c9208ab403c619f77c0cd1568c927c5c4092e93ca",
     "kernel/KernelMathlib.lean": "5f992127ef4c93fa51caa70bc05cdc32fd48439820cbd0810f3f22f7a045a51c",
+    "kernel/KrawczykExistenceCore.lean": "d2a7d5916dea7ead81306a908b00b222ad6c4c93945a0dcf1b3131bc491b06c2",
     "kernel/KrawczykMetricCore.lean": "ca470eaf9395235b1b1b0983ae0ffa0c1711acce40faf213e3b8dad4f070c42e",
     "kernel/KrawczykUniquenessCore.lean": "624d6725d8a257b77045dc9c2bcf5140bb24ee77a53df8e1d378f2ea0e20b241",
     "kernel/LakaevProduct.lean": "2c1f48625edbeed865ec30436ffb72d009977edf3ea533789be92b0436d97b4f",
@@ -6259,6 +6260,28 @@
       ]
     },
     {
+      "bound_claim": "kernel.krawczyk_existence_core.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "brouwer_fixed_point",
+        "machine_checked_mean_value_theorem",
+        "fixed_point_existence",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "krawczyk_existence_core: proposition 8.3.2 (K(X, x~) contained in X and Lambda nonsingular imply that X contains a solution of F(x) = 0), rational kernel. row_membership: for an interval row, point row entries contained in it, an interval vector and point entries contained in it, the point scalar product is contained in the endpoint interval row product (the inclusion of the Newton image in the Krawczyk operator). newton_step_mem_box: for a box X, center x~ and point x in X, a slope matrix S with a point slope S' contained entrywise in S, a rational preconditioner Lambda, rational center and point values F(x~), F(x) with the slope identity F(x) - F(x~) = S' (x - x~): if the Krawczyk operator x~ - Lambda F(x~) + (I - Lambda S)(X - x~) is contained in X, then the Newton step x - Lambda F(x) lies in X. Separating: Lambda annihilates only the zero vector; fixed_point_yields_zero: if x is a fixed point of Phi(x) = x - Lambda F(x) and Lambda is separating, then F(x) = 0. The existence of the fixed point itself (Brouwer's fixed-point theorem) is the external hypothesis of the position and is not claimed. Lean: kernel/KrawczykExistenceCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/KrawczykExistenceCore.lean",
+      "proof_sha256": "d2a7d5916dea7ead81306a908b00b222ad6c4c93945a0dcf1b3131bc491b06c2",
+      "statement_sha256": "d62fd2a49bbec0ae603236c1033dbf7f11aaadb29210eb3db3e4af63d3bf881a",
+      "theorem_id": "kernel.krawczyk_existence_core.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.krawczyk_metric_contraction.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -8595,11 +8618,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "decf7cb8ac2351f94dacbb5511e0e7b9bc621288d8db815ea79a665e9c713305",
+        "lakefile.toml": "36be8659ab855e27df34beeb611f423c1b33e69ca865ba06d64d182965ea6cd8",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "98245f82b38e59e4df634ca938c8b81c165f4e7e7a61cfe285a40f0d2239cc48"
+        "toolchain.json": "4016e545305fe77e9e2a752f4f43667218cd87a0f8821071aa2393766b8bef13"
       },
-      "sha256": "747df9297e9cb867013712542e5b6c66b023781a8c8ffffe240b243f3e2e172c"
+      "sha256": "88971470a46bb70e609ab12e58a06d1820e00b7b7d711e723952e726fc03bfbc"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

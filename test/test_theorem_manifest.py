@@ -317,6 +317,9 @@ EXPECTED_CLAIMS = {
     'kernel.formal_newton_fixed_point.v1': (
         ip.FORMAL_NEWTON_FIXED_POINT_CLAIM
     ),
+    'kernel.krawczyk_existence_core.v1': (
+        ip.KRAWCZYK_EXISTENCE_CORE_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

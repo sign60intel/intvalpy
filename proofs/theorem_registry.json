@@ -7886,6 +7886,26 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.krawczyk_existence_core.v1",
+      "bound_claim": "kernel.krawczyk_existence_core.v1",
+      "formal_statement": "krawczyk_existence_core: proposition 8.3.2 (K(X, x~) contained in X and Lambda nonsingular imply that X contains a solution of F(x) = 0), rational kernel. row_membership: for an interval row, point row entries contained in it, an interval vector and point entries contained in it, the point scalar product is contained in the endpoint interval row product (the inclusion of the Newton image in the Krawczyk operator). newton_step_mem_box: for a box X, center x~ and point x in X, a slope matrix S with a point slope S' contained entrywise in S, a rational preconditioner Lambda, rational center and point values F(x~), F(x) with the slope identity F(x) - F(x~) = S' (x - x~): if the Krawczyk operator x~ - Lambda F(x~) + (I - Lambda S)(X - x~) is contained in X, then the Newton step x - Lambda F(x) lies in X. Separating: Lambda annihilates only the zero vector; fixed_point_yields_zero: if x is a fixed point of Phi(x) = x - Lambda F(x) and Lambda is separating, then F(x) = 0. The existence of the fixed point itself (Brouwer's fixed-point theorem) is the external hypothesis of the position and is not claimed. Lean: kernel/KrawczykExistenceCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/KrawczykExistenceCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "brouwer_fixed_point",
+        "machine_checked_mean_value_theorem",
+        "fixed_point_existence",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

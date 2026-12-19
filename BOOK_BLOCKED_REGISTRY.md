@@ -284,12 +284,12 @@ BCI: 0.6462.
     },
     {
       "id": "8.3.2",
-      "status": "C",
+      "status": "M",
       "scope": "partial",
       "blocked_by": [
         "D_FIXED_POINT"
       ],
-      "unblocking": "Доказать существование решения (Брауэр) или оставить гипотезу явно; сейчас это applicability-контракт."
+      "unblocking": "Рациональное ядро (row_membership, newton_step_mem_box, fixed_point_yields_zero) закрыто claim-ом kernel.krawczyk_existence_core.v1; остаётся существование неподвижной точки Брауэра и теорема о среднем."
     },
     {
       "id": "8.3.3",
