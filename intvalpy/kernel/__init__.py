@@ -465,6 +465,10 @@ from .proof_carrying import BAUMANN_NECESSITY_CLAIM
 from .proof_carrying import baumann_necessity_spec_facts
 from .proof_carrying import baumann_necessity_facts
 from .proof_carrying import check_baumann_necessity_proof
+from .proof_carrying import HULL_NONPOSITIVE_CORE_CLAIM
+from .proof_carrying import hull_nonpositive_core_spec_facts
+from .proof_carrying import hull_nonpositive_facts
+from .proof_carrying import check_hull_nonpositive_core_proof
 from .proof_carrying import TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM
 from .proof_carrying import tolerance_recognizing_functional_spec_facts
 from .proof_carrying import tolerance_recognizing_functional_facts

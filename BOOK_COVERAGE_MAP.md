@@ -182,7 +182,7 @@ trusted-base claim. Это кандидат на отдельную сюиту, 
 | Раздел | Статус | Claim ID / модуль |
 |---|---|---|
 | 7.1 Подготовительные факты | M (фрагмент) | `solver.core.*` (preconditioning/Oettli) |
-| 7.2 Интервальный Гаусс | W | `linear/Gauss.py` |
+| 7.2 Интервальный Гаусс | M + W | `kernel.aleveld_schur_core.v1`, `kernel.m_matrix_solution_sign.v1`, `kernel.nonnegative_hull_core.v1`, `kernel.hull_nonpositive_core.v1` (M); `linear/Gauss.py` (W) |
 | 7.3 Гаусс–Зейдель | W | `linear/Gauss_Seidel.py` |
 | 7.4 Формально-алгебраический подход | M + C | `kernel.kaucher_*` (M), `formal_ae.inner_estimate.v1` (C) |
 | 7.5 Предобуславливание | M + C | `solver.core.preconditioning_weighted.v1`, `solver.core.preconditioning_weighted_iterate.v1`, `preconditioning.section_7_5_applicability.v1`, `solver.theorem.preconditioning_section_7_5.v1` |

@@ -341,6 +341,9 @@ EXPECTED_CLAIMS = {
     'kernel.baumann_necessity.v1': (
         ip.BAUMANN_NECESSITY_CLAIM
     ),
+    'kernel.hull_nonpositive_core.v1': (
+        ip.HULL_NONPOSITIVE_CORE_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

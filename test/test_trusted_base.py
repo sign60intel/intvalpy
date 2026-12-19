@@ -263,6 +263,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.AE_ORTHANT_VERTEX_CLAIM,
             ip.RATIONAL_DIVISION_DAG_CLAIM,
             ip.BAUMANN_NECESSITY_CLAIM,
+            ip.HULL_NONPOSITIVE_CORE_CLAIM,
             ip.BAUMANN_CENTER_CORE_CLAIM,
             ip.KAUCHER_STRICT_MONOTONICITY_CLAIM,
             ip.OETTLI_SUFFICIENT_CORE_CLAIM,

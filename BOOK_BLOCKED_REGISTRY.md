@@ -140,7 +140,7 @@ BCI: 0.7385.
       "blocked_by": [
         "D_ALGEBRA"
       ],
-      "unblocking": "Sign-ядро (M-матрица + знакоопределённая правая часть ⇒ знак решения) закрыто claim-ом; оставшаяся часть — оптимальность результата интервального Гаусса и точность обратной подстановки."
+      "unblocking": "Sign-ядро и оболочка для b ≥ 0 / b ≤ 0 закрыты claim-ами kernel.m_matrix_solution_sign.v1, kernel.nonnegative_hull_core.v1 и kernel.hull_nonpositive_core.v1; остаётся оптимальность результата интервального Гаусса и случай 0 ∈ b."
     },
     {
       "id": "7.3.1",

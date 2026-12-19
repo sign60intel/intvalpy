@@ -336,6 +336,10 @@ __all__ = [
     'baumann_necessity_spec_facts',
     'baumann_necessity_facts',
     'check_baumann_necessity_proof',
+    'HULL_NONPOSITIVE_CORE_CLAIM',
+    'hull_nonpositive_core_spec_facts',
+    'hull_nonpositive_facts',
+    'check_hull_nonpositive_core_proof',
     'TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM',
     'tolerance_recognizing_functional_spec_facts',
     'tolerance_recognizing_functional_facts',
@@ -1297,6 +1301,9 @@ RATIONAL_DIVISION_DAG_CLAIM = (
 )
 BAUMANN_NECESSITY_CLAIM = (
     'kernel.baumann_necessity.v1'
+)
+HULL_NONPOSITIVE_CORE_CLAIM = (
+    'kernel.hull_nonpositive_core.v1'
 )
 TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
     'kernel.tolerance_recognizing_functional.v1'
@@ -17664,6 +17671,30 @@ def baumann_necessity_spec_facts() -> Dict[str, Any]:
     return dict(_BAUMANN_NECESSITY_SPEC)
 
 
+_HULL_NONPOSITIVE_SPEC: Dict[str, Any] = {
+    'theorem_name': 'hull_outer_nonpositive',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'rhs_nonpositive',
+        'inverse_matrices_hold',
+        'inverses_nonnegative',
+        'point_is_solution',
+        'point_in_hull',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'interval_gauss_optimality',
+        'zero_in_rhs_case',
+        'binary64_interval_arithmetic',
+    ),
+    'conclusion': 'nonpositive_rhs_hull_is_the_endpoint_inverse_estimate',
+}
+
+
+def hull_nonpositive_core_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the nonpositive hull core."""
+    return dict(_HULL_NONPOSITIVE_SPEC)
+
+
 _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC: Dict[str, Any] = {
     'theorem_name': 'tolerance_membership_iff_value_nonnegative',
     'external_hypotheses': (),
@@ -27367,6 +27398,135 @@ def check_baumann_necessity_proof(
             errors.append(f'{field} does not match the recomputed Baumann fact')
     holds = all(
         bool(facts[field]) for field in _BAUMANN_NECESSITY_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def hull_nonpositive_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute theorem 7.2.2's nonpositive sign case in Python."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Nonpositive hull inputs must be a dictionary',)}
+    matrix = _fraction_interval_matrix(inputs.get('matrix'))
+    rhs = _fraction_interval_vector(inputs.get('rhs'))
+    inv_lower = _fraction_square_matrix_local(inputs.get('invLower'))
+    inv_upper = _fraction_square_matrix_local(inputs.get('invUpper'))
+    slope = _fraction_square_matrix_local(inputs.get('slope'))
+    rhs_entry = _fraction_point_vector(inputs.get('rhsEntry'))
+    inverse = _fraction_square_matrix_local(inputs.get('inverse'))
+    point = _fraction_point_vector(inputs.get('point'))
+    errors: List[str] = []
+    for name, parsed in (
+        ('matrix', matrix),
+        ('rhs', rhs),
+        ('invLower', inv_lower),
+        ('invUpper', inv_upper),
+        ('slope', slope),
+        ('rhsEntry', rhs_entry),
+        ('inverse', inverse),
+        ('point', point),
+    ):
+        if parsed is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        matrix is not None and rhs is not None and inv_lower is not None
+        and inv_upper is not None and slope is not None
+        and rhs_entry is not None and inverse is not None and point is not None
+    )
+    size = len(matrix)
+    if (
+        len(rhs) != size
+        or any(len(row) != size for row in matrix)
+        or any(len(row) != size for row in inv_lower)
+        or any(len(row) != size for row in inv_upper)
+        or any(len(row) != size for row in slope)
+        or any(len(row) != size for row in inverse)
+        or len(rhs_entry) != size
+        or len(point) != size
+    ):
+        return {'errors': ('the nonpositive hull dimensions are inconsistent',)}
+
+    lower = [[entry[0] for entry in row] for row in matrix]
+    upper = [[entry[1] for entry in row] for row in matrix]
+    rhs_lower = [entry[0] for entry in rhs]
+    rhs_upper = [entry[1] for entry in rhs]
+    identity = _identity_matrix(size)
+
+    rhs_nonpositive = (
+        all(entry <= 0 for entry in rhs_lower)
+        and all(entry <= 0 for entry in rhs_upper)
+    )
+    inverse_matrices = (
+        _point_matrix_product(inv_lower, lower) == identity
+        and _point_matrix_product(upper, inv_upper) == identity
+    )
+    inverses_nonnegative = (
+        all(entry >= 0 for row in inv_lower for entry in row)
+        and all(entry >= 0 for row in inv_upper for entry in row)
+    )
+    point_is_solution = (
+        all(_interval_contains(matrix[i][j], (slope[i][j], slope[i][j]))
+            for i in range(size) for j in range(size))
+        and all(_interval_contains(rhs[i], (rhs_entry[i], rhs_entry[i]))
+                for i in range(size))
+        and all(entry >= 0 for row in inverse for entry in row)
+        and _point_matrix_product(inverse, slope) == identity
+        and all(
+            point[i] == sum(inverse[i][j] * rhs_entry[j] for j in range(size))
+            for i in range(size)
+        )
+    )
+    lower_hull = [
+        sum(inv_lower[i][j] * rhs_lower[j] for j in range(size))
+        for i in range(size)
+    ]
+    upper_hull = [
+        sum(inv_upper[i][j] * rhs_upper[j] for j in range(size))
+        for i in range(size)
+    ]
+    point_in_hull = all(
+        lower_hull[i] <= point[i] <= upper_hull[i] for i in range(size)
+    )
+    return {
+        'errors': (),
+        'rhs_nonpositive': rhs_nonpositive,
+        'inverse_matrices_hold': inverse_matrices,
+        'inverses_nonnegative': inverses_nonnegative,
+        'point_is_solution': point_is_solution,
+        'point_in_hull': point_in_hull,
+    }
+
+
+def check_hull_nonpositive_core_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean nonpositive hull slice in Python."""
+    envelope = check_certificate(
+        certificate, HULL_NONPOSITIVE_CORE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Nonpositive hull inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _HULL_NONPOSITIVE_SPEC, errors)
+    for field in _HULL_NONPOSITIVE_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the nonpositive hull contract')
+    facts = hull_nonpositive_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _HULL_NONPOSITIVE_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed nonpositive fact')
+    holds = all(
+        bool(facts[field]) for field in _HULL_NONPOSITIVE_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -58129,6 +58289,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     AE_ORTHANT_VERTEX_CLAIM: check_ae_orthant_vertex_proof,
     RATIONAL_DIVISION_DAG_CLAIM: check_rational_division_dag_proof,
     BAUMANN_NECESSITY_CLAIM: check_baumann_necessity_proof,
+    HULL_NONPOSITIVE_CORE_CLAIM: check_hull_nonpositive_core_proof,
     TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
         check_tolerance_recognizing_functional_proof
     ),
@@ -58682,6 +58843,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.ae_orthant_vertex_equations.v1': ('5.2.5',),
     'kernel.rational_division_dag_inclusion.v1': ('1.4.1',),
     'kernel.baumann_necessity.v1': ('2.5.3',),
+    'kernel.hull_nonpositive_core.v1': ('7.2.2',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),
