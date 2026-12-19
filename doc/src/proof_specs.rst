@@ -242,6 +242,7 @@ Registered claims:
      "kernel.positive_proper_negative_power.v1",
      "kernel.proper_zero_divisor_boundary.v1",
      "kernel.proper_zero_inverse_boundary.v1",
+     "kernel.rational_division_dag_inclusion.v1",
      "kernel.rational_division_zero_free.v1",
      "kernel.rational_midpoint_bisection_identity.v1",
      "kernel.rational_witness_role.v1",
@@ -516,6 +517,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/PositiveProperNegativePower.lean": "2193f4cd3ac3d242062bf74c83a6e3ba84ae607f24f60f222260d2ba0dd2509f",
        "kernel/ProperZeroDivisorBoundary.lean": "feb175545b945eae24e1ce49c9cc04ea42419fb4860d9b9ae616d947139d421e",
        "kernel/ProperZeroInverseBoundary.lean": "b174d6dfd0e14425c7beeadb8444ba663f135b5b6b1b897467692baf28e57134",
+       "kernel/RationalDivisionDag.lean": "5098234b15e9250e2e80feaa81f5a6ec2310a72e1137c6b0e2487dfee4eeb5dd",
        "kernel/RationalDivisionZeroFree.lean": "3241f99cb2906cc9593f6387535cfb329a8afe3cd215d7061518baa2b4dbc4b3",
        "kernel/RationalExpressionCore.lean": "183cac67a60914a3baf9b42f471b82c5a882447235c005e8c6f17a21de9694e4",
        "kernel/RationalMidpointBisection.lean": "d7ce55917a9367908d57eba11860c3374646c68065950fae5a7a8426ecafb146",
@@ -7429,6 +7431,29 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.rational_division_dag_inclusion.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "equality_case_of_1_4_1",
+           "non_proper_source_boxes",
+           "integer_power_support",
+           "transcendental_operations",
+           "binary64_interval_arithmetic",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "rational_division_dag_inclusion_core: theorem 1.4.1 (main theorem of interval arithmetic) for rational functions with division. A DivisionDag is either a polynomial DAG (RationalExpressionCore) or a division node. evaluate maps the DAG and an interval box to an interval; divide evaluates as irDiv. denominatorsZeroFree requires every denominator to evaluate zero-free on the box. rational_division_dag_inclusion_core: for proper inner and outer boxes with inner included in outer, proper constants and zero-free denominators on the outer box, evaluate dag inner is included in evaluate dag outer. The polynomial case is the existing polynomial core; the division case uses irDiv = krDiv on proper intervals and included_krDiv. evaluate_proper: evaluation stays proper. The equality case of theorem 1.4.1 (each variable once, first degree), non-proper source boxes, integer powers, transcendental functions, compiled arithmetic and binary64 execution are not claimed. Lean: kernel/RationalDivisionDag.lean.",
+         "proof_file": "kernel/RationalDivisionDag.lean",
+         "proof_sha256": "5098234b15e9250e2e80feaa81f5a6ec2310a72e1137c6b0e2487dfee4eeb5dd",
+         "statement_sha256": "2b136be16dd8fb1eca03f1001f15807965b9e0fb877955f311a2b4d7bc25d1da",
+         "theorem_id": "kernel.rational_division_dag_inclusion.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.rational_division_zero_free.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -9069,11 +9094,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "709b8f5e7bbb3bf663c1045626253aa951b567169f7e700ef562e604e203602f",
+           "lakefile.toml": "86c901495065f947215952d48dd27653a7217deaeaa7f00586fa97aece04a2b0",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "d4be8b9e4bec329bcbc546e409e5aa016cc3e0d99297f25e60a790cd3428b53c"
+           "toolchain.json": "ddb80882464c64c1a789667f35c54b133dec67040e70a9116923b7c706bbde3a"
          },
-         "sha256": "4826e68f9d53d217e8db167f52e0245d7a588e13579f24b88f6b24e471495175"
+         "sha256": "65c6be67a4782356e3a7add0da76ba04d9b4194da7c14ce2183de1e6e9468119"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

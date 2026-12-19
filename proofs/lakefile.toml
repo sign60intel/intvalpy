@@ -163,6 +163,7 @@ roots = [
   "kernel.IntervalMetricProperties",
   "kernel.KrawczykStrongRegularity",
   "kernel.AeOrthantVertex",
+  "kernel.RationalDivisionDag",
   "kernel.ToleranceFunctional",
   "kernel.ToleranceInconsistency",
   "kernel.ToleranceRowVertex",

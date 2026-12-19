@@ -457,6 +457,10 @@ from .proof_carrying import AE_ORTHANT_VERTEX_CLAIM
 from .proof_carrying import ae_orthant_vertex_spec_facts
 from .proof_carrying import ae_orthant_vertex_facts
 from .proof_carrying import check_ae_orthant_vertex_proof
+from .proof_carrying import RATIONAL_DIVISION_DAG_CLAIM
+from .proof_carrying import rational_division_dag_spec_facts
+from .proof_carrying import rational_division_dag_facts
+from .proof_carrying import check_rational_division_dag_proof
 from .proof_carrying import TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM
 from .proof_carrying import tolerance_recognizing_functional_spec_facts
 from .proof_carrying import tolerance_recognizing_functional_facts

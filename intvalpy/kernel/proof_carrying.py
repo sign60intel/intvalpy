@@ -328,6 +328,10 @@ __all__ = [
     'ae_orthant_vertex_spec_facts',
     'ae_orthant_vertex_facts',
     'check_ae_orthant_vertex_proof',
+    'RATIONAL_DIVISION_DAG_CLAIM',
+    'rational_division_dag_spec_facts',
+    'rational_division_dag_facts',
+    'check_rational_division_dag_proof',
     'TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM',
     'tolerance_recognizing_functional_spec_facts',
     'tolerance_recognizing_functional_facts',
@@ -1283,6 +1287,9 @@ KRAWCZYK_STRONG_REGULARITY_CLAIM = (
 )
 AE_ORTHANT_VERTEX_CLAIM = (
     'kernel.ae_orthant_vertex_equations.v1'
+)
+RATIONAL_DIVISION_DAG_CLAIM = (
+    'kernel.rational_division_dag_inclusion.v1'
 )
 TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
     'kernel.tolerance_recognizing_functional.v1'
@@ -17598,6 +17605,35 @@ def ae_orthant_vertex_spec_facts() -> Dict[str, Any]:
     return dict(_AE_ORTHANT_VERTEX_SPEC)
 
 
+_RATIONAL_DIVISION_DAG_SPEC: Dict[str, Any] = {
+    'theorem_name': 'rational_division_dag_inclusion_core',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'inner_box_proper',
+        'outer_box_proper',
+        'inner_box_included_in_outer_box',
+        'constant_intervals_proper',
+        'dag_uses_only_rational_operations',
+        'denominators_zero_free',
+        'inner_value_recomputed',
+        'outer_value_recomputed',
+        'value_inclusion_recomputed',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'equality_case_of_1_4_1',
+        'non_proper_source_boxes',
+        'integer_power_support',
+        'transcendental_operations',
+    ),
+    'conclusion': 'rational_division_dag_value_inclusion',
+}
+
+
+def rational_division_dag_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the rational division DAG core."""
+    return dict(_RATIONAL_DIVISION_DAG_SPEC)
+
+
 _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC: Dict[str, Any] = {
     'theorem_name': 'tolerance_membership_iff_value_nonnegative',
     'external_hypotheses': (),
@@ -27046,6 +27082,156 @@ def check_ae_orthant_vertex_proof(
     holds = all(
         bool(facts[field]) for field in _AE_ORTHANT_VERTEX_SPEC['checked_facts']
     )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _validate_division_dag(node: Any) -> bool:
+    """Return whether a serialized DAG uses proper rational nodes incl. division."""
+    if not isinstance(node, dict):
+        return False
+    kind = node.get('kind')
+    if kind == 'constant':
+        value = _rational_kaucher_pair(node.get('endpoints'))
+        return value is not None and value[0] <= value[1]
+    if kind == 'variable':
+        index = node.get('index')
+        return isinstance(index, int) and not isinstance(index, bool) and index >= 0
+    if kind == 'unary':
+        return node.get('operation') == 'negation' and _validate_division_dag(
+            node.get('operand')
+        )
+    if kind == 'binary':
+        if node.get('operation') not in (
+            'addition', 'subtraction', 'multiplication', 'division'
+        ):
+            return False
+        return _validate_division_dag(
+            node.get('left')
+        ) and _validate_division_dag(node.get('right'))
+    return False
+
+
+def _denominators_zero_free(node: Any, box: Any) -> bool:
+    """Return whether every division denominator avoids zero on the box."""
+    if not isinstance(node, dict):
+        return False
+    kind = node.get('kind')
+    if kind in ('constant', 'variable'):
+        return True
+    if kind == 'unary':
+        return _denominators_zero_free(node.get('operand'), box)
+    if kind == 'binary':
+        left_ok = _denominators_zero_free(node.get('left'), box)
+        right_ok = _denominators_zero_free(node.get('right'), box)
+        if node.get('operation') == 'division':
+            denominator = _evaluate_rational_expression_dag(node.get('right'), box)
+            return (
+                left_ok and right_ok and denominator is not None
+                and not (denominator[0] <= 0 <= denominator[1])
+            )
+        return left_ok and right_ok
+    return False
+
+
+def rational_division_dag_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the rational division DAG inclusion on inner/outer boxes."""
+    errors: List[str] = []
+    if not isinstance(inputs, dict):
+        return {'errors': ('rational division DAG inputs must be a dictionary',)}
+    dag = inputs.get('dag')
+    inner_box = _rational_bounds_allowing_empty(inputs.get('inner_box'))
+    outer_box = _rational_bounds_allowing_empty(inputs.get('outer_box'))
+    if not isinstance(dag, dict):
+        errors.append('expression DAG must be a dictionary')
+    if inner_box is None:
+        errors.append('inner box has the wrong shape')
+    if outer_box is None:
+        errors.append('outer box has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert inner_box is not None and outer_box is not None
+    if len(inner_box) != len(outer_box):
+        errors.append('boxes must have the same dimension')
+        return {'errors': tuple(errors)}
+    proper = True
+    included = True
+    for index, (inner, outer) in enumerate(zip(inner_box, outer_box)):
+        if inner[0] > inner[1]:
+            errors.append(f'inner box coordinate {index} is not proper')
+            proper = False
+        if outer[0] > outer[1]:
+            errors.append(f'outer box coordinate {index} is not proper')
+            proper = False
+        elif outer[0] > inner[0] or inner[1] > outer[1]:
+            errors.append(f'inner box is not included in outer box coordinate {index}')
+            included = False
+    if not _validate_division_dag(dag):
+        errors.append('DAG is outside the proper rational division fragment')
+    if errors:
+        return {'errors': tuple(errors)}
+    zero_free = _denominators_zero_free(dag, outer_box)
+    if not zero_free:
+        errors.append('a denominator contains zero on the outer box')
+        return {'errors': tuple(errors)}
+    inner_value = _evaluate_rational_expression_dag(dag, inner_box)
+    outer_value = _evaluate_rational_expression_dag(dag, outer_box)
+    if inner_value is None:
+        errors.append('expression DAG cannot be evaluated on the inner box')
+    if outer_value is None:
+        errors.append('expression DAG cannot be evaluated on the outer box')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert inner_value is not None and outer_value is not None
+    inclusion_preserved = bool(
+        outer_value[0] <= inner_value[0] and inner_value[1] <= outer_value[1]
+    )
+    return {
+        'errors': (),
+        'inner_box_proper': proper,
+        'outer_box_proper': proper,
+        'inner_box_included_in_outer_box': included,
+        'constant_intervals_proper': True,
+        'dag_uses_only_rational_operations': True,
+        'denominators_zero_free': zero_free,
+        'inner_value': inner_value,
+        'outer_value': outer_value,
+        'inner_value_recomputed': True,
+        'outer_value_recomputed': True,
+        'value_inclusion_recomputed': inclusion_preserved,
+    }
+
+
+def check_rational_division_dag_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean rational division DAG inclusion in Python."""
+    envelope = check_certificate(
+        certificate, RATIONAL_DIVISION_DAG_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('rational division DAG inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _RATIONAL_DIVISION_DAG_SPEC, errors
+    )
+    for field in _RATIONAL_DIVISION_DAG_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the division DAG contract')
+    facts = rational_division_dag_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    if _rational_kaucher_pair(inputs.get('inner_value')) != facts['inner_value']:
+        errors.append('inner value does not match the recomputed DAG evaluation')
+    if _rational_kaucher_pair(inputs.get('outer_value')) != facts['outer_value']:
+        errors.append('outer value does not match the recomputed DAG evaluation')
+    holds = bool(facts['value_inclusion_recomputed'])
     return CertificateCheck(not errors, tuple(errors), holds)
 
 
@@ -57805,6 +57991,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     INTERVAL_METRIC_PROPERTIES_CLAIM: check_interval_metric_properties_proof,
     KRAWCZYK_STRONG_REGULARITY_CLAIM: check_krawczyk_strong_regularity_proof,
     AE_ORTHANT_VERTEX_CLAIM: check_ae_orthant_vertex_proof,
+    RATIONAL_DIVISION_DAG_CLAIM: check_rational_division_dag_proof,
     TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
         check_tolerance_recognizing_functional_proof
     ),
@@ -58356,6 +58543,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.interval_metric_properties.v1': ('1.9.3',),
     'kernel.krawczyk_strong_regularity.v1': ('8.3.3',),
     'kernel.ae_orthant_vertex_equations.v1': ('5.2.5',),
+    'kernel.rational_division_dag_inclusion.v1': ('1.4.1',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

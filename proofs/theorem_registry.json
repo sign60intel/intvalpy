@@ -8007,6 +8007,27 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.rational_division_dag_inclusion.v1",
+      "bound_claim": "kernel.rational_division_dag_inclusion.v1",
+      "formal_statement": "rational_division_dag_inclusion_core: theorem 1.4.1 (main theorem of interval arithmetic) for rational functions with division. A DivisionDag is either a polynomial DAG (RationalExpressionCore) or a division node. evaluate maps the DAG and an interval box to an interval; divide evaluates as irDiv. denominatorsZeroFree requires every denominator to evaluate zero-free on the box. rational_division_dag_inclusion_core: for proper inner and outer boxes with inner included in outer, proper constants and zero-free denominators on the outer box, evaluate dag inner is included in evaluate dag outer. The polynomial case is the existing polynomial core; the division case uses irDiv = krDiv on proper intervals and included_krDiv. evaluate_proper: evaluation stays proper. The equality case of theorem 1.4.1 (each variable once, first degree), non-proper source boxes, integer powers, transcendental functions, compiled arithmetic and binary64 execution are not claimed. Lean: kernel/RationalDivisionDag.lean.",
+      "proof_file": "kernel/RationalDivisionDag.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "equality_case_of_1_4_1",
+        "non_proper_source_boxes",
+        "integer_power_support",
+        "transcendental_operations",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

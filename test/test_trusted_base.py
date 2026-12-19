@@ -261,6 +261,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.INTERVAL_METRIC_PROPERTIES_CLAIM,
             ip.KRAWCZYK_STRONG_REGULARITY_CLAIM,
             ip.AE_ORTHANT_VERTEX_CLAIM,
+            ip.RATIONAL_DIVISION_DAG_CLAIM,
             ip.BAUMANN_CENTER_CORE_CLAIM,
             ip.KAUCHER_STRICT_MONOTONICITY_CLAIM,
             ip.OETTLI_SUFFICIENT_CORE_CLAIM,
