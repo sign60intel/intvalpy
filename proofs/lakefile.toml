@@ -160,6 +160,7 @@ roots = [
   "kernel.KrawczykExistenceCore",
   "kernel.SubdivisionSolutionCore",
   "kernel.NonnegativeHullCore",
+  "kernel.IntervalMetricProperties",
   "kernel.ToleranceFunctional",
   "kernel.ToleranceInconsistency",
   "kernel.ToleranceRowVertex",

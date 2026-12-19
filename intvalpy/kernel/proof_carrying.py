@@ -316,6 +316,10 @@ __all__ = [
     'nonnegative_hull_core_spec_facts',
     'nonnegative_hull_facts',
     'check_nonnegative_hull_core_proof',
+    'INTERVAL_METRIC_PROPERTIES_CLAIM',
+    'interval_metric_properties_spec_facts',
+    'interval_metric_properties_facts',
+    'check_interval_metric_properties_proof',
     'TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM',
     'tolerance_recognizing_functional_spec_facts',
     'tolerance_recognizing_functional_facts',
@@ -1262,6 +1266,9 @@ SUBDIVISION_SOLUTION_CORE_CLAIM = (
 )
 NONNEGATIVE_HULL_CORE_CLAIM = (
     'kernel.nonnegative_hull_core.v1'
+)
+INTERVAL_METRIC_PROPERTIES_CLAIM = (
+    'kernel.interval_metric_properties.v1'
 )
 TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
     'kernel.tolerance_recognizing_functional.v1'
@@ -17496,6 +17503,32 @@ def nonnegative_hull_core_spec_facts() -> Dict[str, Any]:
     return dict(_NONNEGATIVE_HULL_SPEC)
 
 
+_INTERVAL_METRIC_PROPERTIES_SPEC: Dict[str, Any] = {
+    'theorem_name': 'dist_included_chain',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'translation_invariance_holds',
+        'add_subadditivity_holds',
+        'dual_invariance_holds',
+        'neg_invariance_holds',
+        'projection_holds',
+        'nested_inclusion_holds',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'kr_multiplication_lipschitz_1_99',
+        'topological_completeness',
+        'binary64_interval_arithmetic',
+        'compiled_kernel_verification',
+    ),
+    'conclusion': 'endpoint_distance_properties_hold',
+}
+
+
+def interval_metric_properties_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the endpoint distance properties."""
+    return dict(_INTERVAL_METRIC_PROPERTIES_SPEC)
+
+
 _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC: Dict[str, Any] = {
     'theorem_name': 'tolerance_membership_iff_value_nonnegative',
     'external_hypotheses': (),
@@ -26564,6 +26597,104 @@ def check_nonnegative_hull_core_proof(
             )
     holds = all(
         bool(facts[field]) for field in _NONNEGATIVE_HULL_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _fraction_pair(value: Any) -> Optional[Tuple[Fraction, Fraction]]:
+    """Parse a Kaucher interval, allowing improper endpoint order."""
+    if not isinstance(value, (list, tuple)) or len(value) != 2:
+        return None
+    lower = _fraction(value[0])
+    upper = _fraction(value[1])
+    if lower is None or upper is None:
+        return None
+    return lower, upper
+
+
+def interval_metric_properties_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute proposition 1.9.3's distance properties on a witness."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Interval metric inputs must be a dictionary',)}
+    a = _fraction_pair(inputs.get('a'))
+    b = _fraction_pair(inputs.get('b'))
+    c = _fraction_pair(inputs.get('c'))
+    d = _fraction_pair(inputs.get('d'))
+    errors: List[str] = []
+    for name, parsed in (('a', a), ('b', b), ('c', c), ('d', d)):
+        if parsed is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert a is not None and b is not None and c is not None and d is not None
+
+    def add(left, right):
+        return (left[0] + right[0], left[1] + right[1])
+
+    def dual(interval):
+        return (interval[1], interval[0])
+
+    def neg(interval):
+        return (-interval[1], -interval[0])
+
+    def pro(interval):
+        return (min(interval[0], interval[1]), max(interval[0], interval[1]))
+
+    def distance(left, right):
+        return max(abs(left[0] - right[0]), abs(left[1] - right[1]))
+
+    def included(inner, outer):
+        return outer[0] <= inner[0] and inner[1] <= outer[1]
+
+    nested = not (included(a, b) and included(b, c)) or (
+        max(distance(a, b), distance(b, c)) <= distance(a, c)
+    )
+    return {
+        'errors': (),
+        'translation_invariance_holds':
+            distance(add(a, c), add(b, c)) == distance(a, b),
+        'add_subadditivity_holds':
+            distance(add(a, c), add(b, d))
+            <= distance(a, b) + distance(c, d),
+        'dual_invariance_holds': distance(dual(a), dual(b)) == distance(a, b),
+        'neg_invariance_holds': distance(neg(a), neg(b)) == distance(a, b),
+        'projection_holds': distance(pro(a), pro(b)) <= distance(a, b),
+        'nested_inclusion_holds': nested,
+    }
+
+
+def check_interval_metric_properties_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean endpoint distance properties in Python."""
+    envelope = check_certificate(
+        certificate, INTERVAL_METRIC_PROPERTIES_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Interval metric inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _INTERVAL_METRIC_PROPERTIES_SPEC, errors
+    )
+    for field in _INTERVAL_METRIC_PROPERTIES_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the interval metric contract')
+    facts = interval_metric_properties_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _INTERVAL_METRIC_PROPERTIES_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed interval metric fact')
+    holds = all(
+        bool(facts[field])
+        for field in _INTERVAL_METRIC_PROPERTIES_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -57321,6 +57452,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     KRAWCZYK_EXISTENCE_CORE_CLAIM: check_krawczyk_existence_core_proof,
     SUBDIVISION_SOLUTION_CORE_CLAIM: check_subdivision_solution_core_proof,
     NONNEGATIVE_HULL_CORE_CLAIM: check_nonnegative_hull_core_proof,
+    INTERVAL_METRIC_PROPERTIES_CLAIM: check_interval_metric_properties_proof,
     TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
         check_tolerance_recognizing_functional_proof
     ),
@@ -57869,6 +58001,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.krawczyk_existence_core.v1': ('8.3.2',),
     'kernel.subdivision_solution_core.v1': ('9.4.1',),
     'kernel.nonnegative_hull_core.v1': ('10.2.3',),
+    'kernel.interval_metric_properties.v1': ('1.9.3',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

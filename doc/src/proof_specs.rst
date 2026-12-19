@@ -198,6 +198,7 @@ Registered claims:
      "kernel.interval_lattice_distributivity.v1",
      "kernel.interval_lattice_duality.v1",
      "kernel.interval_metric_axioms.v1",
+     "kernel.interval_metric_properties.v1",
      "kernel.interval_norm_monotone.v1",
      "kernel.interval_subdistributivity_proper.v1",
      "kernel.interval_subdistributivity_right.v1",
@@ -461,6 +462,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/InclusionMonotonicity.lean": "96b62d9679ed4e4b77bf135224a9117f73918e0f3fbb4e9d8cf68425a42073ac",
        "kernel/InclusionOrderLaws.lean": "c79b358c828da1277d12c47a8c26b6793ea0f4b3b5f3e644516d17b67ebd386f",
        "kernel/IntervalMetricCore.lean": "559b9b38fb2d2fccce3f966a0373ca1c0943868975cec8b88a6cc118821e9bed",
+       "kernel/IntervalMetricProperties.lean": "31fe5073a098551520bbcf165733fd5967146d484c5701fc23ac7f00c3c0a88e",
        "kernel/IntervalNormCore.lean": "78d78bcca1ab7eed8cc6e628891282585bbfe6f2c4e312e8d71649f51aad9f41",
        "kernel/IntervalSubdistributivity.lean": "29dfe05d0330e65c1c220cdbc74e1e395dfc9cd32bc87a98001558bd152e9843",
        "kernel/IntervalSubdistributivityRight.lean": "cc9b006142255d98a4bd9244eb111eaf725aaabf211de1573dce488d5c5df4cb",
@@ -6208,6 +6210,27 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.interval_metric_properties.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "kr_multiplication_lipschitz_1_99",
+           "topological_completeness",
+           "binary64_interval_arithmetic",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "interval_metric_properties: proposition 1.9.3 (properties of the endpoint distance), rational endpoints. dist is max(|left.lower - right.lower|, |left.upper - right.upper|). dist_add_shift (1.95): translation invariance. dist_add_le (1.96): dist (a + c) (b + d) <= dist a b + dist c d. dist_dual and dist_neg (1.97): dist (dual a) (dual b) = dist (neg a) (neg b) = dist a b. dist_pro_le (1.98): projection onto proper intervals does not increase the distance. dist_included_chain (1.100): if a is included in b and b in c then max (dist a b) (dist b c) <= dist a c. The KR Lipschitz formula (1.99) dist (a b) (a c) <= |a| dist (b c) needs subdistributivity of the Kaucher product for a proper left factor and is not claimed. Lean: kernel/IntervalMetricProperties.lean. Topological completeness and compiled arithmetic are not claimed.",
+         "proof_file": "kernel/IntervalMetricProperties.lean",
+         "proof_sha256": "31fe5073a098551520bbcf165733fd5967146d484c5701fc23ac7f00c3c0a88e",
+         "statement_sha256": "434cc9f1bdafadf65e4bdb2e62e28d2f13c69baf589f99945b8c12ba677e7aef",
+         "theorem_id": "kernel.interval_metric_properties.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.interval_norm_monotone.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -8998,11 +9021,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "39cc9994d077cb30d2ec49b6f762a13ffc642d69e6c1ae85c388e7c962227997",
+           "lakefile.toml": "b1ab315430ec6fee5a758cfe7bdb824105581abaa73be2dfefddefa8fe2dd3f2",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "5db56077240532782101814590564c40448826ff5a1533312320bad05ca7eb76"
+           "toolchain.json": "68cd5a7bc70095a7ddf9c6fe96eb54d32aca7e9c42fd2acb16623e043629fdeb"
          },
-         "sha256": "6e881fe20a5f66f8ddd1b8da397233af1a63ca330855972ab82eccb065ef347f"
+         "sha256": "c66d3de5df2aa49fa07afc9554558864640d4d3ca9b190d8693112014c4c9dfb"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

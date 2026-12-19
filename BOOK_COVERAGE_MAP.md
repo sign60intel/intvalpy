@@ -111,7 +111,7 @@ expression-полиномы + 15 solver-лемм). Solver-теория книг�
 | 1.6 Алгебраические свойства | M | `kernel.interval_subdistributivity_proper/right`, `kernel.interval_lattice_associativity/distributivity/duality`, `kernel.interval_inclusion_order_laws`, `kernel.included_transitive`, `kernel.box_lattice_laws` | дистрибутивность только как сублистрибутивность |
 | 1.7 Полная арифметика (Kaucher) | M | `kernel.kaucher_lattice_law.v1`, `kernel.kaucher_identity_law.v1`, `kernel.kaucher_zero_divisor.v1`, `kernel.kaucher_zero_divisor_iff.v1`, `kernel.proper_zero_divisor_boundary.v1`, `kernel.proper_zero_inverse_boundary.v1`, `kernel.improper_crossing_zero_divisor.v1`, `kernel.improper_crossing_touching_zero_divisor.v1`, `kernel.improper_touching_zero_zero_divisor.v1`, `kernel.zero_free_improper_division.v1`, `kernel.true_zero_interval_division.v1`, `kernel.add_proper.v1`, 4 power-claims | полная алгебра/решётка `KR` не доказана; `NaI ≠ ∅` |
 | 1.8 Комплексные арифметики | W | `complex_interval_arithmetic.py` | нет claim; rectangular/circular — локальные сертификаты |
-| 1.9 Метрика и топология | W | `interval_metric_topology.py`, `interval_multimetric.py`, `interval_norms.py` | нет claim |
+| 1.9 Метрика и топология | M + W | `kernel.interval_metric_axioms.v1`, `kernel.interval_metric_properties.v1` (M); `interval_metric_topology.py`, `interval_multimetric.py`, `interval_norms.py` (W) |
 | 1.10 Твины | W | `twin_arithmetic.py` | нет claim |
 | 1.11 Другие арифметики | W | `extended_interval_arithmetics.py`, `real_intervals.py` | нет claim |
 | 1.12 Другие описания неопределённости | A/W | `models/WILS.py`, `models/ISPAE.py` | вне proof-границы |

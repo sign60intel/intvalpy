@@ -445,6 +445,10 @@ from .proof_carrying import NONNEGATIVE_HULL_CORE_CLAIM
 from .proof_carrying import nonnegative_hull_core_spec_facts
 from .proof_carrying import nonnegative_hull_facts
 from .proof_carrying import check_nonnegative_hull_core_proof
+from .proof_carrying import INTERVAL_METRIC_PROPERTIES_CLAIM
+from .proof_carrying import interval_metric_properties_spec_facts
+from .proof_carrying import interval_metric_properties_facts
+from .proof_carrying import check_interval_metric_properties_proof
 from .proof_carrying import TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM
 from .proof_carrying import tolerance_recognizing_functional_spec_facts
 from .proof_carrying import tolerance_recognizing_functional_facts

@@ -131,10 +131,10 @@ BCI = Σ w / 65
       "kind": "proposition",
       "chapter": 1,
       "title": "Свойства dist: неотрицательность, симметрия, треугольник",
-      "claim": "kernel.interval_metric_axioms.v1",
+      "claim": "kernel.interval_metric_properties.v1",
       "status": "M",
       "scope": "partial",
-      "note": "аксиомы метрики для endpoint-расстояния на рациональных парах; KR-формула и топология — вне claim"
+      "note": "machine-checked: аксиомы метрики endpoint-расстояния (kernel.interval_metric_axioms.v1) и свойства предложения 1.9.3 (IntervalMetricProperties): (1.95) инвариантность сдвига, (1.96) субаддитивность, (1.97) инвариантность при dual/neg, (1.98) проекция, (1.100) вложенное включение. KR-формула (1.99) dist(a·b, a·c) ≤ |a|·dist(b·c) требует субдистрибутивности каухерова произведения при правильном левом множителе и не покрыта; топология вне claim"
     },
     {
       "id": "2.3",

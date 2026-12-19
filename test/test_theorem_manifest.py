@@ -326,6 +326,9 @@ EXPECTED_CLAIMS = {
     'kernel.nonnegative_hull_core.v1': (
         ip.NONNEGATIVE_HULL_CORE_CLAIM
     ),
+    'kernel.interval_metric_properties.v1': (
+        ip.INTERVAL_METRIC_PROPERTIES_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),
