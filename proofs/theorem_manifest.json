@@ -178,6 +178,7 @@
     "kernel/OutwardRounding.lean": "06ab1ec3d8d42fff89d1bf701950e74272bcecc77f6d46370856ea77fa4e4050",
     "kernel/ParameterCorrection.lean": "2f72d60177c51a2fd13d711e5214ef907bed1c96c23ff3a107e8741126dbf6b6",
     "kernel/ParameterCorrectionGeneral.lean": "640001b153573af3cb67813241d3205072439541671e5e733fc21f3324646580",
+    "kernel/PolyhedralVertexCore.lean": "5ccedfc7de74790fc59e181d5acca334b4b85922c87e4de07b5c01a019f2a75b",
     "kernel/PolynomialDagLipschitz.lean": "48116d358eaca5aac23cadc4ce2feba753193bd724be823012f0f44177fc4815",
     "kernel/PolynomialDagPointEvaluation.lean": "03e68efaab6703102a0f41f37022be7252e34361739f16e4b4e9d81ba7e77066",
     "kernel/PolynomialDagWidthMonotonicity.lean": "1a2de56a50660eb1aedf2c060d2b1f481c07d8f68a20cb135ae05bbc742fa332",
@@ -7066,6 +7067,27 @@
       ]
     },
     {
+      "bound_claim": "kernel.polyhedral_vertex_core.v1",
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "independent_active_equation_extraction",
+        "polyhedral_algorithm",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ],
+      "external_hypotheses": [],
+      "formal_statement": "polyhedral_vertex_core: theorem 5.2.5, the active-set polyhedral core of the vertex characterization. For rows : Fin (m+1) → (Fin n → ℚ) × ℚ, Polyhedron rows point means every row inequality holds, Active rows point i means the row is tight, Vertex rows point means point is in the polyhedron and is not the midpoint of two distinct polyhedron points, DirectionFree means every direction vanishing on all active rows is zero. direction_free_of_vertex: a vertex is direction-free (a positive step along a direction with zero active product keeps the point in the polyhedron on both sides by the finite slack bound, contradicting extremality). vertex_of_direction_free: if a midpoint of two polyhedron points is direction-free then both endpoints equal it. The extraction of n independent active equations and polyhedral algorithms are not claimed. Lean: kernel/PolyhedralVertexCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/PolyhedralVertexCore.lean",
+      "proof_sha256": "5ccedfc7de74790fc59e181d5acca334b4b85922c87e4de07b5c01a019f2a75b",
+      "statement_sha256": "f385cc26dcb6d5f7e51dfbba1a3fc0470942a5946a3a2495dbb4bb321dee33e0",
+      "theorem_id": "kernel.polyhedral_vertex_core.v1",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ]
+    },
+    {
       "bound_claim": "kernel.positive_proper_negative_power.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
@@ -8842,11 +8864,11 @@
     "fingerprint": {
       "files": {
         "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-        "lakefile.toml": "20ddc501ad8cf00ea44ed16ec0a43eec07bed372b1bdb292c354d2c267c06cb0",
+        "lakefile.toml": "243c1d4bb5c4e62b9f976aaac443243fad2ae6e1b8df37c088d1aec12bde4041",
         "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-        "toolchain.json": "f34647d5151b2c43476fa06d9559b33376754559c0053a1d2f6fce3732427b90"
+        "toolchain.json": "00e5016558b2be2c37d5b2ad3aed3fbadaed0252f7c0c53d1f6475fd5ba69a77"
       },
-      "sha256": "10a6fb0f8750d953ec71e62ed335290658d9fa1068cf18ad5f073df8802ca7f3"
+      "sha256": "4022f44a7a1507262cd47f6c2c0fe2327ad8a8b4d27279edfe9c801b01ffcf52"
     },
     "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
     "name": "lean4",

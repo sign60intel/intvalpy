@@ -350,6 +350,9 @@ EXPECTED_CLAIMS = {
     'kernel.parameter_correction_general.v1': (
         ip.PARAMETER_CORRECTION_GENERAL_CLAIM
     ),
+    'kernel.polyhedral_vertex_core.v1': (
+        ip.POLYHEDRAL_VERTEX_CORE_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

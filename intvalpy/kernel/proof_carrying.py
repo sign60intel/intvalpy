@@ -348,6 +348,10 @@ __all__ = [
     'parameter_correction_general_spec_facts',
     'parameter_correction_general_facts',
     'check_parameter_correction_general_proof',
+    'POLYHEDRAL_VERTEX_CORE_CLAIM',
+    'polyhedral_vertex_core_spec_facts',
+    'polyhedral_vertex_facts',
+    'check_polyhedral_vertex_core_proof',
     'TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM',
     'tolerance_recognizing_functional_spec_facts',
     'tolerance_recognizing_functional_facts',
@@ -1318,6 +1322,9 @@ FORMAL_TOLERANCE_NONLINEAR_CLAIM = (
 )
 PARAMETER_CORRECTION_GENERAL_CLAIM = (
     'kernel.parameter_correction_general.v1'
+)
+POLYHEDRAL_VERTEX_CORE_CLAIM = (
+    'kernel.polyhedral_vertex_core.v1'
 )
 TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
     'kernel.tolerance_recognizing_functional.v1'
@@ -17754,6 +17761,28 @@ def parameter_correction_general_spec_facts() -> Dict[str, Any]:
     return dict(_PARAMETER_CORRECTION_GENERAL_SPEC)
 
 
+_POLYHEDRAL_VERTEX_SPEC: Dict[str, Any] = {
+    'theorem_name': 'direction_free_of_vertex',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'point_member_holds',
+        'active_normals_full_rank',
+        'direction_free_holds',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'independent_active_equation_extraction',
+        'polyhedral_algorithm',
+        'binary64_interval_arithmetic',
+    ),
+    'conclusion': 'active_rows_determine_the_vertex',
+}
+
+
+def polyhedral_vertex_core_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the polyhedral vertex core."""
+    return dict(_POLYHEDRAL_VERTEX_SPEC)
+
+
 _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC: Dict[str, Any] = {
     'theorem_name': 'tolerance_membership_iff_value_nonnegative',
     'external_hypotheses': (),
@@ -27812,6 +27841,101 @@ def check_parameter_correction_general_proof(
     holds = all(
         bool(facts[field])
         for field in _PARAMETER_CORRECTION_GENERAL_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _row_rank(matrix: Sequence[Sequence[Fraction]], columns: int) -> int:
+    """Exact rank of a rational matrix by Gaussian elimination."""
+    rows = [list(row) for row in matrix]
+    rank = 0
+    for column in range(columns):
+        pivot = next((index for index in range(rank, len(rows))
+                      if rows[index][column] != 0), None)
+        if pivot is None:
+            continue
+        rows[rank], rows[pivot] = rows[pivot], rows[rank]
+        for index in range(rank + 1, len(rows)):
+            if rows[index][column] != 0:
+                factor = rows[index][column] / rows[rank][column]
+                for position in range(column, columns):
+                    rows[index][position] -= factor * rows[rank][position]
+        rank += 1
+    return rank
+
+
+def polyhedral_vertex_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the active-set vertex witness in Python."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Polyhedral vertex inputs must be a dictionary',)}
+    raw_rows = inputs.get('rows')
+    point = _fraction_point_vector(inputs.get('point'))
+    errors: List[str] = []
+    if not isinstance(raw_rows, (list, tuple)) or not raw_rows:
+        errors.append('rows must be a nonempty list')
+        raw_rows = []
+    rows = []
+    for item in raw_rows:
+        if (not isinstance(item, (list, tuple)) or len(item) != 2):
+            errors.append('each row must be [normal, bound]')
+            continue
+        normal = _fraction_point_vector(item[0])
+        bound = _fraction(item[1])
+        if normal is None or bound is None:
+            errors.append('each row must have rational entries')
+            continue
+        rows.append((normal, bound))
+    if point is None:
+        errors.append('point has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert point is not None
+    if any(len(normal) != len(point) for normal, _ in rows):
+        return {'errors': ('the polyhedral vertex dimensions are inconsistent',)}
+
+    values = [sum(normal[k] * point[k] for k in range(len(point)))
+              for normal, _ in rows]
+    member = all(value <= bound for value, (_, bound) in zip(values, rows))
+    active = [normal for (normal, bound), value in zip(rows, values)
+              if value == bound]
+    rank = _row_rank(active, len(point))
+    return {
+        'errors': (),
+        'point_member_holds': member,
+        'active_normals_full_rank': rank == len(point),
+        'direction_free_holds': rank == len(point),
+    }
+
+
+def check_polyhedral_vertex_core_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean polyhedral vertex slice in Python."""
+    envelope = check_certificate(
+        certificate, POLYHEDRAL_VERTEX_CORE_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Polyhedral vertex inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(inputs, _POLYHEDRAL_VERTEX_SPEC, errors)
+    for field in _POLYHEDRAL_VERTEX_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the polyhedral vertex contract')
+    facts = polyhedral_vertex_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _POLYHEDRAL_VERTEX_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed vertex fact')
+    holds = all(
+        bool(facts[field]) for field in _POLYHEDRAL_VERTEX_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -58577,6 +58701,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     HULL_NONPOSITIVE_CORE_CLAIM: check_hull_nonpositive_core_proof,
     FORMAL_TOLERANCE_NONLINEAR_CLAIM: check_formal_tolerance_nonlinear_proof,
     PARAMETER_CORRECTION_GENERAL_CLAIM: check_parameter_correction_general_proof,
+    POLYHEDRAL_VERTEX_CORE_CLAIM: check_polyhedral_vertex_core_proof,
     TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
         check_tolerance_recognizing_functional_proof
     ),
@@ -59133,6 +59258,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.hull_nonpositive_core.v1': ('7.2.2',),
     'kernel.formal_tolerance_nonlinear.v1': ('11.3.2',),
     'kernel.parameter_correction_general.v1': ('11.5.2',),
+    'kernel.polyhedral_vertex_core.v1': ('5.2.5',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

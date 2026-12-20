@@ -122,7 +122,7 @@ BCI: 0.7462.
       "blocked_by": [
         "D_CONVEX"
       ],
-      "unblocking": "Выпуклость и вершинные уравнения на ортанте закрыты claim-ами kernel.ae_orthant_convexity.v1 и kernel.ae_orthant_vertex_equations.v1; остаётся извлечение n определяющих уравнений (ранг) и полиэдральные алгоритмы."
+      "unblocking": "Выпуклость, вершинные уравнения и полиэдральное ядро (вершина ⇔ активные ограничения определяют точку) закрыты claim-ами kernel.ae_orthant_convexity.v1, kernel.ae_orthant_vertex_equations.v1 и kernel.polyhedral_vertex_core.v1; остаётся извлечение n независимых уравнений (ранг) и полиэдральные алгоритмы."
     },
     {
       "id": "7.2.1",

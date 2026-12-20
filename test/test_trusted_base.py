@@ -266,6 +266,7 @@ class TrustedBaseRegistry(unittest.TestCase):
             ip.HULL_NONPOSITIVE_CORE_CLAIM,
             ip.FORMAL_TOLERANCE_NONLINEAR_CLAIM,
             ip.PARAMETER_CORRECTION_GENERAL_CLAIM,
+            ip.POLYHEDRAL_VERTEX_CORE_CLAIM,
             ip.BAUMANN_CENTER_CORE_CLAIM,
             ip.KAUCHER_STRICT_MONOTONICITY_CLAIM,
             ip.OETTLI_SUFFICIENT_CORE_CLAIM,

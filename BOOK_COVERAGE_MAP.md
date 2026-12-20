@@ -162,7 +162,7 @@ trusted-base claim. Это кандидат на отдельную сюиту, 
 | Раздел | Статус | Claim ID / модуль |
 |---|---|---|
 | 5.1 Характеризации AE-множеств | C (частично) | `oettli.membership.v1` + `ae_characterization_certificates.py` (W) |
-| 5.2 AE-решения линейных уравнений | M + C | `kernel.ae_characterization.v1`, `kernel.ae_modulus_characterization.v1`, `kernel.ae_orthant_convexity.v1`, `kernel.ae_orthant_vertex_equations.v1` (M); `oettli.membership.v1`, `solver.theorem.oettli_membership.v1` (C) |
+| 5.2 AE-решения линейных уравнений | M + C | `kernel.ae_characterization.v1`, `kernel.ae_modulus_characterization.v1`, `kernel.ae_orthant_convexity.v1`, `kernel.ae_orthant_vertex_equations.v1`, `kernel.polyhedral_vertex_core.v1` (M); `oettli.membership.v1`, `solver.theorem.oettli_membership.v1` (C) |
 | 5.3 Дальнейшие свойства | W | `solution_set_property_certificates.py` |
 | 5.4 Управляемое множество | W | `controlled_set_certificates.py` |
 | 5.5 Распознавание | W | `recognition_functionals.py` |

@@ -8100,6 +8100,25 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.polyhedral_vertex_core.v1",
+      "bound_claim": "kernel.polyhedral_vertex_core.v1",
+      "formal_statement": "polyhedral_vertex_core: theorem 5.2.5, the active-set polyhedral core of the vertex characterization. For rows : Fin (m+1) → (Fin n → ℚ) × ℚ, Polyhedron rows point means every row inequality holds, Active rows point i means the row is tight, Vertex rows point means point is in the polyhedron and is not the midpoint of two distinct polyhedron points, DirectionFree means every direction vanishing on all active rows is zero. direction_free_of_vertex: a vertex is direction-free (a positive step along a direction with zero active product keeps the point in the polyhedron on both sides by the finite slack bound, contradicting extremality). vertex_of_direction_free: if a midpoint of two polyhedron points is direction-free then both endpoints equal it. The extraction of n independent active equations and polyhedral algorithms are not claimed. Lean: kernel/PolyhedralVertexCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/PolyhedralVertexCore.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "independent_active_equation_extraction",
+        "polyhedral_algorithm",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

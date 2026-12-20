@@ -168,6 +168,7 @@ roots = [
   "kernel.NonpositiveHullCore",
   "kernel.ToleranceFormalNonlinear",
   "kernel.ParameterCorrectionGeneral",
+  "kernel.PolyhedralVertexCore",
   "kernel.ToleranceFunctional",
   "kernel.ToleranceInconsistency",
   "kernel.ToleranceRowVertex",
