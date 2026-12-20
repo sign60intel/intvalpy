@@ -347,6 +347,9 @@ EXPECTED_CLAIMS = {
     'kernel.formal_tolerance_nonlinear.v1': (
         ip.FORMAL_TOLERANCE_NONLINEAR_CLAIM
     ),
+    'kernel.parameter_correction_general.v1': (
+        ip.PARAMETER_CORRECTION_GENERAL_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

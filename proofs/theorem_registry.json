@@ -8083,6 +8083,23 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.parameter_correction_general.v1",
+      "bound_claim": "kernel.parameter_correction_general.v1",
+      "formal_statement": "parameter_correction_general: theorem 11.5.2 (compression and expansion of interval parameters) in the full Kaucher arithmetic. AEMember matrix rhs vector means every Kaucher row product of the matrix with the vector is included in the right-hand side. parameter_correction_full: if corrected is included in matrix entrywise, rhs is included in correctedRhs entrywise and vector is an AE member of (matrix, rhs), then vector is an AE member of (corrected, correctedRhs), with no properness assumptions. The proof chains the Kaucher product monotonicity in the left argument (included_krMul_of_left) with the rhs inclusion. Together with ae_kaucher_characteristic (theorem 5.2.3) this covers the AE solution-set statement. Lean: kernel/ParameterCorrectionGeneral.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/ParameterCorrectionGeneral.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

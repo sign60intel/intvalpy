@@ -344,6 +344,10 @@ __all__ = [
     'formal_tolerance_nonlinear_spec_facts',
     'formal_tolerance_nonlinear_facts',
     'check_formal_tolerance_nonlinear_proof',
+    'PARAMETER_CORRECTION_GENERAL_CLAIM',
+    'parameter_correction_general_spec_facts',
+    'parameter_correction_general_facts',
+    'check_parameter_correction_general_proof',
     'TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM',
     'tolerance_recognizing_functional_spec_facts',
     'tolerance_recognizing_functional_facts',
@@ -1311,6 +1315,9 @@ HULL_NONPOSITIVE_CORE_CLAIM = (
 )
 FORMAL_TOLERANCE_NONLINEAR_CLAIM = (
     'kernel.formal_tolerance_nonlinear.v1'
+)
+PARAMETER_CORRECTION_GENERAL_CLAIM = (
+    'kernel.parameter_correction_general.v1'
 )
 TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
     'kernel.tolerance_recognizing_functional.v1'
@@ -17725,6 +17732,28 @@ def formal_tolerance_nonlinear_spec_facts() -> Dict[str, Any]:
     return dict(_FORMAL_TOLERANCE_NONLINEAR_SPEC)
 
 
+_PARAMETER_CORRECTION_GENERAL_SPEC: Dict[str, Any] = {
+    'theorem_name': 'parameter_correction_full',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'matrix_inclusion_holds',
+        'rhs_inclusion_holds',
+        'member_holds',
+        'corrected_member_holds',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'ae_solution_set_semantics',
+        'binary64_interval_arithmetic',
+    ),
+    'conclusion': 'parameter_correction_preserves_ae_membership',
+}
+
+
+def parameter_correction_general_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the general parameter correction."""
+    return dict(_PARAMETER_CORRECTION_GENERAL_SPEC)
+
+
 _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC: Dict[str, Any] = {
     'theorem_name': 'tolerance_membership_iff_value_nonnegative',
     'external_hypotheses': (),
@@ -27665,6 +27694,124 @@ def check_formal_tolerance_nonlinear_proof(
     holds = all(
         bool(facts[field])
         for field in _FORMAL_TOLERANCE_NONLINEAR_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def _kaucher_vector_local(value: Any) -> Optional[List[Tuple[Fraction, Fraction]]]:
+    """Parse a vector of Kaucher intervals (improper entries allowed)."""
+    if not isinstance(value, (list, tuple)) or not value:
+        return None
+    result = [_fraction_pair(item) for item in value]
+    if any(item is None for item in result):
+        return None
+    return result
+
+
+def _kaucher_matrix_local(value: Any) -> Optional[List[List[Tuple[Fraction, Fraction]]]]:
+    """Parse a matrix of Kaucher intervals (improper entries allowed)."""
+    if not isinstance(value, (list, tuple)) or not value:
+        return None
+    result = [_kaucher_vector_local(row) for row in value]
+    if any(row is None for row in result):
+        return None
+    return result
+
+
+def parameter_correction_general_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute theorem 11.5.2's monotonicity witness in Python."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Parameter correction inputs must be a dictionary',)}
+    matrix = _kaucher_matrix_local(inputs.get('matrix'))
+    corrected = _kaucher_matrix_local(inputs.get('corrected'))
+    rhs = _kaucher_vector_local(inputs.get('rhs'))
+    corrected_rhs = _kaucher_vector_local(inputs.get('correctedRhs'))
+    vector = _kaucher_vector_local(inputs.get('vector'))
+    errors: List[str] = []
+    for name, parsed in (
+        ('matrix', matrix),
+        ('corrected', corrected),
+        ('rhs', rhs),
+        ('correctedRhs', corrected_rhs),
+        ('vector', vector),
+    ):
+        if parsed is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert (
+        matrix is not None and corrected is not None and rhs is not None
+        and corrected_rhs is not None and vector is not None
+    )
+    size = len(matrix)
+    if (
+        len(corrected) != size
+        or len(rhs) != size
+        or len(corrected_rhs) != size
+        or len(vector) != size
+        or any(len(row) != size for row in matrix)
+        or any(len(row) != size for row in corrected)
+    ):
+        return {'errors': ('the parameter correction dimensions are inconsistent',)}
+
+    def row_product(rows, row):
+        return _kaucher_row_product_vector(rows[row], list(vector))
+
+    matrix_inclusion = all(
+        _included_interval(corrected[i][j], matrix[i][j])
+        for i in range(size) for j in range(size)
+    )
+    rhs_inclusion = all(
+        _included_interval(rhs[i], corrected_rhs[i]) for i in range(size)
+    )
+    member = all(
+        _included_interval(row_product(matrix, i), rhs[i]) for i in range(size)
+    )
+    corrected_member = all(
+        _included_interval(row_product(corrected, i), corrected_rhs[i])
+        for i in range(size)
+    )
+    return {
+        'errors': (),
+        'matrix_inclusion_holds': matrix_inclusion,
+        'rhs_inclusion_holds': rhs_inclusion,
+        'member_holds': member,
+        'corrected_member_holds': corrected_member,
+    }
+
+
+def check_parameter_correction_general_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean general parameter correction in Python."""
+    envelope = check_certificate(
+        certificate, PARAMETER_CORRECTION_GENERAL_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Parameter correction inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _PARAMETER_CORRECTION_GENERAL_SPEC, errors
+    )
+    for field in _PARAMETER_CORRECTION_GENERAL_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the parameter correction contract')
+    facts = parameter_correction_general_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _PARAMETER_CORRECTION_GENERAL_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed correction fact')
+    holds = all(
+        bool(facts[field])
+        for field in _PARAMETER_CORRECTION_GENERAL_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -58429,6 +58576,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     BAUMANN_NECESSITY_CLAIM: check_baumann_necessity_proof,
     HULL_NONPOSITIVE_CORE_CLAIM: check_hull_nonpositive_core_proof,
     FORMAL_TOLERANCE_NONLINEAR_CLAIM: check_formal_tolerance_nonlinear_proof,
+    PARAMETER_CORRECTION_GENERAL_CLAIM: check_parameter_correction_general_proof,
     TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
         check_tolerance_recognizing_functional_proof
     ),
@@ -58984,6 +59132,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.baumann_necessity.v1': ('2.5.3',),
     'kernel.hull_nonpositive_core.v1': ('7.2.2',),
     'kernel.formal_tolerance_nonlinear.v1': ('11.3.2',),
+    'kernel.parameter_correction_general.v1': ('11.5.2',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

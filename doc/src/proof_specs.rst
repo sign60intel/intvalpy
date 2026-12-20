@@ -242,6 +242,7 @@ Registered claims:
      "kernel.outward_rounding_arithmetic.v1",
      "kernel.outward_rounding_elementary.v1",
      "kernel.parameter_correction.v1",
+     "kernel.parameter_correction_general.v1",
      "kernel.positive_proper_negative_power.v1",
      "kernel.proper_zero_divisor_boundary.v1",
      "kernel.proper_zero_inverse_boundary.v1",
@@ -516,6 +517,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/OutwardArithmetic.lean": "71ff91ed9995f8148e135dd97fd7806a4a6eac45a9feb80f402a87974a01ef4e",
        "kernel/OutwardRounding.lean": "06ab1ec3d8d42fff89d1bf701950e74272bcecc77f6d46370856ea77fa4e4050",
        "kernel/ParameterCorrection.lean": "2f72d60177c51a2fd13d711e5214ef907bed1c96c23ff3a107e8741126dbf6b6",
+       "kernel/ParameterCorrectionGeneral.lean": "640001b153573af3cb67813241d3205072439541671e5e733fc21f3324646580",
        "kernel/PolynomialDagLipschitz.lean": "48116d358eaca5aac23cadc4ce2feba753193bd724be823012f0f44177fc4815",
        "kernel/PolynomialDagPointEvaluation.lean": "03e68efaab6703102a0f41f37022be7252e34361739f16e4b4e9d81ba7e77066",
        "kernel/PolynomialDagWidthMonotonicity.lean": "1a2de56a50660eb1aedf2c060d2b1f481c07d8f68a20cb135ae05bbc742fa332",
@@ -7385,6 +7387,25 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.parameter_correction_general.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "binary64_interval_arithmetic",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "parameter_correction_general: theorem 11.5.2 (compression and expansion of interval parameters) in the full Kaucher arithmetic. AEMember matrix rhs vector means every Kaucher row product of the matrix with the vector is included in the right-hand side. parameter_correction_full: if corrected is included in matrix entrywise, rhs is included in correctedRhs entrywise and vector is an AE member of (matrix, rhs), then vector is an AE member of (corrected, correctedRhs), with no properness assumptions. The proof chains the Kaucher product monotonicity in the left argument (included_krMul_of_left) with the rhs inclusion. Together with ae_kaucher_characteristic (theorem 5.2.3) this covers the AE solution-set statement. Lean: kernel/ParameterCorrectionGeneral.lean. Compiled execution and binary64 arithmetic are not claimed.",
+         "proof_file": "kernel/ParameterCorrectionGeneral.lean",
+         "proof_sha256": "640001b153573af3cb67813241d3205072439541671e5e733fc21f3324646580",
+         "statement_sha256": "cbb3014caec3f5cdb443b4c40e73053bd86aaa5143f57f3f8a038db492a391f8",
+         "theorem_id": "kernel.parameter_correction_general.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.positive_proper_negative_power.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -9161,11 +9182,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "967ae6603570e1c99cbb5ce5f2b2c7b87d3ad151407ba4459812cd64f6cee03d",
+           "lakefile.toml": "20ddc501ad8cf00ea44ed16ec0a43eec07bed372b1bdb292c354d2c267c06cb0",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "4c067c0001fdf487475bc0ff952ff14aaae094242b3d38680b5a37c7dba394a1"
+           "toolchain.json": "f34647d5151b2c43476fa06d9559b33376754559c0053a1d2f6fce3732427b90"
          },
-         "sha256": "5a0ce4c49a9bccf168f59628576d1bd82e458fe8ecc496fd55961fd9308268d9"
+         "sha256": "10a6fb0f8750d953ec71e62ed335290658d9fa1068cf18ad5f073df8802ca7f3"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

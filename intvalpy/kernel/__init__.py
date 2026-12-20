@@ -473,6 +473,10 @@ from .proof_carrying import FORMAL_TOLERANCE_NONLINEAR_CLAIM
 from .proof_carrying import formal_tolerance_nonlinear_spec_facts
 from .proof_carrying import formal_tolerance_nonlinear_facts
 from .proof_carrying import check_formal_tolerance_nonlinear_proof
+from .proof_carrying import PARAMETER_CORRECTION_GENERAL_CLAIM
+from .proof_carrying import parameter_correction_general_spec_facts
+from .proof_carrying import parameter_correction_general_facts
+from .proof_carrying import check_parameter_correction_general_proof
 from .proof_carrying import TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM
 from .proof_carrying import tolerance_recognizing_functional_spec_facts
 from .proof_carrying import tolerance_recognizing_functional_facts

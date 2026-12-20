@@ -167,6 +167,7 @@ roots = [
   "kernel.BaumannNecessity",
   "kernel.NonpositiveHullCore",
   "kernel.ToleranceFormalNonlinear",
+  "kernel.ParameterCorrectionGeneral",
   "kernel.ToleranceFunctional",
   "kernel.ToleranceInconsistency",
   "kernel.ToleranceRowVertex",

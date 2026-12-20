@@ -71,8 +71,8 @@ expression-полиномы + 15 solver-лемм). Solver-теория книг�
 
 - теорем: **65**
 - статусы: **M**=64, **C**=0, **W**=0, **A**=1
-- вес: **48.0**
-- BCI: **0.7385**
+- вес: **48.5**
+- BCI: **0.7462**
 
 ### 4.2 По главам
 
@@ -88,7 +88,7 @@ expression-полиномы + 15 solver-лемм). Solver-теория книг�
 | 8 | Нелинейные системы | 4 | 4 | 0 | 0 | 0 | 0.5 |
 | 9 | Оптимальное внешнее оценивание | 2 | 2 | 0 | 0 | 0 | 0.5 |
 | 10 | Внешнее оценивание AE-решений | 4 | 4 | 0 | 0 | 0 | 0.625 |
-| 11 | Внутреннее оценивание | 7 | 7 | 0 | 0 | 0 | 0.7143 |
+| 11 | Внутреннее оценивание | 7 | 7 | 0 | 0 | 0 | 0.7857 |
 | 12 | Формальные решения | 6 | 5 | 0 | 0 | 1 | 0.5833 |
 
 Источник: `BOOK_THEOREM_INDEX.md`; пересчёт: `tools/book_coverage.py`.
@@ -241,7 +241,7 @@ Erratum (P0.6): в первой редакции карты `solver.core.krawczy
 | 11.2 Формальный подход (линейные) | C | `formal_ae.inner_estimate.v1` |
 | 11.3 Общий случай | M + C | `kernel.tolerance_formal_inner.v1`, `kernel.formal_tolerance_nonlinear.v1` (M); `formal_ae.inner_estimate.v1` (C) |
 | 11.4 Максимальность | C | `formal_ae.inner_maximality.v1`, `solver.theorem.formal_ae_maximality.v1`; теорема 11.4.2 — `external_hypothesis` |
-| 11.5 Коррекция | W | `inner_parameter_correction.py` |
+| 11.5 Коррекция | M + W | `kernel.parameter_correction.v1`, `kernel.parameter_correction_general.v1` (M); `inner_parameter_correction.py` (W) |
 | 11.6 Неотрицательные матрицы | W | `nonnegative_systems.py` |
 | 11.7 Центровой подход | W | `centered_inner.py` |
 

@@ -631,10 +631,10 @@ BCI = Σ w / 65
       "kind": "theorem",
       "chapter": 11,
       "title": "Сжатие и раздутие интервальных параметров",
-      "claim": "kernel.parameter_correction.v1",
+      "claim": "kernel.parameter_correction_general.v1",
       "status": "M",
-      "scope": "partial",
-      "note": "parameter_correction machine-checked: для proper-данных A′ ⊆ A, b ⊆ b′ и A·x ⊆ b следует A′·x ⊆ b′ (x остаётся AE-решением скорректированной системы); KR-случай с неправильными характеристическими матрицами вне claim"
+      "scope": "full",
+      "note": "machine-checked (ParameterCorrectionGeneral): теорема 11.5.2 в полной каухеровой арифметике. Если брус x есть AE-член для (Ac, bc) (то есть Ac·x ⊆ bc по строкам), а Ãc ⊆ Ac и bc ⊆ b̃c, то Ãc·x ⊆ b̃c. Доказательство: монотонность каухерова произведения по левому аргументу (безусловная) + включение правой части. Правильность интервалов не требуется; связи с Ξ(Ac, bc) через теорему 5.2.3 (kernel.ae_kaucher_characteristic.v1)"
     },
     {
       "id": "11.6.1",
