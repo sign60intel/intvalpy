@@ -213,6 +213,7 @@ Registered claims:
      "kernel.kaucher_lattice_law.v1",
      "kernel.kaucher_ordered_group.v1",
      "kernel.kaucher_strict_monotonicity.v1",
+     "kernel.kaucher_subdistributivity.v1",
      "kernel.kaucher_zero_divisor.v1",
      "kernel.kaucher_zero_divisor_iff.v1",
      "kernel.krawczyk_existence_core.v1",
@@ -481,6 +482,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/KRMultiplication.lean": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
        "kernel/KaucherOrderedGroup.lean": "f48489b668465e95fa6ea743bdecdad9c25c6a1df2bfb3452144169709ec972b",
        "kernel/KaucherStrictMonotonicity.lean": "cc22623c2c2e87a6d9bd054bcf1ea8462ebe7fae047ebc2c9dfd171bee84a726",
+       "kernel/KaucherSubdistributivity.lean": "a2b4f08d8e6604e950a8176c9f8f70e9c4a330e90f70774d0233929cba1737f1",
        "kernel/KaucherZeroDivisorIff.lean": "6e4763e1a31380c60d856e8c9208ab403c619f77c0cd1568c927c5c4092e93ca",
        "kernel/KernelMathlib.lean": "5f992127ef4c93fa51caa70bc05cdc32fd48439820cbd0810f3f22f7a045a51c",
        "kernel/KrawczykExistenceCore.lean": "d2a7d5916dea7ead81306a908b00b222ad6c4c93945a0dcf1b3131bc491b06c2",
@@ -6619,6 +6621,27 @@ conformance or machine-checked transcendental series remainders.
          ]
        },
        {
+         "bound_claim": "kernel.kaucher_subdistributivity.v1",
+         "excluded_claims": [
+           "verified_compiled_kernel",
+           "subdistributivity_nonpositive_left",
+           "subdistributivity_straddling_left",
+           "binary64_interval_arithmetic",
+           "compiled_kernel_verification"
+         ],
+         "external_hypotheses": [],
+         "formal_statement": "kaucher_subdistributivity: the first case of subdistributivity of the Kaucher product for a nonnegative left factor. krMul_lower_of_nonneg and krMul_upper_of_nonneg: for a proper a with 0 <= a.lower, the Kaucher product has the exact endpoint formulas lower = min (a_l x_l) (a_u x_l) and upper = max (a_l x_u) (a_u x_u). krMul_add_subdistributive_of_nonneg: for 0 <= a.lower, a (x + y) is included in a x + a y. The nonpositive and straddling Kaucher types of a are not claimed here. Lean: kernel/KaucherSubdistributivity.lean. Compiled execution and binary64 arithmetic are not claimed.",
+         "proof_file": "kernel/KaucherSubdistributivity.lean",
+         "proof_sha256": "a2b4f08d8e6604e950a8176c9f8f70e9c4a330e90f70774d0233929cba1737f1",
+         "statement_sha256": "dbd8fcb482d4f255530bbc8f35a36692a782451b7b9e54476fb89b6ddc7bda4d",
+         "theorem_id": "kernel.kaucher_subdistributivity.v1",
+         "trusted_axioms": [
+           "Classical.choice",
+           "propext",
+           "quot.sound"
+         ]
+       },
+       {
          "bound_claim": "kernel.kaucher_zero_divisor.v1",
          "excluded_claims": [
            "verified_compiled_kernel",
@@ -9205,11 +9228,11 @@ conformance or machine-checked transcendental series remainders.
        "fingerprint": {
          "files": {
            "lake-manifest.json": "a66dcac06522417dfe92099ec54390793b21be33f4c19014e5e43a39343ea7da",
-           "lakefile.toml": "243c1d4bb5c4e62b9f976aaac443243fad2ae6e1b8df37c088d1aec12bde4041",
+           "lakefile.toml": "4d6a3aea33425b5218aac9b3145543f418fd613d71ee947964ee99c785b0abc2",
            "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-           "toolchain.json": "00e5016558b2be2c37d5b2ad3aed3fbadaed0252f7c0c53d1f6475fd5ba69a77"
+           "toolchain.json": "2724884b8207e136ed881940c6c0ba41766255a4b34f94ab3fa4190bf97a3da9"
          },
-         "sha256": "4022f44a7a1507262cd47f6c2c0fe2327ad8a8b4d27279edfe9c801b01ffcf52"
+         "sha256": "9f7918597a1e5e0752d29c57b59417060912e08009084712e004701c854c590b"
        },
        "mathlib_rev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
        "name": "lean4",

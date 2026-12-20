@@ -352,6 +352,10 @@ __all__ = [
     'polyhedral_vertex_core_spec_facts',
     'polyhedral_vertex_facts',
     'check_polyhedral_vertex_core_proof',
+    'KAUCHER_SUBDISTRIBUTIVITY_CLAIM',
+    'kaucher_subdistributivity_spec_facts',
+    'kaucher_subdistributivity_facts',
+    'check_kaucher_subdistributivity_proof',
     'TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM',
     'tolerance_recognizing_functional_spec_facts',
     'tolerance_recognizing_functional_facts',
@@ -1325,6 +1329,9 @@ PARAMETER_CORRECTION_GENERAL_CLAIM = (
 )
 POLYHEDRAL_VERTEX_CORE_CLAIM = (
     'kernel.polyhedral_vertex_core.v1'
+)
+KAUCHER_SUBDISTRIBUTIVITY_CLAIM = (
+    'kernel.kaucher_subdistributivity.v1'
 )
 TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM = (
     'kernel.tolerance_recognizing_functional.v1'
@@ -17783,6 +17790,30 @@ def polyhedral_vertex_core_spec_facts() -> Dict[str, Any]:
     return dict(_POLYHEDRAL_VERTEX_SPEC)
 
 
+_KAUCHER_SUBDISTRIBUTIVITY_SPEC: Dict[str, Any] = {
+    'theorem_name': 'krMul_add_subdistributive_of_nonneg',
+    'external_hypotheses': (),
+    'checked_facts': (
+        'a_proper',
+        'a_nonnegative',
+        'lower_formula_holds',
+        'upper_formula_holds',
+        'subdistributive_holds',
+    ),
+    'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
+        'subdistributivity_nonpositive_left',
+        'subdistributivity_straddling_left',
+        'binary64_interval_arithmetic',
+    ),
+    'conclusion': 'kaucher_product_is_subdistributive_for_nonnegative_left',
+}
+
+
+def kaucher_subdistributivity_spec_facts() -> Dict[str, Any]:
+    """Return the public specification of the Kaucher subdistributivity."""
+    return dict(_KAUCHER_SUBDISTRIBUTIVITY_SPEC)
+
+
 _TOLERANCE_RECOGNIZING_FUNCTIONAL_SPEC: Dict[str, Any] = {
     'theorem_name': 'tolerance_membership_iff_value_nonnegative',
     'external_hypotheses': (),
@@ -27936,6 +27967,88 @@ def check_polyhedral_vertex_core_proof(
             errors.append(f'{field} does not match the recomputed vertex fact')
     holds = all(
         bool(facts[field]) for field in _POLYHEDRAL_VERTEX_SPEC['checked_facts']
+    )
+    return CertificateCheck(not errors, tuple(errors), holds)
+
+
+def kaucher_subdistributivity_facts(inputs: Any) -> Dict[str, Any]:
+    """Recompute the nonnegative-left subdistributivity witness in Python."""
+    if not isinstance(inputs, dict):
+        return {'errors': ('Subdistributivity inputs must be a dictionary',)}
+    a = _fraction_pair(inputs.get('a'))
+    x = _fraction_pair(inputs.get('x'))
+    y = _fraction_pair(inputs.get('y'))
+    errors: List[str] = []
+    for name, parsed in (('a', a), ('x', x), ('y', y)):
+        if parsed is None:
+            errors.append(f'{name} has the wrong shape')
+    if errors:
+        return {'errors': tuple(errors)}
+    assert a is not None and x is not None and y is not None
+
+    def add(left, right):
+        return (left[0] + right[0], left[1] + right[1])
+
+    def included(inner, outer):
+        return outer[0] <= inner[0] and inner[1] <= outer[1]
+
+    proper = a[0] <= a[1]
+    nonnegative = 0 <= a[0] and 0 <= a[1]
+    sums = add(x, y)
+    lower_formula = all(
+        _kaucher_mul(a, z)[0] == min(a[0] * z[0], a[1] * z[0])
+        for z in (x, y, sums)
+    )
+    upper_formula = all(
+        _kaucher_mul(a, z)[1] == max(a[0] * z[1], a[1] * z[1])
+        for z in (x, y, sums)
+    )
+    subdistributive = included(
+        _kaucher_mul(a, sums),
+        add(_kaucher_mul(a, x), _kaucher_mul(a, y)),
+    )
+    return {
+        'errors': (),
+        'a_proper': proper,
+        'a_nonnegative': nonnegative,
+        'lower_formula_holds': lower_formula,
+        'upper_formula_holds': upper_formula,
+        'subdistributive_holds': subdistributive,
+    }
+
+
+def check_kaucher_subdistributivity_proof(
+    certificate: Certificate,
+    expected_inputs_hash: Optional[str] = None,
+) -> CertificateCheck:
+    """Recompute the Lean Kaucher subdistributivity slice in Python."""
+    envelope = check_certificate(
+        certificate, KAUCHER_SUBDISTRIBUTIVITY_CLAIM, expected_inputs_hash
+    )
+    if not envelope.is_valid:
+        return CertificateCheck(False, envelope.errors, False)
+    inputs = certificate.proof['inputs']
+    if not isinstance(inputs, dict):
+        return CertificateCheck(
+            False, ('Subdistributivity inputs must be a dictionary',), False
+        )
+    errors: List[str] = []
+    _check_declared_core_contract_fields(
+        inputs, _KAUCHER_SUBDISTRIBUTIVITY_SPEC, errors
+    )
+    for field in _KAUCHER_SUBDISTRIBUTIVITY_SPEC['checked_facts']:
+        if inputs.get(field) is not True:
+            errors.append(f'{field} does not match the subdistributivity contract')
+    facts = kaucher_subdistributivity_facts(inputs)
+    errors.extend(str(item) for item in facts['errors'])
+    if errors:
+        return CertificateCheck(False, tuple(errors), False)
+    for field in _KAUCHER_SUBDISTRIBUTIVITY_SPEC['checked_facts']:
+        if inputs.get(field) is not facts[field]:
+            errors.append(f'{field} does not match the recomputed subdistributivity fact')
+    holds = all(
+        bool(facts[field])
+        for field in _KAUCHER_SUBDISTRIBUTIVITY_SPEC['checked_facts']
     )
     return CertificateCheck(not errors, tuple(errors), holds)
 
@@ -58702,6 +58815,7 @@ _TRUSTED_BASE_CHECKERS: Dict[str, Any] = {
     FORMAL_TOLERANCE_NONLINEAR_CLAIM: check_formal_tolerance_nonlinear_proof,
     PARAMETER_CORRECTION_GENERAL_CLAIM: check_parameter_correction_general_proof,
     POLYHEDRAL_VERTEX_CORE_CLAIM: check_polyhedral_vertex_core_proof,
+    KAUCHER_SUBDISTRIBUTIVITY_CLAIM: check_kaucher_subdistributivity_proof,
     TOLERANCE_RECOGNIZING_FUNCTIONAL_CLAIM: (
         check_tolerance_recognizing_functional_proof
     ),
@@ -59259,6 +59373,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.formal_tolerance_nonlinear.v1': ('11.3.2',),
     'kernel.parameter_correction_general.v1': ('11.5.2',),
     'kernel.polyhedral_vertex_core.v1': ('5.2.5',),
+    'kernel.kaucher_subdistributivity.v1': ('1.9.3',),
     'kernel.narrow_formal_solution.v1': ('12.4.2',),
     'kernel.krawczyk_metric_contraction.v1': ('7.6.2',),
     'kernel.baumann_center_core.v1': ('3.5.1',),

@@ -353,6 +353,9 @@ EXPECTED_CLAIMS = {
     'kernel.polyhedral_vertex_core.v1': (
         ip.POLYHEDRAL_VERTEX_CORE_CLAIM
     ),
+    'kernel.kaucher_subdistributivity.v1': (
+        ip.KAUCHER_SUBDISTRIBUTIVITY_CLAIM
+    ),
     'kernel.baumann_center_core.v1': (
         ip.BAUMANN_CENTER_CORE_CLAIM
     ),

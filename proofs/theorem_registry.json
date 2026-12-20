@@ -8119,6 +8119,25 @@
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]
+    },
+    {
+      "theorem_id": "kernel.kaucher_subdistributivity.v1",
+      "bound_claim": "kernel.kaucher_subdistributivity.v1",
+      "formal_statement": "kaucher_subdistributivity: the first case of subdistributivity of the Kaucher product for a nonnegative left factor. krMul_lower_of_nonneg and krMul_upper_of_nonneg: for a proper a with 0 <= a.lower, the Kaucher product has the exact endpoint formulas lower = min (a_l x_l) (a_u x_l) and upper = max (a_l x_u) (a_u x_u). krMul_add_subdistributive_of_nonneg: for 0 <= a.lower, a (x + y) is included in a x + a y. The nonpositive and straddling Kaucher types of a are not claimed here. Lean: kernel/KaucherSubdistributivity.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "proof_file": "kernel/KaucherSubdistributivity.lean",
+      "trusted_axioms": [
+        "Classical.choice",
+        "propext",
+        "quot.sound"
+      ],
+      "external_hypotheses": [],
+      "excluded_claims": [
+        "verified_compiled_kernel",
+        "subdistributivity_nonpositive_left",
+        "subdistributivity_straddling_left",
+        "binary64_interval_arithmetic",
+        "compiled_kernel_verification"
+      ]
     }
   ]
 }

@@ -169,6 +169,7 @@ roots = [
   "kernel.ToleranceFormalNonlinear",
   "kernel.ParameterCorrectionGeneral",
   "kernel.PolyhedralVertexCore",
+  "kernel.KaucherSubdistributivity",
   "kernel.ToleranceFunctional",
   "kernel.ToleranceInconsistency",
   "kernel.ToleranceRowVertex",

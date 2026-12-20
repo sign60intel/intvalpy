@@ -246,7 +246,8 @@
     "kernel.hull_nonpositive_core.v1",
     "kernel.formal_tolerance_nonlinear.v1",
     "kernel.parameter_correction_general.v1",
-    "kernel.polyhedral_vertex_core.v1"
+    "kernel.polyhedral_vertex_core.v1",
+    "kernel.kaucher_subdistributivity.v1"
   ],
   "allowed_standard_axioms": [
     "Classical.choice",
