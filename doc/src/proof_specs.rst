@@ -513,7 +513,7 @@ conformance or machine-checked transcendental series remainders.
        "kernel/NonnegativeHullCore.lean": "a3c1d7020571e596408e4ba11edc748df120c2e9700d4e804fc98d61058f5385",
        "kernel/NonnegativeProperNaturalPower.lean": "cb85de9818f79309a4574005754b9f0d4bdc84d42519676d63f6db65982dd47e",
        "kernel/NonnegativeSolutionBox.lean": "7ff71c8c8265eb05b7d1328da3bf1b4cdae0e3ff2de477adc8396bf86f6b22b1",
-       "kernel/NonpositiveHullCore.lean": "a4fda30dfe24a89dd4818f94b052c0170eb13fbf298f6345a37c4eba71b222ac",
+       "kernel/NonpositiveHullCore.lean": "e48a0b1bd72307955f5e26aa4c48ecf4580a005da3dec69d1072e6eb1adca44d",
        "kernel/OettliCore.lean": "31f1bad028858d701234d88f9501af18885c08fac848693cfa59b24a8a1331a3",
        "kernel/OettliOrthantCore.lean": "23d391c0f23a88f3210deeb9098fe8015b708d0639cc683a54870728fac0afb7",
        "kernel/OrthantEliminationCore.lean": "457c40b5ceed630543b744c630b02f20d8f0b027ef32f1abe290467b1cb27560",
@@ -5989,15 +5989,14 @@ conformance or machine-checked transcendental series remainders.
          "excluded_claims": [
            "verified_compiled_kernel",
            "interval_gauss_optimality",
-           "zero_in_rhs_case",
            "binary64_interval_arithmetic",
            "compiled_kernel_verification"
          ],
          "external_hypotheses": [],
-         "formal_statement": "nonpositive_hull_core: theorem 7.2.2 (Barth-Nuding-Beck), the nonpositive right-hand side sign case of the optimal estimate. included_neg: interval negation is inclusion monotone. solution_neg_rhs: a united solution of A x = b at x is a united solution of A x = -b at -x. hull_outer_nonpositive: for b <= 0 and members of A with nonnegative inverses, every solution point lies in [A_l^-1 b_l, A_u^-1 b_u] (proved by negating the system and applying the nonnegative hull formula). hull_attained_nonpositive: both endpoints are attained by the vertex data (A_l, b_l) and (A_u, b_u). The case 0 in b and the optimality of the interval Gauss result itself are not claimed. Lean: kernel/NonpositiveHullCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+         "formal_statement": "nonpositive_hull_core: theorem 7.2.2 (Barth-Nuding-Beck), the sign cases of the optimal estimate, rational endpoints. included_neg: interval negation is inclusion monotone. solution_neg_rhs: a united solution of A x = b at x is a united solution of A x = -b at -x. hull_outer_nonpositive: for b <= 0 and members of A with nonnegative inverses, every solution point lies in [A_l^-1 b_l, A_u^-1 b_u]. hull_attained_nonpositive: both endpoints are attained by the vertex data (A_l, b_l) and (A_u, b_u). hull_zero_member: for b_l <= 0 <= b_u every solution point lies in [A_l^-1 b_l, A_l^-1 b_u]. hull_zero_member_attained: for 0 in b both endpoints [A_l^-1 b_l, A_l^-1 b_u] are attained by united solutions with the vertex data (A_l, b_l) and (A_l, b_u). The optimality of the interval Gauss result itself is not claimed. Lean: kernel/NonpositiveHullCore.lean. Binary64 arithmetic is not claimed.",
          "proof_file": "kernel/NonpositiveHullCore.lean",
-         "proof_sha256": "a4fda30dfe24a89dd4818f94b052c0170eb13fbf298f6345a37c4eba71b222ac",
-         "statement_sha256": "23d9c83c1bbca2544aa4cdbbc113d26fc1d9b719667a25dc95390be22745061c",
+         "proof_sha256": "e48a0b1bd72307955f5e26aa4c48ecf4580a005da3dec69d1072e6eb1adca44d",
+         "statement_sha256": "8fa490a8cde33d10db425e02a699e5fd7cb26e2092d0c2d9f77566a0a1b173af",
          "theorem_id": "kernel.hull_nonpositive_core.v1",
          "trusted_axioms": [
            "Classical.choice",

@@ -434,7 +434,7 @@ BCI = Σ w / 65
       "claim": "kernel.hull_nonpositive_core.v1",
       "status": "M",
       "scope": "partial",
-      "note": "machine-checked: sign-ядро (kernel.m_matrix_solution_sign.v1) — для интервальной M-матрицы решение точечной системы при b ≥ 0 неотрицательно, при b ≤ 0 неположительно; и оболочка для b ≤ 0 (kernel.hull_nonpositive_core.v1): каждое решение лежит в [A_l⁻¹b_l, A_u⁻¹b_u], оба конца достигаются вершинными данными (случай b ≥ 0 — в kernel.nonnegative_hull_core.v1). Оптимальность самого результата интервального Гаусса и случай 0 ∈ b вне claim"
+      "note": "Sign-ядро и оболочка для b ≥ 0 / b ≤ 0 закрыты claim-ами kernel.m_matrix_solution_sign.v1, kernel.nonnegative_hull_core.v1 и kernel.hull_nonpositive_core.v1; случай 0 ∈ b (оболочка [A_l⁻¹b_l, A_l⁻¹b_u] и её достижимость) добавлен в kernel.hull_nonpositive_core.v1. Остаётся оптимальность результата интервального метода Гаусса (IGA(A,b) = □Ξ(A,b))"
     },
     {
       "id": "7.3.1",

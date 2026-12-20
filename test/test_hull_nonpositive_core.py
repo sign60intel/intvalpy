@@ -64,7 +64,6 @@ class HullNonpositiveExports(unittest.TestCase):
         self.assertEqual(specification['external_hypotheses'], ())
         for excluded in (
             'interval_gauss_optimality',
-            'zero_in_rhs_case',
             'binary64_interval_arithmetic',
         ):
             self.assertIn(excluded, specification['excluded_claims'])

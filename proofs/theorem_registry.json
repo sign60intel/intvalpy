@@ -8046,7 +8046,7 @@
     {
       "theorem_id": "kernel.hull_nonpositive_core.v1",
       "bound_claim": "kernel.hull_nonpositive_core.v1",
-      "formal_statement": "nonpositive_hull_core: theorem 7.2.2 (Barth-Nuding-Beck), the nonpositive right-hand side sign case of the optimal estimate. included_neg: interval negation is inclusion monotone. solution_neg_rhs: a united solution of A x = b at x is a united solution of A x = -b at -x. hull_outer_nonpositive: for b <= 0 and members of A with nonnegative inverses, every solution point lies in [A_l^-1 b_l, A_u^-1 b_u] (proved by negating the system and applying the nonnegative hull formula). hull_attained_nonpositive: both endpoints are attained by the vertex data (A_l, b_l) and (A_u, b_u). The case 0 in b and the optimality of the interval Gauss result itself are not claimed. Lean: kernel/NonpositiveHullCore.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "formal_statement": "nonpositive_hull_core: theorem 7.2.2 (Barth-Nuding-Beck), the sign cases of the optimal estimate, rational endpoints. included_neg: interval negation is inclusion monotone. solution_neg_rhs: a united solution of A x = b at x is a united solution of A x = -b at -x. hull_outer_nonpositive: for b <= 0 and members of A with nonnegative inverses, every solution point lies in [A_l^-1 b_l, A_u^-1 b_u]. hull_attained_nonpositive: both endpoints are attained by the vertex data (A_l, b_l) and (A_u, b_u). hull_zero_member: for b_l <= 0 <= b_u every solution point lies in [A_l^-1 b_l, A_l^-1 b_u]. hull_zero_member_attained: for 0 in b both endpoints [A_l^-1 b_l, A_l^-1 b_u] are attained by united solutions with the vertex data (A_l, b_l) and (A_l, b_u). The optimality of the interval Gauss result itself is not claimed. Lean: kernel/NonpositiveHullCore.lean. Binary64 arithmetic is not claimed.",
       "proof_file": "kernel/NonpositiveHullCore.lean",
       "trusted_axioms": [
         "Classical.choice",
@@ -8057,7 +8057,6 @@
       "excluded_claims": [
         "verified_compiled_kernel",
         "interval_gauss_optimality",
-        "zero_in_rhs_case",
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ]

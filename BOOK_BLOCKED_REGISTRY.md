@@ -113,7 +113,7 @@ BCI: 0.7692.
       "blocked_by": [
         "D_ALGEBRA"
       ],
-      "unblocking": "Sign-ядро и оболочка для b ≥ 0 / b ≤ 0 закрыты claim-ами kernel.m_matrix_solution_sign.v1, kernel.nonnegative_hull_core.v1 и kernel.hull_nonpositive_core.v1; остаётся оптимальность результата интервального Гаусса и случай 0 ∈ b."
+      "unblocking": "Sign-ядро, оболочка для b ≥ 0 / b ≤ 0 и случай 0 ∈ b закрыты claim-ами kernel.m_matrix_solution_sign.v1, kernel.nonnegative_hull_core.v1 и kernel.hull_nonpositive_core.v1; остаётся оптимальность результата интервального Гаусса."
     },
     {
       "id": "7.3.1",

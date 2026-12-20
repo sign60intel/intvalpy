@@ -17708,7 +17708,6 @@ _HULL_NONPOSITIVE_SPEC: Dict[str, Any] = {
     ),
     'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
         'interval_gauss_optimality',
-        'zero_in_rhs_case',
         'binary64_interval_arithmetic',
     ),
     'conclusion': 'nonpositive_rhs_hull_is_the_endpoint_inverse_estimate',
