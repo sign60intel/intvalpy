@@ -16271,7 +16271,6 @@ _ALEFELD_SCHUR_SPEC: Dict[str, Any] = {
     ),
     'excluded_claims': (
         'verified_compiled_kernel',
-        'iga_estimate',
         'binary64_interval_arithmetic',
         'compiled_kernel_verification',
     ),

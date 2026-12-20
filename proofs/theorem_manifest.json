@@ -7,7 +7,7 @@
     "kernel/AeModulus.lean": "b404159ee5916a22fd73bb8b766749c640dc8fae2a190c0baf8138fd47a5795d",
     "kernel/AeOrthant.lean": "72dcd9402810f99fcb90daddd5764e2fa4c8992851185a88cc0099ae47e6ba38",
     "kernel/AeOrthantVertex.lean": "9ac82f6e2c0a5bb2f742b7fd1925888ca670498896f2f8c21dd952bbd0c49ac1",
-    "kernel/AlefeldSchurCore.lean": "321f616378d47cc18834e4bce29a66bb81ef869bbd81a004b9f422151ca58edc",
+    "kernel/AlefeldSchurCore.lean": "5c91869ca502cb31428a489e82cd4c56ea64127a145c9657127e5dc5a737b99d",
     "kernel/ArithmeticLaws.lean": "6b13ba77e37d173fb68bf622aa363b86bf5a5a527d3ba15870faf3f2f4150c91",
     "kernel/Basic.lean": "5937cc0869636e4e60cee32690fe6156c4004e020fed578e199c82861b3176d4",
     "kernel/BaumannCore.lean": "c8b83cad1670fa0199760e2c217af13ebffa72c3e261da603b20e90b5e64e442",
@@ -665,15 +665,14 @@
       "bound_claim": "kernel.aleveld_schur_core.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
-        "iga_estimate",
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ],
       "external_hypotheses": [],
-      "formal_statement": "aleveld_schur_core: matrix_pivot_positive: for an M-matrix (Fan Tzu criterion: Z-matrix with a positive vector whose image is positive) the pivot M 0 0 is positive. mMatrix_schur: the Schur complement of the leading 1x1 block of an M-matrix is again an M-matrix, witnessed by the tail of the positive vector. hMatrix_pivot_avoidsZero: if the comparison matrix of a proper interval matrix A is an M-matrix, the pivot interval A 0 0 excludes zero, so the first interval Gauss elimination step is defined. intervalSchur is the interval Schur complement (7.15) A22 - A21 A11^{-1} A12 with the classical interval reciprocal. intervalComparison_intervalSchur_ge: proposition 7.2.1(i), the comparison matrix of the interval Schur complement dominates the Schur complement of the comparison matrix entrywise, <schur(A)> >= schur(<A>). isMMatrix_intervalSchur: proposition 7.2.1(iii), the H-matrix property is preserved by the interval Schur complement. The final estimate |IGA(A,b)| <= <A>^{-1}|b| of theorem 7.2.1, the interval M-matrix case (ii) and compiled execution are not claimed. Lean: kernel/AlefeldSchurCore.lean. Binary64 arithmetic is not claimed.",
+      "formal_statement": "aleveld_schur_core: theorem 7.2.1 (Alefeld) and proposition 7.2.1, rational endpoints. matrix_pivot_positive: for an M-matrix (Fan Tzu criterion: Z-matrix with a positive vector whose image is positive) the pivot M 0 0 is positive. mMatrix_schur: the Schur complement of the leading 1x1 block of an M-matrix is again an M-matrix, witnessed by the tail of the positive vector. hMatrix_pivot_avoidsZero: if the comparison matrix of a proper interval matrix A is an M-matrix, the pivot interval A 0 0 excludes zero. intervalSchur is the interval Schur complement (7.15) A22 - A21 A11^{-1} A12 with the classical interval reciprocal. intervalComparison_intervalSchur_ge: proposition 7.2.1(i), <schur(A)> >= schur(<A>) entrywise. isMMatrix_intervalSchur: proposition 7.2.1(iii), the H-matrix property is preserved by the interval Schur complement. iga is the interval Gauss algorithm recursively along the leading 1x1 block; iga_mag_le: the estimate |IGA(A,b)| <= <A>^{-1}|b| of theorem 7.2.1, componentwise for the magnitude vector and for any nonnegative two-sided inverse of the comparison matrix, by induction on the dimension. The interval M-matrix case (ii) and compiled execution are not claimed. Lean: kernel/AlefeldSchurCore.lean. Binary64 arithmetic is not claimed.",
       "proof_file": "kernel/AlefeldSchurCore.lean",
-      "proof_sha256": "321f616378d47cc18834e4bce29a66bb81ef869bbd81a004b9f422151ca58edc",
-      "statement_sha256": "8168b0c74cc3221deb80f21381c7d5477750c8e1c0524c99feb0878898566794",
+      "proof_sha256": "5c91869ca502cb31428a489e82cd4c56ea64127a145c9657127e5dc5a737b99d",
+      "statement_sha256": "746bdceadb0a11c5e81e30c97c05cdcdbbe0a5f85c4ebf40d352b07cb222ec87",
       "theorem_id": "kernel.aleveld_schur_core.v1",
       "trusted_axioms": [
         "Classical.choice",

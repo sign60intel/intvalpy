@@ -23,8 +23,13 @@ block:
 * `isMMatrix_intervalSchur`: proposition 7.2.1(iii), the H-matrix property is
   preserved by the interval Schur complement.
 
-The final estimate `|IGA(A,b)| <= <A>^{-1}|b|` of theorem 7.2.1 and compiled
-execution are not claimed.
+* `iga`: the interval Gauss algorithm, recursively along the leading `1 x 1`
+  block (elimination, recursive solution of the reduced system, back
+  substitution);
+* `iga_mag_le`: the estimate `|IGA(A,b)| <= <A>^{-1}|b|` of theorem 7.2.1,
+  componentwise for the magnitude vector, by induction on the dimension.
+
+Compiled execution is not claimed.
 -/
 
 namespace IntvalpyKernel
@@ -36,7 +41,8 @@ open _root_.IntvalpyKernel.Interval
 open _root_.IntvalpyKernel.NeumannRegularity
 open _root_.IntvalpyKernel.MMatrix (IsMMatrix)
 open _root_.IntvalpyKernel.HMatrix (intervalComparison intervalComparantEntry)
-open _root_.IntvalpyKernel.IntervalNormCore (mag mag_nonneg)
+open _root_.IntvalpyKernel.IntervalNormCore
+  (mag mag_nonneg sumInterval mag_sumInterval_le)
 open _root_.IntvalpyKernel.ZyuzinFormal
   (minMag minMag_pos mag_inv_mul_minMag)
 
@@ -404,6 +410,387 @@ theorem isMMatrix_intervalSchur {n : Nat}
     exact MMatrix.matVec_monotone
       (fun r c => intervalComparison_intervalSchur_ge matrix proper pivot r c)
       (fun index => le_of_lt (positive index)) row
+
+def magVector {n : Nat} (vector : Fin n → Interval) : Vector n :=
+  fun index => mag (vector index)
+
+/-- Interval Gauss algorithm, recursively along the leading `1 x 1` block. -/
+noncomputable def iga : (n : Nat) → (Fin (n + 1) → Fin (n + 1) → Interval) →
+    (Fin (n + 1) → Interval) → (Fin (n + 1) → Interval)
+  | 0, A, b => fun _ => irMul (b 0) (reciprocal (A 0 0))
+  | n + 1, A, b =>
+      let b' : Fin (n + 1) → Interval := fun i =>
+        sub (b i.succ) (irMul (irMul (A i.succ 0) (reciprocal (A 0 0))) (b 0))
+      let x' := iga n (intervalSchur A) b'
+      let x0 := irMul (sub (b 0) (sumInterval Finset.univ
+        (fun j : Fin (n + 1) => irMul (A 0 j.succ) (x' j)))) (reciprocal (A 0 0))
+      fun i => Fin.cases x0 x' i
+
+/-- Right-hand side of the reduced system after one elimination step. -/
+def igaTail {n : Nat} (A : Fin (n + 2) → Fin (n + 2) → Interval)
+    (b : Fin (n + 2) → Interval) : Fin (n + 1) → Interval :=
+  fun i => sub (b i.succ) (irMul (irMul (A i.succ 0) (reciprocal (A 0 0))) (b 0))
+
+/-- Recursive solution of the reduced system. -/
+noncomputable def igaRest {n : Nat} (A : Fin (n + 2) → Fin (n + 2) → Interval)
+    (b : Fin (n + 2) → Interval) : Fin (n + 1) → Interval :=
+  iga n (intervalSchur A) (igaTail A b)
+
+/-- Back-substituted first component. -/
+noncomputable def igaHead {n : Nat} (A : Fin (n + 2) → Fin (n + 2) → Interval)
+    (b : Fin (n + 2) → Interval) : Interval :=
+  irMul (sub (b 0) (sumInterval Finset.univ
+    (fun j : Fin (n + 1) => irMul (A 0 j.succ) (igaRest A b j))))
+    (reciprocal (A 0 0))
+
+lemma iga_succ_zero {n : Nat} (A : Fin (n + 2) → Fin (n + 2) → Interval)
+    (b : Fin (n + 2) → Interval) :
+    iga (n + 1) A b 0 = igaHead A b := rfl
+
+lemma iga_succ_succ {n : Nat} (A : Fin (n + 2) → Fin (n + 2) → Interval)
+    (b : Fin (n + 2) → Interval) (i : Fin (n + 1)) :
+    iga (n + 1) A b i.succ = igaRest A b i := rfl
+
+
+
+
+
+lemma intervalComparantEntry_eq_minMag_of_pos {interval : Interval}
+    (positive : 0 < intervalComparantEntry interval) :
+    intervalComparantEntry interval = minMag interval := by
+  have not_contains : ¬ (interval.lower ≤ 0 ∧ 0 ≤ interval.upper) := by
+    intro contains
+    unfold intervalComparantEntry at positive
+    rw [if_pos contains] at positive
+    exact absurd positive (lt_irrefl 0)
+  unfold intervalComparantEntry minMag
+  rw [if_neg not_contains]
+
+lemma mag_reciprocal_of_minMag_pos (interval : Interval) (h : 0 < minMag interval) :
+    mag (reciprocal interval) = 1 / minMag interval := by
+  have lowerPos : 0 < |interval.lower| := lt_of_lt_of_le h (min_le_left _ _)
+  have upperPos : 0 < |interval.upper| := lt_of_lt_of_le h (min_le_right _ _)
+  show max |1 / interval.upper| |1 / interval.lower| =
+    1 / min |interval.lower| |interval.upper|
+  rw [abs_div, abs_div, abs_one]
+  rcases le_total |interval.lower| |interval.upper| with order | order
+  · rw [min_eq_left order, max_eq_right (one_div_le_one_div_of_le lowerPos order)]
+  · rw [min_eq_right order, max_eq_left (one_div_le_one_div_of_le upperPos order)]
+
+theorem iga_mag_le_zero {A : Fin 1 → Fin 1 → Interval} {b : Fin 1 → Interval}
+    {Minv : Matrix 1} (criterion : IsMMatrix (intervalComparison A))
+    (right_inverse : matMul (intervalComparison A) Minv = one)
+    (nonnegative : ∀ i j, 0 ≤ Minv i j) :
+    ∀ k : Fin 1, mag (iga 0 A b k) ≤ matVec Minv (magVector b) k := by
+  intro k
+  have hk : k = 0 := Fin.ext (by omega)
+  subst hk
+  have positive : 0 < intervalComparantEntry (A 0 0) := by
+    have := matrix_pivot_positive criterion
+    rwa [intervalComparison_diagonal A 0] at this
+  have hmin : 0 < minMag (A 0 0) := by
+    rw [← intervalComparantEntry_eq_minMag_of_pos positive]
+    exact positive
+  have hcomparant : intervalComparison A 0 0 = minMag (A 0 0) := by
+    rw [intervalComparison_diagonal A 0]
+    exact intervalComparantEntry_eq_minMag_of_pos positive
+  have hentry : intervalComparison A 0 0 * Minv 0 0 = 1 := by
+    have h := congrFun (congrFun right_inverse 0) 0
+    rw [matMul] at h
+    simp only [Fin.sum_univ_one] at h
+    simpa [one] using h
+  have hinverse : Minv 0 0 = 1 / minMag (A 0 0) := by
+    rw [hcomparant] at hentry
+    field_simp [ne_of_gt hmin]
+    linarith
+  have hleft : mag (iga 0 A b 0) ≤ mag (b 0) * (1 / minMag (A 0 0)) := by
+    change mag (irMul (b 0) (reciprocal (A 0 0))) ≤ _
+    calc mag (irMul (b 0) (reciprocal (A 0 0)))
+        ≤ mag (b 0) * mag (reciprocal (A 0 0)) := IntervalNormCore.mag_irMul_le
+      _ = mag (b 0) * (1 / minMag (A 0 0)) := by
+          rw [mag_reciprocal_of_minMag_pos _ hmin]
+  have hright : matVec Minv (magVector b) 0 = Minv 0 0 * mag (b 0) := by
+    rw [matVec]
+    simp only [Fin.sum_univ_one, magVector]
+  rw [hright, hinverse]
+  linarith [hleft, mag_nonneg (b 0), hmin]
+
+
+
+
+
+lemma matVec_le_matVec {n : Nat} {matrix : Matrix n} {inner outer : Vector n}
+    (nonnegative : ∀ row column, 0 ≤ matrix row column)
+    (entrywise : ∀ index, inner index ≤ outer index) :
+    ∀ index, matVec matrix inner index ≤ matVec matrix outer index := by
+  intro index
+  show (∑ other, matrix index other * inner other) ≤
+    ∑ other, matrix index other * outer other
+  exact Finset.sum_le_sum (fun other _ =>
+    mul_le_mul_of_nonneg_left (entrywise other) (nonnegative index other))
+
+theorem iga_mag_le : ∀ (n : Nat) (A : Fin (n + 1) → Fin (n + 1) → Interval)
+    (b : Fin (n + 1) → Interval) (Minv : Matrix (n + 1)),
+    (∀ row column, (A row column).IsProper) →
+    IsMMatrix (intervalComparison A) →
+    matMul (intervalComparison A) Minv = one →
+    matMul Minv (intervalComparison A) = one →
+    (∀ i j, 0 ≤ Minv i j) →
+    ∀ k, mag (iga n A b k) ≤ matVec Minv (magVector b) k := by
+  intro n
+  induction n with
+  | zero =>
+      intro A b Minv proper criterion right_inverse left_inverse nonnegative
+      exact iga_mag_le_zero criterion right_inverse nonnegative
+  | succ n ih =>
+      intro A b Minv proper criterion right_inverse left_inverse nonnegative k
+      have pivot : avoidsZero (A 0 0) := hMatrix_pivot_avoidsZero A proper criterion
+      have hmin : 0 < minMag (A 0 0) := minMag_pos pivot
+      let G : Matrix (n + 2) := intervalComparison A
+      let S : Fin (n + 1) → Fin (n + 1) → Interval := intervalSchur A
+      let b' : Fin (n + 1) → Interval := igaTail A b
+      let x' : Fin (n + 1) → Interval := igaRest A b
+      let y : Vector (n + 2) := matVec Minv (magVector b)
+      let y' : Vector (n + 1) := fun i => y i.succ
+      let M : Matrix (n + 1) := pointSchur G
+      let rhs : Vector (n + 1) := fun i =>
+        mag (b i.succ) + mag (A i.succ 0) * (1 / minMag (A 0 0)) * mag (b 0)
+      have G_zero_zero : G 0 0 = minMag (A 0 0) := by
+        show intervalComparison A 0 0 = minMag (A 0 0)
+        rw [intervalComparison_diagonal A 0]
+        exact intervalComparantEntry_eq_minMag pivot
+      have G_zero_tail : ∀ j : Fin (n + 1), G 0 j.succ = -mag (A 0 j.succ) := by
+        intro j
+        show intervalComparison A 0 j.succ = -mag (A 0 j.succ)
+        exact intervalComparison_offDiagonal A (Ne.symm (Fin.succ_ne_zero j))
+      have G_tail_zero : ∀ i : Fin (n + 1), G i.succ 0 = -mag (A i.succ 0) := by
+        intro i
+        show intervalComparison A i.succ 0 = -mag (A i.succ 0)
+        exact intervalComparison_offDiagonal A (Fin.succ_ne_zero i)
+      have equation : matVec G y = magVector b := by
+        show matVec (intervalComparison A) (matVec Minv (magVector b)) = magVector b
+        rw [← Inverse.matVec_matMul, right_inverse, Inverse.matVec_one]
+      have row_zero : G 0 0 * y 0 +
+          ∑ j : Fin (n + 1), G 0 j.succ * y j.succ = magVector b 0 := by
+        have := congrFun equation 0
+        rw [matVec, Fin.sum_univ_succ] at this
+        exact this
+      have row_tail : ∀ i : Fin (n + 1), G i.succ 0 * y 0 +
+          ∑ j : Fin (n + 1), G i.succ j.succ * y j.succ = magVector b i.succ := by
+        intro i
+        have := congrFun equation i.succ
+        rw [matVec, Fin.sum_univ_succ] at this
+        exact this
+      have sum_zero : (∑ j : Fin (n + 1), mag (A 0 j.succ) * y' j) =
+          minMag (A 0 0) * y 0 - mag (b 0) := by
+        have h := row_zero
+        rw [show magVector b 0 = mag (b 0) from rfl] at h
+        rw [show (∑ j : Fin (n + 1), G 0 j.succ * y j.succ) =
+            ∑ j : Fin (n + 1), -mag (A 0 j.succ) * y' j from by
+          apply Finset.sum_congr rfl
+          intro j _
+          rw [G_zero_tail]] at h
+        rw [show (∑ j : Fin (n + 1), -mag (A 0 j.succ) * y' j) =
+            -(∑ j : Fin (n + 1), mag (A 0 j.succ) * y' j) from by
+          rw [← Finset.sum_neg_distrib]
+          apply Finset.sum_congr rfl
+          intro j _
+          ring] at h
+        rw [G_zero_zero] at h
+        linarith
+      have M_y : ∀ i, matVec M y' i = rhs i := by
+        intro i
+        have expand : matVec M y' i =
+            (∑ j, G i.succ j.succ * y' j) - mag (A i.succ 0) *
+              (1 / minMag (A 0 0)) * (∑ j, mag (A 0 j.succ) * y' j) := by
+          show (∑ j, pointSchur G i j * y' j) = _
+          have term : ∀ j, pointSchur G i j * y' j =
+              G i.succ j.succ * y' j -
+                (G i.succ 0 * (G 0 0)⁻¹) * (G 0 j.succ * y' j) := by
+            intro j
+            simp only [pointSchur]
+            ring
+          rw [Finset.sum_congr rfl (fun j _ => term j), Finset.sum_sub_distrib,
+            Finset.mul_sum]
+          congr 1
+          apply Finset.sum_congr rfl
+          intro j _
+          rw [G_tail_zero, G_zero_tail, G_zero_zero, one_div]
+          ring
+        have tail_row := row_tail i
+        rw [show magVector b i.succ = mag (b i.succ) from rfl, G_tail_zero] at tail_row
+        have combined : (∑ j, G i.succ j.succ * y' j) =
+            mag (b i.succ) + mag (A i.succ 0) * y 0 := by
+          have : (∑ j : Fin (n + 1), G i.succ j.succ * y' j) =
+              mag (b i.succ) - -mag (A i.succ 0) * y 0 := by linarith
+          rw [this]
+          ring
+        rw [expand, combined]
+        have hmin_ne : minMag (A 0 0) ≠ 0 := ne_of_gt hmin
+        have factor : mag (A i.succ 0) * (1 / minMag (A 0 0)) *
+            (minMag (A 0 0) * y 0 - mag (b 0)) =
+            mag (A i.succ 0) * y 0 -
+              mag (A i.succ 0) * (1 / minMag (A 0 0)) * mag (b 0) := by
+          field_simp [hmin_ne]
+        rw [sum_zero]
+        show mag (b i.succ) + mag (A i.succ 0) * y 0 -
+            mag (A i.succ 0) * (1 / minMag (A 0 0)) *
+              (minMag (A 0 0) * y 0 - mag (b 0)) = rhs i
+        rw [factor]
+        show mag (b i.succ) + mag (A i.succ 0) * y 0 -
+            (mag (A i.succ 0) * y 0 -
+              mag (A i.succ 0) * (1 / minMag (A 0 0)) * mag (b 0)) =
+          mag (b i.succ) + mag (A i.succ 0) * (1 / minMag (A 0 0)) * mag (b 0)
+        ring
+      have y_nonneg : ∀ index, 0 ≤ y index := by
+        intro index
+        show 0 ≤ ∑ other, Minv index other * magVector b other
+        exact Finset.sum_nonneg (fun other _ =>
+          mul_nonneg (nonnegative index other) (mag_nonneg _))
+      have y'_nonneg : ∀ index, 0 ≤ y' index := fun index => y_nonneg index.succ
+      have bprime_mag_le : ∀ i, magVector b' i ≤ rhs i := by
+        intro i
+        show mag (sub (b i.succ) (irMul (irMul (A i.succ 0) (reciprocal (A 0 0))) (b 0))) ≤
+          mag (b i.succ) + mag (A i.succ 0) * (1 / minMag (A 0 0)) * mag (b 0)
+        have product : mag (irMul (irMul (A i.succ 0) (reciprocal (A 0 0))) (b 0)) ≤
+            mag (A i.succ 0) * (1 / minMag (A 0 0)) * mag (b 0) := by
+          calc mag (irMul (irMul (A i.succ 0) (reciprocal (A 0 0))) (b 0))
+              ≤ mag (irMul (A i.succ 0) (reciprocal (A 0 0))) * mag (b 0) :=
+                IntervalNormCore.mag_irMul_le
+            _ ≤ (mag (A i.succ 0) * mag (reciprocal (A 0 0))) * mag (b 0) :=
+                mul_le_mul_of_nonneg_right IntervalNormCore.mag_irMul_le (mag_nonneg _)
+            _ = mag (A i.succ 0) * (1 / minMag (A 0 0)) * mag (b 0) := by
+                rw [mag_reciprocal_of_minMag_pos _ hmin]
+        have subtraction := mag_sub_le (b i.succ)
+          (irMul (irMul (A i.succ 0) (reciprocal (A 0 0))) (b 0))
+        linarith
+      have irMul_proper : ∀ left right : Interval, (irMul left right).IsProper := by
+        intro left right
+        show standardLower left right ≤ standardUpper left right
+        unfold standardLower standardUpper
+        exact le_trans (le_trans (min_le_left _ _) (min_le_left _ _))
+          (le_trans (le_max_left _ _) (le_max_left _ _))
+      have sub_proper : ∀ {left right : Interval}, left.IsProper → right.IsProper →
+          (sub left right).IsProper := by
+        intro left right left_proper right_proper
+        show left.lower - right.upper ≤ left.upper - right.lower
+        have h1 : left.lower ≤ left.upper := left_proper
+        have h2 : right.lower ≤ right.upper := right_proper
+        linarith
+      have proper_S : ∀ row column, (S row column).IsProper := by
+        intro row column
+        exact sub_proper (proper row.succ column.succ) (irMul_proper _ _)
+      have S_criterion : IsMMatrix (intervalComparison S) :=
+        isMMatrix_intervalSchur A proper criterion
+      obtain ⟨MinvS, MinvS_right, MinvS_left, MinvS_nonneg⟩ :=
+        S_criterion.nonsingular_inverse_nonnegative
+      have tail_estimate : ∀ i, mag (x' i) ≤ matVec MinvS (magVector b') i := by
+        intro i
+        exact ih S b' MinvS proper_S S_criterion
+          MinvS_right MinvS_left MinvS_nonneg i
+      let z' : Vector (n + 1) := matVec MinvS (magVector b')
+      have z'_nonneg : ∀ i, 0 ≤ z' i := by
+        intro i
+        show 0 ≤ ∑ j, MinvS i j * magVector b' j
+        exact Finset.sum_nonneg (fun j _ =>
+          mul_nonneg (MinvS_nonneg i j) (mag_nonneg _))
+      have M_criterion : IsMMatrix M := mMatrix_schur criterion
+      have M_MinvS_le_one : ∀ i j, matMul M MinvS i j ≤ one i j := by
+        intro i j
+        have h := MMatrix.matMul_le_matMul_right (inner := M)
+          (outer := intervalComparison S) MinvS
+          (fun r c => intervalComparison_intervalSchur_ge A proper pivot r c)
+          MinvS_nonneg
+        have := h i j
+        rwa [show matMul (intervalComparison S) MinvS = one from MinvS_right] at this
+      have M_z_le : ∀ i, matVec M z' i ≤ magVector b' i := by
+        intro i
+        have expand : matVec M z' = matVec (matMul M MinvS) (magVector b') := by
+          show matVec M (matVec MinvS (magVector b')) = _
+          rw [Inverse.matVec_matMul]
+        rw [expand]
+        calc matVec (matMul M MinvS) (magVector b') i
+            ≤ matVec one (magVector b') i :=
+              MMatrix.matVec_monotone M_MinvS_le_one (fun j => mag_nonneg _) i
+          _ = magVector b' i := by rw [Inverse.matVec_one]
+      obtain ⟨MInv, MInv_right, MInv_left, MInv_nonneg⟩ :=
+        M_criterion.nonsingular_inverse_nonnegative
+      have z_le_y : ∀ i, z' i ≤ y' i := by
+        intro i
+        have recover : z' = matVec MInv (matVec M z') := by
+          rw [← Inverse.matVec_matMul, MInv_left, Inverse.matVec_one]
+        rw [recover]
+        calc matVec MInv (matVec M z') i ≤ matVec MInv (magVector b') i :=
+              matVec_le_matVec MInv_nonneg M_z_le i
+          _ ≤ matVec MInv rhs i := matVec_le_matVec MInv_nonneg bprime_mag_le i
+          _ = matVec MInv (matVec M y') i := by rw [funext M_y]
+          _ = y' i := by rw [← Inverse.matVec_matMul, MInv_left, Inverse.matVec_one]
+      have head_bound : mag (igaHead A b) ≤ y 0 := by
+        have sum_bound : mag (sumInterval Finset.univ
+            (fun j : Fin (n + 1) => irMul (A 0 j.succ) (x' j))) ≤
+            ∑ j : Fin (n + 1), mag (A 0 j.succ) * z' j := by
+          calc mag (sumInterval Finset.univ
+                (fun j : Fin (n + 1) => irMul (A 0 j.succ) (x' j)))
+              ≤ ∑ j : Fin (n + 1), mag (irMul (A 0 j.succ) (x' j)) :=
+                mag_sumInterval_le _ _
+            _ ≤ ∑ j : Fin (n + 1), mag (A 0 j.succ) * z' j :=
+                Finset.sum_le_sum (fun j _ =>
+                  le_trans IntervalNormCore.mag_irMul_le
+                    (mul_le_mul_of_nonneg_left (tail_estimate j) (mag_nonneg _)))
+        have step_one : mag (igaHead A b) ≤
+            (mag (b 0) + ∑ j : Fin (n + 1), mag (A 0 j.succ) * z' j) *
+              (1 / minMag (A 0 0)) := by
+          show mag (irMul (sub (b 0) (sumInterval Finset.univ
+              (fun j : Fin (n + 1) => irMul (A 0 j.succ) (x' j))))
+              (reciprocal (A 0 0))) ≤ _
+          calc mag (irMul (sub (b 0) (sumInterval Finset.univ
+                  (fun j : Fin (n + 1) => irMul (A 0 j.succ) (x' j))))
+                  (reciprocal (A 0 0)))
+                ≤ mag (sub (b 0) (sumInterval Finset.univ
+                    (fun j : Fin (n + 1) => irMul (A 0 j.succ) (x' j)))) *
+                    mag (reciprocal (A 0 0)) := IntervalNormCore.mag_irMul_le
+            _ ≤ (mag (b 0) + ∑ j : Fin (n + 1), mag (A 0 j.succ) * z' j) *
+                  (1 / minMag (A 0 0)) := by
+                have subtraction := mag_sub_le (b 0) (sumInterval Finset.univ
+                  (fun j : Fin (n + 1) => irMul (A 0 j.succ) (x' j)))
+                have reciprocal_bound := mag_reciprocal_of_minMag_pos (A 0 0) hmin
+                have sum_nonneg : 0 ≤ ∑ j : Fin (n + 1), mag (A 0 j.succ) * z' j :=
+                  Finset.sum_nonneg (fun j _ => mul_nonneg (mag_nonneg _) (z'_nonneg j))
+                have factor_nonneg : 0 ≤ 1 / minMag (A 0 0) := by positivity
+                exact mul_le_mul (le_trans subtraction (by linarith [sum_bound]))
+                  (le_of_eq reciprocal_bound) (mag_nonneg _)
+                  (by linarith [mag_nonneg (b 0), sum_nonneg])
+        have step_two : (mag (b 0) + ∑ j : Fin (n + 1), mag (A 0 j.succ) * z' j) ≤
+            mag (b 0) + ∑ j : Fin (n + 1), mag (A 0 j.succ) * y' j := by
+          have : ∑ j : Fin (n + 1), mag (A 0 j.succ) * z' j ≤
+              ∑ j : Fin (n + 1), mag (A 0 j.succ) * y' j :=
+            Finset.sum_le_sum (fun j _ =>
+              mul_le_mul_of_nonneg_left (z_le_y j) (mag_nonneg _))
+          linarith
+        have head_value : y 0 =
+            (mag (b 0) + ∑ j : Fin (n + 1), mag (A 0 j.succ) * y' j) *
+              (1 / minMag (A 0 0)) := by
+          have h := sum_zero
+          have hmin_ne : minMag (A 0 0) ≠ 0 := ne_of_gt hmin
+          field_simp [hmin_ne]
+          linarith
+        have step_two' : (mag (b 0) + ∑ j : Fin (n + 1), mag (A 0 j.succ) * z' j) *
+            (1 / minMag (A 0 0)) ≤
+            (mag (b 0) + ∑ j : Fin (n + 1), mag (A 0 j.succ) * y' j) *
+              (1 / minMag (A 0 0)) :=
+          mul_le_mul_of_nonneg_right step_two (by positivity)
+        linarith [step_one, step_two', head_value]
+      have tail_bound : ∀ i, mag (x' i) ≤ y' i := by
+        intro i
+        exact le_trans (tail_estimate i) (z_le_y i)
+      refine Fin.cases ?_ ?_ k
+      · rw [iga_succ_zero]
+        exact head_bound
+      · intro i
+        rw [iga_succ_succ]
+        exact tail_bound i
+
+
 
 end AlefeldSchur
 

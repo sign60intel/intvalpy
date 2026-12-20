@@ -57,7 +57,7 @@ class AlefeldSchurExports(unittest.TestCase):
         self.assertNotIn('verified', claim)
         specification = ip.alefeld_schur_spec_facts()
         self.assertEqual(specification['external_hypotheses'], ())
-        self.assertIn('iga_estimate', specification['excluded_claims'])
+        self.assertNotIn('iga_estimate', specification['excluded_claims'])
 
     def test_the_slice_backs_the_7_2_1_index_position(self):
         self.assertEqual(
