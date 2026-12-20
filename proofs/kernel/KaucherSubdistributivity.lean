@@ -10,8 +10,10 @@ Book §1.4/§2: the first case of subdistributivity of the Kaucher product,
 * `krMul_add_subdistributive_of_nonneg`: subdistributivity for `a >= 0`.
 
 The nonpositive case is also machine-checked (`krMul_lower_of_nonpos`,
-`krMul_upper_of_nonpos`, `krMul_add_subdistributive_of_nonpos`).  The
-straddling Kaucher type of `a` is not claimed here.
+`krMul_upper_of_nonpos`, `krMul_add_subdistributive_of_nonpos`), and so is
+the straddling type (`krMul_lower_of_straddle`, `krMul_upper_of_straddle`,
+`krMul_add_subdistributive_of_straddle`).  Hence subdistributivity holds for
+every proper left factor.
 -/
 
 namespace IntvalpyKernel
@@ -269,6 +271,45 @@ theorem krMul_add_subdistributive_of_nonpos {a x y : Interval}
       have hx := h_ge_lower x.lower
       have hy := h_ge_lower y.lower
       linarith
+
+lemma krMul_lower_of_straddle {a x : Interval} (hal : a.lower ≤ 0) (hau : 0 ≤ a.upper) :
+    (krMul a x).lower = min (min (a.upper * x.lower) (a.lower * x.upper)) 0 := by
+  have h1 : max a.lower 0 = 0 := max_eq_right hal
+  have h2 : max a.upper 0 = a.upper := max_eq_left hau
+  have h3 : max a.lower 0 - a.lower = -a.lower := by rw [h1]; ring
+  have h4 : max a.upper 0 - a.upper = 0 := by rw [h2]; ring
+  simp only [krMul, Interval.posPart, Interval.negPart, h1, h2, h3, h4]
+  simp only [mul_zero, zero_mul, sub_zero, zero_sub, sub_self, max_self]
+  simp only [min_def, max_def]
+  split_ifs <;> nlinarith [hal, hau]
+
+lemma krMul_upper_of_straddle {a x : Interval} (hal : a.lower ≤ 0) (hau : 0 ≤ a.upper) :
+    (krMul a x).upper = max (max (a.upper * x.upper) (a.lower * x.lower)) 0 := by
+  have h1 : max a.lower 0 = 0 := max_eq_right hal
+  have h2 : max a.upper 0 = a.upper := max_eq_left hau
+  have h3 : max a.lower 0 - a.lower = -a.lower := by rw [h1]; ring
+  have h4 : max a.upper 0 - a.upper = 0 := by rw [h2]; ring
+  simp only [krMul, Interval.posPart, Interval.negPart, h1, h2, h3, h4]
+  simp only [mul_zero, zero_mul, sub_zero, zero_sub, sub_self, max_self]
+  simp only [min_def, max_def]
+  split_ifs <;> nlinarith [hal, hau]
+
+theorem krMul_add_subdistributive_of_straddle {a x y : Interval}
+    (proper : a.IsProper) (hal : a.lower ≤ 0) (hau : 0 ≤ a.upper) :
+    Included (krMul a (add x y)) (add (krMul a x) (krMul a y)) := by
+  constructor
+  · show (krMul a x).lower + (krMul a y).lower ≤ (krMul a (add x y)).lower
+    rw [krMul_lower_of_straddle hal hau, krMul_lower_of_straddle hal hau,
+      krMul_lower_of_straddle hal hau]
+    simp only [add]
+    simp only [min_def]
+    split_ifs <;> nlinarith [hal, hau]
+  · show (krMul a (add x y)).upper ≤ (krMul a x).upper + (krMul a y).upper
+    rw [krMul_upper_of_straddle hal hau, krMul_upper_of_straddle hal hau,
+      krMul_upper_of_straddle hal hau]
+    simp only [add]
+    simp only [max_def]
+    split_ifs <;> nlinarith [hal, hau]
 
 end
 

@@ -140,7 +140,7 @@
     "kernel/KRMultiplication.lean": "de5ffe0830c0122729e9977ad77305faeaa56038810dd9e81792dae8cf8c051c",
     "kernel/KaucherOrderedGroup.lean": "f48489b668465e95fa6ea743bdecdad9c25c6a1df2bfb3452144169709ec972b",
     "kernel/KaucherStrictMonotonicity.lean": "cc22623c2c2e87a6d9bd054bcf1ea8462ebe7fae047ebc2c9dfd171bee84a726",
-    "kernel/KaucherSubdistributivity.lean": "d5c8a0f261145b6fe0ea850bf06d34ae4160e3be9a94bfd6416ebb3a307e6eaf",
+    "kernel/KaucherSubdistributivity.lean": "0a7b2be33d9755a19f3078cf88ae02062bc718bc77a8e9f2dafb4e9ca8cf13ff",
     "kernel/KaucherZeroDivisorIff.lean": "6e4763e1a31380c60d856e8c9208ab403c619f77c0cd1568c927c5c4092e93ca",
     "kernel/KernelMathlib.lean": "5f992127ef4c93fa51caa70bc05cdc32fd48439820cbd0810f3f22f7a045a51c",
     "kernel/KrawczykExistenceCore.lean": "d2a7d5916dea7ead81306a908b00b222ad6c4c93945a0dcf1b3131bc491b06c2",
@@ -6282,15 +6282,14 @@
       "bound_claim": "kernel.kaucher_subdistributivity.v1",
       "excluded_claims": [
         "verified_compiled_kernel",
-        "subdistributivity_straddling_left",
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"
       ],
       "external_hypotheses": [],
-      "formal_statement": "kaucher_subdistributivity: subdistributivity of the Kaucher product for nonnegative and for nonpositive left factors. krMul_lower_of_nonneg and krMul_upper_of_nonneg: for a proper a with 0 <= a.lower the Kaucher product has the exact endpoint formulas lower = min (a_l x_l) (a_u x_l) and upper = max (a_l x_u) (a_u x_u); krMul_add_subdistributive_of_nonneg: a (x + y) is included in a x + a y. krMul_lower_of_nonpos and krMul_upper_of_nonpos: for a proper a with a.upper <= 0, lower = max (a_u x_u) 0 - max (-a_l x_u) 0 and upper = max (a_l x_l) 0 - max (-a_u x_l) 0; krMul_add_subdistributive_of_nonpos: subdistributivity for a.upper <= 0. The straddling Kaucher type of a is not claimed here. Lean: kernel/KaucherSubdistributivity.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "formal_statement": "kaucher_subdistributivity: subdistributivity of the Kaucher product for every proper left factor, by the three Kaucher types. krMul_lower_of_nonneg and krMul_upper_of_nonneg (0 <= a.lower): lower = min (a_l x_l) (a_u x_l), upper = max (a_l x_u) (a_u x_u); krMul_lower_of_nonpos and krMul_upper_of_nonpos (a.upper <= 0): lower = max (a_u x_u) 0 - max (-a_l x_u) 0, upper = max (a_l x_l) 0 - max (-a_u x_l) 0; krMul_lower_of_straddle and krMul_upper_of_straddle (a.lower <= 0 <= a.upper): lower = min (min (a_u x_l) (a_l x_u)) 0, upper = max (max (a_u x_u) (a_l x_l)) 0. In each type a (x + y) is included in a x + a y (krMul_add_subdistributive_of_nonneg / _of_nonpos / _of_straddle). Lean: kernel/KaucherSubdistributivity.lean. Compiled execution and binary64 arithmetic are not claimed.",
       "proof_file": "kernel/KaucherSubdistributivity.lean",
-      "proof_sha256": "d5c8a0f261145b6fe0ea850bf06d34ae4160e3be9a94bfd6416ebb3a307e6eaf",
-      "statement_sha256": "edc4a0c6f8ff72a3f93d56f338628378719039eeab2190114a2cbe42858503bc",
+      "proof_sha256": "0a7b2be33d9755a19f3078cf88ae02062bc718bc77a8e9f2dafb4e9ca8cf13ff",
+      "statement_sha256": "0a47c9d3dcffd9c7db69799f67f64cc9677a34dd9bba2736bd9b181cbeabe820",
       "theorem_id": "kernel.kaucher_subdistributivity.v1",
       "trusted_axioms": [
         "Classical.choice",
