@@ -131,10 +131,10 @@ BCI = Σ w / 65
       "kind": "proposition",
       "chapter": 1,
       "title": "Свойства dist: неотрицательность, симметрия, треугольник",
-      "claim": "kernel.kaucher_subdistributivity.v1",
+      "claim": "kernel.interval_metric_properties.v1",
       "status": "M",
-      "scope": "partial",
-      "note": "machine-checked: аксиомы метрики endpoint-расстояния (kernel.interval_metric_axioms.v1), свойства (1.95)–(1.98) и (1.100) (kernel.interval_metric_properties.v1) и первый случай субдистрибутивности каухерова произведения при неотрицательном левом множителе (kernel.kaucher_subdistributivity.v1): точные формулы концов при a ≥ 0 и a(x+y) ⊆ ax + ay. KR-формула (1.99) dist(a·b,a·c) ≤ |a|·dist(b·c) остаётся: нужны случаи a ≤ 0 и straddling; топология вне claim"
+      "scope": "full",
+      "note": "machine-checked: аксиомы метрики endpoint-расстояния (kernel.interval_metric_axioms.v1), свойства (1.95)–(1.98), (1.100) и KR-формула (1.99) dist(a·b,a·c) ≤ |a|·dist(b·c) (kernel.interval_metric_properties.v1); субдистрибутивность каухерова произведения для всех proper-множителей и точная формула a·[−d,d] = [−d|a|, d|a|] (kernel.kaucher_subdistributivity.v1). Топология и полнота вне claim"
     },
     {
       "id": "2.3",

@@ -7952,7 +7952,7 @@
     {
       "theorem_id": "kernel.interval_metric_properties.v1",
       "bound_claim": "kernel.interval_metric_properties.v1",
-      "formal_statement": "interval_metric_properties: proposition 1.9.3 (properties of the endpoint distance), rational endpoints. dist is max(|left.lower - right.lower|, |left.upper - right.upper|). dist_add_shift (1.95): translation invariance. dist_add_le (1.96): dist (a + c) (b + d) <= dist a b + dist c d. dist_dual and dist_neg (1.97): dist (dual a) (dual b) = dist (neg a) (neg b) = dist a b. dist_pro_le (1.98): projection onto proper intervals does not increase the distance. dist_included_chain (1.100): if a is included in b and b in c then max (dist a b) (dist b c) <= dist a c. The KR Lipschitz formula (1.99) dist (a b) (a c) <= |a| dist (b c) needs subdistributivity of the Kaucher product for a proper left factor and is not claimed. Lean: kernel/IntervalMetricProperties.lean. Topological completeness and compiled arithmetic are not claimed.",
+      "formal_statement": "interval_metric_properties: proposition 1.9.3 (properties of the endpoint distance), rational endpoints. dist is max(|left.lower - right.lower|, |left.upper - right.upper|). dist_add_shift (1.95): translation invariance. dist_add_le (1.96): dist (a + c) (b + d) <= dist a b + dist c d. dist_dual and dist_neg (1.97): dist (dual a) (dual b) = dist (neg a) (neg b) = dist a b. dist_pro_le (1.98): projection onto proper intervals does not increase the distance. dist_included_chain (1.100): if a is included in b and b in c then max (dist a b) (dist b c) <= dist a c. krMul_lipschitz (1.99): dist (a b) (a c) <= |a| dist (b c) for the Kaucher product, with |a| = max(|a.lower|, |a.upper|), through the directional bound dist (a b) (a c) <= dist b c |a|; it uses krMul_add_subdistributive (subdistributivity for every proper left factor) and krMul_symmetric_eq (krMul a [-d,d] = [-d |a|, d |a|] for a proper a), and reduces an improper a to its dual. Lean: kernel/IntervalMetricProperties.lean, kernel/KaucherSubdistributivity.lean. Topological completeness and compiled arithmetic are not claimed.",
       "proof_file": "kernel/IntervalMetricProperties.lean",
       "trusted_axioms": [
         "Classical.choice",
@@ -7962,7 +7962,6 @@
       "external_hypotheses": [],
       "excluded_claims": [
         "verified_compiled_kernel",
-        "kr_multiplication_lipschitz_1_99",
         "topological_completeness",
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"

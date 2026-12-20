@@ -17576,9 +17576,9 @@ _INTERVAL_METRIC_PROPERTIES_SPEC: Dict[str, Any] = {
         'neg_invariance_holds',
         'projection_holds',
         'nested_inclusion_holds',
+        'kr_lipschitz_holds',
     ),
     'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
-        'kr_multiplication_lipschitz_1_99',
         'topological_completeness',
         'binary64_interval_arithmetic',
         'compiled_kernel_verification',
@@ -26928,6 +26928,9 @@ def interval_metric_properties_facts(inputs: Any) -> Dict[str, Any]:
     def distance(left, right):
         return max(abs(left[0] - right[0]), abs(left[1] - right[1]))
 
+    def magnitude(interval):
+        return max(abs(interval[0]), abs(interval[1]))
+
     def included(inner, outer):
         return outer[0] <= inner[0] and inner[1] <= outer[1]
 
@@ -26945,6 +26948,9 @@ def interval_metric_properties_facts(inputs: Any) -> Dict[str, Any]:
         'neg_invariance_holds': distance(neg(a), neg(b)) == distance(a, b),
         'projection_holds': distance(pro(a), pro(b)) <= distance(a, b),
         'nested_inclusion_holds': nested,
+        'kr_lipschitz_holds':
+            distance(_kaucher_mul(a, b), _kaucher_mul(a, c))
+            <= magnitude(a) * distance(b, c),
     }
 
 

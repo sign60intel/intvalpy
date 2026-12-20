@@ -19,6 +19,7 @@ def interval_metric_payload():
         'neg_invariance_holds': True,
         'projection_holds': True,
         'nested_inclusion_holds': True,
+        'kr_lipschitz_holds': True,
     }
 
 
@@ -59,8 +60,8 @@ class IntervalMetricExports(unittest.TestCase):
         self.assertNotIn('verified', claim)
         specification = ip.interval_metric_properties_spec_facts()
         self.assertEqual(specification['external_hypotheses'], ())
+        self.assertIn('kr_lipschitz_holds', specification['checked_facts'])
         for excluded in (
-            'kr_multiplication_lipschitz_1_99',
             'topological_completeness',
             'binary64_interval_arithmetic',
             'compiled_kernel_verification',

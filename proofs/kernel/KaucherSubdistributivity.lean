@@ -12,8 +12,12 @@ Book §1.4/§2: the first case of subdistributivity of the Kaucher product,
 The nonpositive case is also machine-checked (`krMul_lower_of_nonpos`,
 `krMul_upper_of_nonpos`, `krMul_add_subdistributive_of_nonpos`), and so is
 the straddling type (`krMul_lower_of_straddle`, `krMul_upper_of_straddle`,
-`krMul_add_subdistributive_of_straddle`).  Hence subdistributivity holds for
-every proper left factor.
+`krMul_add_subdistributive_of_straddle`).  Hence subdistributivity
+(`krMul_add_subdistributive`) holds for every proper left factor.  For a
+proper `a` the product with a symmetric interval is exact:
+`krMul a [-d, d] = [-d |a|, d |a|]` for `d >= 0` (`krMul_symmetric_eq`), hence
+`krMul a [-d, d]` is included in `[-d |a|, d |a|]`
+(`krMul_symmetric_included`).
 -/
 
 namespace IntvalpyKernel
@@ -21,6 +25,7 @@ namespace IntvalpyKernel
 namespace KaucherSubdistributivity
 
 open _root_.IntvalpyKernel.Interval
+open _root_.IntvalpyKernel.IntervalNormCore (mag)
 open _root_.IntvalpyKernel.KaucherStrictMonotonicity
   (krMul_lower_eq_of_pos krMul_upper_eq_of_pos)
 
@@ -310,6 +315,95 @@ theorem krMul_add_subdistributive_of_straddle {a x y : Interval}
     simp only [add]
     simp only [max_def]
     split_ifs <;> nlinarith [hal, hau]
+
+lemma krMul_symmetric_eq {a : Interval} (proper : a.IsProper) {d : ℚ} (hd : 0 ≤ d) :
+    krMul a ⟨-d, d⟩ = ⟨-(d * mag a), d * mag a⟩ := by
+  have hd' : -d ≤ 0 := by linarith
+  have hproper : a.lower ≤ a.upper := proper
+  rcases le_total 0 a.lower with hal | hal
+  · have hau : 0 ≤ a.upper := le_trans hal proper
+    have hmag : mag a = a.upper := by
+      unfold mag
+      rw [abs_of_nonneg hal, abs_of_nonneg hau, max_eq_right proper]
+    apply Interval.ext
+    · show (krMul a ⟨-d, d⟩).lower = -(d * mag a)
+      rw [krMul_lower_of_nonneg proper hal hau]
+      change min (a.lower * -d) (a.upper * -d) = -(d * mag a)
+      rw [hmag, min_eq_right (mul_le_mul_of_nonpos_right proper hd')]
+      ring
+    · show (krMul a ⟨-d, d⟩).upper = d * mag a
+      rw [krMul_upper_of_nonneg proper hal hau]
+      change max (a.lower * d) (a.upper * d) = d * mag a
+      rw [hmag, max_eq_right (mul_le_mul_of_nonneg_right proper hd)]
+      ring
+  · rcases le_total 0 a.upper with hau | hau
+    · have hmag : mag a = max (-a.lower) a.upper := by
+        unfold mag
+        rw [abs_of_nonpos hal, abs_of_nonneg hau]
+      have inner_nonpos : min (a.upper * -d) (a.lower * d) ≤ 0 :=
+        le_trans (min_le_left _ _) (mul_nonpos_of_nonneg_of_nonpos hau hd')
+      have outer_nonneg : 0 ≤ max (a.upper * d) (a.lower * -d) :=
+        le_trans (mul_nonneg hau hd) (le_max_left _ _)
+      apply Interval.ext
+      · show (krMul a ⟨-d, d⟩).lower = -(d * mag a)
+        rw [krMul_lower_of_straddle hal hau]
+        change min (min (a.upper * -d) (a.lower * d)) 0 = -(d * mag a)
+        rw [hmag, min_eq_left inner_nonpos]
+        rcases le_total (-a.lower) a.upper with h | h
+        · have hsum : 0 ≤ (a.lower + a.upper) * d := mul_nonneg (by linarith) hd
+          rw [max_eq_right h, min_eq_left (by nlinarith [hsum])]
+          ring
+        · have hsum : (a.lower + a.upper) * d ≤ 0 :=
+            mul_nonpos_of_nonpos_of_nonneg (by linarith) hd
+          rw [max_eq_left h, min_eq_right (by nlinarith [hsum])]
+          ring
+      · show (krMul a ⟨-d, d⟩).upper = d * mag a
+        rw [krMul_upper_of_straddle hal hau]
+        change max (max (a.upper * d) (a.lower * -d)) 0 = d * mag a
+        rw [hmag, max_eq_left outer_nonneg]
+        rcases le_total (-a.lower) a.upper with h | h
+        · have hmul : a.lower * -d ≤ a.upper * d := by
+            rw [mul_neg]
+            have h' := mul_le_mul_of_nonneg_right h hd
+            rwa [neg_mul] at h'
+          rw [max_eq_right h, max_eq_left hmul]
+          ring
+        · have hmul : a.upper * d ≤ a.lower * -d := by
+            rw [mul_neg]
+            have h' := mul_le_mul_of_nonneg_right h hd
+            rwa [neg_mul] at h'
+          rw [max_eq_left h, max_eq_right hmul]
+          ring
+    · have hmag : mag a = -a.lower := by
+        unfold mag
+        rw [abs_of_nonpos hal, abs_of_nonpos hau, max_eq_left]
+        linarith
+      apply Interval.ext
+      · show (krMul a ⟨-d, d⟩).lower = -(d * mag a)
+        rw [krMul_lower_of_nonpos proper hau]
+        change max (a.upper * d) 0 - max (-a.lower * d) 0 = -(d * mag a)
+        rw [hmag, max_eq_right (mul_nonpos_of_nonpos_of_nonneg hau hd),
+          max_eq_left (mul_nonneg (by linarith) hd)]
+        ring
+      · show (krMul a ⟨-d, d⟩).upper = d * mag a
+        rw [krMul_upper_of_nonpos proper hau]
+        change max (a.lower * -d) 0 - max (-a.upper * -d) 0 = d * mag a
+        rw [hmag, max_eq_left (mul_nonneg_of_nonpos_of_nonpos hal hd'),
+          max_eq_right (mul_nonpos_of_nonneg_of_nonpos (by linarith) hd')]
+        ring
+
+lemma krMul_symmetric_included {a : Interval} (proper : a.IsProper) {d : ℚ} (hd : 0 ≤ d) :
+    Included (krMul a ⟨-d, d⟩) ⟨-(d * mag a), d * mag a⟩ := by
+  rw [krMul_symmetric_eq proper hd]
+  exact ⟨le_refl _, le_refl _⟩
+
+theorem krMul_add_subdistributive {a x y : Interval} (proper : a.IsProper) :
+    Included (krMul a (add x y)) (add (krMul a x) (krMul a y)) := by
+  rcases le_total 0 a.lower with hal | hal
+  · exact krMul_add_subdistributive_of_nonneg proper hal (le_trans hal proper)
+  · rcases le_total 0 a.upper with hau | hau
+    · exact krMul_add_subdistributive_of_straddle proper hal hau
+    · exact krMul_add_subdistributive_of_nonpos proper hau
 
 end
 
