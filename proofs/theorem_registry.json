@@ -8123,7 +8123,7 @@
     {
       "theorem_id": "kernel.kaucher_subdistributivity.v1",
       "bound_claim": "kernel.kaucher_subdistributivity.v1",
-      "formal_statement": "kaucher_subdistributivity: the first case of subdistributivity of the Kaucher product for a nonnegative left factor. krMul_lower_of_nonneg and krMul_upper_of_nonneg: for a proper a with 0 <= a.lower, the Kaucher product has the exact endpoint formulas lower = min (a_l x_l) (a_u x_l) and upper = max (a_l x_u) (a_u x_u). krMul_add_subdistributive_of_nonneg: for 0 <= a.lower, a (x + y) is included in a x + a y. The nonpositive and straddling Kaucher types of a are not claimed here. Lean: kernel/KaucherSubdistributivity.lean. Compiled execution and binary64 arithmetic are not claimed.",
+      "formal_statement": "kaucher_subdistributivity: subdistributivity of the Kaucher product for nonnegative and for nonpositive left factors. krMul_lower_of_nonneg and krMul_upper_of_nonneg: for a proper a with 0 <= a.lower the Kaucher product has the exact endpoint formulas lower = min (a_l x_l) (a_u x_l) and upper = max (a_l x_u) (a_u x_u); krMul_add_subdistributive_of_nonneg: a (x + y) is included in a x + a y. krMul_lower_of_nonpos and krMul_upper_of_nonpos: for a proper a with a.upper <= 0, lower = max (a_u x_u) 0 - max (-a_l x_u) 0 and upper = max (a_l x_l) 0 - max (-a_u x_l) 0; krMul_add_subdistributive_of_nonpos: subdistributivity for a.upper <= 0. The straddling Kaucher type of a is not claimed here. Lean: kernel/KaucherSubdistributivity.lean. Compiled execution and binary64 arithmetic are not claimed.",
       "proof_file": "kernel/KaucherSubdistributivity.lean",
       "trusted_axioms": [
         "Classical.choice",
@@ -8133,7 +8133,6 @@
       "external_hypotheses": [],
       "excluded_claims": [
         "verified_compiled_kernel",
-        "subdistributivity_nonpositive_left",
         "subdistributivity_straddling_left",
         "binary64_interval_arithmetic",
         "compiled_kernel_verification"

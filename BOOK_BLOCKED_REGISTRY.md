@@ -58,7 +58,7 @@ BCI: 0.7462.
       "blocked_by": [
         "D_ALGEBRA"
       ],
-      "unblocking": "Свойства (1.95)–(1.98) и (1.100) и субдистрибутивность при a ≥ 0 закрыты claim-ами kernel.interval_metric_properties.v1 и kernel.kaucher_subdistributivity.v1; остаётся KR-формула (1.99) — случаи a ≤ 0 и straddling."
+      "unblocking": "Свойства (1.95)–(1.98) и (1.100) и субдистрибутивность при a ≥ 0 закрыты claim-ами kernel.interval_metric_properties.v1 и kernel.kaucher_subdistributivity.v1; остаётся KR-формула (1.99) — случай straddling и сборка с 1.9.2."
     },
     {
       "id": "2.5",

@@ -9,8 +9,9 @@ Book §1.4/§2: the first case of subdistributivity of the Kaucher product,
   `lower = min (a_l x_l) (a_u x_l)` and `upper = max (a_l x_u) (a_u x_u)`;
 * `krMul_add_subdistributive_of_nonneg`: subdistributivity for `a >= 0`.
 
-The remaining Kaucher types of `a` (nonpositive and straddling zero) are not
-claimed here.
+The nonpositive case is also machine-checked (`krMul_lower_of_nonpos`,
+`krMul_upper_of_nonpos`, `krMul_add_subdistributive_of_nonpos`).  The
+straddling Kaucher type of `a` is not claimed here.
 -/
 
 namespace IntvalpyKernel
@@ -109,6 +110,164 @@ theorem krMul_add_subdistributive_of_nonneg {a x y : Interval}
           max (a.lower * x.upper) (a.upper * x.upper) := le_max_left _ _
       have second : a.lower * y.upper ≤
           max (a.lower * y.upper) (a.upper * y.upper) := le_max_left _ _
+      linarith
+
+lemma krMul_lower_of_nonpos {a x : Interval} (proper : a.IsProper) (hau : a.upper ≤ 0) :
+    (krMul a x).lower = max (a.upper * x.upper) 0 - max (-a.lower * x.upper) 0 := by
+  have hal : a.lower ≤ 0 := le_trans proper hau
+  have h1 : max a.lower 0 = 0 := max_eq_right hal
+  have h2 : max a.upper 0 = 0 := max_eq_right hau
+  have h3 : max a.lower 0 - a.lower = -a.lower := by rw [h1]; ring
+  have h4 : max a.upper 0 - a.upper = -a.upper := by rw [h2]; ring
+  simp only [krMul, Interval.posPart, Interval.negPart, h1, h2, h3, h4]
+  rw [zero_mul, zero_mul]
+  simp only [zero_sub]
+  by_cases hxu : 0 ≤ x.upper
+  · have hx1 : max x.upper 0 = x.upper := max_eq_left hxu
+    have hx2 : max x.upper 0 - x.upper = 0 := by rw [hx1]; ring
+    rw [hx2, hx1]
+    simp only [mul_zero, max_self]
+    have hright : 0 ≤ -a.lower * x.upper := mul_nonneg (by linarith) hxu
+    have hup' : x.upper * a.upper ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hxu hau
+    have hup : a.upper * x.upper ≤ 0 := mul_nonpos_of_nonpos_of_nonneg hau hxu
+    rw [max_eq_right hright, max_eq_left hright, max_eq_right hup]
+  · have hxneg : x.upper ≤ 0 := le_of_lt (lt_of_not_ge hxu)
+    have hx1 : max x.upper 0 = 0 := max_eq_right hxneg
+    have hx2 : max x.upper 0 - x.upper = -x.upper := by rw [hx1]; ring
+    rw [hx2, hx1]
+    simp only [mul_zero, zero_mul, sub_zero, max_self]
+    have hup : 0 ≤ a.upper * x.upper := mul_nonneg_of_nonpos_of_nonpos hau hxneg
+    have hright : 0 ≤ -a.upper * -x.upper := mul_nonneg (by linarith) (by linarith)
+    rw [max_eq_right hright, max_eq_left hup, max_eq_right (mul_nonpos_of_nonneg_of_nonpos (by linarith) hxneg)]
+    ring
+
+lemma krMul_upper_of_nonpos {a x : Interval} (proper : a.IsProper) (hau : a.upper ≤ 0) :
+    (krMul a x).upper = max (a.lower * x.lower) 0 - max (-a.upper * x.lower) 0 := by
+  have hal : a.lower ≤ 0 := le_trans proper hau
+  have h1 : max a.lower 0 = 0 := max_eq_right hal
+  have h2 : max a.upper 0 = 0 := max_eq_right hau
+  have h3 : max a.lower 0 - a.lower = -a.lower := by rw [h1]; ring
+  have h4 : max a.upper 0 - a.upper = -a.upper := by rw [h2]; ring
+  simp only [krMul, Interval.posPart, Interval.negPart, h1, h2, h3, h4]
+  rw [zero_mul, zero_mul]
+  simp only [zero_sub]
+  by_cases hxl : 0 ≤ x.lower
+  · have hx1 : max x.lower 0 = x.lower := max_eq_left hxl
+    have hx2 : max x.lower 0 - x.lower = 0 := by rw [hx1]; ring
+    rw [hx2, hx1]
+    simp only [mul_zero, max_self]
+    have hright : 0 ≤ -a.upper * x.lower := mul_nonneg (by linarith) hxl
+    have hup : a.lower * x.lower ≤ 0 := mul_nonpos_of_nonpos_of_nonneg hal hxl
+    rw [max_eq_right hright, max_eq_left hright, max_eq_right hup]
+  · have hxneg : x.lower ≤ 0 := le_of_lt (lt_of_not_ge hxl)
+    have hx1 : max x.lower 0 = 0 := max_eq_right hxneg
+    have hx2 : max x.lower 0 - x.lower = -x.lower := by rw [hx1]; ring
+    rw [hx2, hx1]
+    simp only [mul_zero, zero_mul, sub_zero, max_self]
+    have hright : 0 ≤ -a.lower * -x.lower := mul_nonneg (by linarith) (by linarith)
+    have hlow : 0 ≤ a.lower * x.lower := mul_nonneg_of_nonpos_of_nonpos hal hxneg
+    rw [max_eq_right hright, max_eq_left hlow]
+    have hright' : -a.upper * x.lower ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by linarith) hxneg
+    rw [max_eq_right hright']
+    ring
+
+theorem krMul_add_subdistributive_of_nonpos {a x y : Interval}
+    (proper : a.IsProper) (hau : a.upper ≤ 0) :
+    Included (krMul a (add x y)) (add (krMul a x) (krMul a y)) := by
+  have hal : a.lower ≤ 0 := le_trans proper hau
+  have hproper : a.lower ≤ a.upper := proper
+  have g_le_lower : ∀ z : ℚ, max (a.upper * z) 0 - max (-a.lower * z) 0 ≤ a.lower * z := by
+    intro z
+    by_cases hz : 0 ≤ z
+    · rw [max_eq_right (mul_nonpos_of_nonpos_of_nonneg hau hz),
+        max_eq_left (mul_nonneg (by linarith) hz)]
+      linarith
+    · have hz' : z ≤ 0 := le_of_lt (lt_of_not_ge hz)
+      rw [max_eq_left (mul_nonneg_of_nonpos_of_nonpos hau hz'),
+        max_eq_right (mul_nonpos_of_nonneg_of_nonpos (by linarith) hz')]
+      nlinarith [hproper, hz']
+  have g_le_upper : ∀ z : ℚ, max (a.upper * z) 0 - max (-a.lower * z) 0 ≤ a.upper * z := by
+    intro z
+    by_cases hz : 0 ≤ z
+    · rw [max_eq_right (mul_nonpos_of_nonpos_of_nonneg hau hz),
+        max_eq_left (mul_nonneg (by linarith) hz)]
+      nlinarith [hproper, hz]
+    · have hz' : z ≤ 0 := le_of_lt (lt_of_not_ge hz)
+      rw [max_eq_left (mul_nonneg_of_nonpos_of_nonpos hau hz'),
+        max_eq_right (mul_nonpos_of_nonneg_of_nonpos (by linarith) hz')]
+      linarith
+  have h_ge_lower : ∀ z : ℚ, a.lower * z ≤ max (a.lower * z) 0 - max (-a.upper * z) 0 := by
+    intro z
+    by_cases hz : 0 ≤ z
+    · rw [max_eq_right (mul_nonpos_of_nonpos_of_nonneg (by linarith) hz),
+        max_eq_left (mul_nonneg (by linarith) hz)]
+      nlinarith [hproper, hz]
+    · have hz' : z ≤ 0 := le_of_lt (lt_of_not_ge hz)
+      rw [max_eq_left (mul_nonneg_of_nonpos_of_nonpos (by linarith) hz'),
+        max_eq_right (mul_nonpos_of_nonneg_of_nonpos (by linarith) hz')]
+      linarith
+  have h_ge_upper : ∀ z : ℚ, a.upper * z ≤ max (a.lower * z) 0 - max (-a.upper * z) 0 := by
+    intro z
+    by_cases hz : 0 ≤ z
+    · rw [max_eq_right (mul_nonpos_of_nonpos_of_nonneg (by linarith) hz),
+        max_eq_left (mul_nonneg (by linarith) hz)]
+      linarith
+    · have hz' : z ≤ 0 := le_of_lt (lt_of_not_ge hz)
+      rw [max_eq_left (mul_nonneg_of_nonpos_of_nonpos (by linarith) hz'),
+        max_eq_right (mul_nonpos_of_nonneg_of_nonpos (by linarith) hz')]
+      nlinarith [hproper, hz']
+  constructor
+  · show (krMul a x).lower + (krMul a y).lower ≤ (krMul a (add x y)).lower
+    rw [krMul_lower_of_nonpos proper hau, krMul_lower_of_nonpos proper hau,
+      krMul_lower_of_nonpos proper hau]
+    simp only [add]
+    by_cases hs : 0 ≤ x.upper + y.upper
+    · have hs_form :
+          max (a.upper * (x.upper + y.upper)) 0 -
+            max (-a.lower * (x.upper + y.upper)) 0 = a.lower * (x.upper + y.upper) := by
+        rw [max_eq_right (mul_nonpos_of_nonpos_of_nonneg hau hs),
+          max_eq_left (mul_nonneg (by linarith) hs)]
+        ring
+      rw [hs_form]
+      have hx := g_le_lower x.upper
+      have hy := g_le_lower y.upper
+      linarith
+    · have hs' : x.upper + y.upper ≤ 0 := le_of_lt (lt_of_not_ge hs)
+      have hs_form :
+          max (a.upper * (x.upper + y.upper)) 0 -
+            max (-a.lower * (x.upper + y.upper)) 0 = a.upper * (x.upper + y.upper) := by
+        rw [max_eq_left (mul_nonneg_of_nonpos_of_nonpos hau hs'),
+          max_eq_right (mul_nonpos_of_nonneg_of_nonpos (by linarith) hs')]
+        ring
+      rw [hs_form]
+      have hx := g_le_upper x.upper
+      have hy := g_le_upper y.upper
+      linarith
+  · show (krMul a (add x y)).upper ≤ (krMul a x).upper + (krMul a y).upper
+    rw [krMul_upper_of_nonpos proper hau, krMul_upper_of_nonpos proper hau,
+      krMul_upper_of_nonpos proper hau]
+    simp only [add]
+    by_cases hs : 0 ≤ x.lower + y.lower
+    · have hs_form :
+          max (a.lower * (x.lower + y.lower)) 0 -
+            max (-a.upper * (x.lower + y.lower)) 0 = a.upper * (x.lower + y.lower) := by
+        rw [max_eq_right (mul_nonpos_of_nonpos_of_nonneg (by linarith) hs),
+          max_eq_left (mul_nonneg (by linarith) hs)]
+        ring
+      rw [hs_form]
+      have hx := h_ge_upper x.lower
+      have hy := h_ge_upper y.lower
+      linarith
+    · have hs' : x.lower + y.lower ≤ 0 := le_of_lt (lt_of_not_ge hs)
+      have hs_form :
+          max (a.lower * (x.lower + y.lower)) 0 -
+            max (-a.upper * (x.lower + y.lower)) 0 = a.lower * (x.lower + y.lower) := by
+        rw [max_eq_left (mul_nonneg_of_nonpos_of_nonpos (by linarith) hs'),
+          max_eq_right (mul_nonpos_of_nonneg_of_nonpos (by linarith) hs')]
+        ring
+      rw [hs_form]
+      have hx := h_ge_lower x.lower
+      have hy := h_ge_lower y.lower
       linarith
 
 end
