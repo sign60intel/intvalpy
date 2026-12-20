@@ -29,12 +29,16 @@ import Mathlib.Algebra.Order.Field.Power
 -- Finite sets: lattice extrema over finsets (`Finset.min'`/`max'`).
 import Mathlib.Data.Finset.Max
 
--- Finite-dimensional linear algebra (injective ↔ surjective, Pi instances).
+-- Finite-dimensional linear algebra (injective ↔ surjective, Pi instances),
+-- rank-nullity for the active-row extraction of theorem 5.2.5.
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
 
--- Matrix determinants and block matrices (sign-block determinant identity of
--- theorem 12.2.2).
+-- Matrix determinants, matrix rank (row rank = column rank) and block
+-- matrices (sign-block determinant identity of theorem 12.2.2).
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.Data.Matrix.Block
 
 -- Finite sums and sets (Finset.range/univ/image/sum_*).

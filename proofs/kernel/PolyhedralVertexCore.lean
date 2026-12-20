@@ -16,8 +16,12 @@ This file machine-checks the standard active-set characterization:
 * `vertex_of_direction_free`: conversely, if a midpoint of two points of the
   polyhedron is direction-free, the two points coincide.
 
-The polyhedral algorithms and the extraction of `n` independent active
-equations are not claimed.
+* `exists_active_linearIndependent`: from direction-freeness one extracts
+  `n` active rows whose normals are linearly independent: the active normals
+  span the whole space (otherwise a nonzero direction would vanish on all of
+  them), and a spanning family contains a basis of cardinality `n`.
+
+The polyhedral algorithms are not claimed.
 -/
 
 namespace IntvalpyKernel
@@ -257,6 +261,59 @@ theorem vertex_of_direction_free {rows : Fin (m + 1) → Row n}
     simpa using congrFun direction_zero k
   have middle : point k = (left k + right k) / 2 := congrFun midpoint k
   linarith
+
+theorem exists_active_linearIndependent {rows : Fin (m + 1) → Row n}
+    {point : Fin n → ℚ} (free : DirectionFree rows point) :
+    ∃ sel : Fin n → Fin (m + 1),
+      (∀ j, Active rows point (sel j)) ∧
+      LinearIndependent ℚ (fun j => (rows (sel j)).1) := by
+  classical
+  let α := {i : Fin (m + 1) // Active rows point i}
+  let v : α → Fin n → ℚ := fun i => (rows i.1).1
+  have hrow : Submodule.span ℚ (Set.range v) = ⊤ := by
+    apply Submodule.eq_top_of_finrank_eq
+    let A : Matrix α (Fin n) ℚ := fun i k => v i k
+    have hker : LinearMap.ker A.mulVecLin = ⊥ := by
+      rw [Submodule.eq_bot_iff]
+      intro x hx
+      rw [LinearMap.mem_ker] at hx
+      have hx0 : A.mulVec x = 0 := by
+        rw [← Matrix.mulVecLin_apply]
+        exact hx
+      have hzero : x = 0 := by
+        apply free
+        intro i active
+        have entry := congrFun hx0 ⟨i, active⟩
+        simpa [A, v, Matrix.mulVec, dotProduct, rowDot] using entry
+      exact hzero
+    have hrange : Module.finrank ℚ (LinearMap.range A.mulVecLin) = n := by
+      have h := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
+      rw [hker, finrank_bot, Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at h
+      omega
+    have hrank : A.rank = n := by
+      rw [← Matrix.finrank_range_mulVecLin]
+      exact hrange
+    have hcol : A.transpose.col = v := by
+      funext i k
+      rw [Matrix.col_apply, Matrix.transpose_apply]
+    have h := Matrix.finrank_span_range_col A.transpose
+    rw [hcol, Matrix.rank_transpose, hrank] at h
+    rw [h, Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
+  obtain ⟨κ, a, hinj, hspan, hind⟩ := exists_linearIndependent' ℚ v
+  letI : Fintype κ := Fintype.ofInjective a hinj
+  have hspan_top : Submodule.span ℚ (Set.range (v ∘ a)) = ⊤ := by
+    rw [hspan, hrow]
+  let basis : Module.Basis κ ℚ (Fin n → ℚ) :=
+    Module.Basis.mk hind (by rw [hspan_top])
+  have hcard : Fintype.card κ = n := by
+    have h := Module.finrank_eq_card_basis basis
+    rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at h
+    exact h.symm
+  let e : κ ≃ Fin n := Fintype.equivFinOfCardEq hcard
+  refine ⟨fun j => (a (e.symm j)).1, fun j => (a (e.symm j)).2, ?_⟩
+  have hcomp : LinearIndependent ℚ ((v ∘ a) ∘ e.symm) :=
+    hind.comp e.symm e.symm.injective
+  exact hcomp
 
 end PolyhedralVertexCore
 

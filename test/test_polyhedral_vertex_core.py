@@ -58,7 +58,6 @@ class PolyhedralVertexExports(unittest.TestCase):
         specification = ip.polyhedral_vertex_core_spec_facts()
         self.assertEqual(specification['external_hypotheses'], ())
         for excluded in (
-            'independent_active_equation_extraction',
             'polyhedral_algorithm',
             'binary64_interval_arithmetic',
         ):

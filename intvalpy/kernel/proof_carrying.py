@@ -17777,7 +17777,6 @@ _POLYHEDRAL_VERTEX_SPEC: Dict[str, Any] = {
         'direction_free_holds',
     ),
     'excluded_claims': _RATIONAL_ALGEBRAIC_CORE_NON_CLAIMS + (
-        'independent_active_equation_extraction',
         'polyhedral_algorithm',
         'binary64_interval_arithmetic',
     ),

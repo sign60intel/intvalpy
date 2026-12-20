@@ -981,6 +981,12 @@ BCI 0.4031.
   `a·[−d,d] = [−d|a|, d|a|]` (`kernel.kaucher_subdistributivity.v1`).
   BCI 0.7538.
 
+- 2026-12-20: 5.2.5 переведена `M partial → M full`: извлечение `n`
+  линейно независимых активных уравнений из direction-free точки
+  (`exists_active_linearIndependent`, `kernel.polyhedral_vertex_core.v1`)
+  через rank-nullity и базис подсемейства; полиэдральные алгоритмы вне
+  claim. BCI 0.7615.
+
 **P5 — BCI (G7).** Отчётный индикатор. При текущих решениях
 реалистичный потолок ≈ `0.45–0.50`; всё выше требует не темпа, а
 снятия блокировок.
