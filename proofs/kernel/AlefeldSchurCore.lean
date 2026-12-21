@@ -29,6 +29,11 @@ block:
 * `iga_mag_le`: the estimate `|IGA(A,b)| <= <A>^{-1}|b|` of theorem 7.2.1,
   componentwise for the magnitude vector, by induction on the dimension.
 
+* `pointSchur_mulVec_tail`: the Schur complement of a solved block system
+  solves the reduced system;
+* `mulVec_of_pointSchur`: a solution of the reduced system extends to a
+  solution of the full block system by back substitution.
+
 Compiled execution is not claimed.
 -/
 
@@ -791,6 +796,96 @@ theorem iga_mag_le : ∀ (n : Nat) (A : Fin (n + 1) → Fin (n + 1) → Interval
         exact tail_bound i
 
 
+
+/-- The Schur complement of a solved block system solves the reduced system. -/
+theorem pointSchur_mulVec_tail {n : Nat} (matrix : Matrix (n + 1))
+    (rhs rhsInverse : Vector (n + 1)) (pivot : matrix 0 0 ≠ 0)
+    (solved : matVec matrix rhsInverse = rhs) :
+    ∀ i, matVec (pointSchur matrix) (fun j => rhsInverse j.succ) i =
+      rhs i.succ - matrix i.succ 0 * (matrix 0 0)⁻¹ * rhs 0 := by
+  intro i
+  have tail := congrFun solved i.succ
+  have head := congrFun solved 0
+  rw [matVec, Fin.sum_univ_succ] at tail
+  rw [matVec, Fin.sum_univ_succ] at head
+  have tail_sum : (∑ j : Fin n, matrix i.succ j.succ * rhsInverse j.succ) =
+      rhs i.succ - matrix i.succ 0 * rhsInverse 0 := by
+    linarith
+  have head_sum : (∑ j : Fin n, matrix 0 j.succ * rhsInverse j.succ) =
+      rhs 0 - matrix 0 0 * rhsInverse 0 := by
+    linarith
+  have expand : matVec (pointSchur matrix) (fun j => rhsInverse j.succ) i =
+      (∑ j : Fin n, matrix i.succ j.succ * rhsInverse j.succ) -
+        matrix i.succ 0 * (matrix 0 0)⁻¹ *
+          (∑ j : Fin n, matrix 0 j.succ * rhsInverse j.succ) := by
+    show (∑ j : Fin n, (matrix i.succ j.succ - matrix i.succ 0 *
+      (matrix 0 0)⁻¹ * matrix 0 j.succ) * rhsInverse j.succ) = _
+    simp only [sub_mul, Finset.sum_sub_distrib]
+    congr 1
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    ring
+  rw [expand, tail_sum, head_sum]
+  have cancel : (matrix 0 0)⁻¹ * matrix 0 0 = 1 := inv_mul_cancel₀ pivot
+  have assemble : matrix i.succ 0 * (matrix 0 0)⁻¹ *
+      (rhs 0 - matrix 0 0 * rhsInverse 0) =
+      matrix i.succ 0 * (matrix 0 0)⁻¹ * rhs 0 -
+        matrix i.succ 0 * rhsInverse 0 := by
+    rw [mul_sub]
+    rw [show matrix i.succ 0 * (matrix 0 0)⁻¹ * (matrix 0 0 * rhsInverse 0) =
+        matrix i.succ 0 * rhsInverse 0 by
+      rw [← mul_assoc (matrix i.succ 0 * (matrix 0 0)⁻¹),
+        mul_assoc (matrix i.succ 0) (matrix 0 0)⁻¹, cancel, mul_one]]
+  rw [assemble]
+  ring
+
+/-- Back substitution: a solution of the reduced system extends to a solution
+of the full block system. -/
+theorem mulVec_of_pointSchur {n : Nat} (matrix : Matrix (n + 1))
+    (rhs : Vector (n + 1)) (tail : Vector n) (pivot : matrix 0 0 ≠ 0)
+    (tail_solved : matVec (pointSchur matrix) tail =
+      fun j => rhs j.succ - matrix j.succ 0 * (matrix 0 0)⁻¹ * rhs 0) :
+    matVec matrix
+      (Fin.cons ((matrix 0 0)⁻¹ *
+        (rhs 0 - ∑ j : Fin n, matrix 0 j.succ * tail j)) tail) = rhs := by
+  funext k
+  refine Fin.cases ?_ ?_ k
+  · rw [matVec, Fin.sum_univ_succ]
+    show matrix 0 0 * ((matrix 0 0)⁻¹ *
+        (rhs 0 - ∑ j : Fin n, matrix 0 j.succ * tail j)) +
+        ∑ j : Fin n, matrix 0 j.succ * tail j = rhs 0
+    have cancel : matrix 0 0 * (matrix 0 0)⁻¹ = 1 := mul_inv_cancel₀ pivot
+    rw [← mul_assoc, cancel, one_mul]
+    ring
+  · intro i
+    rw [matVec, Fin.sum_univ_succ]
+    simp only [Fin.cons_zero, Fin.cons_succ]
+    have tail_entry := congrFun tail_solved i
+    rw [matVec] at tail_entry
+    have expand : (∑ j : Fin n, matrix i.succ j.succ * tail j) =
+        (∑ j : Fin n, pointSchur matrix i j * tail j) +
+          matrix i.succ 0 * (matrix 0 0)⁻¹ *
+            (∑ j : Fin n, matrix 0 j.succ * tail j) := by
+      rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+      apply Finset.sum_congr rfl
+      intro j _
+      show matrix i.succ j.succ * tail j =
+        (matrix i.succ j.succ - matrix i.succ 0 * (matrix 0 0)⁻¹ *
+          matrix 0 j.succ) * tail j +
+          matrix i.succ 0 * (matrix 0 0)⁻¹ * (matrix 0 j.succ * tail j)
+      ring
+    rw [expand, tail_entry]
+    have cancel : (matrix 0 0)⁻¹ * matrix 0 0 = 1 := inv_mul_cancel₀ pivot
+    have assemble : matrix i.succ 0 * ((matrix 0 0)⁻¹ *
+        (rhs 0 - ∑ j : Fin n, matrix 0 j.succ * tail j)) =
+        matrix i.succ 0 * (matrix 0 0)⁻¹ * rhs 0 -
+          matrix i.succ 0 * (matrix 0 0)⁻¹ *
+            (∑ j : Fin n, matrix 0 j.succ * tail j) := by
+      rw [mul_sub, mul_assoc]
+      ring
+    rw [assemble]
+    ring
 
 end AlefeldSchur
 
