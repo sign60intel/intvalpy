@@ -431,10 +431,10 @@ BCI = Σ w / 65
       "kind": "theorem",
       "chapter": 7,
       "title": "Теорема Барта–Нудинга–Бека",
-      "claim": "kernel.hull_nonpositive_core.v1",
+      "claim": "kernel.aleveld_schur_core.v1",
       "status": "M",
-      "scope": "partial",
-      "note": "Sign-ядро и оболочка для b ≥ 0 / b ≤ 0 закрыты claim-ами kernel.m_matrix_solution_sign.v1, kernel.nonnegative_hull_core.v1 и kernel.hull_nonpositive_core.v1; случай 0 ∈ b (оболочка [A_l⁻¹b_l, A_l⁻¹b_u] и её достижимость) добавлен в kernel.hull_nonpositive_core.v1. В kernel.aleveld_schur_core.v1 machine-checked: 1×1 оптимальность IGA, нижняя граница Schur-дополнения, сохранение знака правой части, базовый случай индукции и общий случай 0 ∈ b для IGA(A,b) = □Ξ(A,b) индукцией по размерности. Остаются знакоопределённые случаи b ≥ 0 / b ≤ 0 для самого IGA(A,b)"
+      "scope": "full",
+      "note": "Полностью machine-checked: hull-ядро для b ≥ 0 / b ≤ 0 / 0 ∈ b (kernel.m_matrix_solution_sign.v1, kernel.nonnegative_hull_core.v1, kernel.hull_nonpositive_core.v1) и оптимальность IGA(A,b) = □Ξ(A,b) во всех трёх случаях (kernel.aleveld_schur_core.v1): 1×1, случай 0 ∈ b индукцией по размерности, знакоопределённые случаи через iga_neg_rhs, обе граничные идентичности Schur-дополнения"
     },
     {
       "id": "7.3.1",

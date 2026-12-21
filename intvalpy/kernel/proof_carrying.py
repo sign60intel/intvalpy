@@ -59344,7 +59344,7 @@ _BOOK_REFERENCES: Dict[str, Tuple[str, ...]] = {
     'kernel.parameter_correction.v1': ('11.5.2',),
     'kernel.mayer_warnke_core.v1': ('7.4.1',),
     'kernel.hbr_parameters_core.v1': ('7.7.1',),
-    'kernel.aleveld_schur_core.v1': ('7.2.1',),
+    'kernel.aleveld_schur_core.v1': ('7.2.1', '7.2.2'),
     'kernel.m_matrix_solution_sign.v1': ('7.2.2',),
     'kernel.stationary_splitting_contraction.v1': ('12.7.1',),
     'kernel.h_matrix_radius_core.v1': ('2.9.2',),

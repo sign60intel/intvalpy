@@ -62,7 +62,7 @@ class AlefeldSchurExports(unittest.TestCase):
     def test_the_slice_backs_the_7_2_1_index_position(self):
         self.assertEqual(
             ip.claim_book_references(ip.ALEFELD_SCHUR_CLAIM),
-            ('7.2.1',),
+            ('7.2.1', '7.2.2'),
         )
 
 

@@ -47,7 +47,12 @@ block:
 * `iga_endpoints_zero_member`: for `0 in b`, the interval Gauss endpoints solve
   the lower-boundary system, by induction on the dimension;
 * `iga_hull_zero_member`: consequently the interval Gauss result is the hull
-  `[A_l^-1 b_l, A_l^-1 b_u]` for `0 in b`.
+  `[A_l^-1 b_l, A_l^-1 b_u]` for `0 in b`;
+* `iga_endpoints_nonpos` and `iga_endpoints_nonneg`: the sign-definite cases,
+  the Gauss endpoints solve the boundary systems `[A_l^-1 b_l, A_u^-1 b_u]`
+  and `[A_u^-1 b_l, A_l^-1 b_u]` respectively;
+* `iga_neg_rhs`: negating the right-hand side negates the interval Gauss
+  result.
 
 Compiled execution is not claimed.
 -/
@@ -1746,6 +1751,618 @@ theorem upperBoundary_intervalSchur {n : Nat}
       (A i.succ 0).upper * (1 / (A 0 0).upper) * (A 0 j.succ).upper =
     (A i.succ j.succ).upper - (A i.succ 0).upper * ((A 0 0).upper)⁻¹ * (A 0 j.succ).upper
   rw [one_div]
+
+
+
+lemma irMul_lower_of_nonpos_of_nonpos {a x : Interval} (ha : a.IsProper)
+    (hau : a.upper ≤ 0) (hx : x.IsProper) (hxu : x.upper ≤ 0) :
+    (irMul a x).lower = a.upper * x.upper := by
+  have hal : a.lower ≤ 0 := le_trans ha hau
+  rw [irMul_eq_krMul ha hx, krMul_lower_of_nonpos ha hau]
+  rw [max_eq_left (mul_nonneg_of_nonpos_of_nonpos hau hxu),
+    max_eq_right (mul_nonpos_of_nonneg_of_nonpos (neg_nonneg.mpr hal) hxu)]
+  ring
+
+lemma irMul_upper_of_nonpos_of_nonpos {a x : Interval} (ha : a.IsProper)
+    (hau : a.upper ≤ 0) (hx : x.IsProper) (hxu : x.upper ≤ 0) :
+    (irMul a x).upper = a.lower * x.lower := by
+  have hal : a.lower ≤ 0 := le_trans ha hau
+  have hxl : x.lower ≤ 0 := le_trans hx hxu
+  rw [irMul_eq_krMul ha hx, krMul_upper_of_nonpos ha hau]
+  rw [max_eq_left (mul_nonneg_of_nonpos_of_nonpos hal hxl),
+    max_eq_right (mul_nonpos_of_nonneg_of_nonpos (neg_nonneg.mpr hau) hxl)]
+  ring
+
+lemma sumInterval_irMul_lower_of_nonpos_of_nonpos {m : Nat}
+    (a x : Fin m → Interval)
+    (ha : ∀ j, (a j).IsProper) (hau : ∀ j, (a j).upper ≤ 0)
+    (hx : ∀ j, (x j).IsProper) (hxu : ∀ j, (x j).upper ≤ 0) :
+    (sumInterval Finset.univ (fun j => irMul (a j) (x j))).lower =
+      ∑ j, (a j).upper * (x j).upper := by
+  show (∑ j ∈ Finset.univ, (irMul (a j) (x j)).lower) = _
+  exact Finset.sum_congr rfl (fun j _ =>
+    irMul_lower_of_nonpos_of_nonpos (ha j) (hau j) (hx j) (hxu j))
+
+lemma sumInterval_irMul_upper_of_nonpos_of_nonpos {m : Nat}
+    (a x : Fin m → Interval)
+    (ha : ∀ j, (a j).IsProper) (hau : ∀ j, (a j).upper ≤ 0)
+    (hx : ∀ j, (x j).IsProper) (hxu : ∀ j, (x j).upper ≤ 0) :
+    (sumInterval Finset.univ (fun j => irMul (a j) (x j))).upper =
+      ∑ j, (a j).lower * (x j).lower := by
+  show (∑ j ∈ Finset.univ, (irMul (a j) (x j)).upper) = _
+  exact Finset.sum_congr rfl (fun j _ =>
+    irMul_upper_of_nonpos_of_nonpos (ha j) (hau j) (hx j) (hxu j))
+
+lemma min_quotients_nonpos (bl bu al au : ℚ) (hbl : bl ≤ 0) (hbu : bu ≤ 0)
+    (hblbu : bl ≤ bu) (hal : 0 < al) (hau : al ≤ au) :
+    min (min (bl * (1 / au)) (bl * (1 / al)))
+      (min (bu * (1 / au)) (bu * (1 / al))) = bl / al := by
+  have h1 : bl * (1 / al) ≤ bl * (1 / au) :=
+    mul_le_mul_of_nonpos_left (one_div_le_one_div_of_le hal hau) hbl
+  have h2 : bl * (1 / al) ≤ bu * (1 / au) := by
+    have step : bl * (1 / al) ≤ bu * (1 / al) :=
+      mul_le_mul_of_nonneg_right hblbu (by positivity)
+    have step2 : bu * (1 / al) ≤ bu * (1 / au) :=
+      mul_le_mul_of_nonpos_left (one_div_le_one_div_of_le hal hau) hbu
+    linarith
+  have h3 : bl * (1 / al) ≤ bu * (1 / al) :=
+    mul_le_mul_of_nonneg_right hblbu (by positivity)
+  rw [min_eq_right h1, min_eq_left (le_min h2 h3)]
+  ring
+
+lemma max_quotients_nonpos (bl bu al au : ℚ) (hbl : bl ≤ 0) (hbu : bu ≤ 0)
+    (hblbu : bl ≤ bu) (hal : 0 < al) (hau : al ≤ au) :
+    max (max (bl * (1 / au)) (bl * (1 / al)))
+      (max (bu * (1 / au)) (bu * (1 / al))) = bu / au := by
+  have hau_pos : 0 < au := lt_of_lt_of_le hal hau
+  have h1 : bl * (1 / au) ≤ bu * (1 / au) :=
+    mul_le_mul_of_nonneg_right hblbu (le_of_lt (one_div_pos.mpr hau_pos))
+  have h2 : bl * (1 / al) ≤ bu * (1 / au) := by
+    have step : bl * (1 / al) ≤ bu * (1 / al) :=
+      mul_le_mul_of_nonneg_right hblbu (by positivity)
+    have step2 : bu * (1 / al) ≤ bu * (1 / au) :=
+      mul_le_mul_of_nonpos_left (one_div_le_one_div_of_le hal hau) hbu
+    linarith
+  have h3 : bu * (1 / al) ≤ bu * (1 / au) :=
+    mul_le_mul_of_nonpos_left (one_div_le_one_div_of_le hal hau) hbu
+  rw [max_eq_left h3, max_comm, max_eq_left (max_le h1 h2)]
+  ring
+
+/-- The `1 x 1` base case for a nonpositive right-hand side. -/
+theorem iga_endpoints_one_nonpos {A : Fin 1 → Fin 1 → Interval} {b : Fin 1 → Interval}
+    (proper : ∀ i j, (A i j).IsProper)
+    (rhs_proper : (b 0).IsProper)
+    (pivot_pos : 0 < (A 0 0).lower)
+    (rhs_upper_nonpos : (b 0).upper ≤ 0)
+    {lowerPoint upperPoint : Vector 1}
+    (lower_solves : matVec (lowerBoundary A) lowerPoint = fun i => (b i).lower)
+    (upper_solves : matVec (upperBoundary A) upperPoint = fun i => (b i).upper) :
+    (iga 0 A b 0).lower = lowerPoint 0 ∧ (iga 0 A b 0).upper = upperPoint 0 := by
+  have alpha_proper : (A 0 0).IsProper := proper 0 0
+  have alpha_upper_pos : 0 < (A 0 0).upper := lt_of_lt_of_le pivot_pos alpha_proper
+  have rhs_lower_nonpos : (b 0).lower ≤ 0 := le_trans rhs_proper rhs_upper_nonpos
+  have rhs_lower_le_upper : (b 0).lower ≤ (b 0).upper := rhs_proper
+  have lower_product := congrFun lower_solves 0
+  have upper_product := congrFun upper_solves 0
+  rw [matVec, Fin.sum_univ_one] at lower_product upper_product
+  have lower_value : lowerPoint 0 = (b 0).lower / (A 0 0).lower := by
+    rw [eq_div_iff (ne_of_gt pivot_pos), mul_comm]
+    exact lower_product
+  have upper_value : upperPoint 0 = (b 0).upper / (A 0 0).upper := by
+    rw [eq_div_iff (ne_of_gt alpha_upper_pos), mul_comm]
+    exact upper_product
+  constructor
+  · show (irMul (b 0) (reciprocal (A 0 0))).lower = lowerPoint 0
+    rw [lower_value]
+    show standardLower (b 0) (reciprocal (A 0 0)) = (b 0).lower / (A 0 0).lower
+    unfold standardLower reciprocal
+    exact min_quotients_nonpos _ _ _ _ rhs_lower_nonpos rhs_upper_nonpos
+      rhs_lower_le_upper pivot_pos alpha_proper
+  · show (irMul (b 0) (reciprocal (A 0 0))).upper = upperPoint 0
+    rw [upper_value]
+    show standardUpper (b 0) (reciprocal (A 0 0)) = (b 0).upper / (A 0 0).upper
+    unfold standardUpper reciprocal
+    exact max_quotients_nonpos _ _ _ _ rhs_lower_nonpos rhs_upper_nonpos
+      rhs_lower_le_upper pivot_pos alpha_proper
+
+/-- The interval Gauss result is a proper interval at every index. -/
+lemma iga_proper : ∀ (n : Nat)
+    (A : Fin (n + 1) → Fin (n + 1) → Interval)
+    (b : Fin (n + 1) → Interval),
+    (∀ i j, (A i j).IsProper) →
+    (∀ j, (b j).IsProper) →
+    ∀ i, (iga n A b i).IsProper := by
+  intro n
+  induction n with
+  | zero =>
+      intro A b proper rhs_proper i
+      exact irMul_proper_le _ _
+  | succ n ih =>
+      intro A b proper rhs_proper i
+      let S : Fin (n + 1) → Fin (n + 1) → Interval := intervalSchur A
+      let b' : Fin (n + 1) → Interval := igaTail A b
+      have properS : ∀ i j, (S i j).IsProper := by
+        intro i j
+        exact sub_proper (proper i.succ j.succ) (irMul_proper_le _ _)
+      have rhs_proper' : ∀ j, (b' j).IsProper := by
+        intro j
+        exact sub_proper (rhs_proper j.succ) (irMul_proper_le _ _)
+      have tail_proper := ih S b' properS rhs_proper'
+      refine Fin.cases ?_ ?_ i
+      · rw [iga_succ_zero]
+        exact irMul_proper_le _ _
+      · intro j
+        rw [iga_succ_succ]
+        exact tail_proper j
+
+/-- The upper signs of the interval Schur complement stay nonpositive. -/
+lemma z_matrix_intervalSchur {n : Nat}
+    (A : Fin (n + 1) → Fin (n + 1) → Interval)
+    (proper : ∀ i j, (A i j).IsProper)
+    (lower_criterion : IsMMatrix (lowerBoundary A))
+    (z_matrix : ∀ i j, i ≠ j → (A i j).upper ≤ 0) :
+    ∀ i j, i ≠ j → (intervalSchur A i j).upper ≤ 0 := by
+  intro i j different
+  have alpha_proper : (A 0 0).IsProper := proper 0 0
+  have matrix_upper : (A i.succ j.succ).upper ≤ 0 :=
+    z_matrix i.succ j.succ (fun equal => different (Fin.succ_injective _ equal))
+  have p_upper : (A i.succ 0).upper ≤ 0 := z_matrix i.succ 0 (Fin.succ_ne_zero i)
+  have q_upper : (A 0 j.succ).upper ≤ 0 :=
+    z_matrix 0 j.succ (Ne.symm (Fin.succ_ne_zero j))
+  have inner_upper : (irMul (A i.succ 0) (reciprocal (A 0 0))).upper ≤ 0 := by
+    have hrecip_lower_pos : 0 < (reciprocal (A 0 0)).lower := by
+      show 0 < 1 / (A 0 0).upper
+      exact div_pos zero_lt_one (lt_of_lt_of_le (matrix_pivot_positive lower_criterion) alpha_proper)
+    rw [irMul_eq_krMul (proper i.succ 0) (reciprocal_proper alpha_proper
+        (Or.inl ⟨matrix_pivot_positive lower_criterion,
+          lt_of_lt_of_le (matrix_pivot_positive lower_criterion) alpha_proper⟩)),
+      krMul_upper_of_nonpos (proper i.succ 0) p_upper]
+    rw [max_eq_right (mul_nonpos_of_nonpos_of_nonneg
+          (le_trans (proper i.succ 0) p_upper) (le_of_lt hrecip_lower_pos)),
+      max_eq_left (mul_nonneg (neg_nonneg.mpr p_upper) (le_of_lt hrecip_lower_pos))]
+    nlinarith [hrecip_lower_pos, p_upper]
+  have hinner_proper : (irMul (A i.succ 0) (reciprocal (A 0 0))).IsProper :=
+    irMul_proper_le _ _
+  have hq_proper : (A 0 j.succ).IsProper := proper 0 j.succ
+  have product_lower_nonneg :
+      0 ≤ (irMul (irMul (A i.succ 0) (reciprocal (A 0 0))) (A 0 j.succ)).lower := by
+    rw [irMul_eq_krMul hinner_proper hq_proper]
+    exact krMul_lower_nonneg_of_nonpos hinner_proper inner_upper q_upper
+  show (sub (A i.succ j.succ)
+    (irMul (irMul (A i.succ 0) (reciprocal (A 0 0))) (A 0 j.succ))).upper ≤ 0
+  show (A i.succ j.succ).upper -
+    (irMul (irMul (A i.succ 0) (reciprocal (A 0 0))) (A 0 j.succ)).lower ≤ 0
+  linarith
+
+/-- For a nonpositive right-hand side, the interval Gauss endpoints solve the
+lower-boundary system in the lower endpoint and the upper-boundary system in
+the upper endpoint. -/
+theorem iga_endpoints_nonpos : ∀ (n : Nat)
+    (A : Fin (n + 1) → Fin (n + 1) → Interval)
+    (b : Fin (n + 1) → Interval),
+    (∀ i j, (A i j).IsProper) →
+    (∀ j, (b j).IsProper) →
+    (∀ j, (b j).upper ≤ 0) →
+    IsMMatrix (lowerBoundary A) →
+    IsMMatrix (upperBoundary A) →
+    (∀ i j, i ≠ j → (A i j).upper ≤ 0) →
+    ∀ (lowerPoint upperPoint : Vector (n + 1)),
+      matVec (lowerBoundary A) lowerPoint = (fun i => (b i).lower) →
+      matVec (upperBoundary A) upperPoint = (fun i => (b i).upper) →
+      ∀ i, (iga n A b i).lower = lowerPoint i ∧
+        (iga n A b i).upper = upperPoint i := by
+  intro n
+  induction n with
+  | zero =>
+      intro A b proper rhs_proper rhs_upper_nonpos lower_criterion upper_criterion
+        z_matrix lowerPoint upperPoint lower_solves upper_solves i
+      have pivot_pos : 0 < (A 0 0).lower := matrix_pivot_positive lower_criterion
+      have base := iga_endpoints_one_nonpos proper (rhs_proper 0) pivot_pos
+        (rhs_upper_nonpos 0) lower_solves upper_solves
+      fin_cases i
+      exact base
+  | succ n ih =>
+      intro A b proper rhs_proper rhs_upper_nonpos lower_criterion upper_criterion
+        z_matrix lowerPoint upperPoint lower_solves upper_solves
+      let S : Fin (n + 1) → Fin (n + 1) → Interval := intervalSchur A
+      let b' : Fin (n + 1) → Interval := igaTail A b
+      have alpha_pos : 0 < (A 0 0).lower := matrix_pivot_positive lower_criterion
+      have alpha_proper : (A 0 0).IsProper := proper 0 0
+      have alpha_upper_pos : 0 < (A 0 0).upper := lt_of_lt_of_le alpha_pos alpha_proper
+      have pivot : avoidsZero (A 0 0) := Or.inl ⟨alpha_pos, alpha_upper_pos⟩
+      have hrecip : (reciprocal (A 0 0)).IsProper := reciprocal_proper alpha_proper pivot
+      have rhs_lower_nonpos : ∀ j, (b j).lower ≤ 0 :=
+        fun j => le_trans (rhs_proper j) (rhs_upper_nonpos j)
+      have properS : ∀ i j, (S i j).IsProper := by
+        intro i j
+        exact sub_proper (proper i.succ j.succ) (irMul_proper_le _ _)
+      have rhs_proper' : ∀ j, (b' j).IsProper := by
+        intro j
+        exact sub_proper (rhs_proper j.succ) (irMul_proper_le _ _)
+      have boundaryS : lowerBoundary S = pointSchur (lowerBoundary A) := by
+        funext i j
+        exact lowerBoundary_intervalSchur A proper lower_criterion z_matrix i j
+      have boundaryUpperS : upperBoundary S = pointSchur (upperBoundary A) := by
+        funext i j
+        exact upperBoundary_intervalSchur A proper lower_criterion z_matrix i j
+      have lower_criterionS : IsMMatrix (lowerBoundary S) := by
+        rw [boundaryS]
+        exact mMatrix_schur lower_criterion
+      have upper_criterionS : IsMMatrix (upperBoundary S) := by
+        rw [boundaryUpperS]
+        exact mMatrix_schur upper_criterion
+      have z_matrixS : ∀ i j, i ≠ j → (S i j).upper ≤ 0 :=
+        z_matrix_intervalSchur A proper lower_criterion z_matrix
+      have product_lower_nonneg : ∀ i : Fin (n + 1),
+          0 ≤ (irMul (irMul (A i.succ 0) (reciprocal (A 0 0))) (b 0)).lower := by
+        intro i
+        have p_upper : (A i.succ 0).upper ≤ 0 := z_matrix i.succ 0 (Fin.succ_ne_zero i)
+        rw [product_lower_of_nonpos (proper i.succ 0) alpha_proper (rhs_proper 0)
+          p_upper alpha_pos (rhs_upper_nonpos 0)]
+        exact mul_nonneg_of_nonpos_of_nonpos
+          (mul_nonpos_of_nonpos_of_nonneg p_upper
+            (le_of_lt (one_div_pos.mpr alpha_upper_pos)))
+          (rhs_upper_nonpos 0)
+      have rhs_upper_nonpos' : ∀ j, (b' j).upper ≤ 0 := by
+        intro j
+        show (sub (b j.succ)
+          (irMul (irMul (A j.succ 0) (reciprocal (A 0 0))) (b 0))).upper ≤ 0
+        show (b j.succ).upper -
+          (irMul (irMul (A j.succ 0) (reciprocal (A 0 0))) (b 0)).lower ≤ 0
+        linarith [rhs_upper_nonpos j.succ, product_lower_nonneg j]
+      have tail_lower : ∀ i, (b' i).lower =
+          (b i.succ).lower - (lowerBoundary A i.succ 0) *
+            (lowerBoundary A 0 0)⁻¹ * (b 0).lower := by
+        intro i
+        show (sub (b i.succ)
+          (irMul (irMul (A i.succ 0) (reciprocal (A 0 0))) (b 0))).lower = _
+        rw [show (sub (b i.succ)
+          (irMul (irMul (A i.succ 0) (reciprocal (A 0 0))) (b 0))).lower =
+            (b i.succ).lower -
+              (irMul (irMul (A i.succ 0) (reciprocal (A 0 0))) (b 0)).upper from rfl]
+        have p_upper : (A i.succ 0).upper ≤ 0 := z_matrix i.succ 0 (Fin.succ_ne_zero i)
+        rw [product_upper_eq (proper i.succ 0) alpha_proper (rhs_proper 0)
+          p_upper alpha_pos (rhs_lower_nonpos 0)]
+        show (b i.succ).lower - (A i.succ 0).lower * (1 / (A 0 0).lower) * (b 0).lower =
+          (b i.succ).lower - (A i.succ 0).lower * ((A 0 0).lower)⁻¹ * (b 0).lower
+        rw [one_div]
+      have tail_upper : ∀ i, (b' i).upper =
+          (b i.succ).upper - (upperBoundary A i.succ 0) *
+            (upperBoundary A 0 0)⁻¹ * (b 0).upper := by
+        intro i
+        show (sub (b i.succ)
+          (irMul (irMul (A i.succ 0) (reciprocal (A 0 0))) (b 0))).upper = _
+        rw [show (sub (b i.succ)
+          (irMul (irMul (A i.succ 0) (reciprocal (A 0 0))) (b 0))).upper =
+            (b i.succ).upper -
+              (irMul (irMul (A i.succ 0) (reciprocal (A 0 0))) (b 0)).lower from rfl]
+        have p_upper : (A i.succ 0).upper ≤ 0 := z_matrix i.succ 0 (Fin.succ_ne_zero i)
+        rw [product_lower_of_nonpos (proper i.succ 0) alpha_proper (rhs_proper 0)
+          p_upper alpha_pos (rhs_upper_nonpos 0)]
+        show (b i.succ).upper - (A i.succ 0).upper * (1 / (A 0 0).upper) * (b 0).upper =
+          (b i.succ).upper - (A i.succ 0).upper * ((A 0 0).upper)⁻¹ * (b 0).upper
+        rw [one_div]
+      have lower_solves' : matVec (lowerBoundary S) (fun j => lowerPoint j.succ) =
+          fun i => (b' i).lower := by
+        funext i
+        rw [boundaryS]
+        rw [tail_lower i]
+        exact pointSchur_mulVec_tail (lowerBoundary A)
+          (fun i => (b i).lower) lowerPoint (ne_of_gt alpha_pos) lower_solves i
+      have upper_solves' : matVec (upperBoundary S) (fun j => upperPoint j.succ) =
+          fun i => (b' i).upper := by
+        funext i
+        rw [boundaryUpperS]
+        rw [tail_upper i]
+        exact pointSchur_mulVec_tail (upperBoundary A)
+          (fun i => (b i).upper) upperPoint (ne_of_gt alpha_upper_pos) upper_solves i
+      have tail := ih S b' properS rhs_proper' rhs_upper_nonpos' lower_criterionS
+        upper_criterionS z_matrixS (fun j => lowerPoint j.succ)
+        (fun j => upperPoint j.succ) lower_solves' upper_solves'
+      have rest_lower : ∀ j : Fin (n + 1), (igaRest A b j).lower = lowerPoint j.succ := by
+        intro j
+        show (iga n S b' j).lower = _
+        rw [(tail j).1]
+      have rest_upper : ∀ j : Fin (n + 1), (igaRest A b j).upper = upperPoint j.succ := by
+        intro j
+        show (iga n S b' j).upper = _
+        rw [(tail j).2]
+      have rest_proper : ∀ j : Fin (n + 1), (igaRest A b j).IsProper := by
+        intro j
+        exact iga_proper n S b' properS rhs_proper' j
+      have lower_nonpos : ∀ j : Fin (n + 1), lowerPoint j.succ ≤ 0 := by
+        intro j
+        exact matVec_nonpos_of_MMatrix lower_criterionS
+          (fun k => le_trans (rhs_proper' k) (rhs_upper_nonpos' k)) lower_solves' j
+      have upper_nonpos : ∀ j : Fin (n + 1), upperPoint j.succ ≤ 0 := by
+        intro j
+        exact matVec_nonpos_of_MMatrix upper_criterionS
+          (fun k => rhs_upper_nonpos' k) upper_solves' j
+      have tail_lower_nonpos : ∀ j : Fin (n + 1), (igaRest A b j).lower ≤ 0 := by
+        intro j
+        rw [rest_lower j]
+        exact lower_nonpos j
+      have tail_upper_nonpos : ∀ j : Fin (n + 1), (igaRest A b j).upper ≤ 0 := by
+        intro j
+        rw [rest_upper j]
+        exact upper_nonpos j
+      have A0j_lower : ∀ j : Fin (n + 1), (A 0 j.succ).lower ≤ 0 := by
+        intro j
+        exact le_trans (proper 0 j.succ) (z_matrix 0 j.succ (Ne.symm (Fin.succ_ne_zero j)))
+      have A0j_upper : ∀ j : Fin (n + 1), (A 0 j.succ).upper ≤ 0 := by
+        intro j
+        exact z_matrix 0 j.succ (Ne.symm (Fin.succ_ne_zero j))
+      have sum_lower : (sumInterval Finset.univ
+          (fun j => irMul (A 0 j.succ) (igaRest A b j))).lower =
+          ∑ j, (A 0 j.succ).upper * (igaRest A b j).upper :=
+        sumInterval_irMul_lower_of_nonpos_of_nonpos _ _
+          (fun j => proper 0 j.succ) A0j_upper rest_proper tail_upper_nonpos
+      have sum_upper : (sumInterval Finset.univ
+          (fun j => irMul (A 0 j.succ) (igaRest A b j))).upper =
+          ∑ j, (A 0 j.succ).lower * (igaRest A b j).lower :=
+        sumInterval_irMul_upper_of_nonpos_of_nonpos _ _
+          (fun j => proper 0 j.succ) A0j_upper rest_proper tail_upper_nonpos
+      have row_lower := congrFun lower_solves 0
+      rw [matVec, Fin.sum_univ_succ] at row_lower
+      change (A 0 0).lower * lowerPoint 0 +
+        ∑ j : Fin (n + 1), (A 0 j.succ).lower * lowerPoint j.succ = (b 0).lower at row_lower
+      have row_upper := congrFun upper_solves 0
+      rw [matVec, Fin.sum_univ_succ] at row_upper
+      change (A 0 0).upper * upperPoint 0 +
+        ∑ j : Fin (n + 1), (A 0 j.succ).upper * upperPoint j.succ = (b 0).upper at row_upper
+      have head_lower : (igaHead A b).lower = lowerPoint 0 := by
+        show (irMul (sub (b 0) (sumInterval Finset.univ
+          (fun j => irMul (A 0 j.succ) (igaRest A b j)))) (reciprocal (A 0 0))).lower = _
+        have y_lower : (sub (b 0) (sumInterval Finset.univ
+            (fun j => irMul (A 0 j.succ) (igaRest A b j)))).lower =
+            (b 0).lower - ∑ j : Fin (n + 1), (A 0 j.succ).lower * lowerPoint j.succ := by
+          show (b 0).lower - (sumInterval Finset.univ
+            (fun j => irMul (A 0 j.succ) (igaRest A b j))).upper = _
+          rw [sum_upper]
+          congr 1
+          exact Finset.sum_congr rfl (fun (j : Fin (n + 1)) _ => by rw [rest_lower j])
+        have y_upper : (sub (b 0) (sumInterval Finset.univ
+            (fun j => irMul (A 0 j.succ) (igaRest A b j)))).upper =
+            (b 0).upper - ∑ j : Fin (n + 1), (A 0 j.succ).upper * upperPoint j.succ := by
+          show (b 0).upper - (sumInterval Finset.univ
+            (fun j => irMul (A 0 j.succ) (igaRest A b j))).lower = _
+          rw [sum_lower]
+          congr 1
+          exact Finset.sum_congr rfl (fun (j : Fin (n + 1)) _ => by rw [rest_upper j])
+        have y_lower_nonpos : (sub (b 0) (sumInterval Finset.univ
+            (fun j => irMul (A 0 j.succ) (igaRest A b j)))).lower ≤ 0 := by
+          rw [y_lower]
+          have sum_nonneg : 0 ≤ ∑ j : Fin (n + 1), (A 0 j.succ).lower * lowerPoint j.succ :=
+            Finset.sum_nonneg (fun j _ =>
+              mul_nonneg_of_nonpos_of_nonpos (A0j_lower j) (lower_nonpos j))
+          linarith [rhs_lower_nonpos 0]
+        have y_upper_nonpos : (sub (b 0) (sumInterval Finset.univ
+            (fun j => irMul (A 0 j.succ) (igaRest A b j)))).upper ≤ 0 := by
+          rw [y_upper]
+          have sum_nonneg : 0 ≤ ∑ j : Fin (n + 1), (A 0 j.succ).upper * upperPoint j.succ :=
+            Finset.sum_nonneg (fun j _ =>
+              mul_nonneg_of_nonpos_of_nonpos (A0j_upper j) (upper_nonpos j))
+          linarith [rhs_upper_nonpos 0]
+        have y_proper : (sub (b 0) (sumInterval Finset.univ
+            (fun j => irMul (A 0 j.succ) (igaRest A b j)))).IsProper := by
+          exact sub_proper (rhs_proper 0) (by
+            show (∑ j : Fin (n + 1), (irMul (A 0 j.succ) (igaRest A b j)).lower) ≤
+              ∑ j : Fin (n + 1), (irMul (A 0 j.succ) (igaRest A b j)).upper
+            exact Finset.sum_le_sum (fun j _ => irMul_proper_le _ _))
+        show standardLower (sub (b 0) (sumInterval Finset.univ
+          (fun j => irMul (A 0 j.succ) (igaRest A b j)))) (reciprocal (A 0 0)) = _
+        unfold standardLower reciprocal
+        rw [min_quotients_nonpos _ _ _ _ y_lower_nonpos y_upper_nonpos y_proper
+          alpha_pos alpha_proper]
+        rw [y_lower, div_eq_iff (ne_of_gt alpha_pos)]
+        linarith [row_lower]
+      have head_upper : (igaHead A b).upper = upperPoint 0 := by
+        show (irMul (sub (b 0) (sumInterval Finset.univ
+          (fun j => irMul (A 0 j.succ) (igaRest A b j)))) (reciprocal (A 0 0))).upper = _
+        have y_lower : (sub (b 0) (sumInterval Finset.univ
+            (fun j => irMul (A 0 j.succ) (igaRest A b j)))).lower =
+            (b 0).lower - ∑ j : Fin (n + 1), (A 0 j.succ).lower * lowerPoint j.succ := by
+          show (b 0).lower - (sumInterval Finset.univ
+            (fun j => irMul (A 0 j.succ) (igaRest A b j))).upper = _
+          rw [sum_upper]
+          congr 1
+          exact Finset.sum_congr rfl (fun (j : Fin (n + 1)) _ => by rw [rest_lower j])
+        have y_upper : (sub (b 0) (sumInterval Finset.univ
+            (fun j => irMul (A 0 j.succ) (igaRest A b j)))).upper =
+            (b 0).upper - ∑ j : Fin (n + 1), (A 0 j.succ).upper * upperPoint j.succ := by
+          show (b 0).upper - (sumInterval Finset.univ
+            (fun j => irMul (A 0 j.succ) (igaRest A b j))).lower = _
+          rw [sum_lower]
+          congr 1
+          exact Finset.sum_congr rfl (fun (j : Fin (n + 1)) _ => by rw [rest_upper j])
+        have y_lower_nonpos : (sub (b 0) (sumInterval Finset.univ
+            (fun j => irMul (A 0 j.succ) (igaRest A b j)))).lower ≤ 0 := by
+          rw [y_lower]
+          have sum_nonneg : 0 ≤ ∑ j : Fin (n + 1), (A 0 j.succ).lower * lowerPoint j.succ :=
+            Finset.sum_nonneg (fun j _ =>
+              mul_nonneg_of_nonpos_of_nonpos (A0j_lower j) (lower_nonpos j))
+          linarith [rhs_lower_nonpos 0]
+        have y_upper_nonpos : (sub (b 0) (sumInterval Finset.univ
+            (fun j => irMul (A 0 j.succ) (igaRest A b j)))).upper ≤ 0 := by
+          rw [y_upper]
+          have sum_nonneg : 0 ≤ ∑ j : Fin (n + 1), (A 0 j.succ).upper * upperPoint j.succ :=
+            Finset.sum_nonneg (fun j _ =>
+              mul_nonneg_of_nonpos_of_nonpos (A0j_upper j) (upper_nonpos j))
+          linarith [rhs_upper_nonpos 0]
+        have y_proper : (sub (b 0) (sumInterval Finset.univ
+            (fun j => irMul (A 0 j.succ) (igaRest A b j)))).IsProper := by
+          exact sub_proper (rhs_proper 0) (by
+            show (∑ j : Fin (n + 1), (irMul (A 0 j.succ) (igaRest A b j)).lower) ≤
+              ∑ j : Fin (n + 1), (irMul (A 0 j.succ) (igaRest A b j)).upper
+            exact Finset.sum_le_sum (fun j _ => irMul_proper_le _ _))
+        show standardUpper (sub (b 0) (sumInterval Finset.univ
+          (fun j => irMul (A 0 j.succ) (igaRest A b j)))) (reciprocal (A 0 0)) = _
+        unfold standardUpper reciprocal
+        rw [max_quotients_nonpos _ _ _ _ y_lower_nonpos y_upper_nonpos y_proper
+          alpha_pos alpha_proper]
+        rw [y_upper, div_eq_iff (ne_of_gt alpha_upper_pos)]
+        linarith [row_upper]
+      intro i
+      refine Fin.cases ?_ ?_ i
+      · rw [iga_succ_zero]
+        exact ⟨head_lower, head_upper⟩
+      · intro j
+        rw [iga_succ_succ]
+        exact tail j
+
+lemma neg_proper {x : Interval} (hx : x.IsProper) : (neg x).IsProper := by
+  have hx' : x.lower ≤ x.upper := hx
+  show -x.upper ≤ -x.lower
+  linarith
+
+lemma irMul_neg_left (x y : Interval) :
+    irMul (neg x) y = neg (irMul x y) := by
+  apply Interval.ext
+  · show standardLower (neg x) y = -(standardUpper x y)
+    unfold standardLower standardUpper neg
+    simp only [neg_mul, min_neg_neg, max_neg_neg]
+    congr 1
+    ac_rfl
+  · show standardUpper (neg x) y = -(standardLower x y)
+    unfold standardLower standardUpper neg
+    simp only [neg_mul, min_neg_neg, max_neg_neg]
+    congr 1
+    ac_rfl
+
+lemma irMul_neg_right (x y : Interval) :
+    irMul x (neg y) = neg (irMul x y) := by
+  apply Interval.ext
+  · show standardLower x (neg y) = -(standardUpper x y)
+    unfold standardLower standardUpper neg
+    simp only [mul_neg, min_neg_neg, max_neg_neg]
+    congr 1
+    ac_rfl
+  · show standardUpper x (neg y) = -(standardLower x y)
+    unfold standardLower standardUpper neg
+    simp only [mul_neg, min_neg_neg, max_neg_neg]
+    congr 1
+    ac_rfl
+
+lemma sumInterval_neg {ι : Type} (s : Finset ι) (family : ι → Interval) :
+    sumInterval s (fun i => neg (family i)) = neg (sumInterval s family) := by
+  apply Interval.ext
+  · show (∑ i ∈ s, -(family i).upper) = -(∑ i ∈ s, (family i).upper)
+    rw [Finset.sum_neg_distrib]
+  · show (∑ i ∈ s, -(family i).lower) = -(∑ i ∈ s, (family i).lower)
+    rw [Finset.sum_neg_distrib]
+
+lemma sub_neg_neg (x y : Interval) : sub (neg x) (neg y) = neg (sub x y) := by
+  apply Interval.ext
+  · show -x.upper - -y.lower = -(x.upper - y.lower)
+    ring
+  · show -x.lower - -y.upper = -(x.lower - y.upper)
+    ring
+
+lemma iga_neg_rhs : ∀ (n : Nat)
+    (A : Fin (n + 1) → Fin (n + 1) → Interval)
+    (b : Fin (n + 1) → Interval),
+    iga n A (fun i => neg (b i)) = fun i => neg (iga n A b i) := by
+  intro n
+  induction n with
+  | zero =>
+      intro A b
+      funext i
+      fin_cases i
+      exact irMul_neg_left (b 0) (reciprocal (A 0 0))
+  | succ n ih =>
+      intro A b
+      have tail_neg : igaTail A (fun i => neg (b i)) =
+          fun i => neg (igaTail A b i) := by
+        funext j
+        show sub (neg (b j.succ)) (irMul (irMul (A j.succ 0) (reciprocal (A 0 0))) (neg (b 0))) =
+          neg (sub (b j.succ) (irMul (irMul (A j.succ 0) (reciprocal (A 0 0))) (b 0)))
+        rw [irMul_neg_right, sub_neg_neg]
+      funext i
+      refine Fin.cases ?_ ?_ i
+      · rw [iga_succ_zero, iga_succ_zero]
+        unfold igaHead igaRest
+        rw [tail_neg]
+        rw [ih (intervalSchur A) (igaTail A b)]
+        have sum_neg : sumInterval Finset.univ
+            (fun j => irMul (A 0 j.succ)
+              (neg (iga n (intervalSchur A) (igaTail A b) j))) =
+            neg (sumInterval Finset.univ
+              (fun j => irMul (A 0 j.succ) (iga n (intervalSchur A) (igaTail A b) j))) := by
+          rw [show (fun j => irMul (A 0 j.succ)
+              (neg (iga n (intervalSchur A) (igaTail A b) j))) =
+              fun j => neg (irMul (A 0 j.succ)
+                (iga n (intervalSchur A) (igaTail A b) j)) by
+            funext j
+            rw [irMul_neg_right]]
+          exact sumInterval_neg Finset.univ _
+        rw [sum_neg, sub_neg_neg, irMul_neg_left]
+      · intro j
+        rw [iga_succ_succ, iga_succ_succ]
+        change iga n (intervalSchur A) (igaTail A (fun i => neg (b i))) j =
+          (iga n (intervalSchur A) (igaTail A b) j).neg
+        rw [tail_neg]
+        exact congrFun (ih (intervalSchur A) (igaTail A b)) j
+
+lemma matVec_neg {m : Nat} (matrix : Matrix m) (vector : Vector m) :
+    matVec matrix (fun i => -vector i) = fun i => -matVec matrix vector i := by
+  funext i
+  rw [matVec, matVec]
+  have regroup : (∑ j, matrix i j * -vector j) =
+      ∑ j, -(matrix i j * vector j) := by
+    apply Finset.sum_congr rfl
+    intro j _
+    ring
+  rw [regroup, Finset.sum_neg_distrib]
+
+/-- For a nonnegative right-hand side, the interval Gauss lower endpoint solves
+the upper-boundary system and the upper endpoint the lower-boundary system. -/
+theorem iga_endpoints_nonneg : ∀ (n : Nat)
+    (A : Fin (n + 1) → Fin (n + 1) → Interval)
+    (b : Fin (n + 1) → Interval),
+    (∀ i j, (A i j).IsProper) →
+    (∀ j, (b j).IsProper) →
+    (∀ j, 0 ≤ (b j).lower) →
+    IsMMatrix (lowerBoundary A) →
+    IsMMatrix (upperBoundary A) →
+    (∀ i j, i ≠ j → (A i j).upper ≤ 0) →
+    ∀ (lowerPoint upperPoint : Vector (n + 1)),
+      matVec (upperBoundary A) lowerPoint = (fun i => (b i).lower) →
+      matVec (lowerBoundary A) upperPoint = (fun i => (b i).upper) →
+      ∀ i, (iga n A b i).lower = lowerPoint i ∧
+        (iga n A b i).upper = upperPoint i := by
+  intro n A b proper rhs_proper rhs_lower_nonneg lower_criterion upper_criterion
+    z_matrix lowerPoint upperPoint lower_solves upper_solves
+  have rhs_proper_neg : ∀ j, (neg (b j)).IsProper :=
+    fun j => neg_proper (rhs_proper j)
+  have rhs_upper_nonpos_neg : ∀ j, (neg (b j)).upper ≤ 0 := by
+    intro j
+    show -(b j).lower ≤ 0
+    linarith [rhs_lower_nonneg j]
+  have lower_solves_neg : matVec (lowerBoundary A) (fun i => -upperPoint i) =
+      fun i => (neg (b i)).lower := by
+    rw [matVec_neg]
+    funext i
+    change -matVec (lowerBoundary A) upperPoint i = -(b i).upper
+    rw [congrFun upper_solves i]
+  have upper_solves_neg : matVec (upperBoundary A) (fun i => -lowerPoint i) =
+      fun i => (neg (b i)).upper := by
+    rw [matVec_neg]
+    funext i
+    change -matVec (upperBoundary A) lowerPoint i = -(b i).lower
+    rw [congrFun lower_solves i]
+  have mirrored := iga_endpoints_nonpos n A (fun i => neg (b i)) proper rhs_proper_neg
+    rhs_upper_nonpos_neg lower_criterion upper_criterion z_matrix
+    (fun i => -upperPoint i) (fun i => -lowerPoint i) lower_solves_neg upper_solves_neg
+  have symmetry := congrFun (iga_neg_rhs n A b)
+  intro i
+  have neg_lower := (mirrored i).1
+  have neg_upper := (mirrored i).2
+  have sym := symmetry i
+  show (iga n A b i).lower = lowerPoint i ∧ (iga n A b i).upper = upperPoint i
+  have hlower : (neg (iga n A b i)).lower = -(iga n A b i).upper := rfl
+  have hupper : (neg (iga n A b i)).upper = -(iga n A b i).lower := rfl
+  rw [sym] at neg_lower neg_upper
+  constructor <;> linarith
 
 
 
