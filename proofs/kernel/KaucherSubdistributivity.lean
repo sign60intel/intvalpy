@@ -17,7 +17,10 @@ the straddling type (`krMul_lower_of_straddle`, `krMul_upper_of_straddle`,
 proper `a` the product with a symmetric interval is exact:
 `krMul a [-d, d] = [-d |a|, d |a|]` for `d >= 0` (`krMul_symmetric_eq`), hence
 `krMul a [-d, d]` is included in `[-d |a|, d |a|]`
-(`krMul_symmetric_included`).
+(`krMul_symmetric_included`).  Finally `krMul_member`: a product of members
+of two proper intervals is a member of their Kaucher product, from the
+bilinear corner bound `mul_mem_corners` (the extremum of a bilinear function
+on a rectangle is at a corner).
 -/
 
 namespace IntvalpyKernel
@@ -404,6 +407,60 @@ theorem krMul_add_subdistributive {a x y : Interval} (proper : a.IsProper) :
   · rcases le_total 0 a.upper with hau | hau
     · exact krMul_add_subdistributive_of_straddle proper hal hau
     · exact krMul_add_subdistributive_of_nonpos proper hau
+
+lemma linear_corner_bounds {a b t x : ℚ} (hab : a ≤ b) (hax : a ≤ x)
+    (hxb : x ≤ b) :
+    min (t * a) (t * b) ≤ t * x ∧ t * x ≤ max (t * a) (t * b) := by
+  rcases le_total 0 t with ht | ht
+  · exact ⟨le_trans (min_le_left _ _) (mul_le_mul_of_nonneg_left hax ht),
+      le_trans (mul_le_mul_of_nonneg_left hxb ht) (le_max_right _ _)⟩
+  · constructor
+    · have key : t * b ≤ t * x := by nlinarith
+      exact le_trans (min_le_right _ _) key
+    · have key : t * x ≤ t * a := by nlinarith
+      exact le_trans key (le_max_left _ _)
+
+lemma mul_mem_corners {xl xu yl yu x' y' : ℚ} (hxl : xl ≤ x') (hxu : x' ≤ xu)
+    (hyl : yl ≤ y') (hyu : y' ≤ yu) :
+    min (min (xl * yl) (xl * yu)) (min (xu * yl) (xu * yu)) ≤ x' * y' ∧
+      x' * y' ≤ max (max (xl * yl) (xl * yu)) (max (xu * yl) (xu * yu)) := by
+  have hx := linear_corner_bounds (le_trans hxl hxu) hxl hxu (t := y')
+  have hy1 := linear_corner_bounds (le_trans hyl hyu) hyl hyu (t := xl)
+  have hy2 := linear_corner_bounds (le_trans hyl hyu) hyl hyu (t := xu)
+  constructor
+  · have lower : min (min (xl * yl) (xl * yu)) (min (xu * yl) (xu * yu)) ≤
+        min (y' * xl) (y' * xu) := by
+      apply le_min
+      · rw [mul_comm y' xl]
+        exact le_trans (min_le_left _ _) hy1.1
+      · rw [mul_comm y' xu]
+        exact le_trans (min_le_right _ _) hy2.1
+    have bound : min (y' * xl) (y' * xu) ≤ x' * y' := by
+      have := hx.1
+      rwa [mul_comm y' x'] at this
+    exact le_trans lower bound
+  · have lower : y' * x' ≤ max (y' * xl) (y' * xu) := hx.2
+    have bound : max (y' * xl) (y' * xu) ≤
+        max (max (xl * yl) (xl * yu)) (max (xu * yl) (xu * yu)) := by
+      apply max_le
+      · rw [mul_comm y' xl]
+        exact le_trans hy1.2 (le_max_left _ _)
+      · rw [mul_comm y' xu]
+        exact le_trans hy2.2 (le_max_right _ _)
+    rw [mul_comm y' x'] at lower
+    exact le_trans lower bound
+
+/-- A product of members of two proper intervals is a member of their
+Kaucher product. -/
+lemma krMul_member {x y : Interval} (hx : x.IsProper) (hy : y.IsProper)
+    {x' y' : ℚ} (hx' : x.lower ≤ x' ∧ x' ≤ x.upper)
+    (hy' : y.lower ≤ y' ∧ y' ≤ y.upper) :
+    (krMul x y).lower ≤ x' * y' ∧ x' * y' ≤ (krMul x y).upper := by
+  have corners := mul_mem_corners hx'.1 hx'.2 hy'.1 hy'.2
+  rw [krMul_lower_eq_standardLower hx hy, krMul_upper_eq_standardUpper hx hy]
+  exact corners
+
+
 
 end
 
