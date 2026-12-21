@@ -37,7 +37,11 @@ block:
 * `iga_optimal_one`: the `1 x 1` case of the Barth-Nuding-Beck optimality,
   the interval Gauss result is the exact hull of the quotients `t / a'`;
 * `lowerBoundary_intervalSchur`: the lower boundary of the interval Schur
-  complement is the point Schur complement of the lower boundary.
+  complement is the point Schur complement of the lower boundary;
+* `igaTail_contains_zero`: the reduced right-hand side contains zero when the
+  original one does (sign preservation for the induction);
+* `iga_endpoints_zero`: the `1 x 1` base case, the interval Gauss endpoints
+  solve the boundary system.
 
 Compiled execution is not claimed.
 -/
@@ -1076,6 +1080,116 @@ theorem lowerBoundary_intervalSchur {n : Nat}
       (A i.succ 0).lower / (A 0 0).lower * (A 0 j.succ).lower =
     (A i.succ j.succ).lower - (A i.succ 0).lower * ((A 0 0).lower)⁻¹ * (A 0 j.succ).lower
   rw [div_eq_mul_inv]
+
+
+
+lemma krMul_contains_zero {x y : Interval} (hx : x.IsProper) (hy : y.IsProper)
+    (zero_mem : y.lower ≤ 0 ∧ 0 ≤ y.upper) :
+    (krMul x y).lower ≤ 0 ∧ 0 ≤ (krMul x y).upper := by
+  have member := krMul_member hx hy
+    (x' := x.lower) (y' := 0) ⟨le_rfl, hx⟩ ⟨zero_mem.1, zero_mem.2⟩
+  simpa using member
+
+/-- The classical difference contains zero when both operands do. -/
+lemma sub_contains_zero {x y : Interval}
+    (x_zero : x.lower ≤ 0 ∧ 0 ≤ x.upper)
+    (y_zero : y.lower ≤ 0 ∧ 0 ≤ y.upper) :
+    (sub x y).lower ≤ 0 ∧ 0 ≤ (sub x y).upper :=
+  ⟨by show x.lower - y.upper ≤ 0; linarith [x_zero.1, y_zero.2],
+    by show 0 ≤ x.upper - y.lower; linarith [x_zero.2, y_zero.1]⟩
+
+/-- The reduced right-hand side contains zero when the original one does. -/
+lemma igaTail_contains_zero {n : Nat}
+    (A : Fin (n + 2) → Fin (n + 2) → Interval)
+    (b : Fin (n + 2) → Interval)
+    (proper : ∀ i j, (A i j).IsProper)
+    (rhs_proper : ∀ j, (b j).IsProper)
+    (pivot : avoidsZero (A 0 0))
+    (rhs_zero : ∀ j, (b j).lower ≤ 0 ∧ 0 ≤ (b j).upper) :
+    ∀ i, (igaTail A b i).lower ≤ 0 ∧ 0 ≤ (igaTail A b i).upper := by
+  intro i
+  have hrecip : (reciprocal (A 0 0)).IsProper := reciprocal_proper (proper 0 0) pivot
+  have product : (krMul (krMul (A i.succ 0) (reciprocal (A 0 0))) (b 0)).lower ≤ 0 ∧
+      0 ≤ (krMul (krMul (A i.succ 0) (reciprocal (A 0 0))) (b 0)).upper :=
+    krMul_contains_zero (krMul_proper_le (proper i.succ 0) hrecip) (rhs_proper 0)
+      (rhs_zero 0)
+  have equal : irMul (irMul (A i.succ 0) (reciprocal (A 0 0))) (b 0) =
+      krMul (krMul (A i.succ 0) (reciprocal (A 0 0))) (b 0) := by
+    rw [irMul_eq_krMul (proper i.succ 0) hrecip]
+    exact irMul_eq_krMul (krMul_proper_le (proper i.succ 0) hrecip) (rhs_proper 0)
+  show (sub (b i.succ) (irMul (irMul (A i.succ 0) (reciprocal (A 0 0))) (b 0))).lower ≤ 0 ∧
+    0 ≤ (sub (b i.succ) (irMul (irMul (A i.succ 0) (reciprocal (A 0 0))) (b 0))).upper
+  rw [equal]
+  exact sub_contains_zero (rhs_zero i.succ) product
+
+/-- The minimum of the four corner quotients, for a nonpositive numerator and a
+positive pivot. -/
+lemma min_quotients (bl bu al au : ℚ) (hbl : bl ≤ 0) (hbu : 0 ≤ bu)
+    (hal : 0 < al) (hau : al ≤ au) :
+    min (min (bl * (1 / au)) (bl * (1 / al)))
+      (min (bu * (1 / au)) (bu * (1 / al))) = bl / al := by
+  have hau_pos : 0 < au := lt_of_lt_of_le hal hau
+  have h1 : bl * (1 / al) ≤ bl * (1 / au) :=
+    mul_le_mul_of_nonpos_left (one_div_le_one_div_of_le hal hau) hbl
+  have h2 : bl * (1 / al) ≤ bu * (1 / au) := by
+    have := mul_nonneg hbu (le_of_lt (one_div_pos.mpr hau_pos))
+    have := mul_nonpos_of_nonpos_of_nonneg hbl (le_of_lt (one_div_pos.mpr hal))
+    linarith
+  have h3 : bl * (1 / al) ≤ bu * (1 / al) :=
+    mul_le_mul_of_nonneg_right (le_trans hbl hbu) (le_of_lt (one_div_pos.mpr hal))
+  rw [min_eq_right h1, min_eq_left (le_min h2 h3)]
+  ring
+
+/-- The maximum of the four corner quotients, for a nonnegative numerator and a
+positive pivot. -/
+lemma max_quotients (bl bu al au : ℚ) (hbl : bl ≤ 0) (hbu : 0 ≤ bu)
+    (hal : 0 < al) (hau : al ≤ au) :
+    max (max (bl * (1 / au)) (bl * (1 / al)))
+      (max (bu * (1 / au)) (bu * (1 / al))) = bu / al := by
+  have hau_pos : 0 < au := lt_of_lt_of_le hal hau
+  have h1 : bl * (1 / au) ≤ bu * (1 / al) := by
+    have := mul_nonpos_of_nonpos_of_nonneg hbl (le_of_lt (one_div_pos.mpr hau_pos))
+    have := mul_nonneg hbu (le_of_lt (one_div_pos.mpr hal))
+    linarith
+  have h2 : bl * (1 / al) ≤ bu * (1 / al) :=
+    mul_le_mul_of_nonneg_right (le_trans hbl hbu) (le_of_lt (one_div_pos.mpr hal))
+  have h3 : bu * (1 / au) ≤ bu * (1 / al) :=
+    mul_le_mul_of_nonneg_left (one_div_le_one_div_of_le hal hau) hbu
+  rw [max_eq_right h3, max_eq_right (max_le h1 h2)]
+  ring
+
+/-- The `1 x 1` base case: the interval Gauss endpoints solve the boundary
+system. -/
+theorem iga_endpoints_zero {A : Fin 1 → Fin 1 → Interval} {b : Fin 1 → Interval}
+    (proper : ∀ i j, (A i j).IsProper)
+    (pivot_pos : 0 < (A 0 0).lower)
+    (rhs_lower_nonpos : (b 0).lower ≤ 0) (rhs_upper_nonneg : 0 ≤ (b 0).upper)
+    {lowerPoint upperPoint : Vector 1}
+    (lower_solves : matVec (lowerBoundary A) lowerPoint = fun i => (b i).lower)
+    (upper_solves : matVec (lowerBoundary A) upperPoint = fun i => (b i).upper) :
+    (iga 0 A b 0).lower = lowerPoint 0 ∧ (iga 0 A b 0).upper = upperPoint 0 := by
+  have alpha_proper : (A 0 0).IsProper := proper 0 0
+  have alpha_upper_pos : 0 < (A 0 0).upper := lt_of_lt_of_le pivot_pos alpha_proper
+  have lower_product := congrFun lower_solves 0
+  have upper_product := congrFun upper_solves 0
+  rw [matVec, Fin.sum_univ_one] at lower_product upper_product
+  have lower_value : lowerPoint 0 = (b 0).lower / (A 0 0).lower := by
+    rw [eq_div_iff (ne_of_gt pivot_pos), mul_comm]
+    exact lower_product
+  have upper_value : upperPoint 0 = (b 0).upper / (A 0 0).lower := by
+    rw [eq_div_iff (ne_of_gt pivot_pos), mul_comm]
+    exact upper_product
+  constructor
+  · show (irMul (b 0) (reciprocal (A 0 0))).lower = lowerPoint 0
+    rw [lower_value]
+    show standardLower (b 0) (reciprocal (A 0 0)) = (b 0).lower / (A 0 0).lower
+    unfold standardLower reciprocal
+    exact min_quotients _ _ _ _ rhs_lower_nonpos rhs_upper_nonneg pivot_pos alpha_proper
+  · show (irMul (b 0) (reciprocal (A 0 0))).upper = upperPoint 0
+    rw [upper_value]
+    show standardUpper (b 0) (reciprocal (A 0 0)) = (b 0).upper / (A 0 0).lower
+    unfold standardUpper reciprocal
+    exact max_quotients _ _ _ _ rhs_lower_nonpos rhs_upper_nonneg pivot_pos alpha_proper
 
 
 
