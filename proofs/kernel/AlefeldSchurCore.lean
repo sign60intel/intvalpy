@@ -38,6 +38,8 @@ block:
   the interval Gauss result is the exact hull of the quotients `t / a'`;
 * `lowerBoundary_intervalSchur`: the lower boundary of the interval Schur
   complement is the point Schur complement of the lower boundary;
+* `upperBoundary_intervalSchur`: the same for the upper boundary, under the
+  Z-matrix upper sign;
 * `igaTail_contains_zero`: the reduced right-hand side contains zero when the
   original one does (sign preservation for the induction);
 * `iga_endpoints_zero`: the `1 x 1` base case, the interval Gauss endpoints
@@ -1684,6 +1686,66 @@ theorem iga_hull_zero_member : ∀ (n : Nat)
     lower_criterion z_matrix (matVec invLower (fun j => (b j).lower))
     (matVec invLower (fun j => (b j).upper)) lower_solves upper_solves
   exact ⟨fun i => (endpoints i).1, fun i => (endpoints i).2⟩
+
+
+
+lemma product_lower_of_nonpos {p alpha q : Interval} (hp : p.IsProper)
+    (halpha : alpha.IsProper) (hq : q.IsProper) (hp_upper : p.upper ≤ 0)
+    (halpha_pos : 0 < alpha.lower) (hq_upper : q.upper ≤ 0) :
+    (irMul (irMul p (reciprocal alpha)) q).lower =
+      p.upper * (1 / alpha.upper) * q.upper := by
+  have hrecip : (reciprocal alpha).IsProper := reciprocal_proper_alt halpha halpha_pos
+  have hinner : (krMul p (reciprocal alpha)).IsProper := krMul_proper_le hp hrecip
+  have hinner_upper : (krMul p (reciprocal alpha)).upper ≤ 0 := by
+    rw [inner_upper_eq hp halpha halpha_pos hp_upper]
+    exact div_nonpos_of_nonpos_of_nonneg hp_upper (le_of_lt (lt_of_lt_of_le halpha_pos halpha))
+  have step : irMul (irMul p (reciprocal alpha)) q =
+      krMul (krMul p (reciprocal alpha)) q := by
+    rw [irMul_eq_krMul hp hrecip]
+    exact irMul_eq_krMul hinner hq
+  rw [step, krMul_lower_of_nonpos hinner hinner_upper]
+  change max ((krMul p (reciprocal alpha)).upper * q.upper) 0 -
+      max (-(krMul p (reciprocal alpha)).lower * q.upper) 0 = _
+  rw [inner_lower_eq hp halpha halpha_pos hp_upper,
+    inner_upper_eq hp halpha halpha_pos hp_upper]
+  rw [max_eq_left (mul_nonneg_of_nonpos_of_nonpos
+        (div_nonpos_of_nonpos_of_nonneg hp_upper
+          (le_of_lt (lt_of_lt_of_le halpha_pos halpha))) hq_upper),
+    max_eq_right (mul_nonpos_of_nonneg_of_nonpos
+      (neg_nonneg.mpr (div_nonpos_of_nonpos_of_nonneg
+        (le_trans hp hp_upper) (le_of_lt halpha_pos))) hq_upper)]
+  rw [div_eq_mul_inv, one_div]
+  ring
+
+/-- Upper boundary of the interval Schur complement is the point Schur
+complement of the upper boundary, under the Z-matrix upper sign. -/
+theorem upperBoundary_intervalSchur {n : Nat}
+    (A : Fin (n + 1) → Fin (n + 1) → Interval)
+    (proper : ∀ i j, (A i j).IsProper)
+    (lower_criterion : IsMMatrix (lowerBoundary A))
+    (z_matrix : ∀ i j, i ≠ j → (A i j).upper ≤ 0) :
+    ∀ i j, upperBoundary (intervalSchur A) i j =
+      pointSchur (upperBoundary A) i j := by
+  intro i j
+  have alpha_pos : 0 < (A 0 0).lower := matrix_pivot_positive lower_criterion
+  have alpha_proper : (A 0 0).IsProper := proper 0 0
+  have alpha_upper_pos : 0 < (A 0 0).upper := lt_of_lt_of_le alpha_pos alpha_proper
+  have p_upper : (A i.succ 0).upper ≤ 0 := z_matrix i.succ 0 (Fin.succ_ne_zero i)
+  have q_upper : (A 0 j.succ).upper ≤ 0 :=
+    z_matrix 0 j.succ (Ne.symm (Fin.succ_ne_zero j))
+  have p_proper : (A i.succ 0).IsProper := proper i.succ 0
+  have q_proper : (A 0 j.succ).IsProper := proper 0 j.succ
+  show (sub (A i.succ j.succ)
+    (irMul (irMul (A i.succ 0) (reciprocal (A 0 0))) (A 0 j.succ))).upper = _
+  rw [show (sub (A i.succ j.succ)
+      (irMul (irMul (A i.succ 0) (reciprocal (A 0 0))) (A 0 j.succ))).upper =
+      (A i.succ j.succ).upper -
+        (irMul (irMul (A i.succ 0) (reciprocal (A 0 0))) (A 0 j.succ)).lower from rfl]
+  rw [product_lower_of_nonpos p_proper alpha_proper q_proper p_upper alpha_pos q_upper]
+  show (A i.succ j.succ).upper -
+      (A i.succ 0).upper * (1 / (A 0 0).upper) * (A 0 j.succ).upper =
+    (A i.succ j.succ).upper - (A i.succ 0).upper * ((A 0 0).upper)⁻¹ * (A 0 j.succ).upper
+  rw [one_div]
 
 
 
