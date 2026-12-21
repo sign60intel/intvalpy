@@ -35,7 +35,9 @@ block:
 * `mulVec_of_pointSchur`: a solution of the reduced system extends to a
   solution of the full block system by back substitution;
 * `iga_optimal_one`: the `1 x 1` case of the Barth-Nuding-Beck optimality,
-  the interval Gauss result is the exact hull of the quotients `t / a'`.
+  the interval Gauss result is the exact hull of the quotients `t / a'`;
+* `lowerBoundary_intervalSchur`: the lower boundary of the interval Schur
+  complement is the point Schur complement of the lower boundary.
 
 Compiled execution is not claimed.
 -/
@@ -47,7 +49,7 @@ namespace AlefeldSchur
 open BigOperators
 open _root_.IntvalpyKernel.Interval
 open _root_.IntvalpyKernel.NeumannRegularity
-open _root_.IntvalpyKernel.MMatrix (IsMMatrix)
+open _root_.IntvalpyKernel.MMatrix (IsMMatrix lowerBoundary upperBoundary)
 open _root_.IntvalpyKernel.HMatrix (intervalComparison intervalComparantEntry)
 open _root_.IntvalpyKernel.IntervalNormCore
   (mag mag_nonneg sumInterval mag_sumInterval_le)
@@ -988,6 +990,92 @@ theorem iga_optimal_one (a b : Interval) (ha : a.IsProper) (hb : b.IsProper)
         · exact corner_upper b.upper a.lower hb le_rfl le_rfl ha
     rw [result_eq]
     exact ⟨lower_bound, upper_bound⟩
+
+
+
+lemma irMul_proper_le (left right : Interval) : (irMul left right).IsProper := by
+  show standardLower left right ≤ standardUpper left right
+  unfold standardLower standardUpper
+  exact le_trans (le_trans (min_le_left _ _) (min_le_left _ _))
+    (le_trans (le_max_left _ _) (le_max_left _ _))
+
+lemma krMul_proper_le {left right : Interval} (hleft : left.IsProper)
+    (hright : right.IsProper) : (krMul left right).IsProper := by
+  rw [← irMul_eq_krMul hleft hright]
+  exact irMul_proper_le left right
+
+/-- Lower boundary of the interval Schur complement is the point Schur
+complement of the lower boundary. -/
+theorem lowerBoundary_intervalSchur {n : Nat}
+    (A : Fin (n + 1) → Fin (n + 1) → Interval)
+    (proper : ∀ i j, (A i j).IsProper)
+    (lower_criterion : IsMMatrix (lowerBoundary A))
+    (upper_criterion : IsMMatrix (upperBoundary A)) :
+    ∀ i j, lowerBoundary (intervalSchur A) i j =
+      pointSchur (lowerBoundary A) i j := by
+  intro i j
+  have alpha_pos : 0 < (A 0 0).lower := matrix_pivot_positive lower_criterion
+  have alpha_upper_pos : 0 < (A 0 0).upper := lt_of_lt_of_le alpha_pos (proper 0 0)
+  have alpha_proper : (A 0 0).IsProper := proper 0 0
+  have hrecip : (reciprocal (A 0 0)).IsProper :=
+    reciprocal_proper alpha_proper (Or.inl ⟨alpha_pos, alpha_upper_pos⟩)
+  have p_upper : (A i.succ 0).upper ≤ 0 :=
+    upper_criterion.1 i.succ 0 (Fin.succ_ne_zero i)
+  have p_lower : (A i.succ 0).lower ≤ 0 := le_trans (proper i.succ 0) p_upper
+  have p_proper : (A i.succ 0).IsProper := proper i.succ 0
+  have q_upper : (A 0 j.succ).upper ≤ 0 :=
+    upper_criterion.1 0 j.succ (Ne.symm (Fin.succ_ne_zero j))
+  have q_lower : (A 0 j.succ).lower ≤ 0 := le_trans (proper 0 j.succ) q_upper
+  have q_proper : (A 0 j.succ).IsProper := proper 0 j.succ
+  have product_eq : irMul (irMul (A i.succ 0) (reciprocal (A 0 0))) (A 0 j.succ) =
+      krMul (krMul (A i.succ 0) (reciprocal (A 0 0))) (A 0 j.succ) := by
+    rw [irMul_eq_krMul p_proper hrecip]
+    exact irMul_eq_krMul (krMul_proper_le p_proper hrecip) q_proper
+  have inner_lower : (krMul (A i.succ 0) (reciprocal (A 0 0))).lower =
+      (A i.succ 0).lower / (A 0 0).lower := by
+    rw [krMul_lower_of_nonpos p_proper p_upper]
+    change max ((A i.succ 0).upper * (1 / (A 0 0).lower)) 0 -
+      max (-(A i.succ 0).lower * (1 / (A 0 0).lower)) 0 =
+      (A i.succ 0).lower / (A 0 0).lower
+    rw [max_eq_right (mul_nonpos_of_nonpos_of_nonneg p_upper (by positivity)),
+      max_eq_left (mul_nonneg (by linarith) (by positivity))]
+    ring
+  have inner_upper : (krMul (A i.succ 0) (reciprocal (A 0 0))).upper =
+      (A i.succ 0).upper / (A 0 0).upper := by
+    rw [krMul_upper_of_nonpos p_proper p_upper]
+    change max ((A i.succ 0).lower * (1 / (A 0 0).upper)) 0 -
+      max (-(A i.succ 0).upper * (1 / (A 0 0).upper)) 0 =
+      (A i.succ 0).upper / (A 0 0).upper
+    rw [max_eq_right (mul_nonpos_of_nonpos_of_nonneg p_lower (by positivity)),
+      max_eq_left (mul_nonneg (by linarith) (by positivity))]
+    ring
+  have inner_upper_nonpos : (krMul (A i.succ 0) (reciprocal (A 0 0))).upper ≤ 0 := by
+    rw [inner_upper]
+    exact div_nonpos_of_nonpos_of_nonneg p_upper (le_of_lt alpha_upper_pos)
+  have product_upper : (krMul (krMul (A i.succ 0) (reciprocal (A 0 0)))
+      (A 0 j.succ)).upper =
+      ((A i.succ 0).lower / (A 0 0).lower) * (A 0 j.succ).lower := by
+    rw [krMul_upper_of_nonpos (krMul_proper_le p_proper hrecip) inner_upper_nonpos]
+    change max ((krMul (A i.succ 0) (reciprocal (A 0 0))).lower * (A 0 j.succ).lower) 0 -
+        max (-(krMul (A i.succ 0) (reciprocal (A 0 0))).upper * (A 0 j.succ).lower) 0 = _
+    rw [inner_lower, inner_upper]
+    rw [max_eq_left (mul_nonneg_of_nonpos_of_nonpos
+          (div_nonpos_of_nonpos_of_nonneg p_lower (le_of_lt alpha_pos)) q_lower),
+      max_eq_right (mul_nonpos_of_nonneg_of_nonpos (by
+          have := div_nonpos_of_nonpos_of_nonneg p_upper (le_of_lt alpha_upper_pos)
+          linarith) q_lower)]
+    ring
+  show (sub (A i.succ j.succ) (irMul (irMul (A i.succ 0) (reciprocal (A 0 0)))
+    (A 0 j.succ))).lower = _
+  rw [show (sub (A i.succ j.succ) (irMul (irMul (A i.succ 0) (reciprocal (A 0 0)))
+      (A 0 j.succ))).lower =
+      (A i.succ j.succ).lower -
+        (irMul (irMul (A i.succ 0) (reciprocal (A 0 0))) (A 0 j.succ)).upper from rfl]
+  rw [product_eq, product_upper]
+  show (A i.succ j.succ).lower -
+      (A i.succ 0).lower / (A 0 0).lower * (A 0 j.succ).lower =
+    (A i.succ j.succ).lower - (A i.succ 0).lower * ((A 0 0).lower)⁻¹ * (A 0 j.succ).lower
+  rw [div_eq_mul_inv]
 
 
 
