@@ -434,7 +434,7 @@ BCI = Σ w / 65
       "claim": "kernel.hull_nonpositive_core.v1",
       "status": "M",
       "scope": "partial",
-      "note": "Sign-ядро и оболочка для b ≥ 0 / b ≤ 0 закрыты claim-ами kernel.m_matrix_solution_sign.v1, kernel.nonnegative_hull_core.v1 и kernel.hull_nonpositive_core.v1; случай 0 ∈ b (оболочка [A_l⁻¹b_l, A_l⁻¹b_u] и её достижимость) добавлен в kernel.hull_nonpositive_core.v1. Остаётся оптимальность результата интервального метода Гаусса (IGA(A,b) = □Ξ(A,b))"
+      "note": "Sign-ядро и оболочка для b ≥ 0 / b ≤ 0 закрыты claim-ами kernel.m_matrix_solution_sign.v1, kernel.nonnegative_hull_core.v1 и kernel.hull_nonpositive_core.v1; случай 0 ∈ b (оболочка [A_l⁻¹b_l, A_l⁻¹b_u] и её достижимость) добавлен в kernel.hull_nonpositive_core.v1. Базовый 1×1 случай оптимальности IGA (результат = точная оболочка частных) добавлен в kernel.aleveld_schur_core.v1. Остаётся общий случай IGA(A,b) = □Ξ(A,b)"
     },
     {
       "id": "7.3.1",

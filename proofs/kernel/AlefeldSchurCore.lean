@@ -1,4 +1,5 @@
 import kernel.HMatrix
+import kernel.KaucherSubdistributivity
 import kernel.ZyuzinFormalCore
 
 /-!
@@ -32,7 +33,9 @@ block:
 * `pointSchur_mulVec_tail`: the Schur complement of a solved block system
   solves the reduced system;
 * `mulVec_of_pointSchur`: a solution of the reduced system extends to a
-  solution of the full block system by back substitution.
+  solution of the full block system by back substitution;
+* `iga_optimal_one`: the `1 x 1` case of the Barth-Nuding-Beck optimality,
+  the interval Gauss result is the exact hull of the quotients `t / a'`.
 
 Compiled execution is not claimed.
 -/
@@ -50,6 +53,7 @@ open _root_.IntvalpyKernel.IntervalNormCore
   (mag mag_nonneg sumInterval mag_sumInterval_le)
 open _root_.IntvalpyKernel.ZyuzinFormal
   (minMag minMag_pos mag_inv_mul_minMag)
+open _root_.IntvalpyKernel.KaucherSubdistributivity
 
 set_option maxHeartbeats 800000
 
@@ -886,6 +890,106 @@ theorem mulVec_of_pointSchur {n : Nat} (matrix : Matrix (n + 1))
       ring
     rw [assemble]
     ring
+
+lemma irMul_eq_krMul {x y : Interval} (hx : x.IsProper) (hy : y.IsProper) :
+    irMul x y = krMul x y := by
+  apply Interval.ext
+  · show standardLower x y = (krMul x y).lower
+    rw [krMul_lower_eq_standardLower hx hy]
+  · show standardUpper x y = (krMul x y).upper
+    rw [krMul_upper_eq_standardUpper hx hy]
+
+lemma reciprocal_proper {a : Interval} (ha : a.IsProper) (haz : avoidsZero a) :
+    (reciprocal a).IsProper := by
+  show 1 / a.upper ≤ 1 / a.lower
+  rcases haz with ⟨hl, hu⟩ | ⟨hl, hu⟩
+  · exact one_div_le_one_div_of_le hl ha
+  · have hproper : a.lower ≤ a.upper := ha
+    have step : 1 / -a.lower ≤ 1 / -a.upper :=
+      one_div_le_one_div_of_le (by linarith) (by linarith)
+    rw [one_div_neg_eq_neg_one_div, one_div_neg_eq_neg_one_div] at step
+    linarith
+
+lemma reciprocal_member {a : Interval} (ha : a.IsProper) (haz : avoidsZero a)
+    {a' : ℚ} (hmem : a.lower ≤ a' ∧ a' ≤ a.upper) :
+    (reciprocal a).lower ≤ 1 / a' ∧ 1 / a' ≤ (reciprocal a).upper := by
+  show 1 / a.upper ≤ 1 / a' ∧ 1 / a' ≤ 1 / a.lower
+  rcases haz with ⟨hl, hu⟩ | ⟨hl, hu⟩
+  · have ha' : 0 < a' := lt_of_lt_of_le hl hmem.1
+    exact ⟨one_div_le_one_div_of_le ha' hmem.2, one_div_le_one_div_of_le hl hmem.1⟩
+  · have ha' : a' < 0 := lt_of_le_of_lt hmem.2 hu
+    constructor
+    · have step : 1 / -a' ≤ 1 / -a.upper :=
+        one_div_le_one_div_of_le (by linarith) (by linarith [hmem.2])
+      rw [one_div_neg_eq_neg_one_div, one_div_neg_eq_neg_one_div] at step
+      linarith
+    · have step : 1 / -a.lower ≤ 1 / -a' :=
+        one_div_le_one_div_of_le (by linarith) (by linarith [hmem.1])
+      rw [one_div_neg_eq_neg_one_div, one_div_neg_eq_neg_one_div] at step
+      linarith
+
+/-- 1x1 case of the Barth-Nuding-Beck optimality: the interval Gauss result is
+the exact hull of the quotients `t / a'`. -/
+theorem iga_optimal_one (a b : Interval) (ha : a.IsProper) (hb : b.IsProper)
+    (haz : avoidsZero a) :
+    (∀ t : ℚ, b.lower ≤ t → t ≤ b.upper →
+      ∀ a' : ℚ, a.lower ≤ a' → a' ≤ a.upper →
+        (iga 0 (fun _ _ => a) (fun _ => b) 0).lower ≤ t / a' ∧
+          t / a' ≤ (iga 0 (fun _ _ => a) (fun _ => b) 0).upper) ∧
+    (∀ box : Interval, box.IsProper →
+      (∀ t : ℚ, b.lower ≤ t → t ≤ b.upper →
+        ∀ a' : ℚ, a.lower ≤ a' → a' ≤ a.upper →
+          box.lower ≤ t / a' ∧ t / a' ≤ box.upper) →
+      box.lower ≤ (iga 0 (fun _ _ => a) (fun _ => b) 0).lower ∧
+        (iga 0 (fun _ _ => a) (fun _ => b) 0).upper ≤ box.upper) := by
+  have hrecip : (reciprocal a).IsProper := reciprocal_proper ha haz
+  have result_eq : iga 0 (fun _ _ : Fin 1 => a) (fun _ => b) 0 =
+      irMul b (reciprocal a) := rfl
+  constructor
+  · intro t htl htu a' ha'l ha'u
+    have member := krMul_member hb hrecip ⟨htl, htu⟩
+      (reciprocal_member ha haz ⟨ha'l, ha'u⟩)
+    rw [result_eq, irMul_eq_krMul hb hrecip]
+    constructor
+    · rw [div_eq_mul_one_div]
+      exact member.1
+    · rw [div_eq_mul_one_div]
+      exact member.2
+  · intro box hbox hcontains
+    have corner_lower : ∀ t a' : ℚ, b.lower ≤ t → t ≤ b.upper →
+        a.lower ≤ a' → a' ≤ a.upper → box.lower ≤ t * (1 / a') := by
+      intro t a' htl htu ha'l ha'u
+      have := (hcontains t htl htu a' ha'l ha'u).1
+      rwa [div_eq_mul_one_div] at this
+    have corner_upper : ∀ t a' : ℚ, b.lower ≤ t → t ≤ b.upper →
+        a.lower ≤ a' → a' ≤ a.upper → t * (1 / a') ≤ box.upper := by
+      intro t a' htl htu ha'l ha'u
+      have := (hcontains t htl htu a' ha'l ha'u).2
+      rwa [div_eq_mul_one_div] at this
+    have lower_bound : box.lower ≤ (irMul b (reciprocal a)).lower := by
+      show box.lower ≤ standardLower b (reciprocal a)
+      unfold standardLower
+      apply le_min
+      · apply le_min
+        · exact corner_lower b.lower a.upper le_rfl hb ha le_rfl
+        · exact corner_lower b.lower a.lower le_rfl hb le_rfl ha
+      · apply le_min
+        · exact corner_lower b.upper a.upper hb le_rfl ha le_rfl
+        · exact corner_lower b.upper a.lower hb le_rfl le_rfl ha
+    have upper_bound : (irMul b (reciprocal a)).upper ≤ box.upper := by
+      show standardUpper b (reciprocal a) ≤ box.upper
+      unfold standardUpper
+      apply max_le
+      · apply max_le
+        · exact corner_upper b.lower a.upper le_rfl hb ha le_rfl
+        · exact corner_upper b.lower a.lower le_rfl hb le_rfl ha
+      · apply max_le
+        · exact corner_upper b.upper a.upper hb le_rfl ha le_rfl
+        · exact corner_upper b.upper a.lower hb le_rfl le_rfl ha
+    rw [result_eq]
+    exact ⟨lower_bound, upper_bound⟩
+
+
 
 end AlefeldSchur
 
